@@ -1,8 +1,11 @@
 # Phase 2 disposable Windows and accessibility acceptance
 
-Status: **Not run**. Execute in disposable Windows 11 x64 environments with
+Status: **Accessibility accepted by the user; disposable installation integration
+explicitly deferred**, 2026-10-13, because no VM is available. Deeper accessibility
+tests will follow. See [completion](PHASE1_2_COMPLETION.md) for the scope decision.
+For the deferred tests, execute in disposable Windows 11 x64 environments with
 snapshots, ordinary unelevated user accounts and NVDA; record JAWS when available.
-Use the entire unsigned development directory from `dist/phase2-verified/RcloneManager`.
+Use the entire unsigned development directory from `dist/phase1-2-complete/RcloneManager`.
 Never remove production WinFsp/rclone or use production configurations to prepare
 these tests. Record OS/dependency versions, artifact hash, tester/date, language,
 screen reader, actual outcome and unresolved defects for each scenario.

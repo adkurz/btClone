@@ -2,6 +2,7 @@
 
 import gettext
 import locale
+import struct
 from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
@@ -32,7 +33,17 @@ class Translation:
                     "rb"
                 ) as stream:
                     self.catalog = gettext.GNUTranslations(stream)
-            except OSError, EOFError, UnicodeError, ValueError:
+            except (
+                OSError,
+                EOFError,
+                UnicodeError,
+                ValueError,
+                struct.error,
+                LookupError,
+            ):
+                # gettext also rejects truncated tables with struct.error and
+                # invalid declared character sets with LookupError. Damaged
+                # resources must leave the initial English catalog usable.
                 self.catalog_failed = True
                 self.language = "en"
 

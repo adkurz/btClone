@@ -40,6 +40,45 @@ def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
     assert packager.check_artifact(artifact) == {"files": 7}
 
 
+@pytest.mark.parametrize("failed", [False, True])
+def test_catalog_recovery_smoke_restores_resource_even_after_launch_failure(
+    packager, artifact, tmp_path, monkeypatch, failed
+):
+    import json
+
+    catalog = (
+        artifact
+        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
+    )
+    original = catalog.read_bytes()
+    work = tmp_path / "work"
+    work.mkdir()
+    observed = []
+
+    def run(command, **kwargs):
+        observed.append(catalog.read_bytes() if catalog.exists() else None)
+        if failed:
+            raise subprocess.CalledProcessError(1, command)
+        state = Path(command[command.index("--state-dir") + 1])
+        state.mkdir()
+        (state / "activity.jsonl").write_text(
+            "\n".join(
+                json.dumps({"code": code})
+                for code in ("startup", "catalog", "discovery")
+            ),
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(packager.subprocess, "run", run)
+    if failed:
+        with pytest.raises(subprocess.CalledProcessError):
+            packager.smoke_catalog_recovery(artifact, work)
+    else:
+        assert packager.smoke_catalog_recovery(artifact, work) == 3
+        assert observed[0] == b"" and observed[1] and observed[2] is None
+    assert catalog.read_bytes() == original
+
+
 @pytest.mark.parametrize(
     "name",
     [

@@ -1,4 +1,5 @@
 import importlib.util
+import struct
 from pathlib import Path
 
 import pytest
@@ -27,11 +28,47 @@ def test_real_catalog_and_fallback(tmp_path, monkeypatch):
     assert missing.catalog_failed and missing.gettext("Preferences") == "Preferences"
 
 
-def test_corrupt_catalog(tmp_path):
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"broken",
+        b"",
+        b"x",
+        struct.pack("<2I", 0x950412DE, 0),
+        struct.pack("<7I", 0x950412DE, 0, 1, 28, 36, 0, 0),
+    ],
+    ids=["invalid-magic", "empty", "short-magic", "short-header", "missing-tables"],
+)
+def test_corrupt_catalog(tmp_path, content):
     path = tmp_path / "de" / "LC_MESSAGES"
     path.mkdir(parents=True)
-    (path / "rclone_manager.mo").write_bytes(b"broken")
-    assert Translation(Language.GERMAN, tmp_path).catalog_failed
+    catalog = path / "rclone_manager.mo"
+    catalog.write_bytes(content)
+    translation = Translation(Language.GERMAN, tmp_path)
+    assert translation.catalog_failed and translation.language == "en"
+    assert translation.gettext("Preferences") == "Preferences"
+    assert catalog.read_bytes() == content
+
+
+def test_catalog_with_unknown_charset_falls_back_without_rewriting(tmp_path):
+    metadata = b"Content-Type: text/plain; charset=unknown-catalog-charset\n"
+    # One empty msgid contains metadata; both tables and offsets are valid so
+    # the actual gettext decoder reaches the damaged charset declaration.
+    content = (
+        struct.pack("<7I", 0x950412DE, 0, 1, 28, 36, 0, 0)
+        + struct.pack("<4I", 0, 44, len(metadata), 45)
+        + b"\0"
+        + metadata
+        + b"\0"
+    )
+    path = tmp_path / "de" / "LC_MESSAGES"
+    path.mkdir(parents=True)
+    catalog = path / "rclone_manager.mo"
+    catalog.write_bytes(content)
+    translation = Translation(Language.GERMAN, tmp_path)
+    assert translation.catalog_failed and translation.language == "en"
+    assert translation.gettext("Preferences") == "Preferences"
+    assert catalog.read_bytes() == content
 
 
 def test_catalog_validator_rejects_untranslated_and_placeholders(tmp_path):

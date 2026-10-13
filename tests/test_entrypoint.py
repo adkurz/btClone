@@ -2,10 +2,79 @@
 
 import json
 import os
+import struct
 import subprocess
 import sys
 
 import pytest
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", ["system", "de"])
+@pytest.mark.parametrize("content", [b"", struct.pack("<2I", 0x950412DE, 0)])
+def test_truncated_catalog_startup_falls_back_and_records_diagnostic(
+    workspace, tmp_path, language, content
+):
+    locale_root = tmp_path / "locale"
+    catalog = locale_root / "de" / "LC_MESSAGES" / "rclone_manager.mo"
+    catalog.parent.mkdir(parents=True)
+    catalog.write_bytes(content)
+    # Patch only resource location and system locale in the disposable child.
+    # Composition, parser, widgets, discovery, logging and shutdown remain real.
+    code = """
+import locale
+import sys
+from pathlib import Path
+from unittest.mock import patch
+import rclone_manager.main as entry
+import rclone_manager.infrastructure.localization as localization
+from rclone_manager.domain.models import Language
+original = localization.Translation
+root = Path(sys.argv.pop(1))
+preference = sys.argv.pop(1)
+locale.getlocale = lambda *args: ('de_DE' if preference == 'system' else 'en_US', 'UTF-8')
+class IsolatedTranslation(original):
+    def __init__(self, preference):
+        super().__init__(preference, root)
+entry.Translation = IsolatedTranslation
+original_frame = entry.MainFrame
+frames = []
+def frame(translation, language):
+    assert translation.language == 'en' and translation.catalog_failed
+    value = original_frame(translation, language)
+    assert value.notebook.GetPageText(2) == 'Preferences'
+    frames.append(value)
+    return value
+entry.MainFrame = frame
+with patch.object(entry, 'show_error', side_effect=AssertionError('Startup blocked')):
+    assert entry.main() == 0
+assert len(frames) == 1
+assert not any(name.startswith('keyring') for name in sys.modules)
+"""
+    arguments = [
+        sys.executable,
+        "-c",
+        code,
+        str(locale_root),
+        language,
+        "--state-dir",
+        str(workspace),
+        "--smoke-seconds",
+        "1",
+    ]
+    if language == "de":
+        arguments.extend(("--language", "de"))
+    subprocess.run(arguments, check=True, timeout=20)
+    records = [
+        json.loads(line)
+        for line in (workspace / "activity.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert sum(item["code"] == "catalog" for item in records) == 1
+    assert any(item["code"] == "discovery" for item in records)
+    assert not any(item["code"] == "error" for item in records)
+    assert catalog.read_bytes() == content
 
 
 @pytest.mark.native

@@ -1,7 +1,10 @@
 # Phase 1 manual accessibility acceptance
 
-Status: **Not run**, 2026-10-13. Automated native controls/focus/error tests passed;
-no NVDA/JAWS speech acceptance or packaged manual keyboard pass is claimed.
+Status: **Accepted by the user**, 2026-10-13. The user confirmed that
+accessibility acceptance is fulfilled and deeper tests will follow.
+Automated native controls/focus/error tests also pass. No independent agent
+speech verification or unspecified screen-reader/scenario result is inferred.
+The following procedure is retained for deeper regression testing.
 
 Record Windows version, Python/wx version, package identity, screen-reader
 version, language, scale and high-contrast mode for each run. Use isolated state.
@@ -33,6 +36,5 @@ version, language, scale and high-contrast mode for each run. Use isolated state
 11. Run a smaller JAWS pass when available. Record exact speech/focus failures as
     release blockers with reproduction steps, not cosmetic limitations.
 
-Results log: pending. Automated evidence and artifact paths are in
-[PHASE1_VALIDATION.md](PHASE1_VALIDATION.md). Phase 1 remains acceptance pending
-until applicable manual gates are verified.
+Detailed regression log: deferred. User acceptance and current automated/package
+evidence are recorded in [PHASE1_2_COMPLETION.md](PHASE1_2_COMPLETION.md).

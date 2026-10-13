@@ -14,6 +14,14 @@
 
 ### Phase overview
 
+**Phase 1–2 close-out decision (2026-10-13):** the user accepted accessibility
+and requested completion of both phases after fixing remaining code defects.
+The user explicitly deferred disposable Windows WinFsp/UAC/cancellation/rollback/
+restart and clean-machine integration because no VM is available. Completion is
+recorded under that agreed scope in [PHASE1_2_COMPLETION.md](PHASE1_2_COMPLETION.md).
+Deferred checks remain unverified and must be revisited before release; this
+decision does not waive security checks or establish mount/release acceptance.
+
 | Phase | Priority | Working result at the end |
 |---|---|---|
 | 1. Application, localization, and dependency discovery | P1 | A real English/German native application that saves settings and detects/selects installed dependencies |

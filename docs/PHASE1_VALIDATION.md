@@ -1,7 +1,9 @@
 # Phase 1 validation — 2026-10-13
 
-Status: **Implementation complete — acceptance pending**. This report covers
-Phase 1 only. Phases 2–10 remain not started; no commit/push/tag was created.
+Current status: **Phase 1 complete under the agreed acceptance scope**; see
+[completion](PHASE1_2_COMPLETION.md) for the recovery fix and user acceptance.
+The original evidence below covers Phase 1 only and predates Phase 2 and that
+acceptance decision. No commit/push/tag was created.
 The initial working tree was clean. Historical M0/M1 work was not present and
 was not treated as implementation evidence.
 
@@ -148,7 +150,11 @@ refer to the corrected implementation, not those intermediate failures.
   manual accessibility/clean-machine acceptance remains pending.
 - `dist/rclone_manager-0.1.0.tar.gz` and `dist/rclone_manager-0.1.0-py3-none-any.whl`.
 
-## Manual and hosted results — not run
+## Original manual and hosted results — historical snapshot
+
+The user subsequently accepted Phase 1–2 accessibility and deferred deeper
+testing. The following describes only the initial agent-run verification;
+see [current acceptance](PHASE1_2_COMPLETION.md).
 
 **NVDA/JAWS speech, packaged manual keyboard workflows, German expansion at
 100/150/200% scaling, high contrast, and disposable clean-machine acceptance have

@@ -86,3 +86,8 @@ Real Windows SQLite, rclone 1.75.1, WinFsp 2.1.25156.0, pipe activation, native
 English/German controls and standalone starts were exercised. See
 [the checked-in report](../PHASE1_VALIDATION.md) for final results. Manual
 NVDA/JAWS, scaling/high contrast and clean-machine acceptance remain pending.
+
+Subsequent close-out: the user accepted Phase 1–2 accessibility and deferred
+deeper/disposable-environment testing. Catalog truncation recovery is corrected
+and verified in source and standalone runs. See
+[current completion evidence](../PHASE1_2_COMPLETION.md).

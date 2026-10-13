@@ -2,7 +2,9 @@
 
 A native Windows x64 application for selecting external rclone installations,
 checking dependencies, reviewing Activity, and saving preferences in English
-or German. Phases 1 and 2 are implemented; manual acceptance is pending.
+or German. Phases 1 and 2 are complete under the
+[agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
+by the user; deeper disposable Windows integration testing is deferred.
 Remote/configuration management and mounting arrive in later phases.
 
 ## Run from source
@@ -61,7 +63,7 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/phase2-verified/RcloneManager/RcloneManager.exe`. Keep the entire directory,
+`dist/phase1-2-complete/RcloneManager/RcloneManager.exe`. Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.

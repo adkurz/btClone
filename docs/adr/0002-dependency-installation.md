@@ -74,6 +74,11 @@ native controls and windowed packaged helper validation ran. Full MSI/driver/
 UAC/reboot and screen-reader acceptance require disposable Windows environments
 and remain pending; see [validation](../PHASE2_VALIDATION.md).
 
+Subsequent close-out: the user accepted accessibility and explicitly deferred
+the disposable installer/UAC/reboot acceptance because no VM is available.
+Both implementation phases are complete under that agreed scope; deferred tests
+remain unverified. See [current completion](../PHASE1_2_COMPLETION.md).
+
 Primary references: [rclone release signing](https://rclone.org/release_signing/),
 [WinFsp reviewed release](https://github.com/winfsp/winfsp/releases/tag/v2.1),
 [WinVerifyTrust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust),

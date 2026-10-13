@@ -1,11 +1,12 @@
 # Known limitations
 
-Phases 1–2 implementation is complete; acceptance is pending.
+Phases 1–2 are complete under the [agreed acceptance scope](PHASE1_2_COMPLETION.md).
+The catalog-recovery defect is fixed. Accessibility was accepted by the user;
+deeper testing and disposable Windows integration were explicitly deferred.
 
-- Manual NVDA and JAWS checks have not been performed. Neither screen reader was
-  running during verification. Automated label/focus/dialog tests are not speech
-  acceptance. Packaged keyboard, 100/150/200% scaling and high-contrast checks
-  remain release gates; see [the manual script](PHASE1_ACCESSIBILITY.md).
+- User accessibility acceptance is recorded separately from agent verification.
+  Detailed screen-reader/scaling/high-contrast results were not supplied; deeper
+  regressions remain available in [the procedure](PHASE1_ACCESSIBILITY.md).
 - Standalone smoke ran on this development Windows machine. A disposable clean
   machine with neither dependency and other Windows accounts has not been
   manually tested. The artifact is unsigned.
@@ -30,8 +31,9 @@ Phases 1–2 implementation is complete; acceptance is pending.
 - Bandit reports three reviewed low-severity subprocess hints (B404/B603), with no
   medium/high finding. See the phase report for rationale.
 - Phase 2 real WinFsp installation/UAC/license/cancel/rollback/reboot acceptance
-  requires disposable Windows environments and has not run. Native trust and
-  packaged helper verification do not prove actual driver installation.
+  requires disposable Windows environments and was explicitly deferred by the
+  user because no VM is available. Native trust and packaged helper verification
+  do not prove actual driver installation. Revisit before release.
 - Unknown MSI launches remain blocked until the original installer finishes and
   an observed Windows restart allows safe reconciliation. Missing boot/process
   evidence or changed/unreadable runtime keeps evidence and blocks repeat installs.

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Phase 1–2 completion
+
+- Fixed English fallback for empty/truncated German MO catalogs and invalid
+  catalog character sets without altering damaged resources or suppressing
+  unrelated failures. Added parser and real startup/diagnostic regressions.
+- Extended standalone smoke with three real corrupt/missing-catalog recovery
+  starts and guaranteed restoration of the fresh build's original resource.
+- Passed the 174-test locked quality gate and rebuilt the Onedir package with
+  two language starts, three recovery starts and external-payload exclusion.
+- Recorded user accessibility acceptance and explicitly deferred disposable
+  WinFsp/UAC/restart/clean-machine integration because no VM is available.
+  Phases 1–2 are complete under the agreed scope; later phases remain not started.
+
+### Phase 1–2 audit
+
+- Recorded a fresh 163-test locked quality run and retained-package validation,
+  separating current checks from earlier network/build evidence and unrun manual
+  WinFsp/accessibility acceptance.
+- Corrected Phase 1 status after reproducing an unhandled truncated-catalog error
+  that prevents the required English fallback. That audit changed documentation
+  only; the completion entry above records its subsequent correction.
+
 ### Phase 2
 
 - Added explicit native English/German dependency-installation consent, version/

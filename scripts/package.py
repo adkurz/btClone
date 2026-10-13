@@ -5,6 +5,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import struct
 import subprocess
 import sys
 import uuid
@@ -112,6 +113,57 @@ def check_artifact(directory: Path) -> dict[str, int]:
     return {"files": sum(file.is_file() for file in files)}
 
 
+def smoke_catalog_recovery(directory: Path, work: Path) -> int:
+    """Exercise real fallback in this new build, restoring its catalog on failure.
+
+    Called only while the fresh output retains build.incomplete. Corrupt/missing
+    resources are confined to that build; source and earlier builds are untouched.
+    """
+    catalog = (
+        directory
+        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
+    )
+    original = catalog.read_bytes()
+    completed = 0
+    try:
+        for index, content in enumerate((b"", struct.pack("<2I", 0x950412DE, 0), None)):
+            if content is None:
+                catalog.unlink()
+            else:
+                catalog.write_bytes(content)
+            state = work / f"catalog recovery {index} ä"
+            subprocess.run(
+                [
+                    str(directory / "RcloneManager.exe"),
+                    "--state-dir",
+                    str(state),
+                    "--language",
+                    "de",
+                    "--smoke-seconds",
+                    "2",
+                ],
+                cwd=work,
+                check=True,
+                timeout=30,
+            )
+            records = [
+                json.loads(line)
+                for line in (state / "activity.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+            ]
+            if (
+                sum(item["code"] == "catalog" for item in records) != 1
+                or not any(item["code"] == "discovery" for item in records)
+                or any(item["code"] == "error" for item in records)
+            ):
+                raise ValueError("Packaged English catalog recovery failed")
+            completed += 1
+    finally:
+        catalog.write_bytes(original)
+    return completed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
@@ -196,6 +248,7 @@ def main() -> int:
     )
     evidence = check_artifact(directory)
     evidence["smoke_runs"] = 0
+    evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
         for language in ("en", "de"):
             state = work / f"package smoke {language} ä"
@@ -220,6 +273,9 @@ def main() -> int:
             ):
                 raise ValueError("Packaged discovery or translation smoke failed")
             evidence["smoke_runs"] += 1
+        evidence["catalog_recovery_smoke_runs"] = smoke_catalog_recovery(
+            directory, work
+        )
     (output / "package-evidence.json").write_text(
         json.dumps(evidence, indent=2), encoding="utf-8"
     )

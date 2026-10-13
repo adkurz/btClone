@@ -24,7 +24,9 @@ Phases 1–2 implementation, 2026-10-13. The authoritative scope remains
   accepted. Overlapped operations are cancelled by their issuing server thread.
 - `infrastructure/activity.py`, `localization.py`: rotated code-only diagnostics,
   bounded validated history, gettext from package resources, Babel formatting and
-  explicit English fallback. Never log arbitrary exceptions or process output.
+  explicit English fallback, including truncated MO tables and invalid declared
+  character sets. Catalog failure is recorded as a safe reviewable Activity event.
+  Never log arbitrary exceptions or process output.
 - `ui`: native controls, translated literal English messages, selectable errors,
   menus and focus restoration. One worker, a bounded queue and a GUI timer deliver
   results; only the GUI thread touches widgets. Closing cancels probes and waits

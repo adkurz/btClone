@@ -69,11 +69,18 @@ installation. The script compiles catalogs and builds explicitly with `--onedir`
 `--windowed`, `--noupx` and the `_internal` runtime layout. It
 scans forbidden payloads, generates manifest/notices/build-environment SBOM, and
 starts real English/German screens from another working directory. Smoke logs
-must show completed discovery and no catalog/error event. This is neither
+must show completed discovery and no catalog/error event. Three additional
+standalone starts temporarily use an empty, truncated, then missing German
+catalog in the fresh build; each must complete discovery with one catalog
+diagnostic and no startup error. The original catalog is restored even on failure.
+`package-evidence.json` records `smoke_runs=2` and
+`catalog_recovery_smoke_runs=3`. Failed gates retain `build.incomplete`.
+This automated verification is neither
 screen-reader acceptance nor clean-machine release acceptance.
 
 The default executable is
 `dist/phase1/RcloneManager/RcloneManager.exe`. Keep its whole directory.
+The latest completion build is `dist/phase1-2-complete/RcloneManager`.
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke
