@@ -1,47 +1,75 @@
 # Rclone Manager
 
-A planned native Windows desktop manager for external rclone installations,
-existing configuration files, and filesystem mounts, with keyboard accessibility
-and English/German localization.
+A native Windows x64 application for selecting external rclone installations,
+checking dependencies, reviewing Activity, and saving preferences in English
+or German. Phases 1 and 2 are implemented; manual acceptance is pending.
+Remote/configuration management and mounting arrive in later phases.
 
-## Current state
+## Run from source
 
-This repository contains the structural preparation only. **Phase 1 has not
-started.** There is no runnable application, dependency environment, installer,
-or packaged build yet. No production configuration or credential store is used
-by this scaffold.
+Requirements: Windows x64, CPython 3.14.7, and uv. Neither rclone nor WinFsp is
+bundled or automatically installed. The application remains usable without them.
 
-Read [AGENTS.md](AGENTS.md) and the authoritative
-[implementation plan](docs/IMPLEMENTATION_PLAN.md) before implementing changes.
-The [phase status](docs/PHASE_STATUS.md) records implementation and acceptance
-separately. Historical M0/M1 work is not evidence for this checkout.
+```powershell
+uv sync --locked
+uv run --locked python scripts/translations.py compile
+uv run --locked python -m rclone_manager
+```
 
-## Repository map
+Use Dependencies to browse for an existing rclone executable or explicitly use a
+verified candidate. Check again revalidates the saved path. An invalid/missing
+selection is never silently replaced. WinFsp's installed runtime is checked
+separately; this does not prove mounting works. When a dependency is missing,
+review its installation offer (version, official source and destination) and
+choose Download and install or Not now. Existing installations are never updated
+or overwritten by this flow. Instructions, browsing and Check again remain available.
 
-| Location | Responsibility |
-|---|---|
-| `src/rclone_manager/domain/` | Pure models, validation, errors, and protocols |
-| `src/rclone_manager/application/` | Application services and workflow coordination |
-| `src/rclone_manager/infrastructure/` | rclone, Windows, persistence, and localization adapters |
-| `src/rclone_manager/ui/` | Native wx controls and thin GUI controllers |
-| `src/rclone_manager/resources/locale/` | Future Babel/gettext resources |
-| `tests/` | Future isolated unit, integration, security, and accessibility checks |
-| `scripts/` | Future verified development and packaging commands |
-| `compatibility/` | Future external-rclone compatibility policy and real evidence |
-| `docs/adr/` | Architecture decisions when implementation requires them |
+Assisted rclone installations live separately under
+`%LOCALAPPDATA%/Programs/RcloneManagerDependencies/rclone/<version>`. Explicitly
+select the verified executable after installation. WinFsp uses its signed MSI,
+full Windows Installer interface and normal UAC; the manager remains unelevated.
+Cancel downloads in the manager and an already started MSI in its own interface.
+Restart-required and uncertain outcomes remain reviewable. After finishing the
+installer/restarting Windows, use Check again; no installation is repeated
+automatically. Preserve the installation journal and retained staging when an
+outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
 
-Directories establish boundaries, not implemented services. Add modules and more
-specific subdirectories only when their real behavior is implemented.
+Preferences saves System default / English / Deutsch; close and reopen to apply
+the language. The application does not restart automatically. F5 or Ctrl+R checks
+dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
+Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews
+details. Error and Activity text can be selected and copied.
 
-## Before Phase 1
+Nonsecret settings and bounded Activity files live in the Windows known
+LocalAppData folder under `RcloneManager`. The application refuses unsafe storage
+and damaged/incompatible databases; it preserves their contents and reports
+recovery guidance. The manager never opens or changes production rclone configs
+or accesses keyring in Phases 1–2. A separate `dependency-installations.sqlite3`
+stores nonsecret ownership, installer identity and restart evidence without
+migrating settings. A second launch activates the existing window for
+the same user, state directory, and interactive Windows session.
 
-Use **CPython 3.14 x64 and the latest stable wxPython release** (currently 4.3.1,
-verified on 2026-10-13). Recheck the wxPython release at Phase 1 setup and pin the
-selected exact version in `uv.lock`, following the plan's dependency policy.
-Toolchain setup, dependency locking, application startup, native UI, persistence,
-discovery, localization, quality tools, and packaging smoke commands belong to
-Phase 1 and are deliberately not introduced here.
+## Verify and build
 
-See [architecture](docs/ARCHITECTURE.md) for planned boundaries and
-[testing](docs/TESTING.md) for current structural verification. Application launch
-instructions will be added with the working Phase 1 entry point.
+```powershell
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/phase2-next
+# Optional source/wheel build, after compiling catalogs:
+uv build --no-sources
+```
+
+The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
+Onedir mode (no Onefile or MSVC requirement). It creates
+`<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
+`dist/phase2-verified/RcloneManager/RcloneManager.exe`. Keep the entire directory,
+including `_internal`, together. Builds refuse existing output destinations;
+use a new `--output-dir` for another build. A failed build
+retains `build.incomplete` and its files for inspection; it is not deliverable.
+It includes the German catalog, dependency license notices, build manifest,
+and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
+It is an unsigned development artifact, not the accepted 1.0 release.
+
+See [verification](docs/TESTING.md), [phase status](docs/PHASE_STATUS.md),
+[limitations](docs/KNOWN_LIMITATIONS.md), [architecture](docs/ARCHITECTURE.md), and
+[the implementation plan](docs/IMPLEMENTATION_PLAN.md). Git changes are left for
+the user to review and commit.

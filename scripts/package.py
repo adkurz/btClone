@@ -1,0 +1,232 @@
+"""Build a PyInstaller onedir application; never overwrite an existing build."""
+
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import os
+import subprocess
+import sys
+import uuid
+import zipfile
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def prepare_output(output: Path) -> None:
+    """Reserve a fresh destination, retaining incomplete builds for inspection."""
+    if not output.is_absolute():
+        raise ValueError("Build output must be absolute")
+    for path in (*output.parents, output):
+        if path.is_symlink() or path.is_junction():
+            raise ValueError("Linked build output is forbidden")
+    output.mkdir(parents=True, exist_ok=False)
+    (output / "build.incomplete").write_text(
+        "Build not yet verified\n", encoding="utf-8"
+    )
+
+
+def build_command(output: Path, work: Path) -> list[str]:
+    """Use the locked interpreter, explicit onedir layout and no UPX/elevation."""
+    return [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--onedir",
+        "--windowed",
+        "--noupx",
+        "--contents-directory=_internal",
+        "--name=RcloneManager",
+        f"--distpath={output}",
+        f"--workpath={work / 'work'}",
+        f"--specpath={work}",
+        f"--paths={ROOT / 'src'}",
+        "--hidden-import=keyring.backends.Windows",
+        "--hidden-import=win32cred",
+        "--copy-metadata=keyring",
+        # The upstream keyring hook collects every backend. Keep only Windows
+        # and keyring's required internal fail backend (which raises errors).
+        "--exclude-module=keyring.backends.null",
+        "--exclude-module=keyring.backends.chainer",
+        "--exclude-module=keyring.backends.macOS",
+        "--exclude-module=keyring.backends.kwallet",
+        "--exclude-module=keyring.backends.libsecret",
+        "--exclude-module=keyring.backends.SecretService",
+        "--collect-data=babel",
+        "--collect-data=wx",
+        f"--add-data={ROOT / 'src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo'}:rclone_manager/resources/locale/de/LC_MESSAGES",
+        f"--add-data={ROOT / 'src/rclone_manager/resources/dependency_sources.json'}:rclone_manager/resources",
+        str(ROOT / "src/rclone_manager/__main__.py"),
+    ]
+
+
+def check_artifact(directory: Path) -> dict[str, int]:
+    """Fail closed on forbidden payloads and missing required runtime resources."""
+    for parent in (directory, *directory.parents):
+        if parent.is_symlink() or parent.is_junction():
+            raise ValueError(f"Linked distribution directory: {parent}")
+    files = tuple(directory.rglob("*"))
+    for file in files:
+        name = file.name.casefold()
+        relative = file.relative_to(directory)
+        if file.is_symlink() or file.is_junction():
+            raise ValueError(f"Linked distribution payload: {file}")
+        if (
+            name == "rclone.exe"
+            or name.startswith(("rclone-", "winfsp"))
+            or file.suffix.casefold() in {".msi", ".sqlite3", ".conf"}
+            or (
+                file.suffix.casefold() == ".zip"
+                and relative != Path("_internal/base_library.zip")
+            )
+            or "tests" in (part.casefold() for part in relative.parts)
+        ):
+            raise ValueError(f"Forbidden distribution payload: {file}")
+    required = (
+        directory / "RcloneManager.exe",
+        directory
+        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo",
+        directory / "_internal/python314.dll",
+        directory / "_internal/base_library.zip",
+        directory / "_internal/rclone_manager/resources/dependency_sources.json",
+        directory / "_internal/win32/win32cred.pyd",
+        directory / "_internal/wx/_core.cp314-win_amd64.pyd",
+    )
+    if not all(file.is_file() for file in required):
+        raise ValueError("Missing executable, onedir runtime or German resource")
+    # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
+    with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
+        for member in archive.infolist():
+            # ZipInfo.filename normalizes Windows backslashes on read; inspect
+            # the original header name so unsafe separators cannot be hidden.
+            path = PurePosixPath(member.orig_filename)
+            if (
+                path.is_absolute()
+                or ".." in path.parts
+                or "\\" in member.orig_filename
+                or path.suffix != ".pyc"
+                or "tests" in (part.casefold() for part in path.parts)
+            ):
+                raise ValueError(f"Forbidden runtime ZIP member: {member.filename}")
+    return {"files": sum(file.is_file() for file in files)}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--check-only", type=Path)
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/phase1")
+    args = parser.parse_args()
+    if args.check_only:
+        if (args.check_only.parent / "build.incomplete").exists():
+            raise ValueError("Incomplete build is not a deliverable")
+        print(check_artifact(args.check_only))
+        return 0
+    if os.name != "nt" or sys.maxsize <= 2**32:
+        raise ValueError("Packaging requires Windows x64")
+    output = args.output_dir.absolute()
+    prepare_output(output)
+    work = ROOT / "target" / f"package-{uuid.uuid4().hex}"
+    work.mkdir(parents=True)
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/translations.py"), "compile"],
+        cwd=ROOT,
+        check=True,
+        timeout=60,
+    )
+    subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
+    directory = output / "RcloneManager"
+    check_artifact(directory)
+    manifest = {
+        "application": "Rclone Manager",
+        "phase": 2,
+        "packager": {
+            "name": "PyInstaller",
+            "version": importlib.metadata.version("PyInstaller"),
+            "mode": "onedir",
+            "contents_directory": "_internal",
+        },
+        "python": sys.version,
+        "lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest(),
+        "external_dependencies_bundled": False,
+        "build_environment": {
+            distribution.metadata["Name"]: distribution.version
+            for distribution in importlib.metadata.distributions()
+        },
+        "note": "Build environment includes quality tools; the SBOM describes that environment, not only shipped modules.",
+    }
+    (directory / "build-manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+    subprocess.run(
+        [
+            str(Path(sys.executable).with_name("cyclonedx-py.exe")),
+            "environment",
+            "--gather-license-texts",
+            "--output-reproducible",
+            "-o",
+            str(directory / "build-environment-sbom.json"),
+        ],
+        check=True,
+        cwd=ROOT,
+        timeout=120,
+    )
+    notices = []
+    for name in (
+        "PyInstaller",
+        "wxPython",
+        "Babel",
+        "keyring",
+        "pywin32",
+        "pywin32-ctypes",
+        "httpx",
+    ):
+        distribution = importlib.metadata.distribution(name)
+        notices.append(
+            f"{name} {distribution.version}: {distribution.metadata.get('License-Expression') or distribution.metadata.get('License') or 'See SBOM and upstream distribution'}"
+        )
+        for file in distribution.files or ():
+            if "license" in file.name.casefold() or "copying" in file.name.casefold():
+                source = Path(distribution.locate_file(file))
+                if source.is_file() and source.stat().st_size < 1024 * 1024:
+                    notices.append(source.read_text(encoding="utf-8", errors="replace"))
+    (directory / "THIRD_PARTY_NOTICES.txt").write_text(
+        "\n\n".join(notices), encoding="utf-8"
+    )
+    evidence = check_artifact(directory)
+    evidence["smoke_runs"] = 0
+    if args.smoke:
+        for language in ("en", "de"):
+            state = work / f"package smoke {language} ä"
+            subprocess.run(
+                [
+                    str(directory / "RcloneManager.exe"),
+                    "--state-dir",
+                    str(state),
+                    "--language",
+                    language,
+                    "--smoke-seconds",
+                    "2",
+                ],
+                cwd=work,
+                check=True,
+                timeout=30,
+            )
+            with (state / "activity.jsonl").open(encoding="utf-8") as stream:
+                records = [json.loads(line) for line in stream]
+            if not any(item["code"] == "discovery" for item in records) or any(
+                item["code"] in {"error", "catalog"} for item in records
+            ):
+                raise ValueError("Packaged discovery or translation smoke failed")
+            evidence["smoke_runs"] += 1
+    (output / "package-evidence.json").write_text(
+        json.dumps(evidence, indent=2), encoding="utf-8"
+    )
+    (output / "build.incomplete").unlink()
+    print(directory)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

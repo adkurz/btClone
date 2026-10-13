@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "Phase 1 external executable discovery only",
+  "minimum_api_version": null,
+  "required_probe": {"command": ["version"], "platform": "windows", "architecture": "amd64"},
+  "tested_versions": [
+    {"version": "1.75.1", "platform": "windows", "architecture": "amd64", "date": "2026-10-13", "evidence": "docs/PHASE1_VALIDATION.md"}
+  ],
+  "capabilities_not_verified": ["config_discovery", "config_management", "encryption", "authenticated_rc", "mounting"],
+  "bundled_executable": false,
+  "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity."
+}

@@ -1,10 +1,13 @@
-# Development script boundary
+# Development scripts
 
-No executable scripts exist yet. Phase 1 introduces documented toolchain,
-quality, localization, and standalone packaging smoke commands for CPython 3.14
-and the latest stable wxPython release, with exact dependency locking.
-Add scripts together with their real behavior
-and validation; do not create success-only placeholders.
+- `check.py`: fail-fast locked Ruff/Pyright/tests/catalog/security/dependency gate.
+- `translations.py`: extract/update/check/compile Babel resources; check rejects
+  drift, missing/fuzzy strings, mismatched placeholders and invalid plural forms.
+- `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
+  build-environment SBOM, forbidden-payload scan and real English/German starts.
+- `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
+  HTTPS downloads/hash/native trust checks into a fresh private test cache;
+  never executes an installer or modifies existing dependencies.
 
-Application packaging must exclude external rclone/WinFsp payloads, test fixtures,
-and secret-bearing local artifacts.
+Run with `uv run --locked python scripts/<script>.py`. See
+[TESTING.md](../docs/TESTING.md) for exact arguments and prerequisites.

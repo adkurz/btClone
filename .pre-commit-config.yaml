@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Locked Ruff checks
+        entry: uv run --locked ruff check
+        language: system
+        types: [python]
+      - id: catalogs
+        name: German catalog coverage
+        entry: uv run --locked python scripts/translations.py check
+        language: system
+        pass_filenames: false

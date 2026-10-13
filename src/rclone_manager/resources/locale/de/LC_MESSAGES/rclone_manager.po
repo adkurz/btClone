@@ -1,0 +1,724 @@
+# German translations for Rclone Manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Rclone Manager
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Rclone Manager 0.1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-13 12:26+0200\n"
+"PO-Revision-Date: 2026-10-13 09:52+0200\n"
+"Last-Translator: Rclone Manager contributors\n"
+"Language: de\n"
+"Language-Team: German\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: main.py:134 ui/controller.py:352
+msgid "Error"
+msgstr "Fehler"
+
+#: main.py:137
+msgid ""
+"The application cannot start safely. No configuration or credentials have"
+" been changed."
+msgstr ""
+"Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
+"wurden nicht verändert."
+
+#: main.py:139 ui/controller.py:355
+msgid "Details"
+msgstr "Details"
+
+#: ui/controller.py:107
+msgid "Working..."
+msgstr "Vorgang läuft..."
+
+#: ui/controller.py:162 ui/frame.py:60
+msgid "Ready"
+msgstr "Bereit"
+
+#: ui/controller.py:201
+#, python-format
+msgid "%(state)s; version: %(version)s; path: %(path)s"
+msgstr "%(state)s; Version: %(version)s; Pfad: %(path)s"
+
+#: ui/controller.py:203
+msgid "Installed (mounting not tested)"
+msgstr "Installiert (Einbindung nicht getestet)"
+
+#: ui/controller.py:206
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: ui/controller.py:219
+msgid ""
+"No rclone has been selected. Choose a verified candidate or browse for an"
+" executable. Configuration management remains unavailable until rclone is"
+" selected."
+msgstr ""
+"Es wurde kein rclone ausgewählt. Wählen Sie einen geprüften Kandidaten "
+"oder suchen Sie eine Programmdatei. Die Konfigurationsverwaltung ist erst"
+" nach Auswahl von rclone verfügbar."
+
+#: ui/controller.py:222
+#, python-format
+msgid ""
+"Path: %(path)s\n"
+"Version: %(version)s\n"
+"State: %(state)s\n"
+"Architecture: %(architecture)s\n"
+"Checked: %(checked)s\n"
+"SHA-256 (change detection only): %(hash)s\n"
+"Ownership: %(ownership)s\n"
+"Only dependency discovery has been verified; configuration and mounting "
+"capabilities have not been tested."
+msgstr ""
+"Pfad: %(path)s\n"
+"Version: %(version)s\n"
+"Status: %(state)s\n"
+"Architektur: %(architecture)s\n"
+"Geprüft: %(checked)s\n"
+"SHA-256 (nur zur Änderungserkennung): %(hash)s\n"
+"Eigentümerschaft: %(ownership)s\n"
+"Nur die Abhängigkeitserkennung wurde geprüft; Konfigurationsverwaltung "
+"und Einbindung wurden noch nicht getestet."
+
+#: ui/controller.py:230
+msgid "Application-assisted external installation"
+msgstr "Mit der Anwendung eingerichtete externe Installation"
+
+#: ui/controller.py:232
+msgid "External installation"
+msgstr "Externe Installation"
+
+#: ui/controller.py:278
+msgid "Review details"
+msgstr "Details anzeigen"
+
+#: ui/controller.py:279
+msgid "Use selected rclone"
+msgstr "Ausgewähltes rclone verwenden"
+
+#: ui/controller.py:298
+msgid "Choose an existing rclone executable"
+msgstr "Vorhandene rclone-Programmdatei auswählen"
+
+#: ui/controller.py:299
+msgid "Windows executables (*.exe)|*.exe"
+msgstr "Windows-Programmdateien (*.exe)|*.exe"
+
+#: ui/controller.py:330
+msgid "Preferences saved. Close and reopen to apply the language."
+msgstr ""
+"Einstellungen gespeichert. Schließen und öffnen Sie die Anwendung erneut,"
+" um die Sprache anzuwenden."
+
+#: ui/controller.py:354
+#, python-format
+msgid "Safe diagnostic code: %(code)s"
+msgstr "Sicherer Diagnosecode: %(code)s"
+
+#: ui/controller.py:363
+msgid "Help"
+msgstr "Hilfe"
+
+#: ui/controller.py:365
+msgid ""
+"Select an installed rclone executable and check dependencies. Use "
+"Preferences to save the interface language. Activity keeps recent results"
+" and errors."
+msgstr ""
+"Wählen Sie eine installierte rclone-Programmdatei und prüfen Sie die "
+"Abhängigkeiten. Unter Einstellungen speichern Sie die Oberflächensprache."
+" Aktivitäten enthält die letzten Ergebnisse und Fehler."
+
+#: ui/controller.py:368
+msgid ""
+"F5 / Ctrl+R: check again\n"
+"Ctrl+L: Activity\n"
+"Ctrl+,: Preferences\n"
+"Shift+F10 / Menu key: row actions\n"
+"Enter: review details\n"
+"Alt+F4: close"
+msgstr ""
+"F5 / Strg+R: erneut prüfen\n"
+"Strg+L: Aktivitäten\n"
+"Strg+,: Einstellungen\n"
+"Umschalt+F10 / Menütaste: Zeilenaktionen\n"
+"Eingabetaste: Details anzeigen\n"
+"Alt+F4: schließen"
+
+#: ui/controller.py:370
+msgid "Keyboard shortcuts"
+msgstr "Tastenkombinationen"
+
+#: ui/controller.py:381
+msgid "Closing; waiting for the current check to stop..."
+msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
+
+#: ui/frame.py:14
+msgid "Rclone Manager"
+msgstr "Rclone Manager"
+
+#: ui/frame.py:22
+msgid "Dependencies"
+msgstr "Abhängigkeiten"
+
+#: ui/frame.py:23
+msgid "Activity"
+msgstr "Aktivitäten"
+
+#: ui/frame.py:24
+msgid "Preferences"
+msgstr "Einstellungen"
+
+#: ui/frame.py:35
+msgid "Check &again\tF5"
+msgstr "Erneut &prüfen\tF5"
+
+#: ui/frame.py:36
+msgid "&Browse for rclone.exe..."
+msgstr "rclone.exe &suchen..."
+
+#: ui/frame.py:37
+msgid "&Activity\tCtrl+L"
+msgstr "&Aktivitäten\tCtrl+L"
+
+#: ui/frame.py:38
+msgid "&Preferences\tCtrl+,"
+msgstr "&Einstellungen\tCtrl+,"
+
+#: ui/frame.py:39
+msgid "E&xit\tAlt+F4"
+msgstr "&Beenden\tAlt+F4"
+
+#: ui/frame.py:43
+msgid "&Help\tF1"
+msgstr "&Hilfe\tF1"
+
+#: ui/frame.py:45
+msgid "&File"
+msgstr "&Datei"
+
+#: ui/frame.py:46
+msgid "&Help"
+msgstr "&Hilfe"
+
+#: ui/frame.py:67
+msgid "Rclone candidates (select a row to review or use it)"
+msgstr "Rclone-Kandidaten (Zeile zum Anzeigen oder Verwenden auswählen)"
+
+#: ui/frame.py:74
+msgid "Executable path"
+msgstr "Programmpfad"
+
+#: ui/frame.py:74
+msgid "Version"
+msgstr "Version"
+
+#: ui/frame.py:74
+msgid "State"
+msgstr "Status"
+
+#: ui/frame.py:80
+msgid "Selected rclone and check details"
+msgstr "Ausgewähltes rclone und Prüfergebnis"
+
+#: ui/frame.py:91
+msgid "WinFsp installation"
+msgstr "WinFsp-Installation"
+
+#: ui/frame.py:101
+msgid ""
+"WinFsp is required for mounting. Installation presence does not verify "
+"mount functionality."
+msgstr ""
+"WinFsp wird zum Einbinden benötigt. Eine vorhandene Installation "
+"bestätigt keine funktionierende Einbindung."
+
+#: ui/frame.py:109
+msgid "&Browse..."
+msgstr "&Suchen..."
+
+#: ui/frame.py:110
+msgid "&Use selected rclone"
+msgstr "Ausgewähltes rclone &verwenden"
+
+#: ui/frame.py:111
+msgid "&Check again"
+msgstr "Erneut &prüfen"
+
+#: ui/frame.py:112
+msgid "Rclone instructions"
+msgstr "Rclone-Anleitung"
+
+#: ui/frame.py:113
+msgid "WinFsp instructions"
+msgstr "WinFsp-Anleitung"
+
+#: ui/frame.py:114
+msgid "Install rclone..."
+msgstr "rclone installieren..."
+
+#: ui/frame.py:115
+msgid "Install WinFsp..."
+msgstr "WinFsp installieren..."
+
+#: ui/frame.py:116
+msgid "Cancel download"
+msgstr "Download abbrechen"
+
+#: ui/frame.py:124
+msgid "Installation progress and result"
+msgstr "Installationsfortschritt und Ergebnis"
+
+#: ui/frame.py:144
+msgid "Recent activity (selectable; newest entries at the end)"
+msgstr "Letzte Aktivitäten (Text auswählbar; neueste Einträge am Ende)"
+
+#: ui/frame.py:159
+msgid "&Interface language"
+msgstr "&Oberflächensprache"
+
+#: ui/frame.py:165
+msgid "System default"
+msgstr "Systemstandard"
+
+#: ui/frame.py:172
+msgid ""
+"Language changes apply after you close and reopen the application. It "
+"will not restart automatically."
+msgstr ""
+"Sprachänderungen gelten nach dem Schließen und erneuten Öffnen der "
+"Anwendung. Sie startet nicht automatisch neu."
+
+#: ui/frame.py:177
+msgid "&Save preferences"
+msgstr "Einstellungen &speichern"
+
+#: ui/installation_controller.py:68
+msgid "Checking installation evidence..."
+msgstr "Installationsnachweise werden geprüft..."
+
+#: ui/installation_controller.py:69
+msgid "Downloading..."
+msgstr "Download läuft..."
+
+#: ui/installation_controller.py:70
+msgid "Verifying hash and installer trust..."
+msgstr ""
+"Prüfsumme und Vertrauenswürdigkeit des Installationsprogramms werden "
+"geprüft..."
+
+#: ui/installation_controller.py:71
+msgid "Validating and extracting the archive..."
+msgstr "Archiv wird geprüft und entpackt..."
+
+#: ui/installation_controller.py:73
+msgid ""
+"Installing. For WinFsp, respond to UAC and use Cancel in the Windows "
+"installer if needed."
+msgstr ""
+"Installation läuft. Beantworten Sie bei WinFsp die UAC-Abfrage und "
+"verwenden Sie bei Bedarf Abbrechen im Windows-Installationsprogramm."
+
+#: ui/installation_controller.py:76
+msgid "Cancellation requested; waiting for the download to stop..."
+msgstr "Abbruch angefordert; es wird auf das Ende des Downloads gewartet..."
+
+#: ui/installation_controller.py:79
+msgid ""
+"Installation cancelled. Existing installations and preferences were "
+"preserved."
+msgstr ""
+"Installation abgebrochen. Vorhandene Installationen und Einstellungen "
+"wurden beibehalten."
+
+#: ui/installation_controller.py:82
+msgid ""
+"WinFsp installation requires a Windows restart. Restart when convenient, "
+"then check again. Mounting remains unavailable."
+msgstr ""
+"Die WinFsp-Installation erfordert einen Windows-Neustart. Starten Sie zu "
+"einem geeigneten Zeitpunkt neu und prüfen Sie anschließend erneut. "
+"Einbinden bleibt nicht verfügbar."
+
+#: ui/installation_controller.py:85
+msgid ""
+"Installation verified. Select the installed rclone explicitly; mounting "
+"has not been tested."
+msgstr ""
+"Installation geprüft. Wählen Sie das installierte rclone ausdrücklich "
+"aus; Einbinden wurde noch nicht getestet."
+
+#: ui/installation_controller.py:88
+msgid ""
+"Installation failed. Review Activity for the safe error and recovery "
+"steps."
+msgstr ""
+"Installation fehlgeschlagen. Unter Aktivitäten finden Sie den sicheren "
+"Fehlerhinweis und die Wiederherstellungsschritte."
+
+#: ui/installation_controller.py:91
+msgid ""
+"Installation outcome is unknown. Staging and journal evidence were "
+"retained. Finish the Windows installer, restart Windows if required, then"
+" check again. No installation will be repeated automatically."
+msgstr ""
+"Installationsergebnis unbekannt. Arbeitsdateien und Journalnachweise "
+"wurden beibehalten. Schließen Sie das Windows-Installationsprogramm ab, "
+"starten Sie Windows bei Bedarf neu und prüfen Sie erneut. Die "
+"Installation wird nicht automatisch wiederholt."
+
+#: ui/installation_controller.py:99
+#, python-format
+msgid "Downloaded %(bytes)s bytes; total unknown."
+msgstr "%(bytes)s Bytes heruntergeladen; Gesamtgröße unbekannt."
+
+#: ui/installation_controller.py:101
+#, python-format
+msgid "Downloaded %(bytes)s of %(total)s bytes."
+msgstr "%(bytes)s von %(total)s Bytes heruntergeladen."
+
+#: ui/installation_dialog.py:13
+msgid "Review dependency installation"
+msgstr "Installation der Abhängigkeit prüfen"
+
+#: ui/installation_dialog.py:21
+msgid ""
+"Installation requires your consent. The application stays unelevated and "
+"does not change the global PATH. Existing installations are preserved."
+msgstr ""
+"Die Installation erfordert Ihre Zustimmung. Die Anwendung läuft weiterhin"
+" ohne Administratorrechte und ändert den globalen PATH nicht. Vorhandene "
+"Installationen werden beibehalten."
+
+#: ui/installation_dialog.py:27
+msgid "Version, source and destination"
+msgstr "Version, Quelle und Ziel"
+
+#: ui/installation_dialog.py:35
+#, python-format
+msgid ""
+"Dependency: %(dependency)s\n"
+"Version: %(version)s\n"
+"Download source: %(source)s\n"
+"Destination: %(destination)s\n"
+"SHA-256: %(hash)s"
+msgstr ""
+"Abhängigkeit: %(dependency)s\n"
+"Version: %(version)s\n"
+"Downloadquelle: %(source)s\n"
+"Ziel: %(destination)s\n"
+"SHA-256: %(hash)s"
+
+#: ui/installation_dialog.py:49
+msgid ""
+"WinFsp uses the signed Windows installer with its full interface and a "
+"UAC prompt. Review its license and cancel there if needed. Windows may "
+"require a restart; this application will not restart it automatically."
+msgstr ""
+"WinFsp verwendet das signierte Windows-Installationsprogramm mit "
+"vollständiger Oberfläche und UAC-Abfrage. Prüfen Sie die Lizenz und "
+"brechen Sie bei Bedarf dort ab. Windows kann einen Neustart erfordern; "
+"diese Anwendung startet es nicht automatisch neu."
+
+#: ui/installation_dialog.py:53
+msgid ""
+"Rclone will be installed separately in your local Programs directory. "
+"Download cancellation preserves existing installations. After "
+"installation, explicitly select the verified executable."
+msgstr ""
+"Rclone wird separat in Ihrem lokalen Programs-Verzeichnis installiert. "
+"Beim Downloadabbruch bleiben vorhandene Installationen erhalten. Wählen "
+"Sie nach der Installation die geprüfte ausführbare Datei ausdrücklich "
+"aus."
+
+#: ui/installation_dialog.py:59
+msgid "Download and install"
+msgstr "Herunterladen und installieren"
+
+#: ui/installation_dialog.py:60
+msgid "Not now"
+msgstr "Jetzt nicht"
+
+#: ui/messages.py:10
+msgid "No error."
+msgstr "Kein Fehler."
+
+#: ui/messages.py:12
+msgid ""
+"The dependency is missing. Browse for rclone or open the official "
+"instructions, then check again."
+msgstr ""
+"Die Abhängigkeit fehlt. Suchen Sie rclone oder öffnen Sie die offizielle "
+"Anleitung und prüfen Sie anschließend erneut."
+
+#: ui/messages.py:15
+msgid ""
+"Choose an absolute local path to an existing executable. Network paths "
+"are not supported."
+msgstr ""
+"Wählen Sie einen absoluten lokalen Pfad zu einer vorhandenen "
+"Programmdatei. Netzwerkpfade werden nicht unterstützt."
+
+#: ui/messages.py:18
+msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
+msgstr ""
+"Die Datei ist kein Windows-x64-Programm. Wählen Sie die "
+"Windows-x64-Version."
+
+#: ui/messages.py:21
+msgid ""
+"The program did not report a valid Windows x64 rclone version. Choose "
+"another executable."
+msgstr ""
+"Das Programm hat keine gültige Windows-x64-rclone-Version gemeldet. "
+"Wählen Sie eine andere Programmdatei."
+
+#: ui/messages.py:24
+msgid "The dependency check timed out. Check the executable and try again."
+msgstr ""
+"Die Abhängigkeitsprüfung hat das Zeitlimit überschritten. Prüfen Sie die "
+"Programmdatei und versuchen Sie es erneut."
+
+#: ui/messages.py:27
+msgid ""
+"The operation was cancelled. Existing installations and preferences were "
+"preserved."
+msgstr ""
+"Der Vorgang wurde abgebrochen. Vorhandene Installationen und "
+"Einstellungen wurden beibehalten."
+
+#: ui/messages.py:30
+msgid "The program produced too much output. Choose a valid rclone executable."
+msgstr ""
+"Das Programm hat zu viele Ausgaben erzeugt. Wählen Sie eine gültige "
+"rclone-Programmdatei."
+
+#: ui/messages.py:33
+msgid "The executable changed during verification. Check again before using it."
+msgstr ""
+"Die Programmdatei wurde während der Prüfung verändert. Prüfen Sie sie vor"
+" der Verwendung erneut."
+
+#: ui/messages.py:36
+msgid ""
+"The dependency could not be checked. Verify file access and installation,"
+" then try again."
+msgstr ""
+"Die Abhängigkeit konnte nicht geprüft werden. Prüfen Sie Dateizugriff und"
+" Installation und versuchen Sie es erneut."
+
+#: ui/messages.py:39
+msgid ""
+"Settings could not be read or saved safely. Preserve the settings "
+"directory and backups; check permissions or restore a known-good copy "
+"while the application is closed."
+msgstr ""
+"Die Einstellungen konnten nicht sicher gelesen oder gespeichert werden. "
+"Bewahren Sie das Einstellungsverzeichnis und Sicherungen auf. Prüfen Sie "
+"die Berechtigungen oder stellen Sie bei geschlossener Anwendung eine "
+"intakte Kopie wieder her."
+
+#: ui/messages.py:42
+msgid "The operation failed unexpectedly. Review Activity and try again."
+msgstr ""
+"Der Vorgang ist unerwartet fehlgeschlagen. Prüfen Sie Aktivitäten und "
+"versuchen Sie es erneut."
+
+#: ui/messages.py:45
+msgid ""
+"The running application could not be activated. Check its window or wait "
+"for it to finish starting, then try again. A second instance has not been"
+" opened."
+msgstr ""
+"Die laufende Anwendung konnte nicht aktiviert werden. Prüfen Sie ihr "
+"Fenster oder warten Sie, bis sie gestartet ist, und versuchen Sie es "
+"erneut. Es wurde keine zweite Instanz geöffnet."
+
+#: ui/messages.py:48
+msgid ""
+"The verified download could not complete. Check your connection or use an"
+" existing installation. No installer was started; retry when ready."
+msgstr ""
+"Der geprüfte Download konnte nicht abgeschlossen werden. Prüfen Sie Ihre "
+"Verbindung oder verwenden Sie eine vorhandene Installation. Es wurde kein"
+" Installationsprogramm gestartet; versuchen Sie es später erneut."
+
+#: ui/messages.py:51
+msgid ""
+"The artifact or source manifest failed verification. No installer was "
+"started. Preserve the safe error code and obtain a reviewed application "
+"update; do not bypass verification."
+msgstr ""
+"Die Datei oder das Quellenmanifest hat die Prüfung nicht bestanden. Es "
+"wurde kein Installationsprogramm gestartet. Bewahren Sie den sicheren "
+"Fehlercode auf und beziehen Sie ein geprüftes Anwendungsupdate; umgehen "
+"Sie die Prüfung nicht."
+
+#: ui/messages.py:54
+msgid ""
+"The archive contains an invalid or unsafe layout. No executable was "
+"installed. Use an existing verified installation or a reviewed "
+"application update."
+msgstr ""
+"Das Archiv enthält eine ungültige oder unsichere Struktur. Es wurde keine"
+" ausführbare Datei installiert. Verwenden Sie eine vorhandene geprüfte "
+"Installation oder ein geprüftes Anwendungsupdate."
+
+#: ui/messages.py:57
+msgid ""
+"The installer signature or publisher failed verification. The installer "
+"was not started. Use only the reviewed official release."
+msgstr ""
+"Die Signatur oder der Herausgeber des Installationsprogramms hat die "
+"Prüfung nicht bestanden. Das Installationsprogramm wurde nicht gestartet."
+" Verwenden Sie ausschließlich die geprüfte offizielle Veröffentlichung."
+
+#: ui/messages.py:60
+msgid ""
+"Windows could not establish installer trust or revocation status. The "
+"installer was not started. Check network access and Windows certificate "
+"services, then retry."
+msgstr ""
+"Windows konnte die Vertrauenswürdigkeit oder den Zertifikatssperrstatus "
+"des Installationsprogramms nicht feststellen. Es wurde nicht gestartet. "
+"Prüfen Sie den Netzwerkzugriff und die Windows-Zertifikatsdienste und "
+"versuchen Sie es erneut."
+
+#: ui/messages.py:63
+msgid ""
+"The installation destination already exists or could not be used safely. "
+"It was not overwritten. Browse for an existing executable or check "
+"directory permissions."
+msgstr ""
+"Das Installationsziel ist bereits vorhanden oder konnte nicht sicher "
+"verwendet werden. Es wurde nicht überschrieben. Wählen Sie eine "
+"vorhandene ausführbare Datei oder prüfen Sie die "
+"Verzeichnisberechtigungen."
+
+#: ui/messages.py:66
+msgid ""
+"An existing installation or uncertain dependency state prevents assisted "
+"installation. Select the existing executable or use its original "
+"installer or package manager for repair."
+msgstr ""
+"Eine vorhandene Installation oder ein unklarer Abhängigkeitsstatus "
+"verhindert die unterstützte Installation. Wählen Sie die vorhandene "
+"ausführbare Datei oder verwenden Sie das ursprüngliche "
+"Installationsprogramm beziehungsweise den Paketmanager zur Reparatur."
+
+#: ui/messages.py:69
+msgid ""
+"Windows elevation was declined. The installer was not started. Try again "
+"only when you want to authorize the official installer."
+msgstr ""
+"Die Anforderung von Administratorrechten wurde abgelehnt. Das "
+"Installationsprogramm wurde nicht gestartet. Versuchen Sie es erst "
+"erneut, wenn Sie das offizielle Installationsprogramm autorisieren "
+"möchten."
+
+#: ui/messages.py:72
+msgid ""
+"Windows Installer did not complete successfully. Review its own message "
+"and check dependencies again. Existing installations and preferences were"
+" not overwritten by the manager."
+msgstr ""
+"Windows Installer wurde nicht erfolgreich abgeschlossen. Prüfen Sie seine"
+" Meldung und anschließend die Abhängigkeiten erneut. Der Manager hat "
+"vorhandene Installationen und Einstellungen nicht überschrieben."
+
+#: ui/messages.py:75
+msgid ""
+"The installation outcome is unknown. Evidence was retained and automatic "
+"installation is blocked. Finish the original Windows installer and "
+"restart Windows if needed, then check again. Preserve staging and the "
+"installation journal for recovery."
+msgstr ""
+"Das Installationsergebnis ist unbekannt. Nachweise wurden beibehalten und"
+" die automatische Installation ist gesperrt. Schließen Sie das "
+"ursprüngliche Windows-Installationsprogramm ab und starten Sie Windows "
+"bei Bedarf neu. Prüfen Sie anschließend erneut. Bewahren Sie "
+"Arbeitsdateien und das Installationsjournal zur Wiederherstellung auf."
+
+#: ui/messages.py:78
+msgid ""
+"Owned staging could not be cleaned safely. It was retained. Close other "
+"programs using it, preserve the installation journal, and check again; do"
+" not delete unrelated files."
+msgstr ""
+"Die eigenen Arbeitsdateien konnten nicht sicher bereinigt werden und "
+"wurden beibehalten. Schließen Sie andere Programme, die darauf zugreifen,"
+" bewahren Sie das Installationsjournal auf und prüfen Sie erneut; löschen"
+" Sie keine fremden Dateien."
+
+#: ui/messages.py:86
+msgid "Not checked"
+msgstr "Nicht geprüft"
+
+#: ui/messages.py:87
+msgid "Missing"
+msgstr "Fehlt"
+
+#: ui/messages.py:88
+msgid "Verified for dependency discovery"
+msgstr "Für Abhängigkeitserkennung geprüft"
+
+#: ui/messages.py:89
+msgid "Invalid"
+msgstr "Ungültig"
+
+#: ui/messages.py:90
+msgid "Check failed"
+msgstr "Prüfung fehlgeschlagen"
+
+#: ui/messages.py:96
+msgid "Application started."
+msgstr "Anwendung gestartet."
+
+#: ui/messages.py:97
+msgid "Dependency check completed."
+msgstr "Abhängigkeitsprüfung abgeschlossen."
+
+#: ui/messages.py:98
+msgid "The verified rclone selection was saved."
+msgstr "Die geprüfte rclone-Auswahl wurde gespeichert."
+
+#: ui/messages.py:99
+msgid "The dependency installation offer was reviewed."
+msgstr "Das Installationsangebot für die Abhängigkeit wurde geprüft."
+
+#: ui/messages.py:100
+msgid "Dependency installation completed and was verified."
+msgstr "Die Installation der Abhängigkeit wurde abgeschlossen und geprüft."
+
+#: ui/messages.py:102
+msgid ""
+"Preferences saved. Language changes apply after you close and reopen the "
+"application."
+msgstr ""
+"Einstellungen gespeichert. Sprachänderungen gelten nach dem Schließen und"
+" erneuten Öffnen der Anwendung."
+
+#: ui/messages.py:104
+msgid "An operation failed."
+msgstr "Ein Vorgang ist fehlgeschlagen."
+
+#: ui/messages.py:106
+msgid ""
+"The German catalog is missing or damaged. English is being used. Repair "
+"the application resources."
+msgstr ""
+"Der deutsche Katalog fehlt oder ist beschädigt. Englisch wird verwendet. "
+"Reparieren Sie die Anwendungsressourcen."
+
+#~ msgid "The check was cancelled."
+#~ msgstr "Die Prüfung wurde abgebrochen."
+

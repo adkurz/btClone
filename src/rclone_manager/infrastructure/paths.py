@@ -1,0 +1,112 @@
+"""Current-user local application state, separate from external configurations."""
+
+import ctypes
+import os
+from ctypes import wintypes
+from pathlib import Path
+
+import pywintypes
+import win32api
+import win32con
+import win32file
+import win32security
+
+from rclone_manager.domain.models import Issue, OperationError
+
+
+def user_sid() -> str:
+    token = win32security.OpenProcessToken(
+        win32api.GetCurrentProcess(), win32con.TOKEN_QUERY
+    )
+    try:
+        sid, _ = win32security.GetTokenInformation(token, win32security.TokenUser)
+        return win32security.ConvertSidToStringSid(sid)
+    finally:
+        token.Close()
+
+
+def private_descriptor() -> pywintypes.SECURITY_DESCRIPTOR:
+    """An inheritable protected DACL: current user and SYSTEM only."""
+    return win32security.ConvertStringSecurityDescriptorToSecurityDescriptor(
+        f"D:P(A;OICI;FA;;;{user_sid()})(A;OICI;FA;;;SY)",
+        win32security.SDDL_REVISION_1,
+    )
+
+
+def state_directory() -> Path:
+    """Use the Windows known folder, not a possibly hostile environment override."""
+    buffer = ctypes.create_unicode_buffer(32768)
+    folder_path = ctypes.WinDLL("shell32", use_last_error=True).SHGetFolderPathW
+    folder_path.argtypes = [
+        wintypes.HWND,
+        ctypes.c_int,
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        wintypes.LPWSTR,
+    ]
+    folder_path.restype = ctypes.c_long
+    if folder_path(None, 0x001C, None, 0, buffer) != 0:
+        raise OperationError(Issue.STATE_STORAGE)
+    root = Path(buffer.value)
+    return root / "RcloneManager"
+
+
+def prepare_directory(path: Path) -> None:
+    """Reject remote/reparse storage and restrict newly created application state.
+
+    This directory holds nonsecret settings only. Sensitive config/credential
+    workflows are deliberately not introduced in Phase 1.
+    """
+    try:
+        if not path.is_absolute() or str(path).startswith("\\\\"):
+            raise OperationError(Issue.STATE_STORAGE)
+        for parent in (*reversed(path.parents), path):
+            if parent.exists():
+                attributes = win32api.GetFileAttributes(str(parent))
+                if attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
+                    raise OperationError(Issue.STATE_STORAGE)
+        drive = str(path.anchor)
+        if win32api.GetVolumeInformation(drive)[4] != "NTFS":
+            raise OperationError(Issue.STATE_STORAGE)
+        if not path.exists():
+            attributes = win32security.SECURITY_ATTRIBUTES()
+            attributes.SECURITY_DESCRIPTOR = private_descriptor()
+            # CreateDirectory applies the DACL at creation, with no permissive gap.
+            win32file.CreateDirectory(str(path), attributes)
+        if not path.is_dir():
+            raise OperationError(Issue.STATE_STORAGE)
+        # Existing directories are inspected, never silently given new permissions.
+        sd = win32security.GetFileSecurity(
+            str(path),
+            win32security.OWNER_SECURITY_INFORMATION
+            | win32security.DACL_SECURITY_INFORMATION,
+        )
+        if (
+            win32security.ConvertSidToStringSid(sd.GetSecurityDescriptorOwner())
+            != user_sid()
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        acl = sd.GetSecurityDescriptorDacl()
+        allowed = {user_sid(), "S-1-5-18"}
+        if acl is None:
+            raise OperationError(Issue.STATE_STORAGE)
+        for index in range(acl.GetAceCount()):
+            header, _mask, sid = acl.GetAce(index)
+            if header[0] != win32security.ACCESS_ALLOWED_ACE_TYPE:
+                raise OperationError(Issue.STATE_STORAGE)
+            if win32security.ConvertSidToStringSid(sid) not in allowed:
+                raise OperationError(Issue.STATE_STORAGE)
+    except (OSError, win32api.error) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def verify_leaf(path: Path) -> None:
+    """Refuse linked SQLite files/sidecars before opening them."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        leaf = Path(str(path) + suffix)
+        if leaf.exists() and (
+            not leaf.is_file()
+            or leaf.stat().st_file_attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
+            or os.stat(leaf).st_nlink != 1
+        ):
+            raise OperationError(Issue.STATE_STORAGE)

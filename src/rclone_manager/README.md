@@ -1,13 +1,6 @@
-# Source boundary
+# Source boundaries
 
-This directory reserves the future `rclone_manager` package location. It currently
-contains no Python modules and is not an installed or runnable application.
-
-The `domain`, `application`, `infrastructure`, and `ui` boundaries follow
-[ARCHITECTURE.md](../../docs/ARCHITECTURE.md). Add concrete modules incrementally
-with working behavior and relevant tests. Package initialization and a real
-entry point belong to Phase 1.
-
-`resources/locale` reserves the plan's Babel/gettext resource location. Create
-the `rclone_manager` POT, German PO, compiled MO, and verified resource lookup
-when Phase 1 introduces actual application messages; there are no catalogs yet.
+The runnable Phase 1 package is described in [architecture](../../docs/ARCHITECTURE.md).
+The composition root is `main.py`; `python -m rclone_manager` starts real adapters.
+Domain/services remain independent of wx; only the GUI thread touches controls.
+No later-phase production mocks or future-feature tabs are included.

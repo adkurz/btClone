@@ -1,11 +1,8 @@
-# Architecture decision records
+# Architecture decisions
 
-No implementation ADR has been accepted yet. The existing
-[implementation plan](../IMPLEMENTATION_PLAN.md) and [AGENTS.md](../../AGENTS.md)
-remain the requirements; this directory does not supersede them.
+- [0001: Native runtime and bounded dependency discovery](0001-phase1-runtime.md)
+- [0002: Verified external dependency installation](0002-dependency-installation.md)
 
-Add numbered Markdown records when a significant implementation decision needs
-a durable rationale. Include status, date, context, decision, alternatives,
-consequences, relevant phase, and actual validation evidence. Distinguish proposed
-decisions from accepted ones and unresolved experiments from verified behavior.
-
+The [implementation plan](../IMPLEMENTATION_PLAN.md) and
+[AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;
+actual acceptance evidence lives in the phase reports.

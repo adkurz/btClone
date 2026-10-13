@@ -1,10 +1,26 @@
-# Test boundary
+# Tests
 
-No application tests exist yet. Add unit, integration, security, accessibility,
-and fixture subdirectories only as their real tests arrive, following
-[TESTING.md](../docs/TESTING.md) and the implementation plan.
+Run `uv run --locked python scripts/check.py` from the repository root.
+See [verification](../docs/TESTING.md) for individual commands and evidence.
+Native/Windows tests use disposable local fixture directories and real processes.
+Mocks/fakes are restricted to negative-path test fixtures. Tests never use
+production rclone configs, credential entries or cloud accounts. Screen-reader
+and clean-machine acceptance are separate from automated native tests.
 
-Fakes and recorded responses belong only in tests. Integration fixtures use
-disposable files, isolated test accounts, and unique credential namespaces.
-Dependency/driver installation testing requires disposable Windows environments.
-Keep secret-bearing fixture files out of version control and release artifacts.
+## Packaging migration coverage
+
+`test_package.py` rejects missing Onedir/native/catalog resources, unexpected
+runtime ZIP members, external payloads, linked output paths, overwrite attempts
+and failed-build delivery. `test_frozen_runtime.py` exercises actual Windows DLL
+search reset/native imports in an isolated process and fails closed on loader
+registration/reset errors. Real build/English/German starts are separate from
+these fixtures and run through `scripts/package.py --smoke`.
+
+## Phase 2
+
+Install tests cover TLS redirects/size/hash/cancellation, complete ZIP validation,
+private journal serialization, safe fixed-leaf cleanup/held identities, existing
+installation preservation, MSI outcome/reboot reconciliation and native consent/
+progress/explicit selection. Read-only actual trust and isolated real rclone
+installation tests require reviewed cached artifacts; prepare them as documented
+in TESTING.md. API fixtures never substitute for real MSI/UAC/driver acceptance.

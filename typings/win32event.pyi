@@ -1,0 +1,13 @@
+from pywintypes import HANDLE, SECURITY_ATTRIBUTES
+
+WAIT_OBJECT_0: int
+
+def CreateMutex(attributes: SECURITY_ATTRIBUTES, owner: bool, name: str) -> HANDLE: ...
+def CreateEvent(
+    attributes: SECURITY_ATTRIBUTES | None,
+    manual: bool,
+    initial: bool,
+    name: str | None,
+) -> HANDLE: ...
+def WaitForSingleObject(handle: HANDLE, timeout: int) -> int: ...
+def ResetEvent(handle: HANDLE) -> None: ...

@@ -1,0 +1,92 @@
+"""Immutable nonsecret state exchanged across worker and GUI boundaries."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Protocol
+
+
+class Language(StrEnum):
+    SYSTEM = "system"
+    ENGLISH = "en"
+    GERMAN = "de"
+
+
+class State(StrEnum):
+    NOT_CHECKED = "not_checked"
+    MISSING = "missing"
+    READY = "ready"
+    INVALID = "invalid"
+    FAILED = "failed"
+
+
+class Issue(StrEnum):
+    NONE = "none"
+    MISSING = "missing"
+    PATH = "path"
+    ARCHITECTURE = "architecture"
+    VERSION = "version"
+    TIMEOUT = "timeout"
+    CANCELLED = "cancelled"
+    OUTPUT_LIMIT = "output_limit"
+    CHANGED = "changed"
+    CHECK_FAILED = "check_failed"
+    STATE_STORAGE = "state_storage"
+    UNEXPECTED = "unexpected"
+    ACTIVATION = "activation"
+    DOWNLOAD = "download"
+    HASH = "hash"
+    ARCHIVE = "archive"
+    SIGNATURE = "signature"
+    TRUST_UNAVAILABLE = "trust_unavailable"
+    DESTINATION = "destination"
+    ALREADY_INSTALLED = "already_installed"
+    ELEVATION = "elevation"
+    INSTALLER = "installer"
+    OUTCOME_UNKNOWN = "outcome_unknown"
+    CLEANUP = "cleanup"
+
+
+@dataclass(frozen=True)
+class Assessment:
+    state: State = State.NOT_CHECKED
+    issue: Issue = Issue.NONE
+    path: str = ""
+    version: str = ""
+    architecture: str = ""
+    sha256: str = ""
+    identity: str = ""
+    checked_at: str = ""
+    ownership: str = "external"
+
+
+@dataclass(frozen=True)
+class Settings:
+    language: Language = Language.SYSTEM
+    selected: Assessment | None = None
+    revision: int = 0
+
+
+@dataclass(frozen=True)
+class Discovery:
+    candidates: tuple[Assessment, ...]
+    winfsp: Assessment
+    selected: Assessment | None
+
+
+class OperationError(Exception):
+    """Carries a safe code only; raw OS/subprocess diagnostics are never UI text."""
+
+    def __init__(self, issue: Issue) -> None:
+        self.issue = issue
+        super().__init__(issue.value)
+
+
+class SettingsRepository(Protocol):
+    def load(self) -> Settings: ...
+    def save(self, settings: Settings) -> Settings: ...
+
+
+class DependencyProbe(Protocol):
+    def rclone(self, path: str) -> Assessment: ...
+    def candidates(self) -> tuple[str, ...]: ...
+    def winfsp(self) -> Assessment: ...

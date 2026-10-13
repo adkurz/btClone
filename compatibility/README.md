@@ -1,10 +1,10 @@
 # External-rclone compatibility evidence
 
-No executable version or minimum API baseline has been established. Add
-`rclone.json` only with actual tested versions, operation-specific capability
-requirements, and evidence from the selected external executable.
+[rclone.json](rclone.json) records actual Phase 1 discovery evidence, not a
+bundled pin. Real external Windows x64 rclone 1.75.1 was tested with bounded
+version probes and restart/selection tests. Other binaries must pass the same
+operation-specific probes; a different version is not rejected solely by number.
 
-This is not a vendor directory or a bundled binary pin. Approved assisted-install
-artifacts belong in the later resource manifest and require real provenance and
-trust validation. Neither rclone nor WinFsp payloads belong in application
-artifacts. See [the plan](../docs/IMPLEMENTATION_PLAN.md#21-external-rclone-discovery-ownership-and-compatibility).
+No configuration, encryption, authenticated RC or mounting baseline is claimed.
+Later phases must extend this file with actual integration evidence. Approved
+installation artifacts belong to Phase 2; neither dependency may be bundled.
