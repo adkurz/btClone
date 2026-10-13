@@ -49,6 +49,7 @@ def record(logger: Logger, code: str, issue: Issue = Issue.NONE) -> Activity:
         "catalog",
         "installation_review",
         "installation",
+        "configuration",
     }:
         raise ValueError("Unknown activity code")
     event = Activity(datetime.now(UTC), code, issue)
@@ -82,6 +83,7 @@ def history(directory: Path) -> tuple[Activity, ...]:
                 "catalog",
                 "installation_review",
                 "installation",
+                "configuration",
             }:
                 continue
             events.append(

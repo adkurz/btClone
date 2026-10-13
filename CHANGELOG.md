@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Phase 3: configurations, protection and recovery
+
+- Added native English/German source selection, direct default/explicit use,
+  optional private creation/import, actual protection/readiness and redacted
+  remote metadata. Opening preserves existing bytes, permissions and passwords.
+- Added UUID-bound immutable launch contexts, exact rclone-led default discovery,
+  approved location snapshots and explicit review of external/source changes.
+  Plaintext operations never require keyring, credentials or password helpers.
+- Added lazy explicit Windows WinVaultKeyring with same-user local persistence,
+  immutable password generations and a registered-reference private-pipe helper
+  that works in the windowed package without storing secrets in arguments,
+  environment values, SQLite, diagnostics or password files.
+- Added authenticated bounded loopback RC, real rclone save/conversion/rotation,
+  mode-preserving backups/exports, verified restore and explicit missing-file/
+  missing-credential recovery. Private candidates, held file identities and
+  durable intent retain unknown outcomes instead of overwriting newer data.
+- Added native process Job ownership, bounded descendant cleanup, exact backup
+  deletion authority and retained credential generations. Configuration protection
+  changes preserve crypt fields, token values and unknown backend options.
+- Added real source/native/package and failure regressions, both-language
+  workflows, catalog validation and packaged encrypted helper verification.
+  Included the pywin32 timezone dependency needed by held file inspection.
+- Recorded implementation completion with manual fresh-login, NVDA/JAWS,
+  scaling/high-contrast and clean-machine acceptance explicitly pending.
+
 ### Compact installation UI
 
 - Replaced the permanent dependency selector with a native status overview and

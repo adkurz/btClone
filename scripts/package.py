@@ -45,6 +45,9 @@ def build_command(output: Path, work: Path) -> list[str]:
         f"--paths={ROOT / 'src'}",
         "--hidden-import=keyring.backends.Windows",
         "--hidden-import=win32cred",
+        # pywintypes imports this dynamically when returning file timestamps;
+        # the module graph cannot infer C-extension imports from held file APIs.
+        "--hidden-import=win32timezone",
         "--copy-metadata=keyring",
         # The upstream keyring hook collects every backend. Keep only Windows
         # and keyring's required internal fail backend (which raises errors).
@@ -192,7 +195,7 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "Rclone Manager",
-        "phase": 2,
+        "phase": 3,
         "packager": {
             "name": "PyInstaller",
             "version": importlib.metadata.version("PyInstaller"),
@@ -276,6 +279,10 @@ def main() -> int:
         evidence["catalog_recovery_smoke_runs"] = smoke_catalog_recovery(
             directory, work
         )
+        from verify_config_package import verify
+
+        config_evidence = verify(directory)
+        evidence["config_smoke_evidence"] = str(config_evidence)
     (output / "package-evidence.json").write_text(
         json.dumps(evidence, indent=2), encoding="utf-8"
     )

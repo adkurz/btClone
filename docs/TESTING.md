@@ -80,7 +80,7 @@ screen-reader acceptance nor clean-machine release acceptance.
 
 The default executable is
 `dist/phase1/RcloneManager/RcloneManager.exe`. Keep its whole directory.
-The latest completion build is `dist/phase1-2-complete/RcloneManager`.
+The latest configuration build is `dist/phase3-validated ü/RcloneManager`.
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke
@@ -122,3 +122,35 @@ program directories, reload the journal and verify exact discovery/selection.
 Actual read-only WinTrust tests include the reviewed MSI and an unsigned fixture;
 they do not install a driver. See [Phase 2 evidence](PHASE2_VALIDATION.md) and
 [disposable Windows/manual acceptance](PHASE2_ACCESSIBILITY.md).
+
+## Phase 3 configuration verification
+
+```powershell
+uv run --locked pytest -q tests/test_configurations.py tests/test_config_safety.py tests/test_config_recovery.py tests/test_config_discovery.py tests/test_config_copy.py tests/test_config_credentials.py tests/test_config_helpers.py tests/test_config_models.py tests/test_config_metadata.py tests/test_config_rc_validation.py tests/test_config_native.py tests/test_process_tree.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir "dist/phase3-next ü"
+uv run --locked python scripts/verify_config_package.py --package "dist/phase3-next ü/RcloneManager"
+```
+
+Use the last command only to reverify a retained package; `--smoke` already invokes
+it. Fixtures use disposable restricted paths and unique `RcloneManager-test-*`
+credential namespaces, deleting only their registered entries afterward.
+
+Real rclone tests cover oracle default/portable/XDG/env/explicit discovery,
+unchanged direct use/restart, external edits, authenticated RC JSON, all import/
+export protection combinations, crypt/token/unknown-field preservation, actual
+encryption/rotation/removal and missing-credential/file recovery. Failure tests
+inject full-disk/partial-write/cancel/backend failures only in test adapters;
+actual Windows handles, mutexes and descendant Jobs verify ownership. Leak scans
+allow only individually recorded authorized plaintext files/backups. Native wx
+tests exercise the real serialized worker through both-language workflows;
+injected user choices do not replace production services.
+
+Package smoke proves four plaintext and four encrypted GUI starts across two
+languages/restarts, actual no-GUI readiness, cold plaintext without keyring,
+UTF-8 private helper delivery and failure after deleting its exact test entry.
+`--verify-configuration <absolute-test-state>` is an internal safe-code JSON probe,
+not an end-user setup mode. `--state-dir` isolates optional private config creation
+as well as preferences/metadata; never use production state for probes.
+Manual fresh-login/NVDA/JAWS/high-contrast acceptance is separate; see
+[Phase 3 results](PHASE3_VALIDATION.md) and [procedure](PHASE3_ACCESSIBILITY.md).

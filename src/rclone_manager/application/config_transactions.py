@@ -1,0 +1,385 @@
+"""Mode-preserving recovery transactions; no cached full-file rollback."""
+
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
+from rclone_manager.application.config_commit import ConfigCommit
+from rclone_manager.application.config_serialization import serialized
+from rclone_manager.application.configurations import ConfigBindingService
+from rclone_manager.domain.configuration import (
+    ConfigBackup,
+    ConfigBinding,
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+    ConfigView,
+    CredentialReference,
+)
+from rclone_manager.domain.models import Issue, OperationError
+from rclone_manager.infrastructure.config_environment import location_context
+from rclone_manager.infrastructure.config_files import (
+    digest,
+    observe,
+    read,
+    write_private,
+)
+from rclone_manager.infrastructure.config_lock import config_lease
+from rclone_manager.infrastructure.config_rc import metadata
+from rclone_manager.infrastructure.config_runtime import command
+from rclone_manager.infrastructure.owned_files import dispose_leaf
+from rclone_manager.infrastructure.paths import prepare_directory
+
+
+class ConfigTransactions:
+    """Candidates are private; held-target comparison excludes concurrent writes.
+
+    No mounts exist in Phase 3 and controllers are scoped to individual calls.
+    User confirmation still requires independent clients to stop their writers.
+    Intent remains durable on uncertain/partial writes; recovery never retries a
+    mutation or restores stale bytes automatically.
+    """
+
+    def __init__(self, service: ConfigBindingService) -> None:
+        self.service = service
+        self.repository = service.repository
+        self.cancel = service.cancel
+        self.commit = ConfigCommit(service)
+
+    @serialized
+    def backup(self, binding: ConfigBinding | None = None) -> ConfigBackup:
+        self.service.require_idle()
+        binding = binding or self.service.verified_active()
+        root = self.repository.directory / "config-backups"
+        prepare_directory(root)
+        directory = root / binding.config_id
+        prepare_directory(directory)
+        identity = str(uuid4())
+        path = directory / f"{identity}.conf"
+        data = read(Path(binding.path))
+        if digest(data) != binding.observation.sha256:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        # Backup bounds are checked before copying, never after losing metadata.
+        if len(self.repository.backups()) >= 100:
+            raise OperationError(Issue.CONFIG_RECOVERY)
+        write_private(path, data)
+        if read(path) != data:
+            raise OperationError(Issue.CONFIG_INVALID)
+        backup = ConfigBackup(
+            identity, binding, str(path), digest(data), datetime.now(UTC).isoformat()
+        )
+        self.repository.add_backup(backup)
+        return backup
+
+    @serialized
+    def change_protection(
+        self, mode: ConfigProtectionMode, password: str | None = None
+    ) -> ConfigView:
+        binding = self.service.verified_active()
+        self.backup(binding)
+        pending, definitions = self.commit.prepare(
+            binding, Path(binding.path), mode, password, "replace"
+        )
+        return self.commit.commit(pending, definitions)
+
+    @serialized
+    def save(self) -> ConfigView:
+        """Explicit rclone save from a fresh candidate, preserving every field."""
+        binding = self.service.verified_active()
+        self.backup(binding)
+        pending, definitions = self.commit.prepare(
+            binding, Path(binding.path), binding.observation.protection, None, "replace"
+        )
+        candidate = replace(
+            binding,
+            path=pending.candidate,
+            observation=observe(Path(pending.candidate)),
+        )
+        command(self.service.context(candidate), ("config", "touch"), self.cancel)
+        candidate = replace(candidate, observation=observe(Path(pending.candidate)))
+        if self.service.definitions(candidate) != definitions:
+            raise OperationError(Issue.CONFIG_INVALID)
+        pending = replace(
+            pending,
+            candidate_hash=candidate.observation.sha256,
+            after=replace(
+                pending.after,
+                observation=replace(
+                    candidate.observation,
+                    path=binding.path,
+                    target=binding.observation.target,
+                ),
+            ),
+        )
+        self.repository.update(pending)
+        return self.commit.commit(pending, definitions)
+
+    @serialized
+    def import_copy(
+        self,
+        source: ConfigBinding,
+        mode: ConfigProtectionMode,
+        password: str | None = None,
+    ) -> ConfigView:
+        self.service.require_idle()
+        prepare_directory(self.service.private_directory)
+        destination = self.service.private_directory / f"{uuid4()}.conf"
+        # An encrypted copy keeps its password by default, but belongs to a new
+        # logical config UUID and therefore needs its own verified generation.
+        if (
+            mode == ConfigProtectionMode.ENCRYPTED
+            and password is None
+            and source.credential
+        ):
+            password = self.service.secrets.retrieve(source.credential)
+        pending, definitions = self.commit.prepare(
+            source, destination, mode, password, "import"
+        )
+        return self.commit.commit(pending, definitions)
+
+    @serialized
+    def create(
+        self,
+        destination: Path | None,
+        source: ConfigSourceMode,
+        mode: ConfigProtectionMode,
+        password: str | None = None,
+        cwd: Path | None = None,
+    ) -> ConfigView:
+        self.service.require_idle()
+        if destination is None:
+            prepare_directory(self.service.private_directory)
+            destination = self.service.private_directory / f"{uuid4()}.conf"
+        if destination.exists():
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        if self.repository.identity(str(destination)):
+            raise OperationError(Issue.CONFIG_RECOVERY)
+        stage_root = self.repository.directory / "config-runtime"
+        prepare_directory(stage_root)
+        seed = stage_root / f"empty-{uuid4()}.conf"
+        write_private(seed, b"")
+        binding = ConfigBinding(
+            str(uuid4()),
+            source,
+            str(seed),
+            str(cwd or destination.parent),
+            observe(seed),
+            location_context=location_context(source),
+        )
+        try:
+            command(self.service.context(binding), ("config", "touch"), self.cancel)
+            pending, definitions = self.commit.prepare(
+                binding, destination, mode, password, "create"
+            )
+            pending = replace(
+                pending,
+                after=replace(
+                    pending.after,
+                    source=source,
+                    location_context=binding.location_context,
+                ),
+            )
+            self.repository.update(pending)
+            return self.commit.commit(pending, definitions)
+        finally:
+            dispose_leaf(seed)
+
+    @serialized
+    def export(
+        self, destination: Path, mode: ConfigProtectionMode, password: str | None = None
+    ) -> None:
+        binding = self.service.verified_active()
+        pending, definitions = self.commit.prepare(
+            binding, destination, mode, password, "export"
+        )
+        self.commit.commit(pending, definitions)
+
+    @serialized
+    def restore(
+        self,
+        source: ConfigBinding,
+        mode: ConfigProtectionMode | None = None,
+        password: str | None = None,
+    ) -> ConfigView:
+        binding = self.service.verified_active()
+        self.backup(binding)
+        # Restore keeps the active logical identity; backup credentials already
+        # belong to it for manager backups. External restores re-register first.
+        if source.credential and source.credential.config_id != binding.config_id:
+            reference = CredentialReference.new(
+                binding.config_id, self.service.namespace
+            )
+            self.repository.retain_reference(reference)
+            self.service.secrets.store(
+                reference, self.service.secrets.retrieve(source.credential)
+            )
+            source = replace(source, config_id=binding.config_id, credential=reference)
+        else:
+            source = replace(source, config_id=binding.config_id)
+        pending, definitions = self.commit.prepare(
+            source,
+            Path(binding.path),
+            mode or source.observation.protection,
+            password,
+            "restore",
+        )
+        pending = replace(
+            pending,
+            after=replace(
+                pending.after,
+                source=binding.source,
+                cwd=binding.cwd,
+                location_context=binding.location_context,
+            ),
+        )
+        self.repository.update(pending)
+        return self.commit.commit(pending, definitions)
+
+    def backup_source(self, backup: ConfigBackup) -> ConfigBinding:
+        if backup not in self.repository.backups():
+            raise OperationError(Issue.CONFIG_INVALID)
+        path = Path(backup.path)
+        expected = (
+            self.repository.directory
+            / "config-backups"
+            / backup.binding.config_id
+            / f"{backup.backup_id}.conf"
+        )
+        if path != expected:
+            raise OperationError(Issue.CONFIG_INVALID)
+        observation = observe(path)
+        if (
+            Path(observation.target) != expected
+            or observation.sha256 != backup.sha256
+            or not observation.private
+            or observation.protection != backup.binding.observation.protection
+        ):
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        return replace(backup.binding, path=str(path), observation=observation)
+
+    @serialized
+    def delete_backup(self, backup: ConfigBackup) -> None:
+        self.service.require_idle()
+        self.backup_source(backup)
+        dispose_leaf(Path(backup.path), expected_sha256=backup.sha256)
+        self.repository.forget_backup(backup)
+
+    @serialized
+    def retire_reference(self, reference: CredentialReference) -> None:
+        """Exclude source adoption while checking and deleting an unused generation."""
+        with config_lease(reference.config_id):
+            self.service.require_idle()
+            if (
+                reference.namespace != self.service.namespace
+                or reference not in self.repository.references()
+                or self.repository.reference_in_use(reference)
+            ):
+                raise OperationError(Issue.CONFIG_RECOVERY)
+            self.service.secrets.delete(reference)
+            self.repository.forget_reference(reference)
+
+    @serialized
+    def register_backup_password(
+        self, backup: ConfigBackup, password: str
+    ) -> ConfigBackup:
+        """Keep the validated new generation protected until its backup owns it."""
+        with config_lease(backup.binding.config_id):
+            source = self.backup_source(backup)
+            if source.observation.protection != ConfigProtectionMode.ENCRYPTED:
+                raise OperationError(Issue.CONFIG_INVALID)
+            validated = self.service.validate_selection(source, password).binding
+            if validated is None or validated.credential is None:
+                raise OperationError(Issue.CONFIG_LOCKED)
+            return self.repository.rebind_backup(backup, validated.credential)
+
+    @serialized
+    def reconcile(self) -> ConfigView:
+        """Explicit retry: adopt only exact validated bytes, never overwrite a file."""
+        pending = self.repository.pending()
+        if pending is None:
+            return self.service.reload()
+        if pending.phase in {"prepared", "validated"}:
+            # It is proven that this attempt did not enter live-write intent.
+            self.repository.abandon()
+            return self.service.reload()
+        path = Path(pending.after.path)
+        try:
+            current = observe(path)
+        except OperationError as exc:
+            if exc.issue == Issue.CONFIG_MISSING and pending.action in {
+                "create",
+                "import",
+                "export",
+                "restore_missing",
+            }:
+                self.repository.abandon()
+                return self.service.reload()
+            raise
+        if current.sha256 == pending.candidate_hash:
+            binding = replace(pending.after, observation=current)
+            definitions = self.service.definitions(binding)
+            if pending.action == "export":
+                self.repository.abandon()
+                return self.service.reload()
+            self.repository.save(binding, pending.before, clear_pending=True)
+            return ConfigView(binding, ConfigState.READY, metadata(definitions))
+        if (
+            pending.before
+            and path == Path(pending.before.path)
+            and current.sha256 == pending.before.observation.sha256
+        ):
+            self.repository.abandon()
+            return self.service.reload()
+        raise OperationError(Issue.CONFIG_RECOVERY)
+
+    @serialized
+    def recover_backup(
+        self,
+        backup: ConfigBackup,
+        mode: ConfigProtectionMode | None = None,
+        password: str | None = None,
+    ) -> ConfigView:
+        """Explicit replacement of unresolved bytes after a fresh exact comparison.
+
+        Preserve the damaged/newer bytes as a restricted recovery artifact before
+        retiring the prior journal. The user's shared-file confirmation authorizes
+        this restore, rather than granting authority to an old observation.
+        """
+        active = self.repository.active()
+        if active is None or backup.binding.config_id != active.config_id:
+            raise OperationError(Issue.CONFIG_RECOVERY)
+        source = self.backup_source(backup)
+        missing = False
+        try:
+            data = read(Path(active.path))
+        except OperationError as exc:
+            if exc.issue != Issue.CONFIG_MISSING:
+                raise
+            missing = True
+            data = b""
+        recovery = self.repository.directory / "config-transactions"
+        prepare_directory(recovery)
+        if not missing:
+            write_private(recovery / f"preserved-{uuid4()}.incomplete", data)
+        if self.repository.pending():
+            self.repository.abandon()
+        pending, definitions = self.commit.prepare(
+            source,
+            Path(active.path),
+            mode or source.observation.protection,
+            password,
+            "restore_missing" if missing else "restore",
+        )
+        pending = replace(
+            pending,
+            expected_hash=digest(data),
+            after=replace(
+                pending.after,
+                source=active.source,
+                cwd=active.cwd,
+                location_context=active.location_context,
+            ),
+        )
+        self.repository.update(pending)
+        return self.commit.commit(pending, definitions)

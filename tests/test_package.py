@@ -195,6 +195,7 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         "--contents-directory=_internal",
         "--hidden-import=keyring.backends.Windows",
         "--hidden-import=win32cred",
+        "--hidden-import=win32timezone",
         "--copy-metadata=keyring",
     } <= set(command)
     assert not {"--onefile", "--noconfirm", "--clean", "--uac-admin"} & set(command)

@@ -1,0 +1,46 @@
+# Phase 3 keyboard, screen-reader and recovery acceptance
+
+Automatic native tests verify both languages, persistent labels before source
+details/remote lists, selectable read-only paths, worker delivery and stable focus.
+They do not establish NVDA/JAWS acceptance. Run this script on the **packaged**
+build using only disposable configs and isolated test credential targets.
+
+1. Select an external rclone through Tools > Installations. Open Tools >
+   Configuration by keyboard. Confirm the default action, labels, path/source,
+   actual protection, access and approved location context are reviewable/copyable.
+2. Use rclone configuration: review/consent to its original path. Test plaintext
+   without any unlock prompt, then encrypted with the existing-password consent.
+   Verify masked role/state/value without password leakage in ordinary speech.
+3. Select a different existing file. Cancel acceptance and confirm the original
+   binding remains. Accept and confirm matching remote names retain distinct UUIDs.
+   Verify Shift+F10/Menu and right-click expose the same configuration actions.
+4. Reload an external edit using F5/Ctrl+R in the configuration dialog. Selection
+   is preserved where possible; deleted names disappear rather than retargeting.
+   Reopen after a changed default/HOME context or missing file: new work is paused,
+   the previous path is preserved, and explicit selection/recovery is available.
+5. Create external/private plaintext and encrypted configs. Test generated and
+   entered passwords, matching confirmation, cancellation and validation errors.
+   Import a same-mode private copy and both explicit conversions; confirm the
+   source is unchanged. `RCLONE_CONFIG_DIR` imports must explain safe deferral.
+6. Create a backup, export to a new file, and restore with both protection modes.
+   Verify timestamp/config-ID selection, shared-writer confirmation and plaintext
+   warnings. Delete only a selected manager backup through retention; no live
+   config, external original or cloud content may be deleted.
+7. Enable/remove encryption and rotate a password with independent writers stopped.
+   Confirm status, backup consequences and retained password generations. Repeat
+   with a missing/deleted credential: no downgrade or empty replacement occurs.
+   Re-register active or backup passwords; test store unavailable, repair and retry.
+8. Interrupt disposable transactions. Reconcile exact known bytes, then test an
+   unknown partial/newer file. It must stay blocked until a deliberately chosen
+   backup restore; newer/damaged bytes are retained in `.incomplete`. A missing
+   active leaf may be restored from backup but cannot be recreated as empty setup.
+9. Test explicit recovery-password reveal. Only that warned selectable dialog may
+   speak/show its value; ordinary Activity, statuses, error details and paths must
+   exclude it. Close and verify focus returns predictably.
+10. Repeat in English/German with NVDA at 100/150/200% scaling and high contrast.
+    Review long paths/text expansion and error copying. Check JAWS when available.
+    Verify source/package password access after a fresh same-user Windows login.
+
+Not performed by the agent: physical keyboard/NVDA/JAWS acceptance, fresh login,
+other-account access, clean-machine acceptance and elevated native symlink fixtures.
+Earlier Phase 1–2 user accessibility acceptance does not accept this new UI.

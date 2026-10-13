@@ -40,6 +40,7 @@ class MainFrame(wx.Frame):
         for menu, key, caption in (
             (file_menu, "exit", _("E&xit\tAlt+F4")),
             (tools_menu, "installations", _("&Installations...")),
+            (tools_menu, "configuration", _("&Configuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences\tCtrl+,")),
             (view_menu, "activity", _("&Activity\tCtrl+L")),
@@ -99,6 +100,11 @@ class MainFrame(wx.Frame):
             self.overview, label=_("Installation &details...")
         )
         layout.Add(self.summary_details, 0, wx.LEFT | wx.RIGHT, margin)
+        self.config_status = Summary(
+            self.overview,
+            _("Use Tools > Configuration to select or create a configuration."),
+        )
+        layout.Add(self.config_status, 0, wx.EXPAND | wx.ALL, margin)
         layout.AddStretchSpacer()
         self.overview.SetSizer(layout)
 

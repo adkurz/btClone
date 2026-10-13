@@ -7,6 +7,36 @@ from rclone_manager.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.CONFIG_CONTEXT: _(
+            "This private copy would change configuration-directory references. Use the original in place, or review and explicitly adjust those references in rclone before importing. The source was preserved."
+        ),
+        Issue.CONFIG_MISSING: _(
+            "The configuration file is missing. Preserve its binding and backups; choose another existing file or restore a verified backup. No empty replacement was created."
+        ),
+        Issue.CONFIG_INVALID: _(
+            "The configuration format or rclone validation failed. A failed unlock does not prove plaintext. Preserve the file, check the existing password and selected rclone, or restore a verified backup."
+        ),
+        Issue.CONFIG_LOCKED: _(
+            "The encrypted configuration could not be unlocked. Recover or register its existing password; the file and protection have been preserved."
+        ),
+        Issue.CONFIG_CONFLICT: _(
+            "The configuration, source path or transaction candidate changed. Reload and review it before retrying. Newer bytes have not been rolled back."
+        ),
+        Issue.CONFIG_ACCESS: _(
+            "Configuration access failed or its path is unsafe. Check local file and directory permissions, close independent writers, or choose an optional private copy. Existing permissions were not rewritten."
+        ),
+        Issue.CONFIG_SPECIAL: _(
+            "Rclone reported a memory-only or unsupported configuration location. Choose a persistent existing local file explicitly; shell profiles are never executed for discovery."
+        ),
+        Issue.CONFIG_RECOVERY: _(
+            "Configuration recovery is required. Preserve configurations.sqlite3, config-backups and config-transactions. Reconcile the transaction or explicitly restore a verified manager backup; no write is automatically repeated."
+        ),
+        Issue.CREDENTIAL: _(
+            "Windows Credential Manager could not complete the requested operation. Repair same-user access and retry or register the existing password. No alternate backend or password file is used; plaintext operation remains available."
+        ),
+        Issue.RC: _(
+            "The authenticated local rclone controller failed. Check the selected compatible executable and configuration, then retry. No unauthenticated fallback was started."
+        ),
         Issue.NONE: _("No error."),
         Issue.MISSING: _(
             "The dependency is missing. Browse for rclone or open the official instructions, then check again."
@@ -104,5 +134,8 @@ def activity_text(code: str, _: Callable[[str], str]) -> str:
         "error": _("An operation failed."),
         "catalog": _(
             "The German catalog is missing or damaged. English is being used. Repair the application resources."
+        ),
+        "configuration": _(
+            "A configuration operation completed. Review Configuration for its current source, protection and recovery status."
         ),
     }[code]

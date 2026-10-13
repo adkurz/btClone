@@ -1,0 +1,128 @@
+# 0003: Direct configuration bindings and recoverable protection transactions
+
+Status: Implemented design, acceptance pending. Date: 2026-10-13. Phase: 3.
+
+## Decision
+
+The active binding is independent of preferences and installer ownership. Its
+UUID identifies one logical configuration; source, actual protection, observed
+identity/hash, access and readiness are separate. External files stay in place.
+The selected rclone decides default locations through `config file` without a
+manager config flag. Explicit paths remain pinned. Discovery parses the tested
+1.75.1/1.75.2 output, including missing files and `Configuration is in memory only`.
+It never invokes a shell, imports a config, initializes keyring or unlocks a file.
+Rclone may itself create a missing default parent directory; discovery does not
+promise zero directory side effects. It never creates a configuration file.
+
+Persist approved location inputs, distinguishing absence from empty, and the
+working directory. Runtime arguments freeze the confirmed absolute file, while
+profile/home/AppData/XDG inputs use that binding's snapshot. Default resolution,
+changed location context, missing files and unexpected protection changes pause
+new work until explicit source acceptance. Source switching preserves inactive
+UUIDs and required passwords/backups. Existing private `rclone.conf` files are
+offered for explicit adoption before a fresh external default; opening does not
+copy them or redirect an established binding. This checkout's earlier schema-v1
+preferences contain no config/password records to migrate or decrypt.
+
+`configurations.sqlite3` has a separate application ID/schema v1 and call-owned
+connections. Transactions serialize through the existing worker plus a native
+current-user config-UUID mutex. Metadata commits compare the previous typed
+binding inside `BEGIN IMMEDIATE`. New private files receive current-user/SYSTEM
+DACLs at exclusive creation; existing external ACLs are inspected, never rewritten.
+Private roots require local NTFS without reparse ancestors. External leaf links
+are resolved for inspection but the original path remains the rclone argument.
+Hardlinks, devices/ADS/aliases, unreadable and oversized files fail closed.
+
+Plaintext never imports/probes keyring, generates an unlock password or invokes
+the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
+`persist=2` (same user, this computer), a fixed username and UUID-derived service.
+References are recorded before storage, entries are immutable and read back, and
+rclone must actually unlock before binding adoption. Collision checks include
+other usernames so the upstream backend cannot relocate an existing entry.
+Deletion checks live/inactive bindings, backups and pending journals and verifies
+the exact entry's disappearance; unrelated entries are never enumerated/deleted.
+Retirement holds the reference's configuration lease through check/delete/metadata
+commit; source adoption uses the same lease. Backup re-registration retains that
+lease until the validated generation has a durable backup owner.
+
+The no-GUI helper accepts validated UUIDs and a private metadata directory, reads
+an existing database read-only and requires a registered reference. It shares the
+same backend factory. Only a private stdout pipe receives the password. Source
+and windowed package invocation use the tested Go shell-quote convention. Rotation
+routes separate old/new UUIDs and generations using rclone's
+`RCLONE_PASSWORD_CHANGE=1` signal, including imports with a new identity; it
+never removes encryption as an intermediate step. Python cannot guarantee that
+every in-memory secret copy is zeroized.
+
+Each RC controller uses OS-assigned loopback binding, a random 256-bit credential,
+restricted temporary htpasswd and authenticated JSON. No secret config dump is
+logged or sent to widgets; only remote names/backend types cross the GUI boundary.
+Reads and explicit saves use fresh rclone views. Controllers have scoped lifetimes,
+bounded JSON/output/waits and no unauthenticated fallback. CLI version/help probes
+also remain bounded. Suspended process creation assigns an unnamed kill-on-close
+Windows Job before resuming the initial thread, so helper descendants cannot
+outlive cancellation or a timeout. Only the owned tree is terminated. Windows
+job termination is asynchronous; auth cleanup retries only sharing violations for
+one second while verifying the exact bytes. Other errors preserve evidence.
+
+## Live writes and recovery
+
+Create/import/export/save/restore and protection changes use restricted candidates,
+mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
+encryption-set/remove and authenticated config APIs preserve every loaded field;
+candidate/target dictionaries must match, including unknown values and crypt keys.
+The selected executable's real help/usage and password-command support gate
+conversion availability. No speculative minimum version is inferred.
+
+For an existing target, hold all resolved ancestors and the target itself with
+Windows write/delete sharing denied. Compare its current bytes before writing
+through that same handle, then flush and validate. This preserves the live
+identity, ACL and leaf link, and refuses an already open competing writer. New
+destinations are exclusively created and never overwrite an existing file.
+
+The held-target write is **not atomic to readers or across crashes**. Users must
+confirm that independent editors/token writers are stopped until completion;
+manager locks do not control them. Backup, commit intent, candidate and old/new
+credential generations survive failure. Reconciliation never repeats a write:
+only exact original or verified candidate bytes resolve automatically after an
+explicit request. Unknown/partial/newer bytes stay blocked. Explicit backup restore
+first preserves current bytes as a restricted `.incomplete` artifact and compares
+their fresh hash at commit. Missing leaves may be explicitly restored from a
+validated backup, never replaced by an empty setup file. New restored leaves receive
+restricted creation permissions because the missing file's old DACL is unavailable.
+
+Private copies preserve literal fields and the source working/profile context.
+Imports with `RCLONE_CONFIG_DIR` references are deferred because relocating that
+file would change their semantics; direct use remains available. Restores preserve
+the active binding's context and default to backup protection; deliberate conversion
+uses the same candidate service. Backup password re-registration retains encryption.
+Same-mode encrypted exports retain their generation; different-mode exports require
+the explicit plaintext warning or a new registered encryption password.
+
+Backups are bounded to 100, inactive identities to 100, credential references and
+transaction history to 1,000 each. Exhausted bounds fail safely, without deleting
+recovery material. Backup retention and unused-generation retirement are explicit
+native actions. Preserved failed candidates/journals remain for review; historical
+transaction exhaustion requires evidence-led maintenance, not automatic deletion.
+
+## Consequences and validation
+
+All source/protection/recovery dialogs use native labeled controls, selectable
+paths, keyboard menus, masked ordinary password fields and English/German catalogs.
+Secret reveal is a separate warned action. Background work never changes focus.
+The existing `ui/controller.py` retains the single queue/worker and established
+Phase 1–2 bindings. Its size above 400 logical lines is a deliberate exception:
+moving resource owners during this phase would add unrelated concurrency risk;
+new configuration controllers/services are split into focused modules below 400.
+
+See [Phase 3 verification](../PHASE3_VALIDATION.md) for actual commands and manual
+gates. Fresh-login, packaged NVDA/JAWS, clean-machine and native link acceptance
+remain distinct from successful automatic tests. No Phase 4 remote-editing UI,
+mount, transfer or scheduling workflow is introduced.
+
+Primary references: [rclone config file](https://rclone.org/commands/rclone_config_file/),
+[versioned config RC source](https://github.com/rclone/rclone/blob/v1.75.1/fs/config/rc.go),
+[rclone rotation](https://rclone.org/commands/rclone_config_encryption_set/),
+[Windows keyring source](https://github.com/jaraco/keyring/blob/v25.7.0/keyring/backends/Windows.py),
+[Job termination](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),
+[ResumeThread](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-resumethread).

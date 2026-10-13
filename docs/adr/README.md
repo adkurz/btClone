@@ -2,6 +2,7 @@
 
 - [0001: Native runtime and bounded dependency discovery](0001-phase1-runtime.md)
 - [0002: Verified external dependency installation](0002-dependency-installation.md)
+- [0003: Direct configurations, credentials and recoverable mutations](0003-configurations-and-recovery.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

@@ -11,6 +11,7 @@ import pywintypes
 import win32pipe
 
 from rclone_manager.domain.models import Issue, OperationError
+from rclone_manager.infrastructure.process_tree import ProcessTree
 
 
 def probe_environment() -> dict[str, str]:
@@ -30,6 +31,9 @@ def run_probe(
     *,
     timeout: float = 5.0,
     output_limit: int = 32768,
+    environment: dict[str, str] | None = None,
+    cwd: Path | None = None,
+    failure: Issue = Issue.VERSION,
 ) -> bytes:
     """Drain stdout/stderr together with a fixed cap and kill only our child."""
     if not executable.is_absolute():
@@ -43,15 +47,17 @@ def run_probe(
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            cwd=str(executable.parent),
-            env=probe_environment(),
-            creationflags=subprocess.CREATE_NO_WINDOW,
+            cwd=str(cwd or executable.parent),
+            env=environment if environment is not None else probe_environment(),
+            creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,  # CREATE_SUSPENDED.
         )
     except OSError as exc:
         raise OperationError(Issue.CHECK_FAILED) from exc
     buffer = bytearray()
+    tree: ProcessTree | None = None
     deadline = time.monotonic() + timeout
     try:
+        tree = ProcessTree(process.pid)
         if process.stdout is None:
             raise OperationError(Issue.CHECK_FAILED)
         pipe_handle = msvcrt.get_osfhandle(process.stdout.fileno())
@@ -78,11 +84,13 @@ def run_probe(
                 break
             cancel.wait(0.02)
         if process.returncode != 0:
-            raise OperationError(Issue.VERSION)
+            raise OperationError(failure)
         return bytes(buffer)
     except OSError as exc:
         raise OperationError(Issue.CHECK_FAILED) from exc
     finally:
+        if tree:
+            tree.close()
         if process.poll() is None:
             process.kill()
         process.wait(timeout=2)

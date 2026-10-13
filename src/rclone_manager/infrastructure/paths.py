@@ -51,11 +51,28 @@ def state_directory() -> Path:
     return root / "RcloneManager"
 
 
+def private_config_directory() -> Path:
+    """Optional managed files use the real roaming known folder, never discovery."""
+    buffer = ctypes.create_unicode_buffer(32768)
+    api = ctypes.WinDLL("shell32", use_last_error=True).SHGetFolderPathW
+    api.argtypes = [
+        wintypes.HWND,
+        ctypes.c_int,
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        wintypes.LPWSTR,
+    ]
+    api.restype = ctypes.c_long
+    if api(None, 0x001A, None, 0, buffer) != 0:
+        raise OperationError(Issue.STATE_STORAGE)
+    return Path(buffer.value) / "RcloneManager"
+
+
 def prepare_directory(path: Path) -> None:
     """Reject remote/reparse storage and restrict newly created application state.
 
-    This directory holds nonsecret settings only. Sensitive config/credential
-    workflows are deliberately not introduced in Phase 1.
+    New sensitive subdirectories reuse this policy. Existing external configs
+    are inspected through config_files and never silently resecured.
     """
     try:
         if not path.is_absolute() or str(path).startswith("\\\\"):

@@ -1,6 +1,6 @@
 # Architecture
 
-Phases 1–2 implementation, 2026-10-13. The authoritative scope remains
+Phases 1–3 implementation, 2026-10-13. The authoritative scope remains
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 - `domain/models.py`: immutable nonsecret settings, dependency assessments,
@@ -33,13 +33,12 @@ Phases 1–2 implementation, 2026-10-13. The authoritative scope remains
   for delivery before destroying the frame.
 - `main.py`: real production composition. Storage/locale preparation precedes
   widget creation; subsequent disk/subprocess work stays in the worker. keyring
-  is locked and packaged for later scope but is not initialized or imported by
-  Phase 1 startup/discovery.
+  remains lazy and is imported only for explicit encrypted credential operations.
+  Hidden no-GUI verification and password-helper modes dispatch before wx setup.
 
 The version-probe environment excludes all rclone overrides. **Do not reuse it
-for Phase 3 default-config discovery**, which must preserve exact `RCLONE_CONFIG`
-and approved location context and let rclone resolve the path. No configuration
-binding, credential helper, remote CRUD, mount or transfer service is introduced.
+for default-config discovery**, which preserves exact `RCLONE_CONFIG` and approved
+location context and lets the selected rclone resolve the path.
 
 Phase 2 adds immutable installation offers/results in `domain/installation.py`
 and the application installation boundary in `application/installations.py`.
@@ -64,3 +63,36 @@ thread. Installations never change the selected rclone automatically. See
 [Phase 2 evidence](PHASE2_VALIDATION.md).
 
 See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
+
+## Phase 3 configuration boundaries
+
+- `domain/configuration.py` holds typed nonsecret identities, source/protection/
+  readiness, observations, generation references and immutable launch contexts.
+- `application/configurations.py` discovers, inspects, accepts and reloads the
+  exact source. `config_transactions.py` coordinates public mutations, backup,
+  export, restore and recovery; `config_commit.py` owns prepare/validate/commit.
+  `config_serialization.py` holds the identity lease for complete operations.
+- `config_repository.py` owns call-local SQLite connections and schema v1 for
+  active/inactive identities, generation references, backups and recovery intent.
+  Preferences and dependency journals keep their independent schemas. No backend
+  options or password values are persisted in manager metadata.
+- `config_locator.py` invokes the selected real binary. `config_environment.py`
+  freezes approved location inputs and excludes inherited secret/RC/backend
+  overrides. `config_runtime.py` revalidates the executable at every launch.
+- `config_files.py` separates external permission inspection from restrictive
+  new-artifact creation, held target/ancestor ownership and compare-before-write.
+  `config_lock.py` provides a same-user UUID mutex. Existing writes are recoverable
+  held-handle writes, not a claim of atomicity against independent readers.
+- `credentials.py` implements the explicit Windows backend; `password_helper.py`
+  checks registered references using read-only SQLite and outputs only to a pipe.
+  `config_rc.py` uses authenticated loopback HTTP and scoped nonsecret helper args.
+  `process_tree.py` assigns only owned suspended children to a kill-on-close Job
+  before resuming, so descendants cannot escape a finished controller.
+- `ui/config_controller.py`, `config_operations.py` and `config_backup_actions.py`
+  orchestrate native consent and enqueue work on the established single worker.
+  `config_dialog.py` contains native labelled controls and masked password input.
+  Closing/reopening the configuration view does not create another worker.
+
+See [ADR 0003](adr/0003-configurations-and-recovery.md) for ownership, bounds,
+external writer limitations and recovery invariants. Phase 4 remote forms,
+mounts and transfers remain outside this implementation.

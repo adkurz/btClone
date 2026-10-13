@@ -10,8 +10,10 @@ from typing import TypeVar
 
 import wx
 
+from rclone_manager.application.configurations import ConfigBindingService
 from rclone_manager.application.installations import InstallationService
 from rclone_manager.application.services import PreferencesService
+from rclone_manager.domain.configuration import ConfigState, ConfigView
 from rclone_manager.domain.models import (
     Assessment,
     Discovery,
@@ -21,6 +23,7 @@ from rclone_manager.domain.models import (
     State,
 )
 from rclone_manager.infrastructure.activity import Activity, record
+from rclone_manager.ui.config_controller import ConfigurationController
 from rclone_manager.ui.dependency_text import (
     rclone_details,
     rclone_summary,
@@ -45,6 +48,7 @@ class Controller:
         events: tuple[Activity, ...],
         installations: InstallationService | None = None,
         install_cancel: threading.Event | None = None,
+        configurations: ConfigBindingService | None = None,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
@@ -111,6 +115,11 @@ class Controller:
             if installations
             else None
         )
+        self.configuration = (
+            ConfigurationController(self, configurations) if configurations else None
+        )
+        if not self.configuration:
+            frame.GetMenuBar().Enable(frame.actions["configuration"], False)
 
     def start(self) -> None:
         """Show the selector once per launch, independently of later discovery results."""
@@ -165,6 +174,14 @@ class Controller:
                         ),
                         Issue.NONE,
                     )
+                elif isinstance(value, ConfigView):
+                    issue = {
+                        ConfigState.LOCKED: Issue.CONFIG_LOCKED,
+                        ConfigState.INVALID: Issue.CONFIG_INVALID,
+                        ConfigState.UNAVAILABLE: Issue.CONFIG_ACCESS,
+                        ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
+                        ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
+                    }.get(value.state, Issue.NONE)
                 event = record(self.logger, code, issue)
 
                 def deliver() -> None:
@@ -215,6 +232,8 @@ class Controller:
         self._row(None)
         if self.installations:
             self.installations.enable()
+        if self.configuration:
+            self.configuration.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
         def work() -> Discovery:
@@ -245,6 +264,9 @@ class Controller:
         self.view.winfsp.set_text(message)
         self.frame.winfsp_status.set_text(message)
         self._row(None)
+
+        if self.configuration:
+            self.configuration.dependency_changed()
 
     def render_selected(self) -> None:
         message = rclone_summary(self.selected, self._)
@@ -358,6 +380,8 @@ class Controller:
     def selected_result(self, assessment: Assessment) -> None:
         self.selected = assessment
         self.render_selected()
+        if self.configuration:
+            self.configuration.dependency_changed()
 
     def save(self, event: wx.Event) -> None:
         language = list(Language)[self.frame.language.GetSelection()]
@@ -383,6 +407,12 @@ class Controller:
         )
 
     def error(self, issue: Issue) -> None:
+        if self.configuration and issue.value.startswith(
+            ("config_", "credential", "rc")
+        ):
+            self.configuration.render(
+                ConfigView(self.configuration.current.binding, ConfigState.UNAVAILABLE)
+            )
         focus = wx.Window.FindFocus()
         show_error(
             self.view if self.view.IsShown() else self.frame,

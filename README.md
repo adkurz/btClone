@@ -1,11 +1,13 @@
 # Rclone Manager
 
-A native Windows x64 application for selecting external rclone installations,
-checking dependencies, reviewing Activity, and saving preferences in English
-or German. Phases 1 and 2 are complete under the
+A native Windows x64 application for using existing rclone configurations,
+optional configuration protection, verified backup/recovery, external dependency
+management, Activity, and preferences in English or German. Phase 3 is implementation
+complete, with manual acceptance pending; see [validation](docs/PHASE3_VALIDATION.md).
+Phases 1 and 2 are complete under the
 [agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
 by the user; deeper disposable Windows integration testing is deferred.
-Remote/configuration management and mounting arrive in later phases.
+Provider-driven remote editing and mounting arrive in later phases.
 
 ## Run from source
 
@@ -50,17 +52,56 @@ through Installation details. Error and Activity text can be selected and copied
 Nonsecret settings and bounded Activity files live in the Windows known
 LocalAppData folder under `RcloneManager`. The application refuses unsafe storage
 and damaged/incompatible databases; it preserves their contents and reports
-recovery guidance. The manager never opens or changes production rclone configs
-or accesses keyring in Phases 1–2. A separate `dependency-installations.sqlite3`
+recovery guidance. A separate `dependency-installations.sqlite3`
 stores nonsecret ownership, installer identity and restart evidence without
 migrating settings. A second launch activates the existing window for
 the same user, state directory, and interactive Windows session.
+
+## Configuration workflows
+
+Open **Tools > Configuration**. Use rclone configuration asks the selected binary
+for its default location; Choose existing file opens a native picker. Review the
+full path, approved location inputs, permissions and actual protection before
+consenting. Existing files are used in place and remain byte-unchanged on opening.
+An encrypted file keeps its existing password; register it only when accepting
+encrypted use. Plaintext use requires no keyring or password helper. WinFsp is
+not required for configuration management.
+
+Create and Import private copy are separate optional actions. New private files
+use the Windows known RoamingAppData folder under `RcloneManager`.
+Imports preserve protection by default and leave the source unchanged. Imports
+with `RCLONE_CONFIG_DIR` references are deferred to avoid changing their meaning.
+Manager metadata and mode-preserving backups use the private LocalAppData state
+directory and separate `configurations.sqlite3`; passwords never enter SQLite.
+
+Reload (F5/Ctrl+R inside the dialog) checks the source again. Changed defaults,
+location inputs, missing files and changed protection require explicit review;
+the app never silently follows another configuration. The list shows only remote
+names and backend types. Backend secrets and unknown fields stay in rclone's file.
+
+The Actions menu provides real rclone Save, backup/export, verified restore,
+encryption enable/removal, encrypted password rotation, and recovery. Stop all
+independent rclone/config editors before a mutation and confirm the shared-writer
+warning. Automatic backups preserve source protection and needed password
+generations. Plaintext copies contain sensitive backend credentials; encrypting
+the live file does not erase them. Export destinations must be new files.
+
+Missing credentials require explicit registration of the existing password.
+Missing files are never recreated by opening/reloading. Restore a verified backup
+explicitly. Uncertain writes retain the journal/candidates and offer reconciliation;
+conflicting or damaged bytes are preserved before an explicitly approved restore.
+Review backups before deleting them and retain their passwords for recovery.
+Retire only unused manager password generations after reviewing external copies.
+Recovery password display has a separate warning and explicit action.
+
+See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md)
+and [keyboard and screen-reader procedure](docs/PHASE3_ACCESSIBILITY.md).
 
 ## Verify and build
 
 ```powershell
 uv run --locked python scripts/check.py
-uv run --locked python scripts/package.py --smoke --output-dir dist/phase2-next
+uv run --locked python scripts/package.py --smoke --output-dir dist/phase3-next
 # Optional source/wheel build, after compiling catalogs:
 uv build --no-sources
 ```
@@ -68,7 +109,7 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/ui-layout-2026-10-13/RcloneManager/RcloneManager.exe`. The earlier phase
+`dist/phase3-validated ü/RcloneManager/RcloneManager.exe`. The earlier phase
 completion build is retained separately. Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build

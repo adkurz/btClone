@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import threading
 import uuid
 from pathlib import Path
 
@@ -50,3 +51,27 @@ def reviewed_rclone():
 @pytest.fixture
 def reviewed_winfsp():
     return reviewed_path("winfsp.msi")
+
+
+@pytest.fixture
+def configs(workspace, external_rclone):
+    from rclone_manager.application.configurations import ConfigBindingService
+    from rclone_manager.infrastructure.config_repository import ConfigRepository
+    from rclone_manager.infrastructure.credentials import WindowsCredentialStore
+    from rclone_manager.infrastructure.dependencies import WindowsDependencies
+    from rclone_manager.infrastructure.paths import prepare_directory
+
+    prepare_directory(workspace)
+    cancel = threading.Event()
+    service = ConfigBindingService(
+        ConfigRepository(workspace / "state"),
+        WindowsCredentialStore(),
+        cancel,
+        workspace / "private",
+        namespace=f"RcloneManager-test-{uuid.uuid4()}",
+    )
+    service.executable = WindowsDependencies(cancel).rclone(external_rclone)
+    yield service, workspace
+    for reference in service.repository.references():
+        assert reference.namespace == service.namespace
+        service.secrets.delete(reference)

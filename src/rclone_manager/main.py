@@ -1,4 +1,4 @@
-"""Production composition root; no configuration files or credentials are touched."""
+"""Production composition root and scoped no-GUI helper dispatch."""
 
 import argparse
 import os
@@ -7,10 +7,13 @@ from pathlib import Path
 
 import wx
 
+from rclone_manager.application.configurations import ConfigBindingService
 from rclone_manager.application.installations import InstallationService
 from rclone_manager.application.services import PreferencesService
 from rclone_manager.domain.models import Issue, Language, OperationError
 from rclone_manager.infrastructure.activity import activity_logger, history, record
+from rclone_manager.infrastructure.config_repository import ConfigRepository
+from rclone_manager.infrastructure.credentials import WindowsCredentialStore
 from rclone_manager.infrastructure.dependencies import WindowsDependencies
 from rclone_manager.infrastructure.dependency_installer import DependencyInstaller
 from rclone_manager.infrastructure.frozen_runtime import (
@@ -20,7 +23,11 @@ from rclone_manager.infrastructure.installation_files import InstallationFiles
 from rclone_manager.infrastructure.installation_store import InstallationStore
 from rclone_manager.infrastructure.instance import SingleInstance
 from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.paths import prepare_directory, state_directory
+from rclone_manager.infrastructure.paths import (
+    prepare_directory,
+    private_config_directory,
+    state_directory,
+)
 from rclone_manager.infrastructure.settings import SqliteSettings
 from rclone_manager.ui.controller import Controller
 from rclone_manager.ui.dialogs import show_error
@@ -35,6 +42,8 @@ def main() -> int:
     )
     parser.add_argument("--verify-installer", help=argparse.SUPPRESS)
     parser.add_argument("--launch-installer", nargs=2, help=argparse.SUPPRESS)
+    parser.add_argument("--config-password", nargs=6, help=argparse.SUPPRESS)
+    parser.add_argument("--verify-configuration", help=argparse.SUPPRESS)
     parser.add_argument(
         "--smoke-seconds",
         type=int,
@@ -47,6 +56,16 @@ def main() -> int:
         help="Temporary language override for verification",
     )
     args = parser.parse_args()
+    if args.verify_configuration:
+        from rclone_manager.config_verification import main as verify_configuration
+
+        prepare_external_program_runtime()
+        return verify_configuration(args.verify_configuration)
+    if args.config_password:
+        from rclone_manager.password_helper import main as password_helper
+
+        prepare_external_program_runtime()
+        return password_helper(args.config_password)
     if args.verify_installer:
         from rclone_manager.trust_helper import main as verify_installer
 
@@ -105,6 +124,14 @@ def main() -> int:
             events,
             InstallationService(installer),
             install_cancel,
+            ConfigBindingService(
+                ConfigRepository(directory),
+                WindowsCredentialStore(),
+                cancel,
+                directory / "private-configurations"
+                if args.state_dir
+                else private_config_directory(),
+            ),
         )
         instance.listen(
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None

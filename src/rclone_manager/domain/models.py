@@ -44,6 +44,16 @@ class Issue(StrEnum):
     INSTALLER = "installer"
     OUTCOME_UNKNOWN = "outcome_unknown"
     CLEANUP = "cleanup"
+    CONFIG_MISSING = "config_missing"
+    CONFIG_INVALID = "config_invalid"
+    CONFIG_LOCKED = "config_locked"
+    CONFIG_CONFLICT = "config_conflict"
+    CONFIG_ACCESS = "config_access"
+    CONFIG_SPECIAL = "config_special"
+    CONFIG_RECOVERY = "config_recovery"
+    CREDENTIAL = "credential"
+    RC = "rc"
+    CONFIG_CONTEXT = "config_context"
 
 
 @dataclass(frozen=True)

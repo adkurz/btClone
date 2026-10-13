@@ -1,0 +1,85 @@
+"""Real external-rclone and Windows configuration/credential integration."""
+
+import pytest
+
+from rclone_manager.application.config_transactions import ConfigTransactions
+from rclone_manager.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
+from rclone_manager.infrastructure.config_files import observe, write_private
+
+
+@pytest.mark.integration
+def test_direct_plaintext_rc_and_restart_no_keyring(configs, monkeypatch):
+    service, root = configs
+    file = root / "existing ü config.conf"
+    content = b"[existing]\ntype = local\nunknown_field = preserved\n\n[encrypted-content]\ntype = crypt\nremote = existing:folder\npassword = obscured-fixture\n"
+    write_private(file, content)
+    monkeypatch.setattr(
+        "rclone_manager.infrastructure.credentials.backend",
+        lambda: pytest.fail("Plaintext accessed keyring"),
+    )
+    preview = service.inspect(file, ConfigSourceMode.EXPLICIT_PATH)
+    assert preview.binding.observation.protection == ConfigProtectionMode.PLAINTEXT
+    view = service.accept(preview.binding)
+    assert view.state == ConfigState.READY
+    assert {remote.name for remote in view.remotes} == {"existing", "encrypted-content"}
+    assert file.read_bytes() == content
+    assert service.repository.active() == view.binding
+    assert service.reload(startup=True).state == ConfigState.READY
+    assert not list(root.rglob("*.auth"))
+
+
+@pytest.mark.integration
+def test_real_discovery_exact_override_and_no_password_command(configs, monkeypatch):
+    service, root = configs
+    path = root / "chosen ü.conf"
+    write_private(path, b"")
+    monkeypatch.setenv("RCLONE_CONFIG", str(path))
+    monkeypatch.setenv("RCLONE_PASSWORD_COMMAND", "invalid-command-never-run")
+    monkeypatch.setenv("RCLONE_CONFIG_PASS", "invalid-password-never-forwarded")
+    assert service.discover(root) == path
+    assert observe(path).protection == ConfigProtectionMode.PLAINTEXT
+
+
+@pytest.mark.integration
+def test_real_keyring_conversion_rotation_restore_and_private_create(configs):
+    service, root = configs
+    transactions = ConfigTransactions(service)
+    path = root / "shared-source.conf"
+    content = b"[local]\ntype = local\nunknown_field = keep-value\n[crypt]\ntype = crypt\nremote = local:folder\npassword = fixture-obscured\npassword2 = fixture-salt\n"
+    write_private(path, content)
+    service.accept(service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding)
+    encrypted = transactions.change_protection(
+        ConfigProtectionMode.ENCRYPTED, "Phase3-test-ä-password-321!"
+    )
+    assert encrypted.binding.observation.protection == ConfigProtectionMode.ENCRYPTED
+    assert b"fixture-obscured" not in path.read_bytes()
+    assert service.reload(startup=True).state == ConfigState.READY
+    rotated = transactions.change_protection(
+        ConfigProtectionMode.ENCRYPTED, "Phase3-new-test-ß-password-456!"
+    )
+    assert rotated.binding.credential != encrypted.binding.credential
+    plaintext = transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
+    assert plaintext.binding.credential is None
+    assert b"fixture-obscured" in path.read_bytes()
+    backups = service.repository.backups()
+    encrypted_backup = next(
+        item
+        for item in backups
+        if item.binding.credential == encrypted.binding.credential
+    )
+    restored = transactions.restore(transactions.backup_source(encrypted_backup))
+    assert restored.binding.credential == encrypted.binding.credential
+    assert service.reload(startup=True).state == ConfigState.READY
+    created = transactions.create(
+        None,
+        ConfigSourceMode.MANAGED_PRIVATE,
+        ConfigProtectionMode.ENCRYPTED,
+        "Phase3-empty-config-test-789!",
+    )
+    assert created.remotes == ()
+    assert created.binding.source == ConfigSourceMode.MANAGED_PRIVATE
+    assert created.binding.config_id != restored.binding.config_id

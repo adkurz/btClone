@@ -1,6 +1,7 @@
 """Held Windows directory/file identities for private installation artifacts."""
 
 import ctypes
+import hashlib
 import os
 from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
@@ -78,7 +79,9 @@ def held_file(path: Path) -> Generator[None]:
             raise OperationError(Issue.DESTINATION) from exc
 
 
-def dispose_leaf(path: Path, *, directory: bool = False) -> None:
+def dispose_leaf(
+    path: Path, *, directory: bool = False, expected_sha256: str | None = None
+) -> None:
     """Delete only the opened leaf, retaining ancestor/target handles throughout.
 
     No recursive deletion and no path-based deletion after validation. Directory
@@ -88,8 +91,11 @@ def dispose_leaf(path: Path, *, directory: bool = False) -> None:
         try:
             handle = win32file.CreateFile(
                 str(path),
-                win32con.DELETE | 0x80,
-                win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                win32con.DELETE
+                | 0x80
+                | (win32con.GENERIC_READ if expected_sha256 else 0),
+                win32con.FILE_SHARE_READ
+                | (0 if expected_sha256 else win32con.FILE_SHARE_WRITE),
                 None,
                 win32con.OPEN_EXISTING,
                 win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000,
@@ -105,6 +111,13 @@ def dispose_leaf(path: Path, *, directory: bool = False) -> None:
                     raise OperationError(Issue.CLEANUP)
                 if not directory and os.stat(path).st_nlink != 1:
                     raise OperationError(Issue.CLEANUP)
+                if expected_sha256:
+                    size = win32file.GetFileSize(handle)
+                    if directory or size > 16 * 1024 * 1024:
+                        raise OperationError(Issue.CLEANUP)
+                    data = win32file.ReadFile(handle, size)[1] if size else b""
+                    if hashlib.sha256(data).hexdigest() != expected_sha256:
+                        raise OperationError(Issue.CONFIG_CONFLICT)
                 api = ctypes.WinDLL(
                     "kernel32", use_last_error=True
                 ).SetFileInformationByHandle

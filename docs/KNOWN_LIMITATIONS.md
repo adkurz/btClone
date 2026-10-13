@@ -18,22 +18,25 @@ checks remain pending.
 - The current package is PyInstaller Onedir; deploy the executable and complete
   `_internal` directory together. Builds require a fresh output root and refuse
   previous/incomplete destinations. Retained `build.incomplete` means the build
-  must not be delivered. Phase 3's real credential/password-helper acceptance
-  remains unrun; backend inclusion alone is not that evidence.
+  must not be delivered. Phase 3's actual packaged credential/helper and
+  configuration starts passed; fresh-login and manual release checks remain open.
 - No Git remote is configured. Manual-dispatch CI exists but hosted execution is
   pending; nothing was pushed or published.
 - Discovery/version checks establish only Phase 1 capabilities. SHA-256 is a
-  change detector, not verified release provenance. No config/RC/mount API minimum
-  has been established. Phase 2 assisted artifacts additionally have reviewed
+  change detector, not verified release provenance. Configuration/RC behavior was
+  tested in the final run with external rclone 1.75.2; protection commands are capability-checked.
+  Other versions and mount APIs have not received equivalent acceptance.
+  Phase 2 assisted artifacts additionally have reviewed
   release provenance; arbitrary discovered hashes remain change detectors.
   WinFsp presence is not a successful filesystem mount.
 - State requires local NTFS, no reparse ancestors, and restricted current-user/
   SYSTEM permissions. Unsafe/corrupt state blocks startup with selectable recovery
   guidance; it is never reset silently. Preserve bytes and backups before manual
-  recovery. Sensitive artifacts/config recovery need Phase 3 acceptance evidence.
+  recovery. Phase 3 automated/native recovery evidence is recorded separately
+  from fresh-login, other-account and clean-machine acceptance.
 - The labeled build-environment SBOM includes development tools; it does not
   imply that all listed tools ship in the standalone application.
-- Bandit reports three reviewed low-severity subprocess hints (B404/B603), with no
+- Bandit reports six reviewed low-severity subprocess/hash hints, with no
   medium/high finding. See the phase report for rationale.
 - Phase 2 real WinFsp installation/UAC/license/cancel/rollback/reboot acceptance
   requires disposable Windows environments and was explicitly deferred by the
@@ -47,8 +50,28 @@ checks remain pending.
 - Network verification is intentionally strict: no environment proxies, alternate
   hosts, insecure TLS, trust-offline fallback or automatic source/version updates.
   Enterprise proxy-only environments may require manual dependency installation.
-- Phases 3–10 remain not started. No config/credential changes, remote management,
-  mounting, tray, transfers or schedules are offered.
+- Phase 3 is implementation complete — acceptance pending. See
+  [evidence](PHASE3_VALIDATION.md) and [manual procedure](PHASE3_ACCESSIBILITY.md).
+  NVDA/JAWS, scaling/high contrast, a fresh Windows login and clean-machine tests
+  are unrun. Native link creation was unavailable on this host; that test skipped.
+- Phase 3 overall coverage is 85.40%, with domain models at 100%. The 95%
+  security-module target remains unmet for several file/RC/Job and application
+  coordination adapters; exact percentages are recorded in the phase evidence.
+- Shared configuration mutations require a quiet window with other writers and
+  readers stopped. Application locks cannot coordinate independent clients.
+  Existing-file writes preserve permissions/link semantics but are not crash-
+  atomic; backups and durable intent support explicit recovery after partial writes.
+- Private import of values containing `RCLONE_CONFIG_DIR` is safely deferred
+  because relocation changes its meaning. Direct use remains supported.
+- Metadata/artifact operations are bounded (16 MiB config/SQLite, 100 identities/
+  backups, 1000 generation/history records). Backup retention is explicit.
+  History-cap exhaustion blocks writes for manual review; no automatic pruning.
+- Credentials use the same user's local Windows vault. A referenced password must
+  remain available for encrypted backups and external copies. No password transfer
+  or automatic cross-account recovery is provided. Password recovery display is
+  explicit; secure erasure of Python memory or old plaintext copies is not promised.
+- Phases 4–10 remain not started. Provider editing, mounting, tray, transfers and
+  schedules are not offered. No live cloud account was used for this phase.
 
 Missing/damaged catalogs fall back to English with a diagnostic and constitute
 a release failure. Arbitrary upstream metadata translation is future scope.

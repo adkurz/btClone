@@ -1,0 +1,146 @@
+"""Corrupt/foreign and exhausted metadata must preserve storage and live bindings."""
+
+import sqlite3
+from contextlib import closing
+from dataclasses import replace
+from uuid import uuid4
+
+import pytest
+
+from rclone_manager.application.config_transactions import ConfigTransactions
+from rclone_manager.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    CredentialReference,
+    PendingConfig,
+)
+from rclone_manager.domain.models import Issue, OperationError
+from rclone_manager.infrastructure.config_files import (
+    LIMIT,
+    observe,
+    protection,
+    write_private,
+)
+from rclone_manager.infrastructure.config_repository import ConfigRepository, encode
+from rclone_manager.infrastructure.paths import prepare_directory
+
+
+@pytest.mark.integration
+def test_foreign_corrupt_and_oversized_metadata_preserved(workspace):
+    prepare_directory(workspace)
+    for name in ("foreign", "corrupt", "oversized"):
+        directory = workspace / name
+        prepare_directory(directory)
+        path = directory / "configurations.sqlite3"
+        if name == "foreign":
+            with closing(sqlite3.connect(path)) as connection, connection:
+                connection.execute("CREATE TABLE user_data (value TEXT)")
+                connection.execute("INSERT INTO user_data VALUES('preserved')")
+        elif name == "corrupt":
+            write_private(path, b"not a database")
+        else:
+            write_private(path, b"")
+            with path.open("r+b") as stream:
+                stream.truncate(LIMIT + 1)
+        before = path.read_bytes()
+        with pytest.raises((OperationError, sqlite3.DatabaseError)):
+            ConfigRepository(directory)
+        assert path.read_bytes() == before
+
+
+@pytest.mark.integration
+def test_identity_bound_rolls_back_new_active_binding(configs):
+    service, root = configs
+    transactions = ConfigTransactions(service)
+    binding = transactions.create(
+        None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT
+    ).binding
+    with service.repository.connect() as connection:
+        for _ in range(99):
+            identity = str(uuid4())
+            connection.execute(
+                "INSERT INTO identities VALUES(?,?)",
+                (identity, encode(replace(binding, config_id=identity))),
+            )
+    with pytest.raises(OperationError) as failure:
+        service.repository.save(replace(binding, config_id=str(uuid4())), binding)
+    assert failure.value.issue == Issue.STATE_STORAGE
+    assert service.repository.active() == binding
+    with service.repository.connect() as connection:
+        assert (
+            connection.execute("SELECT count(*) FROM identities").fetchone()[0] == 100
+        )
+
+
+@pytest.mark.integration
+def test_pending_retains_generation_and_history_bound_blocks_new_intent(configs):
+    service, root = configs
+    binding = (
+        ConfigTransactions(service)
+        .create(None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT)
+        .binding
+    )
+    reference = CredentialReference.new(binding.config_id, service.namespace)
+    encrypted = replace(
+        binding,
+        observation=replace(
+            binding.observation, protection=ConfigProtectionMode.ENCRYPTED
+        ),
+        credential=reference,
+    )
+    pending = PendingConfig(
+        str(uuid4()),
+        binding,
+        encrypted,
+        str(root / "candidate.conf"),
+        "a" * 64,
+        "prepared",
+    )
+    assert not service.repository.reference_in_use(reference)
+    service.repository.begin(pending)
+    assert service.repository.reference_in_use(reference)
+    service.repository.abandon()
+    assert not service.repository.reference_in_use(reference)
+    with pytest.raises(OperationError) as failure:
+        service.repository.update(pending)
+    assert failure.value.issue == Issue.CONFIG_RECOVERY
+    with service.repository.connect() as connection:
+        for _ in range(999):
+            connection.execute(
+                "INSERT INTO history VALUES(?,?)", (str(uuid4()), encode(pending))
+            )
+    with pytest.raises(OperationError) as failure:
+        service.repository.begin(replace(pending, operation_id=str(uuid4())))
+    assert failure.value.issue == Issue.CONFIG_RECOVERY
+    assert service.repository.pending() is None
+    assert service.repository.active() == binding
+
+
+@pytest.mark.integration
+def test_invalid_encoding_and_oversize_creation_preserve_existing_files(configs):
+    service, root = configs
+    with pytest.raises(OperationError) as failure:
+        protection(b"\xff\xfe")
+    assert failure.value.issue == Issue.CONFIG_INVALID
+    destination = root / "oversized.conf"
+    with pytest.raises(OperationError):
+        write_private(destination, b"x" * (LIMIT + 1))
+    assert not destination.exists()
+    with pytest.raises(OperationError):
+        observe(root)
+    path = root / "original.conf"
+    write_private(path, b"original bytes")
+    with pytest.raises(OperationError):
+        write_private(path, b"replacement bytes")
+    assert path.read_bytes() == b"original bytes"
+
+
+@pytest.mark.integration
+def test_optional_private_root_ignores_location_environment(monkeypatch):
+    from rclone_manager.infrastructure.paths import private_config_directory
+
+    original = private_config_directory()
+    for name in ("APPDATA", "USERPROFILE", "HOME", "RCLONE_CONFIG"):
+        monkeypatch.setenv(name, "Z:\\untrusted\\redirect")
+    assert private_config_directory() == original
+    assert original.is_absolute() and original.name == "RcloneManager"

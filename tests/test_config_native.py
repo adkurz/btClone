@@ -1,0 +1,218 @@
+"""Actual wx labels, worker delivery and focus in both languages; no NVDA claim."""
+
+import threading
+from pathlib import Path
+
+import pytest
+import wx
+from test_native import pump
+
+from rclone_manager.application.services import PreferencesService
+from rclone_manager.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
+from rclone_manager.domain.models import Language
+from rclone_manager.infrastructure.activity import activity_logger
+from rclone_manager.infrastructure.config_files import write_private
+from rclone_manager.infrastructure.dependencies import WindowsDependencies
+from rclone_manager.infrastructure.localization import Translation
+from rclone_manager.infrastructure.settings import SqliteSettings
+from rclone_manager.ui.config_operations import ConfigurationOperations
+from rclone_manager.ui.controller import Controller
+from rclone_manager.ui.frame import MainFrame
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_source_create_export_protection_and_recovery_actions(
+    app, configs, monkeypatch, language
+):
+    service, root = configs
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
+    )
+    preferences.select(service.executable.path)
+    logger = activity_logger(root / "state")
+    frame = MainFrame(Translation(language), language)
+    controller = Controller(
+        frame, preferences, logger, service.cancel, (), configurations=service
+    )
+    errors = []
+    controller.error = errors.append
+    config = controller.configuration
+    frame.Show()
+    config.open()
+    counter = []
+
+    def modal(dialog):
+        if dialog.GetTitle() == frame.translation.gettext("New configuration password"):
+            counter.append(len(counter) + 1)
+            value = f"Phase3-native-flow-{counter[-1]}-strong!"
+            children = list(dialog.GetChildren())
+            passwords = [
+                control for control in children if isinstance(control, wx.TextCtrl)
+            ]
+            assert len(passwords) == 2
+            for control in passwords:
+                assert control.GetWindowStyle() & wx.TE_PASSWORD
+                assert isinstance(children[children.index(control) - 1], wx.StaticText)
+                control.ChangeValue(value)
+        return wx.ID_OK
+
+    # Only native user choices are injected; every service/Windows/rclone adapter
+    # and the normal worker/delivery/diagnostic path remain production code.
+    monkeypatch.setattr(wx.Dialog, "ShowModal", modal)
+    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", modal)
+    monkeypatch.setattr(config, "use_consent", lambda binding: True)
+    monkeypatch.setattr(config, "shared_confirmation", lambda caption: True)
+    monkeypatch.setattr(config, "plaintext_consent", lambda: True)
+    monkeypatch.setattr(
+        config,
+        "mode_choice",
+        lambda current=None: current or ConfigProtectionMode.PLAINTEXT,
+    )
+    monkeypatch.setattr(
+        "rclone_manager.ui.config_operations.show_details", lambda *args: None
+    )
+
+    def completed():
+        pump(app, lambda: not controller.busy, timeout=20)
+        assert errors == []
+
+    try:
+        source = root / "gui-original.conf"
+        original = b"[local]\ntype = local\nsecret = never-show-in-ui\n"
+        write_private(source, original)
+        monkeypatch.setattr(config, "picker", lambda *args, **kwargs: source)
+        config.choose()
+        completed()
+        assert config.current.binding.path == str(source)
+        config.create()
+        completed()
+        assert config.current.binding.source == ConfigSourceMode.MANAGED_PRIVATE
+        assert source.read_bytes() == original
+        operations = ConfigurationOperations(config)
+        destination = root / "gui-export.conf"
+        monkeypatch.setattr(config, "picker", lambda *args, **kwargs: destination)
+        operations.export()
+        completed()
+        assert destination.exists()
+        operations.encrypt()
+        completed()
+        first = config.current.binding.credential
+        assert (
+            config.current.binding.observation.protection
+            == ConfigProtectionMode.ENCRYPTED
+        )
+        operations.rotate()
+        completed()
+        assert config.current.binding.credential != first
+        operations.decrypt()
+        completed()
+        assert config.current.binding.credential is None
+        backup = next(
+            item
+            for item in service.repository.backups()
+            if item.binding.credential == first
+        )
+        monkeypatch.setattr(
+            operations.backup_actions, "choose_backup", lambda *args: backup
+        )
+        operations.backup_actions.restore_choices((backup,))
+        completed()
+        assert config.current.binding.credential == first
+        Path(config.current.binding.path).unlink()
+        config.reload()
+        completed()
+        assert config.current.state == ConfigState.MISSING
+        operations.backup_actions.restore_choices((backup,))
+        completed()
+        assert config.current.state == ConfigState.READY
+        assert "Phase3-native-flow" not in config.view.details.GetValue()
+        app.Yield()
+        size = config.view.GetClientSize()
+        bitmap = wx.Bitmap(size.width, size.height)
+        memory = wx.MemoryDC(bitmap)
+        memory.Blit(0, 0, size.width, size.height, wx.ClientDC(config.view), 0, 0)
+        memory.SelectObject(wx.NullBitmap)
+        evidence = (
+            Path(__file__).resolve().parents[1]
+            / "target"
+            / f"phase3-ui-{language.value}.png"
+        )
+        assert bitmap.SaveFile(str(evidence), wx.BITMAP_TYPE_PNG)
+    finally:
+        frame.Close()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
+
+
+@pytest.fixture(scope="module")
+def app():
+    application = wx.App(False)
+    application.SetExitOnFrameDelete(False)
+    yield application
+    application.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_configuration_worker_labels_focus_and_localization(
+    app, configs, language
+):
+    service, root = configs
+    cancel = service.cancel
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(cancel)
+    )
+    preferences.select(service.executable.path)
+    logger = activity_logger(root / "state")
+    frame = MainFrame(Translation(language), language)
+    controller = Controller(
+        frame, preferences, logger, cancel, (), configurations=service
+    )
+    errors = []
+    controller.error = errors.append
+    frame.Show()
+    config = controller.configuration
+    config.open()
+    try:
+        assert config.view.GetTitle() == (
+            "Konfiguration" if language == Language.GERMAN else "Configuration"
+        )
+        for control in (config.view.details, config.view.remotes):
+            children = list(config.view.GetChildren())
+            assert isinstance(children[children.index(control) - 1], wx.StaticText)
+        source = root / "native config ü.conf"
+        write_private(
+            source, b"[local]\ntype = local\nsecret = never-show-option-values\n"
+        )
+        config.view.details.SetFocus()
+        focus = wx.Window.FindFocus()
+        thread_ids = []
+
+        def work():
+            thread_ids.append(threading.get_ident())
+            return service.accept(
+                service.inspect(source, ConfigSourceMode.EXPLICIT_PATH).binding
+            )
+
+        controller.submit(work, config.render, "configuration")
+        pump(app, lambda: not controller.busy)
+        assert errors == []
+        assert thread_ids[0] != threading.get_ident()
+        assert config.current.state == ConfigState.READY
+        assert config.view.remotes.GetItemCount() == 1
+        assert "never-show-option-values" not in config.view.details.GetValue()
+        assert wx.Window.FindFocus() == focus
+        assert str(source) in config.view.details.GetValue()
+        assert config.view.buttons["reload"].IsEnabled()
+        assert config.view.details.GetWindowStyle() & wx.TE_READONLY
+    finally:
+        frame.Close()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
