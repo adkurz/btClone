@@ -9,7 +9,8 @@ from rclone_manager.domain.models import Issue
 from rclone_manager.domain.remotes import ProviderCatalog, RemoteEditor, RemoteResult
 from rclone_manager.ui.config_dialog import confirmation
 from rclone_manager.ui.dialogs import show_details
-from rclone_manager.ui.remote_form import OptionInput, RemoteForm
+from rclone_manager.ui.option_input import OptionInput
+from rclone_manager.ui.remote_form import RemoteForm
 
 if TYPE_CHECKING:
     from rclone_manager.ui.remote_controller import RemoteController
@@ -39,9 +40,9 @@ class RemoteWorkflows:
         dialog = wx.SingleChoiceDialog(
             self.view,
             self._(
-                "Providers discovered from the selected rclone. Original descriptions are English; advanced authorization may require the next phase."
+                "Choose where your files are stored. Provider descriptions supplied by rclone are in English."
             ),
-            self._("Choose backend"),
+            self._("Choose storage provider"),
             [f"{p.name} — {p.description}" for p in providers],
         )
         try:
@@ -110,7 +111,7 @@ class RemoteWorkflows:
         if question := result.question:
             dialog = wx.Dialog(
                 self.view,
-                title=self._("Backend setup question"),
+                title=self._("Continue connection setup"),
                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             )
             layout = wx.BoxSizer(wx.VERTICAL)
@@ -118,7 +119,7 @@ class RemoteWorkflows:
                 wx.StaticText(
                     dialog,
                     label=self._(
-                        "The backend requires another value. Its original question is available through Help; current secrets are hidden."
+                        "Your storage provider needs one more detail. Open field help if you need an explanation."
                     ),
                 ),
                 0,
@@ -148,9 +149,6 @@ class RemoteWorkflows:
             )
             expiry.Wrap(dialog.FromDIP(600))
             layout.Add(expiry, 0, wx.EXPAND | wx.ALL, 12)
-            control.action.SetSelection(1)
-            control.control.Enable(True)
-            control.action.Hide()
             layout.Add(
                 dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12
             )

@@ -13,6 +13,12 @@ checks; Phases 5–10 are not started.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused connection-setup refinement replaces per-field action choices with
+a native three-step assistant, direct editing and optional advanced settings.
+Phase 4 remains **Implementation complete — acceptance pending**; the changed
+workflow needs fresh keyboard/screen-reader acceptance. See
+[assistant validation](CONNECTION_ASSISTANT.md).
+
 The [rclone compatibility registry](../compatibility/README.md) now distinguishes
 1.75.1 dependency evidence from the complete 1.75.2 Phase 4 integration baseline.
 Future features/manual gates remain unverified; policy consistency is checked

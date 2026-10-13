@@ -4,6 +4,11 @@ Date: 2026-10-13. **Implementation complete — acceptance pending** for the new
 Phase 4 manual workflows. The preceding Phase 3 live/NVDA acceptance is recorded
 separately from these new checks. No commit or publication was performed.
 
+The subsequent focused UI refinement replaces the original Basic/Advanced action
+form described below with a three-step assistant and direct editing. Current
+change evidence is in [connection assistant validation](CONNECTION_ASSISTANT.md);
+the original phase results below remain historical evidence.
+
 ## Implemented and exercised scope
 
 Real selected external rclone **1.75.2, Windows amd64** exposes **69 providers**.

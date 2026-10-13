@@ -14,6 +14,7 @@ def option_label(option: Option, _: Callable[[str], str]) -> str:
         "pass": _("Password"),
         "password": _("Password"),
         "vendor": _("Provider variant"),
+        "provider": _("Storage service"),
         "key_file": _("Private key file"),
         "key_pem": _("Private key (PEM)"),
         "key_file_pass": _("Private key passphrase"),
@@ -33,7 +34,7 @@ def option_label(option: Option, _: Callable[[str], str]) -> str:
     label = common.get(
         option.name, _("Upstream field (English): %(key)s") % {"key": option.name}
     )
-    return _("%(label)s [%(key)s]") % {"label": label, "key": option.name}
+    return label
 
 
 def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:

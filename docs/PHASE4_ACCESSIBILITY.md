@@ -19,14 +19,20 @@ Phase 4 Onedir build, never production cloud data.
 1. Select ready default, explicit and private configurations. Review source/path
    and configuration protection separately from remote content encryption.
    Check plaintext with unavailable unlock storage and encrypted restart.
-2. Use Ctrl+N/Remote > Create for local, WebDAV, SFTP and FTP. Traverse Basic and
-   Advanced with Tab/Shift+Tab. Check every action/value label, role, state and
-   value, German expansion and explicitly English upstream Help.
-3. Exercise Keep/Set/Remove and Ctrl+E. Stored secrets remain blank/protected;
+2. Use Ctrl+N/Remote > Add connection for local, WebDAV, SFTP and FTP. Traverse
+   Name, Connection settings and Review and save using Back/Next, Tab/Shift+Tab
+   and Enter. Expand advanced settings only when needed. Check persistent field
+   labels, role/state/value, German expansion and explicitly English field Details.
+3. Exercise direct edits, reverting to the initial value, field Details removal
+   and its reversal, and Ctrl+E. Stored secrets remain blank/protected;
    ordinary speech, Activity and errors never repeat them. Confirm preservation
    through real backend behavior, not spoken raw dumps.
    Include upstream-sensitive host/user identifiers and existing credential/signed
-   URLs: Keep preserves their hidden values; an explicit safe replacement works.
+   URLs: leaving them blank preserves their hidden values; a safe replacement works.
+   Review shows changed/removed field names without values or passwords. Back
+   retains input, Cancel never submits, and invalid advanced fields expand the
+   section with selectable, value-free errors. Field Details cancellation must
+   preserve any existing removal decision and restore focus predictably.
    For read-only files, verify disabled mutations and available Details/test/reload.
 4. Complete and separately cancel step-by-step setup. Cancellation preserves live
    bytes. Review selectable validation errors and safe retry messages. Crypt/

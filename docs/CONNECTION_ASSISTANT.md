@@ -1,0 +1,88 @@
+# Connection assistant validation
+
+Date: 2026-10-13. Focused Phase 4 usability refinement; no later phase started.
+Phase 4 remains **Implementation complete — acceptance pending**.
+
+## Behavior and implementation
+
+The native assistant has three steps: Name, Connection settings, Review and save.
+Back retains input, Next validates, and only the final Save submits to the existing
+serialized service. Provider selection and continuation use simpler application
+guidance. Create/edit menu commands and the primary button use connection wording.
+
+Inputs have persistent native labels and stay editable. Unchanged values are
+omitted from writes; reverting to the initial value preserves the original.
+Blank saved secrets and hidden URI values are retained. Clearing an optional
+visible nonsecret stored value removes it; choosing Use default removes a stored
+choice or omits a new field. Required values/defaults still undergo validation.
+Compact field Details expose selectable English upstream help and explicit
+saved-value removal/reversal. Pending removal is shown beside the field.
+
+Advanced settings start collapsed. Invalid advanced input expands them and names
+the failing field in a selectable, value-free error. The review lists changed
+and removed field names, never option values or credentials. Additional provider
+questions are an advanced creation option. Cancelling the form submits nothing;
+cancelling a continuation still invokes the existing candidate-abort service.
+
+Main modules: `ui/remote_form.py`, `ui/option_input.py`, `ui/remote_workflows.py`,
+`ui/remote_text.py`, `ui/frame.py`, `ui/remotes_panel.py`. Application services,
+configuration UUID/revision checks, workers, backup/commit/recovery policy,
+plaintext/keyring separation and trust checks retain their existing contracts.
+No dependency/lockfile changes, external payloads, commit or publication.
+
+## Current evidence
+
+- `uv run --locked pytest -q tests/test_remote_assistant.py tests/test_remote_native.py -k 'not real_remote'`:
+  **11 passed, 4 deselected**. Real wx controls in English/German cover step/error
+  navigation, default/boolean protocol mapping, Back retention, redacted review,
+  saved secrets/URLs, direct edits/reversion, explicit removal and cancellation,
+  required advanced fields, provider-specific hidden values, unchanged legacy
+  choices and continuation mode.
+- `uv run --locked ruff check .` and `uv run --locked ruff format --check .`:
+  passed; `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked python scripts/translations.py check` and `compile`:
+  **373 complete German messages**, no missing/fuzzy translations, placeholder
+  errors or extraction drift; compiled MO included in the package.
+- `uv run --locked python scripts/rclone_policy.py` and `uv lock --check`: passed.
+- `uv run --locked bandit -r src -ll`: no medium/high findings, seven existing
+  low findings. `uv run --locked pip-audit --skip-editable`: no known vulnerabilities.
+- Disposable native layout probe: eight English/German captures under
+  `target/assistant-layout`; name, normal connection fields, expanded advanced
+  settings and review inspected visually. This is source layout evidence.
+
+- `uv run --locked pytest -q tests/test_remote_native.py tests/test_remotes.py tests/test_remote_review_regressions.py tests/test_remote_models.py tests/test_config_native.py`:
+  **103 passed in 449.33 seconds**, log `target/assistant-regressions.log`.
+  Real selected external rclone **1.75.1 Windows amd64**, disposable Windows
+  files and isolated test credentials exercise both languages/protection modes,
+  all configuration source modes, CRUD, read-only local connection testing,
+  recovery/source revisions, secret/URI preservation and negative paths.
+  This scoped result does not replace the recorded Phase 4 1.75.2 baseline.
+- `uv run --locked pytest -q tests/test_remote_native.py`: final native workflow
+  rerun **5 passed in 143.81 seconds**, log `target/assistant-native-final.log`.
+  The real worker saves values collected by the assistant, creates/edits/tests
+  actual definitions, and preserves source identity in both languages/modes.
+- `uv run --locked python scripts/package.py --smoke --output-dir dist/connection-assistant-2026-10-13`:
+  passed; **1,964 files**, two language starts, three damaged/missing-catalog
+  recovery starts, and real rclone **1.75.2** package verification. Configuration
+  probes passed four plaintext and four encrypted starts, credential-helper
+  rejection/cross-identity checks, four metadata probes and four identity restarts.
+  Manifest/resource/external-payload checks passed; no `build.incomplete` remains.
+  Evidence: `target/connection-assistant-package.log`,
+  `dist/connection-assistant-2026-10-13/package-evidence.json` and its referenced
+  configuration evidence. Earlier `dist/assistant-*` builds are superseded.
+- Delivered executable: `dist/connection-assistant-2026-10-13/RcloneManager/RcloneManager.exe`.
+  SHA-256: `3B417949CC69496D6CBDA0A55C6D85C742D88AE6CB8C1F614534B89BEDD1DCE2`.
+  Keep the executable and `_internal` together. This is an unsigned development build.
+- `git diff --check`: passed; all changes remain uncommitted.
+
+The full historical 620-test coverage gate has not been rerun for this UI-only
+change; current results do not replace the original Phase 4 coverage evidence.
+
+## Manual acceptance
+
+Fresh NVDA/JAWS, physical keyboard, 100/150/200% scaling, high contrast and packaged
+assistant acceptance remain unrun. Follow `PHASE4_ACCESSIBILITY.md`, including
+field Details focus, blank saved secrets, Back/Cancel, collapsed sections,
+selectable validation and review. Previous phase accessibility acceptance does
+not automatically accept this changed workflow. Clean-machine/fresh-session
+gates remain pending; no live cloud account is used for this focused change.

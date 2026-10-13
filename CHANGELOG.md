@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Guided connection setup
+
+- Replace the technical remote form with a native Name / Connection settings /
+  Review and save assistant, with Back/Next navigation and collapsed advanced
+  settings. Use direct editable fields instead of repeated Keep/Set/Remove choices.
+- Track actual field changes, preserve blank saved secrets and redacted URLs,
+  and expose intentional saved-value removal through compact field details.
+  Review field names without displaying submitted values or credentials.
+- Add complete German messages, native navigation/preservation regressions and
+  refreshed accessibility procedures. Existing transactional services, source
+  identity checks and phase boundaries remain in force.
+
 ### Phase 4: dynamic remote configuration
 
 - Discover providers and typed option metadata from the selected external rclone;

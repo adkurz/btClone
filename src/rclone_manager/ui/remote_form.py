@@ -1,4 +1,4 @@
-"""Native typed option inputs; blank or masked secrets are never implicit updates."""
+"""Native three-step remote assistant with optional advanced settings."""
 
 from collections.abc import Callable
 
@@ -7,128 +7,8 @@ import wx
 from rclone_manager.domain.models import OperationError
 from rclone_manager.domain.remotes import Option, RemoteEditor, remote_name
 from rclone_manager.ui.dialogs import show_details
+from rclone_manager.ui.option_input import OptionInput
 from rclone_manager.ui.remote_text import option_label, security_help
-
-
-class OptionInput:
-    def __init__(
-        self,
-        parent: wx.Window,
-        layout: wx.BoxSizer,
-        option: Option,
-        _: Callable[[str], str],
-        value: str = "",
-        *,
-        editing: bool = False,
-    ) -> None:
-        self.option = option
-        label = option_label(option, _)
-        action_label = wx.StaticText(
-            parent, label=_("Action for %(field)s") % {"field": label}
-        )
-        action_label.Wrap(parent.FromDIP(590))
-        layout.Add(
-            action_label,
-            0,
-            wx.TOP | wx.LEFT | wx.RIGHT,
-            8,
-        )
-        self.action = wx.Choice(
-            parent,
-            choices=[
-                _("Keep existing / use default"),
-                _("Set value"),
-                _("Remove stored option"),
-            ],
-        )
-        self.action.SetSelection(0 if editing or not option.required else 1)
-        layout.Add(self.action, 0, wx.EXPAND | wx.ALL, 8)
-        caption = _("%(field)s — %(type)s%(required)s") % {
-            "field": label,
-            "type": option.kind,
-            "required": _(" (required)") if option.required else "",
-        }
-        value_label = wx.StaticText(parent, label=caption)
-        value_label.Wrap(parent.FromDIP(590))
-        layout.Add(value_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self.choices = [v for v, _ in option.examples]
-        if option.kind == "bool":
-            self.choices = ["false", "true"]
-        if option.secret:
-            self.control = wx.TextCtrl(parent, style=wx.TE_PASSWORD)
-        elif option.exclusive or option.kind == "bool":
-            if "" not in self.choices:
-                self.choices.insert(0, "")
-            self.control = wx.Choice(parent, choices=self.choices)
-            self.control.SetSelection(
-                self.choices.index(value) if value in self.choices else 0
-            )
-        elif self.choices:
-            self.control = wx.ComboBox(parent, value=value, choices=self.choices)
-        else:
-            self.control = wx.TextCtrl(parent, value=value)
-        layout.Add(self.control, 0, wx.EXPAND | wx.ALL, 8)
-        self.control.SetMinSize(parent.FromDIP((220, -1)))
-        if option.name in {"key_file", "known_hosts_file", "pubkey_file"}:
-            browse = wx.Button(
-                parent, label=_("Choose file for %(key)s...") % {"key": option.name}
-            )
-
-            def choose(event: wx.Event) -> None:
-                dialog = wx.FileDialog(
-                    parent,
-                    _("Choose an existing key or known hosts file"),
-                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-                )
-                try:
-                    if dialog.ShowModal() == wx.ID_OK:
-                        self.control.SetValue(dialog.GetPath())
-                        self.action.SetSelection(1)
-                        self.control.Enable(True)
-                finally:
-                    dialog.Destroy()
-                    self.control.SetFocus()
-
-            browse.Bind(wx.EVT_BUTTON, choose)
-            layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.control.Enable(self.action.GetSelection() == 1)
-        self.action.Bind(
-            wx.EVT_CHOICE,
-            lambda event: self.control.Enable(self.action.GetSelection() == 1),
-        )
-        help_button = wx.Button(
-            parent,
-            label=_("Original English help for %(key)s...") % {"key": option.name},
-        )
-        help_button.Bind(
-            wx.EVT_BUTTON,
-            lambda event: show_details(
-                parent,
-                _("Original upstream help (English)"),
-                option.help
-                + "\n\n"
-                + _("Default: %(value)s")
-                % {"value": _("Secret; hidden") if option.secret else option.default}
-                + (
-                    "\n"
-                    + _("Provider variants: %(value)s") % {"value": option.provider}
-                    if option.provider
-                    else ""
-                )
-                + "\n\n"
-                + "\n".join(f"{v}: {h}" for v, h in option.examples),
-            ),
-        )
-        layout.Add(help_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
-    def value(self) -> str:
-        if isinstance(self.control, wx.Choice):
-            return self.control.GetStringSelection()
-        return self.control.GetValue()
-
-    def clear(self) -> None:
-        if isinstance(self.control, wx.TextCtrl):
-            self.control.ChangeValue("")
 
 
 class RemoteForm(wx.Dialog):
@@ -137,138 +17,276 @@ class RemoteForm(wx.Dialog):
     ) -> None:
         super().__init__(
             parent,
-            title=_("Edit remote") if editor.remote else _("Create remote"),
+            title=_("Edit connection") if editor.remote else _("Add connection"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.editor, self._ = editor, _
-        self.SetSize(self.FromDIP((760, 700)))
+        self.editor, self._, self.step = editor, _, 0
+        self.parameters: dict[str, str] = {}
+        self.removed: tuple[str, ...] = ()
+        self.invalid_input: OptionInput | None = None
+        self.SetSize(self.FromDIP((740, 660)))
         self.SetMinSize(self.FromDIP((650, 500)))
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(self, label=_("&Remote name")), 0, wx.ALL, 10)
-        self.name = wx.TextCtrl(self, value=editor.remote.name if editor.remote else "")
+        self.heading = wx.StaticText(self)
+        layout.Add(self.heading, 0, wx.EXPAND | wx.ALL, 12)
+        self.pages = [wx.Panel(self), wx.ScrolledWindow(self), wx.Panel(self)]
+        self.pages[1].SetScrollRate(0, 12)
+        for page in self.pages:
+            layout.Add(page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        identity = wx.BoxSizer(wx.VERTICAL)
+        identity.Add(
+            wx.StaticText(self.pages[0], label=_("&Connection name")), 0, wx.ALL, 8
+        )
+        self.name = wx.TextCtrl(
+            self.pages[0], value=editor.remote.name if editor.remote else ""
+        )
         self.name.SetEditable(editor.remote is None)
-        layout.Add(self.name, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        identity.Add(self.name, 0, wx.EXPAND | wx.ALL, 8)
         notice = wx.StaticText(
-            self,
+            self.pages[0],
+            label=_("Choose a name you will recognize. Storage provider: %(provider)s.")
+            % {"provider": editor.provider.description or editor.provider.name},
+        )
+        notice.Wrap(self.FromDIP(590))
+        identity.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        self.pages[0].SetSizer(identity)
+        settings = wx.BoxSizer(wx.VERTICAL)
+        notice = wx.StaticText(
+            self.pages[1],
             label=_(
-                "Backend: %(backend)s. Unchanged options and secrets are preserved. Set or remove an option explicitly."
-            )
-            % {"backend": editor.provider.name},
+                "Enter your connection details. Unchanged settings and saved passwords are kept. Open advanced settings only when needed."
+            ),
         )
-        notice.Wrap(self.FromDIP(690))
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, 10)
-        self.ask_all = wx.CheckBox(
-            self, label=_("Use step-by-step rclone questions for every option")
-        )
-        self.ask_all.Show(editor.remote is None)
-        layout.Add(self.ask_all, 0, wx.ALL, 10)
-        book = wx.Notebook(self)
+        notice.Wrap(self.FromDIP(590))
+        settings.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        # Construct the advanced pane after basic controls to preserve tab order.
         self.inputs: dict[tuple[str, str], OptionInput] = {}
         self.holders: dict[tuple[str, str], wx.Panel] = {}
-        self.pages: list[wx.ScrolledWindow] = []
-        for advanced, label in (
-            (False, _("Basic options")),
-            (True, _("Advanced options")),
-        ):
-            page = wx.ScrolledWindow(book, style=wx.VSCROLL)
-            page.SetScrollRate(0, 12)
-            self.pages.append(page)
-            options = wx.BoxSizer(wx.VERTICAL)
-            for field in editor.provider.options:
-                if field.advanced != advanced or field.hidden:
-                    continue
-                current = editor.values.get(field.name, field.default)
-                holder = wx.Panel(page)
-                row = wx.BoxSizer(wx.VERTICAL)
-                control = OptionInput(
-                    holder, row, field, _, current, editing=editor.remote is not None
-                )
-                holder.SetSizer(row)
-                options.Add(holder, 0, wx.EXPAND)
-                self.inputs[field.name, field.provider] = control
-                self.holders[field.name, field.provider] = holder
-            page.SetSizer(options)
-            book.AddPage(page, label)
-        layout.Add(book, 1, wx.EXPAND | wx.ALL, 10)
-        layout.Add(
-            wx.StaticText(self, label=_("Validation details")),
-            0,
-            wx.LEFT | wx.RIGHT,
-            10,
+        for field in editor.provider.options:
+            if not field.advanced and not field.hidden:
+                self.add_field(self.pages[1], settings, field)
+        self.advanced = wx.CollapsiblePane(
+            self.pages[1], label=_("&Advanced settings"), style=wx.CP_NO_TLW_RESIZE
         )
+        advanced_layout = wx.BoxSizer(wx.VERTICAL)
+        for field in editor.provider.options:
+            if field.advanced and not field.hidden:
+                self.add_field(self.advanced.GetPane(), advanced_layout, field)
+        self.ask_all = wx.CheckBox(
+            self.advanced.GetPane(), label=_("Ask additional provider questions")
+        )
+        self.ask_all.Show(editor.remote is None)
+        advanced_layout.Add(self.ask_all, 0, wx.ALL, 8)
+        self.advanced.GetPane().SetSizer(advanced_layout)
+        settings.Add(self.advanced, 0, wx.EXPAND | wx.ALL, 8)
+        self.advanced.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, self.variants)
+        self.pages[1].SetSizer(settings)
+        review_layout = wx.BoxSizer(wx.VERTICAL)
+        review_layout.Add(
+            wx.StaticText(self.pages[2], label=_("Review your connection")),
+            0,
+            wx.ALL,
+            8,
+        )
+        self.review = wx.TextCtrl(self.pages[2], style=wx.TE_MULTILINE | wx.TE_READONLY)
+        review_layout.Add(self.review, 1, wx.EXPAND | wx.ALL, 8)
+        self.pages[2].SetSizer(review_layout)
+        self.error_label = wx.StaticText(self, label=_("Validation details"))
+        layout.Add(self.error_label, 0, wx.LEFT | wx.RIGHT, 12)
         self.error = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.error.SetMinSize(self.FromDIP((-1, 55)))
-        layout.Add(self.error, 0, wx.EXPAND | wx.ALL, 10)
-        help_button = wx.Button(self, label=_("Security and provider &help..."))
+        layout.Add(self.error, 0, wx.EXPAND | wx.ALL, 12)
+        help_button = wx.Button(self, label=_("Connection &help..."))
         help_button.Bind(
             wx.EVT_BUTTON,
             lambda event: show_details(self, _("Remote setup help"), security_help(_)),
         )
-        layout.Add(help_button, 0, wx.LEFT | wx.RIGHT, 10)
-        layout.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        buttons.Add(help_button, 0, wx.RIGHT, 8)
+        buttons.AddStretchSpacer()
+        self.back = wx.Button(self, label=_("&Back"))
+        self.next = wx.Button(self, wx.ID_OK, _("&Next"))
+        cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
+        for button in (self.back, self.next, cancel):
+            buttons.Add(button, 0, wx.LEFT, 8)
+        layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(layout)
+        self.back.Bind(wx.EVT_BUTTON, lambda event: self.show_step(self.step - 1))
+        self.next.Bind(wx.EVT_BUTTON, self.validate)
         if provider_input := self.inputs.get(("provider", "")):
-            provider_input.action.Bind(wx.EVT_CHOICE, self.variants)
             provider_input.control.Bind(
                 wx.EVT_CHOICE
                 if isinstance(provider_input.control, wx.Choice)
                 else wx.EVT_TEXT,
                 self.variants,
             )
+            provider_input.on_change = self.variants
         self.variants()
-        self.Bind(wx.EVT_BUTTON, self.validate, id=wx.ID_OK)
-        self.name.SetFocus()
-        self.parameters: dict[str, str] = {}
-        self.removed: tuple[str, ...] = ()
+        self.show_step(0)
 
-    def variants(self, event: wx.Event | None = None) -> None:
+    def add_field(self, parent: wx.Window, layout: wx.BoxSizer, field: Option) -> None:
+        holder = wx.Panel(parent)
+        row = wx.BoxSizer(wx.VERTICAL)
+        current = self.editor.values.get(
+            field.name, "" if field.name in self.editor.present else field.default
+        )
+        input_ = OptionInput(
+            holder,
+            row,
+            field,
+            self._,
+            current,
+            editing=self.editor.remote is not None,
+            present=field.name in self.editor.present,
+        )
+        holder.SetSizer(row)
+        layout.Add(holder, 0, wx.EXPAND)
+        self.inputs[field.name, field.provider] = input_
+        self.holders[field.name, field.provider] = holder
+
+    def variant(self) -> str:
         value = self.editor.values.get(
             "provider", self.editor.provider.option("provider").default
         )
-        if (
-            input_ := self.inputs.get(("provider", ""))
-        ) and input_.action.GetSelection() == 1:
+        if input_ := self.inputs.get(("provider", "")):
+            if input_.remove_saved:
+                return input_.option.default
             value = input_.value()
+        return value
+
+    def variants(self, event: wx.Event | None = None) -> None:
         for key, input_ in self.inputs.items():
-            self.holders[key].Show(input_.option.applies_to(value))
-            input_.control.Enable(input_.action.GetSelection() == 1)
-        for page in self.pages:
-            page.Layout()
-            page.FitInside()
+            self.holders[key].Show(input_.option.applies_to(self.variant()))
+            input_.control.Enable(not input_.remove_saved)
+        self.advanced.GetPane().Layout()
+        self.pages[1].Layout()
+        self.pages[1].FitInside()
         self.Layout()
+
+    def show_step(self, step: int) -> None:
+        self.step = step
+        titles = [
+            self._("Name"),
+            self._("Connection settings"),
+            self._("Review and save"),
+        ]
+        self.heading.SetLabel(
+            self._("Step %(number)s of 3: %(title)s")
+            % {
+                "number": step + 1,
+                "title": titles[step],
+            }
+        )
+        for index, page in enumerate(self.pages):
+            page.Show(index == step)
+        self.error.ChangeValue("")
+        self.error.Hide()
+        self.error_label.Hide()
+        self.back.Enable(step > 0)
+        self.next.SetLabel(self._("&Save connection") if step == 2 else self._("&Next"))
+        self.next.SetDefault()
+        self.Layout()
+        if step == 0:
+            self.name.SetFocus()
+        elif step == 1:
+            first = next(
+                (
+                    input_.control
+                    for key, input_ in self.inputs.items()
+                    if self.holders[key].IsShownOnScreen()
+                    and input_.control.IsEnabled()
+                ),
+                self.next,
+            )
+            first.SetFocus()
+        else:
+            self.review.SetFocus()
+
+    def collect(self) -> None:
+        parameters: dict[str, str] = {}
+        removed = []
+        for (name, _variant), input_ in self.inputs.items():
+            field = input_.option
+            if not field.applies_to(self.variant()):
+                continue
+            self.invalid_input = input_
+            if (
+                self.ask_all.GetValue()
+                and not input_.value()
+                and not input_.remove_saved
+            ):
+                continue
+            action, value = input_.change()
+            if action == "set":
+                parameters[name] = value or ""
+            elif action == "remove":
+                if field.required:
+                    field.validate(field.default)
+                removed.append(name)
+            elif (
+                field.required
+                and name not in self.editor.present
+                and not self.ask_all.GetValue()
+            ):
+                field.validate(input_.value() or field.default)
+        self.parameters, self.removed = parameters, tuple(removed)
+        self.invalid_input = None
 
     def validate(self, event: wx.Event) -> None:
         try:
+            self.invalid_input = None
             remote_name(self.name.GetValue())
-            values = dict(self.editor.values)
-            if (
-                input_ := self.inputs.get(("provider", ""))
-            ) and input_.action.GetSelection() == 1:
-                values["provider"] = input_.value()
-            parameters = {}
-            removed = []
-            for (name, _variant), input_ in self.inputs.items():
-                variant_value = values.get(
-                    "provider", self.editor.provider.option("provider").default
+            if self.step == 0:
+                self.show_step(1)
+                return
+            self.collect()
+            if self.step == 1:
+                labels = [
+                    option_label(input_.option, self._)
+                    for (name, _variant), input_ in self.inputs.items()
+                    if name in self.parameters
+                    and input_.option.applies_to(self.variant())
+                ]
+                text = self._(
+                    "Connection: %(name)s\nStorage provider: %(provider)s"
+                ) % {
+                    "name": self.name.GetValue(),
+                    "provider": self.editor.provider.name,
+                }
+                text += "\n\n" + self._("Changed fields: %(fields)s") % {
+                    "fields": ", ".join(labels)
+                    or self._("None; existing values or defaults are kept"),
+                }
+                text += "\n" + self._("Removed saved fields: %(fields)s") % {
+                    "fields": ", ".join(self.removed) or self._("None"),
+                }
+                if self.ask_all.GetValue():
+                    text += "\n" + self._(
+                        "Additional provider questions will follow after saving."
+                    )
+                text += "\n\n" + self._(
+                    "Values and passwords are hidden in this summary. Saving keeps a backup; cloud files are not changed."
                 )
-                if not input_.option.applies_to(variant_value):
-                    continue
-                action = input_.action.GetSelection()
-                if action == 1:
-                    value = input_.value()
-                    if value or not self.ask_all.GetValue():
-                        parameters[name] = input_.option.validate(value)
-                elif action == 2:
-                    removed.append(name)
-            self.parameters, self.removed = parameters, tuple(removed)
-            self.EndModal(wx.ID_OK)
+                self.review.ChangeValue(text)
+                self.show_step(2)
+            else:
+                self.EndModal(wx.ID_OK)
         except OperationError:
-            self.error.ChangeValue(
-                self._(
-                    "Review the remote name, required values, choices and numeric ranges. No changes have been saved."
-                )
+            message = self._(
+                "Review the connection name and required fields, choices or numeric ranges. No changes have been saved."
             )
+            if self.invalid_input:
+                message = (
+                    option_label(self.invalid_input.option, self._) + "\n" + message
+                )
+                if self.invalid_input.option.advanced:
+                    self.advanced.Expand()
+                    self.variants()
+            self.error.ChangeValue(message)
+            self.error_label.Show()
+            self.error.Show()
             self.Layout()
+            self.error.SetFocus()
 
     def dispose(self) -> None:
         for input_ in self.inputs.values():

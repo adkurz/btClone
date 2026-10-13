@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 20:36+0200\n"
+"POT-Creation-Date: 2026-10-13 21:49+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -878,12 +878,12 @@ msgid "Remotes"
 msgstr "Remotes"
 
 #: ui/frame.py:45
-msgid "&Create remote...\tCtrl+N"
-msgstr "Remote &erstellen...\tCtrl+N"
+msgid "&Add connection...\tCtrl+N"
+msgstr "Verbindung &hinzufügen...\tCtrl+N"
 
 #: ui/frame.py:46
-msgid "&Edit remote...\tCtrl+E"
-msgstr "Remote &bearbeiten...\tCtrl+E"
+msgid "&Edit connection...\tCtrl+E"
+msgstr "Verbindung &bearbeiten...\tCtrl+E"
 
 #: ui/frame.py:47
 msgid "&Test connection..."
@@ -1622,6 +1622,67 @@ msgstr ""
 "Konfiguration den aktuellen Quellen-, Schutz- und "
 "Wiederherstellungsstatus."
 
+#: ui/option_input.py:30
+#, python-format
+msgid "%(field)s (required)"
+msgstr "%(field)s (erforderlich)"
+
+#: ui/option_input.py:43
+msgid "Use default"
+msgstr "Vorgabe verwenden"
+
+#: ui/option_input.py:45
+msgid "Yes"
+msgstr "Ja"
+
+#: ui/option_input.py:47
+msgid "No"
+msgstr "Nein"
+
+#: ui/option_input.py:64
+msgid "Details..."
+msgstr "Details..."
+
+#: ui/option_input.py:66
+#, python-format
+msgid "Details for %(field)s"
+msgstr "Details zu %(field)s"
+
+#: ui/option_input.py:73
+msgid "A saved value is kept unless you enter a replacement."
+msgstr ""
+"Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
+"eingeben."
+
+#: ui/option_input.py:82
+msgid "Choose file..."
+msgstr "Datei wählen..."
+
+#: ui/option_input.py:87
+msgid "Choose an existing key or known hosts file"
+msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
+
+#: ui/option_input.py:111
+msgid "Original upstream help (English)"
+msgstr "Originalhilfe des Anbieters (Englisch)"
+
+#: ui/option_input.py:119
+#, python-format
+msgid "Default: %(value)s"
+msgstr "Standard: %(value)s"
+
+#: ui/option_input.py:121
+msgid "Secret; hidden"
+msgstr "Geheimwert; ausgeblendet"
+
+#: ui/option_input.py:130
+msgid "Remove saved value and use the default"
+msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
+
+#: ui/option_input.py:153
+msgid "Saved value will be removed."
+msgstr "Der gespeicherte Wert wird entfernt."
+
 #: ui/remote_controller.py:93
 #, python-format
 msgid ""
@@ -1703,116 +1764,136 @@ msgstr ""
 "Verzeichnisse sind gültig. Bei Konfigurationsänderungen bleibt ein Backup"
 " im gleichen Schutzmodus erhalten."
 
-#: ui/remote_form.py:27
+#: ui/remote_form.py:20
+msgid "Edit connection"
+msgstr "Verbindung bearbeiten"
+
+#: ui/remote_form.py:20
+msgid "Add connection"
+msgstr "Verbindung hinzufügen"
+
+#: ui/remote_form.py:38
+msgid "&Connection name"
+msgstr "&Name der Verbindung"
+
+#: ui/remote_form.py:47
 #, python-format
-msgid "Action for %(field)s"
-msgstr "Aktion für %(field)s"
+msgid "Choose a name you will recognize. Storage provider: %(provider)s."
+msgstr "Wählen Sie einen gut erkennbaren Namen. Speicheranbieter: %(provider)s."
 
-#: ui/remote_form.py:39
-msgid "Keep existing / use default"
-msgstr "Vorhandenen Wert behalten / Standard verwenden"
-
-#: ui/remote_form.py:40
-msgid "Set value"
-msgstr "Wert setzen"
-
-#: ui/remote_form.py:41
-msgid "Remove stored option"
-msgstr "Gespeicherte Option entfernen"
-
-#: ui/remote_form.py:46
-#, python-format
-msgid "%(field)s — %(type)s%(required)s"
-msgstr "%(field)s — %(type)s%(required)s"
-
-#: ui/remote_form.py:49
-msgid " (required)"
-msgstr " (Pflichtfeld)"
-
-#: ui/remote_form.py:74
-#, python-format
-msgid "Choose file for %(key)s..."
-msgstr "Datei für %(key)s wählen..."
-
-#: ui/remote_form.py:80
-msgid "Choose an existing key or known hosts file"
-msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
-
-#: ui/remote_form.py:101
-#, python-format
-msgid "Original English help for %(key)s..."
-msgstr "Englische Originalhilfe für %(key)s..."
-
-#: ui/remote_form.py:107
-msgid "Original upstream help (English)"
-msgstr "Originalhilfe des Anbieters (Englisch)"
-
-#: ui/remote_form.py:110
-#, python-format
-msgid "Default: %(value)s"
-msgstr "Standard: %(value)s"
-
-#: ui/remote_form.py:111
-msgid "Secret; hidden"
-msgstr "Geheimwert; ausgeblendet"
-
-#: ui/remote_form.py:114
-#, python-format
-msgid "Provider variants: %(value)s"
-msgstr "Anbietervarianten: %(value)s"
-
-#: ui/remote_form.py:140
-msgid "Edit remote"
-msgstr "Remote bearbeiten"
-
-#: ui/remote_form.py:140
-msgid "Create remote"
-msgstr "Remote erstellen"
-
-#: ui/remote_form.py:147
-msgid "&Remote name"
-msgstr "&Remote-Name"
-
-#: ui/remote_form.py:154
-#, python-format
+#: ui/remote_form.py:57
 msgid ""
-"Backend: %(backend)s. Unchanged options and secrets are preserved. Set or"
-" remove an option explicitly."
+"Enter your connection details. Unchanged settings and saved passwords are"
+" kept. Open advanced settings only when needed."
 msgstr ""
-"Backend: %(backend)s. Unveränderte Optionen und Geheimwerte bleiben "
-"erhalten. Setzen oder entfernen Sie eine Option ausdrücklich."
+"Geben Sie Ihre Verbindungsdaten ein. Unveränderte Einstellungen und "
+"gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
+"Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:161
-msgid "Use step-by-step rclone questions for every option"
-msgstr "Schrittweise rclone-Fragen für jede Option verwenden"
+#: ui/remote_form.py:69
+msgid "&Advanced settings"
+msgstr "&Erweiterte Einstellungen"
 
-#: ui/remote_form.py:170
-msgid "Basic options"
-msgstr "Grundlegende Optionen"
+#: ui/remote_form.py:76
+msgid "Ask additional provider questions"
+msgstr "Zusätzliche Fragen des Anbieters stellen"
 
-#: ui/remote_form.py:171
-msgid "Advanced options"
-msgstr "Erweiterte Optionen"
+#: ui/remote_form.py:86
+msgid "Review your connection"
+msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:194
+#: ui/remote_form.py:94
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
-#: ui/remote_form.py:202
-msgid "Security and provider &help..."
-msgstr "Sicherheits- und Anbieter&hilfe..."
+#: ui/remote_form.py:99
+msgid "Connection &help..."
+msgstr "&Hilfe zur Verbindung..."
 
-#: ui/remote_form.py:205
+#: ui/remote_form.py:102
 msgid "Remote setup help"
 msgstr "Hilfe zur Remote-Einrichtung"
 
+#: ui/remote_form.py:107
+msgid "&Back"
+msgstr "&Zurück"
+
+#: ui/remote_form.py:108 ui/remote_form.py:186
+msgid "&Next"
+msgstr "&Weiter"
+
+#: ui/remote_form.py:109
+msgid "&Cancel"
+msgstr "&Abbrechen"
+
+#: ui/remote_form.py:169 ui/remotes_panel.py:35
+msgid "Name"
+msgstr "Name"
+
+#: ui/remote_form.py:170
+msgid "Connection settings"
+msgstr "Verbindungseinstellungen"
+
+#: ui/remote_form.py:171
+msgid "Review and save"
+msgstr "Prüfen und speichern"
+
+#: ui/remote_form.py:174
+#, python-format
+msgid "Step %(number)s of 3: %(title)s"
+msgstr "Schritt %(number)s von 3: %(title)s"
+
+#: ui/remote_form.py:186
+msgid "&Save connection"
+msgstr "Verbindung &speichern"
+
+#: ui/remote_form.py:251
+#, python-format
+msgid ""
+"Connection: %(name)s\n"
+"Storage provider: %(provider)s"
+msgstr ""
+"Verbindung: %(name)s\n"
+"Speicheranbieter: %(provider)s"
+
+#: ui/remote_form.py:256
+#, python-format
+msgid "Changed fields: %(fields)s"
+msgstr "Geänderte Felder: %(fields)s"
+
+#: ui/remote_form.py:258
+msgid "None; existing values or defaults are kept"
+msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
+
+#: ui/remote_form.py:260
+#, python-format
+msgid "Removed saved fields: %(fields)s"
+msgstr "Entfernte gespeicherte Felder: %(fields)s"
+
+#: ui/remote_form.py:261
+msgid "None"
+msgstr "Keine"
+
+#: ui/remote_form.py:265
+msgid "Additional provider questions will follow after saving."
+msgstr "Nach dem Speichern können weitere Fragen des Anbieters folgen."
+
 #: ui/remote_form.py:268
 msgid ""
-"Review the remote name, required values, choices and numeric ranges. No "
-"changes have been saved."
+"Values and passwords are hidden in this summary. Saving keeps a backup; "
+"cloud files are not changed."
 msgstr ""
-"Prüfen Sie Remote-Name, Pflichtwerte, Auswahlwerte und Zahlenbereiche. Es"
-" wurden keine Änderungen gespeichert."
+"Werte und Passwörter werden in dieser Übersicht nicht angezeigt. Beim "
+"Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
+"unverändert."
+
+#: ui/remote_form.py:276
+msgid ""
+"Review the connection name and required fields, choices or numeric "
+"ranges. No changes have been saved."
+msgstr ""
+"Prüfen Sie den Verbindungsnamen, die Pflichtfelder, Auswahlwerte und "
+"Zahlenbereiche. Es wurden keine Änderungen gespeichert."
 
 #: ui/remote_text.py:10
 msgid "Server host"
@@ -1839,76 +1920,75 @@ msgid "Provider variant"
 msgstr "Anbietervariante"
 
 #: ui/remote_text.py:17
+msgid "Storage service"
+msgstr "Speicherdienst"
+
+#: ui/remote_text.py:18
 msgid "Private key file"
 msgstr "Datei mit privatem Schlüssel"
 
-#: ui/remote_text.py:18
+#: ui/remote_text.py:19
 msgid "Private key (PEM)"
 msgstr "Privater Schlüssel (PEM)"
 
-#: ui/remote_text.py:19
+#: ui/remote_text.py:20
 msgid "Private key passphrase"
 msgstr "Passphrase des privaten Schlüssels"
 
-#: ui/remote_text.py:20
+#: ui/remote_text.py:21
 msgid "SSH known hosts file"
 msgstr "Datei mit bekannten SSH-Hosts"
 
-#: ui/remote_text.py:21
+#: ui/remote_text.py:22
 msgid "Pinned SSH host keys"
 msgstr "Festgelegte SSH-Hostschlüssel"
 
-#: ui/remote_text.py:22
+#: ui/remote_text.py:23
 msgid "Implicit FTP over TLS"
 msgstr "Implizites FTP über TLS"
 
-#: ui/remote_text.py:23
+#: ui/remote_text.py:24
 msgid "Explicit FTP over TLS"
 msgstr "Explizites FTP über TLS"
 
-#: ui/remote_text.py:24
+#: ui/remote_text.py:25
 msgid "Underlying remote path"
 msgstr "Zugrunde liegender Remote-Pfad"
 
-#: ui/remote_text.py:25
+#: ui/remote_text.py:26
 msgid "Crypt salt"
 msgstr "Krypt-Salt"
 
-#: ui/remote_text.py:26
+#: ui/remote_text.py:27
 msgid "Filename encryption"
 msgstr "Verschlüsselung der Dateinamen"
 
-#: ui/remote_text.py:27
+#: ui/remote_text.py:28
 msgid "Directory name encryption"
 msgstr "Verschlüsselung der Verzeichnisnamen"
 
-#: ui/remote_text.py:28
+#: ui/remote_text.py:29
 msgid "Description"
 msgstr "Beschreibung"
 
-#: ui/remote_text.py:29
+#: ui/remote_text.py:30
 msgid "Bearer token"
 msgstr "Bearer-Token"
 
-#: ui/remote_text.py:30
+#: ui/remote_text.py:31
 msgid "Authorization token"
 msgstr "Autorisierungstoken"
 
-#: ui/remote_text.py:31
+#: ui/remote_text.py:32
 msgid "Disable certificate validation"
 msgstr "Zertifikatsprüfung deaktivieren"
 
-#: ui/remote_text.py:34
+#: ui/remote_text.py:35
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr "Anbieterfeld (Englisch): %(key)s"
 
-#: ui/remote_text.py:36
-#, python-format
-msgid "%(label)s [%(key)s]"
-msgstr "%(label)s [%(key)s]"
-
-#: ui/remote_text.py:42
+#: ui/remote_text.py:43
 msgid ""
 "Connection verified by a read-only directory listing. Empty directories "
 "are valid; capacity was not required."
@@ -1916,7 +1996,7 @@ msgstr ""
 "Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
 "Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
 
-#: ui/remote_text.py:45
+#: ui/remote_text.py:46
 msgid ""
 "Authentication or access was rejected. Check backend credentials and "
 "permissions; no raw server error is displayed."
@@ -1924,7 +2004,7 @@ msgstr ""
 "Anmeldung oder Zugriff wurde abgelehnt. Prüfen Sie Backend-Zugangsdaten "
 "und Berechtigungen; die rohe Serverfehlermeldung wird nicht angezeigt."
 
-#: ui/remote_text.py:48
+#: ui/remote_text.py:49
 msgid ""
 "Server identity verification failed. Check the TLS certificate or trusted"
 " SSH host key; verification was not disabled."
@@ -1933,7 +2013,7 @@ msgstr ""
 "Zertifikat oder den vertrauenswürdigen SSH-Hostschlüssel; die Prüfung "
 "wurde nicht deaktiviert."
 
-#: ui/remote_text.py:51
+#: ui/remote_text.py:52
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
@@ -1941,7 +2021,7 @@ msgstr ""
 "Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
 "Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
 
-#: ui/remote_text.py:54
+#: ui/remote_text.py:55
 msgid ""
 "The server could not be reached within the deadline. Check its address, "
 "port and network, then retry."
@@ -1949,7 +2029,7 @@ msgstr ""
 "Der Server konnte innerhalb der Frist nicht erreicht werden. Prüfen Sie "
 "Adresse, Port und Netzwerk und versuchen Sie es erneut."
 
-#: ui/remote_text.py:57
+#: ui/remote_text.py:58
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
@@ -1957,7 +2037,7 @@ msgstr ""
 "Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
 "Prüfen Sie den Testpfad."
 
-#: ui/remote_text.py:60
+#: ui/remote_text.py:61
 msgid ""
 "The directory test failed without a reliable error classification. Review"
 " backend settings; no credentials are included in diagnostics."
@@ -1966,7 +2046,7 @@ msgstr ""
 " Prüfen Sie die Backend-Einstellungen; die Diagnose enthält keine "
 "Zugangsdaten."
 
-#: ui/remote_text.py:67
+#: ui/remote_text.py:68
 msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
@@ -1981,35 +2061,35 @@ msgstr ""
 "deaktiviert. Krypt- und Browser-Anmeldungseinrichtung folgen in der "
 "nächsten Phase."
 
-#: ui/remote_workflows.py:42
+#: ui/remote_workflows.py:43
 msgid ""
-"Providers discovered from the selected rclone. Original descriptions are "
-"English; advanced authorization may require the next phase."
+"Choose where your files are stored. Provider descriptions supplied by "
+"rclone are in English."
 msgstr ""
-"Anbieter wurden vom gewählten rclone ermittelt. Originalbeschreibungen "
-"sind Englisch; erweiterte Anmeldung kann die nächste Phase erfordern."
+"Wählen Sie den Speicherort Ihrer Dateien. Die von rclone gelieferten "
+"Anbieterbeschreibungen sind auf Englisch."
 
-#: ui/remote_workflows.py:44
-msgid "Choose backend"
-msgstr "Backend wählen"
+#: ui/remote_workflows.py:45
+msgid "Choose storage provider"
+msgstr "Speicheranbieter wählen"
 
-#: ui/remote_workflows.py:91
+#: ui/remote_workflows.py:95
 msgid "Save remote configuration"
 msgstr "Remote-Konfiguration speichern"
 
-#: ui/remote_workflows.py:110
-msgid "Backend setup question"
-msgstr "Frage zur Backend-Einrichtung"
+#: ui/remote_workflows.py:114
+msgid "Continue connection setup"
+msgstr "Verbindung weiter einrichten"
 
-#: ui/remote_workflows.py:118
+#: ui/remote_workflows.py:122
 msgid ""
-"The backend requires another value. Its original question is available "
-"through Help; current secrets are hidden."
+"Your storage provider needs one more detail. Open field help if you need "
+"an explanation."
 msgstr ""
-"Das Backend benötigt einen weiteren Wert. Die Originalfrage ist über die "
-"Hilfe verfügbar; vorhandene Geheimwerte sind ausgeblendet."
+"Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
+" in der Feldhilfe."
 
-#: ui/remote_workflows.py:130
+#: ui/remote_workflows.py:134
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -2017,7 +2097,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_workflows.py:143
+#: ui/remote_workflows.py:147
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
@@ -2025,23 +2105,23 @@ msgstr ""
 "Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
 "erhält die Originalkonfiguration."
 
-#: ui/remote_workflows.py:198
+#: ui/remote_workflows.py:199
 msgid "New remote name"
 msgstr "Neuer Remote-Name"
 
-#: ui/remote_workflows.py:199
+#: ui/remote_workflows.py:200
 msgid "Duplicate remote"
 msgstr "Remote duplizieren"
 
-#: ui/remote_workflows.py:201
+#: ui/remote_workflows.py:202
 msgid "Rename remote"
 msgstr "Remote umbenennen"
 
-#: ui/remote_workflows.py:211
+#: ui/remote_workflows.py:212
 msgid "Delete remote definition"
 msgstr "Remote-Definition löschen"
 
-#: ui/remote_workflows.py:213
+#: ui/remote_workflows.py:214
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -2052,11 +2132,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:218
+#: ui/remote_workflows.py:219
 msgid "Change remote definition"
 msgstr "Remote-Definition ändern"
 
-#: ui/remote_workflows.py:234
+#: ui/remote_workflows.py:235
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -2073,26 +2153,22 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:243
+#: ui/remote_workflows.py:244
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:253
+#: ui/remote_workflows.py:254
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:262
+#: ui/remote_workflows.py:263
 msgid "Remote details"
 msgstr "Remote-Details"
 
 #: ui/remotes_panel.py:27
 msgid "&Remotes in the active configuration"
 msgstr "&Remotes der aktiven Konfiguration"
-
-#: ui/remotes_panel.py:35
-msgid "Name"
-msgstr "Name"
 
 #: ui/remotes_panel.py:37
 msgid "Validation"
@@ -2107,8 +2183,8 @@ msgid "Notes"
 msgstr "Hinweise"
 
 #: ui/remotes_panel.py:47
-msgid "&Create remote..."
-msgstr "Remote &erstellen..."
+msgid "&Add connection..."
+msgstr "Verbindung &hinzufügen..."
 
 #: ui/remotes_panel.py:48
 msgid "&Actions..."
@@ -2164,4 +2240,92 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Installation progress and result"
 #~ msgstr "Installationsfortschritt und Ergebnis"
+
+#~ msgid "Keep existing / use default"
+#~ msgstr "Vorhandenen Wert behalten / Standard verwenden"
+
+#~ msgid "Set value"
+#~ msgstr "Wert setzen"
+
+#~ msgid "Remove stored option"
+#~ msgstr "Gespeicherte Option entfernen"
+
+#~ msgid " (required)"
+#~ msgstr " (Pflichtfeld)"
+
+#~ msgid "Original English help for %(key)s..."
+#~ msgstr "Englische Originalhilfe für %(key)s..."
+
+#~ msgid "Provider variants: %(value)s"
+#~ msgstr "Anbietervarianten: %(value)s"
+
+#~ msgid "Edit remote"
+#~ msgstr "Remote bearbeiten"
+
+#~ msgid "Create remote"
+#~ msgstr "Remote erstellen"
+
+#~ msgid "&Remote name"
+#~ msgstr "&Remote-Name"
+
+#~ msgid ""
+#~ "Backend: %(backend)s. Unchanged options and"
+#~ " secrets are preserved. Set or remove"
+#~ " an option explicitly."
+#~ msgstr ""
+#~ "Backend: %(backend)s. Unveränderte Optionen "
+#~ "und Geheimwerte bleiben erhalten. Setzen "
+#~ "oder entfernen Sie eine Option "
+#~ "ausdrücklich."
+
+#~ msgid "Use step-by-step rclone questions for every option"
+#~ msgstr "Schrittweise rclone-Fragen für jede Option verwenden"
+
+#~ msgid "Basic options"
+#~ msgstr "Grundlegende Optionen"
+
+#~ msgid "Security and provider &help..."
+#~ msgstr "Sicherheits- und Anbieter&hilfe..."
+
+#~ msgid "%(label)s [%(key)s]"
+#~ msgstr "%(label)s [%(key)s]"
+
+#~ msgid ""
+#~ "Providers discovered from the selected "
+#~ "rclone. Original descriptions are English; "
+#~ "advanced authorization may require the "
+#~ "next phase."
+#~ msgstr ""
+#~ "Anbieter wurden vom gewählten rclone "
+#~ "ermittelt. Originalbeschreibungen sind Englisch; "
+#~ "erweiterte Anmeldung kann die nächste "
+#~ "Phase erfordern."
+
+#~ msgid "Choose backend"
+#~ msgstr "Backend wählen"
+
+#~ msgid "Backend setup question"
+#~ msgstr "Frage zur Backend-Einrichtung"
+
+#~ msgid ""
+#~ "The backend requires another value. Its"
+#~ " original question is available through "
+#~ "Help; current secrets are hidden."
+#~ msgstr ""
+#~ "Das Backend benötigt einen weiteren "
+#~ "Wert. Die Originalfrage ist über die "
+#~ "Hilfe verfügbar; vorhandene Geheimwerte sind"
+#~ " ausgeblendet."
+
+#~ msgid "&Create remote...\tCtrl+N"
+#~ msgstr "Remote &erstellen...\tCtrl+N"
+
+#~ msgid "&Edit remote...\tCtrl+E"
+#~ msgstr "Remote &bearbeiten...\tCtrl+E"
+
+#~ msgid "&Create remote..."
+#~ msgstr "Remote &erstellen..."
+
+#~ msgid "Field help and defaults"
+#~ msgstr "Feldhilfe und Vorgaben"
 

@@ -93,16 +93,22 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         form.name.ChangeValue(
             form.editor.remote.name if form.editor.remote else "native-created"
         )
-        form.parameters = {"nounc": "false" if form.editor.remote else "true"}
+        form.validate(wx.CommandEvent())
+        assert form.step == 1
+        option = form.inputs["nounc", ""]
+        option.control.SetSelection(
+            option.choices.index("false" if form.editor.remote else "true")
+        )
+        form.validate(wx.CommandEvent())
+        assert form.step == 2
+        assert form.parameters == {"nounc": "false" if form.editor.remote else "true"}
         for input_ in form.inputs.values():
             parent = input_.control.GetParent()
             children = list(parent.GetChildren())
             assert isinstance(
                 children[children.index(input_.control) - 1], wx.StaticText
             )
-            assert isinstance(
-                children[children.index(input_.action) - 1], wx.StaticText
-            )
+            assert isinstance(input_.details, wx.Button)
         return wx.ID_OK
 
     monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
@@ -248,11 +254,14 @@ def test_native_variant_fields_follow_provider_choice(app):
         assert form.holders["value", "first"].IsShown()
         assert not form.holders["value", "second"].IsShown()
         control = form.inputs["provider", ""]
-        control.action.SetSelection(1)
         control.control.SetSelection(2)
         form.variants()
         assert not form.holders["value", "first"].IsShown()
         assert form.holders["value", "second"].IsShown()
+        form.inputs["value", "first"].control.ChangeValue("hidden-value")
+        form.inputs["value", "second"].control.ChangeValue("42")
+        form.collect()
+        assert form.parameters == {"provider": "second", "value": "42"}
     finally:
         form.dispose()
         frame.Destroy()

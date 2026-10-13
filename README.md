@@ -104,16 +104,21 @@ and [keyboard and screen-reader procedure](docs/PHASE3_ACCESSIBILITY.md).
 
 Select a ready configuration, then open **Remotes**. Provider types and fields
 come from the selected rclone. Ctrl+N creates and Ctrl+E edits the selected remote.
-Basic and Advanced forms provide typed values, choices/defaults and explicit
-Keep/Set/Remove actions. Existing passwords/tokens/private-key bodies remain blank
-and protected; Keep preserves them. Other upstream-sensitive fields, including
+The assistant guides you through Name, Connection settings and Review and save.
+Edit fields directly; only changed values are submitted. Advanced settings are
+collapsed initially, and compact field Details offer original help and deliberate
+saved-value removal. Back retains your input; Cancel never submits the form.
+Existing passwords/tokens/private-key bodies remain blank and protected; leaving
+them blank preserves them. Other upstream-sensitive fields, including
 private host/user identifiers and service-account JSON, use the same protection.
 Existing URI values stay hidden because they may contain credentials or signed
-queries; Keep preserves them, and Set explicitly replaces them.
+queries; leaving them blank preserves them, and entering a replacement changes them.
 Common field labels and application guidance
 are translated; original provider help and unknown labels are identified as English.
 Step-by-step setup is available for creation and expires after ten minutes.
 Cancelling an unfinished setup preserves the live original.
+See [assistant verification](docs/CONNECTION_ASSISTANT.md) and the refreshed
+[keyboard/screen-reader procedure](docs/PHASE4_ACCESSIBILITY.md).
 
 Remote menus and Actions provide real connection tests, duplicate, rename,
 definition deletion, reload and selectable redacted Details. Tests perform a

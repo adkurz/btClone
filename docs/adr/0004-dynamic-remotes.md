@@ -14,15 +14,20 @@ Common WebDAV/SFTP/FTP/crypt labels are curated in gettext; original upstream he
 and unknown labels are explicitly identified as English. Application guidance,
 errors and keyboard actions have complete German translations.
 
-Native controls have persistent adjacent labels. Every option explicitly keeps,
-sets or removes its value. Existing passwords/tokens/private-key bodies never
-populate the editor; empty new secrets cannot silently replace stored secrets.
+Native controls have persistent adjacent labels. A three-step assistant presents
+name, connection settings and a value-redacted review. Advanced settings start
+collapsed. Direct field edits produce only changed parameters; reverting to the
+initial value omits the field. Clearing an optional visible nonsecret stored
+value removes that option. Compact field details provide explicit removal and
+reversal for saved values, including redacted fields. Existing
+passwords/tokens/private-key bodies never populate the editor; empty new secrets
+cannot silently replace stored secrets.
 Upstream `Sensitive` also protects access grants, service-account JSON and private
 identifiers, even when `IsPassword` is false. Sensitive host/user identifiers use
-the same protected Keep/Set/Remove controls; the original file retains them.
+the same protected fields and explicit removal workflow; the original file retains them.
 Existing URI values are omitted from ordinary editor values even when metadata
 marks them public: legacy userinfo, signed queries and path tokens may be secrets.
-Keep preserves them, and an explicit safe replacement can correct such a URL.
+Leaving the field blank preserves them, and a safe replacement can correct such a URL.
 Unknown fields remain preserved. Selectable diagnostics redact every option value.
 Credentials/answers travel only in authenticated RC JSON. New passwords use
 `obscure=true`; copied stored fields use `noObscure=true`, avoiding double-obscuring
