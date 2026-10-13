@@ -92,10 +92,14 @@ class Controller:
         frame.summary_details.Bind(wx.EVT_BUTTON, self.details)
         frame.Bind(wx.EVT_MENU, self.details, id=frame.actions["details"])
         frame.Bind(
-            wx.EVT_MENU, lambda event: self._page(1), id=frame.actions["activity"]
+            wx.EVT_MENU,
+            lambda event: self._page(frame.activity),
+            id=frame.actions["activity"],
         )
         frame.Bind(
-            wx.EVT_MENU, lambda event: self._page(2), id=frame.actions["preferences"]
+            wx.EVT_MENU,
+            lambda event: self._page(frame.preferences),
+            id=frame.actions["preferences"],
         )
         frame.Bind(wx.EVT_MENU, lambda event: frame.Close(), id=frame.actions["exit"])
         frame.Bind(wx.EVT_MENU, self.help, id=frame.actions["help"])
@@ -154,13 +158,21 @@ class Controller:
             self.help(event)
         elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
             self.view.Close()
-            self._page(1 if event.GetKeyCode() == ord("L") else 2)
+            self._page(
+                self.frame.activity
+                if event.GetKeyCode() == ord("L")
+                else self.frame.preferences
+            )
         else:
             event.Skip()
 
-    def _page(self, index: int) -> None:
-        self.frame.notebook.SetSelection(index)
-        (self.frame.activity_text if index == 1 else self.frame.language).SetFocus()
+    def _page(self, page: wx.Window) -> None:
+        self.frame.notebook.SetSelection(self.frame.notebook.FindPage(page))
+        (
+            self.frame.activity_text
+            if page == self.frame.activity
+            else self.frame.language
+        ).SetFocus()
 
     def submit(
         self, work: Callable[[], T], complete: Callable[[T], None], code: str
@@ -255,7 +267,12 @@ class Controller:
             self.remotes.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
-        if self.frame.notebook.GetCurrentPage() == self.frame.remotes and self.remotes:
+        # The visible installation selector owns rechecks, including startup.
+        if (
+            not self.view.IsShown()
+            and self.frame.notebook.GetCurrentPage() == self.frame.remotes
+            and self.remotes
+        ):
             self.remotes.refresh()
             return
 
@@ -455,7 +472,7 @@ class Controller:
             focus.SetFocus()
 
     def help(self, event: wx.Event) -> None:
-        if self.remotes and self.frame.notebook.GetSelection() == 3:
+        if self.remotes and self.frame.notebook.GetCurrentPage() == self.frame.remotes:
             self.remotes.help()
             return
         show_error(

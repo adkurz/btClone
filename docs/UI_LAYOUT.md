@@ -1,5 +1,18 @@
 # Compact installation UI
 
+Current tab order after the focused 2026-10-13 follow-up: **Remotes**, Overview,
+Activity, Preferences. Remotes is selected initially. Activity/Preferences menu
+commands and remote Help resolve the actual page; the visible installation
+selector retains dependency rechecks even while Remotes is the selected tab.
+The retained package evidence below predates this source change.
+
+Follow-up checks: `uv run --locked pytest -q tests/test_native.py tests/test_ui_layout.py tests/test_installation_ui.py tests/test_entrypoint.py`
+passed **17 tests** (28.92s), including both languages, page/menu focus, startup
+discovery and damaged-catalog fallback. Ruff lint/format, Pyright, Babel catalog
+validation and `git diff --check` passed. No strings or security/storage policies
+changed. No new package build or manual NVDA/JAWS check was performed for this
+tab-order change; Phase 4 manual acceptance remains pending.
+
 Date: 2026-10-13. Focused refinement of implemented Phase 1–2 screens;
 Phases 3–10 remain not started.
 

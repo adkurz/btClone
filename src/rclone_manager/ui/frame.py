@@ -33,7 +33,7 @@ class MainFrame(wx.Frame):
         self._activity(_)
         self._preferences(_, language)
         self.remotes = RemotesPanel(self.notebook, translation)
-        self.notebook.AddPage(self.remotes, _("Remotes"))
+        self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
         self.actions: dict[str, int] = {}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
@@ -94,7 +94,7 @@ class MainFrame(wx.Frame):
         self.CreateStatusBar()
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))
-        self.summary_details.SetFocus()
+        self.remotes.table.SetFocus()
 
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()

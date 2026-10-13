@@ -54,7 +54,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     errors, diagnostics = [], []
     owner.error = errors.append
     frame.Show()
-    frame.notebook.SetSelection(3)
+    frame.notebook.SetSelection(0)
     monkeypatch.setattr(remote_controller.workflows, "consent", lambda caption: True)
     monkeypatch.setattr(
         "rclone_manager.ui.remote_workflows.confirmation", lambda *args: True
@@ -222,7 +222,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             assert remote_controller.allowed(action)
         menu("remote_create")
         assert {r.name for r in panel.rows} == {"native-copy"}
-        remote_controller.help()
+        owner.help(wx.CommandEvent())
         assert "F1" in diagnostics[-1]
     finally:
         frame.Close()

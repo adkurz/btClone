@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Move Remotes to the first, initially selected tab. Keep Activity/Preferences
+  shortcuts and context-sensitive help bound to their actual pages.
+
 ### Guided connection setup
 
 - Replace the technical remote form with a native Name / Connection settings /

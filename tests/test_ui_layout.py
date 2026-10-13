@@ -47,6 +47,9 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         frame.GetEventHandler().ProcessEvent(event)
 
     try:
+        assert frame.notebook.GetCurrentPage() == frame.remotes
+        assert frame.notebook.GetPage(0) == frame.remotes
+        frame.notebook.SetSelection(1)
         frame.summary_details.SetFocus()
         assert not view.IsShown()
         owner.start()
@@ -65,14 +68,20 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         menu("refresh")
         pump(lambda: not owner.busy)
         assert not view.IsShown()
-        frame.notebook.SetSelection(2)
+        frame.notebook.SetSelection(3)
         frame.language.SetFocus()
         menu("installations")
         assert frame.installation_window is view and view.IsShown()
         view.Close()
         app.Yield()
         assert wx.Window.FindFocus() == frame.language
-        frame.notebook.SetSelection(0)
+        menu("activity")
+        assert frame.notebook.GetCurrentPage() == frame.activity
+        assert wx.Window.FindFocus() == frame.activity_text
+        menu("preferences")
+        assert frame.notebook.GetCurrentPage() == frame.preferences
+        assert wx.Window.FindFocus() == frame.language
+        frame.notebook.SetSelection(1)
         frame.summary_details.SetFocus()
         inspected = []
 
