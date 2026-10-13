@@ -8,7 +8,7 @@ The initial working tree was clean. Historical M0/M1 work was not present and
 was not treated as implementation evidence.
 
 The later packaging migration preserved the existing uncommitted Phase 1 work,
-updated the plan/code/lock/CI evidence paths to PyInstaller Onedir, and retained
+updated the plan/code/lock evidence paths to PyInstaller Onedir, and retained
 old/failed local build artifacts. It introduced no later-phase workflows.
 
 ## Implemented
@@ -150,7 +150,7 @@ refer to the corrected implementation, not those intermediate failures.
   manual accessibility/clean-machine acceptance remains pending.
 - `dist/rclone_manager-0.1.0.tar.gz` and `dist/rclone_manager-0.1.0-py3-none-any.whl`.
 
-## Original manual and hosted results — historical snapshot
+## Original manual results — historical snapshot
 
 The user subsequently accepted Phase 1–2 accessibility and deferred deeper
 testing. The following describes only the initial agent-run verification;
@@ -162,7 +162,6 @@ not been performed.** Neither screen reader was running. Automated native label/
 focus tests and real package launches do not count as those gates. Use
 [PHASE1_ACCESSIBILITY.md](PHASE1_ACCESSIBILITY.md) to record exact results.
 
-No Git remote is configured. The manual-dispatch Windows workflow exists but
-has not run on hosted CI; no release/publish/signing was performed. Phase 1's
+No release/publish/signing was performed. Phase 1's
 development build is unsigned. Later live-provider, credential, installer and
 mount tests belong to their assigned phases and are not claimed here.

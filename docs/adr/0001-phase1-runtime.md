@@ -76,8 +76,9 @@ against a malicious process already running as the same Windows user. External
 updates may briefly find an executable busy during a probe; installations are
 never modified. Stronger sensitive-artifact storage is later Phase 3 scope.
 
-No Git remote exists. Windows CI is provided with manual dispatch only and has
-not run on a hosted runner. Smoke/state-directory flags are documented isolated
+Development, quality checks and Windows builds are performed locally through
+manually invoked documented commands. No hosted workflow is required.
+Smoke/state-directory flags are documented isolated
 verification options; ordinary startup requires no fixtures/hidden-state edits.
 
 ## Validation

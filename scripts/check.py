@@ -1,4 +1,4 @@
-"""The local/CI locked phase-one quality gate. Stop at the first failure."""
+"""The manually invoked local locked quality gate. Stop at the first failure."""
 
 import subprocess
 from pathlib import Path

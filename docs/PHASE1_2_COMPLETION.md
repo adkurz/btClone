@@ -19,7 +19,7 @@ restart-required and crash/detach reconciliation, and clean-machine/package
 installation scenarios. These are deferred checks, not successful test results.
 They no longer block this agreed phase close-out. Revisit them before release;
 this completion does not establish Phase 6 mount usability or Phase 8 release
-acceptance. Hosted CI remains unrun without a Git remote.
+acceptance. Verification and builds are performed locally by hand.
 
 ## Resolved audit finding
 

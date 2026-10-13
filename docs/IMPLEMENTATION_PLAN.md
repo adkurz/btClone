@@ -99,7 +99,7 @@ A smaller working application is acceptable between phases. An application that 
 | Background tasks | `concurrent.futures.ThreadPoolExecutor` + subprocesses; a single GUI thread; no nested event loops |
 | Events | Typed in-process event dispatcher with explicit subscriptions/disposal; no unbounded global event bus |
 | Testing | `pytest`, `pytest-cov`, `pytest-mock`, `hypothesis` for parsers/validation, isolated rclone integration tests |
-| Quality | Ruff (lint/format), Pyright (type checking), Bandit and dependency audits, pre-commit and CI |
+| Quality | Ruff (lint/format), Pyright (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP in 1.0; neither rclone nor WinFsp is included. A conventional signed application installer follows in Phase 10 |
 
@@ -132,7 +132,7 @@ Discovery order and behavior:
 
 Replace the old `vendor/rclone.lock.json` concept with `compatibility/rclone.json`: this records the **minimum proven API baseline, tested versions, capability expectations, and test evidence**. A separate `resources/dependency_sources.json` records approved download artifacts for assisted installation. Neither file contains an executable or forces all users onto a bundled version.
 
-- Select actual test versions through real integration tests, not guesses. Pin CI's test tools independently from the user's runtime binary. Reproducible application builds do not imply a pinned user-installed rclone.
+- Select actual test versions through real integration tests, not guesses. Pin local verification tools independently from the user's runtime binary. Reproducible application builds do not imply a pinned user-installed rclone.
 - Distinguish `Verified/tested`, `Compatible but not regression-tested`, `Unsupported`, `Missing`, and `Invalid`. A newer or different version is not automatically unsupported merely because it differs from a tested version; require its relevant feature/security probes, explain untested status, and permit only the capabilities actually established.
 - Gate compatibility by the actual operation and selected protection mode. Encrypted-config operations require proven encryption and secure password delivery; normal unencrypted-config operations must not require those capabilities or Credential Manager. Both modes require secure authenticated RC for secret-bearing configuration operations. No override may bypass a capability/security requirement of the requested operation. Disable only affected actions and offer repair/selection guidance; never silently convert an encrypted config to work around incompatibility.
 - Revalidate a changed binary before launching new operations, invalidate version-dependent provider/capability caches, and show a clear compatibility result. Do not disrupt existing mounts merely because an external package manager updated the executable. Never replace or roll back a user-managed installation automatically.
@@ -198,7 +198,7 @@ uv run pybabel update -D rclone_manager -i src/rclone_manager/resources/locale/r
 uv run pybabel compile -D rclone_manager -d src/rclone_manager/resources/locale --statistics
 ```
 
-Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** CI must reject missing/fuzzy German translations for application-owned strings introduced in a completed phase; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
+Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** The manually invoked local quality gate must reject missing/fuzzy German translations for application-owned strings introduced in a completed phase; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
 
 Every phase's completion evidence includes English and German UI behavior, catalog validation, and the German expansion/focus/accessibility checks for its new controls. The final packaged release must contain and actually load the German catalog.
 
@@ -731,7 +731,7 @@ Create or update the project-owned `AGENTS.md` to reflect this plan. Remove obso
 - All protection-mode/conversion/Windows-Credential-Manager/`keyring`/password-helper behavior requires negative-path tests: backend/storage/deletion failures, classification ambiguity, interrupted changes, no-credential plaintext operation, and recovery without silent protection changes.
 - No unhandled exceptions during the accessibility acceptance flows and main mount lifecycle.
 - Document and deliberately triage medium/low risk issues; never mislabel a known data-loss bug as a minor defect.
-- CI builds Windows x64 and produces an application release manifest, SBOM, exact Python dependency versions, the external-dependency compatibility policy, approved installation-source records, and actual smoke-test results. Record the external rclone/WinFsp versions used in tests, **not a bundled rclone hash**. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
+- Development, verification and builds are performed locally through manually invoked documented commands; no hosted automation is required. Local Windows x64 builds produce an application release manifest, SBOM, exact Python dependency versions, the external-dependency compatibility policy, approved installation-source records, and actual smoke-test results. Record the external rclone/WinFsp versions used in tests, **not a bundled rclone hash**. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
 - All newly shipped application-owned strings have reviewed German translations, valid placeholders/plurals, and passing catalog/build checks. A deliberately untranslated upstream metadata fallback is documented separately and must not conceal untranslated application UI.
 - Never relabel a skipped environment-dependent integration/manual test as passed. A missing-prerequisite release test verifies the correct blocked state; it does not prove the corresponding success path.
 
@@ -768,7 +768,7 @@ For every phase, deliver the actual workflow, relevant persistence, user-facing 
 
 **Implement as one phase:**
 
-- Python/wx project baseline, `uv` lockfile, essential typed modules, Ruff/Pyright/pytest/CI, real application paths, SQLite settings with initial migrations, a same-user single-instance lock/activation path, sanitized logging, and project-owned `AGENTS.md` working rules. Add modules as needed, not as a forest of empty placeholders.
+- Python/wx project baseline, `uv` lockfile, essential typed modules, manually invoked local Ruff/Pyright/pytest checks, real application paths, SQLite settings with initial migrations, a same-user single-instance lock/activation path, sanitized logging, and project-owned `AGENTS.md` working rules. Add modules as needed, not as a forest of empty placeholders.
 - A native main window with functional dependency status, Activity, Preferences, menu actions, and accessible error presentation. Add keyboard/menu alternatives and focus restoration from the beginning.
 - Background discovery, real version/architecture probing, absolute-path selection, missing/invalid/ambiguous executable handling, and actual WinFsp presence/version checks. Explain when mount functionality has not yet been verified. Save and revalidate the selected rclone path on restart.
 - The complete Babel/gettext foundation: source extraction, German catalog, translation service before UI creation, language preference, explicit restart-to-apply behavior, catalog validation, and resource lookup.

@@ -20,8 +20,8 @@ checks remain pending.
   previous/incomplete destinations. Retained `build.incomplete` means the build
   must not be delivered. Phase 3's actual packaged credential/helper and
   configuration starts passed; fresh-login and manual release checks remain open.
-- No Git remote is configured. Manual-dispatch CI exists but hosted execution is
-  pending; nothing was pushed or published.
+- Verification and builds are run locally by hand. No hosted workflow is required;
+  nothing was pushed or published.
 - Discovery/version checks establish only Phase 1 capabilities. SHA-256 is a
   change detector, not verified release provenance. Configuration/RC behavior was
   tested in the final run with external rclone 1.75.2; protection commands are capability-checked.

@@ -124,7 +124,7 @@ destinations or missing process/boot evidence stay unresolved and preserved.
 Originally not run, subsequently deferred by the user: disposable clean Windows missing-dependency installation of WinFsp,
 actual UAC approval/decline, license/installer keyboard and speech acceptance,
 real MSI cancellation/rollback/reboot, full packaged rclone installation on a
-clean machine, NVDA/JAWS, 100/150/200% scaling/high contrast and hosted CI.
+clean machine, NVDA/JAWS, and 100/150/200% scaling/high contrast.
 Accessibility has since been accepted by the user; detailed later regression
 and deferred installer checks are in [the procedure](PHASE2_ACCESSIBILITY.md).
 No Git remote exists; nothing was committed, pushed, tagged or released.

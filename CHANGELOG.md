@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Local verification workflow
+
+- Removed the GitHub Actions workflow and hosted automation requirements from
+  the implementation plan, phase records and contributor documentation.
+- Retained the manually invoked local quality, integration and packaging commands
+  and their existing security, accessibility and localization requirements.
+
 ### Phase 3: configurations, protection and recovery
 
 - Added native English/German source selection, direct default/explicit use,
@@ -85,7 +92,7 @@
 
 - Removed obsolete build outputs and intermediate packaging directories at the
   user's request. Retained the verified package at `dist/phase1/RcloneManager`
-  and changed build/CI/documented paths to tool-independent names.
+  and changed build/documented paths to tool-independent names.
 
 - Switched the implementation plan, locked build tooling and Windows packaging
   to PyInstaller 6.22.3 with explicit Onedir mode, `_internal` resources, no UPX
@@ -107,7 +114,7 @@
   restart revalidation, held x64 executable/version/identity checks, bounded
   cancellable process output, and separate real WinFsp runtime/version detection.
 - Added locked CPython 3.14.7/wxPython 4.3.1 tooling, strict core typing, regression
-  and native tests, dormant manual-dispatch Windows CI, Babel/gettext English/
+  and native tests, Babel/gettext English/
   German resources, and catalog coverage/placeholder/plural checks.
 - Added standalone build/smoke, German wheel/sdist resources, forbidden external
   payload gates, license notices, manifest and labeled build-environment SBOM.

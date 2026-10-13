@@ -85,6 +85,8 @@ Support `RCLONE_DEFAULT`, `EXPLICIT_PATH`, and optional `MANAGED_PRIVATE` source
 
 ## 11. Verification, documentation, and final report
 
+Development, verification and builds are performed locally through manually invoked documented commands. Do not introduce GitHub Actions or other hosted automation unless the user explicitly requests it; hosted execution is not a phase requirement or blocker.
+
 Use the repository's documented commands and locked environment. Run relevant Ruff lint/format checks, Pyright, pytest, Babel/catalog validation, security checks, and integration/package tests. Do not invent script names or assume an unexecuted command passed.
 
 - Add regression and negative-path tests with each functional change. Use disposable files, isolated credential namespaces, and test backends, never production configurations or cloud data. Dependency/driver installation tests need disposable Windows environments.

@@ -105,7 +105,7 @@ smoke runs and prior actual HTTPS downloads were inspected, not repeated here.
 - Disposable missing-dependency Windows runs of the packaged rclone installation
   and actual WinFsp MSI, UAC approval/rejection, license UI, cancellation,
   failure/rollback, restart-required and crash/detach reconciliation.
-- Clean-machine acceptance. Hosted CI remains unrun and no Git remote is configured.
+- Clean-machine acceptance.
 - The confirmed Phase 1 catalog-recovery correction and regression evidence.
 
 See `PHASE1_ACCESSIBILITY.md`, `PHASE2_ACCESSIBILITY.md`, the two validation

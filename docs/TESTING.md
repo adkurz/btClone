@@ -1,7 +1,7 @@
 # Verification
 
-Use the exact uv lock on Windows x64. Local gates are runnable; hosted CI has not
-run because no Git remote exists. The workflow supports manual dispatch only.
+Use the exact uv lock on Windows x64. Run the documented quality, integration
+and packaging commands locally by hand. No hosted workflow is required.
 
 ## Quality commands
 
