@@ -54,6 +54,14 @@ class Issue(StrEnum):
     CREDENTIAL = "credential"
     RC = "rc"
     CONFIG_CONTEXT = "config_context"
+    REMOTE_INPUT = "remote_input"
+    REMOTE_METADATA = "remote_metadata"
+    REMOTE_DEPENDENCY = "remote_dependency"
+    REMOTE_UNSUPPORTED = "remote_unsupported"
+    REMOTE_SETUP = "remote_setup"
+    REMOTE_STALE = "remote_stale"
+    REMOTE_CONNECTION = "remote_connection"
+    REMOTE_CONTEXT = "remote_context"
 
 
 @dataclass(frozen=True)

@@ -158,6 +158,8 @@ class ConfigController:
             "config/update",
             "config/password",
             "config/delete",
+            "config/unset",
+            "operations/list",
         }:
             raise OperationError(Issue.RC)
         if self.cancel.is_set():
@@ -199,6 +201,22 @@ class ConfigController:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 if response.status_code != 200:
+                    if route == "operations/list":
+                        from rclone_manager.infrastructure.remote_connection import (
+                            connection_error,
+                        )
+
+                        raise connection_error(bytes(buffer))
+                    if route == "config/providers":
+                        raise OperationError(Issue.REMOTE_METADATA)
+                    if route in {
+                        "config/create",
+                        "config/update",
+                        "config/password",
+                        "config/delete",
+                        "config/unset",
+                    }:
+                        raise OperationError(Issue.REMOTE_SETUP)
                     raise OperationError(
                         Issue.CONFIG_LOCKED
                         if self.context.binding.credential

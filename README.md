@@ -2,12 +2,15 @@
 
 A native Windows x64 application for using existing rclone configurations,
 optional configuration protection, verified backup/recovery, external dependency
-management, Activity, and preferences in English or German. Phase 3 is implementation
-complete, with manual acceptance pending; see [validation](docs/PHASE3_VALIDATION.md).
+management, dynamic remote configuration, real connection tests, Activity and
+preferences in English or German. Phase 3 live/NVDA acceptance was confirmed by
+the user on 2026-10-13. Phase 4 validation is recorded in
+[its evidence](docs/PHASE4_VALIDATION.md).
 Phases 1 and 2 are complete under the
 [agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
 by the user; deeper disposable Windows integration testing is deferred.
-Provider-driven remote editing and mounting arrive in later phases.
+Provider-driven remote editing is implemented in Phase 4. Crypt/browser setup
+and dependency-aware advanced changes follow in Phase 5; mounting follows later.
 
 ## Run from source
 
@@ -96,6 +99,47 @@ Recovery password display has a separate warning and explicit action.
 
 See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md)
 and [keyboard and screen-reader procedure](docs/PHASE3_ACCESSIBILITY.md).
+
+## Remote workflows
+
+Select a ready configuration, then open **Remotes**. Provider types and fields
+come from the selected rclone. Ctrl+N creates and Ctrl+E edits the selected remote.
+Basic and Advanced forms provide typed values, choices/defaults and explicit
+Keep/Set/Remove actions. Existing passwords/tokens/private-key bodies remain blank
+and protected; Keep preserves them. Other upstream-sensitive fields, including
+private host/user identifiers and service-account JSON, use the same protection.
+Existing URI values stay hidden because they may contain credentials or signed
+queries; Keep preserves them, and Set explicitly replaces them.
+Common field labels and application guidance
+are translated; original provider help and unknown labels are identified as English.
+Step-by-step setup is available for creation and expires after ten minutes.
+Cancelling an unfinished setup preserves the live original.
+
+Remote menus and Actions provide real connection tests, duplicate, rename,
+definition deletion, reload and selectable redacted Details. Tests perform a
+nonrecursive read-only listing; empty remotes succeed. Review authentication,
+server trust, path, unsupported-listing and network results separately. Results
+are bound to the file revision and become stale after an edit. The original
+configuration remains unchanged during a test. Config-directory macro references
+are deferred during snapshot tests to avoid silently changing their meaning.
+
+Use HTTPS for nonlocal WebDAV and trusted known-host files/pinned keys for SFTP.
+FTP transport is explicitly acknowledged; TLS/SSH checks are never disabled
+automatically. Absolute key files and approved working-directory relative paths
+remain supported. Do not use external password/SSH/server commands in this phase.
+
+Every mutation uses a same-mode backup and private candidate, preserves unrelated
+fields and commits only after validation. Confirm the quiet window for independent
+editors/token writers. Observable conflicts block writes; uncertain outcomes retain
+the journal for configuration reconciliation. Duplicate gets a new UUID; manager
+rename retains its UUID. Wrapper/unknown dependencies conservatively block unsafe
+rename/delete. Deletion removes a definition, never cloud files. Crypt and browser
+authorization setup report the Phase 5 boundary without fake completion.
+
+Right-click, Shift+F10 and Menu share the actions; empty-space actions do not use
+old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
+reload the current view. See [design](docs/adr/0004-dynamic-remotes.md) and
+[new manual accessibility checks](docs/PHASE4_ACCESSIBILITY.md).
 
 ## Verify and build
 

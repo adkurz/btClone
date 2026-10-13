@@ -7,6 +7,30 @@ from rclone_manager.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.REMOTE_CONTEXT: _(
+            "The isolated connection test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
+        ),
+        Issue.REMOTE_CONNECTION: _(
+            "The read-only remote test failed. Review its result, timestamp and configuration revision in Remotes. Provider errors and credentials are excluded from diagnostics."
+        ),
+        Issue.REMOTE_INPUT: _(
+            "A remote name or option is invalid. Review required values, secure transport, choices, ports and SSH host verification. No unsafe fallback was used."
+        ),
+        Issue.REMOTE_METADATA: _(
+            "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
+        ),
+        Issue.REMOTE_DEPENDENCY: _(
+            "This remote change is blocked because a wrapper, dependent remote or unknown relationship is present. Review dependencies; advanced relationship changes are implemented in the next phase."
+        ),
+        Issue.REMOTE_UNSUPPORTED: _(
+            "This backend needs crypt, browser authorization or external-command setup that is not available in this phase. Setup was not completed and the live configuration was preserved."
+        ),
+        Issue.REMOTE_SETUP: _(
+            "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."
+        ),
+        Issue.REMOTE_STALE: _(
+            "The selected remote belongs to another configuration or an earlier file revision. Reload remotes and review the current selection before changing it."
+        ),
         Issue.CONFIG_CONTEXT: _(
             "This private copy would change configuration-directory references. Use the original in place, or review and explicitly adjust those references in rclone before importing. The source was preserved."
         ),

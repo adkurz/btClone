@@ -1,0 +1,106 @@
+# Phase 4 verification
+
+Date: 2026-10-13. **Implementation complete — acceptance pending** for the new
+Phase 4 manual workflows. The preceding Phase 3 live/NVDA acceptance is recorded
+separately from these new checks. No commit or publication was performed.
+
+## Implemented and exercised scope
+
+Real selected external rclone **1.75.2, Windows amd64** exposes **69 providers**.
+CPython **3.14.7**, wxPython **4.3.1**, PyInstaller **6.22.3** remain locked.
+Test-only Paramiko 5.0.0 and pyftpdlib 2.2.0 provide disposable protocol servers;
+production uses rclone. No rclone executable or WinFsp driver is bundled or installed.
+
+Dynamic native Basic/Advanced forms support typed/default/required/choice fields,
+provider variants, persistent labels and explicit Keep/Set/Remove. Passwords and
+all upstream Sensitive values (including raw access grants/service-account JSON)
+stay protected/blank in editing. Original English provider help is explicit;
+application/common-field guidance has complete German gettext translations.
+Existing URI values also stay hidden despite public metadata flags; tests prove
+that a safe replacement preserves the identity and credentials never populate
+the editor. Keep preserves the original value.
+
+Actual CRUD preserves the original in-place path, chosen protection, untouched
+options/secrets and unrelated definitions. Config-scoped UUIDs survive authorized
+renames, source/service restarts and cold packaged reloads; removed/recreated
+definitions get fresh UUIDs. Stale selections/forms and independent file changes
+are rejected. Same-mode backups/candidates and readback precede journaled commit;
+uncertain writes retain recoverable intent. Schema-1 migration has a verified
+private SQLite recovery backup before the additive identity table.
+
+Real local/WebDAV/FTP/SFTP password/private-key fixtures cover **all three source
+modes and both protection modes**. Empty listings succeed; bad credentials,
+untrusted HTTPS certificates/SSH hosts, missing paths and unavailable servers
+produce distinct safe outcomes. TLS/SSH checks remain enabled. Tests are
+nonrecursive/read-only, discard snapshot token changes, preserve live bytes and
+remove only their owned snapshot file/empty directory. Retained crash artifacts
+are bounded. Config-directory macro references defer the test safely.
+
+The actual continuation protocol completes, cancels and expires in both modes.
+Malformed/secret-bearing responses, omitted-field corruption, failed removal,
+mode/permission faults and post-write metadata failure preserve bytes or durable
+recovery. Unknown wrappers/relationships block unsafe basic mutations; no invented
+rename API, Crypt creation screen, browser authorization, mounts or transfers.
+
+## Final actual commands and results
+
+| Command | Result |
+|---|---|
+| `uv run --locked python scripts/check.py` | Passed; **620 passed, 1 skipped**, 1385.57s (0:23:05) |
+| Ruff lint/format and strict Pyright (inside gate) | Passed; zero type errors/warnings |
+| Babel check/compile (inside gate) | **357** complete German messages; no missing/fuzzy entries, placeholder/plural errors or extraction drift |
+| `scripts/rclone_policy.py` (inside gate) | Two recorded versions/eight proven capability groups; Phase 4 manual acceptance remains pending |
+| pytest coverage and `scripts/check_coverage.py` | **4772/5187 (92.00%) overall**, domain **305/306**; every non-UI module >=95%, complete inventory; overall >=85% |
+| Bandit `-r src -ll` (inside gate) | No medium/high finding; seven reviewed low subprocess/hash hints, no new suppressions |
+| pip-audit `--skip-editable` (inside gate) | No known dependency vulnerabilities |
+| `uv lock --check` | Passed with exact locked environment |
+| `uv build --no-sources --out-dir target/phase4-python-artifacts-release` | Source archive and wheel built |
+| `uv run --locked python scripts/package.py --smoke --output-dir "dist/phase4-2026-10-13 ü"` | Fresh Onedir passed all requested gates; no incomplete marker |
+| `git diff --check` | Passed; changes left uncommitted |
+
+Final gate log: `target/phase4-check-complete.log`. Earlier interrupted review
+runs are retained and are not acceptance evidence. Final source/package outputs
+are separate from earlier builds; no old artifact was overwritten or cleaned.
+
+Focused final review additionally passed 34 continuation/migration/native/identity
+tests, 27 snapshot/response fault tests, two real TLS rejection tests, 87 typed
+schema/policy tests and two actual-metadata/Sensitive-field regressions. These
+supplement the final complete suite; the full gate is the coverage evidence.
+
+## Package evidence and limits
+
+Deliver the complete directory `dist/phase4-2026-10-13 ü/RcloneManager`, including
+`_internal`, manifest, compatibility snapshot, notices and build-environment SBOM.
+The SBOM includes development tools and is labeled accordingly; it does not imply
+they are shipped. The package remains unsigned.
+
+Fresh standalone verification passed two ordinary language starts, three damaged/
+missing-catalog recovery starts, four plaintext and four encrypted configuration
+starts, **four actual provider/remote probes** and **four stable UUID checks** with
+an existing disposable local remote. Plaintext cold probes did not load keyring.
+Real private UTF-8 helper delivery, deleted-credential refusal, old/new UUID and
+generation routing, leak scans and external-payload/resource/manifest checks pass.
+Package proof: `dist/phase4-2026-10-13 ü/package-evidence.json`; configuration proof:
+`target/phase3-package-e28e6b05-9667-48f9-9741-3c169c9f3fc6/package-config-evidence.json`. Build log: `target/phase4-package.log`.
+
+The sole skipped test requires unavailable native Windows link privileges.
+[Phase 4 manual procedure](PHASE4_ACCESSIBILITY.md) remains pending: physical
+keyboard/NVDA/JAWS, German expansion/scaling/high contrast, fresh Windows login,
+other accounts and clean-machine release checks. Actual wx controls/workers and
+real adapters were tested with injected user choices; this is not screen-reader
+acceptance. No live cloud account, production config/data, global trust change,
+hosted execution, driver installation or new release acceptance is claimed.
+Earlier deferred driver gates retain the user's agreed scope. Phase 5 is not
+started. See [ADR 0004](adr/0004-dynamic-remotes.md) and [limitations](KNOWN_LIMITATIONS.md).
+
+## Main changed files
+
+- `domain/remotes.py`, `infrastructure/provider_metadata.py`: actual typed metadata.
+- `application/remotes.py`, `remote_basics.py`, `remote_safety.py`, `remote_testing.py`:
+  revision-bound CRUD, continuation, conservative policy and actual listings.
+- `infrastructure/remote_repository.py`, `config_repository.py`: stable identities,
+  schema recovery backup and journal-coupled persistence.
+- `ui/remotes_panel.py`, `remote_form.py`, `remote_controller.py`, `remote_workflows.py`,
+  `remote_text.py`, `frame.py`, `controller.py`: native forms/actions and worker flow.
+- Catalogs, lockfile/test-only dependencies, package/compatibility probes, focused
+  regressions, README/changelog/phase status/plan/ADRs and verification procedures.

@@ -1,0 +1,68 @@
+"""Curated common field labels; unknown upstream help has explicit English fallback."""
+
+from collections.abc import Callable
+
+from rclone_manager.domain.remotes import ConnectionState, Option
+
+
+def option_label(option: Option, _: Callable[[str], str]) -> str:
+    common = {
+        "host": _("Server host"),
+        "url": _("Server URL"),
+        "user": _("Username"),
+        "port": _("Port"),
+        "pass": _("Password"),
+        "password": _("Password"),
+        "vendor": _("Provider variant"),
+        "key_file": _("Private key file"),
+        "key_pem": _("Private key (PEM)"),
+        "key_file_pass": _("Private key passphrase"),
+        "known_hosts_file": _("SSH known hosts file"),
+        "host_keys": _("Pinned SSH host keys"),
+        "tls": _("Implicit FTP over TLS"),
+        "explicit_tls": _("Explicit FTP over TLS"),
+        "remote": _("Underlying remote path"),
+        "password2": _("Crypt salt"),
+        "filename_encryption": _("Filename encryption"),
+        "directory_name_encryption": _("Directory name encryption"),
+        "description": _("Description"),
+        "bearer_token": _("Bearer token"),
+        "token": _("Authorization token"),
+        "no_check_certificate": _("Disable certificate validation"),
+    }
+    label = common.get(
+        option.name, _("Upstream field (English): %(key)s") % {"key": option.name}
+    )
+    return _("%(label)s [%(key)s]") % {"label": label, "key": option.name}
+
+
+def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
+    return {
+        ConnectionState.SUCCESS: _(
+            "Connection verified by a read-only directory listing. Empty directories are valid; capacity was not required."
+        ),
+        ConnectionState.AUTHENTICATION: _(
+            "Authentication or access was rejected. Check backend credentials and permissions; no raw server error is displayed."
+        ),
+        ConnectionState.TRUST: _(
+            "Server identity verification failed. Check the TLS certificate or trusted SSH host key; verification was not disabled."
+        ),
+        ConnectionState.UNSUPPORTED: _(
+            "This backend does not support the requested directory listing. This is not evidence of failed authentication."
+        ),
+        ConnectionState.NETWORK: _(
+            "The server could not be reached within the deadline. Check its address, port and network, then retry."
+        ),
+        ConnectionState.PATH: _(
+            "The requested directory does not exist or is unavailable. Review the test path."
+        ),
+        ConnectionState.FAILED: _(
+            "The directory test failed without a reliable error classification. Review backend settings; no credentials are included in diagnostics."
+        ),
+    }[state]
+
+
+def security_help(_: Callable[[str], str]) -> str:
+    return _(
+        "WebDAV requires HTTPS except for local test servers. SFTP tests require a known hosts file or pinned host keys. FTP sends credentials without transport encryption unless TLS is selected. Certificate and SSH host checks are never disabled automatically. Crypt and browser authorization setup follow in the next phase."
+    )

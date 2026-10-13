@@ -172,6 +172,7 @@ class PendingConfig:
     phase: str
     action: str = "replace"
     expected_hash: str = ""
+    remote_updates: tuple[tuple[str, str, str], ...] | None = None
 
 
 @dataclass(frozen=True)

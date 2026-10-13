@@ -72,7 +72,7 @@ See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
   exact source. `config_transactions.py` coordinates public mutations, backup,
   export, restore and recovery; `config_commit.py` owns prepare/validate/commit.
   `config_serialization.py` holds the identity lease for complete operations.
-- `config_repository.py` owns call-local SQLite connections and schema v1 for
+- `config_repository.py` owns call-local SQLite connections and schema v2 (an additive v1 migration) for
   active/inactive identities, generation references, backups and recovery intent.
   Preferences and dependency journals keep their independent schemas. No backend
   options or password values are persisted in manager metadata.
@@ -94,5 +94,18 @@ See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
   Closing/reopening the configuration view does not create another worker.
 
 See [ADR 0003](adr/0003-configurations-and-recovery.md) for ownership, bounds,
-external writer limitations and recovery invariants. Phase 4 remote forms,
-mounts and transfers remain outside this implementation.
+external writer limitations and recovery invariants. Remote forms extend these
+owners below; mounts and transfers remain outside the current implementation.
+
+## Phase 4 remote boundaries
+
+`domain/remotes.py` models typed provider/options and immutable config-scoped,
+revision-bound remote identities. `provider_metadata.py` validates actual RC
+metadata. `application/remotes.py`, `remote_basics.py` and `remote_safety.py`
+implement continuation, verified candidate CRUD and conservative dependencies.
+`remote_testing.py` performs bounded real snapshot listings with sanitized outcomes.
+`remote_repository.py` shares the config database's connection owner and commits
+identities together with the config binding/journal. No option values enter it.
+Native Remotes, forms and thin workflows use the existing single worker/result
+queue; they never run filesystem, network, vault or process work on the GUI thread.
+See [ADR 0004](adr/0004-dynamic-remotes.md).

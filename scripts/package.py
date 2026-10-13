@@ -218,7 +218,7 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "Rclone Manager",
-        "phase": 3,
+        "phase": 4,
         "packager": {
             "name": "PyInstaller",
             "version": importlib.metadata.version("PyInstaller"),

@@ -35,10 +35,11 @@ def main(arguments: list[str] | None = None) -> int:
         with closing(
             sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=2)
         ) as connection:
-            if (
-                connection.execute("PRAGMA application_id").fetchone()[0] != 1380142387
-                or connection.execute("PRAGMA user_version").fetchone()[0] != 1
-            ):
+            if connection.execute("PRAGMA application_id").fetchone()[
+                0
+            ] != 1380142387 or connection.execute("PRAGMA user_version").fetchone()[
+                0
+            ] not in {1, 2}:
                 return 1
             row = connection.execute(
                 "SELECT value FROM credentials WHERE service=?", (reference.service,)

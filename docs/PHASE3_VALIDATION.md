@@ -1,5 +1,10 @@
 # Phase 3 implementation and validation
 
+User close-out (2026-10-13): live tests and NVDA behavior were accepted.
+The retained detailed results/checklists below do not turn unrecorded manual
+JAWS/scaling/clean-machine checks into passed tests. New Phase 4 acceptance is
+recorded [separately](PHASE4_ACCESSIBILITY.md).
+
 Date: 2026-10-13. Status: **Implementation complete — acceptance pending**.
 Phase 4–10 work is not included. No changes have been committed or published.
 

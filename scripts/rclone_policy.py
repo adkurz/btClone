@@ -8,7 +8,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "compatibility/rclone.json"
-PHASE3 = {
+PHASE4 = {
     "executable_discovery",
     "config_discovery",
     "config_management",
@@ -16,6 +16,7 @@ PHASE3 = {
     "authenticated_rc",
     "password_helper",
     "config_recovery",
+    "provider_remote_workflows",
 }
 
 
@@ -55,8 +56,8 @@ def load_policy(
         raise ValueError("Unsupported compatibility policy schema")
     verified = unique_strings(policy.get("capabilities_verified"))
     pending = unique_strings(policy.get("capabilities_not_verified"))
-    if verified != PHASE3 or verified & pending or "mounting" not in pending:
-        raise ValueError("Contradictory Phase 3 capability scope")
+    if verified != PHASE4 or verified & pending or "mounting" not in pending:
+        raise ValueError("Contradictory Phase 4 capability scope")
     expectations = policy.get("capability_expectations")
     if (
         not isinstance(expectations, dict)
@@ -141,5 +142,5 @@ def load_policy(
 if __name__ == "__main__":
     policy = load_policy(evidence_root=ROOT)
     print(
-        f"Rclone policy: {len(policy['tested_versions'])} versions, {len(PHASE3)} verified capability groups; manual acceptance pending"
+        f"Rclone policy: {len(policy['tested_versions'])} versions, {len(PHASE4)} verified capability groups; manual acceptance pending"
     )

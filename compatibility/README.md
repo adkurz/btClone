@@ -10,10 +10,10 @@ the globally recorded capability scope from each version's actual evidence.
 | Actual version | Recorded integration scope | Evidence |
 |---|---|---|
 | 1.75.1 | Dependency discovery/PE/version checks and isolated assisted installation | [Phase 1](../docs/PHASE1_VALIDATION.md), [Phase 2](../docs/PHASE2_VALIDATION.md) |
-| 1.75.2 | Phase 3 discovery, direct use/config management, encryption/rotation, authenticated RC, source/package password helper and recovery | [Phase 3](../docs/PHASE3_VALIDATION.md) |
+| 1.75.2 | Phase 3 configuration/credential/recovery and Phase 4 dynamic remote CRUD, real backend tests and native forms | [Phase 3](../docs/PHASE3_VALIDATION.md), [Phase 4](../docs/PHASE4_VALIDATION.md) |
 
 `minimum_api_version = "1.75.2"` means the lowest **recorded and fully verified
-Phase 3 baseline**. It does not identify the first upstream release implementing
+Phase 4 baseline**. It does not identify the first upstream release implementing
 these APIs or impose a numeric runtime cutoff. Versions below, above or absent
 from the registry still require the existing executable/operation checks. A
 tested version never bypasses those checks. No selected executable is silently
@@ -27,11 +27,12 @@ establish the complete Phase 3 integration matrix for that binary.
 
 Phase 3 evidence covers default, explicit and optional private sources and both
 plaintext/encrypted protection. Plaintext needs no unlock credential/helper.
-Authenticated local RC create/update fixtures establish adapter behavior, not
-accepted provider-driven remote workflows. Preserved token/crypt fields do not
-prove OAuth refresh or crypt cloud-content operations. Those workflows, mounts,
-transfers and schedules remain explicitly unverified. Manual acceptance remains
-pending; this registry does not close it. The separate
+Phase 4 additionally records dynamic provider-driven forms/continuations/CRUD
+and real local/WebDAV/FTP/SFTP password/key fixtures across all source/protection
+modes. The user accepted Phase 3 live/NVDA behavior; new Phase 4 manual acceptance
+remains pending. Preserved token/crypt fields do not prove OAuth refresh or crypt
+cloud-content operations. Those workflows, mounts, transfers and schedules remain
+explicitly unverified; this registry does not close manual acceptance. The separate
 [security coverage follow-up](../docs/SECURITY_COVERAGE_VALIDATION.md) meets and
 enforces the 95% per-module target without changing the runtime version policy.
 

@@ -1,0 +1,101 @@
+# 0004: Dynamic remotes and same-mode candidate mutations
+
+Status: Implemented design; Phase 4 acceptance pending. Date: 2026-10-13.
+
+## Decision
+
+Extend the existing authenticated loopback RC controller. Provider names/options
+come from the selected, held/hash-validated executable's `config/providers`.
+Parse bounded metadata, including names with spaces, numeric-leading field keys
+and provider-specific duplicate keys. Typed forms support defaults, required and
+secret values, choices, numeric ranges, durations/sizes, advanced and hidden
+options. Unknown custom types retain original English help and backend validation.
+Common WebDAV/SFTP/FTP/crypt labels are curated in gettext; original upstream help
+and unknown labels are explicitly identified as English. Application guidance,
+errors and keyboard actions have complete German translations.
+
+Native controls have persistent adjacent labels. Every option explicitly keeps,
+sets or removes its value. Existing passwords/tokens/private-key bodies never
+populate the editor; empty new secrets cannot silently replace stored secrets.
+Upstream `Sensitive` also protects access grants, service-account JSON and private
+identifiers, even when `IsPassword` is false. Sensitive host/user identifiers use
+the same protected Keep/Set/Remove controls; the original file retains them.
+Existing URI values are omitted from ordinary editor values even when metadata
+marks them public: legacy userinfo, signed queries and path tokens may be secrets.
+Keep preserves them, and an explicit safe replacement can correct such a URL.
+Unknown fields remain preserved. Selectable diagnostics redact every option value.
+Credentials/answers travel only in authenticated RC JSON. New passwords use
+`obscure=true`; copied stored fields use `noObscure=true`, avoiding double-obscuring
+and ambiguous base64-password detection. Obscuring is not encryption.
+
+## Writes, identity and recovery
+
+Validate config UUID, source location, original path, executable and file revision.
+Creation catalogs/forms also carry the config UUID and revision; a stale form
+cannot write to a newly selected source. Remote names follow rclone's case-sensitive
+identity, including distinct names differing only in case. Edits/CRUD additionally check the selected immutable remote UUID/name/backend/
+revision. Rows and display text are not authority. Removed/recreated names get
+new UUIDs; external renames cannot be inferred as authorized identity-preserving
+renames. Manager-requested renames retain the original UUID.
+
+Use the existing lease, same-mode backup, restricted same-mode candidate and
+durable journal. Create/update/delete/unset use supported rclone APIs. Duplicate
+and rename create an exact verified candidate definition; rename then deletes
+the old definition on that candidate. There is no `config/rename` API. Unrelated
+definitions and omitted fields/secrets must remain exactly unchanged. Validate
+actual protection and complete readback before the held-target commit. Encrypted
+candidates are never decrypted for CRUD.
+
+Schema 2 adds only nonsecret config-scoped identities in a transaction over
+schema 1, after a private, verified SQLite recovery backup with a deadline and
+explicit retention bound. Failed backups are preserved and prevent migration.
+The journal records the intended identity set before live commit. Final
+binding, UUIDs and journal retirement commit in the same SQLite transaction.
+Exact-byte reconciliation uses that path too, including crashes after file writes.
+The private-pipe password helper accepts both registered-reference schemas;
+unknown schemas and unregistered credentials remain rejected.
+
+Controllers stop after each noninteractive step. While a dialog waits, only the
+bounded in-memory parameters/state and private candidate/journal remain. At most
+1,024 steps and ten minutes are allowed. Only the service-issued current question
+can be answered. Raw rclone errors become a safe retry indicator. Cancellation/
+failure before commit removes the owned candidate without live writes; uncertain
+cleanup retains recovery. After commit intent, uncertainty retains the journal
+and never retries/rolls back automatically. App close/crash retains unfinished
+evidence for explicit reconciliation.
+
+Independent editors/token writers must still stop during the confirmed write
+window. Manager locks do not coordinate arbitrary applications; the existing held
+write is not crash-atomic to readers. Observable conflicts/open writers block
+commit rather than restore an old full-file snapshot.
+
+## Connections and Phase 5 boundary
+
+Tests perform real bounded nonrecursive directory listings against restricted
+same-mode snapshots using original working/profile context. Empty listings
+succeed. Authentication/access, TLS/SSH identity, unsupported listing, missing
+paths, network and unclassified failures are separate outcomes. Raw entries and
+errors are discarded. Reviewable results carry UUID, revision and timestamp;
+edits make them stale. Activity records failed results as failed checks.
+
+Completed snapshot tests remove only their held owned file and empty directory.
+Unknown children are preserved; 100 retained snapshot directories block new tests
+for explicit cleanup review. There is no recursive cleanup or automatic pruning.
+
+Snapshot token writes never overwrite the shared original, which is checked again
+after testing. Config-directory macro references anywhere in the snapshot are
+deferred because staging would change their meaning. Absolute key/known-host
+files, relative paths under the approved working directory and supported home/
+profile expansions remain available. This does not establish OAuth persistence.
+
+Require HTTPS for non-loopback WebDAV; keep TLS verification. SFTP tests require
+known hosts or pinned keys; reject persistent TOFU, bypasses, password commands
+and external SSH/server commands. FTP retains explicitly selected plain/TLS
+transport, with a separate UI acknowledgement. No global trust store is modified.
+Known wrappers, unknown providers/virtual status and relationship fields block
+rename/delete conservatively. Phase 5 supplies full dependency semantics, crypt
+setup and browser authorization. Their existing definitions stay preserved.
+
+References: [RC routes](https://rclone.org/rc/),
+[noninteractive continuation](https://rclone.org/commands/rclone_config_create/),
+[selected-version API](https://github.com/rclone/rclone/blob/v1.75.2/fs/config/rc.go).

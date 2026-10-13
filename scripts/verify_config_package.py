@@ -1,4 +1,4 @@
-"""Real source/package Phase 3 acceptance probes with disposable test namespaces."""
+"""Real configuration/remote package probes with disposable test namespaces."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from rclone_manager.application.config_transactions import ConfigTransactions
 from rclone_manager.application.configurations import ConfigBindingService
+from rclone_manager.application.remotes import RemoteService
 from rclone_manager.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
@@ -52,6 +53,8 @@ def verify(package: Path) -> Path:
         "encrypted_starts": 0,
         "helper_rejection": False,
         "helper_cross_identity": False,
+        "remote_metadata_probes": 0,
+        "remote_identity_restarts": 0,
     }
     try:
         for mode in ConfigProtectionMode:
@@ -64,6 +67,8 @@ def verify(package: Path) -> Path:
                 else None,
             )
             password = view.binding.credential
+            remotes = RemoteService(service)
+            created = remotes.begin("package-local", "local", {}).remotes[0]
             store = SqliteSettings(service.repository.directory)
             for language in (Language.ENGLISH, Language.GERMAN):
                 store.save(
@@ -89,6 +94,34 @@ def verify(package: Path) -> Path:
                     and proof.get("keyring_loaded") is not False
                 ):
                     raise ValueError(f"Nonsecret configuration probe failed: {proof}")
+                result = subprocess.run(
+                    [
+                        str(executable),
+                        "--verify-remotes",
+                        str(service.repository.directory),
+                    ],
+                    capture_output=True,
+                    timeout=60,
+                )
+                remote_proof = json.loads(result.stdout)
+                if (
+                    result.returncode
+                    or remote_proof.get("provider_count", 0) < 60
+                    or remote_proof.get("remote_count") != 1
+                    or mode == ConfigProtectionMode.PLAINTEXT
+                    and remote_proof.get("keyring_loaded") is not False
+                ):
+                    raise ValueError(
+                        f"Nonsecret remote metadata probe failed: {remote_proof}"
+                    )
+                evidence["remote_metadata_probes"] = (
+                    int(evidence["remote_metadata_probes"]) + 1
+                )
+                if remotes.list()[0].remote_id != created.remote_id:
+                    raise ValueError("Packaged restart changed the remote identity")
+                evidence["remote_identity_restarts"] = (
+                    int(evidence["remote_identity_restarts"]) + 1
+                )
                 for _ in range(2):
                     subprocess.run(
                         [

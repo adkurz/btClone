@@ -1,5 +1,9 @@
 # Rclone compatibility evidence correction
 
+Historical Phase 3 correction evidence below is retained. The user subsequently
+accepted Phase 3 live/NVDA tests on 2026-10-13. Current Phase 4 capability and
+package results are recorded in [Phase 4 validation](PHASE4_VALIDATION.md).
+
 Date: 2026-10-13. Scope: the stale discovery-only registry (audit point 2), local
 validation and new Onedir delivery. Phase 3 remains **Implementation complete —
 acceptance pending**. No commit or publication.

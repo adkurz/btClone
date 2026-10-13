@@ -150,7 +150,10 @@ def test_helper_refuses_file_stdout_even_with_valid_registered_secret(configs):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_no_gui_probe_reports_real_readiness_and_sanitized_failure(configs, mode):
+@pytest.mark.parametrize("remote_metadata", [False, True])
+def test_no_gui_probe_reports_real_readiness_and_sanitized_failure(
+    configs, mode, remote_metadata
+):
     service, root = configs
     ConfigTransactions(service).create(
         None,
@@ -162,11 +165,18 @@ def test_no_gui_probe_reports_real_readiness_and_sanitized_failure(configs, mode
     settings = store.load()
     store.save(replace(settings, selected=service.executable))
     code, data = pipe_result(
-        lambda: config_verification.main(str(service.repository.directory))
+        lambda: config_verification.main(
+            str(service.repository.directory), remote_metadata
+        )
     )
     assert code == 0
     assert json.loads(data)["state"] == "ready"
     assert json.loads(data)["protection"] == mode.value
+    if remote_metadata:
+        assert (
+            json.loads(data)["provider_count"] >= 60
+            and json.loads(data)["remote_count"] == 0
+        )
     assert b"Fixture-probe-secret!" not in data
     code, data = pipe_result(lambda: config_verification.main("relative"))
     assert code == 1 and json.loads(data)["issue"] == "state_storage"

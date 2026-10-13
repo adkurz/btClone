@@ -14,7 +14,7 @@ from rclone_manager.infrastructure.helper_output import write_result
 from rclone_manager.infrastructure.settings import SqliteSettings
 
 
-def main(directory: str) -> int:
+def main(directory: str, remote_metadata: bool = False) -> int:
     """Report actual readiness and lazy keyring use, never exception values/locals."""
     try:
         root = Path(directory)
@@ -33,6 +33,15 @@ def main(directory: str) -> int:
         )
         service.executable = selected
         view = service.reload(startup=True)
+        remote_proof: dict[str, int] = {}
+        if remote_metadata and view.state.value == "ready":
+            from rclone_manager.application.remotes import RemoteService
+
+            remotes = RemoteService(service)
+            remote_proof = {
+                "provider_count": len(remotes.registry(service.verified_active())),
+                "remote_count": len(remotes.list()),
+            }
         write_result(
             {
                 "state": view.state.value,
@@ -42,6 +51,7 @@ def main(directory: str) -> int:
                 "keyring_loaded": any(
                     name.startswith("keyring") for name in sys.modules
                 ),
+                **remote_proof,
             }
         )
         return 0 if view.state.value == "ready" else 1

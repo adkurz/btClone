@@ -51,7 +51,7 @@ def test_real_views_preferences_background_discovery(
     controller = Controller(frame, service, logger, cancel, ())
     frame.Show()
     try:
-        assert frame.notebook.GetPageCount() == 3
+        assert frame.notebook.GetPageCount() == 4
         assert frame.notebook.GetPageText(2) == (
             "Einstellungen" if language == Language.GERMAN else "Preferences"
         )

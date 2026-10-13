@@ -52,6 +52,22 @@ they supplement actual Windows/rclone/vault/pipe and read-only signature tests.
 They do not establish real UAC/driver, fresh-login, screen-reader or crash-machine
 acceptance. See [security coverage evidence](SECURITY_COVERAGE_VALIDATION.md).
 
+## Phase 4 disposable integration
+
+```powershell
+uv run --locked pytest -q tests/test_remotes.py tests/test_remote_connections.py tests/test_remote_safety.py tests/test_remote_faults.py tests/test_remote_review_regressions.py tests/test_remote_repository.py tests/test_remote_migration_faults.py tests/test_remote_native.py tests/test_remote_models.py
+```
+
+These tests require the selected real external rclone and Windows keyring/pipe/ACL
+adapters. Test-only Paramiko/pyftpdlib provide disposable loopback SFTP/FTP servers;
+WebDAV uses a test-only authenticated HTTP server. No production configuration,
+cloud account or global trust state is changed. Native wx tests inject user
+decisions only; the actual controllers/services/workers and rclone still run.
+Use the full gate for coverage acceptance, and the fresh package smoke command
+for cold English/German plaintext/encrypted metadata and helper verification.
+Package command: `uv run --locked python scripts/package.py --smoke --output-dir "dist/phase4-next ü"`.
+Actual results: [Phase 4 validation](PHASE4_VALIDATION.md).
+
 ## Catalog workflow
 
 ```powershell
@@ -108,8 +124,8 @@ screen-reader acceptance nor clean-machine release acceptance.
 The default executable is
 `dist/phase1/RcloneManager/RcloneManager.exe`. Keep its whole directory.
 The latest configuration build with its validated compatibility snapshot is
-`dist/security-coverage-2026-10-13/RcloneManager`;
-see [current evidence](SECURITY_COVERAGE_VALIDATION.md).
+`dist/phase4-2026-10-13 ü/RcloneManager`;
+see [current evidence](PHASE4_VALIDATION.md).
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke

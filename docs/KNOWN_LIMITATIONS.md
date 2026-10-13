@@ -4,10 +4,10 @@ Phases 1–2 are complete under the [agreed acceptance scope](PHASE1_2_COMPLETIO
 The catalog-recovery defect is fixed. Accessibility was accepted by the user;
 deeper testing and disposable Windows integration were explicitly deferred.
 
-The subsequent compact installation UI has its own automated evidence in
-[UI_LAYOUT.md](UI_LAYOUT.md). Earlier user accessibility acceptance does not
-establish NVDA/JAWS acceptance for this changed layout; its manual regression
-checks remain pending.
+The compact installation layout and Phase 3 live tests/NVDA were accepted by
+the user on 2026-10-13. The new Phase 4 view/forms have separate manual checks in
+[Phase 4 accessibility](PHASE4_ACCESSIBILITY.md); prior acceptance does not prove
+these new workflows.
 
 - User accessibility acceptance is recorded separately from agent verification.
   Detailed screen-reader/scaling/high-contrast results were not supplied; deeper
@@ -26,7 +26,7 @@ checks remain pending.
   change detector, not verified release provenance. Configuration/RC behavior was
   tested in the final run with external rclone 1.75.2; protection commands are capability-checked.
   The [compatibility registry](../compatibility/README.md) records 1.75.1 for
-  dependency checks and 1.75.2 for the complete Phase 3 integration baseline.
+  dependency checks and 1.75.2 for the complete Phase 4 integration baseline.
   Its minimum is an evidence baseline, not a runtime cutoff. Other versions and
   mount APIs have not received equivalent acceptance; runtime checks still apply.
   Phase 2 assisted artifacts additionally have reviewed
@@ -39,7 +39,7 @@ checks remain pending.
   from fresh-login, other-account and clean-machine acceptance.
 - The labeled build-environment SBOM includes development tools; it does not
   imply that all listed tools ship in the standalone application.
-- Bandit reports six reviewed low-severity subprocess/hash hints, with no
+- Bandit reports seven reviewed low-severity subprocess/hash hints, with no
   medium/high finding. See the phase report for rationale.
 - Phase 2 real WinFsp installation/UAC/license/cancel/rollback/reboot acceptance
   requires disposable Windows environments and was explicitly deferred by the
@@ -53,10 +53,10 @@ checks remain pending.
 - Network verification is intentionally strict: no environment proxies, alternate
   hosts, insecure TLS, trust-offline fallback or automatic source/version updates.
   Enterprise proxy-only environments may require manual dependency installation.
-- Phase 3 is implementation complete — acceptance pending. See
-  [evidence](PHASE3_VALIDATION.md) and [manual procedure](PHASE3_ACCESSIBILITY.md).
-  NVDA/JAWS, scaling/high contrast, a fresh Windows login and clean-machine tests
-  are unrun. Native link creation was unavailable on this host; that test skipped.
+- Phase 3 live/NVDA acceptance is recorded from the user. Phase 4's new
+  physical-keyboard NVDA/JAWS, scaling/high contrast, fresh login and clean-machine
+  checks remain pending. Native link creation is unavailable on this host and
+  skips explicitly. See [Phase 4 evidence](PHASE4_VALIDATION.md).
 - The [security coverage follow-up](SECURITY_COVERAGE_VALIDATION.md) closes the
   earlier coverage debt: 92.51% overall, domain 100%, every non-UI module at
   least 95%, including the previously unmeasured native trust adapter. Exact
@@ -75,8 +75,22 @@ checks remain pending.
   remain available for encrypted backups and external copies. No password transfer
   or automatic cross-account recovery is provided. Password recovery display is
   explicit; secure erasure of Python memory or old plaintext copies is not promised.
-- Phases 4–10 remain not started. Provider editing, mounting, tray, transfers and
-  schedules are not offered. No live cloud account was used for this phase.
+- Phase 4 implements dynamic provider-driven CRUD and real connection tests.
+  Unknown wrappers/relationships conservatively block duplicate/rename/delete.
+  Crypt setup/editing, browser authorization and dependency propagation require
+  Phase 5; existing definitions are preserved. Unknown upstream option help
+  remains explicitly English. Read-only sources allow details/reload/testing.
+- Connection tests use a same-mode isolated snapshot, preserve the original and
+  discard snapshot token updates. Config-directory macro references are deferred
+  because staging changes their meaning. Results apply only to their recorded
+  revision/time. A successful directory listing is not mount or write authority.
+  Completed tests clean their owned snapshots. A bound of 100 retained crash
+  snapshot directories blocks further tests for explicit cleanup review.
+- Schema-1 migration requires a verified private recovery copy. At most five
+  retained migration copies are allowed; exhaustion requires explicit review.
+  Config-scoped remote identities are bounded to 4,096 per configuration.
+- Phases 5–10 remain not started. Mounting, tray, transfers and schedules are not
+  offered. Phase 4 tests use disposable local protocol servers, not cloud accounts.
 
 Missing/damaged catalogs fall back to English with a diagnostic and constitute
 a release failure. Arbitrary upstream metadata translation is future scope.

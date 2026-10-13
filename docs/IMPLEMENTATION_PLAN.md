@@ -822,9 +822,15 @@ For every phase, deliver the actual workflow, relevant persistence, user-facing 
 
 **Boundary:** no placeholder remote manager. Source discovery/direct reuse, optional private setup, both protection modes, recovery, and redacted existing-remote metadata are usable now; interactive backend creation/editing follows in Phase 4. Existing-file use and both protection modes are requirements of this same phase, not postponed extras. No simultaneous multi-config feature expansion.
 
+Phase 3 close-out: on 2026-10-13 the user accepted its live tests and NVDA
+behavior. Unrecorded/deferred Windows gates are preserved in the phase evidence.
+
 ### Phase 4 — Dynamic remote configuration and safe basic CRUD
 
 **Priority:** P1. **Prerequisite:** Phase 3.
+
+Implementation complete on 2026-10-13; new Phase 4 manual acceptance remains
+pending. Actual source/package checks: [Phase 4 verification](PHASE4_VALIDATION.md).
 
 **Working outcome:** real remotes can be created, edited, tested, duplicated, renamed, and removed where the operation is dependency-safe, using native provider-driven forms rather than hard-coded demo providers.
 

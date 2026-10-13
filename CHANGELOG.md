@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Phase 4: dynamic remote configuration
+
+- Discover providers and typed option metadata from the selected external rclone;
+  add native English/German Basic/Advanced forms, secure secret preservation,
+  explicit Keep/Set/Remove, noninteractive continuation and honest Phase 5 limits.
+- Add a functional Remotes view, keyboard/menu/context actions, selectable redacted
+  diagnostics and real bounded read-only connection tests with distinct outcomes.
+- Add same-mode candidate/backup create/edit/duplicate/rename/delete using supported
+  authenticated RC APIs, conflict/readback validation and conservative wrapper
+  blocks. Schema 2 adds nonsecret config-scoped remote UUIDs, atomically coupled to
+  binding/journal completion and crash reconciliation. Support both helper schemas.
+  Verify a private recovery copy before schema-1 migration; bind new forms to the
+  reviewed configuration revision and bound retained test snapshots.
+- Add real local/WebDAV/SFTP/FTP and private-key fixtures, both protection/source
+  modes, native worker workflows, cancellation/faults, migration and package probes.
+  Backend credentials never enter process arguments, logs or manager databases.
+- Record the user's preceding live/NVDA acceptance separately from new Phase 4
+  manual accessibility, fresh-session and clean-machine gates.
+
 ### Security coverage and installer outcome validation
 
 - Added recovery, candidate/readback, credential-identity, metadata, archive,

@@ -100,6 +100,8 @@ class ConfigurationController:
             )
         self.view.render(view, extra)
         self.owner.frame.config_status.set_text(self.view.status.text)
+        if self.owner.remotes:
+            self.owner.remotes.configuration_changed(view)
         self.enable()
 
     def reload(self, event: wx.Event | None = None) -> None:

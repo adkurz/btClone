@@ -44,6 +44,7 @@ def main() -> int:
     parser.add_argument("--launch-installer", nargs=2, help=argparse.SUPPRESS)
     parser.add_argument("--config-password", nargs=6, help=argparse.SUPPRESS)
     parser.add_argument("--verify-configuration", help=argparse.SUPPRESS)
+    parser.add_argument("--verify-remotes", help=argparse.SUPPRESS)
     parser.add_argument(
         "--smoke-seconds",
         type=int,
@@ -56,6 +57,11 @@ def main() -> int:
         help="Temporary language override for verification",
     )
     args = parser.parse_args()
+    if args.verify_remotes:
+        from rclone_manager.config_verification import main as verify_configuration
+
+        prepare_external_program_runtime()
+        return verify_configuration(args.verify_remotes, True)
     if args.verify_configuration:
         from rclone_manager.config_verification import main as verify_configuration
 

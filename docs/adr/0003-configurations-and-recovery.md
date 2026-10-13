@@ -1,6 +1,7 @@
 # 0003: Direct configuration bindings and recoverable protection transactions
 
-Status: Implemented design, acceptance pending. Date: 2026-10-13. Phase: 3.
+Status: Implemented; Phase 3 live/NVDA acceptance confirmed by the user on
+2026-10-13. Unrecorded Windows release gates remain explicit in the phase report.
 
 ## Decision
 

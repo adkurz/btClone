@@ -1,12 +1,14 @@
-"""Independent nonsecret binding, backup and recovery journal; schema v1."""
+"""Independent nonsecret binding, backup and recovery journal; schema v2."""
 
 import json
 import sqlite3
+import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from rclone_manager.domain.configuration import (
     ConfigBackup,
@@ -38,6 +40,34 @@ def binding_from(value: dict[str, Any]) -> ConfigBinding:
 
 def encode(value: ConfigBinding | ConfigBackup | PendingConfig) -> str:
     return json.dumps(asdict(value), ensure_ascii=True)
+
+
+def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
+    """Retain a consistent private recovery copy before an additive migration."""
+    from rclone_manager.infrastructure.config_files import write_private
+
+    if len(tuple(directory.glob("configurations-v1-*.sqlite3.backup"))) >= 5:
+        raise OperationError(Issue.STATE_STORAGE)
+    path = directory / f"configurations-v1-{uuid4()}.sqlite3.backup"
+    write_private(path, b"")
+    deadline = time.monotonic() + 10
+
+    def progress(status: int, remaining: int, total: int) -> None:
+        if time.monotonic() > deadline:
+            raise OperationError(Issue.STATE_STORAGE)
+
+    destination = sqlite3.connect(path, timeout=2)
+    try:
+        connection.backup(destination, pages=64, progress=progress, sleep=0.05)
+        if (
+            destination.execute("PRAGMA quick_check").fetchone()[0] != "ok"
+            or destination.execute("PRAGMA user_version").fetchone()[0] != 1
+            or destination.execute("PRAGMA application_id").fetchone()[0] != 1380142387
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+    finally:
+        destination.close()
+    return path
 
 
 class ConfigRepository:
@@ -75,8 +105,17 @@ class ConfigRepository:
                 )
                 connection.execute("PRAGMA application_id=1380142387")
                 connection.execute("PRAGMA user_version=1")
-            elif version != 1 or app_id != 1380142387:
+            elif version not in {1, 2} or app_id != 1380142387:
                 raise OperationError(Issue.STATE_STORAGE)
+            if version < 2:
+                # Additive, transactional migration preserves all v1 records.
+                if version == 1:
+                    backup_schema_v1(connection, directory)
+                    connection.execute("BEGIN IMMEDIATE")
+                connection.execute(
+                    "CREATE TABLE remotes (config_id TEXT NOT NULL, remote_id TEXT NOT NULL, name TEXT NOT NULL, backend TEXT NOT NULL, PRIMARY KEY(config_id,remote_id), UNIQUE(config_id,name))"
+                )
+                connection.execute("PRAGMA user_version=2")
             if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
 
@@ -141,6 +180,24 @@ class ConfigRepository:
             ):
                 raise OperationError(Issue.STATE_STORAGE)
             if clear_pending:
+                pending_row = connection.execute(
+                    "SELECT value FROM pending WHERE id=1"
+                ).fetchone()
+                updates = (
+                    json.loads(pending_row[0]).get("remote_updates")
+                    if pending_row
+                    else None
+                )
+                if updates is not None:
+                    from rclone_manager.infrastructure.remote_repository import (
+                        write_identities,
+                    )
+
+                    write_identities(
+                        connection,
+                        binding.config_id,
+                        tuple(tuple(row) for row in updates),
+                    )
                 connection.execute(
                     "INSERT INTO history SELECT json_extract(value,'$.operation_id'),value FROM pending"
                 )
@@ -154,6 +211,10 @@ class ConfigRepository:
             data = json.loads(row[0])
             data["before"] = binding_from(data["before"]) if data["before"] else None
             data["after"] = binding_from(data["after"])
+            if data.get("remote_updates") is not None:
+                data["remote_updates"] = tuple(
+                    tuple(row) for row in data["remote_updates"]
+                )
             return PendingConfig(**data)
 
     def begin(self, pending: PendingConfig) -> None:

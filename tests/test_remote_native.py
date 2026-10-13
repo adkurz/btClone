@@ -1,0 +1,259 @@
+"""Real native forms, menu/worker workflows and redaction, with injected user choices."""
+
+import threading
+
+import pytest
+import wx
+from test_native import pump
+
+from rclone_manager.application.config_transactions import ConfigTransactions
+from rclone_manager.application.services import PreferencesService
+from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from rclone_manager.domain.models import Issue, Language
+from rclone_manager.domain.remotes import Option, Provider, RemoteEditor
+from rclone_manager.infrastructure.activity import activity_logger
+from rclone_manager.infrastructure.dependencies import WindowsDependencies
+from rclone_manager.infrastructure.localization import Translation
+from rclone_manager.infrastructure.settings import SqliteSettings
+from rclone_manager.ui.controller import Controller
+from rclone_manager.ui.frame import MainFrame
+from rclone_manager.ui.remote_form import RemoteForm
+
+
+@pytest.fixture(scope="module")
+def app():
+    application = wx.App(False)
+    application.SetExitOnFrameDelete(False)
+    yield application
+    application.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode):
+    service, root = configs
+    ConfigTransactions(service).create(
+        None,
+        ConfigSourceMode.MANAGED_PRIVATE,
+        mode,
+        "Phase4-native-unlock-test-ä!"
+        if mode == ConfigProtectionMode.ENCRYPTED
+        else None,
+    )
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
+    )
+    preferences.select(service.executable.path)
+    logger = activity_logger(root / "state")
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(
+        frame, preferences, logger, service.cancel, (), configurations=service
+    )
+    remote_controller, panel = owner.remotes, frame.remotes
+    errors, diagnostics = [], []
+    owner.error = errors.append
+    frame.Show()
+    frame.notebook.SetSelection(3)
+    monkeypatch.setattr(remote_controller.workflows, "consent", lambda caption: True)
+    monkeypatch.setattr(
+        "rclone_manager.ui.remote_workflows.confirmation", lambda *args: True
+    )
+    monkeypatch.setattr(
+        "rclone_manager.ui.remote_workflows.show_details",
+        lambda *args: diagnostics.append(args[-1]),
+    )
+    monkeypatch.setattr(
+        "rclone_manager.ui.remote_controller.show_details",
+        lambda *args: diagnostics.append(args[-1]),
+    )
+    providers = remote_controller.service.registry(service.verified_active())
+    monkeypatch.setattr(
+        wx.SingleChoiceDialog,
+        "GetSelection",
+        lambda dialog: next(i for i, p in enumerate(providers) if p.name == "local"),
+    )
+    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", lambda dialog: wx.ID_OK)
+    monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_OK)
+    monkeypatch.setattr(
+        wx.TextEntryDialog,
+        "GetValue",
+        lambda dialog: (
+            str(root)
+            if dialog.GetTitle()
+            == frame.translation.gettext("Read-only connection test")
+            else "native-copy"
+            if dialog.GetTitle() == frame.translation.gettext("Duplicate remote")
+            else "native-renamed"
+        ),
+    )
+
+    def form_choice(form):
+        assert threading.get_ident() == gui_thread
+        form.name.ChangeValue(
+            form.editor.remote.name if form.editor.remote else "native-created"
+        )
+        form.parameters = {"nounc": "false" if form.editor.remote else "true"}
+        for input_ in form.inputs.values():
+            parent = input_.control.GetParent()
+            children = list(parent.GetChildren())
+            assert isinstance(
+                children[children.index(input_.control) - 1], wx.StaticText
+            )
+            assert isinstance(
+                children[children.index(input_.action) - 1], wx.StaticText
+            )
+        return wx.ID_OK
+
+    monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
+    gui_thread = threading.get_ident()
+
+    def completed():
+        pump(app, lambda: not owner.busy, timeout=45)
+        assert not errors
+
+    def menu(key):
+        frame.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
+        )
+        completed()
+
+    def select(name):
+        current = panel.table.GetFirstSelected()
+        if current >= 0:
+            panel.table.Select(current, False)
+        row = next(i for i, remote in enumerate(panel.rows) if remote.name == name)
+        panel.table.Select(row)
+        panel.table.Focus(row)
+        panel.table.SetFocus()
+        app.Yield()
+        remote_controller.enable()
+
+    try:
+        owner.configuration.reload()
+        completed()
+        menu("remote_create")
+        assert panel.selected().name == "native-created"
+        select("native-created")
+        initial = panel.selected().remote_id
+        menu("remote_edit")
+        assert panel.selected().remote_id == initial
+        select("native-created")
+        assert (
+            service.definitions(service.verified_active())["native-created"]["nounc"]
+            == "false"
+        )
+        menu("remote_test")
+        assert panel.tests[initial].state == "success"
+        menu("remote_details")
+        assert "nounc = " in diagnostics[-1] and "false" not in diagnostics[-1]
+        menu("remote_duplicate")
+        select("native-created")
+        menu("remote_rename")
+        assert panel.selected().remote_id == initial
+        select("native-renamed")
+        assert panel.selected().remote_id == initial
+        menus = []
+
+        def popup(window, menu):
+            menus.append(
+                tuple(
+                    (i.GetItemLabelText(), i.IsEnabled()) for i in menu.GetMenuItems()
+                )
+            )
+
+        monkeypatch.setattr(wx.Window, "PopupMenu", popup)
+        remote_controller.context(wx.ContextMenuEvent())
+        remote_controller.context()
+        assert menus[0] == menus[1]
+        panel.table.Select(panel.table.GetFirstSelected(), False)
+        remote_controller.context(
+            wx.ContextMenuEvent(pos=panel.table.ClientToScreen(wx.Point(-1, -1)))
+        )
+        assert sum(enabled for _, enabled in menus[-1]) == 2
+        select("native-renamed")
+        menu("remote_delete")
+        assert all(r.name != "native-renamed" for r in panel.rows)
+        select("native-copy")
+        backend = next(p for p in providers if p.name == "sftp")
+        form = RemoteForm(panel, RemoteEditor(None, backend, {}), owner._)
+        try:
+            for field in ("pass", "key_file_pass", "key_pem"):
+                assert form.inputs[field, ""].control.GetWindowStyle() & wx.TE_PASSWORD
+                assert form.inputs[field, ""].control.GetValue() == ""
+        finally:
+            form.dispose()
+        assert panel.table.GetWindowStyle() & wx.LC_REPORT
+        assert "native-copy" in {r.name for r in panel.rows}
+        with monkeypatch.context() as choices:
+            choices.setattr(
+                wx.SingleChoiceDialog,
+                "GetSelection",
+                lambda dialog: next(
+                    i for i, p in enumerate(providers) if p.name == "crypt"
+                ),
+            )
+            choices.setattr(
+                remote_controller.workflows,
+                "form",
+                lambda editor: pytest.fail("Phase 5 crypt form must not be offered"),
+            )
+            remote_controller.workflows.create()
+            pump(app, lambda: not owner.busy, timeout=45)
+            assert errors == [Issue.REMOTE_UNSUPPORTED]
+            errors.clear()
+        remote_controller.writable = False
+        remote_controller.enable()
+        for action in (
+            "remote_edit",
+            "remote_create",
+            "remote_duplicate",
+            "remote_rename",
+            "remote_delete",
+        ):
+            assert not remote_controller.allowed(action)
+        for action in ("remote_details", "remote_test", "remote_refresh"):
+            assert remote_controller.allowed(action)
+        menu("remote_create")
+        assert {r.name for r in panel.rows} == {"native-copy"}
+        remote_controller.help()
+        assert "F1" in diagnostics[-1]
+    finally:
+        frame.Close()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
+
+
+@pytest.mark.native
+def test_native_variant_fields_follow_provider_choice(app):
+    frame = wx.Frame(None)
+    provider = Provider(
+        "fixture",
+        "Fixture",
+        (
+            Option(
+                "provider",
+                "",
+                default="first",
+                exclusive=True,
+                examples=(("first", "First"), ("second", "Second")),
+            ),
+            Option("value", "", provider="first"),
+            Option("value", "", kind="int", provider="second"),
+        ),
+    )
+    form = RemoteForm(frame, RemoteEditor(None, provider, {}), lambda text: text)
+    try:
+        assert form.holders["value", "first"].IsShown()
+        assert not form.holders["value", "second"].IsShown()
+        control = form.inputs["provider", ""]
+        control.action.SetSelection(1)
+        control.control.SetSelection(2)
+        form.variants()
+        assert not form.holders["value", "first"].IsShown()
+        assert form.holders["value", "second"].IsShown()
+    finally:
+        form.dispose()
+        frame.Destroy()
+        app.Yield()

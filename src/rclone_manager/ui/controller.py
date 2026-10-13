@@ -12,6 +12,7 @@ import wx
 
 from rclone_manager.application.configurations import ConfigBindingService
 from rclone_manager.application.installations import InstallationService
+from rclone_manager.application.remotes import RemoteService
 from rclone_manager.application.services import PreferencesService
 from rclone_manager.domain.configuration import ConfigState, ConfigView
 from rclone_manager.domain.models import (
@@ -22,6 +23,7 @@ from rclone_manager.domain.models import (
     OperationError,
     State,
 )
+from rclone_manager.domain.remotes import ConnectionResult, ConnectionState
 from rclone_manager.infrastructure.activity import Activity, record
 from rclone_manager.ui.config_controller import ConfigurationController
 from rclone_manager.ui.dependency_text import (
@@ -34,6 +36,7 @@ from rclone_manager.ui.dialogs import show_details, show_error
 from rclone_manager.ui.frame import MainFrame
 from rclone_manager.ui.installation_controller import InstallationController
 from rclone_manager.ui.messages import activity_text, issue_text, state_text
+from rclone_manager.ui.remote_controller import RemoteController
 
 T = TypeVar("T")
 
@@ -120,6 +123,14 @@ class Controller:
         )
         if not self.configuration:
             frame.GetMenuBar().Enable(frame.actions["configuration"], False)
+        self.remotes = (
+            RemoteController(self, RemoteService(configurations))
+            if configurations
+            else None
+        )
+        if not self.remotes:
+            for key in frame.remote_captions:
+                frame.GetMenuBar().Enable(frame.actions[key], False)
 
     def start(self) -> None:
         """Show the selector once per launch, independently of later discovery results."""
@@ -182,6 +193,12 @@ class Controller:
                         ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
                         ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
                     }.get(value.state, Issue.NONE)
+                elif isinstance(value, ConnectionResult):
+                    issue = (
+                        Issue.NONE
+                        if value.state == ConnectionState.SUCCESS
+                        else Issue.REMOTE_CONNECTION
+                    )
                 event = record(self.logger, code, issue)
 
                 def deliver() -> None:
@@ -234,8 +251,14 @@ class Controller:
             self.installations.enable()
         if self.configuration:
             self.configuration.enable()
+        if self.remotes:
+            self.remotes.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
+        if self.frame.notebook.GetCurrentPage() == self.frame.remotes and self.remotes:
+            self.remotes.refresh()
+            return
+
         def work() -> Discovery:
             if self.installations:
                 self.installations.service.check(self.installations.publish)
@@ -407,6 +430,13 @@ class Controller:
         )
 
     def error(self, issue: Issue) -> None:
+        if self.remotes and issue in {
+            Issue.REMOTE_STALE,
+            Issue.CONFIG_CONFLICT,
+            Issue.CONFIG_RECOVERY,
+        }:
+            self.remotes.ready = False
+            self.remotes.enable()
         if self.configuration and issue.value.startswith(
             ("config_", "credential", "rc")
         ):
@@ -425,6 +455,9 @@ class Controller:
             focus.SetFocus()
 
     def help(self, event: wx.Event) -> None:
+        if self.remotes and self.frame.notebook.GetSelection() == 3:
+            self.remotes.help()
+            return
         show_error(
             self.view if self.view.IsShown() else self.frame,
             self._("Help"),

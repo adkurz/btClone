@@ -1,5 +1,10 @@
 # Phase 3 keyboard, screen-reader and recovery acceptance
 
+User close-out (2026-10-13): live tests and NVDA behavior were accepted.
+The retained detailed results/checklists below do not turn unrecorded manual
+JAWS/scaling/clean-machine checks into passed tests. New Phase 4 acceptance is
+recorded [separately](PHASE4_ACCESSIBILITY.md).
+
 Automatic native tests verify both languages, persistent labels before source
 details/remote lists, selectable read-only paths, worker delivery and stable focus.
 They do not establish NVDA/JAWS acceptance. Run this script on the **packaged**
