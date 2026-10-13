@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import struct
 from pathlib import Path
 
@@ -26,6 +27,36 @@ def test_real_catalog_and_fallback(tmp_path, monkeypatch):
     assert Translation(Language.ENGLISH).gettext("Preferences") == "Preferences"
     missing = Translation(Language.GERMAN, tmp_path)
     assert missing.catalog_failed and missing.gettext("Preferences") == "Preferences"
+
+
+def test_german_catalog_uses_connection_terminology():
+    from babel.messages.pofile import read_po
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.po"
+    )
+    with path.open("rb") as stream:
+        catalog = read_po(stream, locale="de", abort_invalid=True)
+    german = Translation(Language.GERMAN)
+    for message in catalog:
+        if not message.id:
+            continue
+        sources = message.id if isinstance(message.id, tuple) else (message.id,)
+        values = (
+            message.string if isinstance(message.string, tuple) else (message.string,)
+        )
+        for translated in values:
+            # Technical placeholder keys and user values are never translated.
+            text = re.sub(r"%\([^)]+\)[a-z]", "", translated).replace("&", "")
+            assert not re.search(r"remote", text, re.IGNORECASE), message.id
+        if isinstance(message.id, str):
+            assert german.gettext(message.id) == message.string
+        for source in sources:
+            if re.search(r"\bremotes?\b", source, re.IGNORECASE):
+                assert all("Verbindung" in value for value in values), message.id
+    assert german.gettext("Choose connection type") == "Verbindungstyp wählen"
+    assert german.gettext("Backend") == "Verbindungstyp"
 
 
 @pytest.mark.parametrize(

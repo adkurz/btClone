@@ -19,8 +19,12 @@ Phase 4 Onedir build, never production cloud data.
 1. Select ready default, explicit and private configurations. Review source/path
    and configuration protection separately from remote content encryption.
    Check plaintext with unavailable unlock storage and encrypted restart.
-2. Use Ctrl+N/Remote > Add connection for local, WebDAV, SFTP and FTP. Traverse
-   Name, Connection settings and Review and save using Back/Next, Tab/Shift+Tab
+2. Use Ctrl+N/Remote > Add connection for local, WebDAV, SFTP and FTP.
+   In German, confirm the "Verbindungen" tab, "Verbindung" menu and
+   "Verbindungstyp wählen" dialog with its connection-type instruction.
+   Check "Verbindung" wording in context actions, configuration lists, Details,
+   help and validation errors. Confirm the picker label/name and focus after Cancel.
+   Traverse Name, Connection settings and Review and save using Back/Next, Tab/Shift+Tab
    and Enter. Toggle "Schow advanced settings" / "Erweiterte Einstellungen anzeigen"
    with Space. Confirm checkbox role, name and checked/unchecked state, retained
    focus, hidden fields skipped by Tab, and preserved input after showing them again.

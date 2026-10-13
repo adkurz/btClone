@@ -13,6 +13,12 @@ checks; Phases 5–10 are not started.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused German terminology correction labels backend selection
+"Verbindungstyp" and uses "Verbindung" throughout application-owned German UI
+text. Catalog and native selection/cancellation regressions pass; fresh packaged
+and manual screen-reader checks remain unrun. Phase statuses are unchanged; see
+[assistant validation](CONNECTION_ASSISTANT.md).
+
 The focused configuration-dialog refinement places initial focus on the read-only
 current-configuration details on every opening. Four native English/German tests,
 Ruff, Pyright, catalog validation/compilation and Bandit passed. Fresh packaged and

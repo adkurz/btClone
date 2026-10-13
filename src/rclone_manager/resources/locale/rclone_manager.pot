@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 22:19+0200\n"
+"POT-Creation-Date: 2026-10-13 23:03+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:167 ui/controller.py:466
+#: main.py:167 ui/controller.py:478
 msgid "Error"
 msgstr ""
 
@@ -28,7 +28,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:172 ui/controller.py:469
+#: main.py:172 ui/controller.py:481
 msgid "Details"
 msgstr ""
 
@@ -548,52 +548,52 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:183
+#: ui/controller.py:186
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:252 ui/frame.py:96
+#: ui/controller.py:255 ui/frame.py:96
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:319
+#: ui/controller.py:331
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:353
+#: ui/controller.py:365
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:376
+#: ui/controller.py:388
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:377
+#: ui/controller.py:389
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:396
+#: ui/controller.py:408
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:397
+#: ui/controller.py:409
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:431
+#: ui/controller.py:443
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 
-#: ui/controller.py:468
+#: ui/controller.py:480
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:480
+#: ui/controller.py:492
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:482
+#: ui/controller.py:494
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -601,7 +601,7 @@ msgid ""
 " and errors."
 msgstr ""
 
-#: ui/controller.py:485
+#: ui/controller.py:497
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -611,11 +611,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:487
+#: ui/controller.py:499
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:498
+#: ui/controller.py:510
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1709,12 +1709,12 @@ msgstr ""
 
 #: ui/remote_workflows.py:43
 msgid ""
-"Choose where your files are stored. Provider descriptions supplied by "
-"rclone are in English."
+"Choose the connection type. Provider descriptions supplied by rclone are "
+"in English."
 msgstr ""
 
 #: ui/remote_workflows.py:45
-msgid "Choose storage provider"
+msgid "Choose connection type"
 msgstr ""
 
 #: ui/remote_workflows.py:95

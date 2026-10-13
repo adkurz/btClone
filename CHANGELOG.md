@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Label connection-type selection explicitly and consistently use "Verbindung"
+  throughout the German interface, including menus, help, diagnostics and errors.
+  Refresh compiled translations and add catalog/native selection regressions.
+
 - Focus the read-only current-configuration details when opening or reopening
   configuration management. Keep background refreshes from moving keyboard focus.
 

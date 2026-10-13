@@ -40,9 +40,9 @@ class RemoteWorkflows:
         dialog = wx.SingleChoiceDialog(
             self.view,
             self._(
-                "Choose where your files are stored. Provider descriptions supplied by rclone are in English."
+                "Choose the connection type. Provider descriptions supplied by rclone are in English."
             ),
-            self._("Choose storage provider"),
+            self._("Choose connection type"),
             [f"{p.name} — {p.description}" for p in providers],
         )
         try:

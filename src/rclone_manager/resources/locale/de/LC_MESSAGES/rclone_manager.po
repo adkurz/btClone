@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 22:19+0200\n"
+"POT-Creation-Date: 2026-10-13 23:03+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:167 ui/controller.py:466
+#: main.py:167 ui/controller.py:478
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:172 ui/controller.py:469
+#: main.py:172 ui/controller.py:481
 msgid "Details"
 msgstr "Details"
 
@@ -398,15 +398,15 @@ msgstr "Konfigurations&aktionen..."
 
 #: ui/config_dialog.py:101
 msgid "Existing &remotes (names and backend types only)"
-msgstr "Vorhandene Re&motes (nur Namen und Backend-Typen)"
+msgstr "Vorhandene &Verbindungen (nur Namen und Verbindungstypen)"
 
 #: ui/config_dialog.py:108
 msgid "Remote"
-msgstr "Remote"
+msgstr "Verbindung"
 
 #: ui/config_dialog.py:109 ui/remotes_panel.py:36
 msgid "Backend"
-msgstr "Backend"
+msgstr "Verbindungstyp"
 
 #: ui/config_dialog.py:111 ui/dependencies_dialog.py:62
 msgid "&Close"
@@ -650,54 +650,54 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:183
+#: ui/controller.py:186
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:252 ui/frame.py:96
+#: ui/controller.py:255 ui/frame.py:96
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:319
+#: ui/controller.py:331
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:353
+#: ui/controller.py:365
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:376
+#: ui/controller.py:388
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:377
+#: ui/controller.py:389
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:396
+#: ui/controller.py:408
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:397
+#: ui/controller.py:409
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:431
+#: ui/controller.py:443
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 "Einstellungen gespeichert. Schließen und öffnen Sie die Anwendung erneut,"
 " um die Sprache anzuwenden."
 
-#: ui/controller.py:468
+#: ui/controller.py:480
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:480
+#: ui/controller.py:492
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:482
+#: ui/controller.py:494
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -709,7 +709,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:485
+#: ui/controller.py:497
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -725,11 +725,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:487
+#: ui/controller.py:499
 msgid "Keyboard shortcuts"
 msgstr "Tastenkombinationen"
 
-#: ui/controller.py:498
+#: ui/controller.py:510
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -875,7 +875,7 @@ msgstr "Einstellungen"
 
 #: ui/frame.py:36 ui/remote_controller.py:197
 msgid "Remotes"
-msgstr "Remotes"
+msgstr "Verbindungen"
 
 #: ui/frame.py:45
 msgid "&Add connection...\tCtrl+N"
@@ -891,23 +891,23 @@ msgstr "Verbindung &testen..."
 
 #: ui/frame.py:48
 msgid "D&uplicate remote..."
-msgstr "Remote &duplizieren..."
+msgstr "Verbindung &duplizieren..."
 
 #: ui/frame.py:49
 msgid "&Rename remote..."
-msgstr "Remote &umbenennen..."
+msgstr "Verbindung &umbenennen..."
 
 #: ui/frame.py:50
 msgid "&Delete remote..."
-msgstr "Remote &löschen..."
+msgstr "Verbindung &löschen..."
 
 #: ui/frame.py:51
 msgid "Remote &details..."
-msgstr "Remote-&Details..."
+msgstr "Verbindungs&details..."
 
 #: ui/frame.py:52
 msgid "Re&load remotes"
-msgstr "Remotes &neu laden"
+msgstr "Verbindungen &neu laden"
 
 #: ui/frame.py:57
 msgid "E&xit\tAlt+F4"
@@ -955,7 +955,7 @@ msgstr "&Datei"
 
 #: ui/frame.py:76
 msgid "&Remote"
-msgstr "&Remote"
+msgstr "&Verbindung"
 
 #: ui/frame.py:77
 msgid "&View"
@@ -1171,8 +1171,8 @@ msgid ""
 "configuration revision in Remotes. Provider errors and credentials are "
 "excluded from diagnostics."
 msgstr ""
-"Der schreibgeschützte Remote-Test ist fehlgeschlagen. Prüfen Sie "
-"Ergebnis, Zeitpunkt und Konfigurationsrevision unter Remotes. "
+"Der schreibgeschützte Verbindungstest ist fehlgeschlagen. Prüfen Sie "
+"Ergebnis, Zeitpunkt und Konfigurationsrevision unter Verbindungen. "
 "Anbietermeldungen und Zugangsdaten werden aus der Diagnose "
 "ausgeschlossen."
 
@@ -1182,9 +1182,9 @@ msgid ""
 "transport, choices, ports and SSH host verification. No unsafe fallback "
 "was used."
 msgstr ""
-"Ein Remote-Name oder eine Option ist ungültig. Prüfen Sie Pflichtwerte, "
-"sicheren Transport, Auswahlwerte, Ports und die SSH-Hostprüfung. Es wurde"
-" keine unsichere Ersatzlösung verwendet."
+"Ein Verbindungsname oder eine Option ist ungültig. Prüfen Sie "
+"Pflichtwerte, sicheren Transport, Auswahlwerte, Ports und die SSH-"
+"Hostprüfung. Es wurde keine unsichere Ersatzlösung verwendet."
 
 #: ui/messages.py:20
 msgid ""
@@ -1201,9 +1201,10 @@ msgid ""
 "unknown relationship is present. Review dependencies; advanced "
 "relationship changes are implemented in the next phase."
 msgstr ""
-"Diese Remote-Änderung ist wegen eines Wrappers, eines abhängigen Remotes "
-"oder einer unklaren Beziehung gesperrt. Prüfen Sie die Abhängigkeiten; "
-"erweiterte Beziehungsänderungen folgen in der nächsten Phase."
+"Diese Verbindungsänderung ist wegen eines Wrappers, einer abhängigen "
+"Verbindung oder einer unklaren Beziehung gesperrt. Prüfen Sie die "
+"Abhängigkeiten; erweiterte Beziehungsänderungen folgen in der nächsten "
+"Phase."
 
 #: ui/messages.py:26
 msgid ""
@@ -1231,8 +1232,8 @@ msgid ""
 "revision. Reload remotes and review the current selection before changing"
 " it."
 msgstr ""
-"Der gewählte Remote gehört zu einer anderen Konfiguration oder einem "
-"früheren Dateistand. Laden Sie die Remotes neu und prüfen Sie die "
+"Die gewählte Verbindung gehört zu einer anderen Konfiguration oder einem "
+"früheren Dateistand. Laden Sie die Verbindungen neu und prüfen Sie die "
 "aktuelle Auswahl vor einer Änderung."
 
 #: ui/messages.py:35
@@ -1713,7 +1714,7 @@ msgid ""
 "remotes."
 msgstr ""
 "Wählen Sie eine bereite Konfiguration über Extras > Konfiguration und "
-"laden Sie dann die Remotes neu."
+"laden Sie dann die Verbindungen neu."
 
 #: ui/remote_controller.py:140
 msgid ""
@@ -1721,8 +1722,8 @@ msgid ""
 "local backend, enter an existing absolute directory."
 msgstr ""
 "Verzeichnis für die Auflistung ohne Unterverzeichnisse (leer bedeutet "
-"Remote-Wurzel). Geben Sie für ein lokales Backend ein vorhandenes "
-"absolutes Verzeichnis an."
+"Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
+"vorhandenes absolutes Verzeichnis an."
 
 #: ui/remote_controller.py:142
 msgid "Read-only connection test"
@@ -1740,7 +1741,7 @@ msgid ""
 msgstr ""
 "FTP kann Backend-Zugangsdaten ohne Verschlüsselung übertragen, wenn keine"
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
-" dieses Remotes fortfahren?"
+" dieser Verbindung fortfahren?"
 
 #: ui/remote_controller.py:199
 msgid ""
@@ -1756,12 +1757,12 @@ msgid ""
 "are valid. Configuration changes retain a backup with the same protection"
 " mode."
 msgstr ""
-"Strg+N: Remote erstellen\n"
-"Strg+E: ausgewählten Remote bearbeiten\n"
+"Strg+N: Verbindung erstellen\n"
+"Strg+E: ausgewählte Verbindung bearbeiten\n"
 "F5 oder Strg+R: Konfiguration neu laden\n"
 "Entf: ausgewählte Definition nach Bestätigung löschen\n"
 "Umschalt+F10 oder Menütaste: Kontextaktionen\n"
-"Eingabe: Details des ausgewählten Remotes prüfen\n"
+"Eingabe: Details der ausgewählten Verbindung prüfen\n"
 "F1: diese Hilfe\n"
 "\n"
 "Verbindungstests listen ein Verzeichnis ohne Rekursion auf. Leere "
@@ -1783,7 +1784,7 @@ msgstr "&Name der Verbindung"
 #: ui/remote_form.py:47
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
-msgstr "Wählen Sie einen gut erkennbaren Namen. Speicheranbieter: %(provider)s."
+msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
 #: ui/remote_form.py:57
 msgid ""
@@ -1816,7 +1817,7 @@ msgstr "&Hilfe zur Verbindung..."
 
 #: ui/remote_form.py:102
 msgid "Remote setup help"
-msgstr "Hilfe zur Remote-Einrichtung"
+msgstr "Hilfe zur Verbindungseinrichtung"
 
 #: ui/remote_form.py:107
 msgid "&Back"
@@ -1858,7 +1859,7 @@ msgid ""
 "Storage provider: %(provider)s"
 msgstr ""
 "Verbindung: %(name)s\n"
-"Speicheranbieter: %(provider)s"
+"Verbindungstyp: %(provider)s"
 
 #: ui/remote_form.py:257
 #, python-format
@@ -1957,7 +1958,7 @@ msgstr "Explizites FTP über TLS"
 
 #: ui/remote_text.py:25
 msgid "Underlying remote path"
-msgstr "Zugrunde liegender Remote-Pfad"
+msgstr "Pfad der zugrunde liegenden Verbindung"
 
 #: ui/remote_text.py:26
 msgid "Crypt salt"
@@ -2067,19 +2068,19 @@ msgstr ""
 
 #: ui/remote_workflows.py:43
 msgid ""
-"Choose where your files are stored. Provider descriptions supplied by "
-"rclone are in English."
+"Choose the connection type. Provider descriptions supplied by rclone are "
+"in English."
 msgstr ""
-"Wählen Sie den Speicherort Ihrer Dateien. Die von rclone gelieferten "
+"Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
 "Anbieterbeschreibungen sind auf Englisch."
 
 #: ui/remote_workflows.py:45
-msgid "Choose storage provider"
-msgstr "Speicheranbieter wählen"
+msgid "Choose connection type"
+msgstr "Verbindungstyp wählen"
 
 #: ui/remote_workflows.py:95
 msgid "Save remote configuration"
-msgstr "Remote-Konfiguration speichern"
+msgstr "Verbindungskonfiguration speichern"
 
 #: ui/remote_workflows.py:114
 msgid "Continue connection setup"
@@ -2111,19 +2112,19 @@ msgstr ""
 
 #: ui/remote_workflows.py:199
 msgid "New remote name"
-msgstr "Neuer Remote-Name"
+msgstr "Neuer Verbindungsname"
 
 #: ui/remote_workflows.py:200
 msgid "Duplicate remote"
-msgstr "Remote duplizieren"
+msgstr "Verbindung duplizieren"
 
 #: ui/remote_workflows.py:202
 msgid "Rename remote"
-msgstr "Remote umbenennen"
+msgstr "Verbindung umbenennen"
 
 #: ui/remote_workflows.py:212
 msgid "Delete remote definition"
-msgstr "Remote-Definition löschen"
+msgstr "Verbindungsdefinition löschen"
 
 #: ui/remote_workflows.py:214
 #, python-format
@@ -2138,7 +2139,7 @@ msgstr ""
 
 #: ui/remote_workflows.py:219
 msgid "Change remote definition"
-msgstr "Remote-Definition ändern"
+msgstr "Verbindungsdefinition ändern"
 
 #: ui/remote_workflows.py:235
 #, python-format
@@ -2151,9 +2152,9 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 "Name: %(name)s\n"
-"Backend: %(backend)s\n"
+"Verbindungstyp: %(backend)s\n"
 "Konfigurations-ID: %(config)s\n"
-"Remote-ID: %(remote)s\n"
+"Verbindungs-ID: %(remote)s\n"
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
@@ -2168,11 +2169,11 @@ msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
 #: ui/remote_workflows.py:263
 msgid "Remote details"
-msgstr "Remote-Details"
+msgstr "Verbindungsdetails"
 
 #: ui/remotes_panel.py:27
 msgid "&Remotes in the active configuration"
-msgstr "&Remotes der aktiven Konfiguration"
+msgstr "&Verbindungen der aktiven Konfiguration"
 
 #: ui/remotes_panel.py:37
 msgid "Validation"
@@ -2196,7 +2197,7 @@ msgstr "&Aktionen..."
 
 #: ui/remotes_panel.py:50
 msgid "&Reload remotes"
-msgstr "Remotes &neu laden"
+msgstr "Verbindungen &neu laden"
 
 #: ui/remotes_panel.py:79
 msgid "Test result available"
@@ -2264,13 +2265,13 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 #~ msgstr "Anbietervarianten: %(value)s"
 
 #~ msgid "Edit remote"
-#~ msgstr "Remote bearbeiten"
+#~ msgstr "Verbindung bearbeiten"
 
 #~ msgid "Create remote"
-#~ msgstr "Remote erstellen"
+#~ msgstr "Verbindung erstellen"
 
 #~ msgid "&Remote name"
-#~ msgstr "&Remote-Name"
+#~ msgstr "&Verbindungsname"
 
 #~ msgid ""
 #~ "Backend: %(backend)s. Unchanged options and"
@@ -2322,14 +2323,17 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 #~ " ausgeblendet."
 
 #~ msgid "&Create remote...\tCtrl+N"
-#~ msgstr "Remote &erstellen...\tCtrl+N"
+#~ msgstr "Verbindung &erstellen...\tCtrl+N"
 
 #~ msgid "&Edit remote...\tCtrl+E"
-#~ msgstr "Remote &bearbeiten...\tCtrl+E"
+#~ msgstr "Verbindung &bearbeiten...\tCtrl+E"
 
 #~ msgid "&Create remote..."
-#~ msgstr "Remote &erstellen..."
+#~ msgstr "Verbindung &erstellen..."
 
 #~ msgid "Field help and defaults"
 #~ msgstr "Feldhilfe und Vorgaben"
+
+#~ msgid "Choose storage provider"
+#~ msgstr "Speicheranbieter wählen"
 

@@ -1,5 +1,6 @@
 """Native assistant regressions: navigation, implicit edits and secret preservation."""
 
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -8,9 +9,16 @@ import win32gui
 import wx
 
 from rclone_manager.domain.models import Language, OperationError
-from rclone_manager.domain.remotes import Option, Provider, Remote, RemoteEditor
+from rclone_manager.domain.remotes import (
+    Option,
+    Provider,
+    ProviderCatalog,
+    Remote,
+    RemoteEditor,
+)
 from rclone_manager.infrastructure.localization import Translation
 from rclone_manager.ui.remote_form import RemoteForm
+from rclone_manager.ui.remote_workflows import RemoteWorkflows
 
 
 @pytest.fixture(scope="module")
@@ -56,6 +64,66 @@ def click(button):
     button.GetEventHandler().ProcessEvent(
         wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
     )
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("result", [wx.ID_OK, wx.ID_CANCEL])
+def test_connection_type_picker_wording_and_selection(
+    app, monkeypatch, language, result
+):
+    parent = wx.Frame(None)
+    table = wx.ListCtrl(parent)
+    parent.table = table
+    translation = Translation(language)
+    workflow = RemoteWorkflows(
+        SimpleNamespace(
+            owner=None,
+            service=None,
+            view=parent,
+            _=translation.gettext,
+        )
+    )
+    # The real native dialog is constructed; only the user's modal choice is injected.
+    catalog = ProviderCatalog("fixture-config", "a" * 64, (editor().provider,))
+    opened = []
+    monkeypatch.setattr(workflow, "form", opened.append)
+
+    def choose(dialog):
+        assert dialog.GetTitle() == (
+            "Verbindungstyp wählen"
+            if language == Language.GERMAN
+            else "Choose connection type"
+        )
+        labels = [
+            child.GetLabel()
+            for child in dialog.GetChildren()
+            if isinstance(child, wx.StaticText)
+        ]
+        assert (
+            translation.gettext(
+                "Choose the connection type. Provider descriptions supplied by rclone are in English."
+            )
+            in labels
+        )
+        dialog.SetSelection(0)
+        return result
+
+    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", choose)
+    try:
+        parent.Show()
+        workflow.choose_provider(catalog)
+        app.Yield()
+        if result == wx.ID_OK:
+            assert len(opened) == 1
+            assert opened[0].provider.name == "webdav"
+            assert opened[0].scope == (catalog.config_id, catalog.revision)
+        else:
+            assert opened == []
+        assert wx.Window.FindFocus() == table
+    finally:
+        parent.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native

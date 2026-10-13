@@ -153,6 +153,38 @@ Manual NVDA/JAWS, physical-keyboard/scaling/high-contrast and clean-machine chec
 remain unrun; no live cloud account was used. Phase 4 remains
 **Implementation complete — acceptance pending**.
 
+## German connection terminology follow-up
+
+Focused wording correction on 2026-10-13. The native type picker now says
+"Choose connection type" / "Verbindungstyp wählen" and instructs the user to
+choose a connection type. German application text consistently uses
+"Verbindung"/"Verbindungen" in tabs, menus, configuration lists, assistant help,
+warnings, errors and selectable diagnostics. Backend columns and assistant
+summaries use "Verbindungstyp". Technical keys, identities, user-defined names
+and explicitly English upstream metadata remain unchanged.
+
+Main changes: `ui/remote_workflows.py`, POT/PO and regenerated local MO,
+`tests/test_localization.py`, `tests/test_remote_assistant.py`, localization
+policy and manual acceptance procedure. Native controls, mnemonic navigation,
+source identity and security services retain their existing behavior.
+
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed, **374 validated German messages**.
+- `uv run --locked pytest -q tests/test_localization.py tests/test_remote_assistant.py tests/test_remote_native.py -k 'not real_remote'`:
+  **34 passed, 4 deselected**. Every active German catalog entry is checked for
+  terminology and its compiled runtime translation. Real English/German native
+  picker tests cover selection, cancellation, unchanged provider/scope identity
+  and focus restoration; assistant/checkbox/provider-choice regressions pass.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`:
+  passed (181 files); `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked bandit -r src -ll`: no medium/high findings; seven low findings.
+- `git diff --check`: passed; changes remain uncommitted.
+
+The full coverage gate, real-rclone integration, dependency audit, fresh package
+and manual NVDA/JAWS, keyboard/scaling/high-contrast acceptance were not rerun
+for this wording fix. Retained packages do not include it. Phase 4 remains
+**Implementation complete — acceptance pending**.
+
 ## Manual acceptance
 
 Fresh NVDA/JAWS, physical keyboard, 100/150/200% scaling, high contrast and packaged
