@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Remove the Actions and Reload buttons from the Connections tab. Keep reload
+  and all contextual commands in the connection menu and native context menu,
+  with existing keyboard shortcuts, availability checks and focus restoration.
+  Refresh English/German catalogs and native menu/worker regressions.
+
+- Show connection-test outcomes immediately in a selectable native result dialog.
+  Display success, classified failure or unsupported listing in the Validation
+  column, with English/German text and focus restored to the connection list.
+  Keep changed configuration/remote identities untested until a new check.
+
 - Label connection-type selection explicitly and consistently use "Verbindung"
   throughout the German interface, including menus, help, diagnostics and errors.
   Refresh compiled translations and add catalog/native selection regressions.

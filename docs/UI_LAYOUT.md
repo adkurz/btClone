@@ -1,5 +1,38 @@
 # Compact installation UI
 
+## Connections-tab menu actions (2026-10-13)
+
+The Connections tab now has only Add connection and Details buttons. The
+connection menu in the menu bar and the native context menu already include
+Reload; both retain the same worker handler and availability checks. F5/Ctrl+R,
+right-click, Shift+F10 and Menu remain available. Removing the two extra buttons
+reduces tab stops without removing a command. Both languages retain the existing
+menu labels; obsolete button messages are removed from the active Babel catalogs.
+Configuration/credential storage and security policy are unchanged.
+
+The native regressions verify menu parity, actual worker reload from each menu,
+reload with no selected row, list focus, read-only availability and disabled
+commands during work, in English/German and plaintext/encrypted configurations.
+
+Focused verification:
+
+- `uv run --locked pytest -q -x tests/test_remote_native.py tests/test_ui_layout.py tests/test_localization.py --tb=short`:
+  **30 passed in 166.78s** with actual native controls and external rclone.
+  The initial run had four failures in the added test's menu-event dispatch
+  (`wx.Menu` has no `GetEventHandler`); the test now calls `ProcessEvent` directly.
+- `uv run --locked ruff check .` and `uv run --locked ruff format --check .`:
+  passed after the test correction.
+- `uv run --locked pyright`: zero errors or warnings.
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed, **380** active German messages validated and MO rebuilt.
+- `uv run --locked bandit -r src -ll`: no medium/high findings.
+- `git diff --check`: passed. Changes remain uncommitted.
+
+Fresh package, physical-keyboard NVDA/JAWS, scaling and high-contrast acceptance
+were not run for this refinement. Verify the reduced button row, both menus,
+reload with no selection and focus restoration in both languages. Phase 4 remains
+**Implementation complete — acceptance pending**; later phases are unchanged.
+
 ## Saved rclone selection at startup (2026-10-13)
 
 The saved executable is revalidated on the serialized worker at every launch.

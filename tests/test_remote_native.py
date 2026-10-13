@@ -10,7 +10,12 @@ from rclone_manager.application.config_transactions import ConfigTransactions
 from rclone_manager.application.services import PreferencesService
 from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from rclone_manager.domain.models import Issue, Language
-from rclone_manager.domain.remotes import Option, Provider, RemoteEditor
+from rclone_manager.domain.remotes import (
+    ConnectionState,
+    Option,
+    Provider,
+    RemoteEditor,
+)
 from rclone_manager.infrastructure.activity import activity_logger
 from rclone_manager.infrastructure.dependencies import WindowsDependencies
 from rclone_manager.infrastructure.localization import Translation
@@ -18,6 +23,7 @@ from rclone_manager.infrastructure.settings import SqliteSettings
 from rclone_manager.ui.controller import Controller
 from rclone_manager.ui.frame import MainFrame
 from rclone_manager.ui.remote_form import RemoteForm
+from rclone_manager.ui.remote_text import connection_status, connection_text
 
 
 @pytest.fixture(scope="module")
@@ -51,7 +57,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         frame, preferences, logger, service.cancel, (), configurations=service
     )
     remote_controller, panel = owner.remotes, frame.remotes
-    errors, diagnostics = [], []
+    errors, diagnostics, test_results = [], [], []
     owner.error = errors.append
     frame.Show()
     frame.notebook.SetSelection(0)
@@ -63,9 +69,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         "rclone_manager.ui.remote_workflows.show_details",
         lambda *args: diagnostics.append(args[-1]),
     )
+
+    def result_dialog(*args):
+        assert threading.get_ident() == gui_thread
+        test_results.append(args)
+        diagnostics.append(args[-1])
+
     monkeypatch.setattr(
-        "rclone_manager.ui.remote_controller.show_details",
-        lambda *args: diagnostics.append(args[-1]),
+        "rclone_manager.ui.remote_controller.show_details", result_dialog
     )
     providers = remote_controller.service.registry(service.verified_active())
     monkeypatch.setattr(
@@ -136,6 +147,10 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_controller.enable()
 
     try:
+        assert set(panel.buttons) == {"create", "details"}
+        assert {
+            child for child in panel.GetChildren() if isinstance(child, wx.Button)
+        } == set(panel.buttons.values())
         owner.configuration.reload()
         completed()
         menu("remote_create")
@@ -151,6 +166,26 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         )
         menu("remote_test")
         assert panel.tests[initial].state == "success"
+        assert len(test_results) == 1
+        assert test_results[-1][1] == owner._("Connection test result")
+        assert "native-created" in test_results[-1][2]
+        assert connection_text(ConnectionState.SUCCESS, owner._) in test_results[-1][2]
+        assert panel.table.GetItemText(0, 2) == connection_status(
+            ConnectionState.SUCCESS, owner._
+        )
+        assert wx.Window.FindFocus() == panel.table
+        with monkeypatch.context() as missing_path:
+            missing_path.setattr(
+                wx.TextEntryDialog, "GetValue", lambda dialog: str(root / "missing")
+            )
+            menu("remote_test")
+        assert panel.tests[initial].state == ConnectionState.PATH
+        assert len(test_results) == 2
+        assert connection_text(ConnectionState.PATH, owner._) in test_results[-1][2]
+        assert panel.table.GetItemText(0, 2) == connection_status(
+            ConnectionState.PATH, owner._
+        )
+        assert wx.Window.FindFocus() == panel.table
         menu("remote_details")
         assert "nounc = " in diagnostics[-1] and "false" not in diagnostics[-1]
         menu("remote_duplicate")
@@ -160,6 +195,15 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         select("native-renamed")
         assert panel.selected().remote_id == initial
         menus = []
+        refresh_from_context = False
+        reloads = []
+        original_reload = service.reload
+
+        def reload_configuration():
+            reloads.append(threading.get_ident())
+            return original_reload()
+
+        monkeypatch.setattr(service, "reload", reload_configuration)
 
         def popup(window, menu):
             menus.append(
@@ -167,16 +211,41 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                     (i.GetItemLabelText(), i.IsEnabled()) for i in menu.GetMenuItems()
                 )
             )
+            if refresh_from_context:
+                refresh = next(
+                    item
+                    for item in menu.GetMenuItems()
+                    if item.GetItemLabel() == frame.remote_captions["remote_refresh"]
+                )
+                assert refresh.IsEnabled()
+                menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, refresh.GetId()))
 
         monkeypatch.setattr(wx.Window, "PopupMenu", popup)
         remote_controller.context(wx.ContextMenuEvent())
         remote_controller.context()
         assert menus[0] == menus[1]
+        remote_menu = frame.GetMenuBar().GetMenu(1)
+        assert menus[0] == tuple(
+            (item.GetItemLabelText(), item.IsEnabled())
+            for item in remote_menu.GetMenuItems()
+        )
+        refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
         remote_controller.context(
             wx.ContextMenuEvent(pos=panel.table.ClientToScreen(wx.Point(-1, -1)))
         )
         assert sum(enabled for _, enabled in menus[-1]) == 2
+        completed()
+        assert len(reloads) == 1 and reloads[0] != gui_thread
+        assert wx.Window.FindFocus() == panel.table
+        assert {remote.name for remote in panel.rows} == {
+            "native-renamed",
+            "native-copy",
+        }
+        assert len(test_results) == 2
+        refresh_from_context = False
+        menu("remote_refresh")
+        assert len(reloads) == 2 and all(thread != gui_thread for thread in reloads)
         select("native-renamed")
         menu("remote_delete")
         assert all(r.name != "native-renamed" for r in panel.rows)
@@ -220,6 +289,18 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             assert not remote_controller.allowed(action)
         for action in ("remote_details", "remote_test", "remote_refresh"):
             assert remote_controller.allowed(action)
+        remote_controller.context()
+        assert menus[-1] == tuple(
+            (item.GetItemLabelText(), item.IsEnabled())
+            for item in remote_menu.GetMenuItems()
+        )
+        owner.busy = True
+        remote_controller.enable()
+        remote_controller.context()
+        assert not any(enabled for _, enabled in menus[-1])
+        assert not any(item.IsEnabled() for item in remote_menu.GetMenuItems())
+        owner.busy = False
+        remote_controller.enable()
         menu("remote_create")
         assert {r.name for r in panel.rows} == {"native-copy"}
         owner.help(wx.CommandEvent())

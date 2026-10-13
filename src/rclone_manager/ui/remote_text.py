@@ -37,6 +37,19 @@ def option_label(option: Option, _: Callable[[str], str]) -> str:
     return label
 
 
+def connection_status(state: ConnectionState, _: Callable[[str], str]) -> str:
+    """Summarize the actual listing outcome without implying unsupported tests passed."""
+    return {
+        ConnectionState.SUCCESS: _("Successful"),
+        ConnectionState.AUTHENTICATION: _("Failed: authentication/access"),
+        ConnectionState.TRUST: _("Failed: server identity"),
+        ConnectionState.UNSUPPORTED: _("Unsupported"),
+        ConnectionState.NETWORK: _("Failed: network"),
+        ConnectionState.PATH: _("Failed: directory"),
+        ConnectionState.FAILED: _("Failed"),
+    }[state]
+
+
 def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
     return {
         ConnectionState.SUCCESS: _(

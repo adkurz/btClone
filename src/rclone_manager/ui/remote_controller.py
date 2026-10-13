@@ -7,9 +7,10 @@ import wx
 from rclone_manager.application.remote_testing import test_connection
 from rclone_manager.application.remotes import RemoteService
 from rclone_manager.domain.configuration import ConfigState, ConfigView
-from rclone_manager.domain.remotes import Remote
+from rclone_manager.domain.remotes import ConnectionResult, Remote
 from rclone_manager.ui.config_dialog import confirmation, mode_text, source_text
 from rclone_manager.ui.dialogs import show_details
+from rclone_manager.ui.remote_text import connection_status, connection_text
 from rclone_manager.ui.remote_workflows import RemoteWorkflows
 
 if TYPE_CHECKING:
@@ -30,9 +31,7 @@ class RemoteController:
         self.config_id = ""
         for key, handler in (
             ("create", self.workflows.create),
-            ("actions", self.context),
             ("details", self.workflows.details),
-            ("refresh", self.refresh),
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
         self.handlers = {
@@ -57,8 +56,7 @@ class RemoteController:
 
     def enable(self) -> None:
         for key, button in self.view.buttons.items():
-            action = "remote_details" if key == "actions" else "remote_" + key
-            button.Enable(self.allowed(action))
+            button.Enable(self.allowed("remote_" + key))
         for key in self.handlers:
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions[key],
@@ -157,9 +155,25 @@ class RemoteController:
             return
         self.owner.submit(
             lambda: test_connection(self.service, remote, path),
-            self.view.tested,
+            self.tested,
             "configuration",
         )
+
+    def tested(self, result: ConnectionResult) -> None:
+        """Present one selectable result when the worker completes on the GUI thread."""
+        self.view.tested(result)
+        show_details(
+            self.view,
+            self._("Connection test result"),
+            self._("Connection: %(name)s\nResult: %(result)s")
+            % {
+                "name": result.remote.name,
+                "result": connection_status(result.state, self._),
+            }
+            + "\n\n"
+            + connection_text(result.state, self._),
+        )
+        self.view.table.SetFocus()
 
     def key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_F1:

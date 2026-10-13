@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 23:03+0200\n"
+"POT-Creation-Date: 2026-10-13 23:18+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -765,7 +765,7 @@ msgstr "&Suchen..."
 msgid "&Check again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/remotes_panel.py:49
+#: ui/dependencies_dialog.py:35 ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr "&Details..."
 
@@ -873,7 +873,7 @@ msgstr "Aktivitäten"
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/frame.py:36 ui/remote_controller.py:197
+#: ui/frame.py:36 ui/remote_controller.py:211
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1688,7 +1688,7 @@ msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
-#: ui/remote_controller.py:93
+#: ui/remote_controller.py:91
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -1699,7 +1699,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:108
+#: ui/remote_controller.py:106
 msgid ""
 "This configuration is read-only. Details, reload and connection tests "
 "remain available; configuration changes are disabled."
@@ -1708,7 +1708,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:114 ui/remotes_panel.py:22
+#: ui/remote_controller.py:112 ui/remotes_panel.py:22
 msgid ""
 "Select a ready configuration through Tools > Configuration, then reload "
 "remotes."
@@ -1716,7 +1716,7 @@ msgstr ""
 "Wählen Sie eine bereite Konfiguration über Extras > Konfiguration und "
 "laden Sie dann die Verbindungen neu."
 
-#: ui/remote_controller.py:140
+#: ui/remote_controller.py:138
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -1725,15 +1725,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:142
+#: ui/remote_controller.py:140
 msgid "Read-only connection test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:152
+#: ui/remote_controller.py:150
 msgid "FTP transport"
 msgstr "FTP-Transport"
 
-#: ui/remote_controller.py:154
+#: ui/remote_controller.py:152
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
@@ -1743,7 +1743,20 @@ msgstr ""
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
 " dieser Verbindung fortfahren?"
 
-#: ui/remote_controller.py:199
+#: ui/remote_controller.py:167
+msgid "Connection test result"
+msgstr "Ergebnis des Verbindungstests"
+
+#: ui/remote_controller.py:168
+#, python-format
+msgid ""
+"Connection: %(name)s\n"
+"Result: %(result)s"
+msgstr ""
+"Verbindung: %(name)s\n"
+"Ergebnis: %(result)s"
+
+#: ui/remote_controller.py:213
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -1994,6 +2007,34 @@ msgid "Upstream field (English): %(key)s"
 msgstr "Anbieterfeld (Englisch): %(key)s"
 
 #: ui/remote_text.py:43
+msgid "Successful"
+msgstr "Erfolgreich"
+
+#: ui/remote_text.py:44
+msgid "Failed: authentication/access"
+msgstr "Fehlgeschlagen: Anmeldung/Zugriff"
+
+#: ui/remote_text.py:45
+msgid "Failed: server identity"
+msgstr "Fehlgeschlagen: Serveridentität"
+
+#: ui/remote_text.py:46
+msgid "Unsupported"
+msgstr "Nicht unterstützt"
+
+#: ui/remote_text.py:47
+msgid "Failed: network"
+msgstr "Fehlgeschlagen: Netzwerk"
+
+#: ui/remote_text.py:48
+msgid "Failed: directory"
+msgstr "Fehlgeschlagen: Verzeichnis"
+
+#: ui/remote_text.py:49
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: ui/remote_text.py:56
 msgid ""
 "Connection verified by a read-only directory listing. Empty directories "
 "are valid; capacity was not required."
@@ -2001,7 +2042,7 @@ msgstr ""
 "Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
 "Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
 
-#: ui/remote_text.py:46
+#: ui/remote_text.py:59
 msgid ""
 "Authentication or access was rejected. Check backend credentials and "
 "permissions; no raw server error is displayed."
@@ -2009,7 +2050,7 @@ msgstr ""
 "Anmeldung oder Zugriff wurde abgelehnt. Prüfen Sie Backend-Zugangsdaten "
 "und Berechtigungen; die rohe Serverfehlermeldung wird nicht angezeigt."
 
-#: ui/remote_text.py:49
+#: ui/remote_text.py:62
 msgid ""
 "Server identity verification failed. Check the TLS certificate or trusted"
 " SSH host key; verification was not disabled."
@@ -2018,7 +2059,7 @@ msgstr ""
 "Zertifikat oder den vertrauenswürdigen SSH-Hostschlüssel; die Prüfung "
 "wurde nicht deaktiviert."
 
-#: ui/remote_text.py:52
+#: ui/remote_text.py:65
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
@@ -2026,7 +2067,7 @@ msgstr ""
 "Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
 "Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
 
-#: ui/remote_text.py:55
+#: ui/remote_text.py:68
 msgid ""
 "The server could not be reached within the deadline. Check its address, "
 "port and network, then retry."
@@ -2034,7 +2075,7 @@ msgstr ""
 "Der Server konnte innerhalb der Frist nicht erreicht werden. Prüfen Sie "
 "Adresse, Port und Netzwerk und versuchen Sie es erneut."
 
-#: ui/remote_text.py:58
+#: ui/remote_text.py:71
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
@@ -2042,7 +2083,7 @@ msgstr ""
 "Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
 "Prüfen Sie den Testpfad."
 
-#: ui/remote_text.py:61
+#: ui/remote_text.py:74
 msgid ""
 "The directory test failed without a reliable error classification. Review"
 " backend settings; no credentials are included in diagnostics."
@@ -2051,7 +2092,7 @@ msgstr ""
 " Prüfen Sie die Backend-Einstellungen; die Diagnose enthält keine "
 "Zugangsdaten."
 
-#: ui/remote_text.py:68
+#: ui/remote_text.py:81
 msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
@@ -2191,31 +2232,19 @@ msgstr "Hinweise"
 msgid "&Add connection..."
 msgstr "Verbindung &hinzufügen..."
 
-#: ui/remotes_panel.py:48
-msgid "&Actions..."
-msgstr "&Aktionen..."
-
-#: ui/remotes_panel.py:50
-msgid "&Reload remotes"
-msgstr "Verbindungen &neu laden"
-
-#: ui/remotes_panel.py:79
-msgid "Test result available"
-msgstr "Testergebnis verfügbar"
-
-#: ui/remotes_panel.py:81
+#: ui/remotes_panel.py:78
 msgid "Not tested for this configuration revision"
 msgstr "Für diesen Dateistand nicht geprüft"
 
-#: ui/remotes_panel.py:86
+#: ui/remotes_panel.py:83
 msgid "Crypt"
 msgstr "Krypt"
 
-#: ui/remotes_panel.py:88
+#: ui/remotes_panel.py:85
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
 
-#: ui/remotes_panel.py:91
+#: ui/remotes_panel.py:88
 msgid "Configuration definition; no cloud data is removed by CRUD."
 msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
@@ -2336,4 +2365,13 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Choose storage provider"
 #~ msgstr "Speicheranbieter wählen"
+
+#~ msgid "Test result available"
+#~ msgstr "Testergebnis verfügbar"
+
+#~ msgid "&Actions..."
+#~ msgstr "&Aktionen..."
+
+#~ msgid "&Reload remotes"
+#~ msgstr "Verbindungen &neu laden"
 

@@ -109,3 +109,42 @@ started. See [ADR 0004](adr/0004-dynamic-remotes.md) and [limitations](KNOWN_LIM
   `remote_text.py`, `frame.py`, `controller.py`: native forms/actions and worker flow.
 - Catalogs, lockfile/test-only dependencies, package/compatibility probes, focused
   regressions, README/changelog/phase status/plan/ADRs and verification procedures.
+
+## Focused connection-test feedback refinement (2026-10-13)
+
+Completed user-requested connection tests now open one native, selectable result
+dialog immediately on GUI-thread worker delivery. The dialog names the connection
+and shows its outcome and existing safe explanation. The Validation column shows
+success, classified failure or unsupported listing; it no longer says only that a
+result is available. Closing the dialog returns focus to the connection list.
+Reload/render never repeats the dialog. Results apply only to the exact remote,
+configuration identity and revision; changed rows remain untested.
+
+The existing read-only test service, same-mode snapshots, redaction and credential
+policy remain in use. No raw provider errors or option values enter the result.
+English/German catalogs were extracted, updated, validated and compiled; the
+Validation column has additional room for translated failure categories.
+
+Actual focused commands and results:
+
+| Command | Result |
+|---|---|
+| `uv run --locked pytest -q tests/test_connection_results_native.py tests/test_remote_native.py` | **20 passed** in 154.97s; all seven outcomes in both languages, selectable native controls/labels, one immediate dialog, selection/focus retention and stale identity/revision rejection; actual rclone success/missing-directory worker tests in plaintext/encrypted configurations |
+| `uv run --locked pytest -q tests/test_localization.py` | **14 passed** |
+| `uv run --locked ruff check .` | Passed |
+| `uv run --locked ruff format --check .` | Passed; 182 files formatted |
+| `uv run --locked pyright` | Zero errors/warnings |
+| `uv run --locked python scripts/translations.py check` | **382 messages** validated, no extraction drift/missing/fuzzy/placeholder errors |
+| `uv run --locked python scripts/translations.py compile` | Passed; refreshed German MO |
+| `uv run --locked bandit -r src -ll` | No medium/high finding; seven existing low findings |
+| `uv lock --check` and `git diff --check` | Passed |
+
+The sandboxed uv catalog check encountered a cache-write access denial; both
+validation and compilation passed with normal authorized access. Native tests
+inject outcomes/user decisions only in tests, including dialog acknowledgement.
+They do not establish screen-reader acceptance. This focused refinement did not
+rerun the full coverage gate, dependency audit or package build. Fresh packaged
+and manual keyboard/NVDA/JAWS/scaling/high-contrast checks remain unrun; the manual
+procedure is updated in [Phase 4 accessibility](PHASE4_ACCESSIBILITY.md).
+Phase 4 remains **Implementation complete — acceptance pending**. No later phase
+was implemented; all changes remain uncommitted.

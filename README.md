@@ -121,7 +121,7 @@ Cancelling an unfinished setup preserves the live original.
 See [assistant verification](docs/CONNECTION_ASSISTANT.md) and the refreshed
 [keyboard/screen-reader procedure](docs/PHASE4_ACCESSIBILITY.md).
 
-Remote menus and Actions provide real connection tests, duplicate, rename,
+The Remote menu and native context menu provide real connection tests, duplicate, rename,
 definition deletion, reload and selectable redacted Details. Tests perform a
 nonrecursive read-only listing; empty remotes succeed. Review authentication,
 server trust, path, unsupported-listing and network results separately. Results
@@ -144,7 +144,9 @@ authorization setup report the Phase 5 boundary without fake completion.
 
 Right-click, Shift+F10 and Menu share the actions; empty-space actions do not use
 old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
-reload the current view. See [design](docs/adr/0004-dynamic-remotes.md) and
+reload the current view. The Connections tab retains Add connection and Details
+buttons; reload is available through both menus and the keyboard shortcuts.
+See [design](docs/adr/0004-dynamic-remotes.md) and
 [new manual accessibility checks](docs/PHASE4_ACCESSIBILITY.md).
 
 ## Verify and build

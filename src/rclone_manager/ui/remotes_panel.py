@@ -4,7 +4,7 @@ import wx
 
 from rclone_manager.domain.remotes import ConnectionResult, Remote
 from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.ui.remote_text import connection_text
+from rclone_manager.ui.remote_text import connection_status, connection_text
 from rclone_manager.ui.summary import Summary
 
 
@@ -34,7 +34,7 @@ class RemotesPanel(wx.Panel):
             (
                 (_("Name"), 180),
                 (_("Backend"), 160),
-                (_("Validation"), 210),
+                (_("Validation"), 280),
                 (_("Content encryption"), 160),
                 (_("Notes"), 240),
             )
@@ -45,9 +45,7 @@ class RemotesPanel(wx.Panel):
         actions = wx.BoxSizer(wx.HORIZONTAL)
         for key, label in (
             ("create", _("&Add connection...")),
-            ("actions", _("&Actions...")),
             ("details", _("&Details...")),
-            ("refresh", _("&Reload remotes")),
         ):
             button = wx.Button(self, label=label)
             self.buttons[key] = button
@@ -72,12 +70,11 @@ class RemotesPanel(wx.Panel):
             self.table.SetItemData(i, i)
             self.table.SetItem(i, 1, remote.backend)
             tested = self.tests.get(remote.remote_id)
-            valid = bool(tested and tested.remote.revision == remote.revision)
             self.table.SetItem(
                 i,
                 2,
-                _("Test result available")
-                if valid
+                connection_status(tested.state, _)
+                if tested and tested.remote == remote
                 else _("Not tested for this configuration revision"),
             )
             self.table.SetItem(

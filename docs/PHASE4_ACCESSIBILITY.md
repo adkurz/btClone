@@ -49,12 +49,22 @@ Phase 4 Onedir build, never production cloud data.
    bytes. Review selectable validation errors and safe retry messages. Crypt/
    browser setup reports the boundary honestly. A crash requires reconciliation.
 5. Test empty remotes, bad credentials, invalid TLS/unknown SSH host trust,
-   missing paths and unavailable servers. Review timestamp/revision and stale
-   results after reload/edit without focus theft or repeated speech interruption.
+   missing paths and unavailable servers. Each completed user-requested test must
+   immediately open a selectable result dialog naming the connection, its outcome
+   and safe explanation. In German, check "Ergebnis des Verbindungstests" and
+   "Erfolgreich", "Fehlgeschlagen" with the failure category or "Nicht unterstützt".
+   Dismiss with the keyboard and confirm focus returns to the connection list.
+   The Validation column must show the actual outcome, never merely that a result
+   is available. Reloading must not repeat the dialog. Review timestamp/revision in
+   Details; changed configuration/remote identities or revisions must appear untested.
 6. Duplicate/rename/delete independent definitions, reviewing quiet-writer consent
    and backups. Cloud files remain unchanged. Wrappers/unknown dependencies block
    unsafe actions. An external edit while a form waits must reject stale writes.
-7. Compare Actions, right-click, Shift+F10 and Menu. Empty-space actions never use
+7. Confirm the Connections tab has Add connection and Details buttons only.
+   Compare the connection menu in the menu bar, right-click, Shift+F10 and Menu,
+   including Reload with no selected connection and with a read-only configuration.
+   During worker operations the same commands must be disabled in both menus.
+   Empty-space actions never use
    old selections. Enter opens Details; Delete requires consent. F5/Ctrl+R reload
    the current view; native text editing retains its keys. Ctrl+L/Ctrl+, still work.
    F1 and Help provide the Remotes shortcuts and connection/backup guidance.

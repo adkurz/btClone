@@ -13,6 +13,19 @@ checks; Phases 5–10 are not started.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused Connections-tab simplification removes Actions and Reload buttons.
+Reload was already available in the connection menu and context menu; both keep
+the shared worker handler, availability checks and keyboard shortcuts. Phase
+statuses are unchanged. Focused checks and remaining manual/package acceptance
+are recorded in [UI layout evidence](UI_LAYOUT.md).
+
+The focused connection-test feedback refinement opens a selectable native result
+dialog immediately on worker completion and displays the actual outcome in the
+Validation column. English/German messages preserve classified failures and
+unsupported listing, focus returns to the list, and changed identities/revisions
+remain untested. Phase statuses are unchanged; focused verification and unrun
+manual/package checks are recorded in [Phase 4 validation](PHASE4_VALIDATION.md).
+
 The focused German terminology correction labels backend selection
 "Verbindungstyp" and uses "Verbindung" throughout application-owned German UI
 text. Catalog and native selection/cancellation regressions pass; fresh packaged
