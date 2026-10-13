@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 22:10+0200\n"
+"POT-Creation-Date: 2026-10-13 22:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1328,57 +1328,61 @@ msgstr ""
 msgid "%(field)s (required)"
 msgstr ""
 
-#: ui/option_input.py:43
+#: ui/option_input.py:47
 msgid "Use default"
 msgstr ""
 
-#: ui/option_input.py:45
+#: ui/option_input.py:49
 msgid "Yes"
 msgstr ""
 
-#: ui/option_input.py:47
+#: ui/option_input.py:51
 msgid "No"
 msgstr ""
 
-#: ui/option_input.py:64
+#: ui/option_input.py:66
 msgid "Details..."
 msgstr ""
 
-#: ui/option_input.py:66
+#: ui/option_input.py:68
 #, python-format
 msgid "Details for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:73
+#: ui/option_input.py:75
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 
-#: ui/option_input.py:82
+#: ui/option_input.py:84
 msgid "Choose file..."
 msgstr ""
 
-#: ui/option_input.py:87
+#: ui/option_input.py:89
 msgid "Choose an existing key or known hosts file"
 msgstr ""
 
-#: ui/option_input.py:111
+#: ui/option_input.py:113
 msgid "Original upstream help (English)"
 msgstr ""
 
-#: ui/option_input.py:119
+#: ui/option_input.py:121
 #, python-format
 msgid "Default: %(value)s"
 msgstr ""
 
-#: ui/option_input.py:121
+#: ui/option_input.py:123
 msgid "Secret; hidden"
 msgstr ""
 
-#: ui/option_input.py:130
+#: ui/option_input.py:135
+msgid "Custom value"
+msgstr ""
+
+#: ui/option_input.py:142
 msgid "Remove saved value and use the default"
 msgstr ""
 
-#: ui/option_input.py:153
+#: ui/option_input.py:184
 msgid "Saved value will be removed."
 msgstr ""
 

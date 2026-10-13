@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 22:10+0200\n"
+"POT-Creation-Date: 2026-10-13 22:19+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -1627,59 +1627,63 @@ msgstr ""
 msgid "%(field)s (required)"
 msgstr "%(field)s (erforderlich)"
 
-#: ui/option_input.py:43
+#: ui/option_input.py:47
 msgid "Use default"
 msgstr "Vorgabe verwenden"
 
-#: ui/option_input.py:45
+#: ui/option_input.py:49
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/option_input.py:47
+#: ui/option_input.py:51
 msgid "No"
 msgstr "Nein"
 
-#: ui/option_input.py:64
+#: ui/option_input.py:66
 msgid "Details..."
 msgstr "Details..."
 
-#: ui/option_input.py:66
+#: ui/option_input.py:68
 #, python-format
 msgid "Details for %(field)s"
 msgstr "Details zu %(field)s"
 
-#: ui/option_input.py:73
+#: ui/option_input.py:75
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 "Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
 "eingeben."
 
-#: ui/option_input.py:82
+#: ui/option_input.py:84
 msgid "Choose file..."
 msgstr "Datei wählen..."
 
-#: ui/option_input.py:87
+#: ui/option_input.py:89
 msgid "Choose an existing key or known hosts file"
 msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
 
-#: ui/option_input.py:111
+#: ui/option_input.py:113
 msgid "Original upstream help (English)"
 msgstr "Originalhilfe des Anbieters (Englisch)"
 
-#: ui/option_input.py:119
+#: ui/option_input.py:121
 #, python-format
 msgid "Default: %(value)s"
 msgstr "Standard: %(value)s"
 
-#: ui/option_input.py:121
+#: ui/option_input.py:123
 msgid "Secret; hidden"
 msgstr "Geheimwert; ausgeblendet"
 
-#: ui/option_input.py:130
+#: ui/option_input.py:135
+msgid "Custom value"
+msgstr "Eigener Wert"
+
+#: ui/option_input.py:142
 msgid "Remove saved value and use the default"
 msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 
-#: ui/option_input.py:153
+#: ui/option_input.py:184
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 

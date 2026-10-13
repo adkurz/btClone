@@ -22,6 +22,11 @@ value removes that option. Compact field details provide explicit removal and
 reversal for saved values, including redacted fields. Existing
 passwords/tokens/private-key bodies never populate the editor; empty new secrets
 cannot silently replace stored secrets.
+All suggested-value fields use native non-editable `wx.Choice` dropdowns, even
+when upstream examples are not exhaustive. Such fields preserve custom existing
+values/defaults and offer a labelled custom-value input in Details; Cancel keeps
+the selection and OK uses the existing field validation on Next. Exclusive
+choices and booleans offer no custom input. Secrets remain password text fields.
 Upstream `Sensitive` also protects access grants, service-account JSON and private
 identifiers, even when `IsPassword` is false. Sensitive host/user identifiers use
 the same protected fields and explicit removal workflow; the original file retains them.

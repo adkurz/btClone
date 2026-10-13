@@ -232,7 +232,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
 
 @pytest.mark.native
-def test_native_variant_fields_follow_provider_choice(app):
+@pytest.mark.parametrize("exclusive", [False, True])
+def test_native_variant_fields_follow_provider_choice(app, exclusive):
     frame = wx.Frame(None)
     provider = Provider(
         "fixture",
@@ -242,7 +243,7 @@ def test_native_variant_fields_follow_provider_choice(app):
                 "provider",
                 "",
                 default="first",
-                exclusive=True,
+                exclusive=exclusive,
                 examples=(("first", "First"), ("second", "Second")),
             ),
             Option("value", "", provider="first"),
@@ -255,7 +256,9 @@ def test_native_variant_fields_follow_provider_choice(app):
         assert not form.holders["value", "second"].IsShown()
         control = form.inputs["provider", ""]
         control.control.SetSelection(2)
-        form.variants()
+        control.control.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_CHOICE.typeId, control.control.GetId())
+        )
         assert not form.holders["value", "first"].IsShown()
         assert form.holders["value", "second"].IsShown()
         form.inputs["value", "first"].control.ChangeValue("hidden-value")

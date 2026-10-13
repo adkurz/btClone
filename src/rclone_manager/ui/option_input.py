@@ -36,9 +36,13 @@ class OptionInput:
             self.choices = ["false", "true"]
         if option.secret:
             self.control = wx.TextCtrl(parent, style=wx.TE_PASSWORD)
-        elif option.exclusive or option.kind == "bool":
+        elif self.choices or option.exclusive or option.kind == "bool":
             if "" not in self.choices:
                 self.choices.insert(0, "")
+            # Examples need not be exhaustive. Retain existing/custom defaults
+            # without turning the native dropdown into an editable combobox.
+            if self.allows_custom and value not in self.choices:
+                self.choices.append(value)
             labels = [
                 _("Use default")
                 if not v
@@ -53,8 +57,6 @@ class OptionInput:
             self.control.SetSelection(
                 self.choices.index(value) if value in self.choices else 0
             )
-        elif self.choices:
-            self.control = wx.ComboBox(parent, value=value, choices=self.choices)
         else:
             self.control = wx.TextCtrl(parent, value=value)
         self.initial = self.value()
@@ -90,7 +92,7 @@ class OptionInput:
                 try:
                     if dialog.ShowModal() == wx.ID_OK:
                         self.set_removed(False)
-                        self.control.SetValue(dialog.GetPath())
+                        self.set_value(dialog.GetPath())
                 finally:
                     dialog.Destroy()
                     self.control.SetFocus()
@@ -127,6 +129,16 @@ class OptionInput:
             dialog, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY
         )
         layout.Add(help_control, 1, wx.EXPAND | wx.ALL, 12)
+        custom = None
+        if self.allows_custom:
+            layout.Add(
+                wx.StaticText(dialog, label=_("Custom value")),
+                0,
+                wx.LEFT | wx.RIGHT,
+                12,
+            )
+            custom = wx.TextCtrl(dialog, value=self.value())
+            layout.Add(custom, 0, wx.EXPAND | wx.ALL, 12)
         reset = wx.CheckBox(dialog, label=_("Remove saved value and use the default"))
         reset.SetValue(self.remove_saved)
         reset.Show(self.editing and self.present)
@@ -140,10 +152,29 @@ class OptionInput:
         help_control.SetFocus()
         try:
             if dialog.ShowModal() == wx.ID_OK:
+                if custom is not None:
+                    self.set_value(custom.GetValue())
                 self.set_removed(reset.GetValue())
         finally:
             dialog.Destroy()
             (self.details if self.remove_saved else self.control).SetFocus()
+
+    @property
+    def allows_custom(self) -> bool:
+        """Offer free values separately only where upstream examples allow them."""
+        return bool(self.option.examples) and not (
+            self.option.exclusive or self.option.kind == "bool" or self.option.secret
+        )
+
+    def set_value(self, value: str) -> None:
+        """Retain file-picker and custom values; validate them when collecting."""
+        if isinstance(self.control, wx.Choice):
+            if value not in self.choices:
+                self.choices.append(value)
+                self.control.Append(value)
+            self.control.SetSelection(self.choices.index(value))
+        else:
+            self.control.SetValue(value)
 
     def set_removed(self, removed: bool) -> None:
         """Keep the pending removal visible and allow its explicit reversal."""

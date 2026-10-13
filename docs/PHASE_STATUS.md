@@ -25,6 +25,13 @@ the checkbox and reveal the fields. Fresh screen-reader acceptance remains
 pending; the Phase 4 status is unchanged. See the focused checkbox evidence in
 [assistant validation](CONNECTION_ASSISTANT.md).
 
+Vendor and other suggested-value fields now use native non-editable dropdowns.
+Nonexclusive custom values remain available through field Details; existing
+values/defaults and password protection are preserved. See the focused dropdown
+evidence in [assistant validation](CONNECTION_ASSISTANT.md). Phase 4 remains
+**Implementation complete — acceptance pending**; fresh manual acceptance and
+a package containing this refinement remain pending.
+
 The [rclone compatibility registry](../compatibility/README.md) now distinguishes
 1.75.1 dependency evidence from the complete 1.75.2 Phase 4 integration baseline.
 Future features/manual gates remain unverified; policy consistency is checked

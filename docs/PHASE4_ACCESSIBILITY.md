@@ -26,6 +26,10 @@ Phase 4 Onedir build, never production cloud data.
    focus, hidden fields skipped by Tab, and preserved input after showing them again.
    Check persistent field
    labels, role/state/value, German expansion and explicitly English field Details.
+   Vendor and other suggested-value fields must expose a native dropdown without
+   an edit field. Use arrows and Alt+Down to select values and Use default.
+   Where upstream permits custom values, enter one through Details / Custom value
+   (German: Eigener Wert), cancel and confirm it, and check selection/focus retention.
 3. Exercise direct edits, reverting to the initial value, field Details removal
    and its reversal, and Ctrl+E. Stored secrets remain blank/protected;
    ordinary speech, Activity and errors never repeat them. Confirm preservation

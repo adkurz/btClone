@@ -10,7 +10,8 @@ Back retains input, Next validates, and only the final Save submits to the exist
 serialized service. Provider selection and continuation use simpler application
 guidance. Create/edit menu commands and the primary button use connection wording.
 
-Inputs have persistent native labels and stay editable. Unchanged values are
+Inputs have persistent native labels. Text fields stay editable; suggested values
+use native non-editable dropdowns. Unchanged values are
 omitted from writes; reverting to the initial value preserves the original.
 Blank saved secrets and hidden URI values are retained. Clearing an optional
 visible nonsecret stored value removes it; choosing Use default removes a stored
@@ -109,6 +110,47 @@ The full suite/coverage gate, real-rclone workflows, dependency audit, fresh
 package build and manual NVDA/JAWS/physical-keyboard/scaling/high-contrast checks
 were not rerun for this focused fix. Earlier package results above describe the
 earlier artifact, which does not contain this checkbox change. Phase 4 remains
+**Implementation complete — acceptance pending**.
+
+## Native dropdown follow-up
+
+Focused usability fix on 2026-10-13. Vendor and all other suggested-value fields
+use `wx.Choice`, backed by Windows `CBS_DROPDOWNLIST`, without an edit field.
+Existing nonexclusive values and defaults outside the suggested examples remain
+selected and unchanged. Free values permitted by upstream are entered separately
+through Details / Custom value (German: Eigener Wert); Cancel preserves input,
+and Next retains typed validation. File pickers also work with suggested values.
+Booleans/exclusive choices offer no custom input; secrets remain password fields.
+Provider-variant changes use native selection events. Persistent adjacent labels,
+secret preservation and configuration services retain their existing contracts.
+
+Main changes: `ui/option_input.py`, `tests/test_native_choices.py`, native
+provider-event regressions, POT/PO/MO resources, the plan, ADR and acceptance
+procedure. There are no dependency or lockfile changes.
+
+- `uv run --locked pytest -q tests/test_native_choices.py tests/test_remote_assistant.py tests/test_remote_native.py`:
+  **34 passed in 150.76 seconds**. Real Windows controls verify dropdown styles,
+  adjacent labels, English/German choices, defaults, existing custom values,
+  removal, custom-value cancellation/validation, protected secrets and file
+  selection. Actual external rclone **1.75.2 Windows amd64** supplies WebDAV
+  metadata; native worker CRUD/connection workflows pass in both languages
+  and protection modes with disposable files and isolated credential namespaces.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`:
+  passed (181 files); `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed, **374 complete German messages**, compiled MO refreshed.
+- `uv run --locked python scripts/rclone_policy.py` and `uv lock --check`: passed.
+- `uv run --locked bandit -r src -ll`: no medium/high findings, seven existing
+  low findings. `uv run --locked pip-audit --skip-editable`: no known vulnerabilities.
+- Sandbox uv-cache access failures were retried successfully with normal
+  authorized access. The external version probe also passed there after a sandbox
+  Windows DLL-load failure; actual output confirms 1.75.2 despite its older directory name.
+- `git diff --check`: passed; changes remain uncommitted.
+
+The full suite/coverage gate and fresh package build were not rerun for this
+focused change. Retained packages do not contain this dropdown refinement.
+Manual NVDA/JAWS, physical-keyboard/scaling/high-contrast and clean-machine checks
+remain unrun; no live cloud account was used. Phase 4 remains
 **Implementation complete — acceptance pending**.
 
 ## Manual acceptance

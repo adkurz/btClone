@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use native, non-editable dropdown lists for Vendor and every suggested-value
+  option. Preserve saved/custom defaults and allow nonexclusive custom values
+  through labelled field Details, with German translation and native regressions.
+
 - Replace the connection assistant's advanced-settings expander with a native
   checkbox, localized as "Erweiterte Einstellungen anzeigen" in German.
   Preserve input when hiding fields; select the checkbox on advanced validation errors.
