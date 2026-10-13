@@ -3,6 +3,33 @@
 import wx
 
 
+def show_details(parent: wx.Window, title: str, details: str) -> None:
+    """Keep technical evidence selectable on demand and restore the caller's focus."""
+    focus = wx.Window.FindFocus()
+    dialog = wx.Dialog(
+        parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+    )
+    try:
+        layout = wx.BoxSizer(wx.VERTICAL)
+        margin = dialog.FromDIP(12)
+        layout.Add(wx.StaticText(dialog, label=title), 0, wx.ALL, margin)
+        text = wx.TextCtrl(
+            dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
+        )
+        layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+        layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.ALIGN_RIGHT, margin)
+        dialog.SetSizer(layout)
+        dialog.SetMinSize(dialog.FromDIP((500, 300)))
+        dialog.SetSize(dialog.FromDIP((680, 420)))
+        dialog.CentreOnParent()
+        text.SetFocus()
+        dialog.ShowModal()
+    finally:
+        dialog.Destroy()
+        if focus and not focus.IsBeingDeleted():
+            focus.SetFocus()
+
+
 def show_error(
     parent: wx.Window | None, title: str, summary: str, details: str, details_label: str
 ) -> None:

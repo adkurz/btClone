@@ -37,11 +37,11 @@ class InstallationController:
         self.discovery: Discovery | None = None
         self.missing = {Dependency.RCLONE: False, Dependency.WINFSP: False}
         for dependency in Dependency:
-            owner.frame.buttons[f"install_{dependency.value}"].Bind(
+            owner.view.buttons[f"install_{dependency.value}"].Bind(
                 wx.EVT_BUTTON,
                 lambda event, dependency=dependency: self.review(dependency),
             )
-        owner.frame.buttons["cancel_install"].Bind(wx.EVT_BUTTON, self.request_cancel)
+        owner.view.buttons["cancel_install"].Bind(wx.EVT_BUTTON, self.request_cancel)
 
     def publish(self, progress: Progress) -> None:
         # Worker progress and GUI cancellation can publish concurrently. Hold
@@ -104,7 +104,7 @@ class InstallationController:
                     "total": format_decimal(progress.total_bytes, locale=locale),
                 }
             )
-        self.owner.frame.installation_status.ChangeValue(
+        self.owner.frame.set_installation_status(
             f"{progress.dependency.value}: {message}"
         )
         self.enable()
@@ -124,15 +124,20 @@ class InstallationController:
     def enable(self) -> None:
         allowed = not self.owner.busy and not self.owner.closing and not self.unresolved
         for dependency in Dependency:
-            self.owner.frame.buttons[f"install_{dependency.value}"].Enable(
-                allowed and self.missing[dependency]
+            button = self.owner.view.buttons[f"install_{dependency.value}"]
+            button.Enable(allowed and self.missing[dependency])
+            button.Show(
+                self.missing[dependency]
+                or (self.active and self.dependency == dependency)
             )
-        self.owner.frame.buttons["cancel_install"].Enable(
+        self.owner.view.buttons["cancel_install"].Show(self.active)
+        self.owner.view.buttons["cancel_install"].Enable(
             self.active
             and not self.cancel.is_set()
             and self.stage
             in {Stage.CHECKING, Stage.DOWNLOADING, Stage.VERIFYING, Stage.EXTRACTING}
         )
+        self.owner.view.Layout()
 
     def review(self, dependency: Dependency) -> None:
         self.owner.submit(
@@ -143,7 +148,8 @@ class InstallationController:
 
     def consented(self, offer: Offer) -> None:
         try:
-            if confirm_installation(self.owner.frame, offer):
+            parent = self.owner.view if self.owner.view.IsShown() else self.owner.frame
+            if confirm_installation(parent, offer):
                 self.cancel.clear()
                 self.active = True
                 self.dependency = offer.artifact.dependency
@@ -170,9 +176,10 @@ class InstallationController:
                     "installation",
                 )
         finally:
-            self.owner.frame.buttons[
-                f"install_{offer.artifact.dependency.value}"
-            ].SetFocus()
+            if self.owner.view.IsShown():
+                self.owner.view.buttons[
+                    f"install_{offer.artifact.dependency.value}"
+                ].SetFocus()
 
     def completed(self, result: InstallResult) -> None:
         self.active = False

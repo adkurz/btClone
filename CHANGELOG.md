@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Compact installation UI
+
+- Replaced the permanent dependency selector with a native status overview and
+  a reusable installation dialog, opened once at startup and through Tools.
+  Rechecks and background results never reopen a dismissed selector.
+- Replaced routine read-only status fields with wrapping native text, moved
+  selectable technical evidence to Details and installation instructions to Help.
+  Show installation buttons for missing dependencies and cancellation while active.
+- Preserved real worker services, explicit selection/installation consent, safe
+  ownership and error handling. Added English/German messages and native startup,
+  menu, focus, selectable-detail and progress regressions.
+
 ### Phase 1–2 completion
 
 - Fixed English fallback for empty/truncated German MO catalogs and invalid

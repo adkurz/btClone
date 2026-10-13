@@ -70,7 +70,9 @@ def test_consent_decline_progress_labels_and_installer_cancel_boundary(
 
     def decline():
         dialogs = [
-            item for item in wx.GetTopLevelWindows() if isinstance(item, wx.Dialog)
+            item
+            for item in wx.GetTopLevelWindows()
+            if isinstance(item, wx.Dialog) and item.IsModal()
         ]
         if not dialogs:
             wx.CallLater(10, decline)
@@ -98,23 +100,34 @@ def test_consent_decline_progress_labels_and_installer_cancel_boundary(
         assert not backend.files.staging.exists() and store.path.read_bytes() == before
         ui = owner.installations
         ui.discovered(Discovery((), Assessment(State.MISSING), None))
-        assert frame.buttons["install_rclone"].IsEnabled()
-        assert frame.buttons["install_winfsp"].IsEnabled()
+        assert frame.installation_window.buttons["install_rclone"].IsEnabled()
+        assert frame.installation_window.buttons["install_winfsp"].IsEnabled()
+        assert frame.installation_window.buttons["install_winfsp"].IsShown()
+        assert not frame.installation_window.buttons["cancel_install"].IsShown()
         frame.notebook.SetSelection(2)
         frame.language.SetFocus()
         focused = wx.Window.FindFocus()
         ui.active = True
         owner.busy = True
+        frame.installation_window.open()
+        frame.installation_window.Close()
+        assert not install_cancel.is_set() and owner.busy
         ui.publish(Progress(Dependency.WINFSP, Stage.DOWNLOADING, 1234, None))
         ui.poll()
         assert (
             "unbekannt" if language == Language.GERMAN else "unknown"
-        ) in frame.installation_status.GetValue()
-        assert frame.buttons["cancel_install"].IsEnabled()
+        ) in frame.installation_status.text
+        assert frame.installation_window.buttons["cancel_install"].IsEnabled()
+        assert frame.installation_window.buttons["cancel_install"].IsShown()
+        assert (
+            frame.installation_window.installation_status.text
+            == frame.installation_status.text
+        )
         assert wx.Window.FindFocus() == focused
+        assert not frame.installation_window.IsShown()
         ui.publish(Progress(Dependency.WINFSP, Stage.INSTALLING))
         ui.poll()
-        assert not frame.buttons["cancel_install"].IsEnabled()
+        assert not frame.installation_window.buttons["cancel_install"].IsEnabled()
         for amount in range(1000):
             ui.publish(Progress(Dependency.WINFSP, Stage.DOWNLOADING, amount, 1000))
         assert ui.mailbox.qsize() == 1
@@ -123,8 +136,8 @@ def test_consent_decline_progress_labels_and_installer_cancel_boundary(
         ui.poll()
         owner.busy = False
         ui.enable()
-        assert not frame.buttons["install_rclone"].IsEnabled()
-        assert not frame.buttons["install_winfsp"].IsEnabled()
+        assert not frame.installation_window.buttons["install_rclone"].IsEnabled()
+        assert not frame.installation_window.buttons["install_winfsp"].IsEnabled()
         owner._close(wx.CloseEvent())
         assert install_cancel.is_set()
     finally:
@@ -193,7 +206,9 @@ def test_native_accept_real_rclone_install_then_explicit_selection(
 
     def accept():
         dialogs = [
-            item for item in wx.GetTopLevelWindows() if isinstance(item, wx.Dialog)
+            item
+            for item in wx.GetTopLevelWindows()
+            if isinstance(item, wx.Dialog) and item.IsModal()
         ]
         if dialogs:
             dialogs[0].EndModal(wx.ID_OK)
@@ -203,11 +218,11 @@ def test_native_accept_real_rclone_install_then_explicit_selection(
     try:
         owner.refresh()
         pump(lambda: not owner.busy)
-        assert frame.buttons["install_rclone"].IsEnabled()
+        assert frame.installation_window.buttons["install_rclone"].IsEnabled()
         wx.CallLater(10, accept)
         owner.installations.review(Dependency.RCLONE)
         pump(lambda: not owner.busy and bool(journal.records()))
-        assert frame.rclone_list.GetItemCount() == 1
+        assert frame.installation_window.rclone_list.GetItemCount() == 1
         assert store.load().selected is None
         owner.select(wx.CommandEvent())
         pump(lambda: not owner.busy)

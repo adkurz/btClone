@@ -1,0 +1,73 @@
+# Compact installation UI
+
+Date: 2026-10-13. Focused refinement of implemented Phase 1–2 screens;
+Phases 3–10 remain not started.
+
+## Behavior
+
+The native installation selector opens once per application start. Close or
+Escape hides it and returns focus to the invoking control. Tools > Installations
+reopens the same dialog; discovery, selection results and installation
+reconciliation do not reopen it. Closing the selector does not cancel a worker
+or an external Windows installer. Closing the application retains its existing
+bounded cancellation/journal behavior.
+
+The main window has Overview, Activity and Preferences. Overview shows concise
+rclone/WinFsp status using native static text, without read-only edit fields or
+the candidate list. Installation details exposes full selectable executable
+paths, versions, architecture, validation times, hashes, ownership, WinFsp
+evidence and the latest installation progress/result. Errors and Activity
+remain selectable. Neither static status nor background results add tab stops,
+move focus, or synthesize progress.
+
+The selector has one labeled native candidate list with Use, Browse, Check again
+and Details. Enter and the existing keyboard/mouse context menu expose the same
+detail/use operations. Missing dependencies show their install commands;
+download cancellation is visible during an active installation. Help contains
+the upstream installation instructions. F5/Ctrl+R also recheck from the selector;
+F1 opens help, Ctrl+L opens Activity, and Ctrl+, opens Preferences. Installation
+consent, executable validation, source identity, storage and worker policy are
+unchanged. Configurations and credentials are not accessed.
+
+English and German use the same controls and complete gettext messages. Native
+system fonts/colors, DPI-aware sizing and wrapping text retain the standard
+Windows presentation. Inputs keep visible labels immediately before them in
+child order. The native static-text implementation follows Microsoft's
+[accessible text guidance](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/accessible-text-requirements).
+Showing technical details on demand follows the still-applicable principle in
+the older [desktop layout guidance](https://learn.microsoft.com/en-us/windows/win32/uxguide/vis-layout).
+
+## Verification
+
+- `uv run --locked python scripts/check.py`: complete locked gate, 176 tests;
+  Ruff lint/format, strict Pyright, Babel validation/compilation, Bandit and
+  dependency audit. Evidence: `target/ui-layout-quality-final.log`.
+- `uv run --locked pytest -q tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py tests/test_ui_errors.py`:
+  10 passed after the final native-status/keyboard changes. Covers both languages,
+  real Windows discovery and selection, one startup selector, menu reuse,
+  dismissal/recheck, focus restoration, selectable details, bounded progress,
+  missing-install actions and closing the selector during active work.
+- German catalog: 126 active messages validated, no missing/fuzzy translations
+  or placeholder/extraction mismatch; MO compiled and packaged.
+- Disposable native source layout probe: real rclone 1.75.1 and WinFsp
+  2.1.25156.0 discovery in both languages; six actual window captures, including
+  Preferences at the minimum main-window size. Evidence:
+  `target/ui-layout-evidence`. Actual German overview, selector and small-window
+  Preferences images were inspected for layout and readable wrapping.
+- `uv run --locked python scripts/package.py --smoke --output-dir dist/ui-layout-2026-10-13`:
+  fresh PyInstaller Onedir package, two language launches and three damaged/missing
+  catalog recovery launches passed. Required resources and external-payload
+  exclusion passed; `package-evidence.json` inventories 1,962 files. No
+  `build.incomplete` remains. Keep the executable and `_internal` together.
+- `git diff --check`: checked before delivery. No commit or publication.
+
+## Acceptance still pending
+
+Earlier phase accessibility acceptance does not automatically accept this new
+layout. Manually verify keyboard/NVDA startup and dismissal, menu reopening,
+static-text navigation, selectable Details, installer consent and cancellation,
+focus after errors, scaling at 100/150/200%, high contrast and both languages in
+the new packaged build. JAWS compatibility has not been tested. Native control
+and capture tests establish neither screen-reader behavior nor full DPI/theme
+acceptance. Disposable WinFsp/UAC/reboot and clean-machine integration remain
+deferred under the earlier agreed scope. This is an unsigned development package.

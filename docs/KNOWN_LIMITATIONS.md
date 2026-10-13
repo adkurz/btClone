@@ -4,6 +4,11 @@ Phases 1–2 are complete under the [agreed acceptance scope](PHASE1_2_COMPLETIO
 The catalog-recovery defect is fixed. Accessibility was accepted by the user;
 deeper testing and disposable Windows integration were explicitly deferred.
 
+The subsequent compact installation UI has its own automated evidence in
+[UI_LAYOUT.md](UI_LAYOUT.md). Earlier user accessibility acceptance does not
+establish NVDA/JAWS acceptance for this changed layout; its manual regression
+checks remain pending.
+
 - User accessibility acceptance is recorded separately from agent verification.
   Detailed screen-reader/scaling/high-contrast results were not supplied; deeper
   regressions remain available in [the procedure](PHASE1_ACCESSIBILITY.md).

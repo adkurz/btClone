@@ -32,7 +32,7 @@ def test_error_dialog_selectable_and_focus_restored(workspace):
         dialogs = [
             window
             for window in wx.GetTopLevelWindows()
-            if isinstance(window, wx.Dialog)
+            if isinstance(window, wx.Dialog) and window.IsModal()
         ]
         if not dialogs:
             wx.CallLater(10, close_dialog)

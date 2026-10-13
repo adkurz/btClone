@@ -21,7 +21,13 @@ from rclone_manager.domain.models import (
     State,
 )
 from rclone_manager.infrastructure.activity import Activity, record
-from rclone_manager.ui.dialogs import show_error
+from rclone_manager.ui.dependency_text import (
+    rclone_details,
+    rclone_summary,
+    winfsp_details,
+    winfsp_summary,
+)
+from rclone_manager.ui.dialogs import show_details, show_error
 from rclone_manager.ui.frame import MainFrame
 from rclone_manager.ui.installation_controller import InstallationController
 from rclone_manager.ui.messages import activity_text, issue_text, state_text
@@ -41,6 +47,9 @@ class Controller:
         install_cancel: threading.Event | None = None,
     ) -> None:
         self.frame = frame
+        self.view = frame.installation_window
+        self.started = False
+        self.winfsp_details = ""
         self.service = service
         self.logger = logger
         self.cancel = cancel
@@ -60,14 +69,21 @@ class Controller:
         self.timer.Start(50)
         for key in ("browse", "refresh"):
             handler = self.browse if key == "browse" else self.refresh
-            frame.buttons[key].Bind(wx.EVT_BUTTON, handler)
-            frame.Bind(wx.EVT_MENU, handler, id=frame.actions[key])
-        frame.buttons["select"].Bind(wx.EVT_BUTTON, self.select)
-        frame.buttons["select"].Disable()
-        frame.rclone_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._row)
-        frame.rclone_list.Bind(wx.EVT_LIST_ITEM_DESELECTED, self._row)
-        frame.rclone_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._review)
-        frame.rclone_list.Bind(wx.EVT_CONTEXT_MENU, self._context)
+            self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
+        frame.Bind(wx.EVT_MENU, self.refresh, id=frame.actions["refresh"])
+        frame.Bind(
+            wx.EVT_MENU, self.open_installations, id=frame.actions["installations"]
+        )
+        self.view.buttons["select"].Bind(wx.EVT_BUTTON, self.select)
+        self.view.buttons["select"].Disable()
+        self.view.buttons["details"].Bind(wx.EVT_BUTTON, self._review)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._row)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_DESELECTED, self._row)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._review)
+        self.view.rclone_list.Bind(wx.EVT_CONTEXT_MENU, self._context)
+        self.view.Bind(wx.EVT_CHAR_HOOK, self._selector_key)
+        frame.summary_details.Bind(wx.EVT_BUTTON, self.details)
+        frame.Bind(wx.EVT_MENU, self.details, id=frame.actions["details"])
         frame.Bind(
             wx.EVT_MENU, lambda event: self._page(1), id=frame.actions["activity"]
         )
@@ -76,13 +92,15 @@ class Controller:
         )
         frame.Bind(wx.EVT_MENU, lambda event: frame.Close(), id=frame.actions["exit"])
         frame.Bind(wx.EVT_MENU, self.help, id=frame.actions["help"])
-        frame.buttons["rclone_help"].Bind(
-            wx.EVT_BUTTON,
+        frame.Bind(
+            wx.EVT_MENU,
             lambda event: wx.LaunchDefaultBrowser("https://rclone.org/install/"),
+            id=frame.actions["rclone_help"],
         )
-        frame.buttons["winfsp_help"].Bind(
-            wx.EVT_BUTTON,
+        frame.Bind(
+            wx.EVT_MENU,
             lambda event: wx.LaunchDefaultBrowser("https://winfsp.dev/rel/"),
+            id=frame.actions["winfsp_help"],
         )
         frame.save.Bind(wx.EVT_BUTTON, self.save)
         self.render_activity()
@@ -93,6 +111,32 @@ class Controller:
             if installations
             else None
         )
+
+    def start(self) -> None:
+        """Show the selector once per launch, independently of later discovery results."""
+        if self.started:
+            return
+        self.started = True
+        self.open_installations()
+        self.refresh()
+
+    def open_installations(self, event: wx.Event | None = None) -> None:
+        self.view.open()
+
+    def _selector_key(self, event: wx.KeyEvent) -> None:
+        # The modeless dialog has no menu bar of its own. Preserve the usual
+        # recheck shortcuts while its list/buttons have keyboard focus.
+        if event.GetKeyCode() == wx.WXK_F5 or (
+            event.ControlDown() and event.GetKeyCode() == ord("R")
+        ):
+            self.refresh()
+        elif event.GetKeyCode() == wx.WXK_F1:
+            self.help(event)
+        elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
+            self.view.Close()
+            self._page(1 if event.GetKeyCode() == ord("L") else 2)
+        else:
+            event.Skip()
 
     def _page(self, index: int) -> None:
         self.frame.notebook.SetSelection(index)
@@ -165,8 +209,8 @@ class Controller:
 
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
-            self.frame.buttons[key].Enable(enabled)
-            self.frame.GetMenuBar().Enable(self.frame.actions[key], enabled)
+            self.view.buttons[key].Enable(enabled)
+        self.frame.GetMenuBar().Enable(self.frame.actions["refresh"], enabled)
         self.frame.save.Enable(enabled)
         self._row(None)
         if self.installations:
@@ -185,7 +229,7 @@ class Controller:
         self.selected = discovery.selected
         if self.installations:
             self.installations.discovered(discovery)
-        table = self.frame.rclone_list
+        table = self.view.rclone_list
         table.DeleteAllItems()
         for index, candidate in enumerate(self.candidates):
             table.InsertItem(index, candidate.path)
@@ -195,69 +239,61 @@ class Controller:
         if self.candidates:
             table.Select(0)
             table.Focus(0)
-        self.frame.details.SetValue(self.describe(self.selected))
-        winfsp = discovery.winfsp
-        self.frame.winfsp.SetValue(
-            self._("%(state)s; version: %(version)s; path: %(path)s")
-            % {
-                "state": self._("Installed (mounting not tested)")
-                if winfsp.state == State.READY
-                else state_text(winfsp.state, self._),
-                "version": winfsp.version or self._("Unknown"),
-                "path": winfsp.path,
-            }
-            + (
-                "\n" + issue_text(winfsp.issue, self._)
-                if winfsp.issue != Issue.NONE
-                else ""
-            )
-        )
+        self.render_selected()
+        self.winfsp_details = winfsp_details(discovery.winfsp, self._)
+        message = winfsp_summary(discovery.winfsp, self._)
+        self.view.winfsp.set_text(message)
+        self.frame.winfsp_status.set_text(message)
+        self._row(None)
 
-    def describe(self, assessment: Assessment | None) -> str:
-        if assessment is None:
-            return self._(
-                "No rclone has been selected. Choose a verified candidate or browse for an executable. Configuration management remains unavailable until rclone is selected."
-            )
-        return self._(
-            "Path: %(path)s\nVersion: %(version)s\nState: %(state)s\nArchitecture: %(architecture)s\nChecked: %(checked)s\nSHA-256 (change detection only): %(hash)s\nOwnership: %(ownership)s\nOnly dependency discovery has been verified; configuration and mounting capabilities have not been tested."
-        ) % {
-            "path": assessment.path,
-            "version": assessment.version,
-            "state": state_text(assessment.state, self._),
-            "architecture": assessment.architecture,
-            "checked": assessment.checked_at,
-            "hash": assessment.sha256,
-            "ownership": self._("Application-assisted external installation")
-            if assessment.ownership == "app_assisted"
-            else self._("External installation"),
-        } + (
-            "\n" + issue_text(assessment.issue, self._)
-            if assessment.issue != Issue.NONE
-            else ""
+    def render_selected(self) -> None:
+        message = rclone_summary(self.selected, self._)
+        self.frame.rclone_status.set_text(message)
+        self.view.selected_status.set_text(message)
+
+    def details(self, event: wx.Event | None = None) -> None:
+        show_details(
+            self.frame,
+            self._("Installation details"),
+            "\n\n".join(
+                filter(
+                    None,
+                    (
+                        rclone_details(self.selected, self._),
+                        self.winfsp_details,
+                        self.frame.installation_status.text,
+                    ),
+                )
+            ),
         )
 
     def _candidate(self) -> Assessment | None:
-        row = self.frame.rclone_list.GetFirstSelected()
+        row = self.view.rclone_list.GetFirstSelected()
         if row < 0:
             return None
-        identity = self.frame.rclone_list.GetItemData(row)
+        identity = self.view.rclone_list.GetItemData(row)
         return self.candidates[identity] if identity < len(self.candidates) else None
 
     def _row(self, event: wx.Event | None) -> None:
         candidate = self._candidate()
-        self.frame.buttons["select"].Enable(
+        self.view.buttons["select"].Enable(
             not self.busy
             and not self.closing
             and candidate is not None
             and candidate.state == State.READY
         )
+        self.view.buttons["details"].Enable(candidate is not None)
 
     def _review(self, event: wx.Event | None) -> None:
-        self.frame.details.SetValue(self.describe(self._candidate()))
+        candidate = self._candidate()
+        if candidate is not None:
+            show_details(
+                self.view, self._("Rclone details"), rclone_details(candidate, self._)
+            )
 
     def _context(self, event: wx.ContextMenuEvent) -> None:
         position = event.GetPosition()
-        table = self.frame.rclone_list
+        table = self.view.rclone_list
         if position != wx.DefaultPosition:
             row, _flags = table.HitTest(table.ScreenToClient(position))
             selected_row = table.GetFirstSelected()
@@ -294,7 +330,7 @@ class Controller:
 
     def browse(self, event: wx.Event) -> None:
         dialog = wx.FileDialog(
-            self.frame,
+            self.view,
             self._("Choose an existing rclone executable"),
             wildcard=self._("Windows executables (*.exe)|*.exe"),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
@@ -307,7 +343,8 @@ class Controller:
                 )
         finally:
             dialog.Destroy()
-            self.frame.rclone_list.SetFocus()
+            if self.view.IsShown():
+                self.view.rclone_list.SetFocus()
 
     def select(self, event: wx.Event) -> None:
         candidate = self._candidate()
@@ -320,7 +357,7 @@ class Controller:
 
     def selected_result(self, assessment: Assessment) -> None:
         self.selected = assessment
-        self.frame.details.SetValue(self.describe(assessment))
+        self.render_selected()
 
     def save(self, event: wx.Event) -> None:
         language = list(Language)[self.frame.language.GetSelection()]
@@ -348,7 +385,7 @@ class Controller:
     def error(self, issue: Issue) -> None:
         focus = wx.Window.FindFocus()
         show_error(
-            self.frame,
+            self.view if self.view.IsShown() else self.frame,
             self._("Error"),
             issue_text(issue, self._),
             self._("Safe diagnostic code: %(code)s") % {"code": issue.value},
@@ -359,10 +396,10 @@ class Controller:
 
     def help(self, event: wx.Event) -> None:
         show_error(
-            self.frame,
+            self.view if self.view.IsShown() else self.frame,
             self._("Help"),
             self._(
-                "Select an installed rclone executable and check dependencies. Use Preferences to save the interface language. Activity keeps recent results and errors."
+                "Use Tools > Installations to select rclone or install missing dependencies. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
             ),
             self._(
                 "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"

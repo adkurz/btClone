@@ -18,13 +18,17 @@ uv run --locked python scripts/translations.py compile
 uv run --locked python -m rclone_manager
 ```
 
-Use Dependencies to browse for an existing rclone executable or explicitly use a
-verified candidate. Check again revalidates the saved path. An invalid/missing
+The installation selector opens once per application start. Close it to use the
+compact Overview, and reopen it through **Tools > Installations** when needed.
+Browse for an existing rclone executable or explicitly use a verified candidate.
+Check again revalidates the saved path without reopening the selector. An invalid/missing
 selection is never silently replaced. WinFsp's installed runtime is checked
 separately; this does not prove mounting works. When a dependency is missing,
 review its installation offer (version, official source and destination) and
 choose Download and install or Not now. Existing installations are never updated
-or overwritten by this flow. Instructions, browsing and Check again remain available.
+or overwritten by this flow. Instructions are available through Help; browsing
+and Check again remain available in the selector. Installation buttons appear
+for missing dependencies, and download cancellation appears during installation.
 
 Assisted rclone installations live separately under
 `%LOCALAPPDATA%/Programs/RcloneManagerDependencies/rclone/<version>`. Explicitly
@@ -40,7 +44,8 @@ Preferences saves System default / English / Deutsch; close and reopen to apply
 the language. The application does not restart automatically. F5 or Ctrl+R checks
 dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
 Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews
-details. Error and Activity text can be selected and copied.
+details. Overview uses native status text; full installation evidence is selectable
+through Installation details. Error and Activity text can be selected and copied.
 
 Nonsecret settings and bounded Activity files live in the Windows known
 LocalAppData folder under `RcloneManager`. The application refuses unsafe storage
@@ -63,7 +68,8 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/phase1-2-complete/RcloneManager/RcloneManager.exe`. Keep the entire directory,
+`dist/ui-layout-2026-10-13/RcloneManager/RcloneManager.exe`. The earlier phase
+completion build is retained separately. Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.

@@ -110,7 +110,7 @@ def main() -> int:
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None
         )
         frame.Show()
-        controller.refresh()
+        controller.start()
         if args.smoke_seconds:
 
             def close_smoke() -> None:

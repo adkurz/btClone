@@ -1,4 +1,4 @@
-"""Native dependency/preferences views with selectable installation evidence."""
+"""Compact native overview, activity and preferences with menu-based setup."""
 
 from collections.abc import Callable
 
@@ -6,43 +6,58 @@ import wx
 
 from rclone_manager.domain.models import Language
 from rclone_manager.infrastructure.localization import Translation
+from rclone_manager.ui.dependencies_dialog import DependenciesDialog
+from rclone_manager.ui.summary import Summary
 
 
 class MainFrame(wx.Frame):
     def __init__(self, translation: Translation, language: Language) -> None:
         _ = translation.gettext
-        super().__init__(None, title=_("Rclone Manager"), size=(1000, 700))
-        self.SetMinSize((760, 550))
+        super().__init__(None, title=_("Rclone Manager"), size=(820, 540))
+        self.SetMinSize(self.FromDIP((640, 420)))
+        self.SetSize(self.FromDIP((820, 540)))
         self.translation = translation
         self.notebook = wx.Notebook(self)
-        self.dependencies = wx.Panel(self.notebook)
+        self.overview = wx.Panel(self.notebook)
         self.activity = wx.Panel(self.notebook)
         self.preferences = wx.Panel(self.notebook)
         for panel, caption in (
-            (self.dependencies, _("Dependencies")),
+            (self.overview, _("Overview")),
             (self.activity, _("Activity")),
             (self.preferences, _("Preferences")),
         ):
             self.notebook.AddPage(panel, caption)
-        self._dependencies(_)
+        self._overview(_)
+        self.installation_window = DependenciesDialog(self, translation)
         self._activity(_)
         self._preferences(_, language)
         self.actions: dict[str, int] = {}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
         help_menu = wx.Menu()
-        for key, caption in (
-            ("refresh", _("Check &again\tF5")),
-            ("browse", _("&Browse for rclone.exe...")),
-            ("activity", _("&Activity\tCtrl+L")),
-            ("preferences", _("&Preferences\tCtrl+,")),
-            ("exit", _("E&xit\tAlt+F4")),
+        tools_menu = wx.Menu()
+        view_menu = wx.Menu()
+        for menu, key, caption in (
+            (file_menu, "exit", _("E&xit\tAlt+F4")),
+            (tools_menu, "installations", _("&Installations...")),
+            (tools_menu, "refresh", _("Check &again\tF5")),
+            (tools_menu, "preferences", _("&Preferences\tCtrl+,")),
+            (view_menu, "activity", _("&Activity\tCtrl+L")),
+            (view_menu, "details", _("Installation &details...")),
         ):
-            item = file_menu.Append(wx.ID_ANY, caption)
+            item = menu.Append(wx.ID_ANY, caption)
+            self.actions[key] = item.GetId()
+        for key, caption in (
+            ("rclone_help", _("Rclone instructions")),
+            ("winfsp_help", _("WinFsp instructions")),
+        ):
+            item = help_menu.Append(wx.ID_ANY, caption)
             self.actions[key] = item.GetId()
         help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
         self.actions["help"] = help_item.GetId()
         menu_bar.Append(file_menu, _("&File"))
+        menu_bar.Append(view_menu, _("&View"))
+        menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
         self.SetMenuBar(menu_bar)
         self.SetAcceleratorTable(
@@ -58,83 +73,38 @@ class MainFrame(wx.Frame):
         )
         self.CreateStatusBar()
         self.SetStatusText(_("Ready"))
-        self.rclone_list.SetFocus()
+        self.summary_details.SetFocus()
 
-    def _dependencies(self, _: Callable[[str], str]) -> None:
+    def _overview(self, _: Callable[[str], str]) -> None:
         layout = wx.BoxSizer(wx.VERTICAL)
-        heading = wx.StaticText(
-            self.dependencies,
-            label=_("Rclone candidates (select a row to review or use it)"),
-        )
-        layout.Add(heading, 0, wx.ALL, 8)
-        self.rclone_list = wx.ListCtrl(
-            self.dependencies, style=wx.LC_REPORT | wx.LC_SINGLE_SEL
-        )
-        for index, (label, width) in enumerate(
-            ((_("Executable path"), 470), (_("Version"), 100), (_("State"), 210))
+        margin = self.FromDIP(16)
+        heading = wx.StaticText(self.overview, label=_("Installation status"))
+        heading.SetFont(heading.GetFont().Bold())
+        layout.Add(heading, 0, wx.ALL, margin)
+        self.rclone_status = Summary(self.overview, _("Rclone: checking..."))
+        self.winfsp_status = Summary(self.overview, _("WinFsp: checking..."))
+        self.installation_status = Summary(self.overview)
+        for control in (
+            self.rclone_status,
+            self.winfsp_status,
+            self.installation_status,
         ):
-            self.rclone_list.InsertColumn(index, label, width=width)
-        layout.Add(self.rclone_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        layout.Add(
-            wx.StaticText(
-                self.dependencies, label=_("Selected rclone and check details")
-            ),
-            0,
-            wx.ALL,
-            8,
+            layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        notice = Summary(
+            self.overview,
+            _("Manage installed dependencies through Tools > Installations."),
         )
-        self.details = wx.TextCtrl(
-            self.dependencies, style=wx.TE_MULTILINE | wx.TE_READONLY
+        layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        self.summary_details = wx.Button(
+            self.overview, label=_("Installation &details...")
         )
-        layout.Add(self.details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        layout.Add(
-            wx.StaticText(self.dependencies, label=_("WinFsp installation")),
-            0,
-            wx.ALL,
-            8,
-        )
-        self.winfsp = wx.TextCtrl(self.dependencies, style=wx.TE_READONLY)
-        layout.Add(self.winfsp, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        explanation = wx.StaticText(
-            self.dependencies,
-            label=_(
-                "WinFsp is required for mounting. Installation presence does not verify mount functionality."
-            ),
-        )
-        explanation.Wrap(700)
-        layout.Add(explanation, 0, wx.ALL, 8)
-        row = wx.WrapSizer(wx.HORIZONTAL)
-        self.buttons: dict[str, wx.Button] = {}
-        for key, label in (
-            ("browse", _("&Browse...")),
-            ("select", _("&Use selected rclone")),
-            ("refresh", _("&Check again")),
-            ("rclone_help", _("Rclone instructions")),
-            ("winfsp_help", _("WinFsp instructions")),
-            ("install_rclone", _("Install rclone...")),
-            ("install_winfsp", _("Install WinFsp...")),
-            ("cancel_install", _("Cancel download")),
-        ):
-            button = wx.Button(self.dependencies, label=label)
-            self.buttons[key] = button
-            row.Add(button, 0, wx.ALL, 4)
-        layout.Add(row, 0, wx.ALL, 4)
-        layout.Add(
-            wx.StaticText(
-                self.dependencies, label=_("Installation progress and result")
-            ),
-            0,
-            wx.LEFT | wx.RIGHT,
-            8,
-        )
-        self.installation_status = wx.TextCtrl(
-            self.dependencies, style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 70)
-        )
-        layout.Add(self.installation_status, 0, wx.EXPAND | wx.ALL, 8)
-        self.buttons["cancel_install"].Disable()
-        self.buttons["install_rclone"].Disable()
-        self.buttons["install_winfsp"].Disable()
-        self.dependencies.SetSizer(layout)
+        layout.Add(self.summary_details, 0, wx.LEFT | wx.RIGHT, margin)
+        layout.AddStretchSpacer()
+        self.overview.SetSizer(layout)
+
+    def set_installation_status(self, message: str) -> None:
+        self.installation_status.set_text(message)
+        self.installation_window.installation_status.set_text(message)
 
     def _activity(self, _: Callable[[str], str]) -> None:
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -155,27 +125,28 @@ class MainFrame(wx.Frame):
 
     def _preferences(self, _: Callable[[str], str], language: Language) -> None:
         layout = wx.BoxSizer(wx.VERTICAL)
+        margin = self.FromDIP(16)
         layout.Add(
             wx.StaticText(self.preferences, label=_("&Interface language")),
             0,
             wx.ALL,
-            8,
+            margin,
         )
         self.language = wx.Choice(
             self.preferences, choices=[_("System default"), "English", "Deutsch"]
         )
         self.language.SetSelection(list(Language).index(language))
-        layout.Add(self.language, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        notice = wx.StaticText(
+        self.language.SetMinSize(self.FromDIP((220, -1)))
+        layout.Add(self.language, 0, wx.LEFT | wx.RIGHT, margin)
+        notice = Summary(
             self.preferences,
-            label=_(
+            _(
                 "Language changes apply after you close and reopen the application. It will not restart automatically."
             ),
         )
-        notice.Wrap(700)
-        layout.Add(notice, 0, wx.ALL, 8)
+        layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
         self.save = wx.Button(self.preferences, label=_("&Save preferences"))
-        layout.Add(self.save, 0, wx.ALL, 8)
+        layout.Add(self.save, 0, wx.ALL, margin)
         self.preferences.SetSizer(layout)
 
     def activate(self) -> None:

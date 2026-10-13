@@ -6,6 +6,11 @@ The user explicitly deferred disposable Windows integration acceptance because
 no VM is available. Deferred checks are not reported as passed; see
 [completion evidence](PHASE1_2_COMPLETION.md). Phases 3–10 are not started.
 
+The subsequent focused UI refinement moves installation selection to startup
+and Tools, with a compact overview and on-demand details. Phase scope is unchanged.
+See [UI layout evidence](UI_LAYOUT.md); manual accessibility acceptance for the
+changed layout remains pending independently of earlier phase acceptance.
+
 | Phase | Scope status | Automated result | Real integration result | English/German result | NVDA result | Packaging result | Blockers / prerequisites | Evidence locations |
 |---|---|---|---|---|---|---|---|---|
 | 1. Application, localization, and dependency discovery | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed; catalog/startup regressions pass | Real Windows SQLite, external rclone 1.75.1, WinFsp 2.1.25156.0, activation and native controls passed | 114 messages validated; English fallback and durable diagnostics verified for damaged catalogs | Accessibility accepted by user; deeper testing later | Fresh Onedir build, two language starts and three catalog-recovery starts passed | No known open implementation defect; clean-machine/deeper testing deferred by user; hosted CI not run | [Completion](PHASE1_2_COMPLETION.md), [original audit](PHASE1_2_AUDIT.md), [validation](PHASE1_VALIDATION.md), [accessibility](PHASE1_ACCESSIBILITY.md) |

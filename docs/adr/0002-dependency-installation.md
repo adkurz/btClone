@@ -64,8 +64,11 @@ modification is implemented.
 ## Consequences and evidence
 
 Native literal English messages/German translations cover consent, progress,
-errors, repair and restart. Native labels precede inputs; status text stays
-selectable and never steals focus. Byte counts are actual measurements, and an
+errors, repair and restart. Native labels precede inputs; ordinary status is
+wrapping native static text with selectable evidence available through Details,
+and background updates never steal focus. The selector opens once at startup
+and subsequently through Tools; see [UI refinement](../UI_LAYOUT.md).
+Byte counts are actual measurements, and an
 unknown total stays unknown. MSI is an independently accessible external UI;
 its acceptance must be checked directly, including UAC and license review.
 

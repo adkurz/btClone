@@ -57,9 +57,7 @@ def test_real_views_preferences_background_discovery(
         )
         # Inputs have a native StaticText immediately before them in child order.
         for panel, control in (
-            (frame.dependencies, frame.rclone_list),
-            (frame.dependencies, frame.details),
-            (frame.dependencies, frame.winfsp),
+            (frame.installation_window, frame.installation_window.rclone_list),
             (frame.activity, frame.activity_text),
             (frame.preferences, frame.language),
         ):
@@ -83,9 +81,13 @@ def test_real_views_preferences_background_discovery(
         controller.refresh()
         pump(app, lambda: not controller.busy)
         assert controller.selected.state == State.READY
-        assert frame.rclone_list.GetItemCount() == 1
-        assert frame.buttons["select"].IsEnabled()
-        assert frame.details.GetValue().find(external_rclone) >= 0
+        assert frame.installation_window.rclone_list.GetItemCount() == 1
+        assert frame.installation_window.buttons["select"].IsEnabled()
+        assert controller.selected.path == external_rclone
+        assert controller.selected.version in frame.rclone_status.text
+        assert not any(
+            isinstance(child, wx.TextCtrl) for child in frame.overview.GetChildren()
+        )
         assert frame.activity_text.GetValue()
         assert frame.notebook.GetSelection() == 2
         assert wx.Window.FindFocus() == focus
@@ -112,8 +114,8 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
         controller.refresh()
         pump(app, lambda: not controller.busy)
         assert controller.candidates == ()
-        assert not frame.buttons["select"].IsEnabled()
-        assert frame.buttons["browse"].IsEnabled()
+        assert not frame.installation_window.buttons["select"].IsEnabled()
+        assert frame.installation_window.buttons["browse"].IsEnabled()
         assert store.load().selected is None
     finally:
         frame.Close()

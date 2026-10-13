@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 12:26+0200\n"
+"POT-Creation-Date: 2026-10-13 13:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:134 ui/controller.py:352
+#: main.py:134 ui/controller.py:384
 msgid "Error"
 msgstr ""
 
@@ -28,39 +28,153 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:139 ui/controller.py:355
+#: main.py:139 ui/controller.py:387
 msgid "Details"
 msgstr ""
 
-#: ui/controller.py:107
+#: ui/controller.py:146
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:162 ui/frame.py:60
+#: ui/controller.py:201 ui/frame.py:75
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:201
+#: ui/controller.py:252
+msgid "Installation details"
+msgstr ""
+
+#: ui/controller.py:286
+msgid "Rclone details"
+msgstr ""
+
+#: ui/controller.py:309
+msgid "Review details"
+msgstr ""
+
+#: ui/controller.py:310
+msgid "Use selected rclone"
+msgstr ""
+
+#: ui/controller.py:329
+msgid "Choose an existing rclone executable"
+msgstr ""
+
+#: ui/controller.py:330
+msgid "Windows executables (*.exe)|*.exe"
+msgstr ""
+
+#: ui/controller.py:362
+msgid "Preferences saved. Close and reopen to apply the language."
+msgstr ""
+
+#: ui/controller.py:386
 #, python-format
-msgid "%(state)s; version: %(version)s; path: %(path)s"
+msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:203
-msgid "Installed (mounting not tested)"
+#: ui/controller.py:395
+msgid "Help"
 msgstr ""
 
-#: ui/controller.py:206
-msgid "Unknown"
+#: ui/controller.py:397
+msgid ""
+"Use Tools > Installations to select rclone or install missing "
+"dependencies. Installation details are available from the overview. Use "
+"Preferences to save the interface language. Activity keeps recent results"
+" and errors."
 msgstr ""
 
-#: ui/controller.py:219
+#: ui/controller.py:400
+msgid ""
+"F5 / Ctrl+R: check again\n"
+"Ctrl+L: Activity\n"
+"Ctrl+,: Preferences\n"
+"Shift+F10 / Menu key: row actions\n"
+"Enter: review details\n"
+"Alt+F4: close"
+msgstr ""
+
+#: ui/controller.py:402
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: ui/controller.py:413
+msgid "Closing; waiting for the current check to stop..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:14
+msgid "Installations"
+msgstr ""
+
+#: ui/dependencies_dialog.py:21
+msgid "&Rclone installations"
+msgstr ""
+
+#: ui/dependencies_dialog.py:25
+msgid "Executable path"
+msgstr ""
+
+#: ui/dependencies_dialog.py:25
+msgid "Version"
+msgstr ""
+
+#: ui/dependencies_dialog.py:25
+msgid "State"
+msgstr ""
+
+#: ui/dependencies_dialog.py:32
+msgid "&Use selected rclone"
+msgstr ""
+
+#: ui/dependencies_dialog.py:33
+msgid "&Browse..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:34
+msgid "&Check again"
+msgstr ""
+
+#: ui/dependencies_dialog.py:35
+msgid "&Details..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:41 ui/dependency_text.py:31
+msgid "No rclone selected."
+msgstr ""
+
+#: ui/dependencies_dialog.py:44 ui/frame.py:85
+msgid "WinFsp: checking..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:46
+msgid "WinFsp is required only for mounting."
+msgstr ""
+
+#: ui/dependencies_dialog.py:50
+msgid "Install rclone..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:51
+msgid "Install WinFsp..."
+msgstr ""
+
+#: ui/dependencies_dialog.py:52
+msgid "Cancel download"
+msgstr ""
+
+#: ui/dependencies_dialog.py:61
+msgid "&Close"
+msgstr ""
+
+#: ui/dependency_text.py:12
 msgid ""
 "No rclone has been selected. Choose a verified candidate or browse for an"
 " executable. Configuration management remains unavailable until rclone is"
 " selected."
 msgstr ""
 
-#: ui/controller.py:222
+#: ui/dependency_text.py:15
 #, python-format
 msgid ""
 "Path: %(path)s\n"
@@ -74,201 +188,136 @@ msgid ""
 "capabilities have not been tested."
 msgstr ""
 
-#: ui/controller.py:230
+#: ui/dependency_text.py:23
 msgid "Application-assisted external installation"
 msgstr ""
 
-#: ui/controller.py:232
+#: ui/dependency_text.py:25
 msgid "External installation"
 msgstr ""
 
-#: ui/controller.py:278
-msgid "Review details"
-msgstr ""
-
-#: ui/controller.py:279
-msgid "Use selected rclone"
-msgstr ""
-
-#: ui/controller.py:298
-msgid "Choose an existing rclone executable"
-msgstr ""
-
-#: ui/controller.py:299
-msgid "Windows executables (*.exe)|*.exe"
-msgstr ""
-
-#: ui/controller.py:330
-msgid "Preferences saved. Close and reopen to apply the language."
-msgstr ""
-
-#: ui/controller.py:354
+#: ui/dependency_text.py:32
 #, python-format
-msgid "Safe diagnostic code: %(code)s"
+msgid "Rclone: %(version)s — %(state)s"
 msgstr ""
 
-#: ui/controller.py:363
-msgid "Help"
+#: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
+msgid "Unknown"
 msgstr ""
 
-#: ui/controller.py:365
-msgid ""
-"Select an installed rclone executable and check dependencies. Use "
-"Preferences to save the interface language. Activity keeps recent results"
-" and errors."
+#: ui/dependency_text.py:39
+#, python-format
+msgid "%(state)s; version: %(version)s; path: %(path)s"
 msgstr ""
 
-#: ui/controller.py:368
-msgid ""
-"F5 / Ctrl+R: check again\n"
-"Ctrl+L: Activity\n"
-"Ctrl+,: Preferences\n"
-"Shift+F10 / Menu key: row actions\n"
-"Enter: review details\n"
-"Alt+F4: close"
+#: ui/dependency_text.py:47
+#, python-format
+msgid "WinFsp: %(state)s; %(version)s"
 msgstr ""
 
-#: ui/controller.py:370
-msgid "Keyboard shortcuts"
+#: ui/dependency_text.py:55
+msgid "Installed (mounting not tested)"
 msgstr ""
 
-#: ui/controller.py:381
-msgid "Closing; waiting for the current check to stop..."
-msgstr ""
-
-#: ui/frame.py:14
+#: ui/frame.py:16
 msgid "Rclone Manager"
 msgstr ""
 
-#: ui/frame.py:22
-msgid "Dependencies"
+#: ui/frame.py:25
+msgid "Overview"
 msgstr ""
 
-#: ui/frame.py:23
+#: ui/frame.py:26
 msgid "Activity"
 msgstr ""
 
-#: ui/frame.py:24
+#: ui/frame.py:27
 msgid "Preferences"
 msgstr ""
 
-#: ui/frame.py:35
-msgid "Check &again\tF5"
-msgstr ""
-
-#: ui/frame.py:36
-msgid "&Browse for rclone.exe..."
-msgstr ""
-
-#: ui/frame.py:37
-msgid "&Activity\tCtrl+L"
-msgstr ""
-
-#: ui/frame.py:38
-msgid "&Preferences\tCtrl+,"
-msgstr ""
-
-#: ui/frame.py:39
+#: ui/frame.py:41
 msgid "E&xit\tAlt+F4"
 msgstr ""
 
+#: ui/frame.py:42
+msgid "&Installations..."
+msgstr ""
+
 #: ui/frame.py:43
-msgid "&Help\tF1"
+msgid "Check &again\tF5"
+msgstr ""
+
+#: ui/frame.py:44
+msgid "&Preferences\tCtrl+,"
 msgstr ""
 
 #: ui/frame.py:45
-msgid "&File"
+msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:46
-msgid "&Help"
+#: ui/frame.py:46 ui/frame.py:99
+msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:67
-msgid "Rclone candidates (select a row to review or use it)"
-msgstr ""
-
-#: ui/frame.py:74
-msgid "Executable path"
-msgstr ""
-
-#: ui/frame.py:74
-msgid "Version"
-msgstr ""
-
-#: ui/frame.py:74
-msgid "State"
-msgstr ""
-
-#: ui/frame.py:80
-msgid "Selected rclone and check details"
-msgstr ""
-
-#: ui/frame.py:91
-msgid "WinFsp installation"
-msgstr ""
-
-#: ui/frame.py:101
-msgid ""
-"WinFsp is required for mounting. Installation presence does not verify "
-"mount functionality."
-msgstr ""
-
-#: ui/frame.py:109
-msgid "&Browse..."
-msgstr ""
-
-#: ui/frame.py:110
-msgid "&Use selected rclone"
-msgstr ""
-
-#: ui/frame.py:111
-msgid "&Check again"
-msgstr ""
-
-#: ui/frame.py:112
+#: ui/frame.py:51
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:113
+#: ui/frame.py:52
 msgid "WinFsp instructions"
 msgstr ""
 
+#: ui/frame.py:56
+msgid "&Help\tF1"
+msgstr ""
+
+#: ui/frame.py:58
+msgid "&File"
+msgstr ""
+
+#: ui/frame.py:59
+msgid "&View"
+msgstr ""
+
+#: ui/frame.py:60
+msgid "&Tools"
+msgstr ""
+
+#: ui/frame.py:61
+msgid "&Help"
+msgstr ""
+
+#: ui/frame.py:81
+msgid "Installation status"
+msgstr ""
+
+#: ui/frame.py:84
+msgid "Rclone: checking..."
+msgstr ""
+
+#: ui/frame.py:95
+msgid "Manage installed dependencies through Tools > Installations."
+msgstr ""
+
 #: ui/frame.py:114
-msgid "Install rclone..."
-msgstr ""
-
-#: ui/frame.py:115
-msgid "Install WinFsp..."
-msgstr ""
-
-#: ui/frame.py:116
-msgid "Cancel download"
-msgstr ""
-
-#: ui/frame.py:124
-msgid "Installation progress and result"
-msgstr ""
-
-#: ui/frame.py:144
 msgid "Recent activity (selectable; newest entries at the end)"
 msgstr ""
 
-#: ui/frame.py:159
+#: ui/frame.py:129
 msgid "&Interface language"
 msgstr ""
 
-#: ui/frame.py:165
+#: ui/frame.py:135
 msgid "System default"
 msgstr ""
 
-#: ui/frame.py:172
+#: ui/frame.py:142
 msgid ""
 "Language changes apply after you close and reopen the application. It "
 "will not restart automatically."
 msgstr ""
 
-#: ui/frame.py:177
+#: ui/frame.py:147
 msgid "&Save preferences"
 msgstr ""
 
