@@ -80,7 +80,7 @@ A smaller working application is acceptable between phases. An application that 
 | Area | Decision |
 |---|---|
 | Language/runtime | **CPython 3.14 x64** for the initial release |
-| GUI | **wxPython 4.3.1** pinned for the first accessibility-tested baseline; migrate to 4.3.x only after regression testing |
+| GUI | **Latest stable wxPython release** (4.3.1 verified on 2026-10-13); recheck during Phase 1 setup and pin the selected exact release in `uv.lock` |
 | Python project/dependency management | `pyproject.toml`, `uv` with committed lockfile and hash-verified distribution process |
 | Dependency boundaries | Domain interfaces via `typing.Protocol`; dataclasses / enums for models; no heavy dependency-injection framework |
 | Local application database | SQLite (`sqlite3`), migrations with a project-owned migration runner |
@@ -95,7 +95,7 @@ A smaller working application is acceptable between phases. An application that 
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | Nuitka **standalone directory** plus x64 portable ZIP in 1.0; neither rclone nor WinFsp is included. A conventional signed application installer follows in Phase 10 |
 
-**Application dependency policy:** Retain the source plan's CPython 3.14 x64 / wxPython 4.3.1 baseline as the initial choice. Verify wheel availability, native control behavior, and packaging in Phase 1. Pin the actual Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`; never invent a version or silently upgrade the GUI framework. Any necessary baseline change requires a documented reason and the same accessibility gates.
+**Application dependency policy:** Use CPython 3.14 x64 and the latest stable wxPython release, as confirmed by the user on 2026-10-13. The current stable release is wxPython 4.3.1, verified against the [official release news](https://www.wxpython.org/news/) and [PyPI](https://pypi.org/project/wxPython/) on that date; PyPI lists a CPython 3.14 Windows x64 wheel. Recheck the latest stable release when setting up Phase 1, then pin its exact version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging in Phase 1; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
@@ -932,7 +932,7 @@ For every phase, deliver the actual workflow, relevant persistence, user-facing 
 | Topic | Decision / required proof |
 |---|---|
 | Main GUI | Native wxPython, never embedded web UI |
-| Initial wxPython | Pin 4.3.1; upgrade gated by NVDA regression results |
+| Initial wxPython | Latest stable release (4.3.1 verified on 2026-10-13); recheck at Phase 1 setup, pin the exact release, and verify NVDA/packaging |
 | Rclone version | Use an existing compatible external binary; record tested API baselines and approved optional-install artifacts, not a bundled pin; no implicit update |
 | Configuration file | One active `ConfigBinding`; default discovered by rclone and used in place, explicit file used in place, or optional private setup/import. Both protection modes supported; no mandatory copy |
 | Default discovery | Selected executable + `rclone config file`, no manager `--config` during discovery; preserve supported location inputs including exact `RCLONE_CONFIG`; validate the result, no guessed search order |
@@ -964,7 +964,7 @@ For every phase, deliver the actual workflow, relevant persistence, user-facing 
 
 **Experiments to run early (do not skip):**
 
-1. In Phase 1, verify the retained Python/wx baseline on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Complete tray-specific checks when Phase 8 implements tray behavior.
+1. In Phase 1, recheck the latest stable wxPython release and verify it with CPython 3.14 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Complete tray-specific checks when Phase 8 implements tray behavior.
 2. In Phase 3, first prove actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, fresh-login access, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
 3. In Phase 3, verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
 4. Verify authenticated RC `config/create`/`config/update`/`config/password` and crypt continuations in both config modes. Secret-bearing input belongs in protected JSON/process memory, not CLI arguments, ordinary stdout/logs, or diagnostics. Persistence is limited to the chosen rclone config and authorized mode-aware files; the helper's private password pipe is the encrypted-only exception. Test config protection preservation during backend token refresh.
@@ -1041,7 +1041,7 @@ For an existing repository, the current implemented phase is determined from cod
 
 ## 15. Authoritative documentation and constraints
 
-The supplied **Keyring + Config Modes revision** remains the basis for retained product, accessibility, backend, phase, installation, localization, and optional-encryption requirements. **This revision implements the user's new specification in the plan:** existing configurations are usable directly, and default-path discovery is delegated to the selected installed rclone. It supersedes the mandatory private-path/copy-based adoption rule, not the established safety or keyring requirements. Binding/ownership, source switching, shared-write handling, and tests are application design decisions, not claims that code exists or Windows tests ran. References [R16–R18] and the relevant general rclone documentation/source were checked on 2026-10-13 for discovery and shared-file behavior. Other references and version choices are retained from prior revisions, not independently reverified here. Codex must inspect the matching selected versions and produce actual integration evidence; documentation is not acceptance.
+The supplied **Keyring + Config Modes revision** remains the basis for retained product, accessibility, backend, phase, installation, localization, and optional-encryption requirements. **This revision implements the user's new specification in the plan:** existing configurations are usable directly, and default-path discovery is delegated to the selected installed rclone. It supersedes the mandatory private-path/copy-based adoption rule, not the established safety or keyring requirements. Binding/ownership, source switching, shared-write handling, and tests are application design decisions, not claims that code exists or Windows tests ran. References [R16–R18] and the relevant general rclone documentation/source were checked on 2026-10-13 for discovery and shared-file behavior. The user confirmed CPython 3.14 and the latest stable wxPython release on 2026-10-13; wxPython 4.3.1 and its CPython 3.14 Windows x64 wheel were checked against official release news and PyPI as described in Section 2. Other references and version choices are retained from prior revisions, not independently reverified here. Codex must inspect the matching selected versions and produce actual integration evidence; documentation is not acceptance.
 
 **References for additions and changed integration choices:**
 

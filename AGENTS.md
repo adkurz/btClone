@@ -21,7 +21,7 @@ Repository-wide instructions for Codex. The detailed product specification and p
 
 ## 3. Technology and maintainability
 
-- Use the plan's initial CPython 3.13 x64 / wxPython 4.2.5 baseline, native Windows controls, `uv`, SQLite, and Nuitka standalone packaging. Dependency or baseline changes need justification and compatibility evidence; do not silently upgrade the GUI framework.
+- Use CPython 3.14 x64 and the latest stable wxPython release (4.3.1 as verified on 2026-10-13), native Windows controls, `uv`, SQLite, and Nuitka standalone packaging. Recheck the latest stable wxPython release when setting up Phase 1 and pin the selected exact version in `uv.lock`. Verify native accessibility and packaging with that version; subsequent dependency updates require explicit lockfile changes and regression evidence.
 - Keep domain logic, application services, rclone integration, Windows adapters, persistence, and UI separate. Controllers stay thin. Use typed protocols, dataclasses/enums, and explicit dependency boundaries without a heavy framework.
 - Add type annotations to public interfaces and nontrivial models. Keep strict Pyright checking for core/domain/services. Aim for fewer than 300 logical lines per Python module; split modules above 400 unless a documented exception is justified.
 - Write useful docstrings and comments for public APIs, invariants, security decisions, concurrency, and Windows resource ownership. Avoid comments that merely repeat the code. Prefer clear names, focused functions, and explicit error types.
