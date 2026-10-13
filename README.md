@@ -23,8 +23,9 @@ uv run --locked python scripts/translations.py compile
 uv run --locked python -m rclone_manager
 ```
 
-The installation selector opens once per application start. Close it to use the
-compact Overview, and reopen it through **Tools > Installations** when needed.
+The installation selector opens at startup only when no rclone choice is saved
+or its revalidation fails. A valid saved choice is checked in the background
+without opening a dialog. Reopen selection through **Tools > Installations**.
 Browse for an existing rclone executable or explicitly use a verified candidate.
 Check again revalidates the saved path without reopening the selector. An invalid/missing
 selection is never silently replaced. WinFsp's installed runtime is checked

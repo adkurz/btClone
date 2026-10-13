@@ -13,6 +13,14 @@ checks; Phases 5–10 are not started.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused rclone-startup fix keeps a valid persisted executable selection
+in the background and opens Installations only for an absent choice or failed
+startup revalidation. Tools still opens the dialog; missing WinFsp alone does
+not. The full locked gate passed 657 tests with one skip and 93.27% overall
+coverage; the fresh Onedir package passed its requested startup/configuration
+gates. Phase statuses are unchanged. Fresh manual NVDA/JAWS acceptance of this
+startup refinement remains pending; see [UI layout evidence](UI_LAYOUT.md).
+
 The focused connection-setup refinement replaces per-field action choices with
 a native three-step assistant, direct editing and optional advanced settings.
 Phase 4 remains **Implementation complete — acceptance pending**; the changed

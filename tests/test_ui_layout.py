@@ -2,18 +2,34 @@
 
 import threading
 import time
+from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 import wx
 
 from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.models import Language
+from rclone_manager.domain.models import Assessment, Issue, Language, State
 from rclone_manager.infrastructure.activity import activity_logger
 from rclone_manager.infrastructure.dependencies import WindowsDependencies
 from rclone_manager.infrastructure.localization import Translation
 from rclone_manager.infrastructure.settings import SqliteSettings
 from rclone_manager.ui.controller import Controller
 from rclone_manager.ui.frame import MainFrame
+
+
+def pump(app, condition):
+    deadline = time.monotonic() + 8
+
+    def check():
+        if condition() or time.monotonic() >= deadline:
+            app.ExitMainLoop()
+        else:
+            wx.CallLater(10, check)
+
+    wx.CallLater(10, check)
+    app.MainLoop()
+    assert condition()
 
 
 @pytest.mark.native
@@ -29,19 +45,6 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
     view = frame.installation_window
     frame.Show()
 
-    def pump(condition):
-        deadline = time.monotonic() + 8
-
-        def check():
-            if condition() or time.monotonic() >= deadline:
-                app.ExitMainLoop()
-            else:
-                wx.CallLater(10, check)
-
-        wx.CallLater(10, check)
-        app.MainLoop()
-        assert condition()
-
     def menu(key):
         event = wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
         frame.GetEventHandler().ProcessEvent(event)
@@ -54,7 +57,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         assert not view.IsShown()
         owner.start()
         assert view.IsShown()
-        pump(lambda: not owner.busy)
+        pump(app, lambda: not owner.busy)
         assert not any(isinstance(child, wx.TextCtrl) for child in view.GetChildren())
         assert not any(
             isinstance(child, wx.TextCtrl) for child in frame.overview.GetChildren()
@@ -66,7 +69,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         # Rechecks and repeated start calls must not summon the selector again.
         owner.start()
         menu("refresh")
-        pump(lambda: not owner.busy)
+        pump(app, lambda: not owner.busy)
         assert not view.IsShown()
         frame.notebook.SetSelection(3)
         frame.language.SetFocus()
@@ -111,6 +114,87 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         assert inspected and owner.winfsp_details in inspected[0]
         assert wx.Window.FindFocus() == frame.summary_details
         assert not view.IsShown()
+    finally:
+        owner.timer.Stop()
+        owner.executor.shutdown(wait=True)
+        frame.Destroy()
+        for handler in logger.handlers:
+            handler.close()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize(
+    "state", [State.READY, State.MISSING, State.INVALID, State.FAILED]
+)
+def test_saved_selection_startup_only_opens_when_unusable(
+    workspace, external_rclone, language, state, monkeypatch
+):
+    cancel = threading.Event()
+    store = SqliteSettings(workspace)
+    initial = PreferencesService(store, WindowsDependencies(cancel))
+    selected = initial.select(external_rclone)
+    if state in {State.MISSING, State.INVALID}:
+        path = workspace / "unusable-rclone.exe"
+        if state == State.INVALID:
+            path.write_bytes(b"Invalid executable fixture")
+        selected = replace(selected, path=str(path))
+        store.save(replace(store.load(), selected=selected))
+    # Recreate both repository and service to exercise persisted startup state.
+    probe = WindowsDependencies(cancel)
+    if state == State.FAILED:
+        monkeypatch.setattr(
+            probe,
+            "rclone",
+            lambda path: Assessment(State.FAILED, Issue.TIMEOUT, path=path),
+        )
+    monkeypatch.setattr(
+        probe, "candidates", lambda: pytest.fail("A saved choice must not switch")
+    )
+    # Missing WinFsp alone must not summon the rclone selector.
+    monkeypatch.setattr(probe, "winfsp", lambda: Assessment(State.MISSING))
+    service = PreferencesService(SqliteSettings(workspace), probe)
+    logger = activity_logger(workspace)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(frame, service, logger, cancel, ())
+    owner.remotes = SimpleNamespace(
+        refresh=lambda: pytest.fail(
+            "Startup must check dependencies on the Remotes tab"
+        ),
+        enable=lambda: None,
+    )
+    view = frame.installation_window
+    frame.Show()
+    try:
+        assert frame.notebook.GetCurrentPage() == frame.remotes
+        frame.remotes.SetFocus()
+        focus = wx.Window.FindFocus()
+        owner.start()
+        assert not view.IsShown()  # Wait for the actual revalidation result.
+        pump(app, lambda: not owner.busy)
+        assert owner.selected.state == state
+        assert view.IsShown() == (state != State.READY)
+        assert owner.selected.path == selected.path
+        assert store.load().selected.path == selected.path
+        if state == State.READY:
+            assert wx.Window.FindFocus() == focus
+        else:
+            assert store.load().selected == selected
+            view.Close()
+            app.Yield()
+        owner.start()
+        assert not view.IsShown()
+        frame.notebook.SetSelection(1)
+        owner.refresh()
+        pump(app, lambda: not owner.busy)
+        assert not view.IsShown()  # Dismissal survives subsequent discovery results.
+        event = wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["installations"])
+        frame.GetEventHandler().ProcessEvent(event)
+        assert view.IsShown() and frame.installation_window is view
     finally:
         owner.timer.Stop()
         owner.executor.shutdown(wait=True)

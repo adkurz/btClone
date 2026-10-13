@@ -66,8 +66,10 @@ modification is implemented.
 Native literal English messages/German translations cover consent, progress,
 errors, repair and restart. Native labels precede inputs; ordinary status is
 wrapping native static text with selectable evidence available through Details,
-and background updates never steal focus. The selector opens once at startup
-and subsequently through Tools; see [UI refinement](../UI_LAYOUT.md).
+and background updates never steal focus. Startup opens the selector only for an
+absent choice or failed saved-executable revalidation; valid choices are checked
+in the background. Missing WinFsp alone does not open it. The dialog remains
+available through Tools; see [UI refinement](../UI_LAYOUT.md).
 Byte counts are actual measurements, and an
 unknown total stays unknown. MSI is an independently accessible external UI;
 its acceptance must be checked directly, including UAC and license review.

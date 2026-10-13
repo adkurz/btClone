@@ -15,10 +15,13 @@ version, language, scale and high-contrast mode for each run. Use isolated state
    instructions, Activity and Preferences. Decline/cancel the picker; focus must
    return predictably. There must be no future remote/mount/transfer/tray screens.
 3. Select a real x64 executable via the native picker. Review/copy its path,
-   version and verification details. Restart and confirm the selection survives.
+   version and verification details. Restart and confirm the selection survives
+   without a selection dialog or background focus change. Tools > Installations
+   must still open it. Missing WinFsp alone must not summon the rclone selector.
 4. Choose an invalid executable. Hear the translated error summary; select/copy
    details, close the dialog and verify focus restoration. Handle a saved path
-   that disappears without silently switching programs.
+   that disappears: startup must open the selector without silently switching
+   programs. Dismiss it, recheck and verify it stays dismissed.
 5. Navigate candidates with arrows/Home/End. Hear path/version/state/selection.
    Enter reviews details. Right-click, Shift+F10 and Menu must offer equivalent
    actions for the clicked/focused row; empty space must not target another row.

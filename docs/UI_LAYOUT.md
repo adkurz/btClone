@@ -1,5 +1,46 @@
 # Compact installation UI
 
+## Saved rclone selection at startup (2026-10-13)
+
+The saved executable is revalidated on the serialized worker at every launch.
+An absent choice opens Installations immediately; a missing, invalid or failed
+saved-executable check opens it after the result. A ready saved choice leaves
+the main window and focus alone. Startup discovery runs independently of the
+active Remotes tab. Selection remains explicit, persists through SQLite, and
+never falls back to a different PATH candidate. Missing WinFsp alone leaves the
+selector hidden; its unavailable status remains in Overview and Details.
+Dismissed dialogs stay dismissed during later rechecks, and Tools can reopen them.
+
+Focused verification:
+
+- `uv run --locked python scripts/check.py`: complete local locked gate passed;
+  **657 passed, 1 skipped in 1489.41s**, 93.27% overall coverage, every non-UI
+  module meets its 95% requirement. Ruff lint/format, strict Pyright,
+  compatibility policy, Babel check/compile (**374** German messages), Bandit
+  (no medium/high findings) and dependency audit passed. Evidence:
+  `target/rclone-startup-check.log`.
+- `uv run --locked pytest -q tests/test_ui_layout.py tests/test_native.py tests/test_services.py tests/test_entrypoint.py tests/test_installation_ui.py`:
+  **27 passed in 35.23s**. Real native English/German controls, SQLite reload,
+  external rclone validation, missing/invalid executables, injected timeout,
+  unchanged saved-path authority, background focus and menu/dismissal checks.
+- `uv run --locked python scripts/package.py --smoke --output-dir dist/rclone-startup-2026-10-13`:
+  fresh Onedir build and all requested artifact/startup/configuration gates passed,
+  including two language starts, three catalog-recovery starts, four plaintext
+  and four encrypted configuration starts, helper rejection/cross-identity checks
+  and four cold remote metadata/identity probes. No incomplete marker remains.
+  Evidence: `target/rclone-startup-package.log` and
+  `dist/rclone-startup-2026-10-13/package-evidence.json`.
+- `git diff --check`: passed; changes remain uncommitted.
+
+No user-facing messages, credential/storage policy or phase boundaries changed.
+Existing English/German messages cover the changed flow. Fresh physical-keyboard
+NVDA/JAWS startup acceptance, scaling/high contrast and clean-machine acceptance
+were not run. Verify a valid saved choice stays hidden with unchanged focus,
+an unusable choice opens the selector with actionable status, dismissal remains
+effective, and Tools reopens it in both languages. The package is unsigned.
+
+## Retained layout and earlier evidence
+
 Current tab order after the focused 2026-10-13 follow-up: **Remotes**, Overview,
 Activity, Preferences. Remotes is selected initially. Activity/Preferences menu
 commands and remote Help resolve the actual page; the visible installation
@@ -18,10 +59,13 @@ Phases 3–10 remain not started.
 
 ## Behavior
 
-The native installation selector opens once per application start. Close or
-Escape hides it and returns focus to the invoking control. Tools > Installations
-reopens the same dialog; discovery, selection results and installation
-reconciliation do not reopen it. Closing the selector does not cancel a worker
+The native installation selector opens at startup only without a saved rclone
+choice or when that exact executable fails revalidation. Valid saved choices
+are checked in the background, including on the initially selected Remotes tab,
+without showing the selector or moving focus. Missing WinFsp alone does not
+open it. Close or Escape hides it and returns focus to the invoking control.
+Tools > Installations reopens the same dialog; subsequent discovery, selection
+results and installation reconciliation do not reopen it. Closing the selector does not cancel a worker
 or an external Windows installer. Closing the application retains its existing
 bounded cancellation/journal behavior.
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Open rclone installation selection at startup only without a saved choice or
+  when its executable fails revalidation. Keep valid selections in the background
+  and retain Tools > Installations, exact-path checks and dismissal behavior.
+  Add English/German native restart, missing/invalid/timeout and focus regressions.
+
 - Use native, non-editable dropdown lists for Vendor and every suggested-value
   option. Preserve saved/custom defaults and allow nonexclusive custom values
   through labelled field Details, with German translation and native regressions.

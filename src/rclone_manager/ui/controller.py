@@ -56,6 +56,7 @@ class Controller:
         self.frame = frame
         self.view = frame.installation_window
         self.started = False
+        self.startup_discovery = False
         self.winfsp_details = ""
         self.service = service
         self.logger = logger
@@ -137,12 +138,14 @@ class Controller:
                 frame.GetMenuBar().Enable(frame.actions[key], False)
 
     def start(self) -> None:
-        """Show the selector once per launch, independently of later discovery results."""
+        """Revalidate the saved choice; show selection only when it needs attention."""
         if self.started:
             return
         self.started = True
-        self.open_installations()
-        self.refresh()
+        self.startup_discovery = True
+        if self.selected is None:
+            self.open_installations()
+        self._discover()
 
     def open_installations(self, event: wx.Event | None = None) -> None:
         self.view.open()
@@ -267,7 +270,7 @@ class Controller:
             self.remotes.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
-        # The visible installation selector owns rechecks, including startup.
+        # The visible installation selector owns user-requested rechecks.
         if (
             not self.view.IsShown()
             and self.frame.notebook.GetCurrentPage() == self.frame.remotes
@@ -275,6 +278,10 @@ class Controller:
         ):
             self.remotes.refresh()
             return
+        self._discover()
+
+    def _discover(self) -> None:
+        """Check dependencies even when startup leaves the selector hidden."""
 
         def work() -> Discovery:
             if self.installations:
@@ -304,6 +311,11 @@ class Controller:
         self.view.winfsp.set_text(message)
         self.frame.winfsp_status.set_text(message)
         self._row(None)
+
+        if self.startup_discovery:
+            self.startup_discovery = False
+            if self.selected is not None and self.selected.state != State.READY:
+                self.open_installations()
 
         if self.configuration:
             self.configuration.dependency_changed()
