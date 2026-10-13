@@ -21,7 +21,10 @@ Phase 4 Onedir build, never production cloud data.
    Check plaintext with unavailable unlock storage and encrypted restart.
 2. Use Ctrl+N/Remote > Add connection for local, WebDAV, SFTP and FTP. Traverse
    Name, Connection settings and Review and save using Back/Next, Tab/Shift+Tab
-   and Enter. Expand advanced settings only when needed. Check persistent field
+   and Enter. Toggle "Schow advanced settings" / "Erweiterte Einstellungen anzeigen"
+   with Space. Confirm checkbox role, name and checked/unchecked state, retained
+   focus, hidden fields skipped by Tab, and preserved input after showing them again.
+   Check persistent field
    labels, role/state/value, German expansion and explicitly English field Details.
 3. Exercise direct edits, reverting to the initial value, field Details removal
    and its reversal, and Ctrl+E. Stored secrets remain blank/protected;
@@ -30,8 +33,8 @@ Phase 4 Onedir build, never production cloud data.
    Include upstream-sensitive host/user identifiers and existing credential/signed
    URLs: leaving them blank preserves their hidden values; a safe replacement works.
    Review shows changed/removed field names without values or passwords. Back
-   retains input, Cancel never submits, and invalid advanced fields expand the
-   section with selectable, value-free errors. Field Details cancellation must
+   retains input, Cancel never submits, and invalid advanced fields select the
+   checkbox and reveal the section with selectable, value-free errors. Field Details cancellation must
    preserve any existing removal decision and restore focus predictably.
    For read-only files, verify disabled mutations and available Details/test/reload.
 4. Complete and separately cancel step-by-step setup. Cancellation preserves live

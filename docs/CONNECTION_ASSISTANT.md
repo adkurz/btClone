@@ -18,8 +18,12 @@ choice or omits a new field. Required values/defaults still undergo validation.
 Compact field Details expose selectable English upstream help and explicit
 saved-value removal/reversal. Pending removal is shown beside the field.
 
-Advanced settings start collapsed. Invalid advanced input expands them and names
-the failing field in a selectable, value-free error. The review lists changed
+Advanced settings start hidden behind a native Windows checkbox, labelled
+"Schow advanced settings" in English (the user-requested spelling) and
+"Erweiterte Einstellungen anzeigen" in German. Toggling preserves values and
+keeps focus on the checkbox. Invalid advanced input selects the checkbox,
+reveals the fields and names the failing field in a selectable, value-free error.
+The review lists changed
 and removed field names, never option values or credentials. Additional provider
 questions are an advanced creation option. Cancelling the form submits nothing;
 cancelling a continuation still invokes the existing candidate-abort service.
@@ -77,6 +81,35 @@ No dependency/lockfile changes, external payloads, commit or publication.
 
 The full historical 620-test coverage gate has not been rerun for this UI-only
 change; current results do not replace the original Phase 4 coverage evidence.
+
+## Native advanced-settings checkbox follow-up
+
+Focused accessibility fix on 2026-10-13. `wx.CheckBox` and a hidden `wx.Panel`
+replace `wx.CollapsiblePane`; the native control supplies its checkbox role,
+label and checked state. Validation reveals advanced fields and synchronizes
+the checkbox. Existing configuration services and secret handling are unchanged.
+POT/PO catalogs are refreshed and the German MO is compiled locally.
+
+- `uv run --locked pytest -q tests/test_remote_assistant.py tests/test_remote_native.py -k 'not real_remote'`:
+  **15 passed, 4 deselected in 2.10 seconds**. English/German create/edit tests
+  verify the real Windows `Button` class with `BS_CHECKBOX` style, native
+  `BM_CLICK` activation and `BM_GETCHECK` state, initial hidden fields, repeated
+  show/hide, retained focus/input/provider-question selection and Back/Next.
+  Existing advanced-validation, cancellation and preservation regressions pass.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`:
+  passed (180 files formatted); `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed, **373 validated German messages**.
+- `uv run --locked python scripts/rclone_policy.py`: passed.
+- `uv run --locked bandit -r src -ll`: no medium/high findings, seven low
+  findings. Rerun outside the sandbox after a uv-cache access-denied error.
+- `git diff --check`: passed; changes remain uncommitted.
+
+The full suite/coverage gate, real-rclone workflows, dependency audit, fresh
+package build and manual NVDA/JAWS/physical-keyboard/scaling/high-contrast checks
+were not rerun for this focused fix. Earlier package results above describe the
+earlier artifact, which does not contain this checkbox change. Phase 4 remains
+**Implementation complete — acceptance pending**.
 
 ## Manual acceptance
 

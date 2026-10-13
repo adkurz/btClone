@@ -59,27 +59,27 @@ class RemoteForm(wx.Dialog):
         )
         notice.Wrap(self.FromDIP(590))
         settings.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
-        # Construct the advanced pane after basic controls to preserve tab order.
+        # Construct the checkbox and advanced panel after basic controls for tab order.
         self.inputs: dict[tuple[str, str], OptionInput] = {}
         self.holders: dict[tuple[str, str], wx.Panel] = {}
         for field in editor.provider.options:
             if not field.advanced and not field.hidden:
                 self.add_field(self.pages[1], settings, field)
-        self.advanced = wx.CollapsiblePane(
-            self.pages[1], label=_("&Advanced settings"), style=wx.CP_NO_TLW_RESIZE
-        )
+        self.advanced = wx.CheckBox(self.pages[1], label=_("Schow advanced settings"))
+        settings.Add(self.advanced, 0, wx.ALL, 8)
+        self.advanced_panel = wx.Panel(self.pages[1])
         advanced_layout = wx.BoxSizer(wx.VERTICAL)
         for field in editor.provider.options:
             if field.advanced and not field.hidden:
-                self.add_field(self.advanced.GetPane(), advanced_layout, field)
+                self.add_field(self.advanced_panel, advanced_layout, field)
         self.ask_all = wx.CheckBox(
-            self.advanced.GetPane(), label=_("Ask additional provider questions")
+            self.advanced_panel, label=_("Ask additional provider questions")
         )
         self.ask_all.Show(editor.remote is None)
         advanced_layout.Add(self.ask_all, 0, wx.ALL, 8)
-        self.advanced.GetPane().SetSizer(advanced_layout)
-        settings.Add(self.advanced, 0, wx.EXPAND | wx.ALL, 8)
-        self.advanced.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, self.variants)
+        self.advanced_panel.SetSizer(advanced_layout)
+        settings.Add(self.advanced_panel, 0, wx.EXPAND | wx.ALL, 8)
+        self.advanced.Bind(wx.EVT_CHECKBOX, self.variants)
         self.pages[1].SetSizer(settings)
         review_layout = wx.BoxSizer(wx.VERTICAL)
         review_layout.Add(
@@ -158,7 +158,8 @@ class RemoteForm(wx.Dialog):
         for key, input_ in self.inputs.items():
             self.holders[key].Show(input_.option.applies_to(self.variant()))
             input_.control.Enable(not input_.remove_saved)
-        self.advanced.GetPane().Layout()
+        self.advanced_panel.Show(self.advanced.GetValue())
+        self.advanced_panel.Layout()
         self.pages[1].Layout()
         self.pages[1].FitInside()
         self.Layout()
@@ -280,7 +281,7 @@ class RemoteForm(wx.Dialog):
                     option_label(self.invalid_input.option, self._) + "\n" + message
                 )
                 if self.invalid_input.option.advanced:
-                    self.advanced.Expand()
+                    self.advanced.SetValue(True)
                     self.variants()
             self.error.ChangeValue(message)
             self.error_label.Show()

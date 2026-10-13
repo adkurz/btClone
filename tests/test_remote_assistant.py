@@ -3,6 +3,8 @@
 from uuid import uuid4
 
 import pytest
+import win32con
+import win32gui
 import wx
 
 from rclone_manager.domain.models import Language, OperationError
@@ -71,7 +73,7 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
         form.name.ChangeValue("my-storage")
         click(form.next)
         assert form.step == 1
-        assert form.advanced.IsCollapsed()
+        assert not form.advanced.GetValue()
         assert not form.inputs["port", ""].control.IsShownOnScreen()
         assert all(input_.control.IsEnabled() for input_ in form.inputs.values())
         click(form.next)
@@ -146,7 +148,7 @@ def test_advanced_invalid_value_and_cancel(app):
         form.inputs["port", ""].control.ChangeValue("70000")
         click(form.next)
         assert form.step == 1 and form.error.IsShown()
-        assert not form.advanced.IsCollapsed()
+        assert form.advanced.GetValue() and form.advanced_panel.IsShown()
         assert "Port" in form.error.GetValue()
         form.inputs["port", ""].control.ChangeValue("8443")
         form.collect()
@@ -156,6 +158,60 @@ def test_advanced_invalid_value_and_cancel(app):
         assert form.ShowModal() == wx.ID_CANCEL
         form.inputs["pass", ""].clear()
         assert form.inputs["pass", ""].value() == ""
+    finally:
+        form.dispose()
+        parent.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("editing", [False, True])
+def test_native_advanced_checkbox_visibility_and_retained_input(app, language, editing):
+    parent = wx.Frame(None)
+    form = RemoteForm(parent, editor(editing=editing), Translation(language).gettext)
+    try:
+        if not editing:
+            form.name.ChangeValue("new-storage")
+        form.Show()
+        form.show_step(1)
+        app.Yield()
+        checkbox = form.advanced
+        assert isinstance(checkbox, wx.CheckBox)
+        assert checkbox.GetLabel() == (
+            "Erweiterte Einstellungen anzeigen"
+            if language == Language.GERMAN
+            else "Schow advanced settings"
+        )
+        # Check the actual Windows control, rather than only the Python wrapper.
+        assert win32gui.GetClassName(checkbox.GetHandle()) == "Button"
+        assert (
+            win32gui.GetWindowLong(checkbox.GetHandle(), win32con.GWL_STYLE) & 0xF
+            == win32con.BS_CHECKBOX
+        )
+        assert not checkbox.GetValue() and not form.advanced_panel.IsShown()
+        field = form.inputs["port", ""].control
+        assert not field.IsShownOnScreen()
+        for checked in (True, False, True):
+            checkbox.SetFocus()
+            win32gui.SendMessage(checkbox.GetHandle(), win32con.BM_CLICK, 0, 0)
+            app.Yield()
+            assert checkbox.GetValue() == checked
+            assert win32gui.SendMessage(
+                checkbox.GetHandle(), win32con.BM_GETCHECK, 0, 0
+            ) == (win32con.BST_CHECKED if checked else win32con.BST_UNCHECKED)
+            assert form.advanced_panel.IsShown() == checked
+            assert field.IsShownOnScreen() == checked
+            assert wx.Window.FindFocus() == checkbox
+            if checked:
+                field.ChangeValue("8443")
+                form.ask_all.SetValue(True)
+            assert field.GetValue() == "8443"
+            assert form.ask_all.GetValue()
+        click(form.back)
+        click(form.next)
+        assert form.step == 1 and checkbox.GetValue()
+        assert field.GetValue() == "8443" and field.IsShownOnScreen()
     finally:
         form.dispose()
         parent.Destroy()

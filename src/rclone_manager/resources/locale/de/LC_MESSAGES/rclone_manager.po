@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 21:49+0200\n"
+"POT-Creation-Date: 2026-10-13 22:10+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:167 ui/controller.py:449
+#: main.py:167 ui/controller.py:466
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:172 ui/controller.py:452
+#: main.py:172 ui/controller.py:469
 msgid "Details"
 msgstr "Details"
 
@@ -650,54 +650,54 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:171
+#: ui/controller.py:183
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:240 ui/frame.py:96
+#: ui/controller.py:252 ui/frame.py:96
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:302
+#: ui/controller.py:319
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:336
+#: ui/controller.py:353
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:359
+#: ui/controller.py:376
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:360
+#: ui/controller.py:377
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:379
+#: ui/controller.py:396
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:380
+#: ui/controller.py:397
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:414
+#: ui/controller.py:431
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 "Einstellungen gespeichert. Schließen und öffnen Sie die Anwendung erneut,"
 " um die Sprache anzuwenden."
 
-#: ui/controller.py:451
+#: ui/controller.py:468
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:463
+#: ui/controller.py:480
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:465
+#: ui/controller.py:482
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -709,7 +709,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:468
+#: ui/controller.py:485
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -725,11 +725,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:470
+#: ui/controller.py:487
 msgid "Keyboard shortcuts"
 msgstr "Tastenkombinationen"
 
-#: ui/controller.py:481
+#: ui/controller.py:498
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1790,9 +1790,9 @@ msgstr ""
 "gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
 "Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:69
-msgid "&Advanced settings"
-msgstr "&Erweiterte Einstellungen"
+#: ui/remote_form.py:68
+msgid "Schow advanced settings"
+msgstr "Erweiterte Einstellungen anzeigen"
 
 #: ui/remote_form.py:76
 msgid "Ask additional provider questions"
@@ -1818,7 +1818,7 @@ msgstr "Hilfe zur Remote-Einrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:108 ui/remote_form.py:186
+#: ui/remote_form.py:108 ui/remote_form.py:187
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -1826,28 +1826,28 @@ msgstr "&Weiter"
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/remote_form.py:169 ui/remotes_panel.py:35
+#: ui/remote_form.py:170 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/remote_form.py:170
+#: ui/remote_form.py:171
 msgid "Connection settings"
 msgstr "Verbindungseinstellungen"
 
-#: ui/remote_form.py:171
+#: ui/remote_form.py:172
 msgid "Review and save"
 msgstr "Prüfen und speichern"
 
-#: ui/remote_form.py:174
+#: ui/remote_form.py:175
 #, python-format
 msgid "Step %(number)s of 3: %(title)s"
 msgstr "Schritt %(number)s von 3: %(title)s"
 
-#: ui/remote_form.py:186
+#: ui/remote_form.py:187
 msgid "&Save connection"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:251
+#: ui/remote_form.py:252
 #, python-format
 msgid ""
 "Connection: %(name)s\n"
@@ -1856,29 +1856,29 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Speicheranbieter: %(provider)s"
 
-#: ui/remote_form.py:256
+#: ui/remote_form.py:257
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:258
+#: ui/remote_form.py:259
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:260
+#: ui/remote_form.py:261
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:261
+#: ui/remote_form.py:262
 msgid "None"
 msgstr "Keine"
 
-#: ui/remote_form.py:265
+#: ui/remote_form.py:266
 msgid "Additional provider questions will follow after saving."
 msgstr "Nach dem Speichern können weitere Fragen des Anbieters folgen."
 
-#: ui/remote_form.py:268
+#: ui/remote_form.py:269
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -1887,7 +1887,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:276
+#: ui/remote_form.py:277
 msgid ""
 "Review the connection name and required fields, choices or numeric "
 "ranges. No changes have been saved."

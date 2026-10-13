@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Replace the connection assistant's advanced-settings expander with a native
+  checkbox, localized as "Erweiterte Einstellungen anzeigen" in German.
+  Preserve input when hiding fields; select the checkbox on advanced validation errors.
+
 - Move Remotes to the first, initially selected tab. Keep Activity/Preferences
   shortcuts and context-sensitive help bound to their actual pages.
 
