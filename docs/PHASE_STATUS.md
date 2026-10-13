@@ -13,6 +13,12 @@ checks; Phases 5–10 are not started.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused configuration-dialog refinement places initial focus on the read-only
+current-configuration details on every opening. Four native English/German tests,
+Ruff, Pyright, catalog validation/compilation and Bandit passed. Fresh packaged and
+manual screen-reader acceptance remain unrun; phase statuses are unchanged. See
+[configuration accessibility evidence](PHASE3_ACCESSIBILITY.md).
+
 The focused rclone-startup fix keeps a valid persisted executable selection
 in the background and opens Installations only for an absent choice or failed
 startup revalidation. Tools still opens the dialog; missing WinFsp alone does

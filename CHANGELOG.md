@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Focus the read-only current-configuration details when opening or reopening
+  configuration management. Keep background refreshes from moving keyboard focus.
+
 - Open rclone installation selection at startup only without a saved choice or
   when its executable fails revalidation. Keep valid selections in the background
   and retain Tools > Installations, exact-path checks and dismissal behavior.

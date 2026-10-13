@@ -117,7 +117,7 @@ class ConfigurationDialog(wx.Dialog):
     def open(self) -> None:
         self.Show()
         self.Raise()
-        self.buttons["default"].SetFocus()
+        self.details.SetFocus()
 
     def _close(self, event: wx.CloseEvent) -> None:
         self.Hide()

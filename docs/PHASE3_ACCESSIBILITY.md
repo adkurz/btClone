@@ -10,9 +10,25 @@ details/remote lists, selectable read-only paths, worker delivery and stable foc
 They do not establish NVDA/JAWS acceptance. Run this script on the **packaged**
 build using only disposable configs and isolated test credential targets.
 
+Focused initial-focus refinement (2026-10-13): opening and reopening configuration
+management focuses the read-only current-configuration details. Native regressions
+cover the empty and active selection, selectable text, and focus preservation on
+details/remote-list controls during worker updates, in English and German.
+`uv run --locked pytest -q tests/test_config_native.py` passed all four tests.
+`uv run --locked ruff check .`, `uv run --locked ruff format --check .`,
+`uv run --locked pyright`, `uv run --locked python scripts/translations.py check`,
+`uv run --locked python scripts/translations.py compile`, and
+`uv run --locked bandit -r src -ll` passed (374 catalog messages; no medium/high
+security findings). No new UI messages or credential/storage changes were needed.
+The full quality gate, fresh package, and manual keyboard/NVDA/JAWS/scaling/high
+contrast checks were not rerun for this refinement; phase acceptance is unchanged.
+
 1. Select an external rclone through Tools > Installations. Open Tools >
-   Configuration by keyboard. Confirm the default action, labels, path/source,
-   actual protection, access and approved location context are reviewable/copyable.
+   Configuration by keyboard. Confirm initial focus is on the read-only current
+   configuration details, including after closing and reopening the dialog.
+   Verify its label, path/source, actual protection, access and approved location
+   context are reviewable/copyable. Tab to the actions; background refreshes must
+   preserve the user's focus.
 2. Use rclone configuration: review/consent to its original path. Test plaintext
    without any unlock prompt, then encrypted with the existing-password consent.
    Verify masked role/state/value without password leakage in ordinary speech.

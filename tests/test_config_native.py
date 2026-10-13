@@ -180,6 +180,8 @@ def test_native_configuration_worker_labels_focus_and_localization(
     config = controller.configuration
     config.open()
     try:
+        app.Yield()
+        assert wx.Window.FindFocus() == config.view.details
         assert config.view.GetTitle() == (
             "Konfiguration" if language == Language.GERMAN else "Configuration"
         )
@@ -190,7 +192,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
         write_private(
             source, b"[local]\ntype = local\nsecret = never-show-option-values\n"
         )
-        config.view.details.SetFocus()
         focus = wx.Window.FindFocus()
         thread_ids = []
 
@@ -211,6 +212,23 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert str(source) in config.view.details.GetValue()
         assert config.view.buttons["reload"].IsEnabled()
         assert config.view.details.GetWindowStyle() & wx.TE_READONLY
+        config.view.details.SelectAll()
+        assert (
+            config.view.details.GetStringSelection() == config.view.details.GetValue()
+        )
+        config.view.buttons["choose"].SetFocus()
+        assert config.view.Close()
+        app.Yield()
+        assert not config.view.IsShown()
+        config.open()
+        app.Yield()
+        assert wx.Window.FindFocus() == config.view.details
+        assert str(source) in config.view.details.GetValue()
+        config.view.remotes.SetFocus()
+        controller.submit(service.reload, config.render, "configuration")
+        pump(app, lambda: not controller.busy)
+        assert errors == []
+        assert wx.Window.FindFocus() == config.view.remotes
     finally:
         frame.Close()
         app.Yield()
