@@ -73,6 +73,10 @@ encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.
 The selected executable's real help/usage and password-command support gate
 conversion availability. No speculative minimum version is inferred.
+The compatibility registry's 1.75.2 minimum is the lowest recorded complete
+Phase 3 integration baseline, not an inferred upstream minimum or version-only
+launch gate. See [registry semantics](../../compatibility/README.md). Other
+versions retain the same executable and per-operation validation requirements.
 
 For an existing target, hold all resolved ancestors and the target itself with
 Windows write/delete sharing denied. Compare its current bytes before writing
@@ -119,6 +123,15 @@ See [Phase 3 verification](../PHASE3_VALIDATION.md) for actual commands and manu
 gates. Fresh-login, packaged NVDA/JAWS, clean-machine and native link acceptance
 remain distinct from successful automatic tests. No Phase 4 remote-editing UI,
 mount, transfer or scheduling workflow is introduced.
+
+The local security coverage gate measures all production Python files, including
+unimported namespace adapters, and requires 95% per domain/service/adapter/helper
+module and 85% overall. Native ABI fault fixtures assert ownership, redaction and
+durable recovery rather than weakening failure checks. The installer-helper
+JSON boundary rejects non-object replies and wrongly typed fields as unknown
+outcomes, preserving the existing no-repeat journal policy. See
+[coverage verification](../SECURITY_COVERAGE_VALIDATION.md); coverage does not
+replace the manual/native acceptance above.
 
 Primary references: [rclone config file](https://rclone.org/commands/rclone_config_file/),
 [versioned config RC source](https://github.com/rclone/rclone/blob/v1.75.1/fs/config/rc.go),

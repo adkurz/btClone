@@ -1,6 +1,8 @@
 """Packaging policy and failure preservation; actual builds use package --smoke."""
 
+import hashlib
 import importlib.util
+import json
 import subprocess
 import sys
 import zipfile
@@ -10,8 +12,9 @@ import pytest
 
 
 @pytest.fixture
-def packager():
+def packager(monkeypatch):
     script = Path(__file__).resolve().parents[1] / "scripts/package.py"
+    monkeypatch.syspath_prepend(str(script.parent))
     spec = importlib.util.spec_from_file_location("package_gate", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -33,11 +36,66 @@ def artifact(tmp_path):
         path.write_bytes(b"test-only-resource")
     with zipfile.ZipFile(tmp_path / "_internal/base_library.zip", "w") as archive:
         archive.writestr("encodings/__init__.pyc", b"test-only-bytecode")
+    policy = tmp_path / "compatibility/rclone.json"
+    policy.parent.mkdir()
+    policy.write_bytes(
+        (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
+    )
     return tmp_path
 
 
 def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
-    assert packager.check_artifact(artifact) == {"files": 7}
+    assert packager.check_artifact(artifact) == {"files": 8}
+
+
+def test_package_policy_is_bound_to_manifest_and_preserved_on_mismatch(
+    packager, artifact
+):
+    policy = artifact / "compatibility/rclone.json"
+    manifest = artifact / "build-manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "rclone_compatibility": {
+                    "path": "compatibility/rclone.json",
+                    "sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 9}
+    changed = policy.read_bytes() + b"\n"
+    policy.write_bytes(changed)
+    with pytest.raises(ValueError, match="build manifest"):
+        packager.check_artifact(artifact, require_manifest=True)
+    assert policy.read_bytes() == changed
+    manifest.unlink()
+    with pytest.raises(ValueError, match="Missing compatibility build manifest"):
+        packager.check_artifact(artifact, require_manifest=True)
+    assert policy.read_bytes() == changed
+
+
+def test_invalid_package_policy_is_rejected(packager, artifact):
+    policy = artifact / "compatibility/rclone.json"
+    policy.write_text('{"schema_version": 1}', encoding="utf-8")
+    with pytest.raises(ValueError, match="schema"):
+        packager.check_artifact(artifact)
+
+
+def test_invalid_source_policy_blocks_build_before_reserving_output(
+    packager, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(packager, "ROOT", tmp_path)
+    (tmp_path / "compatibility").mkdir()
+    (tmp_path / "compatibility/rclone.json").write_text(
+        '{"schema_version": 1}', encoding="utf-8"
+    )
+    output = tmp_path / "rejected"
+    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
+    with pytest.raises(ValueError, match="schema"):
+        packager.main()
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("failed", [False, True])
@@ -124,6 +182,7 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp314-win_amd64.pyd",
         "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo",
+        "compatibility/rclone.json",
     ],
 )
 def test_missing_runtime_is_rejected(packager, artifact, name):
@@ -168,6 +227,17 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
 ):
     output = tmp_path / "failed"
     monkeypatch.setattr(packager, "ROOT", tmp_path)
+    (tmp_path / "compatibility").mkdir()
+    (tmp_path / "compatibility/rclone.json").write_bytes(
+        (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
+    )
+    for record in json.loads(
+        (tmp_path / "compatibility/rclone.json").read_text(encoding="utf-8")
+    )["tested_versions"]:
+        for reference in record["evidence"]:
+            evidence = tmp_path / reference
+            evidence.parent.mkdir(parents=True, exist_ok=True)
+            evidence.write_text("Test-only repository evidence", encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
 
     def fail(*args, **kwargs):

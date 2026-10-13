@@ -1,12 +1,47 @@
 {
-  "schema_version": 1,
-  "scope": "Phase 1 external executable discovery only",
-  "minimum_api_version": null,
+  "schema_version": 2,
+  "scope": "Windows amd64 external rclone integration through Phase 3",
+  "minimum_api_version": "1.75.2",
+  "minimum_api_version_meaning": "Lowest recorded version with the complete verified Phase 3 capability set; not the earliest upstream implementation or a runtime version cutoff.",
+  "runtime_policy": "Validate the selected executable and the actual operation/protection prerequisites. A recorded version never bypasses probes; an unlisted, older or newer version is not automatically rejected. Never switch, update or downgrade the selected executable implicitly.",
   "required_probe": {"command": ["version"], "platform": "windows", "architecture": "amd64"},
+  "capabilities_verified": ["executable_discovery", "config_discovery", "config_management", "encryption", "authenticated_rc", "password_helper", "config_recovery"],
+  "capability_expectations": {
+    "executable_discovery": "Bounded version invocation, Windows amd64 PE/platform validation and held executable/hash revalidation; a version probe alone establishes no configuration capability or provenance.",
+    "config_discovery": "config file --ask-password=false without manager --config; preserve approved location inputs, reject nonpersistent/malformed results and require review of changed defaults.",
+    "config_management": "Phase 3 direct-use/create/import/reload/save/export in both modes, with frozen absolute --config paths and unknown/token/crypt field preservation. Adapter-level local RC create/update tests do not establish the later provider-driven remote UI.",
+    "encryption": "Actual config encryption set/remove, encrypted password rotation and target-mode/field validation. Verify command help and password-command support before conversion; unchanged plaintext requires no credential backend or helper.",
+    "authenticated_rc": "Loopback-only rcd, OS-assigned port, random htpasswd authentication, bounded JSON and unauthenticated-request rejection in both modes. Tested routes: core/version, config/dump, config/create and config/update.",
+    "password_helper": "Registered immutable Windows credential references, same-user local WinVaultKeyring persistence and private UTF-8 stdout pipe. Source and windowed package delivery, missing/deleted entry rejection and old/new UUID/generation routing verified.",
+    "config_recovery": "Mode-preserving backups, verified restore, retained encrypted generations, observable conflict rejection and explicit exact-byte reconciliation; no automatic overwrite or protection downgrade. Independent writers must stop during a confirmed mutation."
+  },
   "tested_versions": [
-    {"version": "1.75.1", "platform": "windows", "architecture": "amd64", "date": "2026-10-13", "evidence": "docs/PHASE1_VALIDATION.md"}
+    {
+      "version": "1.75.1", "platform": "windows", "architecture": "amd64", "date": "2026-10-13",
+      "capabilities_verified": ["executable_discovery"],
+      "evidence": ["docs/PHASE1_VALIDATION.md", "docs/PHASE2_VALIDATION.md"],
+      "notes": "Historical dependency probe and isolated assisted-install evidence. Versioned Phase 3 API source inspection alone is not full integration evidence for this version."
+    },
+    {
+      "version": "1.75.2", "platform": "windows", "architecture": "amd64", "date": "2026-10-13",
+      "capabilities_verified": ["executable_discovery", "config_discovery", "config_management", "encryption", "authenticated_rc", "password_helper", "config_recovery"],
+      "evidence": [
+        "docs/PHASE3_VALIDATION.md", "tests/test_config_discovery.py", "tests/test_configurations.py",
+        "tests/test_config_copy.py", "tests/test_config_credentials.py", "tests/test_config_helpers.py",
+        "tests/test_config_recovery.py", "tests/test_config_safety.py", "scripts/verify_config_package.py"
+      ],
+      "source_modes": ["rclone_default", "explicit_path", "managed_private"],
+      "protection_modes": ["plaintext", "encrypted"],
+      "acceptance": "Implementation complete — acceptance pending",
+      "notes": "Actual version output is authoritative; the installed directory still contains 1.75.1 in its name. Source/native integration and packaged plaintext/encrypted restart/helper evidence are recorded separately from manual acceptance."
+    }
   ],
-  "capabilities_not_verified": ["config_discovery", "config_management", "encryption", "authenticated_rc", "mounting"],
+  "capabilities_not_verified": ["provider_remote_workflows", "oauth_token_refresh", "crypt_content_operations", "mounting", "transfers", "scheduling"],
+  "acceptance_pending": [
+    "Packaged physical-keyboard NVDA/JAWS, scaling and high contrast",
+    "Fresh same-user Windows login, other-account and clean-machine checks",
+    "Native symlink integration requiring unavailable Windows privilege"
+  ],
   "bundled_executable": false,
-  "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity."
+  "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity. Reviewed assisted-install artifact provenance belongs to resources/dependency_sources.json."
 }

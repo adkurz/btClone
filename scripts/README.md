@@ -1,10 +1,17 @@
 # Development scripts
 
 - `check.py`: fail-fast locked Ruff/Pyright/tests/catalog/security/dependency gate.
+- `check_coverage.py`: require the complete measured production inventory,
+  95% per non-UI security/domain module and 85% overall after the fresh full
+  pytest run; reject missing or invalid evidence without coverage exclusions.
+- `rclone_policy.py`: validate recorded per-version Phase 3 compatibility scope,
+  numeric proven baseline, pending acceptance and repository evidence references;
+  no dependency launch, installation or version-only authorization.
 - `translations.py`: extract/update/check/compile Babel resources; check rejects
   drift, missing/fuzzy strings, mismatched placeholders and invalid plural forms.
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English/German starts.
+  Includes a validated compatibility-policy snapshot and its build-manifest hash.
 - `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
   HTTPS downloads/hash/native trust checks into a fresh private test cache;
   never executes an installer or modifies existing dependencies.

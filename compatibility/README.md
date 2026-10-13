@@ -1,10 +1,66 @@
-# External-rclone compatibility evidence
+# External rclone compatibility evidence
 
-[rclone.json](rclone.json) records actual Phase 1 discovery evidence, not a
-bundled pin. Real external Windows x64 rclone 1.75.1 was tested with bounded
-version probes and restart/selection tests. Other binaries must pass the same
-operation-specific probes; a different version is not rejected solely by number.
+Current correction and actual local/package results:
+[validation report](../docs/COMPATIBILITY_VALIDATION.md).
 
-No configuration, encryption, authenticated RC or mounting baseline is claimed.
-Later phases must extend this file with actual integration evidence. Approved
-installation artifacts belong to Phase 2; neither dependency may be bundled.
+`rclone.json` is the versioned evidence registry for Windows amd64, not a bundled
+executable lock or permission to launch an arbitrary binary. Schema 2 distinguishes
+the globally recorded capability scope from each version's actual evidence.
+
+| Actual version | Recorded integration scope | Evidence |
+|---|---|---|
+| 1.75.1 | Dependency discovery/PE/version checks and isolated assisted installation | [Phase 1](../docs/PHASE1_VALIDATION.md), [Phase 2](../docs/PHASE2_VALIDATION.md) |
+| 1.75.2 | Phase 3 discovery, direct use/config management, encryption/rotation, authenticated RC, source/package password helper and recovery | [Phase 3](../docs/PHASE3_VALIDATION.md) |
+
+`minimum_api_version = "1.75.2"` means the lowest **recorded and fully verified
+Phase 3 baseline**. It does not identify the first upstream release implementing
+these APIs or impose a numeric runtime cutoff. Versions below, above or absent
+from the registry still require the existing executable/operation checks. A
+tested version never bypasses those checks. No selected executable is silently
+replaced, updated or downgraded. Installation artifacts and their authenticity
+remain separately reviewed in `resources/dependency_sources.json`.
+
+The version returned by the real executable is authoritative. The Phase 3 host's
+installation directory contains `1.75.1` in its name, but the final process and
+package evidence report **1.75.2**. Inspecting versioned 1.75.1 API source does not
+establish the complete Phase 3 integration matrix for that binary.
+
+Phase 3 evidence covers default, explicit and optional private sources and both
+plaintext/encrypted protection. Plaintext needs no unlock credential/helper.
+Authenticated local RC create/update fixtures establish adapter behavior, not
+accepted provider-driven remote workflows. Preserved token/crypt fields do not
+prove OAuth refresh or crypt cloud-content operations. Those workflows, mounts,
+transfers and schedules remain explicitly unverified. Manual acceptance remains
+pending; this registry does not close it. The separate
+[security coverage follow-up](../docs/SECURITY_COVERAGE_VALIDATION.md) meets and
+enforces the 95% per-module target without changing the runtime version policy.
+
+## Local validation and delivery
+
+```powershell
+uv run --locked python scripts/rclone_policy.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/compatibility-next
+```
+
+The policy validator checks schema/scope, contradictory capability sets, numeric
+baseline ordering, per-version source/protection evidence, pending acceptance and
+repository-relative evidence files. It checks the consistency of recorded claims;
+it does **not** execute the linked tests or infer that a file's existence proves
+acceptance. Real execution, actual versions and results must be recorded in the
+linked validation reports before adding a version or broadening its scope.
+
+New Onedir builds contain an unchanged `compatibility/rclone.json` snapshot and
+its SHA-256 reference in `build-manifest.json`. Package checks reject missing,
+malformed or manifest-mismatched policy snapshots while preserving their bytes.
+Completed delivery and `--check-only` also require the build manifest itself;
+resource checks before manifest creation are limited to build assembly.
+The hash detects an inconsistent snapshot; it is not a signed authenticity chain.
+Packaged evidence paths refer to the source repository and do not require a source
+checkout on the user's machine. Existing packages are retained as historical
+artifacts; they are not rewritten to make their evidence current.
+
+When updating the registry, retain the version-specific scope and cite actual
+source/integration/package reports. Extend schema validation deliberately if a
+later phase changes the capability set. Do not relabel future features or manual
+gates as verified merely because current mocks, probes or package checks pass.

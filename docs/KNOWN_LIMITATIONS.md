@@ -25,7 +25,10 @@ checks remain pending.
 - Discovery/version checks establish only Phase 1 capabilities. SHA-256 is a
   change detector, not verified release provenance. Configuration/RC behavior was
   tested in the final run with external rclone 1.75.2; protection commands are capability-checked.
-  Other versions and mount APIs have not received equivalent acceptance.
+  The [compatibility registry](../compatibility/README.md) records 1.75.1 for
+  dependency checks and 1.75.2 for the complete Phase 3 integration baseline.
+  Its minimum is an evidence baseline, not a runtime cutoff. Other versions and
+  mount APIs have not received equivalent acceptance; runtime checks still apply.
   Phase 2 assisted artifacts additionally have reviewed
   release provenance; arbitrary discovered hashes remain change detectors.
   WinFsp presence is not a successful filesystem mount.
@@ -54,9 +57,11 @@ checks remain pending.
   [evidence](PHASE3_VALIDATION.md) and [manual procedure](PHASE3_ACCESSIBILITY.md).
   NVDA/JAWS, scaling/high contrast, a fresh Windows login and clean-machine tests
   are unrun. Native link creation was unavailable on this host; that test skipped.
-- Phase 3 overall coverage is 85.40%, with domain models at 100%. The 95%
-  security-module target remains unmet for several file/RC/Job and application
-  coordination adapters; exact percentages are recorded in the phase evidence.
+- The [security coverage follow-up](SECURITY_COVERAGE_VALIDATION.md) closes the
+  earlier coverage debt: 92.51% overall, domain 100%, every non-UI module at
+  least 95%, including the previously unmeasured native trust adapter. Exact
+  thresholds and inventory are enforced by the local gate. Line coverage does
+  not establish full branch, machine-crash or manual acceptance.
 - Shared configuration mutations require a quiet window with other writers and
   readers stopped. Application locks cannot coordinate independent clients.
   Existing-file writes preserve permissions/link semantics but are not crash-

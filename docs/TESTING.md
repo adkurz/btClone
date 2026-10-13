@@ -17,9 +17,11 @@ The project gate fails on the first failing command and runs:
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pyright
+uv run --locked python scripts/rclone_policy.py
 uv run --locked python scripts/translations.py check
 uv run --locked python scripts/translations.py compile
-uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=xml
+uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=xml --cov-report=json:target/coverage.json
+uv run --locked python scripts/check_coverage.py
 uv run --locked bandit -r src -ll
 uv run --locked pip-audit --skip-editable
 ```
@@ -28,6 +30,27 @@ Pyright is strict for domain, application and infrastructure. Local declaration
 shims cover only the used pywin32 subset; native tests verify the actual API.
 Bandit medium/high results block this gate; reviewed low findings are recorded.
 pip-audit skips the editable manager itself and audits installed dependencies.
+The [compatibility validator](../compatibility/README.md) checks version/capability
+scope, baseline evidence and repository links without launching dependencies.
+It does not replace real integration/package execution or manual acceptance.
+
+Coverage measures the complete `src/rclone_manager` directory, including namespace
+directories and unimported adapters. `check_coverage.py` compares the measured
+inventory to every production Python file and rejects missing/foreign/duplicate
+paths and invalid counts. It requires **95% per non-UI module** (domain,
+application, infrastructure, entry point and standalone helpers) and **85%
+overall**, using exact counts rather than rounded display percentages. Native
+UI presentation is included in the overall result. New non-UI modules inherit
+the stricter threshold; no coverage omissions or source exclusions are added.
+The full quality command regenerates the report before checking it; a focused
+test run or an old report does not establish acceptance.
+
+Security fault tests assert retained live bytes/journals/credential ownership,
+bounded/redacted failures and release of owned handles. Test-only Win32 ABI,
+HTTP and installer fixtures exercise otherwise unavailable failure branches;
+they supplement actual Windows/rclone/vault/pipe and read-only signature tests.
+They do not establish real UAC/driver, fresh-login, screen-reader or crash-machine
+acceptance. See [security coverage evidence](SECURITY_COVERAGE_VALIDATION.md).
 
 ## Catalog workflow
 
@@ -68,7 +91,11 @@ PyInstaller 6.22.3 uses its prebuilt Windows x64 bootloader, requiring no MSVC
 installation. The script compiles catalogs and builds explicitly with `--onedir`,
 `--windowed`, `--noupx` and the `_internal` runtime layout. It
 scans forbidden payloads, generates manifest/notices/build-environment SBOM, and
-starts real English/German screens from another working directory. Smoke logs
+starts real English/German screens from another working directory.
+New packages include the validated `compatibility/rclone.json` snapshot, bound
+by SHA-256 to `build-manifest.json`; missing/malformed/mismatched policy fails
+the artifact gate. Retained packages from before this change are historical
+snapshots and are not updated in place. Smoke logs
 must show completed discovery and no catalog/error event. Three additional
 standalone starts temporarily use an empty, truncated, then missing German
 catalog in the fresh build; each must complete discovery with one catalog
@@ -80,7 +107,9 @@ screen-reader acceptance nor clean-machine release acceptance.
 
 The default executable is
 `dist/phase1/RcloneManager/RcloneManager.exe`. Keep its whole directory.
-The latest configuration build is `dist/phase3-validated ü/RcloneManager`.
+The latest configuration build with its validated compatibility snapshot is
+`dist/security-coverage-2026-10-13/RcloneManager`;
+see [current evidence](SECURITY_COVERAGE_VALIDATION.md).
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke

@@ -5,12 +5,15 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
 import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
+
+from rclone_policy import load_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,8 +68,10 @@ def build_command(output: Path, work: Path) -> list[str]:
     ]
 
 
-def check_artifact(directory: Path) -> dict[str, int]:
-    """Fail closed on forbidden payloads and missing required runtime resources."""
+def check_artifact(
+    directory: Path, *, require_manifest: bool = False
+) -> dict[str, int]:
+    """Check resources during assembly; completed delivery also needs its manifest."""
     for parent in (directory, *directory.parents):
         if parent.is_symlink() or parent.is_junction():
             raise ValueError(f"Linked distribution directory: {parent}")
@@ -96,9 +101,22 @@ def check_artifact(directory: Path) -> dict[str, int]:
         directory / "_internal/rclone_manager/resources/dependency_sources.json",
         directory / "_internal/win32/win32cred.pyd",
         directory / "_internal/wx/_core.cp314-win_amd64.pyd",
+        directory / "compatibility/rclone.json",
     )
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or German resource")
+    policy = directory / "compatibility/rclone.json"
+    load_policy(policy)
+    manifest = directory / "build-manifest.json"
+    if require_manifest and not manifest.is_file():
+        raise ValueError("Missing compatibility build manifest")
+    if manifest.exists():
+        recorded = json.loads(manifest.read_text(encoding="utf-8"))
+        if not isinstance(recorded, dict) or recorded.get("rclone_compatibility") != {
+            "path": "compatibility/rclone.json",
+            "sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
+        }:
+            raise ValueError("Compatibility policy does not match the build manifest")
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
         for member in archive.infolist():
@@ -176,10 +194,11 @@ def main() -> int:
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
             raise ValueError("Incomplete build is not a deliverable")
-        print(check_artifact(args.check_only))
+        print(check_artifact(args.check_only, require_manifest=True))
         return 0
     if os.name != "nt" or sys.maxsize <= 2**32:
         raise ValueError("Packaging requires Windows x64")
+    load_policy(ROOT / "compatibility/rclone.json", evidence_root=ROOT)
     output = args.output_dir.absolute()
     prepare_output(output)
     work = ROOT / "target" / f"package-{uuid.uuid4().hex}"
@@ -192,6 +211,10 @@ def main() -> int:
     )
     subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
     directory = output / "RcloneManager"
+    (directory / "compatibility").mkdir()
+    shutil.copyfile(
+        ROOT / "compatibility/rclone.json", directory / "compatibility/rclone.json"
+    )
     check_artifact(directory)
     manifest = {
         "application": "Rclone Manager",
@@ -205,6 +228,12 @@ def main() -> int:
         "python": sys.version,
         "lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest(),
         "external_dependencies_bundled": False,
+        "rclone_compatibility": {
+            "path": "compatibility/rclone.json",
+            "sha256": hashlib.sha256(
+                (directory / "compatibility/rclone.json").read_bytes()
+            ).hexdigest(),
+        },
         "build_environment": {
             distribution.metadata["Name"]: distribution.version
             for distribution in importlib.metadata.distributions()
@@ -249,7 +278,7 @@ def main() -> int:
     (directory / "THIRD_PARTY_NOTICES.txt").write_text(
         "\n\n".join(notices), encoding="utf-8"
     )
-    evidence = check_artifact(directory)
+    evidence = check_artifact(directory, require_manifest=True)
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:

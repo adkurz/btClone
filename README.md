@@ -109,13 +109,19 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/phase3-validated ü/RcloneManager/RcloneManager.exe`. The earlier phase
+`dist/security-coverage-2026-10-13/RcloneManager/RcloneManager.exe`; see
+[the coverage/package validation](docs/SECURITY_COVERAGE_VALIDATION.md). The earlier phase
 completion build is retained separately. Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.
 It includes the German catalog, dependency license notices, build manifest,
 and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
+New builds additionally include the validated [rclone compatibility policy](compatibility/README.md)
+and its build-manifest hash. The policy distinguishes historical 1.75.1 dependency
+checks from the proven 1.75.2 Phase 3 baseline; it does not impose a runtime
+version cutoff or replace the actual executable/operation checks. Older packages
+remain historical snapshots without this new policy resource.
 It is an unsigned development artifact, not the accepted 1.0 release.
 
 See [verification](docs/TESTING.md), [phase status](docs/PHASE_STATUS.md),

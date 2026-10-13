@@ -11,16 +11,29 @@ have not inherited the earlier phase acceptance or deferral.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The [rclone compatibility registry](../compatibility/README.md) now distinguishes
+1.75.1 dependency evidence from the complete 1.75.2 Phase 3 integration baseline.
+Future features/manual gates remain unverified; policy consistency is checked
+locally and new packages retain a manifest-bound snapshot. See
+[correction and package evidence](COMPATIBILITY_VALIDATION.md). Phase status is unchanged.
+
 The subsequent focused UI refinement moves installation selection to startup
 and Tools, with a compact overview and on-demand details. Phase scope is unchanged.
 See [UI layout evidence](UI_LAYOUT.md); manual accessibility acceptance for the
 changed layout remains pending independently of earlier phase acceptance.
 
+The [security coverage follow-up](SECURITY_COVERAGE_VALIDATION.md) closes audit
+point 3: the fresh local gate passed 464 tests with one privileged-link skip,
+92.51% overall coverage, domain 100% and at least 95% in every non-UI production
+module. The local gate now enforces complete inventory and these exact thresholds.
+Malformed installer-helper responses retain an unknown outcome. Manual Phase 3
+acceptance remains pending; no later-phase scope is introduced.
+
 | Phase | Scope status | Automated result | Real integration result | English/German result | NVDA result | Packaging result | Blockers / prerequisites | Evidence locations |
 |---|---|---|---|---|---|---|---|---|
 | 1. Application, localization, and dependency discovery | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed; catalog/startup regressions pass | Real Windows SQLite, external rclone 1.75.1, WinFsp 2.1.25156.0, activation and native controls passed | 114 messages validated; English fallback and durable diagnostics verified for damaged catalogs | Accessibility accepted by user; deeper testing later | Fresh Onedir build, two language starts and three catalog-recovery starts passed | No known open implementation defect; clean-machine/deeper testing deferred by user | [Completion](PHASE1_2_COMPLETION.md), [original audit](PHASE1_2_AUDIT.md), [validation](PHASE1_VALIDATION.md), [accessibility](PHASE1_ACCESSIBILITY.md) |
 | 2. Dependency installation and repair guidance | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed | Actual HTTPS downloads/hashes recorded; isolated rclone extraction/probe/commit/restart and native MSI trust passed; no driver installation on development host | 114 messages validated; native consent/progress in both languages | Accessibility accepted by user; deeper testing later | Fresh Onedir resource/payload gates, language starts and catalog recovery passed; earlier windowed-helper evidence retained | Disposable WinFsp/UAC/cancel/rollback/reboot and clean-machine acceptance explicitly deferred by user | [Completion](PHASE1_2_COMPLETION.md), [validation](PHASE2_VALIDATION.md), [deferred procedure](PHASE2_ACCESSIBILITY.md), [ADR](adr/0002-dependency-installation.md) |
-| 3. Existing configurations, protection, and recovery | Implementation complete — acceptance pending | 269 passed/1 skipped; Ruff/Pyright/Babel/Bandit/audit passed; 85.40% overall/domain 100% | Real rclone 1.75.2 final source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery | 246 validated messages; real native workflows and package starts in both languages | Manual NVDA/JAWS/scaling/high contrast not run | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Fresh-login/other-account/clean-machine and native link acceptance unrun; 95% security coverage target not fully met | [Validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
+| 3. Existing configurations, protection, and recovery | Implementation complete — acceptance pending | 464 passed/1 skipped; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 92.51% overall/domain 100%; every non-UI module >=95% | Real rclone 1.75.2 source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery; measured native trust and ownership faults | 246 validated messages; real native workflows and package starts in both languages | Manual NVDA/JAWS/scaling/high contrast not run | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Fresh-login/other-account/clean-machine and native link acceptance unrun | [Coverage follow-up](SECURITY_COVERAGE_VALIDATION.md), [validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
 | 4. Dynamic remote management | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 3 prerequisite | [Plan](IMPLEMENTATION_PLAN.md#phase-4--dynamic-remote-configuration-and-safe-basic-crud) |
 | 5. Crypt, OAuth, and dependent remotes | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 4 prerequisite | [Plan](IMPLEMENTATION_PLAN.md#phase-5--crypt-oauth-and-dependency-aware-remote-changes) |
 | 6. Real mounting and safe unmounting | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 5; usable WinFsp | [Plan](IMPLEMENTATION_PLAN.md#phase-6--real-mounts-vfs-settings-and-safe-unmounting) |

@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Security coverage and installer outcome validation
+
+- Added recovery, candidate/readback, credential-identity, metadata, archive,
+  trust, process/Job, IPC and native resource failure regressions. Real adapters
+  remain exercised with disposable files and isolated credential namespaces.
+- Measure the complete production source tree, including unimported namespace
+  adapters, and enforce 95% per non-UI module and 85% overall in the manually
+  invoked local quality gate. Missing measurements cannot bypass the gate.
+- Reject non-object or malformed installer-helper responses as unknown outcomes,
+  preserving installation evidence instead of exposing an unhandled exception.
+  No installer is retried automatically and no security threshold is reduced.
+
+### Rclone compatibility evidence
+
+- Replaced the discovery-only registry with version-specific Windows amd64
+  evidence: 1.75.1 dependency checks and the proven 1.75.2 Phase 3 integration
+  baseline, covering all three source modes and both protection modes and the packaged helper.
+- Documented operation/protection prerequisites, future unverified capabilities
+  and outstanding manual gates. The coverage follow-up closes the earlier metric
+  gap. The baseline is not a runtime version
+  cutoff or permission to bypass probes, switch binaries or update installations.
+- Added local policy consistency/evidence validation and negative regressions.
+  New Onedir builds include the policy snapshot and its SHA-256 manifest binding;
+  missing, contradictory or mismatched policy blocks new delivery.
+
 ### Local verification workflow
 
 - Removed the GitHub Actions workflow and hosted automation requirements from

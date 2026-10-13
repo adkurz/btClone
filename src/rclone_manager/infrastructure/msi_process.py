@@ -4,6 +4,7 @@ import json
 import sys
 import threading
 from pathlib import Path
+from typing import cast
 
 from rclone_manager.domain.models import Issue, OperationError
 from rclone_manager.infrastructure.process import run_probe
@@ -19,12 +20,19 @@ def run_installer(state: Path, identifier: str, cancel: threading.Event) -> int:
         raw = run_probe(
             Path(sys.executable), args, cancel, timeout=1210, output_limit=2048
         )
-        result = json.loads(raw)
+        decoded: object = json.loads(raw)
+        if not isinstance(decoded, dict):
+            raise ValueError("installer outcome must be an object")
+        result = cast(dict[str, object], decoded)
         if "issue" in result:
-            raise OperationError(Issue(result["issue"]))
-        if type(result.get("code")) is not int:
+            issue = result["issue"]
+            if not isinstance(issue, str):
+                raise ValueError("installer issue must be a code")
+            raise OperationError(Issue(issue))
+        code = result.get("code")
+        if type(code) is not int:
             raise ValueError("installer outcome")
-        return int(result["code"])
+        return code
     except OperationError as exc:
         # Once the durable launch intent exists, a killed/timed-out helper
         # cannot prove that UAC/Windows Installer did not proceed independently.

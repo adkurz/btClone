@@ -34,6 +34,10 @@ Windows x64 development host; locked CPython 3.14.7, wxPython 4.3.1,
 keyring 25.7.0, PyInstaller 6.22.3. Final external rclone probe/package evidence:
 1.75.2 (the installation directory name still contains 1.75.1; the actual version
 output is authoritative). Versioned 1.75.1 APIs were checked during development.
+The [compatibility registry](../compatibility/README.md) records 1.75.2 as the
+lowest complete proven Phase 3 baseline, separately from 1.75.1 dependency-only
+evidence. This is not an upstream introduction version or runtime cutoff;
+selected executables and operation/protection prerequisites remain validated.
 WinFsp is not used by
 these configuration workflows. No production configurations/cloud accounts or
 production credential namespaces are test fixtures. Vault entries use unique
@@ -50,16 +54,20 @@ missing/fuzzy/plural validation and compilation, pytest with coverage, Bandit
 medium/high scanning and pip-audit. Logs: `target/phase3-acceptance-quality.log` and
 `target/phase3-delivery-package.log`; raw files are local ignored evidence.
 
-Final gate: **269 passed, 1 skipped in 316.38 seconds**; Ruff lint/format passed,
+Original implementation gate: **269 passed, 1 skipped in 316.38 seconds**; Ruff lint/format passed,
 Pyright 0 errors/warnings, 246 German messages validated/compiled, Bandit 6 low
 and 0 medium/high severity findings, pip-audit no known dependency vulnerabilities.
 `git diff --check` passed. Coverage: **3415/3999 lines = 85.40% overall**;
 all domain modules 100%, credentials 96.23%, password helper 98.15%, configuration
-repository 96.05%. The 95% safety-module target is **not fully met**: config-file
+repository 96.05%. At that historical run the 95% safety-module target was **not fully met**: config-file
 adapter 94.17%, RC 91.85%, process Job adapter 86.08%, binding service 86.81%,
 commit coordinator 89.77% and transactions 90.95%. These remaining fault branches
-are explicit coverage debt, not successful acceptance evidence. Behavioral tests
-and actual package checks are not substituted for that metric.
+were explicit coverage debt, not successful acceptance evidence. The subsequent
+[coverage follow-up](SECURITY_COVERAGE_VALIDATION.md) closes this debt with a fresh
+464-pass/1-skip full gate: **3766/4071 lines = 92.51% overall**, domain 100% and
+every non-UI module at least 95%. It includes the previously unmeasured native
+trust adapter and adds strict inventory/per-module threshold enforcement.
+Behavioral tests and actual package checks are not substituted for that metric.
 
 The earlier helper/copy regression run passed 18 tests. Credential lifecycle
 checks passed 24 tests with the same one native-link skip; the final full gate
@@ -144,5 +152,11 @@ encryption does not alter cloud crypt keys or securely erase prior plaintext cop
 History/bounds exhaustion blocks further mutation for evidence-led maintenance.
 
 The plan's coverage targets are metrics, separate from behavioral integration
-evidence. The remaining 95% safety-module target gaps are recorded above.
-Manual acceptance remains pending even when automatic checks pass.
+evidence. The security coverage follow-up meets and enforces them. Manual
+acceptance remains pending even when automatic checks pass.
+
+Subsequent compatibility correction: the version-specific registry, local
+validator and fresh policy-bearing package are verified in
+[COMPATIBILITY_VALIDATION.md](COMPATIBILITY_VALIDATION.md). This extends delivery
+evidence without changing the phase's pending acceptance at that time. The later
+security follow-up closes coverage; the manual gates remain open.

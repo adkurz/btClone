@@ -57,7 +57,7 @@ testpaths = ["tests"]
 markers = ["integration: real Windows adapters and external processes", "native: real wx controls"]
 
 [tool.coverage.run]
-source = ["rclone_manager"]
+source = ["src/rclone_manager"]
 patch = ["subprocess"]
 
 [tool.uv]

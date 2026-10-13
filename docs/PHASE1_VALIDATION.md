@@ -58,8 +58,10 @@ External **rclone 1.75.1 Windows amd64** was discovered from the existing WinGet
 installation and invoked read-only for version probes. **WinFsp 2.1.25156.0** was
 observed in the installed local x64 runtime. No driver was installed/loaded or
 mount created. No production configuration, credential entry or cloud data was
-used. `compatibility/rclone.json` establishes discovery evidence only, with no
-invented minimum config/RC/mount version or authenticity claim.
+used. This phase establishes discovery evidence for **1.75.1** only. The current
+[compatibility registry](../compatibility/README.md) separately records the
+Phase 3 **1.75.2** baseline; it does not retroactively extend this phase's evidence
+or invent a runtime minimum/mount version or authenticity claim.
 
 ## Actual commands and outcomes
 
