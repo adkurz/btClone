@@ -12,6 +12,7 @@ from rclone_manager.ui.dialogs import show_details
 from rclone_manager.ui.option_input import OptionInput
 from rclone_manager.ui.remote_advanced import RemoteAdvanced
 from rclone_manager.ui.remote_form import RemoteForm
+from rclone_manager.ui.remote_setup import RemoteSetup
 
 if TYPE_CHECKING:
     from rclone_manager.ui.remote_controller import RemoteController
@@ -77,42 +78,18 @@ class RemoteWorkflows:
 
     def form(self, editor: RemoteEditor) -> None:
         form = RemoteForm(self.view, editor, self._)
+        setup = RemoteSetup(form, self)
         try:
-            if form.ShowModal() != wx.ID_OK:
-                return
-            name, parameters, removed = (
-                form.name.GetValue(),
-                dict(form.parameters),
-                form.removed,
-            )
-            ask_all = form.ask_all.GetValue()
+            response = form.ShowModal()
+            result = setup.result
         finally:
+            setup.dispose()
             form.dispose()
             self.view.table.SetFocus()
-        acknowledged = editor.provider.name == "crypt"
-        if acknowledged and not confirmation(
-            self.view,
-            self._("Cloud-content encryption"),
-            self._(
-                "Use a dedicated empty target directory. Existing unencrypted files are not converted. Losing crypt passwords or changing keys, target paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Save this crypt definition?"
-            ),
-        ):
-            return
-        if self.consent(self._("Save remote configuration")):
-            self.owner.submit(
-                lambda: self.service.begin(
-                    name,
-                    editor.provider.name,
-                    parameters,
-                    editor.remote,
-                    removed,
-                    ask_all,
-                    editor.scope,
-                    acknowledge_crypt=acknowledged,
-                ),
-                self.completed,
-                "configuration",
-            )
+        if response == wx.ID_OK and result is not None:
+            self.completed(result)
+        elif setup.started:
+            self.controller.refresh()
 
     def completed(self, result: RemoteResult) -> None:
         if question := result.question:

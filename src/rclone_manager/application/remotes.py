@@ -274,7 +274,9 @@ class RemoteService:
             candidate,
             definitions,
             setup.identities,
-            authorizing=setup.authorizing,
+            # All native setup steps may be cancelled, including a provider
+            # question after OAuth. Share the existing publication gate.
+            cancellable=True,
         )
 
     def publish(
@@ -284,7 +286,7 @@ class RemoteService:
         definitions: dict[str, dict[str, str]],
         identities: tuple[tuple[str, str, str], ...],
         *,
-        authorizing: bool = False,
+        cancellable: bool = False,
     ) -> RemoteResult:
         if (
             candidate.observation.protection != pending.after.observation.protection
@@ -304,7 +306,7 @@ class RemoteService:
             ),
             remote_updates=identities,
         )
-        if authorizing:
+        if cancellable:
             from rclone_manager.application.remote_oauth import commit_authorization
 
             commit_authorization(self)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Complete provider questions and browser OAuth inside the native remote setup
+  dialog. Keep optional client IDs/secrets/tokens under advanced settings, offer
+  browser sign-in only from rclone's actual continuation, and retain private
+  manual-token input. Show selectable progress/errors, reopening and cancellation
+  until verified publication; save only after the full setup succeeds.
+
 - Implement genuine Crypt setup/edit, existing-target selection and key-loss
   warnings independently of configuration encryption. Add exact Crypt/alias/chunker
   dependency graphs, reviewed rename propagation and guarded deletion with shared

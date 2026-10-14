@@ -25,6 +25,8 @@ class RemoteForm(wx.Dialog):
         self.parameters: dict[str, str] = {}
         self.removed: tuple[str, ...] = ()
         self.invalid_input: OptionInput | None = None
+        self.on_submit: Callable[[], None] | None = None
+        self.on_continue: Callable[[], None] | None = None
         self.SetSize(self.FromDIP((740, 660)))
         self.SetMinSize(self.FromDIP((650, 500)))
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -73,7 +75,7 @@ class RemoteForm(wx.Dialog):
         for field in editor.provider.options:
             if self.crypt_target and field.name == "remote":
                 continue
-            if not field.advanced and not field.hidden:
+            if not self.is_advanced(field) and not field.hidden:
                 self.add_field(self.pages[1], settings, field)
         self.advanced = wx.CheckBox(self.pages[1], label=_("Schow advanced settings"))
         settings.Add(self.advanced, 0, wx.ALL, 8)
@@ -82,7 +84,7 @@ class RemoteForm(wx.Dialog):
         for field in editor.provider.options:
             if self.crypt_target and field.name == "remote":
                 continue
-            if field.advanced and not field.hidden:
+            if self.is_advanced(field) and not field.hidden:
                 self.add_field(self.advanced_panel, advanced_layout, field)
         self.ask_all = wx.CheckBox(
             self.advanced_panel, label=_("Ask additional provider questions")
@@ -156,6 +158,17 @@ class RemoteForm(wx.Dialog):
         self.inputs[field.name, field.provider] = input_
         self.holders[field.name, field.provider] = holder
 
+    @staticmethod
+    def is_advanced(field: Option) -> bool:
+        """Keep optional authorization overrides available without requiring them.
+
+        These are option keys, not evidence that a backend supports OAuth. Only
+        rclone's actual continuation may offer browser authorization.
+        """
+        return field.advanced or (
+            not field.required and field.name in {"client_id", "client_secret", "token"}
+        )
+
     def variant(self) -> str:
         value = self.editor.values.get(
             "provider", self.editor.provider.option("provider").default
@@ -181,7 +194,9 @@ class RemoteForm(wx.Dialog):
         titles = [
             self._("Name"),
             self._("Remote settings"),
-            self._("Review and save"),
+            self._("Review and continue")
+            if self.on_submit
+            else self._("Review and save"),
         ]
         self.heading.SetLabel(
             self._("Step %(number)s of 3: %(title)s")
@@ -196,7 +211,11 @@ class RemoteForm(wx.Dialog):
         self.error.Hide()
         self.error_label.Hide()
         self.back.Enable(step > 0)
-        self.next.SetLabel(self._("&Save remote") if step == 2 else self._("&Next"))
+        self.next.SetLabel(
+            (self._("&Continue setup") if self.on_submit else self._("&Save remote"))
+            if step == 2
+            else self._("&Next")
+        )
         self.next.SetDefault()
         self.Layout()
         if step == 0:
@@ -253,6 +272,9 @@ class RemoteForm(wx.Dialog):
         self.invalid_input = None
 
     def validate(self, event: wx.Event) -> None:
+        if self.step == 3 and self.on_continue:
+            self.on_continue()
+            return
         try:
             self.invalid_input = None
             remote_name(self.name.GetValue())
@@ -280,15 +302,22 @@ class RemoteForm(wx.Dialog):
                 }
                 if self.ask_all.GetValue():
                     text += "\n" + self._(
-                        "Additional provider questions will follow after saving."
+                        "Additional provider questions are completed here before the remote is saved."
                     )
                 text += "\n\n" + self._(
                     "Values and passwords are hidden in this summary. Saving keeps a backup; cloud files are not changed."
                 )
+                if self.on_submit:
+                    text += "\n\n" + self._(
+                        "Continue to complete any sign-in or provider questions in this dialog. The remote is saved only when setup succeeds."
+                    )
                 self.review.ChangeValue(text)
                 self.show_step(2)
             else:
-                self.EndModal(wx.ID_OK)
+                if self.on_submit:
+                    self.on_submit()
+                else:
+                    self.EndModal(wx.ID_OK)
         except OperationError:
             message = self._(
                 "Review the remote name and required fields, choices or numeric ranges. No changes have been saved."
@@ -297,7 +326,7 @@ class RemoteForm(wx.Dialog):
                 message = (
                     option_label(self.invalid_input.option, self._) + "\n" + message
                 )
-                if self.invalid_input.option.advanced:
+                if self.is_advanced(self.invalid_input.option):
                     self.advanced.SetValue(True)
                     self.variants()
             self.error.ChangeValue(message)

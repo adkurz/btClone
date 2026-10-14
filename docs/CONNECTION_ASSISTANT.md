@@ -214,6 +214,14 @@ for this text-only change. Phase statuses and prior acceptance remain unchanged.
 
 ## Manual acceptance
 
+The 2026-10-14 OAuth refinement supersedes the earlier post-save continuation
+layout: creation/editing keeps the assistant open for rclone's provider questions
+and browser sign-in. Review uses Continue setup; saving completes only after all
+steps and validation. Optional client IDs/secrets/tokens move to advanced settings,
+without a provider allowlist or inferred OAuth support. See
+[current validation](PHASE5_VALIDATION.md) and
+[keyboard/screen-reader steps](PHASE5_ACCESSIBILITY.md).
+
 Fresh NVDA/JAWS, physical keyboard, 100/150/200% scaling, high contrast and packaged
 assistant acceptance remain unrun. Follow `PHASE4_ACCESSIBILITY.md`, including
 field Details focus, blank saved secrets, Back/Cancel, collapsed sections,

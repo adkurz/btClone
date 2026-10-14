@@ -42,6 +42,22 @@ not a universal cross-process transaction protocol.
 
 ## OAuth
 
+Remote creation/editing keeps the same native assistant open through provider
+questions and authorization. The review action is Continue setup, not an early
+claim of saving. Optional `client_id`, `client_secret` and `token` overrides are
+available under advanced settings; required options still remain required. This
+presentation rule does not infer OAuth capability from an option or backend name.
+Only an actual boolean `config_is_local` continuation enables Sign in with
+browser, alongside the private manual-token alternative. There is no provider
+allowlist or application-owned OAuth client/endpoint configuration. Further
+provider choices, validation failures and retry questions remain in the assistant.
+The existing reauthorization menu retains its separately owned progress dialog.
+All setup publication uses the cancellation gate, including non-OAuth answers
+and questions following authorization. Initial candidate preparation disables
+close/cancel until its bounded request completes, avoiding a race with the
+service's cancellation reset. Subsequent cancellation waits for the owned worker;
+the form never destroys its controls while that worker can deliver a result.
+
 Use rclone's provider-driven noninteractive continuation rather than implementing
 provider OAuth or injecting an authorization success. Browser consent starts an
 authenticated async `config/update` on the restricted candidate. The controller

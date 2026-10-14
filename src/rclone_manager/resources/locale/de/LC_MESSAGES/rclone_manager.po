@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-14 19:12+0200\n"
+"POT-Creation-Date: 2026-10-14 21:27+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -1680,7 +1680,7 @@ msgstr "Autorisierung im Browser"
 msgid "Authorization status"
 msgstr "Autorisierungsstatus"
 
-#: ui/oauth_dialog.py:28
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:271
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -1693,15 +1693,15 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/oauth_dialog.py:33
+#: ui/oauth_dialog.py:33 ui/remote_setup.py:60
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/remote_form.py:121
+#: ui/oauth_dialog.py:36 ui/remote_form.py:123
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/oauth_dialog.py:57
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:290
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -1718,7 +1718,7 @@ msgstr ""
 "Warten auf das geprüfte Speicherergebnis; ein Abbruch ist nicht mehr "
 "möglich."
 
-#: ui/oauth_dialog.py:83
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:327
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -1823,11 +1823,11 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_advanced.py:78 ui/remote_workflows.py:252
+#: ui/remote_advanced.py:78 ui/remote_workflows.py:229
 msgid "Change remote definition"
 msgstr "Verbindungsdefinition ändern"
 
-#: ui/remote_advanced.py:94
+#: ui/remote_advanced.py:94 ui/remote_setup.py:208
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -1942,16 +1942,16 @@ msgstr "Verbindung bearbeiten"
 msgid "Add remote"
 msgstr "Verbindung hinzufügen"
 
-#: ui/remote_form.py:39
+#: ui/remote_form.py:41
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:48
+#: ui/remote_form.py:50
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:58
+#: ui/remote_form.py:60
 msgid ""
 "Enter your remote details. Unchanged settings and saved passwords are "
 "kept. Open advanced settings only when needed."
@@ -1960,60 +1960,68 @@ msgstr ""
 "gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
 "Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:78
+#: ui/remote_form.py:80
 msgid "Schow advanced settings"
 msgstr "Erweiterte Einstellungen anzeigen"
 
-#: ui/remote_form.py:88
+#: ui/remote_form.py:90
 msgid "Ask additional provider questions"
 msgstr "Zusätzliche Fragen des Anbieters stellen"
 
-#: ui/remote_form.py:98
+#: ui/remote_form.py:100
 msgid "Review your remote"
 msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:106
+#: ui/remote_form.py:108
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
-#: ui/remote_form.py:111
+#: ui/remote_form.py:113
 msgid "Remote &help..."
 msgstr "&Hilfe zur Verbindung..."
 
-#: ui/remote_form.py:114
+#: ui/remote_form.py:116
 msgid "Remote setup help"
 msgstr "Hilfe zur Verbindungseinrichtung"
 
-#: ui/remote_form.py:119
+#: ui/remote_form.py:121
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:120 ui/remote_form.py:199
+#: ui/remote_form.py:122 ui/remote_form.py:217 ui/remote_setup.py:200
 msgid "&Next"
 msgstr "&Weiter"
 
-#: ui/remote_form.py:182 ui/remotes_panel.py:35
+#: ui/remote_form.py:195 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/remote_form.py:183
+#: ui/remote_form.py:196
 msgid "Remote settings"
 msgstr "Verbindungseinstellungen"
 
-#: ui/remote_form.py:184
+#: ui/remote_form.py:197
+msgid "Review and continue"
+msgstr "Prüfen und fortfahren"
+
+#: ui/remote_form.py:199
 msgid "Review and save"
 msgstr "Prüfen und speichern"
 
-#: ui/remote_form.py:187
+#: ui/remote_form.py:202
 #, python-format
 msgid "Step %(number)s of 3: %(title)s"
 msgstr "Schritt %(number)s von 3: %(title)s"
 
-#: ui/remote_form.py:199
+#: ui/remote_form.py:215
+msgid "&Continue setup"
+msgstr "Einrichtung &fortsetzen"
+
+#: ui/remote_form.py:215
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:270
+#: ui/remote_form.py:292
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2022,29 +2030,33 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:274
+#: ui/remote_form.py:296
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:276
+#: ui/remote_form.py:298
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:278
+#: ui/remote_form.py:300
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:279
+#: ui/remote_form.py:301
 msgid "None"
 msgstr "Keine"
 
-#: ui/remote_form.py:283
-msgid "Additional provider questions will follow after saving."
-msgstr "Nach dem Speichern können weitere Fragen des Anbieters folgen."
+#: ui/remote_form.py:305
+msgid ""
+"Additional provider questions are completed here before the remote is "
+"saved."
+msgstr ""
+"Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
+"Verbindung gespeichert wird."
 
-#: ui/remote_form.py:286
+#: ui/remote_form.py:308
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -2053,13 +2065,121 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:294
+#: ui/remote_form.py:312
+msgid ""
+"Continue to complete any sign-in or provider questions in this dialog. "
+"The remote is saved only when setup succeeds."
+msgstr ""
+"Fahren Sie fort, um die Anmeldung und weitere Fragen des Anbieters in "
+"diesem Dialog abzuschließen. Die Verbindung wird erst nach erfolgreicher "
+"Einrichtung gespeichert."
+
+#: ui/remote_form.py:323
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
 msgstr ""
 "Prüfen Sie den Verbindungsnamen, die Pflichtfelder, Auswahlwerte und "
 "Zahlenbereiche. Es wurden keine Änderungen gespeichert."
+
+#: ui/remote_setup.py:40
+msgid "Setup status"
+msgstr "Einrichtungsstatus"
+
+#: ui/remote_setup.py:47 ui/remote_workflows.py:140
+msgid ""
+"Setup expires ten minutes after the first request. Cancelling preserves "
+"the original configuration."
+msgstr ""
+"Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
+"erhält die Originalkonfiguration."
+
+#: ui/remote_setup.py:56
+msgid "Use a token from another computer"
+msgstr "Token von einem anderen Computer verwenden"
+
+#: ui/remote_setup.py:81
+msgid "Cloud-content encryption"
+msgstr "Verschlüsselung von Cloud-Inhalten"
+
+#: ui/remote_setup.py:83
+msgid ""
+"Use a dedicated empty target directory. Existing unencrypted files are "
+"not converted. Losing crypt passwords or changing keys, target paths or "
+"filename settings can make existing files inaccessible. Keep a secure "
+"backup of your keys. Save this crypt definition?"
+msgstr ""
+"Verwenden Sie ein eigenes leeres Zielverzeichnis. Bestehende "
+"unverschlüsselte Dateien werden nicht umgewandelt. Verlorene Crypt-"
+"Passwörter oder geänderte Schlüssel, Zielpfade oder "
+"Dateinameneinstellungen können bestehende Dateien unzugänglich machen. "
+"Bewahren Sie eine sichere Sicherung Ihrer Schlüssel auf. Diese Crypt-"
+"Verbindung speichern?"
+
+#: ui/remote_setup.py:87
+msgid "Save remote configuration"
+msgstr "Verbindungskonfiguration speichern"
+
+#: ui/remote_setup.py:122
+msgid "Complete remote setup"
+msgstr "Verbindungseinrichtung abschließen"
+
+#: ui/remote_setup.py:143
+msgid ""
+"Checking remote setup. The configuration is saved only after all provider"
+" steps and validation finish."
+msgstr ""
+"Die Verbindungseinrichtung wird geprüft. Die Konfiguration wird erst nach"
+" Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
+"gespeichert."
+
+#: ui/remote_setup.py:188
+msgid ""
+"Remote setup timed out. Close this dialog and review the configuration "
+"and any pending recovery before trying again."
+msgstr ""
+"Die Verbindungseinrichtung hat zu lange gedauert. Schließen Sie diesen "
+"Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
+"Wiederherstellung, bevor Sie es erneut versuchen."
+
+#: ui/remote_setup.py:212 ui/remote_workflows.py:106
+msgid ""
+"Your storage provider needs one more detail. Open field help if you need "
+"an explanation."
+msgstr ""
+"Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
+" in der Feldhilfe."
+
+#: ui/remote_setup.py:216
+msgid "&Sign in with browser"
+msgstr "Im &Browser anmelden"
+
+#: ui/remote_setup.py:226 ui/remote_workflows.py:118
+msgid ""
+"The backend rejected the previous answer. Review its field type and "
+"allowed values."
+msgstr ""
+"Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
+"und die erlaubten Werte."
+
+#: ui/remote_setup.py:237 ui/remote_workflows.py:129
+msgid ""
+"Paste the token or code from a trusted rclone authorization flow. This is"
+" private input; never include it in diagnostics. Use browser "
+"authorization on this computer when available."
+msgstr ""
+"Fügen Sie das Token oder den Code aus einem vertrauenswürdigen rclone-"
+"Autorisierungsvorgang ein. Dies ist eine geschützte Eingabe; nehmen Sie "
+"sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
+"Browser-Autorisierung auf diesem Computer."
+
+#: ui/remote_setup.py:298 ui/remote_setup.py:314
+msgid ""
+"Setup validation has finished and saving has started. Waiting for the "
+"verified save outcome; cancellation is no longer available."
+msgstr ""
+"Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
+"Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
 
 #: ui/remote_text.py:10
 msgid "Server host"
@@ -2281,7 +2401,7 @@ msgstr ""
 " Schutz der Konfigurationsdatei. Die Browser-Autorisierung kann "
 "abgebrochen werden und speichert Tokens erst nach der Prüfung."
 
-#: ui/remote_workflows.py:45
+#: ui/remote_workflows.py:46
 msgid ""
 "Choose the remote type. Provider descriptions supplied by rclone are in "
 "English."
@@ -2289,88 +2409,31 @@ msgstr ""
 "Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
 "Anbieterbeschreibungen sind auf Englisch."
 
-#: ui/remote_workflows.py:47
+#: ui/remote_workflows.py:48
 msgid "Choose remote type"
 msgstr "Verbindungstyp wählen"
 
-#: ui/remote_workflows.py:95
-msgid "Cloud-content encryption"
-msgstr "Verschlüsselung von Cloud-Inhalten"
-
-#: ui/remote_workflows.py:97
-msgid ""
-"Use a dedicated empty target directory. Existing unencrypted files are "
-"not converted. Losing crypt passwords or changing keys, target paths or "
-"filename settings can make existing files inaccessible. Keep a secure "
-"backup of your keys. Save this crypt definition?"
-msgstr ""
-"Verwenden Sie ein eigenes leeres Zielverzeichnis. Bestehende "
-"unverschlüsselte Dateien werden nicht umgewandelt. Verlorene Crypt-"
-"Passwörter oder geänderte Schlüssel, Zielpfade oder "
-"Dateinameneinstellungen können bestehende Dateien unzugänglich machen. "
-"Bewahren Sie eine sichere Sicherung Ihrer Schlüssel auf. Diese Crypt-"
-"Verbindung speichern?"
-
-#: ui/remote_workflows.py:101
-msgid "Save remote configuration"
-msgstr "Verbindungskonfiguration speichern"
-
-#: ui/remote_workflows.py:121
+#: ui/remote_workflows.py:98
 msgid "Continue remote setup"
 msgstr "Verbindung weiter einrichten"
 
-#: ui/remote_workflows.py:129
-msgid ""
-"Your storage provider needs one more detail. Open field help if you need "
-"an explanation."
-msgstr ""
-"Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
-" in der Feldhilfe."
-
-#: ui/remote_workflows.py:141
-msgid ""
-"The backend rejected the previous answer. Review its field type and "
-"allowed values."
-msgstr ""
-"Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
-"und die erlaubten Werte."
-
-#: ui/remote_workflows.py:152
-msgid ""
-"Paste the token or code from a trusted rclone authorization flow. This is"
-" private input; never include it in diagnostics. Use browser "
-"authorization on this computer when available."
-msgstr ""
-"Fügen Sie das Token oder den Code aus einem vertrauenswürdigen rclone-"
-"Autorisierungsvorgang ein. Dies ist eine geschützte Eingabe; nehmen Sie "
-"sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
-"Browser-Autorisierung auf diesem Computer."
-
-#: ui/remote_workflows.py:163
-msgid ""
-"Setup expires ten minutes after the first request. Cancelling preserves "
-"the original configuration."
-msgstr ""
-"Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
-"erhält die Originalkonfiguration."
-
-#: ui/remote_workflows.py:218
+#: ui/remote_workflows.py:195
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:219
+#: ui/remote_workflows.py:196
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:221
+#: ui/remote_workflows.py:198
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:231
+#: ui/remote_workflows.py:208
 msgid "Delete remote definition"
 msgstr "Verbindungsdefinition löschen"
 
-#: ui/remote_workflows.py:233
+#: ui/remote_workflows.py:210
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -2381,11 +2444,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:243
+#: ui/remote_workflows.py:220
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:245
+#: ui/remote_workflows.py:222
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -2394,7 +2457,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:268
+#: ui/remote_workflows.py:245
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -2411,16 +2474,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:277
+#: ui/remote_workflows.py:254
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:287
+#: ui/remote_workflows.py:264
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:296
+#: ui/remote_workflows.py:273
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 

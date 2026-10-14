@@ -58,7 +58,7 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
     workflow.advanced.service = remotes
     monkeypatch.setattr(workflow, "consent", lambda _: True)
     monkeypatch.setattr(
-        "rclone_manager.ui.remote_workflows.confirmation", lambda *args: True
+        "rclone_manager.ui.remote_setup.confirmation", lambda *args: True
     )
     frame.Show()
     try:
@@ -66,6 +66,8 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         pump(app, lambda: not owner.busy, timeout=45)
         catalog = remotes.catalog()
         provider = next(p for p in catalog.providers if p.name == "crypt")
+
+        show_modal = RemoteForm.ShowModal
 
         def form_choice(form):
             assert form.crypt_target and isinstance(form.crypt_target.remote, wx.Choice)
@@ -85,7 +87,8 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
             form.validate(wx.CommandEvent())
             form.validate(wx.CommandEvent())
             assert form.step == 2 and "Disposable-native" not in form.review.GetValue()
-            return wx.ID_OK
+            wx.CallAfter(form.validate, wx.CommandEvent())
+            return show_modal(form)
 
         monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
         workflow.form(

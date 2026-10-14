@@ -98,6 +98,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         ),
     )
 
+    show_modal = RemoteForm.ShowModal
+
     def form_choice(form):
         assert threading.get_ident() == gui_thread
         form.name.ChangeValue(
@@ -119,7 +121,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 children[children.index(input_.control) - 1], wx.StaticText
             )
             assert isinstance(input_.details, wx.Button)
-        return wx.ID_OK
+        wx.CallAfter(form.validate, wx.CommandEvent())
+        return show_modal(form)
 
     monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
     gui_thread = threading.get_ident()

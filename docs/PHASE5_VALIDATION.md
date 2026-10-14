@@ -128,3 +128,72 @@ Unknown wrapper semantics remain a deliberate fail-closed supported limitation.
 Independent writers must stop during a confirmed mutation. A Crypt clone shares
 its target and keys. This phase does not claim an offline engine, mounts or a
 file-manager GUI.
+
+## Inline OAuth setup follow-up
+
+Date: 2026-10-14. Focused refinement; phase status is unchanged.
+
+Creation/editing now keeps the native assistant open through rclone's actual
+provider continuations. Continue setup leads to inline questions or Sign in with
+browser, rather than closing an apparent save and opening several more dialogs.
+Optional client IDs/secrets/tokens remain under advanced settings; required
+credentials stay required. Browser support is inferred only from the actual
+`config_is_local` boolean question, never a backend allowlist. The manual-token
+alternative remains private. Review, progress and errors show no submitted
+credentials, authorization commands or provider error bodies. Worker cancellation
+and the publication gate cover non-OAuth steps too. Source paths, protection,
+same-mode backups, current unrelated tokens and conflict/recovery rules are kept.
+
+Actual manually invoked checks:
+
+- `uv run --locked pytest -q tests/test_remote_assistant.py tests/test_native_choices.py tests/test_phase5_native.py tests/test_remote_native.py`:
+  **45 passed**. Real native forms, ordinary creation/editing, Crypt confirmation,
+  existing OAuth progress, menus, focus and English/German controls. Modal test
+  decisions now continue through the real worker instead of returning early.
+- `uv run --locked pytest -q tests/test_remote_setup_native.py tests/test_phase5_oauth.py tests/test_phase5_boundaries.py tests/test_localization.py`:
+  **68 passed**. Fourteen new inline-native cases include all six source/protection
+  combinations with real rclone 1.75.2 and disposable OAuth HTTP peers, reopening,
+  cancel/window close, denial, expiry, external-change rejection, private manual
+  tokens and arbitrary provider choices/retry questions. Existing exchange,
+  reauthorization, redaction and API/URL/job ownership boundaries also pass.
+  The initial new matrix had two fixture assertions incorrectly assuming a token
+  in an empty private config. Its fixture now contains an unrelated definition,
+  and the test compares the complete original definition snapshot after setup.
+- `uv run --locked pytest -q tests/test_remote_setup_native.py -k 'expiry or arbitrary_questions'`:
+  **2 passed, 12 deselected** after adding a setup-specific timeout recovery
+  message. Native failures remain selectable and private input is cleared.
+- `uv run --locked pytest -q tests/test_remote_setup_native.py`:
+  **14 passed** on the final source after focusing the reviewable status at the
+  start of each worker request. Background timer updates do not move focus.
+- `uv run --locked pytest -q tests/test_remote_setup_cancel.py tests/test_remotes.py tests/test_remote_faults.py tests/test_remote_review_regressions.py`:
+  **43 passed**. New real non-OAuth late-cancellation and pending-question tests
+  cover both protection modes. Ordinary CRUD covers all source/protection modes;
+  candidate faults, stale scope, missing APIs and sensitive-field preservation
+  remain guarded. The initial invocation was blocked before pytest by an access
+  denial in the sandbox's uv interpreter cache; the normal-access rerun passed.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`,
+  `uv run --locked pyright`, Babel extract/update/check/compile and
+  `uv run --locked bandit -r src -ll`: passed. Current catalogs contain **422**
+  validated German messages; no missing/fuzzy entries or extraction drift.
+  Bandit has no medium/high findings (eight existing reviewed low hints).
+  Strict Pyright reports zero errors/warnings; Ruff format checks 207 files.
+  `git diff --check` also passed. Changes remain uncommitted.
+
+`uv run --locked python scripts/package.py --smoke --output-dir 'dist/oauth-inline-final-2026-10-14'`:
+**passed**. Fresh PyInstaller Onedir, 1,964 files, complete `_internal`, no bundled
+rclone/WinFsp. Two English/German startup and three damaged-catalog smokes passed,
+as did four plaintext/four encrypted configuration starts, four cold metadata
+probes and four identity restarts. Packaged credential-helper rejection and
+cross-config identity checks passed. Evidence: `target/oauth-inline-final-package.log`,
+`dist/oauth-inline-final-2026-10-14/package-evidence.json` and its referenced isolated
+configuration evidence. This final build includes the status-focus correction
+and supersedes the preceding `dist/oauth-inline-2026-10-14` development build.
+Both package runs passed; only the final build is recommended for new acceptance.
+This is an unsigned development build.
+
+The full coverage gate and dependency audit were not rerun for this focused
+change; the lockfile is unchanged. Fresh manual NVDA/JAWS, physical keyboard,
+scaling/high contrast and authorized live-provider account acceptance remain
+pending, including the new package. Real rclone with controlled HTTP peers is
+integration evidence, not live-account or screen-reader acceptance. The separately
+owned reauthorization menu progress dialog is retained.

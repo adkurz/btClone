@@ -23,11 +23,20 @@ they do not establish physical-keyboard speech or provider-page acceptance.
    the affected names, cancel once, then confirm. Verify stable selection and
    reference propagation. Attempt deleting a referenced definition; read and
    select the error and recovery guidance. Unknown/cyclic graphs remain blocked.
-4. For an OAuth test account, select browser authorization and review consent.
+4. For an OAuth test account, keep advanced settings collapsed; optional client
+   IDs, client secrets and tokens must not require entry. Review and choose
+   Continue setup. Verify that provider questions stay in the same setup dialog
+   and that Sign in with browser appears only when rclone requests local browser
+   authorization. Select that action and review its inline consent text.
    Read the native status without password/token/code announcements. The browser
    opens its provider page; record any provider-specific accessibility limitation
    separately. Complete sign-in, return to the app and verify saved state and list
    focus. Use Open authorization in browser to reopen the same active flow.
+   When the provider requests more details after authorization, verify native
+   labels, keyboard choices, masked private input and predictable focus in the
+   same dialog. Use the explicit manual-token alternative once and cancel it;
+   private generated commands/defaults must not be displayed. Required non-OAuth
+   credentials must remain available, including when named token or client_id.
 5. Repeat with Cancel/Escape/window close, denied consent and an expired setup.
    Cancellation is announced as requested until the owned worker finishes;
    original definitions and protection remain preserved before saving starts.

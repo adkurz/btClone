@@ -20,6 +20,13 @@ unrecorded JAWS/scaling/clean-machine checks are not reported as passed.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused OAuth setup refinement keeps provider questions, browser sign-in,
+progress, selectable failures and cancellation in the same native assistant.
+Optional client credentials/tokens are advanced overrides; only rclone's actual
+continuation offers browser authorization. Phase statuses are unchanged; focused
+results and remaining manual/live-account checks are recorded in
+[Phase 5 validation](PHASE5_VALIDATION.md).
+
 The focused English terminology correction uses Remote/Remotes throughout
 application-owned remote UI, help and diagnostics. German wording is preserved.
 Phase statuses are unchanged; focused verification and unrun package/screen-reader

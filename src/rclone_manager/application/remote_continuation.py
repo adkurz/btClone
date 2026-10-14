@@ -18,6 +18,8 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
     setup = service.setup
     if setup is None:
         raise OperationError(Issue.REMOTE_SETUP)
+    if service.auth_cancel.is_set():
+        raise OperationError(Issue.CANCELLED)
     if setup.steps >= 1024 or time.monotonic() - setup.started > 600:
         raise OperationError(Issue.TIMEOUT)
     setup.steps += 1
@@ -66,6 +68,8 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
     state = text(raw.get("State", ""), 32768)
     error = text(raw.get("Error", ""))
     if state:
+        if service.auth_cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
         question = setup_question(raw.get("Option"), bool(error))
         question_supported(state, question.option.name)
         setup.state = state
