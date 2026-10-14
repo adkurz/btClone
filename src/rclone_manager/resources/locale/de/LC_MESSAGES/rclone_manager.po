@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-14 21:27+0200\n"
+"POT-Creation-Date: 2026-10-14 21:47+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: Rclone Manager contributors\n"
 "Language: de\n"
@@ -1680,7 +1680,7 @@ msgstr "Autorisierung im Browser"
 msgid "Authorization status"
 msgstr "Autorisierungsstatus"
 
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:271
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:324
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -1693,15 +1693,15 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/oauth_dialog.py:33 ui/remote_setup.py:60
+#: ui/oauth_dialog.py:33 ui/remote_setup.py:61
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/remote_form.py:123
+#: ui/oauth_dialog.py:36 ui/remote_form.py:125
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:290
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:343
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -1718,7 +1718,7 @@ msgstr ""
 "Warten auf das geprüfte Speicherergebnis; ein Abbruch ist nicht mehr "
 "möglich."
 
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:327
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:380
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -1827,7 +1827,7 @@ msgstr ""
 msgid "Change remote definition"
 msgstr "Verbindungsdefinition ändern"
 
-#: ui/remote_advanced.py:94 ui/remote_setup.py:208
+#: ui/remote_advanced.py:94 ui/remote_setup.py:261
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -1942,16 +1942,16 @@ msgstr "Verbindung bearbeiten"
 msgid "Add remote"
 msgstr "Verbindung hinzufügen"
 
-#: ui/remote_form.py:41
+#: ui/remote_form.py:43
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:50
+#: ui/remote_form.py:52
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:60
+#: ui/remote_form.py:62
 msgid ""
 "Enter your remote details. Unchanged settings and saved passwords are "
 "kept. Open advanced settings only when needed."
@@ -1960,49 +1960,45 @@ msgstr ""
 "gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
 "Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:80
+#: ui/remote_form.py:82
 msgid "Schow advanced settings"
 msgstr "Erweiterte Einstellungen anzeigen"
 
-#: ui/remote_form.py:90
+#: ui/remote_form.py:92
 msgid "Ask additional provider questions"
 msgstr "Zusätzliche Fragen des Anbieters stellen"
 
-#: ui/remote_form.py:100
+#: ui/remote_form.py:102
 msgid "Review your remote"
 msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:108
+#: ui/remote_form.py:110
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
-#: ui/remote_form.py:113
+#: ui/remote_form.py:115
 msgid "Remote &help..."
 msgstr "&Hilfe zur Verbindung..."
 
-#: ui/remote_form.py:116
+#: ui/remote_form.py:118
 msgid "Remote setup help"
 msgstr "Hilfe zur Verbindungseinrichtung"
 
-#: ui/remote_form.py:121
+#: ui/remote_form.py:123
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:122 ui/remote_form.py:217 ui/remote_setup.py:200
+#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:253
 msgid "&Next"
 msgstr "&Weiter"
 
-#: ui/remote_form.py:195 ui/remotes_panel.py:35
+#: ui/remote_form.py:197 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/remote_form.py:196
+#: ui/remote_form.py:198
 msgid "Remote settings"
 msgstr "Verbindungseinstellungen"
-
-#: ui/remote_form.py:197
-msgid "Review and continue"
-msgstr "Prüfen und fortfahren"
 
 #: ui/remote_form.py:199
 msgid "Review and save"
@@ -2013,15 +2009,11 @@ msgstr "Prüfen und speichern"
 msgid "Step %(number)s of 3: %(title)s"
 msgstr "Schritt %(number)s von 3: %(title)s"
 
-#: ui/remote_form.py:215
-msgid "&Continue setup"
-msgstr "Einrichtung &fortsetzen"
-
-#: ui/remote_form.py:215
+#: ui/remote_form.py:214
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:292
+#: ui/remote_form.py:291
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2030,25 +2022,25 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:296
+#: ui/remote_form.py:295
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:298
+#: ui/remote_form.py:297
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:300
+#: ui/remote_form.py:299
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:301
+#: ui/remote_form.py:300
 msgid "None"
 msgstr "Keine"
 
-#: ui/remote_form.py:305
+#: ui/remote_form.py:304
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -2056,7 +2048,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:308
+#: ui/remote_form.py:307
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -2065,16 +2057,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:312
-msgid ""
-"Continue to complete any sign-in or provider questions in this dialog. "
-"The remote is saved only when setup succeeds."
-msgstr ""
-"Fahren Sie fort, um die Anmeldung und weitere Fragen des Anbieters in "
-"diesem Dialog abzuschließen. Die Verbindung wird erst nach erfolgreicher "
-"Einrichtung gespeichert."
-
-#: ui/remote_form.py:323
+#: ui/remote_form.py:321
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -2082,11 +2065,11 @@ msgstr ""
 "Prüfen Sie den Verbindungsnamen, die Pflichtfelder, Auswahlwerte und "
 "Zahlenbereiche. Es wurden keine Änderungen gespeichert."
 
-#: ui/remote_setup.py:40
+#: ui/remote_setup.py:41
 msgid "Setup status"
 msgstr "Einrichtungsstatus"
 
-#: ui/remote_setup.py:47 ui/remote_workflows.py:140
+#: ui/remote_setup.py:48 ui/remote_workflows.py:140
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
@@ -2094,15 +2077,28 @@ msgstr ""
 "Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
 "erhält die Originalkonfiguration."
 
-#: ui/remote_setup.py:56
+#: ui/remote_setup.py:57
 msgid "Use a token from another computer"
 msgstr "Token von einem anderen Computer verwenden"
 
-#: ui/remote_setup.py:81
+#: ui/remote_setup.py:75
+msgid "Start browser sign-in automatically when available"
+msgstr "Browser-Anmeldung automatisch starten, wenn verfügbar"
+
+#: ui/remote_setup.py:79
+msgid ""
+"Next prepares the remote and starts browser sign-in when enabled and "
+"supported. You can review and save afterward."
+msgstr ""
+"Weiter bereitet die Verbindung vor und startet die Browser-Anmeldung, "
+"wenn sie aktiviert ist und unterstützt wird. Anschließend können Sie die "
+"Einrichtung prüfen und speichern."
+
+#: ui/remote_setup.py:92
 msgid "Cloud-content encryption"
 msgstr "Verschlüsselung von Cloud-Inhalten"
 
-#: ui/remote_setup.py:83
+#: ui/remote_setup.py:94
 msgid ""
 "Use a dedicated empty target directory. Existing unencrypted files are "
 "not converted. Losing crypt passwords or changing keys, target paths or "
@@ -2116,15 +2112,15 @@ msgstr ""
 "Bewahren Sie eine sichere Sicherung Ihrer Schlüssel auf. Diese Crypt-"
 "Verbindung speichern?"
 
-#: ui/remote_setup.py:87
+#: ui/remote_setup.py:134
 msgid "Save remote configuration"
 msgstr "Verbindungskonfiguration speichern"
 
-#: ui/remote_setup.py:122
+#: ui/remote_setup.py:147
 msgid "Complete remote setup"
 msgstr "Verbindungseinrichtung abschließen"
 
-#: ui/remote_setup.py:143
+#: ui/remote_setup.py:168
 msgid ""
 "Checking remote setup. The configuration is saved only after all provider"
 " steps and validation finish."
@@ -2133,7 +2129,16 @@ msgstr ""
 " Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
 "gespeichert."
 
-#: ui/remote_setup.py:188
+#: ui/remote_setup.py:229
+msgid ""
+"Setup is complete. Save to apply the remote to the configuration. Back or"
+" Cancel discards the draft; the current configuration is unchanged."
+msgstr ""
+"Die Einrichtung ist abgeschlossen. Speichern Sie, um die Verbindung in "
+"die Konfiguration zu übernehmen. Zurück oder Abbrechen verwirft den "
+"Entwurf; die aktuelle Konfiguration ist unverändert."
+
+#: ui/remote_setup.py:241
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
@@ -2142,7 +2147,7 @@ msgstr ""
 "Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
 "Wiederherstellung, bevor Sie es erneut versuchen."
 
-#: ui/remote_setup.py:212 ui/remote_workflows.py:106
+#: ui/remote_setup.py:265 ui/remote_workflows.py:106
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -2150,11 +2155,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:216
+#: ui/remote_setup.py:269
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:226 ui/remote_workflows.py:118
+#: ui/remote_setup.py:279 ui/remote_workflows.py:118
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -2162,7 +2167,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:237 ui/remote_workflows.py:129
+#: ui/remote_setup.py:290 ui/remote_workflows.py:129
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -2173,7 +2178,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:298 ui/remote_setup.py:314
+#: ui/remote_setup.py:351 ui/remote_setup.py:367
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -2677,4 +2682,22 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 #~ "noch nicht verfügbar ist. Die "
 #~ "Einrichtung wurde nicht abgeschlossen; die "
 #~ "aktive Konfiguration bleibt erhalten."
+
+#~ msgid "Review and continue"
+#~ msgstr "Prüfen und fortfahren"
+
+#~ msgid "&Continue setup"
+#~ msgstr "Einrichtung &fortsetzen"
+
+#~ msgid ""
+#~ "Continue to complete any sign-in "
+#~ "or provider questions in this dialog."
+#~ " The remote is saved only when "
+#~ "setup succeeds."
+#~ msgstr ""
+#~ "Fahren Sie fort, um die Anmeldung "
+#~ "und weitere Fragen des Anbieters in "
+#~ "diesem Dialog abzuschließen. Die Verbindung"
+#~ " wird erst nach erfolgreicher Einrichtung"
+#~ " gespeichert."
 

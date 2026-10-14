@@ -112,7 +112,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             option.choices.index("false" if form.editor.remote else "true")
         )
         form.validate(wx.CommandEvent())
-        assert form.step == 2
+        assert form.step == 3
         assert form.parameters == {"nounc": "false" if form.editor.remote else "true"}
         for input_ in form.inputs.values():
             parent = input_.control.GetParent()
@@ -121,14 +121,27 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 children[children.index(input_.control) - 1], wx.StaticText
             )
             assert isinstance(input_.details, wx.Button)
-        wx.CallAfter(form.validate, wx.CommandEvent())
-        return show_modal(form)
+        from native_setup_helpers import save_when_ready
+
+        return save_when_ready(form, show_modal)
 
     monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
     gui_thread = threading.get_ident()
 
     def completed():
-        pump(app, lambda: not owner.busy, timeout=45)
+        # Waiting for the user's final Save is idle worker time, but the modal
+        # workflow has not finished. Do not exit its event loop at that point.
+        pump(
+            app,
+            lambda: (
+                not owner.busy
+                and not any(
+                    isinstance(window, RemoteForm) and window.IsShown()
+                    for window in wx.GetTopLevelWindows()
+                )
+            ),
+            timeout=60,
+        )
         assert not errors
 
     def menu(key):

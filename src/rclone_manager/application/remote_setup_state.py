@@ -24,6 +24,8 @@ class Setup:
     steps: int = 0
     changed_by_backend: set[str] = field(default_factory=lambda: set[str](), repr=False)
     authorizing: bool = False
+    defer_save: bool = False
+    validated_hash: str = ""
 
 
 def setup_question(raw: object, retry: bool) -> Question:

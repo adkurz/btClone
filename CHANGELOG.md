@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Start provider setup and supported browser OAuth directly on Next from remote
+  settings, including expanded advanced settings. Use rclone's own default client
+  credentials when available. Keep authorization in a validated private draft
+  until explicit Save; Back/Cancel discards it without changing the bound config.
+  Open setup outside the result-timer callback so modal workers can deliver results.
+
 - Complete provider questions and browser OAuth inside the native remote setup
   dialog. Keep optional client IDs/secrets/tokens under advanced settings, offer
   browser sign-in only from rclone's actual continuation, and retain private

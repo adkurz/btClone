@@ -216,8 +216,10 @@ for this text-only change. Phase statuses and prior acceptance remain unchanged.
 
 The 2026-10-14 OAuth refinement supersedes the earlier post-save continuation
 layout: creation/editing keeps the assistant open for rclone's provider questions
-and browser sign-in. Review uses Continue setup; saving completes only after all
-steps and validation. Optional client IDs/secrets/tokens move to advanced settings,
+and browser sign-in. Next from settings starts provider preparation and, with the
+default browser preference, supported authorization before review. The final
+review uses Save; its validated draft remains private until that explicit action.
+Back/Cancel discards the draft. Optional client IDs/secrets/tokens move to advanced settings,
 without a provider allowlist or inferred OAuth support. See
 [current validation](PHASE5_VALIDATION.md) and
 [keyboard/screen-reader steps](PHASE5_ACCESSIBILITY.md).

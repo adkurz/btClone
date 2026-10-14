@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-14 21:27+0200\n"
+"POT-Creation-Date: 2026-10-14 21:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1370,7 +1370,7 @@ msgstr ""
 msgid "Authorization status"
 msgstr ""
 
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:271
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:324
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -1378,15 +1378,15 @@ msgid ""
 "remains unchanged until validation and save finish."
 msgstr ""
 
-#: ui/oauth_dialog.py:33 ui/remote_setup.py:60
+#: ui/oauth_dialog.py:33 ui/remote_setup.py:61
 msgid "&Open authorization in browser"
 msgstr ""
 
-#: ui/oauth_dialog.py:36 ui/remote_form.py:123
+#: ui/oauth_dialog.py:36 ui/remote_form.py:125
 msgid "&Cancel"
 msgstr ""
 
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:290
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:343
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -1398,7 +1398,7 @@ msgid ""
 "verified save outcome; cancellation is no longer available."
 msgstr ""
 
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:327
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:380
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -1497,7 +1497,7 @@ msgstr ""
 msgid "Change remote definition"
 msgstr ""
 
-#: ui/remote_advanced.py:94 ui/remote_setup.py:208
+#: ui/remote_advanced.py:94 ui/remote_setup.py:261
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -1580,63 +1580,59 @@ msgstr ""
 msgid "Add remote"
 msgstr ""
 
-#: ui/remote_form.py:41
+#: ui/remote_form.py:43
 msgid "&Remote name"
 msgstr ""
 
-#: ui/remote_form.py:50
+#: ui/remote_form.py:52
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr ""
 
-#: ui/remote_form.py:60
+#: ui/remote_form.py:62
 msgid ""
 "Enter your remote details. Unchanged settings and saved passwords are "
 "kept. Open advanced settings only when needed."
 msgstr ""
 
-#: ui/remote_form.py:80
+#: ui/remote_form.py:82
 msgid "Schow advanced settings"
 msgstr ""
 
-#: ui/remote_form.py:90
+#: ui/remote_form.py:92
 msgid "Ask additional provider questions"
 msgstr ""
 
-#: ui/remote_form.py:100
+#: ui/remote_form.py:102
 msgid "Review your remote"
 msgstr ""
 
-#: ui/remote_form.py:108
+#: ui/remote_form.py:110
 msgid "Validation details"
 msgstr ""
 
-#: ui/remote_form.py:113
+#: ui/remote_form.py:115
 msgid "Remote &help..."
 msgstr ""
 
-#: ui/remote_form.py:116
+#: ui/remote_form.py:118
 msgid "Remote setup help"
 msgstr ""
 
-#: ui/remote_form.py:121
+#: ui/remote_form.py:123
 msgid "&Back"
 msgstr ""
 
-#: ui/remote_form.py:122 ui/remote_form.py:217 ui/remote_setup.py:200
+#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:253
 msgid "&Next"
 msgstr ""
 
-#: ui/remote_form.py:195 ui/remotes_panel.py:35
+#: ui/remote_form.py:197 ui/remotes_panel.py:35
 msgid "Name"
 msgstr ""
 
-#: ui/remote_form.py:196
+#: ui/remote_form.py:198
 msgid "Remote settings"
-msgstr ""
-
-#: ui/remote_form.py:197
-msgid "Review and continue"
 msgstr ""
 
 #: ui/remote_form.py:199
@@ -1648,82 +1644,82 @@ msgstr ""
 msgid "Step %(number)s of 3: %(title)s"
 msgstr ""
 
-#: ui/remote_form.py:215
-msgid "&Continue setup"
-msgstr ""
-
-#: ui/remote_form.py:215
+#: ui/remote_form.py:214
 msgid "&Save remote"
 msgstr ""
 
-#: ui/remote_form.py:292
+#: ui/remote_form.py:291
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Storage provider: %(provider)s"
 msgstr ""
 
-#: ui/remote_form.py:296
+#: ui/remote_form.py:295
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:298
+#: ui/remote_form.py:297
 msgid "None; existing values or defaults are kept"
 msgstr ""
 
-#: ui/remote_form.py:300
+#: ui/remote_form.py:299
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:301
+#: ui/remote_form.py:300
 msgid "None"
 msgstr ""
 
-#: ui/remote_form.py:305
+#: ui/remote_form.py:304
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
 msgstr ""
 
-#: ui/remote_form.py:308
+#: ui/remote_form.py:307
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
 msgstr ""
 
-#: ui/remote_form.py:312
-msgid ""
-"Continue to complete any sign-in or provider questions in this dialog. "
-"The remote is saved only when setup succeeds."
-msgstr ""
-
-#: ui/remote_form.py:323
+#: ui/remote_form.py:321
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
 msgstr ""
 
-#: ui/remote_setup.py:40
+#: ui/remote_setup.py:41
 msgid "Setup status"
 msgstr ""
 
-#: ui/remote_setup.py:47 ui/remote_workflows.py:140
+#: ui/remote_setup.py:48 ui/remote_workflows.py:140
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
 msgstr ""
 
-#: ui/remote_setup.py:56
+#: ui/remote_setup.py:57
 msgid "Use a token from another computer"
 msgstr ""
 
-#: ui/remote_setup.py:81
+#: ui/remote_setup.py:75
+msgid "Start browser sign-in automatically when available"
+msgstr ""
+
+#: ui/remote_setup.py:79
+msgid ""
+"Next prepares the remote and starts browser sign-in when enabled and "
+"supported. You can review and save afterward."
+msgstr ""
+
+#: ui/remote_setup.py:92
 msgid "Cloud-content encryption"
 msgstr ""
 
-#: ui/remote_setup.py:83
+#: ui/remote_setup.py:94
 msgid ""
 "Use a dedicated empty target directory. Existing unencrypted files are "
 "not converted. Losing crypt passwords or changing keys, target paths or "
@@ -1731,50 +1727,56 @@ msgid ""
 "backup of your keys. Save this crypt definition?"
 msgstr ""
 
-#: ui/remote_setup.py:87
+#: ui/remote_setup.py:134
 msgid "Save remote configuration"
 msgstr ""
 
-#: ui/remote_setup.py:122
+#: ui/remote_setup.py:147
 msgid "Complete remote setup"
 msgstr ""
 
-#: ui/remote_setup.py:143
+#: ui/remote_setup.py:168
 msgid ""
 "Checking remote setup. The configuration is saved only after all provider"
 " steps and validation finish."
 msgstr ""
 
-#: ui/remote_setup.py:188
+#: ui/remote_setup.py:229
+msgid ""
+"Setup is complete. Save to apply the remote to the configuration. Back or"
+" Cancel discards the draft; the current configuration is unchanged."
+msgstr ""
+
+#: ui/remote_setup.py:241
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
 msgstr ""
 
-#: ui/remote_setup.py:212 ui/remote_workflows.py:106
+#: ui/remote_setup.py:265 ui/remote_workflows.py:106
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
 msgstr ""
 
-#: ui/remote_setup.py:216
+#: ui/remote_setup.py:269
 msgid "&Sign in with browser"
 msgstr ""
 
-#: ui/remote_setup.py:226 ui/remote_workflows.py:118
+#: ui/remote_setup.py:279 ui/remote_workflows.py:118
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
 msgstr ""
 
-#: ui/remote_setup.py:237 ui/remote_workflows.py:129
+#: ui/remote_setup.py:290 ui/remote_workflows.py:129
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
 "authorization on this computer when available."
 msgstr ""
 
-#: ui/remote_setup.py:298 ui/remote_setup.py:314
+#: ui/remote_setup.py:351 ui/remote_setup.py:367
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."

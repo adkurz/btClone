@@ -50,14 +50,17 @@ class RemoteWorkflows:
         )
         try:
             if dialog.ShowModal() == wx.ID_OK:
-                self.form(
+                # Leave the owner's result-timer callback before entering the
+                # modal setup loop: that timer must deliver every worker step.
+                wx.CallAfter(
+                    self.form,
                     RemoteEditor(
                         None,
                         providers[dialog.GetSelection()],
                         {},
                         scope=(catalog.config_id, catalog.revision),
                         targets=catalog.remotes,
-                    )
+                    ),
                 )
         finally:
             dialog.Destroy()
@@ -69,7 +72,9 @@ class RemoteWorkflows:
         remote = self.view.selected()
         if remote:
             self.owner.submit(
-                lambda: self.service.editor(remote), self.form, "configuration"
+                lambda: self.service.editor(remote),
+                lambda editor: wx.CallAfter(self.form, editor),
+                "configuration",
             )
 
     def consent(self, message: str) -> bool:

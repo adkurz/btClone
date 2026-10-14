@@ -33,6 +33,7 @@ class RemoteSetup:
         self.question: Question | None = None
         self.input: OptionInput | None = None
         self.started = self.busy = self.cancelled = self.authorizing = False
+        self.ready = self.returning = False
         self.url = ""
         self.page = wx.ScrolledWindow(form)
         self.page.SetScrollRate(0, 12)
@@ -69,7 +70,22 @@ class RemoteSetup:
         self.cancel = form.FindWindowById(wx.ID_CANCEL)
         self.cancel.Bind(wx.EVT_BUTTON, self.close)
         form.Bind(wx.EVT_CLOSE, self.close)
-        form.on_submit, form.on_continue = self.start, self.continue_setup
+        self.browser = wx.CheckBox(
+            form.pages[1],
+            label=self._("Start browser sign-in automatically when available"),
+        )
+        self.browser.SetValue(True)
+        form.pages[1].GetSizer().Add(self.browser, 0, wx.ALL, 8)
+        notice = wx.StaticText(
+            form.pages[1],
+            label=self._(
+                "Next prepares the remote and starts browser sign-in when enabled and supported. You can review and save afterward."
+            ),
+        )
+        notice.Wrap(form.FromDIP(560))
+        form.pages[1].GetSizer().Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        form.on_prepare, form.on_submit = self.start, self.save
+        form.on_continue, form.on_back = self.continue_setup, self.back
         self.timer = wx.Timer(form)
         form.Bind(wx.EVT_TIMER, self.poll, self.timer)
         self.timer.Start(100)
@@ -83,8 +99,6 @@ class RemoteSetup:
                 "Use a dedicated empty target directory. Existing unencrypted files are not converted. Losing crypt passwords or changing keys, target paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Save this crypt definition?"
             ),
         ):
-            return
-        if not self.workflow.consent(self._("Save remote configuration")):
             return
         self.service.auth_cancel.clear()
         self.service.auth_committing.clear()
@@ -112,10 +126,26 @@ class RemoteSetup:
                 ask_all,
                 editor.scope,
                 acknowledge_crypt=acknowledged,
+                defer_save=True,
             ),
             cancellable=False,
         )
         self.started = True
+
+    def save(self) -> None:
+        if (
+            self.ready
+            and not self.busy
+            and self.workflow.consent(self._("Save remote configuration"))
+        ):
+            self.ready = False
+            self.run(self.service.save_setup)
+
+    def back(self) -> None:
+        if self.ready and not self.busy:
+            self.returning = True
+            self.ready = False
+            self.run(self.service.abort, cancellable=False)
 
     def display(self, message: str) -> None:
         self.form.step = 3
@@ -162,6 +192,14 @@ class RemoteSetup:
         self.open.Hide()
         self.manual.Hide()
         self.cancel.Enable()
+        if self.returning:
+            self.returning = False
+            if not isinstance(result, Issue):
+                self.started = False
+                self.question = None
+                self.form.next.Enable()
+                self.form.show_step(1)
+                return
         if self.cancelled:
             if self.service.setup is not None:
                 self.run(self.service.abort)
@@ -179,6 +217,25 @@ class RemoteSetup:
             self.status.SetFocus()
         elif result is not None and result.question is not None:
             self.show_question(result.question)
+            if (
+                result.question.option.name == "config_is_local"
+                and result.question.option.kind == "bool"
+                and self.browser.GetValue()
+            ):
+                self.answer("true")
+        elif result is not None and result.ready_to_save:
+            self.ready = True
+            self.question = None
+            if self.input:
+                self.input.clear()
+            self.form.review.AppendText(
+                "\n\n"
+                + self._(
+                    "Setup is complete. Save to apply the remote to the configuration. Back or Cancel discards the draft; the current configuration is unchanged."
+                )
+            )
+            self.form.next.Enable()
+            self.form.show_step(2)
         elif result is not None:
             self.result = result
             self.form.EndModal(wx.ID_OK)

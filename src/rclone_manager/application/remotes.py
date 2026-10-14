@@ -119,6 +119,8 @@ class RemoteService:
         ask_all: bool = False,
         expected_scope: tuple[str, str] | None = None,
         acknowledge_crypt: bool = False,
+        *,
+        defer_save: bool = False,
     ) -> RemoteResult:
         active = self.service.verified_active()
         with config_lease(active.config_id):
@@ -190,6 +192,7 @@ class RemoteService:
                 removed,
                 identities,
                 ask_all and remote is None,
+                defer_save=defer_save,
             )
             self.auth_cancel.clear()
             self.auth_committing.clear()
@@ -239,6 +242,13 @@ class RemoteService:
 
     def finish(self, setup: Setup) -> RemoteResult:
         candidate = self.candidate(setup)
+        if not candidate.observation.private:
+            raise OperationError(Issue.CONFIG_INVALID)
+        if (
+            setup.validated_hash
+            and candidate.observation.sha256 != setup.validated_hash
+        ):
+            raise OperationError(Issue.CONFIG_CONFLICT)
         definitions = self.service.definitions(candidate)
         if setup.name in definitions:
             secure_options(setup.provider, definitions[setup.name])
@@ -269,6 +279,12 @@ class RemoteService:
                 and definitions[setup.name].get(key) != value
             ):
                 raise OperationError(Issue.CONFIG_INVALID)
+        if setup.defer_save:
+            if self.auth_cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
+            setup.question, setup.state = None, ""
+            setup.validated_hash = candidate.observation.sha256
+            return RemoteResult(ready_to_save=True)
         return self.publish(
             setup.pending,
             candidate,
@@ -278,6 +294,30 @@ class RemoteService:
             # question after OAuth. Share the existing publication gate.
             cancellable=True,
         )
+
+    def save_setup(self) -> RemoteResult:
+        """Publish an explicitly accepted draft, revalidating bytes and protection.
+
+        Authorization completion is not saving. The ready draft stays private
+        and cancellable until this call; the existing commit checks the original
+        revision and preserves the durable journal on an unknown outcome.
+        """
+        import time
+
+        setup = self.setup
+        if setup is None or not setup.defer_save or not setup.validated_hash:
+            raise OperationError(Issue.REMOTE_SETUP)
+        try:
+            if self.auth_cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
+            if time.monotonic() - setup.started > 600:
+                raise OperationError(Issue.TIMEOUT)
+            with config_lease(setup.pending.after.config_id):
+                setup.defer_save = False
+                return self.finish(setup)
+        except Exception:
+            self.abort()
+            raise
 
     def publish(
         self,

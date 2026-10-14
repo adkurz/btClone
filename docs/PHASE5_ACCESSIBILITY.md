@@ -24,14 +24,22 @@ they do not establish physical-keyboard speech or provider-page acceptance.
    reference propagation. Attempt deleting a referenced definition; read and
    select the error and recovery guidance. Unknown/cyclic graphs remain blocked.
 4. For an OAuth test account, keep advanced settings collapsed; optional client
-   IDs, client secrets and tokens must not require entry. Review and choose
-   Continue setup. Verify that provider questions stay in the same setup dialog
-   and that Sign in with browser appears only when rclone requests local browser
-   authorization. Select that action and review its inline consent text.
+   IDs, client secrets and tokens must not require entry. Check the labelled
+   automatic browser-sign-in preference and its explanation. Next from settings
+   must start preparation and supported browser authorization without a Save or
+   review action first. Repeat with advanced settings expanded. Clear the
+   preference once: verify that the explicit Sign in with browser/manual-token
+   choice appears only when rclone requests local browser authorization. Provider
+   questions stay in the same setup dialog.
    Read the native status without password/token/code announcements. The browser
    opens its provider page; record any provider-specific accessibility limitation
-   separately. Complete sign-in, return to the app and verify saved state and list
-   focus. Use Open authorization in browser to reopen the same active flow.
+   separately. Use Open authorization in browser to reopen the same active flow.
+   Complete sign-in, return to the app and verify Review and Save: the bound file
+   must still be unchanged. Cancel once after completed sign-in; verify no saved
+   remote. Repeat and use Back: user input stays, the draft is discarded and Next
+   starts fresh preparation. Save explicitly after the quiet-writer confirmation;
+   verify saved state and list focus. Cancelling that confirmation keeps the draft
+   available without publishing it.
    When the provider requests more details after authorization, verify native
    labels, keyboard choices, masked private input and predictable focus in the
    same dialog. Use the explicit manual-token alternative once and cancel it;

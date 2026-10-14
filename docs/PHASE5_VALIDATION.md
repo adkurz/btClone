@@ -132,6 +132,8 @@ file-manager GUI.
 ## Inline OAuth setup follow-up
 
 Date: 2026-10-14. Focused refinement; phase status is unchanged.
+The ordering described here is superseded by the early-initialization correction
+below. These recorded checks belong to the preceding development build.
 
 Creation/editing now keeps the native assistant open through rclone's actual
 provider continuations. Continue setup leads to inline questions or Sign in with
@@ -197,3 +199,67 @@ scaling/high contrast and authorized live-provider account acceptance remain
 pending, including the new package. Real rclone with controlled HTTP peers is
 integration evidence, not live-account or screen-reader acceptance. The separately
 owned reauthorization menu progress dialog is retained.
+
+## Early OAuth initialization and explicit draft save
+
+Date: 2026-10-14. This corrects the preceding ordering: Next from remote settings,
+including expanded advanced settings, now starts real provider preparation before
+review or any Save action. The labelled automatic-browser preference defaults to
+enabled and explains Next's behavior. Only rclone's actual boolean `config_is_local`
+continuation can start sign-in; disabling the preference keeps explicit browser
+and private manual-token alternatives. Provider-specific prerequisites remain
+real questions. No provider allowlist or application-owned OAuth clients/endpoints
+are introduced.
+
+Authorization completion produces a validated private draft. Review/Save follows;
+the bound original stays unchanged until explicit Save and quiet-writer consent.
+Saving revalidates the draft hash, protection, credentials, lifetime and original
+revision. Back/Cancel abandons the draft; Back preserves entered settings and
+starts fresh setup on the next attempt. The pre-intent journal blocks unrelated
+manager operations, and restart reconciliation never publishes an unfinished
+draft. Native creation/editor callbacks leave the result-timer handler through
+`wx.CallAfter` before entering the modal setup loop, permitting worker delivery.
+
+Actual manually invoked checks:
+
+- `uv run --locked pytest -q tests/test_remote_drafts.py tests/test_remote_setup_cancel.py tests/test_remote_faults.py`:
+  **35 passed**. Both protection modes and all sources cover explicit save and
+  source/mode preservation. Negative cases cover late cancellation, expiry,
+  changed draft bytes, external changes, lost unlock credentials, pre-intent
+  restart and save without a validated draft. Plaintext never accesses keyring.
+  The initial six draft tests mistakenly attempted listing while a draft journal
+  was active. Corrected tests explicitly require that guard and inspect the
+  unchanged original read-only; the final complete rerun passed.
+
+- `uv run --locked pytest -q tests/test_remote_setup_native.py tests/test_remote_assistant.py tests/test_phase5_native.py tests/test_remote_native.py`:
+  **47 passed**; `target/oauth-on-next-native.log`. Six source/protection cases
+  start authorization on Next with no entered client ID, client secret or token,
+  using real rclone and controlled OAuth peers. The original remains unchanged
+  both during authorization and after token exchange, until explicit Save.
+  Cancellation after sign-in, Back/Cancel, declined save consent, non-OAuth
+  preparation, native menus, focus and English/German behavior are covered.
+  This completed run supersedes two interrupted native runs. The modal test's
+  wait condition now includes the open form: idle worker time while reviewing
+  is not completed workflow time. A separate one-case menu reproduction passed
+  before the final full native selection.
+- `uv run --locked pytest -q tests/test_localization.py tests/test_remote_models.py tests/test_phase5_boundaries.py`:
+  **112 passed**. Model/input validation, catalogs and existing OAuth ownership,
+  URL, job, cancellation and boundary guards remain valid.
+- Ruff lint/format, strict Pyright, Babel extract/update/check/compile and
+  Bandit passed. Format checks cover 209 files; Pyright has zero errors/warnings.
+  All **422** German messages validate without missing/fuzzy entries, placeholder
+  errors or extraction drift. Bandit has no medium/high findings (the same eight
+  reviewed low hints). `git diff --check` passed; changes remain uncommitted.
+
+`uv run --locked python scripts/package.py --smoke --output-dir 'dist/oauth-on-next-2026-10-14'`:
+**passed**. Fresh PyInstaller Onedir, 1,964 files and complete `_internal`; external
+rclone/WinFsp remain absent. English/German startup, damaged-catalog recovery,
+plaintext/encrypted configuration, metadata/identity and credential-helper package
+checks passed. Evidence: `target/oauth-on-next-package.log` and
+`dist/oauth-on-next-2026-10-14/package-evidence.json`, including its referenced
+isolated configuration evidence. This unsigned development build supersedes the
+preceding `oauth-inline` builds for acceptance of the corrected ordering.
+Fresh manual NVDA/JAWS, physical keyboard, scaling/high contrast and live-provider
+account acceptance remain pending. The earlier full coverage and dependency audit
+were not rerun for this focused correction; no lockfile change was made. Phase 5
+remains **Implementation complete — acceptance pending**.

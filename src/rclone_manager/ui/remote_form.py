@@ -26,6 +26,8 @@ class RemoteForm(wx.Dialog):
         self.removed: tuple[str, ...] = ()
         self.invalid_input: OptionInput | None = None
         self.on_submit: Callable[[], None] | None = None
+        self.on_prepare: Callable[[], None] | None = None
+        self.on_back: Callable[[], None] | None = None
         self.on_continue: Callable[[], None] | None = None
         self.SetSize(self.FromDIP((740, 660)))
         self.SetMinSize(self.FromDIP((650, 500)))
@@ -125,7 +127,7 @@ class RemoteForm(wx.Dialog):
             buttons.Add(button, 0, wx.LEFT, 8)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(layout)
-        self.back.Bind(wx.EVT_BUTTON, lambda event: self.show_step(self.step - 1))
+        self.back.Bind(wx.EVT_BUTTON, self.previous)
         self.next.Bind(wx.EVT_BUTTON, self.validate)
         if provider_input := self.inputs.get(("provider", "")):
             provider_input.control.Bind(
@@ -194,9 +196,7 @@ class RemoteForm(wx.Dialog):
         titles = [
             self._("Name"),
             self._("Remote settings"),
-            self._("Review and continue")
-            if self.on_submit
-            else self._("Review and save"),
+            self._("Review and save"),
         ]
         self.heading.SetLabel(
             self._("Step %(number)s of 3: %(title)s")
@@ -211,11 +211,7 @@ class RemoteForm(wx.Dialog):
         self.error.Hide()
         self.error_label.Hide()
         self.back.Enable(step > 0)
-        self.next.SetLabel(
-            (self._("&Continue setup") if self.on_submit else self._("&Save remote"))
-            if step == 2
-            else self._("&Next")
-        )
+        self.next.SetLabel(self._("&Save remote") if step == 2 else self._("&Next"))
         self.next.SetDefault()
         self.Layout()
         if step == 0:
@@ -275,6 +271,9 @@ class RemoteForm(wx.Dialog):
         if self.step == 3 and self.on_continue:
             self.on_continue()
             return
+        if self.step == 2 and self.on_submit:
+            self.on_submit()
+            return
         try:
             self.invalid_input = None
             remote_name(self.name.GetValue())
@@ -307,12 +306,11 @@ class RemoteForm(wx.Dialog):
                 text += "\n\n" + self._(
                     "Values and passwords are hidden in this summary. Saving keeps a backup; cloud files are not changed."
                 )
-                if self.on_submit:
-                    text += "\n\n" + self._(
-                        "Continue to complete any sign-in or provider questions in this dialog. The remote is saved only when setup succeeds."
-                    )
                 self.review.ChangeValue(text)
-                self.show_step(2)
+                if self.on_prepare:
+                    self.on_prepare()
+                else:
+                    self.show_step(2)
             else:
                 if self.on_submit:
                     self.on_submit()
@@ -334,6 +332,12 @@ class RemoteForm(wx.Dialog):
             self.error.Show()
             self.Layout()
             self.error.SetFocus()
+
+    def previous(self, event: wx.Event) -> None:
+        if self.step == 2 and self.on_back:
+            self.on_back()
+        else:
+            self.show_step(self.step - 1)
 
     def dispose(self) -> None:
         for input_ in self.inputs.values():

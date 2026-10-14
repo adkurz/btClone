@@ -43,14 +43,28 @@ not a universal cross-process transaction protocol.
 ## OAuth
 
 Remote creation/editing keeps the same native assistant open through provider
-questions and authorization. The review action is Continue setup, not an early
-claim of saving. Optional `client_id`, `client_secret` and `token` overrides are
+questions and authorization. Next from remote settings starts preparation before
+the final review, including when advanced settings are expanded. A labelled native
+checkbox defaults to starting browser sign-in automatically when rclone offers it;
+Next's purpose is explained before it is used. Only a real boolean `config_is_local`
+question may start authorization. Clearing that preference retains explicit
+browser/manual-token selection. Optional `client_id`, `client_secret` and `token` overrides are
 available under advanced settings; required options still remain required. This
 presentation rule does not infer OAuth capability from an option or backend name.
 Only an actual boolean `config_is_local` continuation enables Sign in with
 browser, alongside the private manual-token alternative. There is no provider
 allowlist or application-owned OAuth client/endpoint configuration. Further
 provider choices, validation failures and retry questions remain in the assistant.
+Authorization completion returns a validated draft, not a committed remote. Its
+hash and continuation remain transient; the same pre-intent config journal owns
+recovery. Review and Save appear afterward. Explicit Save requires the existing
+quiet-writer confirmation, rechecks candidate bytes/protection/credentials and
+uses the unchanged shared-file comparison and publication gate. Draft lifetime
+is bounded to ten minutes. Back/Cancel abandons the candidate; Back retains user
+input and reruns setup on the next attempt. No authorization result is replayed
+after restart. Unrelated manager operations remain blocked by the pending journal.
+Creation/editor callbacks schedule opening with `wx.CallAfter` so the owner's
+result timer can return before the modal loop needs its next worker result.
 The existing reauthorization menu retains its separately owned progress dialog.
 All setup publication uses the cancellation gate, including non-OAuth answers
 and questions following authorization. Initial candidate preparation disables

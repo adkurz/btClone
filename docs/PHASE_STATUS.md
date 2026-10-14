@@ -22,6 +22,9 @@ commands. Hosted automation is not a phase requirement or acceptance blocker.
 
 The focused OAuth setup refinement keeps provider questions, browser sign-in,
 progress, selectable failures and cancellation in the same native assistant.
+The corrected ordering starts preparation and supported browser authorization on
+Next from settings, before review or saving. Authorization retains a private draft
+until explicit Save; Back/Cancel preserves the original configuration.
 Optional client credentials/tokens are advanced overrides; only rclone's actual
 continuation offers browser authorization. Phase statuses are unchanged; focused
 results and remaining manual/live-account checks are recorded in

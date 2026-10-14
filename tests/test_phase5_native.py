@@ -86,9 +86,10 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
             form.inputs["password", ""].control.SetValue("Disposable-native-crypt-key!")
             form.validate(wx.CommandEvent())
             form.validate(wx.CommandEvent())
-            assert form.step == 2 and "Disposable-native" not in form.review.GetValue()
-            wx.CallAfter(form.validate, wx.CommandEvent())
-            return show_modal(form)
+            assert form.step == 3 and "Disposable-native" not in form.review.GetValue()
+            from native_setup_helpers import save_when_ready
+
+            return save_when_ready(form, show_modal)
 
         monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
         workflow.form(
