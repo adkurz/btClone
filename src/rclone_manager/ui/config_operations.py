@@ -109,7 +109,7 @@ class ConfigurationOperations:
             menu.Destroy()
 
     def save(self) -> None:
-        if self.parent.shared_confirmation(self._("Save configuration")):
+        if self.parent.current.binding:
             self.owner.submit(
                 self.transactions.save, self.parent.render, "configuration"
             )

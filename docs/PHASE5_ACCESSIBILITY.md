@@ -37,9 +37,9 @@ they do not establish physical-keyboard speech or provider-page acceptance.
    Complete sign-in, return to the app and verify Review and Save: the bound file
    must still be unchanged. Cancel once after completed sign-in; verify no saved
    remote. Repeat and use Back: user input stays, the draft is discarded and Next
-   starts fresh preparation. Save explicitly after the quiet-writer confirmation;
-   verify saved state and list focus. Cancelling that confirmation keeps the draft
-   available without publishing it.
+   starts fresh preparation. Save explicitly; no additional configuration-path
+   confirmation appears. Verify the selected configuration's saved state and list
+   focus. External edits before Save must still block publication.
    When the provider requests more details after authorization, verify native
    labels, keyboard choices, masked private input and predictable focus in the
    same dialog. Use the explicit manual-token alternative once and cancel it;

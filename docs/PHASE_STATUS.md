@@ -20,6 +20,11 @@ unrecorded JAWS/scaling/clean-machine checks are not reported as passed.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused Save refinement removes the repeated configuration-path confirmation
+from remote draft publication and Save through rclone. The selected binding is
+the destination; identity/revision checks, backups and conflict rejection remain.
+Phase statuses are unchanged; see [assistant validation](CONNECTION_ASSISTANT.md).
+
 The focused OAuth setup refinement keeps provider questions, browser sign-in,
 progress, selectable failures and cancellation in the same native assistant.
 The corrected ordering starts preparation and supported browser authorization on

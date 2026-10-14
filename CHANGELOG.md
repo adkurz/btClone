@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Save remote drafts and configurations directly to the selected configuration
+  without repeating the configuration-path confirmation. Retain binding/revision
+  checks, same-mode backups, conflict rejection and separate destructive warnings.
+
 - Start provider setup and supported browser OAuth directly on Next from remote
   settings, including expanded advanced settings. Use rclone's own default client
   credentials when available. Keep authorization in a validated private draft

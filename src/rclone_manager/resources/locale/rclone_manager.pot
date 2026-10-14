@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-14 21:47+0200\n"
+"POT-Creation-Date: 2026-10-14 22:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -469,10 +469,6 @@ msgstr ""
 
 #: ui/config_operations.py:93
 msgid "Retire unused password generation..."
-msgstr ""
-
-#: ui/config_operations.py:112
-msgid "Save configuration"
 msgstr ""
 
 #: ui/config_operations.py:122
@@ -1370,7 +1366,7 @@ msgstr ""
 msgid "Authorization status"
 msgstr ""
 
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:324
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:325
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -1386,7 +1382,7 @@ msgstr ""
 msgid "&Cancel"
 msgstr ""
 
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:343
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:344
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -1398,7 +1394,7 @@ msgid ""
 "verified save outcome; cancellation is no longer available."
 msgstr ""
 
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:380
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:381
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -1493,11 +1489,11 @@ msgid ""
 "and encryption keys are preserved. Continue?"
 msgstr ""
 
-#: ui/remote_advanced.py:78 ui/remote_workflows.py:229
+#: ui/remote_advanced.py:78 ui/remote_workflows.py:234
 msgid "Change remote definition"
 msgstr ""
 
-#: ui/remote_advanced.py:94 ui/remote_setup.py:261
+#: ui/remote_advanced.py:94 ui/remote_setup.py:262
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -1623,7 +1619,7 @@ msgstr ""
 msgid "&Back"
 msgstr ""
 
-#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:253
+#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:254
 msgid "&Next"
 msgstr ""
 
@@ -1695,7 +1691,7 @@ msgstr ""
 msgid "Setup status"
 msgstr ""
 
-#: ui/remote_setup.py:48 ui/remote_workflows.py:140
+#: ui/remote_setup.py:48 ui/remote_workflows.py:145
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
@@ -1709,17 +1705,17 @@ msgstr ""
 msgid "Start browser sign-in automatically when available"
 msgstr ""
 
-#: ui/remote_setup.py:79
+#: ui/remote_setup.py:82
 msgid ""
 "Next prepares the remote and starts browser sign-in when enabled and "
 "supported. You can review and save afterward."
 msgstr ""
 
-#: ui/remote_setup.py:92
+#: ui/remote_setup.py:97
 msgid "Cloud-content encryption"
 msgstr ""
 
-#: ui/remote_setup.py:94
+#: ui/remote_setup.py:99
 msgid ""
 "Use a dedicated empty target directory. Existing unencrypted files are "
 "not converted. Losing crypt passwords or changing keys, target paths or "
@@ -1727,56 +1723,52 @@ msgid ""
 "backup of your keys. Save this crypt definition?"
 msgstr ""
 
-#: ui/remote_setup.py:134
-msgid "Save remote configuration"
-msgstr ""
-
-#: ui/remote_setup.py:147
+#: ui/remote_setup.py:148
 msgid "Complete remote setup"
 msgstr ""
 
-#: ui/remote_setup.py:168
+#: ui/remote_setup.py:169
 msgid ""
 "Checking remote setup. The configuration is saved only after all provider"
 " steps and validation finish."
 msgstr ""
 
-#: ui/remote_setup.py:229
+#: ui/remote_setup.py:230
 msgid ""
 "Setup is complete. Save to apply the remote to the configuration. Back or"
 " Cancel discards the draft; the current configuration is unchanged."
 msgstr ""
 
-#: ui/remote_setup.py:241
+#: ui/remote_setup.py:242
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
 msgstr ""
 
-#: ui/remote_setup.py:265 ui/remote_workflows.py:106
+#: ui/remote_setup.py:266 ui/remote_workflows.py:111
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
 msgstr ""
 
-#: ui/remote_setup.py:269
+#: ui/remote_setup.py:270
 msgid "&Sign in with browser"
 msgstr ""
 
-#: ui/remote_setup.py:279 ui/remote_workflows.py:118
+#: ui/remote_setup.py:280 ui/remote_workflows.py:123
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
 msgstr ""
 
-#: ui/remote_setup.py:290 ui/remote_workflows.py:129
+#: ui/remote_setup.py:291 ui/remote_workflows.py:134
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
 "authorization on this computer when available."
 msgstr ""
 
-#: ui/remote_setup.py:351 ui/remote_setup.py:367
+#: ui/remote_setup.py:352 ui/remote_setup.py:368
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -1989,27 +1981,27 @@ msgstr ""
 msgid "Choose remote type"
 msgstr ""
 
-#: ui/remote_workflows.py:98
+#: ui/remote_workflows.py:103
 msgid "Continue remote setup"
 msgstr ""
 
-#: ui/remote_workflows.py:195
+#: ui/remote_workflows.py:200
 msgid "New remote name"
 msgstr ""
 
-#: ui/remote_workflows.py:196
+#: ui/remote_workflows.py:201
 msgid "Duplicate remote"
 msgstr ""
 
-#: ui/remote_workflows.py:198
+#: ui/remote_workflows.py:203
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:208
+#: ui/remote_workflows.py:213
 msgid "Delete remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:210
+#: ui/remote_workflows.py:215
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -2017,17 +2009,17 @@ msgid ""
 "mode backup is retained."
 msgstr ""
 
-#: ui/remote_workflows.py:220
+#: ui/remote_workflows.py:225
 msgid "Duplicate crypt remote"
 msgstr ""
 
-#: ui/remote_workflows.py:222
+#: ui/remote_workflows.py:227
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
 msgstr ""
 
-#: ui/remote_workflows.py:245
+#: ui/remote_workflows.py:250
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -2038,16 +2030,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:254
+#: ui/remote_workflows.py:259
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:264
+#: ui/remote_workflows.py:269
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:273
+#: ui/remote_workflows.py:278
 msgid "Remote details"
 msgstr ""
 

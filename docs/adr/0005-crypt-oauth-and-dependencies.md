@@ -57,9 +57,10 @@ allowlist or application-owned OAuth client/endpoint configuration. Further
 provider choices, validation failures and retry questions remain in the assistant.
 Authorization completion returns a validated draft, not a committed remote. Its
 hash and continuation remain transient; the same pre-intent config journal owns
-recovery. Review and Save appear afterward. Explicit Save requires the existing
-quiet-writer confirmation, rechecks candidate bytes/protection/credentials and
-uses the unchanged shared-file comparison and publication gate. Draft lifetime
+recovery. Review and Save appear afterward. Explicit Save authorizes publication
+to the selected configuration without another path confirmation. It rechecks
+candidate bytes/protection/credentials and uses the unchanged shared-file
+comparison and publication gate. Draft lifetime
 is bounded to ten minutes. Back/Cancel abandons the candidate; Back retains user
 input and reruns setup on the next attempt. No authorization result is replayed
 after restart. Unrelated manager operations remain blocked by the pending journal.

@@ -77,7 +77,7 @@ cleanup retains recovery. After commit intent, uncertainty retains the journal
 and never retries/rolls back automatically. App close/crash retains unfinished
 evidence for explicit reconciliation.
 
-Independent editors/token writers must still stop during the confirmed write
+Independent editors/token writers must still stop during the authorized write
 window. Manager locks do not coordinate arbitrary applications; the existing held
 write is not crash-atomic to readers. Observable conflicts/open writers block
 commit rather than restore an old full-file snapshot.

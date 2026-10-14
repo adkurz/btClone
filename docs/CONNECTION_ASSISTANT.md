@@ -214,6 +214,43 @@ for this text-only change. Phase statuses and prior acceptance remain unchanged.
 
 ## Manual acceptance
 
+The 2026-10-14 Save refinement removes the extra configuration-path confirmation
+from final remote Save and Configuration > Save through rclone. Save authorizes
+writing to the selected binding. Draft preparation, Back/Cancel, immutable config
+identity, revision checks, same-mode backup, protection validation and conflict
+rejection retain their behavior. Independent editors/token writers still need to
+pause during writes; destructive/restore/protection and Crypt warnings remain.
+
+Main changes: `ui/remote_setup.py`, `ui/config_operations.py`, native regressions,
+POT/PO and compiled MO, implementation plan, ADRs and accessibility instructions.
+English/German now avoid the redundant modal focus interruption.
+
+- `uv run --locked pytest -q tests/test_config_native.py tests/test_remote_setup_native.py tests/test_phase5_native.py tests/test_localization.py`:
+  **42 passed**. Actual native English/German controls and real rclone saves
+  confirm no path-consent callback is invoked. Remote publication covers all
+  three sources and both protection modes with disposable OAuth peers, preserves
+  unrelated definitions and the selected path/mode, and retains Back/Cancel,
+  external-change failures, classified errors and focus behavior.
+- `uv run --locked pytest -q tests/test_remote_drafts.py tests/test_remote_setup_cancel.py tests/test_remote_faults.py`:
+  **35 passed**. Real source/protection matrix and negative paths retain rejection
+  of stale authority, external/candidate changes, expiry, lost credentials and
+  save without a validated draft, plus cancellation and interrupted recovery.
+  Plaintext draft/save operation does not access the credential store.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`:
+  passed, 209 files formatted. `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed; **420 validated German messages**, with the two unused
+  Save-confirmation captions retired. No missing/fuzzy entries or extraction drift.
+- `uv run --locked bandit -r src -ll`: no medium/high findings, eight low hints.
+  A later Ruff rerun hit sandbox uv-cache denial; both Ruff checks passed with
+  normal authorized local access.
+- `git diff --check`: passed. Changes remain uncommitted.
+
+Full coverage/dependency audit, fresh package and manual NVDA/JAWS, physical
+keyboard, scaling/high-contrast and live-account checks were not rerun for this
+focused change. Existing packages predate it. Phase statuses remain unchanged;
+Phase 5 remains **Implementation complete — acceptance pending**.
+
 The 2026-10-14 OAuth refinement supersedes the earlier post-save continuation
 layout: creation/editing keeps the assistant open for rclone's provider questions
 and browser sign-in. Next from settings starts provider preparation and, with the

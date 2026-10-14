@@ -36,7 +36,7 @@ class ConfigTransactions:
     """Candidates are private; held-target comparison excludes concurrent writes.
 
     No mounts exist in Phase 3 and controllers are scoped to individual calls.
-    User confirmation still requires independent clients to stop their writers.
+    Independent clients must still pause writers; manager locks cannot own them.
     Intent remains durable on uncertain/partial writes; recovery never retries a
     mutation or restores stale bytes automatically.
     """

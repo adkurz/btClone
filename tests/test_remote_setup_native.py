@@ -149,7 +149,7 @@ def test_inline_oauth_real_source_protection_matrix(
     launches = []
     consents = []
     monkeypatch.setattr(
-        setup.workflow, "consent", lambda message: consents.append(message) or True
+        setup.workflow, "consent", lambda message: consents.append(message) or False
     )
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
@@ -185,7 +185,7 @@ def test_inline_oauth_real_source_protection_matrix(
         assert "fixture-access-token" not in form.review.GetValue()
         click(form.next)
         pump(app, lambda: bool(closed), timeout=45)
-        assert len(consents) == 1
+        assert not consents
         assert closed == [wx.ID_OK] and setup.result.question is None
         definitions = service.definitions(service.verified_active())
         assert (
@@ -364,13 +364,12 @@ def test_non_oauth_next_prepares_draft_and_back_or_cancel_discards_it(
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
     assert setup.ready and not launches
-    click(form.next)
-    assert consents and not setup.busy and setup.ready
     assert path.read_bytes() == before and not closed
     click(setup.cancel)
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_CANCEL] and remotes.setup is None
     assert path.read_bytes() == before and not service.repository.pending()
+    assert not consents
 
 
 @pytest.mark.native

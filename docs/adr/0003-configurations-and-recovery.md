@@ -85,10 +85,12 @@ through that same handle, then flush and validate. This preserves the live
 identity, ACL and leaf link, and refuses an already open competing writer. New
 destinations are exclusively created and never overwrite an existing file.
 
-The held-target write is **not atomic to readers or across crashes**. Users must
-confirm that independent editors/token writers are stopped until completion;
-manager locks do not control them. Backup, commit intent, candidate and old/new
-credential generations survive failure. Reconciliation never repeats a write:
+The held-target write is **not atomic to readers or across crashes**. Independent
+editors/token writers must stop until completion; manager locks do not control
+them. Routine Save uses the selected binding without a repeated path confirmation;
+restore and protection changes retain their impact confirmations. Backup, commit
+intent, candidate and old/new credential generations survive failure.
+Reconciliation never repeats a write:
 only exact original or verified candidate bytes resolve automatically after an
 explicit request. Unknown/partial/newer bytes stay blocked. Explicit backup restore
 first preserves current bytes as a restricted `.incomplete` artifact and compares

@@ -133,11 +133,7 @@ class RemoteSetup:
         self.started = True
 
     def save(self) -> None:
-        if (
-            self.ready
-            and not self.busy
-            and self.workflow.consent(self._("Save remote configuration"))
-        ):
+        if self.ready and not self.busy:
             self.ready = False
             self.run(self.service.save_setup)
 

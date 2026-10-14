@@ -161,7 +161,7 @@ def app():
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 def test_native_configuration_worker_labels_focus_and_localization(
-    app, configs, language
+    app, configs, monkeypatch, language
 ):
     service, root = configs
     cancel = service.cancel
@@ -212,6 +212,22 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert str(source) in config.view.details.GetValue()
         assert config.view.buttons["reload"].IsEnabled()
         assert config.view.details.GetWindowStyle() & wx.TE_READONLY
+        confirmations = []
+        monkeypatch.setattr(
+            config,
+            "shared_confirmation",
+            lambda caption: confirmations.append(caption) or False,
+        )
+        binding = service.repository.active()
+        definitions = service.definitions(service.verified_active())
+        ConfigurationOperations(config).save()
+        pump(app, lambda: not controller.busy)
+        assert not confirmations and errors == []
+        assert service.repository.active().config_id == binding.config_id
+        assert service.repository.active().path == str(source)
+        assert service.definitions(service.verified_active()) == definitions
+        assert service.repository.backups() and not service.repository.pending()
+        assert wx.Window.FindFocus() == focus
         config.view.details.SelectAll()
         assert (
             config.view.details.GetStringSelection() == config.view.details.GetValue()
