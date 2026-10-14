@@ -12,6 +12,17 @@ from rclone_manager.ui.option_input import OptionInput
 from rclone_manager.ui.remote_text import option_label, security_help
 
 
+class _RemoteNameCtrl(wx.TextCtrl):
+    def AcceptsFocusFromKeyboard(self) -> bool:
+        """Keep the single-line name in tab order even when it is read-only.
+
+        wxMSW otherwise skips noneditable single-line text controls, leaving
+        the empty identity panel as the keyboard/accessibility focus target.
+        Preserve the native edit role, label, value and read-only state.
+        """
+        return self.AcceptsFocus()
+
+
 class RemoteForm(wx.Dialog):
     def __init__(
         self, parent: wx.Window, editor: RemoteEditor, _: Callable[[str], str]
@@ -42,7 +53,7 @@ class RemoteForm(wx.Dialog):
         identity.Add(
             wx.StaticText(self.pages[0], label=_("&Remote name")), 0, wx.ALL, 8
         )
-        self.name = wx.TextCtrl(
+        self.name = _RemoteNameCtrl(
             self.pages[0], value=editor.remote.name if editor.remote else ""
         )
         self.name.SetEditable(editor.remote is None)

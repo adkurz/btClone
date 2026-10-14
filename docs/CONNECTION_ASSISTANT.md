@@ -212,6 +212,45 @@ No security/service changes. Native labels, mnemonics and shortcuts are retained
 Fresh package, real-remote integration and manual NVDA/JAWS checks were not run
 for this text-only change. Phase statuses and prior acceptance remain unchanged.
 
+## Read-only remote-name focus fix
+
+Date: 2026-10-14. The editing assistant's single-line read-only name was excluded
+from keyboard navigation by wxMSW, so Tab could focus its identity panel instead.
+The name control now overrides `AcceptsFocusFromKeyboard` using the ordinary
+native `AcceptsFocus` policy. It remains a labelled Windows edit with the original
+value and read-only state; changing a name still uses the separate rename action.
+The installed dependency is wxPython 4.3.1 / wxWidgets 3.3.3. The
+[wxWidgets implementation](https://github.com/wxWidgets/wxWidgets/blob/master/src/msw/textctrl.cpp)
+documents the single-line read-only exclusion; reproduction and correction were
+verified against the locked installed version rather than inferred from that link.
+
+Main changes: `ui/remote_form.py`, `tests/test_remote_name_native.py`, changelog,
+phase register and manual accessibility procedure. No service, credential,
+configuration-write or localization-message changes. Existing English/German
+labels and catalog resources are retained; no explicit accessible-name override.
+
+- Before the fix, `uv run --locked pytest -q tests/test_remote_name_native.py`:
+  **2 failed, 2 passed**. Both edit cases rejected keyboard focus; Add passed.
+- After the fix, the same command: **4 passed**. Real modal Windows controls
+  verify initial name focus, Tab/Shift+Tab, Next/Back, adjacent translated label,
+  native Edit class, tab-stop/read-only styles, and rejected typing while editing.
+- `uv run --locked pytest -q tests/test_remote_name_native.py tests/test_remote_assistant.py tests/test_remote_setup_native.py tests/test_remote_native.py tests/test_phase5_native.py`:
+  **51 passed in 387.28 seconds**. Includes real worker CRUD/connection workflows
+  in both languages/protection modes, Crypt dependency review, controlled OAuth
+  setup, cancellation and failure/redaction regressions with disposable fixtures.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`:
+  passed (210 files). `uv run --locked pyright`: zero errors/warnings.
+- `uv run --locked python scripts/translations.py check` and `compile`:
+  passed, **420 validated German messages**; compiled MO refreshed. Compilation
+  was retried with normal authorized access after sandbox uv-cache denial.
+- `uv run --locked bandit -r src -ll`: no medium/high findings; eight low hints.
+- `git diff --check`: passed; changes remain uncommitted.
+
+Manual NVDA/JAWS, physical keyboard, scaling/high contrast, fresh package and full
+coverage/dependency-audit gates have not been rerun for this focused fix. Native
+navigation tests do not establish spoken screen-reader output. Phase statuses
+remain unchanged; Phase 5 remains **Implementation complete — acceptance pending**.
+
 ## Manual acceptance
 
 The 2026-10-14 Save refinement removes the extra configuration-path confirmation

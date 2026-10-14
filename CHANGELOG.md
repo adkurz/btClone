@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep the read-only remote name keyboard-focusable when editing. Tab and
+  Shift+Tab reach the labelled native edit instead of the identity panel;
+  Back restores name focus and typing still cannot rename the remote.
+
 - Save remote drafts and configurations directly to the selected configuration
   without repeating the configuration-path confirmation. Retain binding/revision
   checks, same-mode backups, conflict rejection and separate destructive warnings.

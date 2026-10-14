@@ -38,6 +38,11 @@ Phase 4 Onedir build, never production cloud data.
    and its reversal, and Ctrl+E. Stored secrets remain blank/protected;
    ordinary speech, Activity and errors never repeat them. Confirm preservation
    through real backend behavior, not spoken raw dumps.
+   On the Name step when editing, Tab and Shift+Tab must reach the name field
+   rather than announcing only a panel. Confirm NVDA announces the persistent
+   remote-name label, edit role, existing value and read-only state. Select/copy
+   the name; typing must not change it. Next/Back must restore name focus.
+   Repeat in English/German and the fresh package; Add retains an editable name.
    Include upstream-sensitive host/user identifiers and existing credential/signed
    URLs: leaving them blank preserves their hidden values; a safe replacement works.
    Review shows changed/removed field names without values or passwords. Back

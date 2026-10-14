@@ -20,6 +20,12 @@ unrecorded JAWS/scaling/clean-machine checks are not reported as passed.
 Verification and builds are performed locally through manually invoked documented
 commands. Hosted automation is not a phase requirement or acceptance blocker.
 
+The focused remote-name accessibility fix restores keyboard navigation to the
+read-only name when editing, retaining the native label/edit/value/read-only
+state and the separate rename action. Phase statuses are unchanged. Native
+regression results and unrun manual/package checks are recorded in
+[assistant validation](CONNECTION_ASSISTANT.md#read-only-remote-name-focus-fix).
+
 The focused Save refinement removes the repeated configuration-path confirmation
 from remote draft publication and Save through rclone. The selected binding is
 the destination; identity/revision checks, backups and conflict rejection remain.
