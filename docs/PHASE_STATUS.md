@@ -13,6 +13,12 @@ and authorized Phase 5. Phase 4 is complete under that agreed scope. Phase 5 is
 See [Phase 5 validation](PHASE5_VALIDATION.md) for separate real Crypt/OAuth-peer,
 recovery, native, full-gate and package evidence.
 
+The focused remote-edit correction on 2026-10-14 restores saved server/user/URL
+values and removes the mistaken password state from Sensitive identifiers.
+See [current focused evidence](REMOTE_EDIT_VALIDATION.md); the historical full
+gates/package results below do not verify this later change. New manual
+NVDA/JAWS/package acceptance remains separate; the phase boundary is unchanged.
+
 The historical focused notes below retain their original evidence dates. Their
 Phase 4 pending-NVDA statements are superseded by the user confirmation above;
 unrecorded JAWS/scaling/clean-machine checks are not reported as passed.

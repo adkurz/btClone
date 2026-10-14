@@ -50,7 +50,7 @@ def test_actual_scalar_defaults_and_case_distinct_names(configs, external_rclone
     kinds = {"bool", "int", "uint", "SizeSuffix", "Duration", "Tristate", "float64"}
     for provider in parsed:
         for option in provider.options:
-            if option.sensitive:
+            if option.password:
                 assert option.secret
             if option.kind in kinds and option.default:
                 assert option.validate(option.default) == option.default
@@ -236,7 +236,7 @@ def test_unknown_backend_diagnostics_are_redacted(configs):
 
 
 @pytest.mark.integration
-def test_sensitive_non_password_fields_never_populate_editor(configs):
+def test_sensitive_identifiers_populate_editor_but_key_bodies_stay_private(configs):
     service, remotes, _, _ = ready(configs)
     server = remotes.begin(
         "sensitive",
@@ -249,10 +249,15 @@ def test_sensitive_non_password_fields_never_populate_editor(configs):
     ).remotes
     remote = next(r for r in server if r.name == "sensitive")
     editor = remotes.editor(remote)
-    assert not {"host", "user", "key_pem"} & editor.values.keys()
+    assert editor.values["host"] == "127.0.0.1"
+    assert editor.values["user"] == "private-user"
+    assert "key_pem" not in editor.values
     assert {"host", "user", "key_pem"} <= editor.present
     assert "private-user" not in repr(editor)
     assert "private-key-body" not in repr(editor)
+    diagnostics = remotes.editor(remote, diagnostics=True)
+    assert not diagnostics.values
+    assert "private-user" not in repr(diagnostics)
 
 
 @pytest.mark.integration

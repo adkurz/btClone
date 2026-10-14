@@ -17,7 +17,10 @@ provider selection, review, help and test results.
 Inputs have persistent native labels. Text fields stay editable; suggested values
 use native non-editable dropdowns. Unchanged values are
 omitted from writes; reverting to the initial value preserves the original.
-Blank saved secrets and hidden URI values are retained. Clearing an optional
+Saved server addresses, usernames and ordinary endpoint URLs populate their
+native fields; `Sensitive` is a diagnostic-redaction flag, not password input.
+Blank saved secrets and credential-bearing/ambiguous URI values are retained;
+see [the 2026-10-14 correction](REMOTE_EDIT_VALIDATION.md). Clearing an optional
 visible nonsecret stored value removes it; choosing Use default removes a stored
 choice or omits a new field. Required values/defaults still undergo validation.
 Compact field Details expose selectable English upstream help and explicit

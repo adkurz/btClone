@@ -37,14 +37,17 @@ class Option:
     examples: tuple[tuple[str, str], ...] = ()
     provider: str = ""
     hidden: bool = False
+    # Conceal private answers without changing rclone's password encoding flag.
+    private_input: bool = False
 
     @property
     def secret(self) -> bool:
-        # Sensitive is broader than IsPassword: upstream also uses it for raw
-        # access grants and service-account JSON. Fail closed for unknown fields.
+        # Sensitive controls rclone's redacted exports, not password input:
+        # host/user/account identifiers also carry it. Keep the existing extra
+        # protection for raw grants/key bodies and private continuation answers.
         return (
             self.password
-            or self.sensitive
+            or self.private_input
             or (
                 not (self.name == "config_refresh_token" and self.kind == "bool")
                 and bool(

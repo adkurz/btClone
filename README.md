@@ -112,10 +112,12 @@ Edit fields directly; only changed values are submitted. Advanced settings are
 collapsed initially, and compact field Details offer original help and deliberate
 saved-value removal. Back retains your input; Cancel never submits the form.
 Existing passwords/tokens/private-key bodies remain blank and protected; leaving
-them blank preserves them. Other upstream-sensitive fields, including
-private host/user identifiers and service-account JSON, use the same protection.
-Existing URI values stay hidden because they may contain credentials or signed
-queries; leaving them blank preserves them, and entering a replacement changes them.
+them blank preserves them. Saved server addresses, usernames and other ordinary
+settings populate their native fields. Rclone's `Sensitive` metadata requests
+redacted diagnostic output; it does not turn account identifiers into passwords.
+Existing URLs with userinfo, queries or fragments remain hidden because they may
+contain credentials; leaving them blank preserves them exactly. Ordinary endpoint
+URLs are shown without modification. Diagnostics and review redact all values.
 Common field labels and application guidance
 are translated; original provider help and unknown labels are identified as English.
 Step-by-step setup is available for creation and expires after ten minutes.

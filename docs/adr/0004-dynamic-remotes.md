@@ -30,12 +30,18 @@ when upstream examples are not exhaustive. Such fields preserve custom existing
 values/defaults and offer a labelled custom-value input in Details; Cancel keeps
 the selection and OK uses the existing field validation on Next. Exclusive
 choices and booleans offer no custom input. Secrets remain password text fields.
-Upstream `Sensitive` also protects access grants, service-account JSON and private
-identifiers, even when `IsPassword` is false. Sensitive host/user identifiers use
-the same protected fields and explicit removal workflow; the original file retains them.
-Existing URI values are omitted from ordinary editor values even when metadata
-marks them public: legacy userinfo, signed queries and path tokens may be secrets.
-Leaving the field blank preserves them, and a safe replacement can correct such a URL.
+Rclone's `Sensitive` flag requests redaction in exported diagnostics, whereas
+`IsPassword` identifies password input. Host/user/account identifiers marked only
+`Sensitive` populate ordinary native controls, using the selected executable's
+metadata without backend or field allowlists. The existing additional secret-name
+protection for tokens/private-key bodies remains. Private generated token/code
+questions explicitly request private input without changing `IsPassword` or
+triggering password obscuring for a nonpassword answer.
+Ordinary endpoint URLs populate the editor unchanged. URI userinfo, queries,
+fragments, malformed authorities and embedded/ambiguous expressions stay hidden;
+no partial/sanitized URL is substituted. Leaving these fields blank preserves
+the exact original. This corrects the overly broad Sensitive/URI policy on
+2026-10-14; see [focused verification](../REMOTE_EDIT_VALIDATION.md).
 Unknown fields remain preserved. Selectable diagnostics redact every option value.
 Credentials/answers travel only in authenticated RC JSON. New passwords use
 `obscure=true`; copied stored fields use `noObscure=true`, avoiding double-obscuring

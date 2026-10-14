@@ -43,8 +43,10 @@ Phase 4 Onedir build, never production cloud data.
    remote-name label, edit role, existing value and read-only state. Select/copy
    the name; typing must not change it. Next/Back must restore name focus.
    Repeat in English/German and the fresh package; Add retains an editable name.
-   Include upstream-sensitive host/user identifiers and existing credential/signed
-   URLs: leaving them blank preserves their hidden values; a safe replacement works.
+   Include upstream-sensitive host/user identifiers and ordinary endpoint URLs:
+   their exact stored values must populate labelled native edit controls, with
+   readable value and no password state. Credential/signed URLs remain blank;
+   leaving them blank preserves their hidden values and a safe replacement works.
    Review shows changed/removed field names without values or passwords. Back
    retains input, Cancel never submits, and invalid advanced fields select the
    checkbox and reveal the section with selectable, value-free errors. Field Details cancellation must

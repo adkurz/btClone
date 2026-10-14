@@ -196,6 +196,7 @@ def test_generated_token_metadata_cannot_expose_encoded_credentials():
             True,
         )
         assert result.option.secret and result.retry
+        assert result.option.private_input and not result.option.password
         assert (
             not result.option.help
             and not result.option.default

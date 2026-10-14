@@ -1,7 +1,8 @@
-"""Redacted remote editor models; no inline credentials cross to native UI."""
+"""Load editable settings while retaining saved secrets outside native UI."""
 
 import re
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 
 from rclone_manager.domain.models import OperationError
 from rclone_manager.domain.remote_graph import SINGLE_TARGET, target
@@ -9,6 +10,31 @@ from rclone_manager.domain.remotes import Provider, Remote, RemoteEditor
 
 if TYPE_CHECKING:
     from rclone_manager.application.remotes import RemoteService
+
+
+def visible_value(value: str) -> bool:
+    """Show ordinary endpoints, but preserve ambiguous/credential-bearing URIs.
+
+    No backend or option-name allowlist is needed. Userinfo, queries and
+    fragments may contain credentials; never sanitize a stored value because
+    displaying a partial value could later overwrite the complete original.
+    """
+    matches = re.finditer(r"[a-z][a-z0-9+.-]*://", value, re.I)
+    match = next(matches, None)
+    if not match:
+        return True
+    if match.start() or next(matches, None) or any(c.isspace() for c in value):
+        return False
+    try:
+        parts = urlsplit(value)
+        return bool(parts.hostname) and not (
+            parts.username is not None
+            or parts.password is not None
+            or parts.query
+            or parts.fragment
+        )
+    except ValueError:
+        return False
 
 
 def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteEditor:
@@ -20,13 +46,14 @@ def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteE
             remote, Provider(remote.backend, "", ()), {}, frozenset(fields)
         )
     provider = service.provider(binding, remote.backend)
-    # Unknown/sensitive options and URI credentials remain in the original file.
+    # Unknown options and secrets stay in the original file. Sensitive alone
+    # is not a secret-input flag in rclone's metadata.
     values = {
         o.name: fields[o.name]
         for o in provider.options
         if o.name in fields
         and not any(p.secret for p in provider.options if p.name == o.name)
-        and not re.search(r"[a-z][a-z0-9+.-]*://", fields[o.name], re.I)
+        and visible_value(fields[o.name])
     }
     if provider.name in SINGLE_TARGET and "remote" in values:
         try:

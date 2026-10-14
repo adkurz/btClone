@@ -33,7 +33,13 @@ def setup_question(raw: object, retry: bool) -> Question:
     parsed = option(raw)
     if parsed.name in {"config_token", "config_verification_code"}:
         parsed = replace(
-            parsed, help="", default="", examples=(), exclusive=False, sensitive=True
+            parsed,
+            help="",
+            default="",
+            examples=(),
+            exclusive=False,
+            sensitive=True,
+            private_input=True,
         )
     if parsed.secret:
         parsed = replace(parsed, default="")

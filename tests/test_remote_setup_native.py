@@ -411,7 +411,12 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
             answers.append(value)
             or RemoteResult(
                 question=Question(
-                    Option("config_verification_code", "", sensitive=True)
+                    Option(
+                        "config_verification_code",
+                        "",
+                        sensitive=True,
+                        private_input=True,
+                    )
                 )
             )
         )

@@ -31,7 +31,10 @@ def test_valid_names_options_and_identities():
     assert not Option("url", "").secret
     assert not Option("config_refresh_token", "", kind="bool").secret
     assert Option("config_refresh_token", "", kind="string").secret
-    assert Option("config_refresh_token", "", kind="bool", sensitive=True).secret
+    assert not Option("config_refresh_token", "", kind="bool", sensitive=True).secret
+    assert not Option("future_account", "", sensitive=True).secret
+    assert Option("future_answer", "", private_input=True).secret
+    assert Option("future_answer", "", password=True).secret
     provider = Provider("local", "Local", (Option("port", "", "int"),))
     assert provider.option("port").kind == "int"
     assert provider.option("unknown").name == "unknown"

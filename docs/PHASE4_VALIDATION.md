@@ -7,7 +7,9 @@ separately from these new checks. No commit or publication was performed.
 The subsequent focused UI refinement replaces the original Basic/Advanced action
 form described below with a three-step assistant and direct editing. Current
 change evidence is in [connection assistant validation](CONNECTION_ASSISTANT.md);
-the original phase results below remain historical evidence.
+the original phase results below remain historical evidence. The later
+[remote-edit correction](REMOTE_EDIT_VALIDATION.md) supersedes the original
+Sensitive/URI presentation policy without counting these older checks as new proof.
 
 ## Implemented and exercised scope
 
@@ -17,13 +19,14 @@ Test-only Paramiko 5.0.0 and pyftpdlib 2.2.0 provide disposable protocol servers
 production uses rclone. No rclone executable or WinFsp driver is bundled or installed.
 
 Dynamic native Basic/Advanced forms support typed/default/required/choice fields,
-provider variants, persistent labels and explicit Keep/Set/Remove. Passwords and
-all upstream Sensitive values (including raw access grants/service-account JSON)
-stay protected/blank in editing. Original English provider help is explicit;
+provider variants, persistent labels and explicit Keep/Set/Remove. The original
+editor left passwords and all upstream Sensitive values blank. That Sensitive
+policy was too broad for host/user identifiers and is corrected in the follow-up
+linked above. Original English provider help is explicit;
 application/common-field guidance has complete German gettext translations.
-Existing URI values also stay hidden despite public metadata flags; tests prove
-that a safe replacement preserves the identity and credentials never populate
-the editor. Keep preserves the original value.
+The original implementation also hid all URI values. Its tests proved that a
+safe replacement preserves identity and that Keep preserves the original;
+the follow-up now loads ordinary endpoints and retains credential/ambiguous URIs.
 
 Actual CRUD preserves the original in-place path, chosen protection, untouched
 options/secrets and unrelated definitions. Config-scoped UUIDs survive authorized

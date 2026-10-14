@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Populate remote edit fields with saved server addresses, usernames and ordinary
+  URLs from rclone. Respect the distinction between Sensitive diagnostic metadata
+  and password input without backend/field allowlists. Preserve saved passwords,
+  tokens, private-key bodies and credential-bearing URLs, redact review/diagnostics,
+  and keep nonpassword OAuth answers private without password obscuring.
+
 - Keep the read-only remote name keyboard-focusable when editing. Tab and
   Shift+Tab reach the labelled native edit instead of the identity panel;
   Back restores name focus and typing still cannot rename the remote.
