@@ -41,7 +41,8 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--windowed",
         "--noupx",
         "--contents-directory=_internal",
-        "--name=RcloneManager",
+        "--name=btClone",
+        f"--version-file={ROOT / 'src/btclone/resources/windows_version_info.txt'}",
         f"--distpath={output}",
         f"--workpath={work / 'work'}",
         f"--specpath={work}",
@@ -62,9 +63,9 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--exclude-module=keyring.backends.SecretService",
         "--collect-data=babel",
         "--collect-data=wx",
-        f"--add-data={ROOT / 'src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo'}:rclone_manager/resources/locale/de/LC_MESSAGES",
-        f"--add-data={ROOT / 'src/rclone_manager/resources/dependency_sources.json'}:rclone_manager/resources",
-        str(ROOT / "src/rclone_manager/__main__.py"),
+        f"--add-data={ROOT / 'src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo'}:btclone/resources/locale/de/LC_MESSAGES",
+        f"--add-data={ROOT / 'src/btclone/resources/dependency_sources.json'}:btclone/resources",
+        str(ROOT / "src/btclone/__main__.py"),
     ]
 
 
@@ -93,12 +94,11 @@ def check_artifact(
         ):
             raise ValueError(f"Forbidden distribution payload: {file}")
     required = (
-        directory / "RcloneManager.exe",
-        directory
-        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo",
+        directory / "btClone.exe",
+        directory / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         directory / "_internal/python314.dll",
         directory / "_internal/base_library.zip",
-        directory / "_internal/rclone_manager/resources/dependency_sources.json",
+        directory / "_internal/btclone/resources/dependency_sources.json",
         directory / "_internal/win32/win32cred.pyd",
         directory / "_internal/wx/_core.cp314-win_amd64.pyd",
         directory / "compatibility/rclone.json",
@@ -140,10 +140,7 @@ def smoke_catalog_recovery(directory: Path, work: Path) -> int:
     Called only while the fresh output retains build.incomplete. Corrupt/missing
     resources are confined to that build; source and earlier builds are untouched.
     """
-    catalog = (
-        directory
-        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
-    )
+    catalog = directory / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo"
     original = catalog.read_bytes()
     completed = 0
     try:
@@ -155,7 +152,7 @@ def smoke_catalog_recovery(directory: Path, work: Path) -> int:
             state = work / f"catalog recovery {index} ä"
             subprocess.run(
                 [
-                    str(directory / "RcloneManager.exe"),
+                    str(directory / "btClone.exe"),
                     "--state-dir",
                     str(state),
                     "--language",
@@ -210,14 +207,14 @@ def main() -> int:
         timeout=60,
     )
     subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
-    directory = output / "RcloneManager"
+    directory = output / "btClone"
     (directory / "compatibility").mkdir()
     shutil.copyfile(
         ROOT / "compatibility/rclone.json", directory / "compatibility/rclone.json"
     )
     check_artifact(directory)
     manifest = {
-        "application": "Rclone Manager",
+        "application": "btClone",
         "phase": 5,
         "packager": {
             "name": "PyInstaller",
@@ -286,7 +283,7 @@ def main() -> int:
             state = work / f"package smoke {language} ä"
             subprocess.run(
                 [
-                    str(directory / "RcloneManager.exe"),
+                    str(directory / "btClone.exe"),
                     "--state-dir",
                     str(state),
                     "--language",

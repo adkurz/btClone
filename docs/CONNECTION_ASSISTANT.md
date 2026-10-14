@@ -1,5 +1,10 @@
 # Connection assistant validation
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-13. Focused Phase 4 usability refinement; no later phase started.
 This historical refinement was included in the Phase 4 NVDA acceptance confirmed
 by the user on 2026-10-14. Phase 5 now adds Crypt target selection, dependency
@@ -82,7 +87,7 @@ No dependency/lockfile changes, external payloads, commit or publication.
   Evidence: `target/connection-assistant-package.log`,
   `dist/connection-assistant-2026-10-13/package-evidence.json` and its referenced
   configuration evidence. Earlier `dist/assistant-*` builds are superseded.
-- Delivered executable: `dist/connection-assistant-2026-10-13/RcloneManager/RcloneManager.exe`.
+- Delivered executable: `<historical-delivery>.exe`.
   SHA-256: `3B417949CC69496D6CBDA0A55C6D85C742D88AE6CB8C1F614534B89BEDD1DCE2`.
   Keep the executable and `_internal` together. This is an unsigned development build.
 - `git diff --check`: passed; all changes remain uncommitted.

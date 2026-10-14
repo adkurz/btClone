@@ -1,0 +1,2701 @@
+# German translations for btClone.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the btClone
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: btClone 0.1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-14 22:41+0200\n"
+"PO-Revision-Date: 2026-10-13 09:52+0200\n"
+"Last-Translator: btClone contributors\n"
+"Language: de\n"
+"Language-Team: German\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: main.py:167 ui/controller.py:480
+msgid "Error"
+msgstr "Fehler"
+
+#: main.py:170
+msgid ""
+"The application cannot start safely. No configuration or credentials have"
+" been changed."
+msgstr ""
+"Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
+"wurden nicht verändert."
+
+#: main.py:172 ui/controller.py:483
+msgid "Details"
+msgstr "Details"
+
+#: ui/config_backup_actions.py:44
+msgid "No retained manager backups are available."
+msgstr "Keine aufbewahrten Manager-Sicherungen verfügbar."
+
+#: ui/config_backup_actions.py:50
+msgid "Choose a verified backup by timestamp, protection and config identity."
+msgstr ""
+"Wählen Sie eine geprüfte Sicherung anhand von Zeitpunkt, Schutzmodus und "
+"Konfigurationsidentität."
+
+#: ui/config_backup_actions.py:74
+msgid "Restore manager backup"
+msgstr "Manager-Sicherung wiederherstellen"
+
+#: ui/config_backup_actions.py:79 ui/config_backup_actions.py:155
+msgid "Restore configuration"
+msgstr "Konfiguration wiederherstellen"
+
+#: ui/config_backup_actions.py:104
+msgid ""
+"Choose saved credentials or explicitly register the backup's recovery "
+"password. The backup stays encrypted."
+msgstr ""
+"Wählen Sie gespeicherte Anmeldeinformationen oder registrieren Sie "
+"ausdrücklich das Wiederherstellungspasswort der Sicherung. Die Sicherung "
+"bleibt verschlüsselt."
+
+#: ui/config_backup_actions.py:106
+msgid "Encrypted backup recovery"
+msgstr "Wiederherstellung einer verschlüsselten Sicherung"
+
+#: ui/config_backup_actions.py:108
+msgid "Use saved password generation"
+msgstr "Gespeicherte Passwortgeneration verwenden"
+
+#: ui/config_backup_actions.py:109
+msgid "Register backup recovery password"
+msgstr "Wiederherstellungspasswort der Sicherung registrieren"
+
+#: ui/config_backup_actions.py:141
+msgid "Restore configuration file"
+msgstr "Konfigurationsdatei wiederherstellen"
+
+#: ui/config_backup_actions.py:203
+msgid "Delete retained backup"
+msgstr "Aufbewahrte Sicherung löschen"
+
+#: ui/config_backup_actions.py:206
+msgid "Delete backup"
+msgstr "Sicherung löschen"
+
+#: ui/config_backup_actions.py:208
+#, python-format
+msgid ""
+"Delete only manager backup %(path)s? This removes that recovery copy, "
+"preserves the live file and password generations, and does not guarantee "
+"secure erasure."
+msgstr ""
+"Nur die Manager-Sicherung %(path)s löschen? Dies entfernt diese "
+"Wiederherstellungskopie und bewahrt die aktive Datei und "
+"Passwortgenerationen. Sichere Datenlöschung wird nicht garantiert."
+
+#: ui/config_backup_actions.py:233
+msgid "Retained password generations"
+msgstr "Aufbewahrte Passwortgenerationen"
+
+#: ui/config_backup_actions.py:235
+msgid ""
+"Every retained generation is still required by a binding, backup or "
+"pending transaction. Nothing was deleted."
+msgstr ""
+"Jede aufbewahrte Generation wird noch von einer Bindung, Sicherung oder "
+"ausstehenden Transaktion benötigt. Es wurde nichts gelöscht."
+
+#: ui/config_backup_actions.py:242
+msgid ""
+"Choose an unused application-owned generation. Do not retire a password "
+"needed for an external recovery copy."
+msgstr ""
+"Wählen Sie eine ungenutzte anwendungseigene Generation. Löschen Sie kein "
+"Passwort, das für eine externe Wiederherstellungskopie benötigt wird."
+
+#: ui/config_backup_actions.py:244
+msgid "Retire password generation"
+msgstr "Passwortgeneration löschen"
+
+#: ui/config_backup_actions.py:255
+msgid "Delete credential generation"
+msgstr "Anmeldeinformationsgeneration löschen"
+
+#: ui/config_backup_actions.py:257
+#, python-format
+msgid ""
+"Delete %(reference)s from Windows Credential Manager? No active binding, "
+"manager backup or pending transaction may require it. External copies can"
+" still need this password; confirm you have retained their recovery "
+"password."
+msgstr ""
+"%(reference)s aus der Windows-Anmeldeinformationsverwaltung löschen? "
+"Keine aktive Bindung, Manager-Sicherung oder ausstehende Transaktion darf"
+" sie benötigen. Externe Kopien können das Passwort weiterhin benötigen; "
+"bestätigen Sie, dass Sie deren Wiederherstellungspasswort aufbewahrt "
+"haben."
+
+#: ui/config_controller.py:91 ui/config_controller.py:171
+msgid "Approved location inputs (unset variables are absent):"
+msgstr "Bestätigte Standortvariablen (nicht gesetzte Variablen fehlen):"
+
+#: ui/config_controller.py:99 ui/config_controller.py:218
+msgid ""
+"The selected rclone has no verified protection-change commands. Only "
+"unchanged protection is available; select a compatible executable for "
+"conversion."
+msgstr ""
+"Für das ausgewählte rclone wurden keine Schutzänderungsbefehle bestätigt."
+" Nur unveränderter Schutz ist verfügbar; wählen Sie für eine Umwandlung "
+"eine kompatible Programmdatei."
+
+#: ui/config_controller.py:127 ui/config_controller.py:263
+msgid "Create configuration"
+msgstr "Konfiguration erstellen"
+
+#: ui/config_controller.py:129
+#, python-format
+msgid ""
+"No file exists at %(path)s. Create a new configuration there? A "
+"previously missing active file must be recovered instead."
+msgstr ""
+"Unter %(path)s existiert keine Datei. Dort eine neue Konfiguration "
+"erstellen? Eine zuvor verwendete, nun fehlende Datei muss stattdessen "
+"wiederhergestellt werden."
+
+#: ui/config_controller.py:143
+msgid "Configuration files (*.conf)|*.conf|All files (*.*)|*.*"
+msgstr "Konfigurationsdateien (*.conf)|*.conf|Alle Dateien (*.*)|*.*"
+
+#: ui/config_controller.py:152
+msgid "Choose existing configuration"
+msgstr "Vorhandene Konfiguration auswählen"
+
+#: ui/config_controller.py:162
+#, python-format
+msgid ""
+"Use %(source)s at %(path)s in place? Opening preserves its bytes and "
+"permissions. Later edits and token refreshes affect this same file and "
+"other clients using it. Relative references use %(cwd)s. Source switching"
+" retains earlier identities, backups and passwords."
+msgstr ""
+"%(source)s unter %(path)s direkt verwenden? Das Öffnen bewahrt Inhalt und"
+" Berechtigungen. Spätere Änderungen und Token-Aktualisierungen betreffen "
+"diese Datei und andere Programme, die sie verwenden. Relative Verweise "
+"verwenden %(cwd)s. Beim Quellenwechsel bleiben frühere Identitäten, "
+"Sicherungen und Passwörter erhalten."
+
+#: ui/config_controller.py:177
+msgid ""
+"This unencrypted file can expose backend passwords, tokens and crypt "
+"keys. Accept this protection mode explicitly; no unlock credential will "
+"be created."
+msgstr ""
+"Diese unverschlüsselte Datei kann Backend-Passwörter, Tokens und Crypt-"
+"Schlüssel offenlegen. Bestätigen Sie diesen Schutzmodus ausdrücklich; es "
+"wird kein Entsperrkennwort gespeichert."
+
+#: ui/config_controller.py:181
+msgid ""
+"Its existing password is preserved. Register it in Windows Credential "
+"Manager only with your consent; keep a recovery password separately."
+msgstr ""
+"Das bestehende Passwort bleibt erhalten. Es wird nur mit Ihrer Zustimmung"
+" in der Windows-Anmeldeinformationsverwaltung registriert; bewahren Sie "
+"ein Wiederherstellungspasswort separat auf."
+
+#: ui/config_controller.py:183
+msgid "Use this configuration"
+msgstr "Diese Konfiguration verwenden"
+
+#: ui/config_controller.py:216 ui/config_controller.py:226
+msgid "Configuration protection"
+msgstr "Konfigurationsschutz"
+
+#: ui/config_controller.py:224
+msgid ""
+"Choose the destination protection. Existing imports and exports keep "
+"their mode by default."
+msgstr ""
+"Wählen Sie den Schutzmodus des Ziels. Import und Export behalten "
+"standardmäßig den vorhandenen Modus."
+
+#: ui/config_controller.py:228
+msgid "Encrypted (recommended)"
+msgstr "Verschlüsselt (empfohlen)"
+
+#: ui/config_controller.py:230 ui/config_dialog.py:28
+msgid "Unencrypted"
+msgstr "Unverschlüsselt"
+
+#: ui/config_controller.py:261
+msgid "Choose where to create a new file. Existing files are never overwritten."
+msgstr ""
+"Wählen Sie den Speicherort für eine neue Datei. Vorhandene Dateien werden"
+" nicht überschrieben."
+
+#: ui/config_controller.py:264 ui/config_dialog.py:22
+msgid "Private configuration"
+msgstr "Private Konfiguration"
+
+#: ui/config_controller.py:264 ui/config_dialog.py:21
+msgid "Selected file"
+msgstr "Ausgewählte Datei"
+
+#: ui/config_controller.py:272
+msgid "Create configuration file"
+msgstr "Konfigurationsdatei erstellen"
+
+#: ui/config_controller.py:302
+msgid "Unencrypted sensitive file"
+msgstr "Unverschlüsselte vertrauliche Datei"
+
+#: ui/config_controller.py:304
+msgid ""
+"The destination will contain backend secrets without configuration "
+"encryption. Restrictive permissions limit access but do not encrypt it. "
+"Earlier plaintext copies and backups remain sensitive. Continue?"
+msgstr ""
+"Das Ziel enthält Backend-Geheimnisse ohne Konfigurationsverschlüsselung. "
+"Eingeschränkte Berechtigungen begrenzen den Zugriff, verschlüsseln die "
+"Datei jedoch nicht. Frühere Klartextkopien und Sicherungen bleiben "
+"vertraulich. Fortfahren?"
+
+#: ui/config_controller.py:309 ui/config_controller.py:324
+msgid "Import a private copy"
+msgstr "Private Kopie importieren"
+
+#: ui/config_controller.py:326
+#, python-format
+msgid ""
+"Copy %(path)s into an independent private configuration? The original "
+"remains unchanged; relative references keep the source working directory."
+msgstr ""
+"%(path)s als unabhängige private Konfiguration kopieren? Das Original "
+"bleibt unverändert; relative Verweise behalten das Arbeitsverzeichnis der"
+" Quelle."
+
+#: ui/config_controller.py:374
+#, python-format
+msgid ""
+"Change %(path)s? Stop all independent editors and rclone token writers "
+"until completion. The manager will create a mode-preserving backup and "
+"reject observable conflicts. This also affects other clients; keep the "
+"required recovery passwords. Confirm a quiet write window."
+msgstr ""
+"%(path)s ändern? Beenden Sie bis zum Abschluss alle unabhängigen Editoren"
+" und rclone-Prozesse, die Tokens schreiben. Der Manager erstellt eine "
+"Sicherung im bestehenden Schutzmodus und lehnt erkennbare Konflikte ab. "
+"Dies betrifft auch andere Programme; bewahren Sie benötigte "
+"Wiederherstellungspasswörter auf. Bestätigen Sie, dass kein anderes "
+"Programm schreibt."
+
+#: ui/config_controller.py:379
+msgid ""
+"Enabling encryption does not encrypt earlier plaintext copies or backups."
+" Deletion cannot guarantee secure erasure."
+msgstr ""
+"Das Aktivieren der Verschlüsselung verschlüsselt frühere Klartextkopien "
+"oder Sicherungen nicht nachträglich. Eine Löschung garantiert keine "
+"sichere Datenvernichtung."
+
+#: ui/config_controller.py:391
+msgid "Configuration details"
+msgstr "Konfigurationsdetails"
+
+#: ui/config_dialog.py:20
+msgid "Rclone default"
+msgstr "Rclone-Standard"
+
+#: ui/config_dialog.py:28
+msgid "Encrypted"
+msgstr "Verschlüsselt"
+
+#: ui/config_dialog.py:34
+msgid "Configuration ready"
+msgstr "Konfiguration bereit"
+
+#: ui/config_dialog.py:36
+msgid "Configuration locked; register or recover its existing password."
+msgstr ""
+"Konfiguration gesperrt; registrieren Sie das vorhandene Passwort oder "
+"stellen Sie es wieder her."
+
+#: ui/config_dialog.py:39
+msgid ""
+"No usable configuration file. Choose an existing file or explicitly "
+"create one."
+msgstr ""
+"Keine verwendbare Konfigurationsdatei. Wählen Sie eine vorhandene Datei "
+"oder erstellen Sie ausdrücklich eine neue."
+
+#: ui/config_dialog.py:42
+msgid ""
+"Configuration or default location changed. Review and accept the source "
+"again; running contexts remain unchanged."
+msgstr ""
+"Konfiguration oder Standardspeicherort geändert. Prüfen und bestätigen "
+"Sie die Quelle erneut; laufende Kontexte bleiben unverändert."
+
+#: ui/config_dialog.py:45
+msgid "Configuration is invalid. Preserve it and restore a verified backup."
+msgstr ""
+"Konfiguration ungültig. Bewahren Sie sie auf und stellen Sie eine "
+"geprüfte Sicherung wieder her."
+
+#: ui/config_dialog.py:48
+msgid ""
+"Configuration unavailable. Check the selected rclone, file permissions "
+"and credential store, then reload."
+msgstr ""
+"Konfiguration nicht verfügbar. Prüfen Sie das ausgewählte rclone, "
+"Dateiberechtigungen und Anmeldeinformationsverwaltung; laden Sie dann "
+"erneut."
+
+#: ui/config_dialog.py:51
+msgid ""
+"An interrupted configuration transaction needs reconciliation. Preserve "
+"its files and review recovery."
+msgstr ""
+"Eine unterbrochene Konfigurationstransaktion muss abgeglichen werden. "
+"Bewahren Sie ihre Dateien auf und prüfen Sie die Wiederherstellung."
+
+#: ui/config_dialog.py:61
+msgid "Configuration"
+msgstr "Konfiguration"
+
+#: ui/config_dialog.py:69
+msgid "&Configuration source, path and protection"
+msgstr "&Konfigurationsquelle, Pfad und Schutz"
+
+#: ui/config_dialog.py:82
+msgid "Use &rclone configuration"
+msgstr "&Rclone-Konfiguration verwenden"
+
+#: ui/config_dialog.py:83
+msgid "&Choose configuration file..."
+msgstr "Konfigurationsdatei &auswählen..."
+
+#: ui/config_dialog.py:84
+msgid "&Reload configuration"
+msgstr "Konfiguration &neu laden"
+
+#: ui/config_dialog.py:87
+msgid "Create &configuration..."
+msgstr "Konfiguration &erstellen..."
+
+#: ui/config_dialog.py:88
+msgid "Import a &private copy..."
+msgstr "&Private Kopie importieren..."
+
+#: ui/config_dialog.py:89
+msgid "&Configuration actions..."
+msgstr "Konfigurations&aktionen..."
+
+#: ui/config_dialog.py:101
+msgid "Existing &remotes (names and backend types only)"
+msgstr "Vorhandene &Verbindungen (nur Namen und Verbindungstypen)"
+
+#: ui/config_dialog.py:108
+msgid "Remote"
+msgstr "Verbindung"
+
+#: ui/config_dialog.py:109 ui/remotes_panel.py:36
+msgid "Backend"
+msgstr "Verbindungstyp"
+
+#: ui/config_dialog.py:111 ui/dependencies_dialog.py:62
+msgid "&Close"
+msgstr "&Schließen"
+
+#: ui/config_dialog.py:132
+#, python-format
+msgid ""
+"Source: %(source)s\n"
+"Path: %(path)s\n"
+"Protection: %(mode)s\n"
+"Working directory: %(cwd)s\n"
+"Config ID: %(identity)s"
+msgstr ""
+"Quelle: %(source)s\n"
+"Pfad: %(path)s\n"
+"Schutz: %(mode)s\n"
+"Arbeitsverzeichnis: %(cwd)s\n"
+"Konfigurations-ID: %(identity)s"
+
+#: ui/config_dialog.py:142
+msgid ""
+"File write access verified; replacement and independent token writers "
+"still require a quiet window."
+msgstr ""
+"Dateischreibzugriff geprüft; Ersetzung und unabhängige Token-Schreiber "
+"erfordern weiterhin ein Zeitfenster ohne andere Schreibzugriffe."
+
+#: ui/config_dialog.py:146
+msgid ""
+"File is read-only or busy. Inspection is available; writes require "
+"repaired permissions or stopped writers."
+msgstr ""
+"Datei schreibgeschützt oder belegt. Prüfung ist möglich; Schreibzugriffe "
+"erfordern korrigierte Berechtigungen oder beendete Schreiber."
+
+#: ui/config_dialog.py:150
+msgid "Restricted current-user/SYSTEM permissions verified."
+msgstr "Eingeschränkte Berechtigungen für aktuellen Benutzer und SYSTEM geprüft."
+
+#: ui/config_dialog.py:153
+msgid ""
+"Other principals may access this file. Its existing permissions have not "
+"been changed."
+msgstr ""
+"Andere Benutzer können möglicherweise auf diese Datei zugreifen. Ihre "
+"bestehenden Berechtigungen wurden nicht geändert."
+
+#: ui/config_dialog.py:157
+#, python-format
+msgid "Rclone now reports: %(path)s"
+msgstr "Rclone meldet jetzt: %(path)s"
+
+#: ui/config_dialog.py:167
+msgid "Unknown upstream backend"
+msgstr "Unbekanntes Upstream-Backend"
+
+#: ui/config_dialog.py:189
+msgid "New configuration password"
+msgstr "Neues Konfigurationspasswort"
+
+#: ui/config_dialog.py:191
+msgid "Existing configuration password"
+msgstr "Vorhandenes Konfigurationspasswort"
+
+#: ui/config_dialog.py:196
+msgid "&Unlock password (stored in Windows Credential Manager)"
+msgstr ""
+"&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
+"gespeichert)"
+
+#: ui/config_dialog.py:205
+msgid "&Confirm password"
+msgstr "Passwort &bestätigen"
+
+#: ui/config_dialog.py:211
+msgid "Generate a strong &password"
+msgstr "Starkes &Passwort erzeugen"
+
+#: ui/config_dialog.py:232
+msgid "Enter a nonempty password and matching confirmation."
+msgstr ""
+"Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
+" ein."
+
+#: ui/config_dialog.py:233
+msgid "Password required"
+msgstr "Passwort erforderlich"
+
+#: ui/config_operations.py:43
+msgid "Use reviewed configuration..."
+msgstr "Geprüfte Konfiguration verwenden..."
+
+#: ui/config_operations.py:47
+msgid "Review source details"
+msgstr "Quelldetails prüfen"
+
+#: ui/config_operations.py:49
+msgid "Save through rclone"
+msgstr "Über rclone speichern"
+
+#: ui/config_operations.py:53
+msgid "Create mode-preserving backup"
+msgstr "Sicherung im bestehenden Schutzmodus erstellen"
+
+#: ui/config_operations.py:54
+msgid "Export configuration..."
+msgstr "Konfiguration exportieren..."
+
+#: ui/config_operations.py:56
+msgid "Restore manager backup..."
+msgstr "Manager-Sicherung wiederherstellen..."
+
+#: ui/config_operations.py:61
+msgid "Restore configuration file..."
+msgstr "Konfigurationsdatei wiederherstellen..."
+
+#: ui/config_operations.py:66
+msgid "Enable configuration encryption..."
+msgstr "Konfigurationsverschlüsselung aktivieren..."
+
+#: ui/config_operations.py:71
+msgid "Remove configuration encryption..."
+msgstr "Konfigurationsverschlüsselung entfernen..."
+
+#: ui/config_operations.py:76
+msgid "Rotate configuration password..."
+msgstr "Konfigurationspasswort wechseln..."
+
+#: ui/config_operations.py:81
+msgid "Register or recover existing password..."
+msgstr "Vorhandenes Passwort registrieren oder wiederherstellen..."
+
+#: ui/config_operations.py:85
+msgid "Reveal recovery password..."
+msgstr "Wiederherstellungspasswort anzeigen..."
+
+#: ui/config_operations.py:87
+msgid "Reconcile interrupted transaction"
+msgstr "Unterbrochene Transaktion abgleichen"
+
+#: ui/config_operations.py:91
+msgid "Manage retained backups..."
+msgstr "Aufbewahrte Sicherungen verwalten..."
+
+#: ui/config_operations.py:93
+msgid "Retire unused password generation..."
+msgstr "Ungenutzte Passwortgeneration löschen..."
+
+#: ui/config_operations.py:122
+msgid "Backup created"
+msgstr "Sicherung erstellt"
+
+#: ui/config_operations.py:124
+#, python-format
+msgid ""
+"Verified %(mode)s backup at %(path)s. Keep its required password; this "
+"file is excluded from diagnostics."
+msgstr ""
+"Geprüfte Sicherung mit Schutzmodus %(mode)s unter %(path)s. Bewahren Sie "
+"das benötigte Passwort auf; diese Datei wird aus Diagnosen "
+"ausgeschlossen."
+
+#: ui/config_operations.py:158
+msgid "Export configuration (new file only)"
+msgstr "Konfiguration exportieren (nur neue Datei)"
+
+#: ui/config_operations.py:165
+msgid "Export completed"
+msgstr "Export abgeschlossen"
+
+#: ui/config_operations.py:167
+#, python-format
+msgid ""
+"Verified %(mode)s export at %(path)s. The active configuration is "
+"unchanged."
+msgstr ""
+"Geprüfter Export mit Schutzmodus %(mode)s unter %(path)s. Die aktive "
+"Konfiguration bleibt unverändert."
+
+#: ui/config_operations.py:176
+msgid "Rotate configuration password"
+msgstr "Konfigurationspasswort wechseln"
+
+#: ui/config_operations.py:178
+msgid "Change configuration protection"
+msgstr "Konfigurationsschutz ändern"
+
+#: ui/config_operations.py:212
+msgid "Register existing password"
+msgstr "Vorhandenes Passwort registrieren"
+
+#: ui/config_operations.py:214
+#, python-format
+msgid ""
+"Register the existing password for %(path)s? Its bytes and protection "
+"remain unchanged. A new immutable Windows credential generation is "
+"validated before replacing the active reference; earlier recovery "
+"passwords are retained."
+msgstr ""
+"Das vorhandene Passwort für %(path)s registrieren? Inhalt und Schutz "
+"bleiben unverändert. Eine neue unveränderliche Windows-Passwortgeneration"
+" wird geprüft, bevor die aktive Referenz ersetzt wird; frühere "
+"Wiederherstellungspasswörter bleiben erhalten."
+
+#: ui/config_operations.py:239
+msgid "Reveal recovery password"
+msgstr "Wiederherstellungspasswort anzeigen"
+
+#: ui/config_operations.py:241
+msgid ""
+"Reveal this configuration's unlock password in a selectable field? It can"
+" be spoken by a screen reader or seen by another person. Store it "
+"securely for recovery; ordinary diagnostics exclude it."
+msgstr ""
+"Das Entsperrpasswort dieser Konfiguration in einem auswählbaren Feld "
+"anzeigen? Ein Screenreader kann es sprechen oder eine andere Person kann "
+"es sehen. Bewahren Sie es sicher für die Wiederherstellung auf; "
+"gewöhnliche Diagnosen schließen es aus."
+
+#: ui/config_operations.py:247
+msgid "Recovery password"
+msgstr "Wiederherstellungspasswort"
+
+#: ui/config_operations.py:255
+msgid "Reconcile configuration"
+msgstr "Konfiguration abgleichen"
+
+#: ui/config_operations.py:257
+msgid ""
+"Validate the retained transaction against current bytes? Reconciliation "
+"never repeats a write or restores stale data. Unknown or damaged bytes "
+"remain blocked until an explicitly chosen verified backup is restored."
+msgstr ""
+"Die aufbewahrte Transaktion anhand des aktuellen Dateiinhalts prüfen? Der"
+" Abgleich wiederholt keinen Schreibvorgang und stellt keine veralteten "
+"Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
+"eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
+
+#: ui/controller.py:186
+msgid "Working..."
+msgstr "Vorgang läuft..."
+
+#: ui/controller.py:257 ui/frame.py:98
+msgid "Ready"
+msgstr "Bereit"
+
+#: ui/controller.py:333
+msgid "Installation details"
+msgstr "Installationsdetails"
+
+#: ui/controller.py:367
+msgid "Rclone details"
+msgstr "Rclone-Details"
+
+#: ui/controller.py:390
+msgid "Review details"
+msgstr "Details anzeigen"
+
+#: ui/controller.py:391
+msgid "Use selected rclone"
+msgstr "Ausgewähltes rclone verwenden"
+
+#: ui/controller.py:410
+msgid "Choose an existing rclone executable"
+msgstr "Vorhandene rclone-Programmdatei auswählen"
+
+#: ui/controller.py:411
+msgid "Windows executables (*.exe)|*.exe"
+msgstr "Windows-Programmdateien (*.exe)|*.exe"
+
+#: ui/controller.py:445
+msgid "Preferences saved. Close and reopen to apply the language."
+msgstr ""
+"Einstellungen gespeichert. Schließen und öffnen Sie die Anwendung erneut,"
+" um die Sprache anzuwenden."
+
+#: ui/controller.py:482
+#, python-format
+msgid "Safe diagnostic code: %(code)s"
+msgstr "Sicherer Diagnosecode: %(code)s"
+
+#: ui/controller.py:494
+msgid "Help"
+msgstr "Hilfe"
+
+#: ui/controller.py:496
+msgid ""
+"Use Tools > Installations to select rclone or install missing "
+"dependencies. Installation details are available from the overview. Use "
+"Preferences to save the interface language. Activity keeps recent results"
+" and errors."
+msgstr ""
+"Wählen Sie unter Extras > Installationen rclone aus oder installieren Sie"
+" fehlende Abhängigkeiten. Installationsdetails sind über die Übersicht "
+"erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
+"enthält die letzten Ergebnisse und Fehler."
+
+#: ui/controller.py:499
+msgid ""
+"F5 / Ctrl+R: check again\n"
+"Ctrl+L: Activity\n"
+"Ctrl+,: Preferences\n"
+"Shift+F10 / Menu key: row actions\n"
+"Enter: review details\n"
+"Alt+F4: close"
+msgstr ""
+"F5 / Strg+R: erneut prüfen\n"
+"Strg+L: Aktivitäten\n"
+"Strg+,: Einstellungen\n"
+"Umschalt+F10 / Menütaste: Zeilenaktionen\n"
+"Eingabetaste: Details anzeigen\n"
+"Alt+F4: schließen"
+
+#: ui/controller.py:501
+msgid "Keyboard shortcuts"
+msgstr "Tastenkombinationen"
+
+#: ui/controller.py:512
+msgid "Closing; waiting for the current check to stop..."
+msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
+
+#: ui/crypt_target.py:20
+msgid "&Underlying remote"
+msgstr "&Zugrunde liegende Verbindung"
+
+#: ui/crypt_target.py:24
+msgid "Keep existing target"
+msgstr "Bestehendes Ziel beibehalten"
+
+#: ui/crypt_target.py:26
+msgid "Choose an existing remote"
+msgstr "Bestehende Verbindung auswählen"
+
+#: ui/crypt_target.py:36
+msgid "&Directory within the underlying remote"
+msgstr "&Verzeichnis in der zugrunde liegenden Verbindung"
+
+#: ui/crypt_target.py:46
+msgid ""
+"Crypt encrypts cloud content. Configuration-file encryption is a separate"
+" setting. Use a dedicated empty directory: existing unencrypted files are"
+" not converted. Losing passwords or changing keys, paths or filename "
+"settings can make existing files inaccessible."
+msgstr ""
+"Crypt verschlüsselt Cloud-Inhalte. Die Verschlüsselung der "
+"Konfigurationsdatei ist eine separate Einstellung. Verwenden Sie ein "
+"eigenes leeres Verzeichnis: Bestehende unverschlüsselte Dateien werden "
+"nicht umgewandelt. Verlorene Passwörter oder geänderte Schlüssel, Pfade "
+"oder Dateinameneinstellungen können bestehende Dateien unzugänglich "
+"machen."
+
+#: ui/dependencies_dialog.py:14
+msgid "Installations"
+msgstr "Installationen"
+
+#: ui/dependencies_dialog.py:21
+msgid "&Rclone installations"
+msgstr "&Rclone-Installationen"
+
+#: ui/dependencies_dialog.py:25
+msgid "Executable path"
+msgstr "Programmpfad"
+
+#: ui/dependencies_dialog.py:25
+msgid "Version"
+msgstr "Version"
+
+#: ui/dependencies_dialog.py:25
+msgid "State"
+msgstr "Status"
+
+#: ui/dependencies_dialog.py:32
+msgid "&Use selected rclone"
+msgstr "Ausgewähltes rclone &verwenden"
+
+#: ui/dependencies_dialog.py:33
+msgid "&Browse..."
+msgstr "&Suchen..."
+
+#: ui/dependencies_dialog.py:34
+msgid "&Check again"
+msgstr "Erneut &prüfen"
+
+#: ui/dependencies_dialog.py:35 ui/remotes_panel.py:48
+msgid "&Details..."
+msgstr "&Details..."
+
+#: ui/dependencies_dialog.py:41 ui/dependency_text.py:31
+msgid "No rclone selected."
+msgstr "Kein rclone ausgewählt."
+
+#: ui/dependencies_dialog.py:44 ui/frame.py:121
+msgid "WinFsp: checking..."
+msgstr "WinFsp: Prüfung läuft..."
+
+#: ui/dependencies_dialog.py:46
+msgid "WinFsp is required only for mounting."
+msgstr "WinFsp wird nur zum Einbinden benötigt."
+
+#: ui/dependencies_dialog.py:50
+msgid "Install rclone..."
+msgstr "rclone installieren..."
+
+#: ui/dependencies_dialog.py:51
+msgid "Install WinFsp..."
+msgstr "WinFsp installieren..."
+
+#: ui/dependencies_dialog.py:52
+msgid "Cancel download"
+msgstr "Download abbrechen"
+
+#: ui/dependency_text.py:12
+msgid ""
+"No rclone has been selected. Choose a verified candidate or browse for an"
+" executable. Configuration management remains unavailable until rclone is"
+" selected."
+msgstr ""
+"Es wurde kein rclone ausgewählt. Wählen Sie einen geprüften Kandidaten "
+"oder suchen Sie eine Programmdatei. Die Konfigurationsverwaltung ist erst"
+" nach Auswahl von rclone verfügbar."
+
+#: ui/dependency_text.py:15
+#, python-format
+msgid ""
+"Path: %(path)s\n"
+"Version: %(version)s\n"
+"State: %(state)s\n"
+"Architecture: %(architecture)s\n"
+"Checked: %(checked)s\n"
+"SHA-256 (change detection only): %(hash)s\n"
+"Ownership: %(ownership)s\n"
+"Only dependency discovery has been verified; configuration and mounting "
+"capabilities have not been tested."
+msgstr ""
+"Pfad: %(path)s\n"
+"Version: %(version)s\n"
+"Status: %(state)s\n"
+"Architektur: %(architecture)s\n"
+"Geprüft: %(checked)s\n"
+"SHA-256 (nur zur Änderungserkennung): %(hash)s\n"
+"Eigentümerschaft: %(ownership)s\n"
+"Nur die Abhängigkeitserkennung wurde geprüft; Konfigurationsverwaltung "
+"und Einbindung wurden noch nicht getestet."
+
+#: ui/dependency_text.py:23
+msgid "Application-assisted external installation"
+msgstr "Mit der Anwendung eingerichtete externe Installation"
+
+#: ui/dependency_text.py:25
+msgid "External installation"
+msgstr "Externe Installation"
+
+#: ui/dependency_text.py:32
+#, python-format
+msgid "Rclone: %(version)s — %(state)s"
+msgstr "Rclone: %(version)s — %(state)s"
+
+#: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: ui/dependency_text.py:39
+#, python-format
+msgid "%(state)s; version: %(version)s; path: %(path)s"
+msgstr "%(state)s; Version: %(version)s; Pfad: %(path)s"
+
+#: ui/dependency_text.py:47
+#, python-format
+msgid "WinFsp: %(state)s; %(version)s"
+msgstr "WinFsp: %(state)s; %(version)s"
+
+#: ui/dependency_text.py:55
+msgid "Installed (mounting not tested)"
+msgstr "Installiert (Einbindung nicht getestet)"
+
+#: ui/frame.py:17
+msgid "btClone"
+msgstr "btClone"
+
+#: ui/frame.py:26
+msgid "Overview"
+msgstr "Übersicht"
+
+#: ui/frame.py:27
+msgid "Activity"
+msgstr "Aktivitäten"
+
+#: ui/frame.py:28
+msgid "Preferences"
+msgstr "Einstellungen"
+
+#: ui/frame.py:36 ui/remote_controller.py:219
+msgid "Remotes"
+msgstr "Verbindungen"
+
+#: ui/frame.py:45
+msgid "&Add remote...\tCtrl+N"
+msgstr "Verbindung &hinzufügen...\tCtrl+N"
+
+#: ui/frame.py:46
+msgid "&Edit remote...\tCtrl+E"
+msgstr "Verbindung &bearbeiten...\tCtrl+E"
+
+#: ui/frame.py:47
+msgid "&Test remote..."
+msgstr "Verbindung &testen..."
+
+#: ui/frame.py:48
+msgid "Authorize remote &again..."
+msgstr "Verbindung erneut &autorisieren..."
+
+#: ui/frame.py:49
+msgid "Dependent re&motes..."
+msgstr "Abhängige &Verbindungen..."
+
+#: ui/frame.py:50
+msgid "D&uplicate remote..."
+msgstr "Verbindung &duplizieren..."
+
+#: ui/frame.py:51
+msgid "&Rename remote..."
+msgstr "Verbindung &umbenennen..."
+
+#: ui/frame.py:52
+msgid "&Delete remote..."
+msgstr "Verbindung &löschen..."
+
+#: ui/frame.py:53
+msgid "Remote &details..."
+msgstr "Verbindungs&details..."
+
+#: ui/frame.py:54
+msgid "Re&load remotes"
+msgstr "Verbindungen &neu laden"
+
+#: ui/frame.py:59
+msgid "E&xit\tAlt+F4"
+msgstr "&Beenden\tAlt+F4"
+
+#: ui/frame.py:60
+msgid "&Installations..."
+msgstr "&Installationen..."
+
+#: ui/frame.py:61
+msgid "&Configuration..."
+msgstr "&Konfiguration..."
+
+#: ui/frame.py:62
+msgid "Check &again\tF5"
+msgstr "Erneut &prüfen\tF5"
+
+#: ui/frame.py:63
+msgid "&Preferences\tCtrl+,"
+msgstr "&Einstellungen\tCtrl+,"
+
+#: ui/frame.py:64
+msgid "&Activity\tCtrl+L"
+msgstr "&Aktivitäten\tCtrl+L"
+
+#: ui/frame.py:65 ui/frame.py:135
+msgid "Installation &details..."
+msgstr "Installations&details..."
+
+#: ui/frame.py:70
+msgid "Rclone instructions"
+msgstr "Rclone-Anleitung"
+
+#: ui/frame.py:71
+msgid "WinFsp instructions"
+msgstr "WinFsp-Anleitung"
+
+#: ui/frame.py:75
+msgid "&Help\tF1"
+msgstr "&Hilfe\tF1"
+
+#: ui/frame.py:77
+msgid "&File"
+msgstr "&Datei"
+
+#: ui/frame.py:78
+msgid "&Remote"
+msgstr "&Verbindung"
+
+#: ui/frame.py:79
+msgid "&View"
+msgstr "&Ansicht"
+
+#: ui/frame.py:80
+msgid "&Tools"
+msgstr "E&xtras"
+
+#: ui/frame.py:81
+msgid "&Help"
+msgstr "&Hilfe"
+
+#: ui/frame.py:117
+msgid "Installation status"
+msgstr "Installationsstatus"
+
+#: ui/frame.py:120
+msgid "Rclone: checking..."
+msgstr "Rclone: Prüfung läuft..."
+
+#: ui/frame.py:131
+msgid "Manage installed dependencies through Tools > Installations."
+msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
+
+#: ui/frame.py:140
+msgid "Use Tools > Configuration to select or create a configuration."
+msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
+
+#: ui/frame.py:155
+msgid "Recent activity (selectable; newest entries at the end)"
+msgstr "Letzte Aktivitäten (Text auswählbar; neueste Einträge am Ende)"
+
+#: ui/frame.py:171
+msgid "&Interface language"
+msgstr "&Oberflächensprache"
+
+#: ui/frame.py:177
+msgid "System default"
+msgstr "Systemstandard"
+
+#: ui/frame.py:185
+msgid ""
+"Language changes apply after you close and reopen the application. It "
+"will not restart automatically."
+msgstr ""
+"Sprachänderungen gelten nach dem Schließen und erneuten Öffnen der "
+"Anwendung. Sie startet nicht automatisch neu."
+
+#: ui/frame.py:189
+msgid "&Save preferences"
+msgstr "Einstellungen &speichern"
+
+#: ui/installation_controller.py:68
+msgid "Checking installation evidence..."
+msgstr "Installationsnachweise werden geprüft..."
+
+#: ui/installation_controller.py:69
+msgid "Downloading..."
+msgstr "Download läuft..."
+
+#: ui/installation_controller.py:70
+msgid "Verifying hash and installer trust..."
+msgstr ""
+"Prüfsumme und Vertrauenswürdigkeit des Installationsprogramms werden "
+"geprüft..."
+
+#: ui/installation_controller.py:71
+msgid "Validating and extracting the archive..."
+msgstr "Archiv wird geprüft und entpackt..."
+
+#: ui/installation_controller.py:73
+msgid ""
+"Installing. For WinFsp, respond to UAC and use Cancel in the Windows "
+"installer if needed."
+msgstr ""
+"Installation läuft. Beantworten Sie bei WinFsp die UAC-Abfrage und "
+"verwenden Sie bei Bedarf Abbrechen im Windows-Installationsprogramm."
+
+#: ui/installation_controller.py:76
+msgid "Cancellation requested; waiting for the download to stop..."
+msgstr "Abbruch angefordert; es wird auf das Ende des Downloads gewartet..."
+
+#: ui/installation_controller.py:79
+msgid ""
+"Installation cancelled. Existing installations and preferences were "
+"preserved."
+msgstr ""
+"Installation abgebrochen. Vorhandene Installationen und Einstellungen "
+"wurden beibehalten."
+
+#: ui/installation_controller.py:82
+msgid ""
+"WinFsp installation requires a Windows restart. Restart when convenient, "
+"then check again. Mounting remains unavailable."
+msgstr ""
+"Die WinFsp-Installation erfordert einen Windows-Neustart. Starten Sie zu "
+"einem geeigneten Zeitpunkt neu und prüfen Sie anschließend erneut. "
+"Einbinden bleibt nicht verfügbar."
+
+#: ui/installation_controller.py:85
+msgid ""
+"Installation verified. Select the installed rclone explicitly; mounting "
+"has not been tested."
+msgstr ""
+"Installation geprüft. Wählen Sie das installierte rclone ausdrücklich "
+"aus; Einbinden wurde noch nicht getestet."
+
+#: ui/installation_controller.py:88
+msgid ""
+"Installation failed. Review Activity for the safe error and recovery "
+"steps."
+msgstr ""
+"Installation fehlgeschlagen. Unter Aktivitäten finden Sie den sicheren "
+"Fehlerhinweis und die Wiederherstellungsschritte."
+
+#: ui/installation_controller.py:91
+msgid ""
+"Installation outcome is unknown. Staging and journal evidence were "
+"retained. Finish the Windows installer, restart Windows if required, then"
+" check again. No installation will be repeated automatically."
+msgstr ""
+"Installationsergebnis unbekannt. Arbeitsdateien und Journalnachweise "
+"wurden beibehalten. Schließen Sie das Windows-Installationsprogramm ab, "
+"starten Sie Windows bei Bedarf neu und prüfen Sie erneut. Die "
+"Installation wird nicht automatisch wiederholt."
+
+#: ui/installation_controller.py:99
+#, python-format
+msgid "Downloaded %(bytes)s bytes; total unknown."
+msgstr "%(bytes)s Bytes heruntergeladen; Gesamtgröße unbekannt."
+
+#: ui/installation_controller.py:101
+#, python-format
+msgid "Downloaded %(bytes)s of %(total)s bytes."
+msgstr "%(bytes)s von %(total)s Bytes heruntergeladen."
+
+#: ui/installation_dialog.py:13
+msgid "Review dependency installation"
+msgstr "Installation der Abhängigkeit prüfen"
+
+#: ui/installation_dialog.py:21
+msgid ""
+"Installation requires your consent. The application stays unelevated and "
+"does not change the global PATH. Existing installations are preserved."
+msgstr ""
+"Die Installation erfordert Ihre Zustimmung. Die Anwendung läuft weiterhin"
+" ohne Administratorrechte und ändert den globalen PATH nicht. Vorhandene "
+"Installationen werden beibehalten."
+
+#: ui/installation_dialog.py:27
+msgid "Version, source and destination"
+msgstr "Version, Quelle und Ziel"
+
+#: ui/installation_dialog.py:35
+#, python-format
+msgid ""
+"Dependency: %(dependency)s\n"
+"Version: %(version)s\n"
+"Download source: %(source)s\n"
+"Destination: %(destination)s\n"
+"SHA-256: %(hash)s"
+msgstr ""
+"Abhängigkeit: %(dependency)s\n"
+"Version: %(version)s\n"
+"Downloadquelle: %(source)s\n"
+"Ziel: %(destination)s\n"
+"SHA-256: %(hash)s"
+
+#: ui/installation_dialog.py:49
+msgid ""
+"WinFsp uses the signed Windows installer with its full interface and a "
+"UAC prompt. Review its license and cancel there if needed. Windows may "
+"require a restart; this application will not restart it automatically."
+msgstr ""
+"WinFsp verwendet das signierte Windows-Installationsprogramm mit "
+"vollständiger Oberfläche und UAC-Abfrage. Prüfen Sie die Lizenz und "
+"brechen Sie bei Bedarf dort ab. Windows kann einen Neustart erfordern; "
+"diese Anwendung startet es nicht automatisch neu."
+
+#: ui/installation_dialog.py:53
+msgid ""
+"Rclone will be installed separately in your local Programs directory. "
+"Download cancellation preserves existing installations. After "
+"installation, explicitly select the verified executable."
+msgstr ""
+"Rclone wird separat in Ihrem lokalen Programs-Verzeichnis installiert. "
+"Beim Downloadabbruch bleiben vorhandene Installationen erhalten. Wählen "
+"Sie nach der Installation die geprüfte ausführbare Datei ausdrücklich "
+"aus."
+
+#: ui/installation_dialog.py:59
+msgid "Download and install"
+msgstr "Herunterladen und installieren"
+
+#: ui/installation_dialog.py:60
+msgid "Not now"
+msgstr "Jetzt nicht"
+
+#: ui/messages.py:11
+msgid ""
+"The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review"
+" relative configuration references before testing. The original "
+"configuration was preserved."
+msgstr ""
+"Der isolierte Verbindungstest würde die Bedeutung von RCLONE_CONFIG_DIR "
+"ändern. Prüfen Sie vor dem Test relative Konfigurationsverweise. Die "
+"Originalkonfiguration wurde erhalten."
+
+#: ui/messages.py:14
+msgid ""
+"The read-only remote test failed. Review its result, timestamp and "
+"configuration revision in Remotes. Provider errors and credentials are "
+"excluded from diagnostics."
+msgstr ""
+"Der schreibgeschützte Verbindungstest ist fehlgeschlagen. Prüfen Sie "
+"Ergebnis, Zeitpunkt und Konfigurationsrevision unter Verbindungen. "
+"Anbietermeldungen und Zugangsdaten werden aus der Diagnose "
+"ausgeschlossen."
+
+#: ui/messages.py:17
+msgid ""
+"A remote name or option is invalid. Review required values, secure "
+"transport, choices, ports and SSH host verification. No unsafe fallback "
+"was used."
+msgstr ""
+"Ein Verbindungsname oder eine Option ist ungültig. Prüfen Sie "
+"Pflichtwerte, sicheren Transport, Auswahlwerte, Ports und die SSH-"
+"Hostprüfung. Es wurde keine unsichere Ersatzlösung verwendet."
+
+#: ui/messages.py:20
+msgid ""
+"The selected rclone returned unsupported provider metadata. Reload or "
+"select a compatible executable; no provider list was invented."
+msgstr ""
+"Das gewählte rclone lieferte nicht unterstützte Anbieter-Metadaten. Laden"
+" Sie neu oder wählen Sie eine kompatible Programmdatei; es wurde keine "
+"Anbieterliste erfunden."
+
+#: ui/messages.py:23
+msgid ""
+"This change is blocked by dependent remotes, a cycle, a missing target or"
+" unknown wrapper semantics. Remove dependencies before deleting; "
+"supported renames update references together."
+msgstr ""
+"Diese Änderung wird durch abhängige Verbindungen, einen Zyklus, ein "
+"fehlendes Ziel oder unbekannte Wrapper-Eigenschaften blockiert. Entfernen"
+" Sie Abhängigkeiten vor dem Löschen. Beim unterstützten Umbenennen werden"
+" die Verweise gemeinsam aktualisiert."
+
+#: ui/messages.py:26
+msgid ""
+"Crypt creation or changes to keys, paths and filename settings require "
+"confirmation because existing files can become inaccessible. Review the "
+"cloud-content encryption warning."
+msgstr ""
+"Das Erstellen einer Crypt-Verbindung sowie Änderungen an Schlüsseln, "
+"Pfaden und Dateinameneinstellungen erfordern eine Bestätigung, da "
+"bestehende Dateien unzugänglich werden können. Beachten Sie die Warnung "
+"zur Verschlüsselung von Cloud-Inhalten."
+
+#: ui/messages.py:29
+msgid ""
+"The selected backend or rclone API does not support this operation "
+"safely. External-command setup and unknown dependency semantics remain "
+"unavailable. The original configuration was preserved."
+msgstr ""
+"Der ausgewählte Verbindungstyp oder die rclone-API unterstützt diesen "
+"Vorgang nicht sicher. Die Einrichtung externer Befehle und unbekannte "
+"Abhängigkeiten bleiben gesperrt. Die ursprüngliche Konfiguration wurde "
+"beibehalten."
+
+#: ui/messages.py:32
+msgid ""
+"Backend setup could not be validated. The original configuration is "
+"preserved; reconcile any retained transaction before retrying."
+msgstr ""
+"Die Backend-Einrichtung konnte nicht validiert werden. Die "
+"Originalkonfiguration bleibt erhalten; gleichen Sie eine aufbewahrte "
+"Transaktion vor einem neuen Versuch ab."
+
+#: ui/messages.py:35
+msgid ""
+"The selected remote belongs to another configuration or an earlier file "
+"revision. Reload remotes and review the current selection before changing"
+" it."
+msgstr ""
+"Die gewählte Verbindung gehört zu einer anderen Konfiguration oder einem "
+"früheren Dateistand. Laden Sie die Verbindungen neu und prüfen Sie die "
+"aktuelle Auswahl vor einer Änderung."
+
+#: ui/messages.py:38
+msgid ""
+"This private copy would change configuration-directory references. Use "
+"the original in place, or review and explicitly adjust those references "
+"in rclone before importing. The source was preserved."
+msgstr ""
+"Diese private Kopie würde Verweise auf das Konfigurationsverzeichnis "
+"ändern. Verwenden Sie das Original direkt oder prüfen und ändern Sie "
+"diese Verweise ausdrücklich in rclone vor dem Import. Die Quelle bleibt "
+"erhalten."
+
+#: ui/messages.py:41
+msgid ""
+"The configuration file is missing. Preserve its binding and backups; "
+"choose another existing file or restore a verified backup. No empty "
+"replacement was created."
+msgstr ""
+"Die Konfigurationsdatei fehlt. Bewahren Sie Bindung und Sicherungen auf; "
+"wählen Sie eine andere vorhandene Datei oder stellen Sie eine geprüfte "
+"Sicherung wieder her. Es wurde keine leere Ersatzdatei erstellt."
+
+#: ui/messages.py:44
+msgid ""
+"The configuration format or rclone validation failed. A failed unlock "
+"does not prove plaintext. Preserve the file, check the existing password "
+"and selected rclone, or restore a verified backup."
+msgstr ""
+"Konfigurationsformat oder rclone-Validierung fehlgeschlagen. Ein "
+"fehlgeschlagenes Entsperren beweist keinen Klartextmodus. Bewahren Sie "
+"die Datei auf, prüfen Sie das bestehende Passwort und das ausgewählte "
+"rclone oder stellen Sie eine geprüfte Sicherung wieder her."
+
+#: ui/messages.py:47
+msgid ""
+"The encrypted configuration could not be unlocked. Recover or register "
+"its existing password; the file and protection have been preserved."
+msgstr ""
+"Die verschlüsselte Konfiguration konnte nicht entsperrt werden. Stellen "
+"Sie das vorhandene Passwort wieder her oder registrieren Sie es; Datei "
+"und Schutz bleiben erhalten."
+
+#: ui/messages.py:50
+msgid ""
+"The configuration, source path or transaction candidate changed. Reload "
+"and review it before retrying. Newer bytes have not been rolled back."
+msgstr ""
+"Konfiguration, Quellpfad oder Transaktionskandidat geändert. Laden und "
+"prüfen Sie vor einem erneuten Versuch. Neuere Dateiinhalte wurden nicht "
+"zurückgesetzt."
+
+#: ui/messages.py:53
+msgid ""
+"Configuration access failed or its path is unsafe. Check local file and "
+"directory permissions, close independent writers, or choose an optional "
+"private copy. Existing permissions were not rewritten."
+msgstr ""
+"Konfigurationszugriff fehlgeschlagen oder Pfad unsicher. Prüfen Sie "
+"lokale Datei- und Verzeichnisberechtigungen, beenden Sie unabhängige "
+"Schreiber oder wählen Sie optional eine private Kopie. Bestehende "
+"Berechtigungen wurden nicht geändert."
+
+#: ui/messages.py:56
+msgid ""
+"Rclone reported a memory-only or unsupported configuration location. "
+"Choose a persistent existing local file explicitly; shell profiles are "
+"never executed for discovery."
+msgstr ""
+"Rclone meldet einen flüchtigen oder nicht unterstützten "
+"Konfigurationsspeicherort. Wählen Sie ausdrücklich eine vorhandene lokale"
+" Datei; Shell-Profile werden für die Suche nicht ausgeführt."
+
+#: ui/messages.py:59
+msgid ""
+"Configuration recovery is required. Preserve configurations.sqlite3, "
+"config-backups and config-transactions. Reconcile the transaction or "
+"explicitly restore a verified manager backup; no write is automatically "
+"repeated."
+msgstr ""
+"Konfigurationswiederherstellung erforderlich. Bewahren Sie "
+"configurations.sqlite3, config-backups und config-transactions auf. "
+"Gleichen Sie die Transaktion ab oder stellen Sie ausdrücklich eine "
+"geprüfte Manager-Sicherung wieder her; Schreibvorgänge werden nicht "
+"automatisch wiederholt."
+
+#: ui/messages.py:62
+msgid ""
+"Windows Credential Manager could not complete the requested operation. "
+"Repair same-user access and retry or register the existing password. No "
+"alternate backend or password file is used; plaintext operation remains "
+"available."
+msgstr ""
+"Die Windows-Anmeldeinformationsverwaltung konnte den Vorgang nicht "
+"abschließen. Reparieren Sie den Zugriff für denselben Benutzer und "
+"versuchen Sie es erneut oder registrieren Sie das vorhandene Passwort. Es"
+" wird kein alternatives Backend und keine Passwortdatei verwendet; "
+"Klartextbetrieb bleibt verfügbar."
+
+#: ui/messages.py:65
+msgid ""
+"The authenticated local rclone controller failed. Check the selected "
+"compatible executable and configuration, then retry. No unauthenticated "
+"fallback was started."
+msgstr ""
+"Der authentifizierte lokale rclone-Controller ist fehlgeschlagen. Prüfen "
+"Sie die ausgewählte kompatible Programmdatei und Konfiguration; versuchen"
+" Sie es dann erneut. Es wurde kein unauthentifizierter Ersatz gestartet."
+
+#: ui/messages.py:67
+msgid "No error."
+msgstr "Kein Fehler."
+
+#: ui/messages.py:69
+msgid ""
+"The dependency is missing. Browse for rclone or open the official "
+"instructions, then check again."
+msgstr ""
+"Die Abhängigkeit fehlt. Suchen Sie rclone oder öffnen Sie die offizielle "
+"Anleitung und prüfen Sie anschließend erneut."
+
+#: ui/messages.py:72
+msgid ""
+"Choose an absolute local path to an existing executable. Network paths "
+"are not supported."
+msgstr ""
+"Wählen Sie einen absoluten lokalen Pfad zu einer vorhandenen "
+"Programmdatei. Netzwerkpfade werden nicht unterstützt."
+
+#: ui/messages.py:75
+msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
+msgstr ""
+"Die Datei ist kein Windows-x64-Programm. Wählen Sie die "
+"Windows-x64-Version."
+
+#: ui/messages.py:78
+msgid ""
+"The program did not report a valid Windows x64 rclone version. Choose "
+"another executable."
+msgstr ""
+"Das Programm hat keine gültige Windows-x64-rclone-Version gemeldet. "
+"Wählen Sie eine andere Programmdatei."
+
+#: ui/messages.py:81
+msgid "The dependency check timed out. Check the executable and try again."
+msgstr ""
+"Die Abhängigkeitsprüfung hat das Zeitlimit überschritten. Prüfen Sie die "
+"Programmdatei und versuchen Sie es erneut."
+
+#: ui/messages.py:84
+msgid ""
+"The operation was cancelled. Existing installations and preferences were "
+"preserved."
+msgstr ""
+"Der Vorgang wurde abgebrochen. Vorhandene Installationen und "
+"Einstellungen wurden beibehalten."
+
+#: ui/messages.py:87
+msgid "The program produced too much output. Choose a valid rclone executable."
+msgstr ""
+"Das Programm hat zu viele Ausgaben erzeugt. Wählen Sie eine gültige "
+"rclone-Programmdatei."
+
+#: ui/messages.py:90
+msgid "The executable changed during verification. Check again before using it."
+msgstr ""
+"Die Programmdatei wurde während der Prüfung verändert. Prüfen Sie sie vor"
+" der Verwendung erneut."
+
+#: ui/messages.py:93
+msgid ""
+"The dependency could not be checked. Verify file access and installation,"
+" then try again."
+msgstr ""
+"Die Abhängigkeit konnte nicht geprüft werden. Prüfen Sie Dateizugriff und"
+" Installation und versuchen Sie es erneut."
+
+#: ui/messages.py:96
+msgid ""
+"Settings could not be read or saved safely. Preserve the settings "
+"directory and backups; check permissions or restore a known-good copy "
+"while the application is closed."
+msgstr ""
+"Die Einstellungen konnten nicht sicher gelesen oder gespeichert werden. "
+"Bewahren Sie das Einstellungsverzeichnis und Sicherungen auf. Prüfen Sie "
+"die Berechtigungen oder stellen Sie bei geschlossener Anwendung eine "
+"intakte Kopie wieder her."
+
+#: ui/messages.py:99
+msgid "The operation failed unexpectedly. Review Activity and try again."
+msgstr ""
+"Der Vorgang ist unerwartet fehlgeschlagen. Prüfen Sie Aktivitäten und "
+"versuchen Sie es erneut."
+
+#: ui/messages.py:102
+msgid ""
+"The running application could not be activated. Check its window or wait "
+"for it to finish starting, then try again. A second instance has not been"
+" opened."
+msgstr ""
+"Die laufende Anwendung konnte nicht aktiviert werden. Prüfen Sie ihr "
+"Fenster oder warten Sie, bis sie gestartet ist, und versuchen Sie es "
+"erneut. Es wurde keine zweite Instanz geöffnet."
+
+#: ui/messages.py:105
+msgid ""
+"The verified download could not complete. Check your connection or use an"
+" existing installation. No installer was started; retry when ready."
+msgstr ""
+"Der geprüfte Download konnte nicht abgeschlossen werden. Prüfen Sie Ihre "
+"Verbindung oder verwenden Sie eine vorhandene Installation. Es wurde kein"
+" Installationsprogramm gestartet; versuchen Sie es später erneut."
+
+#: ui/messages.py:108
+msgid ""
+"The artifact or source manifest failed verification. No installer was "
+"started. Preserve the safe error code and obtain a reviewed application "
+"update; do not bypass verification."
+msgstr ""
+"Die Datei oder das Quellenmanifest hat die Prüfung nicht bestanden. Es "
+"wurde kein Installationsprogramm gestartet. Bewahren Sie den sicheren "
+"Fehlercode auf und beziehen Sie ein geprüftes Anwendungsupdate; umgehen "
+"Sie die Prüfung nicht."
+
+#: ui/messages.py:111
+msgid ""
+"The archive contains an invalid or unsafe layout. No executable was "
+"installed. Use an existing verified installation or a reviewed "
+"application update."
+msgstr ""
+"Das Archiv enthält eine ungültige oder unsichere Struktur. Es wurde keine"
+" ausführbare Datei installiert. Verwenden Sie eine vorhandene geprüfte "
+"Installation oder ein geprüftes Anwendungsupdate."
+
+#: ui/messages.py:114
+msgid ""
+"The installer signature or publisher failed verification. The installer "
+"was not started. Use only the reviewed official release."
+msgstr ""
+"Die Signatur oder der Herausgeber des Installationsprogramms hat die "
+"Prüfung nicht bestanden. Das Installationsprogramm wurde nicht gestartet."
+" Verwenden Sie ausschließlich die geprüfte offizielle Veröffentlichung."
+
+#: ui/messages.py:117
+msgid ""
+"Windows could not establish installer trust or revocation status. The "
+"installer was not started. Check network access and Windows certificate "
+"services, then retry."
+msgstr ""
+"Windows konnte die Vertrauenswürdigkeit oder den Zertifikatssperrstatus "
+"des Installationsprogramms nicht feststellen. Es wurde nicht gestartet. "
+"Prüfen Sie den Netzwerkzugriff und die Windows-Zertifikatsdienste und "
+"versuchen Sie es erneut."
+
+#: ui/messages.py:120
+msgid ""
+"The installation destination already exists or could not be used safely. "
+"It was not overwritten. Browse for an existing executable or check "
+"directory permissions."
+msgstr ""
+"Das Installationsziel ist bereits vorhanden oder konnte nicht sicher "
+"verwendet werden. Es wurde nicht überschrieben. Wählen Sie eine "
+"vorhandene ausführbare Datei oder prüfen Sie die "
+"Verzeichnisberechtigungen."
+
+#: ui/messages.py:123
+msgid ""
+"An existing installation or uncertain dependency state prevents assisted "
+"installation. Select the existing executable or use its original "
+"installer or package manager for repair."
+msgstr ""
+"Eine vorhandene Installation oder ein unklarer Abhängigkeitsstatus "
+"verhindert die unterstützte Installation. Wählen Sie die vorhandene "
+"ausführbare Datei oder verwenden Sie das ursprüngliche "
+"Installationsprogramm beziehungsweise den Paketmanager zur Reparatur."
+
+#: ui/messages.py:126
+msgid ""
+"Windows elevation was declined. The installer was not started. Try again "
+"only when you want to authorize the official installer."
+msgstr ""
+"Die Anforderung von Administratorrechten wurde abgelehnt. Das "
+"Installationsprogramm wurde nicht gestartet. Versuchen Sie es erst "
+"erneut, wenn Sie das offizielle Installationsprogramm autorisieren "
+"möchten."
+
+#: ui/messages.py:129
+msgid ""
+"Windows Installer did not complete successfully. Review its own message "
+"and check dependencies again. Existing installations and preferences were"
+" not overwritten by the manager."
+msgstr ""
+"Windows Installer wurde nicht erfolgreich abgeschlossen. Prüfen Sie seine"
+" Meldung und anschließend die Abhängigkeiten erneut. Der Manager hat "
+"vorhandene Installationen und Einstellungen nicht überschrieben."
+
+#: ui/messages.py:132
+msgid ""
+"The installation outcome is unknown. Evidence was retained and automatic "
+"installation is blocked. Finish the original Windows installer and "
+"restart Windows if needed, then check again. Preserve staging and the "
+"installation journal for recovery."
+msgstr ""
+"Das Installationsergebnis ist unbekannt. Nachweise wurden beibehalten und"
+" die automatische Installation ist gesperrt. Schließen Sie das "
+"ursprüngliche Windows-Installationsprogramm ab und starten Sie Windows "
+"bei Bedarf neu. Prüfen Sie anschließend erneut. Bewahren Sie "
+"Arbeitsdateien und das Installationsjournal zur Wiederherstellung auf."
+
+#: ui/messages.py:135
+msgid ""
+"Owned staging could not be cleaned safely. It was retained. Close other "
+"programs using it, preserve the installation journal, and check again; do"
+" not delete unrelated files."
+msgstr ""
+"Die eigenen Arbeitsdateien konnten nicht sicher bereinigt werden und "
+"wurden beibehalten. Schließen Sie andere Programme, die darauf zugreifen,"
+" bewahren Sie das Installationsjournal auf und prüfen Sie erneut; löschen"
+" Sie keine fremden Dateien."
+
+#: ui/messages.py:143
+msgid "Not checked"
+msgstr "Nicht geprüft"
+
+#: ui/messages.py:144
+msgid "Missing"
+msgstr "Fehlt"
+
+#: ui/messages.py:145
+msgid "Verified for dependency discovery"
+msgstr "Für Abhängigkeitserkennung geprüft"
+
+#: ui/messages.py:146
+msgid "Invalid"
+msgstr "Ungültig"
+
+#: ui/messages.py:147
+msgid "Check failed"
+msgstr "Prüfung fehlgeschlagen"
+
+#: ui/messages.py:153
+msgid "Application started."
+msgstr "Anwendung gestartet."
+
+#: ui/messages.py:154
+msgid "Dependency check completed."
+msgstr "Abhängigkeitsprüfung abgeschlossen."
+
+#: ui/messages.py:155
+msgid "The verified rclone selection was saved."
+msgstr "Die geprüfte rclone-Auswahl wurde gespeichert."
+
+#: ui/messages.py:156
+msgid "The dependency installation offer was reviewed."
+msgstr "Das Installationsangebot für die Abhängigkeit wurde geprüft."
+
+#: ui/messages.py:157
+msgid "Dependency installation completed and was verified."
+msgstr "Die Installation der Abhängigkeit wurde abgeschlossen und geprüft."
+
+#: ui/messages.py:159
+msgid ""
+"Preferences saved. Language changes apply after you close and reopen the "
+"application."
+msgstr ""
+"Einstellungen gespeichert. Sprachänderungen gelten nach dem Schließen und"
+" erneuten Öffnen der Anwendung."
+
+#: ui/messages.py:161
+msgid "An operation failed."
+msgstr "Ein Vorgang ist fehlgeschlagen."
+
+#: ui/messages.py:163
+msgid ""
+"The German catalog is missing or damaged. English is being used. Repair "
+"the application resources."
+msgstr ""
+"Der deutsche Katalog fehlt oder ist beschädigt. Englisch wird verwendet. "
+"Reparieren Sie die Anwendungsressourcen."
+
+#: ui/messages.py:166
+msgid ""
+"A configuration operation completed. Review Configuration for its current"
+" source, protection and recovery status."
+msgstr ""
+"Ein Konfigurationsvorgang wurde abgeschlossen. Prüfen Sie unter "
+"Konfiguration den aktuellen Quellen-, Schutz- und "
+"Wiederherstellungsstatus."
+
+#: ui/oauth_dialog.py:18 ui/remote_advanced.py:92
+msgid "Browser authorization"
+msgstr "Autorisierung im Browser"
+
+#: ui/oauth_dialog.py:24
+msgid "Authorization status"
+msgstr "Autorisierungsstatus"
+
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:325
+msgid ""
+"Waiting for rclone to start browser authorization. Complete the "
+"provider's sign-in in your browser, then return here. Provider pages may "
+"have their own accessibility limitations. The original configuration "
+"remains unchanged until validation and save finish."
+msgstr ""
+"Warten auf den Start der Browser-Autorisierung durch rclone. Melden Sie "
+"sich beim Anbieter in Ihrem Browser an und kehren Sie anschließend "
+"hierher zurück. Die Seiten des Anbieters können eigene Einschränkungen "
+"der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
+"zum Abschluss der Prüfung und Speicherung unverändert."
+
+#: ui/oauth_dialog.py:33 ui/remote_setup.py:61
+msgid "&Open authorization in browser"
+msgstr "Autorisierung im Browser &öffnen"
+
+#: ui/oauth_dialog.py:36 ui/remote_form.py:125
+msgid "&Cancel"
+msgstr "&Abbrechen"
+
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:344
+msgid ""
+"Cancellation requested. Waiting for the owned authorization process to "
+"stop."
+msgstr ""
+"Abbruch angefordert. Warten auf das Ende des gestarteten "
+"Autorisierungsprozesses."
+
+#: ui/oauth_dialog.py:61 ui/oauth_dialog.py:70
+msgid ""
+"Authorization has finished and saving has started. Waiting for the "
+"verified save outcome; cancellation is no longer available."
+msgstr ""
+"Die Autorisierung ist abgeschlossen und das Speichern hat begonnen. "
+"Warten auf das geprüfte Speicherergebnis; ein Abbruch ist nicht mehr "
+"möglich."
+
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:381
+msgid ""
+"Authorization is running. Complete sign-in in your browser. This setup "
+"expires ten minutes after it began."
+msgstr ""
+"Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
+" Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
+
+#: ui/option_input.py:30
+#, python-format
+msgid "%(field)s (required)"
+msgstr "%(field)s (erforderlich)"
+
+#: ui/option_input.py:47
+msgid "Use default"
+msgstr "Vorgabe verwenden"
+
+#: ui/option_input.py:49
+msgid "Yes"
+msgstr "Ja"
+
+#: ui/option_input.py:51
+msgid "No"
+msgstr "Nein"
+
+#: ui/option_input.py:66
+msgid "Details..."
+msgstr "Details..."
+
+#: ui/option_input.py:68
+#, python-format
+msgid "Details for %(field)s"
+msgstr "Details zu %(field)s"
+
+#: ui/option_input.py:75
+msgid "A saved value is kept unless you enter a replacement."
+msgstr ""
+"Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
+"eingeben."
+
+#: ui/option_input.py:84
+msgid "Choose file..."
+msgstr "Datei wählen..."
+
+#: ui/option_input.py:89
+msgid "Choose an existing key or known hosts file"
+msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
+
+#: ui/option_input.py:113
+msgid "Original upstream help (English)"
+msgstr "Originalhilfe des Anbieters (Englisch)"
+
+#: ui/option_input.py:121
+#, python-format
+msgid "Default: %(value)s"
+msgstr "Standard: %(value)s"
+
+#: ui/option_input.py:123
+msgid "Secret; hidden"
+msgstr "Geheimwert; ausgeblendet"
+
+#: ui/option_input.py:135
+msgid "Custom value"
+msgstr "Eigener Wert"
+
+#: ui/option_input.py:142
+msgid "Remove saved value and use the default"
+msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
+
+#: ui/option_input.py:184
+msgid "Saved value will be removed."
+msgstr "Der gespeicherte Wert wird entfernt."
+
+#: ui/remote_advanced.py:32
+msgid "Authorize remote again"
+msgstr "Verbindung erneut autorisieren"
+
+#: ui/remote_advanced.py:48
+msgid "Dependent remotes"
+msgstr "Abhängige Verbindungen"
+
+#: ui/remote_advanced.py:51
+msgid "No dependent remotes in this verified configuration revision."
+msgstr "Keine abhängigen Verbindungen in dieser geprüften Konfigurationsversion."
+
+#: ui/remote_advanced.py:70
+msgid "Rename dependent remote graph"
+msgstr "Verbindung mit Abhängigkeiten umbenennen"
+
+#: ui/remote_advanced.py:72
+#, python-format
+msgid ""
+"Renaming %(name)s also updates references in these dependent remotes:\n"
+"%(remotes)s\n"
+"\n"
+"Definitions and manager identities are committed together. Cloud files "
+"and encryption keys are preserved. Continue?"
+msgstr ""
+"Beim Umbenennen von %(name)s werden auch die Verweise in diesen "
+"abhängigen Verbindungen aktualisiert:\n"
+"%(remotes)s\n"
+"\n"
+"Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
+"Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
+
+#: ui/remote_advanced.py:78 ui/remote_workflows.py:234
+msgid "Change remote definition"
+msgstr "Verbindungsdefinition ändern"
+
+#: ui/remote_advanced.py:94 ui/remote_setup.py:262
+msgid ""
+"Open the provider's sign-in in your browser? Tokens are saved only after "
+"rclone completes authorization and the original configuration is checked "
+"for external changes. Cancellation or timeout before saving preserves the"
+" original."
+msgstr ""
+"Die Anmeldung beim Anbieter in Ihrem Browser öffnen? Tokens werden erst "
+"gespeichert, nachdem rclone die Autorisierung abgeschlossen hat und die "
+"ursprüngliche Konfiguration auf externe Änderungen geprüft wurde. Bei "
+"Abbruch oder Zeitüberschreitung vor dem Speichern bleibt das Original "
+"erhalten."
+
+#: ui/remote_controller.py:99
+#, python-format
+msgid ""
+"Source: %(source)s\n"
+"Configuration: %(path)s\n"
+"Configuration protection: %(protection)s"
+msgstr ""
+"Quelle: %(source)s\n"
+"Konfiguration: %(path)s\n"
+"Konfigurationsschutz: %(protection)s"
+
+#: ui/remote_controller.py:114
+msgid ""
+"This configuration is read-only. Details, reload and remote tests remain "
+"available; configuration changes are disabled."
+msgstr ""
+"Diese Konfiguration ist schreibgeschützt. Details, Neuladen und "
+"Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
+"deaktiviert."
+
+#: ui/remote_controller.py:120 ui/remotes_panel.py:22
+msgid ""
+"Select a ready configuration through Tools > Configuration, then reload "
+"remotes."
+msgstr ""
+"Wählen Sie eine bereite Konfiguration über Extras > Konfiguration und "
+"laden Sie dann die Verbindungen neu."
+
+#: ui/remote_controller.py:146
+msgid ""
+"Directory to list without recursion (empty means remote root). For a "
+"local backend, enter an existing absolute directory."
+msgstr ""
+"Verzeichnis für die Auflistung ohne Unterverzeichnisse (leer bedeutet "
+"Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
+"vorhandenes absolutes Verzeichnis an."
+
+#: ui/remote_controller.py:148
+msgid "Read-only remote test"
+msgstr "Nur lesender Verbindungstest"
+
+#: ui/remote_controller.py:158
+msgid "FTP transport"
+msgstr "FTP-Transport"
+
+#: ui/remote_controller.py:160
+msgid ""
+"FTP can transmit backend credentials without encryption unless its TLS "
+"options are configured. Continue with this remote's explicitly chosen "
+"transport?"
+msgstr ""
+"FTP kann Backend-Zugangsdaten ohne Verschlüsselung übertragen, wenn keine"
+" TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
+" dieser Verbindung fortfahren?"
+
+#: ui/remote_controller.py:175
+msgid "Remote test result"
+msgstr "Ergebnis des Verbindungstests"
+
+#: ui/remote_controller.py:176
+#, python-format
+msgid ""
+"Remote: %(name)s\n"
+"Result: %(result)s"
+msgstr ""
+"Verbindung: %(name)s\n"
+"Ergebnis: %(result)s"
+
+#: ui/remote_controller.py:221
+msgid ""
+"Ctrl+N: create remote\n"
+"Ctrl+E: edit selected remote\n"
+"F5 or Ctrl+R: reload configuration\n"
+"Delete: delete selected definition after confirmation\n"
+"Shift+F10 or Menu key: contextual actions\n"
+"Enter: review selected remote details\n"
+"F1: this help\n"
+"\n"
+"Remote tests list one directory without recursion. Empty directories are "
+"valid. Configuration changes retain a backup with the same protection "
+"mode."
+msgstr ""
+"Strg+N: Verbindung erstellen\n"
+"Strg+E: ausgewählte Verbindung bearbeiten\n"
+"F5 oder Strg+R: Konfiguration neu laden\n"
+"Entf: ausgewählte Definition nach Bestätigung löschen\n"
+"Umschalt+F10 oder Menütaste: Kontextaktionen\n"
+"Eingabe: Details der ausgewählten Verbindung prüfen\n"
+"F1: diese Hilfe\n"
+"\n"
+"Verbindungstests listen ein Verzeichnis ohne Rekursion auf. Leere "
+"Verzeichnisse sind gültig. Bei Konfigurationsänderungen bleibt ein Backup"
+" im gleichen Schutzmodus erhalten."
+
+#: ui/remote_form.py:21
+msgid "Edit remote"
+msgstr "Verbindung bearbeiten"
+
+#: ui/remote_form.py:21
+msgid "Add remote"
+msgstr "Verbindung hinzufügen"
+
+#: ui/remote_form.py:43
+msgid "&Remote name"
+msgstr "&Name der Verbindung"
+
+#: ui/remote_form.py:52
+#, python-format
+msgid "Choose a name you will recognize. Storage provider: %(provider)s."
+msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
+
+#: ui/remote_form.py:62
+msgid ""
+"Enter your remote details. Unchanged settings and saved passwords are "
+"kept. Open advanced settings only when needed."
+msgstr ""
+"Geben Sie Ihre Verbindungsdaten ein. Unveränderte Einstellungen und "
+"gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
+"Einstellungen bei Bedarf."
+
+#: ui/remote_form.py:82
+msgid "Schow advanced settings"
+msgstr "Erweiterte Einstellungen anzeigen"
+
+#: ui/remote_form.py:92
+msgid "Ask additional provider questions"
+msgstr "Zusätzliche Fragen des Anbieters stellen"
+
+#: ui/remote_form.py:102
+msgid "Review your remote"
+msgstr "Verbindung prüfen"
+
+#: ui/remote_form.py:110
+msgid "Validation details"
+msgstr "Validierungsdetails"
+
+#: ui/remote_form.py:115
+msgid "Remote &help..."
+msgstr "&Hilfe zur Verbindung..."
+
+#: ui/remote_form.py:118
+msgid "Remote setup help"
+msgstr "Hilfe zur Verbindungseinrichtung"
+
+#: ui/remote_form.py:123
+msgid "&Back"
+msgstr "&Zurück"
+
+#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:254
+msgid "&Next"
+msgstr "&Weiter"
+
+#: ui/remote_form.py:197 ui/remotes_panel.py:35
+msgid "Name"
+msgstr "Name"
+
+#: ui/remote_form.py:198
+msgid "Remote settings"
+msgstr "Verbindungseinstellungen"
+
+#: ui/remote_form.py:199
+msgid "Review and save"
+msgstr "Prüfen und speichern"
+
+#: ui/remote_form.py:202
+#, python-format
+msgid "Step %(number)s of 3: %(title)s"
+msgstr "Schritt %(number)s von 3: %(title)s"
+
+#: ui/remote_form.py:214
+msgid "&Save remote"
+msgstr "Verbindung &speichern"
+
+#: ui/remote_form.py:291
+#, python-format
+msgid ""
+"Remote: %(name)s\n"
+"Storage provider: %(provider)s"
+msgstr ""
+"Verbindung: %(name)s\n"
+"Verbindungstyp: %(provider)s"
+
+#: ui/remote_form.py:295
+#, python-format
+msgid "Changed fields: %(fields)s"
+msgstr "Geänderte Felder: %(fields)s"
+
+#: ui/remote_form.py:297
+msgid "None; existing values or defaults are kept"
+msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
+
+#: ui/remote_form.py:299
+#, python-format
+msgid "Removed saved fields: %(fields)s"
+msgstr "Entfernte gespeicherte Felder: %(fields)s"
+
+#: ui/remote_form.py:300
+msgid "None"
+msgstr "Keine"
+
+#: ui/remote_form.py:304
+msgid ""
+"Additional provider questions are completed here before the remote is "
+"saved."
+msgstr ""
+"Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
+"Verbindung gespeichert wird."
+
+#: ui/remote_form.py:307
+msgid ""
+"Values and passwords are hidden in this summary. Saving keeps a backup; "
+"cloud files are not changed."
+msgstr ""
+"Werte und Passwörter werden in dieser Übersicht nicht angezeigt. Beim "
+"Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
+"unverändert."
+
+#: ui/remote_form.py:321
+msgid ""
+"Review the remote name and required fields, choices or numeric ranges. No"
+" changes have been saved."
+msgstr ""
+"Prüfen Sie den Verbindungsnamen, die Pflichtfelder, Auswahlwerte und "
+"Zahlenbereiche. Es wurden keine Änderungen gespeichert."
+
+#: ui/remote_setup.py:41
+msgid "Setup status"
+msgstr "Einrichtungsstatus"
+
+#: ui/remote_setup.py:48 ui/remote_workflows.py:145
+msgid ""
+"Setup expires ten minutes after the first request. Cancelling preserves "
+"the original configuration."
+msgstr ""
+"Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
+"erhält die Originalkonfiguration."
+
+#: ui/remote_setup.py:57
+msgid "Use a token from another computer"
+msgstr "Token von einem anderen Computer verwenden"
+
+#: ui/remote_setup.py:75
+msgid "Start browser sign-in automatically when available"
+msgstr "Browser-Anmeldung automatisch starten, wenn verfügbar"
+
+#: ui/remote_setup.py:82
+msgid ""
+"Next prepares the remote and starts browser sign-in when enabled and "
+"supported. You can review and save afterward."
+msgstr ""
+"Weiter bereitet die Verbindung vor und startet die Browser-Anmeldung, "
+"wenn sie aktiviert ist und unterstützt wird. Anschließend können Sie die "
+"Einrichtung prüfen und speichern."
+
+#: ui/remote_setup.py:97
+msgid "Cloud-content encryption"
+msgstr "Verschlüsselung von Cloud-Inhalten"
+
+#: ui/remote_setup.py:99
+msgid ""
+"Use a dedicated empty target directory. Existing unencrypted files are "
+"not converted. Losing crypt passwords or changing keys, target paths or "
+"filename settings can make existing files inaccessible. Keep a secure "
+"backup of your keys. Save this crypt definition?"
+msgstr ""
+"Verwenden Sie ein eigenes leeres Zielverzeichnis. Bestehende "
+"unverschlüsselte Dateien werden nicht umgewandelt. Verlorene Crypt-"
+"Passwörter oder geänderte Schlüssel, Zielpfade oder "
+"Dateinameneinstellungen können bestehende Dateien unzugänglich machen. "
+"Bewahren Sie eine sichere Sicherung Ihrer Schlüssel auf. Diese Crypt-"
+"Verbindung speichern?"
+
+#: ui/remote_setup.py:148
+msgid "Complete remote setup"
+msgstr "Verbindungseinrichtung abschließen"
+
+#: ui/remote_setup.py:169
+msgid ""
+"Checking remote setup. The configuration is saved only after all provider"
+" steps and validation finish."
+msgstr ""
+"Die Verbindungseinrichtung wird geprüft. Die Konfiguration wird erst nach"
+" Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
+"gespeichert."
+
+#: ui/remote_setup.py:230
+msgid ""
+"Setup is complete. Save to apply the remote to the configuration. Back or"
+" Cancel discards the draft; the current configuration is unchanged."
+msgstr ""
+"Die Einrichtung ist abgeschlossen. Speichern Sie, um die Verbindung in "
+"die Konfiguration zu übernehmen. Zurück oder Abbrechen verwirft den "
+"Entwurf; die aktuelle Konfiguration ist unverändert."
+
+#: ui/remote_setup.py:242
+msgid ""
+"Remote setup timed out. Close this dialog and review the configuration "
+"and any pending recovery before trying again."
+msgstr ""
+"Die Verbindungseinrichtung hat zu lange gedauert. Schließen Sie diesen "
+"Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
+"Wiederherstellung, bevor Sie es erneut versuchen."
+
+#: ui/remote_setup.py:266 ui/remote_workflows.py:111
+msgid ""
+"Your storage provider needs one more detail. Open field help if you need "
+"an explanation."
+msgstr ""
+"Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
+" in der Feldhilfe."
+
+#: ui/remote_setup.py:270
+msgid "&Sign in with browser"
+msgstr "Im &Browser anmelden"
+
+#: ui/remote_setup.py:280 ui/remote_workflows.py:123
+msgid ""
+"The backend rejected the previous answer. Review its field type and "
+"allowed values."
+msgstr ""
+"Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
+"und die erlaubten Werte."
+
+#: ui/remote_setup.py:291 ui/remote_workflows.py:134
+msgid ""
+"Paste the token or code from a trusted rclone authorization flow. This is"
+" private input; never include it in diagnostics. Use browser "
+"authorization on this computer when available."
+msgstr ""
+"Fügen Sie das Token oder den Code aus einem vertrauenswürdigen rclone-"
+"Autorisierungsvorgang ein. Dies ist eine geschützte Eingabe; nehmen Sie "
+"sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
+"Browser-Autorisierung auf diesem Computer."
+
+#: ui/remote_setup.py:352 ui/remote_setup.py:368
+msgid ""
+"Setup validation has finished and saving has started. Waiting for the "
+"verified save outcome; cancellation is no longer available."
+msgstr ""
+"Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
+"Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
+
+#: ui/remote_text.py:10
+msgid "Server host"
+msgstr "Serveradresse"
+
+#: ui/remote_text.py:11
+msgid "Server URL"
+msgstr "Server-URL"
+
+#: ui/remote_text.py:12
+msgid "Username"
+msgstr "Benutzername"
+
+#: ui/remote_text.py:13
+msgid "Port"
+msgstr "Port"
+
+#: ui/remote_text.py:14 ui/remote_text.py:15
+msgid "Password"
+msgstr "Passwort"
+
+#: ui/remote_text.py:16
+msgid "Provider variant"
+msgstr "Anbietervariante"
+
+#: ui/remote_text.py:17
+msgid "Storage service"
+msgstr "Speicherdienst"
+
+#: ui/remote_text.py:18
+msgid "Private key file"
+msgstr "Datei mit privatem Schlüssel"
+
+#: ui/remote_text.py:19
+msgid "Private key (PEM)"
+msgstr "Privater Schlüssel (PEM)"
+
+#: ui/remote_text.py:20
+msgid "Private key passphrase"
+msgstr "Passphrase des privaten Schlüssels"
+
+#: ui/remote_text.py:21
+msgid "SSH known hosts file"
+msgstr "Datei mit bekannten SSH-Hosts"
+
+#: ui/remote_text.py:22
+msgid "Pinned SSH host keys"
+msgstr "Festgelegte SSH-Hostschlüssel"
+
+#: ui/remote_text.py:23
+msgid "Implicit FTP over TLS"
+msgstr "Implizites FTP über TLS"
+
+#: ui/remote_text.py:24
+msgid "Explicit FTP over TLS"
+msgstr "Explizites FTP über TLS"
+
+#: ui/remote_text.py:25
+msgid "Underlying remote path"
+msgstr "Pfad der zugrunde liegenden Verbindung"
+
+#: ui/remote_text.py:26
+msgid "Crypt salt"
+msgstr "Krypt-Salt"
+
+#: ui/remote_text.py:27
+msgid "Filename encryption"
+msgstr "Verschlüsselung der Dateinamen"
+
+#: ui/remote_text.py:28
+msgid "Directory name encryption"
+msgstr "Verschlüsselung der Verzeichnisnamen"
+
+#: ui/remote_text.py:29
+msgid "Description"
+msgstr "Beschreibung"
+
+#: ui/remote_text.py:30
+msgid "Bearer token"
+msgstr "Bearer-Token"
+
+#: ui/remote_text.py:31
+msgid "Authorization token"
+msgstr "Autorisierungstoken"
+
+#: ui/remote_text.py:32
+msgid "Disable certificate validation"
+msgstr "Zertifikatsprüfung deaktivieren"
+
+#: ui/remote_text.py:33
+msgid "OAuth client ID"
+msgstr "OAuth-Client-ID"
+
+#: ui/remote_text.py:34
+msgid "OAuth client secret"
+msgstr "OAuth-Client-Geheimnis"
+
+#: ui/remote_text.py:35
+msgid "Use browser authorization"
+msgstr "Autorisierung im Browser verwenden"
+
+#: ui/remote_text.py:36
+msgid "Replace existing authorization"
+msgstr "Bestehende Autorisierung ersetzen"
+
+#: ui/remote_text.py:37
+msgid "Authorization token (private input)"
+msgstr "Autorisierungstoken (geschützte Eingabe)"
+
+#: ui/remote_text.py:38
+msgid "Authorization code (private input)"
+msgstr "Autorisierungscode (geschützte Eingabe)"
+
+#: ui/remote_text.py:41
+#, python-format
+msgid "Upstream field (English): %(key)s"
+msgstr "Anbieterfeld (Englisch): %(key)s"
+
+#: ui/remote_text.py:49
+msgid "Successful"
+msgstr "Erfolgreich"
+
+#: ui/remote_text.py:50
+msgid "Failed: authentication/access"
+msgstr "Fehlgeschlagen: Anmeldung/Zugriff"
+
+#: ui/remote_text.py:51
+msgid "Failed: server identity"
+msgstr "Fehlgeschlagen: Serveridentität"
+
+#: ui/remote_text.py:52
+msgid "Unsupported"
+msgstr "Nicht unterstützt"
+
+#: ui/remote_text.py:53
+msgid "Failed: network"
+msgstr "Fehlgeschlagen: Netzwerk"
+
+#: ui/remote_text.py:54
+msgid "Failed: directory"
+msgstr "Fehlgeschlagen: Verzeichnis"
+
+#: ui/remote_text.py:55
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: ui/remote_text.py:62
+msgid ""
+"Remote verified by a read-only directory listing. Empty directories are "
+"valid; capacity was not required."
+msgstr ""
+"Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
+"Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
+
+#: ui/remote_text.py:65
+msgid ""
+"Authentication or access was rejected. Check backend credentials and "
+"permissions; no raw server error is displayed."
+msgstr ""
+"Anmeldung oder Zugriff wurde abgelehnt. Prüfen Sie Backend-Zugangsdaten "
+"und Berechtigungen; die rohe Serverfehlermeldung wird nicht angezeigt."
+
+#: ui/remote_text.py:68
+msgid ""
+"Server identity verification failed. Check the TLS certificate or trusted"
+" SSH host key; verification was not disabled."
+msgstr ""
+"Die Prüfung der Serveridentität ist fehlgeschlagen. Prüfen Sie das TLS-"
+"Zertifikat oder den vertrauenswürdigen SSH-Hostschlüssel; die Prüfung "
+"wurde nicht deaktiviert."
+
+#: ui/remote_text.py:71
+msgid ""
+"This backend does not support the requested directory listing. This is "
+"not evidence of failed authentication."
+msgstr ""
+"Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
+"Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
+
+#: ui/remote_text.py:74
+msgid ""
+"The server could not be reached within the deadline. Check its address, "
+"port and network, then retry."
+msgstr ""
+"Der Server konnte innerhalb der Frist nicht erreicht werden. Prüfen Sie "
+"Adresse, Port und Netzwerk und versuchen Sie es erneut."
+
+#: ui/remote_text.py:77
+msgid ""
+"The requested directory does not exist or is unavailable. Review the test"
+" path."
+msgstr ""
+"Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
+"Prüfen Sie den Testpfad."
+
+#: ui/remote_text.py:80
+msgid ""
+"The directory test failed without a reliable error classification. Review"
+" backend settings; no credentials are included in diagnostics."
+msgstr ""
+"Der Verzeichnistest ist ohne verlässliche Fehlerzuordnung fehlgeschlagen."
+" Prüfen Sie die Backend-Einstellungen; die Diagnose enthält keine "
+"Zugangsdaten."
+
+#: ui/remote_text.py:87
+msgid ""
+"WebDAV requires HTTPS except for local test servers. SFTP tests require a"
+" known hosts file or pinned host keys. FTP sends credentials without "
+"transport encryption unless TLS is selected. Certificate and SSH host "
+"checks are never disabled automatically. Crypt encrypts cloud content "
+"separately from configuration-file protection. Browser authorization is "
+"cancellable and saves tokens only after validation."
+msgstr ""
+"WebDAV erfordert HTTPS, außer bei lokalen Testservern. SFTP-Tests "
+"erfordern eine Datei bekannter Hosts oder festgelegte Hostschlüssel. FTP "
+"überträgt Zugangsdaten ohne Transportverschlüsselung, wenn TLS nicht "
+"ausgewählt ist. Zertifikats- und SSH-Hostprüfungen werden niemals "
+"automatisch deaktiviert. Crypt verschlüsselt Cloud-Inhalte unabhängig vom"
+" Schutz der Konfigurationsdatei. Die Browser-Autorisierung kann "
+"abgebrochen werden und speichert Tokens erst nach der Prüfung."
+
+#: ui/remote_workflows.py:46
+msgid ""
+"Choose the remote type. Provider descriptions supplied by rclone are in "
+"English."
+msgstr ""
+"Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
+"Anbieterbeschreibungen sind auf Englisch."
+
+#: ui/remote_workflows.py:48
+msgid "Choose remote type"
+msgstr "Verbindungstyp wählen"
+
+#: ui/remote_workflows.py:103
+msgid "Continue remote setup"
+msgstr "Verbindung weiter einrichten"
+
+#: ui/remote_workflows.py:200
+msgid "New remote name"
+msgstr "Neuer Verbindungsname"
+
+#: ui/remote_workflows.py:201
+msgid "Duplicate remote"
+msgstr "Verbindung duplizieren"
+
+#: ui/remote_workflows.py:203
+msgid "Rename remote"
+msgstr "Verbindung umbenennen"
+
+#: ui/remote_workflows.py:213
+msgid "Delete remote definition"
+msgstr "Verbindungsdefinition löschen"
+
+#: ui/remote_workflows.py:215
+#, python-format
+msgid ""
+"Remove the definition %(name)s from this configuration? Cloud files are "
+"not deleted. Dependent or uncertain configurations are blocked; a same-"
+"mode backup is retained."
+msgstr ""
+"Die Definition %(name)s aus dieser Konfiguration entfernen? Cloud-Dateien"
+" werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
+"gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
+
+#: ui/remote_workflows.py:225
+msgid "Duplicate crypt remote"
+msgstr "Crypt-Verbindung duplizieren"
+
+#: ui/remote_workflows.py:227
+msgid ""
+"The duplicate will use the same target, passwords and encryption keys. It"
+" does not create an independent encrypted store. Continue?"
+msgstr ""
+"Das Duplikat verwendet dasselbe Ziel, dieselben Passwörter und "
+"Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
+"Speicher erstellt. Fortfahren?"
+
+#: ui/remote_workflows.py:250
+#, python-format
+msgid ""
+"Name: %(name)s\n"
+"Backend: %(backend)s\n"
+"Config ID: %(config)s\n"
+"Remote ID: %(remote)s\n"
+"Revision: %(revision)s\n"
+"Read-only diagnostics: every stored option value is redacted."
+msgstr ""
+"Name: %(name)s\n"
+"Verbindungstyp: %(backend)s\n"
+"Konfigurations-ID: %(config)s\n"
+"Verbindungs-ID: %(remote)s\n"
+"Dateistand: %(revision)s\n"
+"Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
+
+#: ui/remote_workflows.py:259
+msgid "Redacted"
+msgstr "Ausgeblendet"
+
+#: ui/remote_workflows.py:269
+#, python-format
+msgid "Checked: %(time)s; applies only to revision %(revision)s."
+msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
+
+#: ui/remote_workflows.py:278
+msgid "Remote details"
+msgstr "Verbindungsdetails"
+
+#: ui/remotes_panel.py:27
+msgid "&Remotes in the active configuration"
+msgstr "&Verbindungen der aktiven Konfiguration"
+
+#: ui/remotes_panel.py:37
+msgid "Validation"
+msgstr "Validierung"
+
+#: ui/remotes_panel.py:38
+msgid "Content encryption"
+msgstr "Inhaltsverschlüsselung"
+
+#: ui/remotes_panel.py:39
+msgid "Notes"
+msgstr "Hinweise"
+
+#: ui/remotes_panel.py:47
+msgid "&Add remote..."
+msgstr "Verbindung &hinzufügen..."
+
+#: ui/remotes_panel.py:78
+msgid "Not tested for this configuration revision"
+msgstr "Für diesen Dateistand nicht geprüft"
+
+#: ui/remotes_panel.py:83
+msgid "Crypt"
+msgstr "Krypt"
+
+#: ui/remotes_panel.py:85
+msgid "None / upstream unknown"
+msgstr "Keine / beim Anbieter unbekannt"
+
+#: ui/remotes_panel.py:88
+msgid "Configuration definition; no cloud data is removed by CRUD."
+msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
+
+#~ msgid "The check was cancelled."
+#~ msgstr "Die Prüfung wurde abgebrochen."
+
+#~ msgid "Dependencies"
+#~ msgstr "Abhängigkeiten"
+
+#~ msgid "&Browse for rclone.exe..."
+#~ msgstr "rclone.exe &suchen..."
+
+#~ msgid "Rclone candidates (select a row to review or use it)"
+#~ msgstr "Rclone-Kandidaten (Zeile zum Anzeigen oder Verwenden auswählen)"
+
+#~ msgid "Selected rclone and check details"
+#~ msgstr "Ausgewähltes rclone und Prüfergebnis"
+
+#~ msgid ""
+#~ "WinFsp is required for mounting. "
+#~ "Installation presence does not verify "
+#~ "mount functionality."
+#~ msgstr ""
+#~ "WinFsp wird zum Einbinden benötigt. Eine"
+#~ " vorhandene Installation bestätigt keine "
+#~ "funktionierende Einbindung."
+
+#~ msgid "Installation progress and result"
+#~ msgstr "Installationsfortschritt und Ergebnis"
+
+#~ msgid "Keep existing / use default"
+#~ msgstr "Vorhandenen Wert behalten / Standard verwenden"
+
+#~ msgid "Set value"
+#~ msgstr "Wert setzen"
+
+#~ msgid "Remove stored option"
+#~ msgstr "Gespeicherte Option entfernen"
+
+#~ msgid " (required)"
+#~ msgstr " (Pflichtfeld)"
+
+#~ msgid "Original English help for %(key)s..."
+#~ msgstr "Englische Originalhilfe für %(key)s..."
+
+#~ msgid "Provider variants: %(value)s"
+#~ msgstr "Anbietervarianten: %(value)s"
+
+#~ msgid "Edit remote"
+#~ msgstr "Verbindung bearbeiten"
+
+#~ msgid "Create remote"
+#~ msgstr "Verbindung erstellen"
+
+#~ msgid "&Remote name"
+#~ msgstr "&Verbindungsname"
+
+#~ msgid ""
+#~ "Backend: %(backend)s. Unchanged options and"
+#~ " secrets are preserved. Set or remove"
+#~ " an option explicitly."
+#~ msgstr ""
+#~ "Backend: %(backend)s. Unveränderte Optionen "
+#~ "und Geheimwerte bleiben erhalten. Setzen "
+#~ "oder entfernen Sie eine Option "
+#~ "ausdrücklich."
+
+#~ msgid "Use step-by-step rclone questions for every option"
+#~ msgstr "Schrittweise rclone-Fragen für jede Option verwenden"
+
+#~ msgid "Basic options"
+#~ msgstr "Grundlegende Optionen"
+
+#~ msgid "Security and provider &help..."
+#~ msgstr "Sicherheits- und Anbieter&hilfe..."
+
+#~ msgid "%(label)s [%(key)s]"
+#~ msgstr "%(label)s [%(key)s]"
+
+#~ msgid ""
+#~ "Providers discovered from the selected "
+#~ "rclone. Original descriptions are English; "
+#~ "advanced authorization may require the "
+#~ "next phase."
+#~ msgstr ""
+#~ "Anbieter wurden vom gewählten rclone "
+#~ "ermittelt. Originalbeschreibungen sind Englisch; "
+#~ "erweiterte Anmeldung kann die nächste "
+#~ "Phase erfordern."
+
+#~ msgid "Choose backend"
+#~ msgstr "Backend wählen"
+
+#~ msgid "Backend setup question"
+#~ msgstr "Frage zur Backend-Einrichtung"
+
+#~ msgid ""
+#~ "The backend requires another value. Its"
+#~ " original question is available through "
+#~ "Help; current secrets are hidden."
+#~ msgstr ""
+#~ "Das Backend benötigt einen weiteren "
+#~ "Wert. Die Originalfrage ist über die "
+#~ "Hilfe verfügbar; vorhandene Geheimwerte sind"
+#~ " ausgeblendet."
+
+#~ msgid "&Create remote...\tCtrl+N"
+#~ msgstr "Verbindung &erstellen...\tCtrl+N"
+
+#~ msgid "&Edit remote...\tCtrl+E"
+#~ msgstr "Verbindung &bearbeiten...\tCtrl+E"
+
+#~ msgid "&Create remote..."
+#~ msgstr "Verbindung &erstellen..."
+
+#~ msgid "Field help and defaults"
+#~ msgstr "Feldhilfe und Vorgaben"
+
+#~ msgid "Choose storage provider"
+#~ msgstr "Speicheranbieter wählen"
+
+#~ msgid "Test result available"
+#~ msgstr "Testergebnis verfügbar"
+
+#~ msgid "&Actions..."
+#~ msgstr "&Aktionen..."
+
+#~ msgid "&Reload remotes"
+#~ msgstr "Verbindungen &neu laden"
+
+#~ msgid ""
+#~ "This remote change is blocked because"
+#~ " a wrapper, dependent remote or "
+#~ "unknown relationship is present. Review "
+#~ "dependencies; advanced relationship changes "
+#~ "are implemented in the next phase."
+#~ msgstr ""
+#~ "Diese Verbindungsänderung ist wegen eines "
+#~ "Wrappers, einer abhängigen Verbindung oder "
+#~ "einer unklaren Beziehung gesperrt. Prüfen "
+#~ "Sie die Abhängigkeiten; erweiterte "
+#~ "Beziehungsänderungen folgen in der nächsten"
+#~ " Phase."
+
+#~ msgid ""
+#~ "This backend needs crypt, browser "
+#~ "authorization or external-command setup "
+#~ "that is not available in this "
+#~ "phase. Setup was not completed and "
+#~ "the live configuration was preserved."
+#~ msgstr ""
+#~ "Dieses Backend benötigt eine Krypt-, "
+#~ "Browser-Anmeldungs- oder externe "
+#~ "Befehlseinrichtung, die in dieser Phase "
+#~ "noch nicht verfügbar ist. Die "
+#~ "Einrichtung wurde nicht abgeschlossen; die "
+#~ "aktive Konfiguration bleibt erhalten."
+
+#~ msgid "Review and continue"
+#~ msgstr "Prüfen und fortfahren"
+
+#~ msgid "&Continue setup"
+#~ msgstr "Einrichtung &fortsetzen"
+
+#~ msgid ""
+#~ "Continue to complete any sign-in "
+#~ "or provider questions in this dialog."
+#~ " The remote is saved only when "
+#~ "setup succeeds."
+#~ msgstr ""
+#~ "Fahren Sie fort, um die Anmeldung "
+#~ "und weitere Fragen des Anbieters in "
+#~ "diesem Dialog abzuschließen. Die Verbindung"
+#~ " wird erst nach erfolgreicher Einrichtung"
+#~ " gespeichert."
+
+#~ msgid "Save configuration"
+#~ msgstr "Konfiguration speichern"
+
+#~ msgid "Save remote configuration"
+#~ msgstr "Verbindungskonfiguration speichern"
+

@@ -1,0 +1,194 @@
+"""Provider-driven forms and config-scoped, revision-bound remote selections."""
+
+import math
+import re
+from dataclasses import dataclass, field
+from enum import StrEnum
+from uuid import UUID
+
+from btclone.domain.models import Issue, OperationError
+
+
+def remote_name(value: str) -> str:
+    """Use rclone's Unicode name rules; reject Windows drive ambiguity."""
+    if (
+        not value
+        or len(value) > 256
+        or value.startswith(("-", " "))
+        or value.endswith(" ")
+        or len(value) == 1
+        or any(not (c.isalnum() or c in "_-. +@") for c in value)
+    ):
+        raise OperationError(Issue.REMOTE_INPUT)
+    return value
+
+
+@dataclass(frozen=True)
+class Option:
+    name: str
+    help: str
+    kind: str = "string"
+    default: str = field(default="", repr=False)
+    required: bool = False
+    password: bool = False
+    sensitive: bool = False
+    advanced: bool = False
+    exclusive: bool = False
+    examples: tuple[tuple[str, str], ...] = ()
+    provider: str = ""
+    hidden: bool = False
+    # Conceal private answers without changing rclone's password encoding flag.
+    private_input: bool = False
+
+    @property
+    def secret(self) -> bool:
+        # Sensitive controls rclone's redacted exports, not password input:
+        # host/user/account identifiers also carry it. Keep the existing extra
+        # protection for raw grants/key bodies and private continuation answers.
+        return (
+            self.password
+            or self.private_input
+            or (
+                not (self.name == "config_refresh_token" and self.kind == "bool")
+                and bool(
+                    re.search(
+                        r"password|token|secret|key_pem|api_key|access_key|cookie",
+                        self.name,
+                        re.I,
+                    )
+                )
+            )
+        )
+
+    def validate(self, value: str) -> str:
+        if len(value) > 65536 or "\0" in value or (self.required and not value):
+            raise OperationError(Issue.REMOTE_INPUT)
+        if self.exclusive and value and value not in {v for v, _ in self.examples}:
+            raise OperationError(Issue.REMOTE_INPUT)
+        if value:
+            if self.kind == "bool" and value not in {"true", "false"}:
+                raise OperationError(Issue.REMOTE_INPUT)
+            if re.fullmatch(r"u?int(8|16|32|64)?", self.kind):
+                if not re.fullmatch(r"-?\d{1,20}", value):
+                    raise OperationError(Issue.REMOTE_INPUT)
+                width = re.search(r"\d+", self.kind)
+                bits = int(width[0]) if width else 64
+                low, high = (
+                    (0, 2**bits)
+                    if self.kind.startswith("u")
+                    else (-(2 ** (bits - 1)), 2 ** (bits - 1))
+                )
+                if not low <= int(value) < high:
+                    raise OperationError(Issue.REMOTE_INPUT)
+            if self.name == "port" and (
+                not re.fullmatch(r"\d{1,5}", value) or not 1 <= int(value) <= 65535
+            ):
+                raise OperationError(Issue.REMOTE_INPUT)
+            if self.kind == "Tristate" and value not in {"true", "false", "unset"}:
+                raise OperationError(Issue.REMOTE_INPUT)
+            if self.kind == "float64":
+                try:
+                    valid = math.isfinite(float(value))
+                except ValueError:
+                    valid = False
+                if not valid:
+                    raise OperationError(Issue.REMOTE_INPUT)
+            if (
+                self.kind == "SizeSuffix"
+                and value != "off"
+                and not re.fullmatch(
+                    r"\d+(\.\d+)?\s*([kKmMgGtTpP]([iI]([bB])?|[bB])?|[bB])?", value
+                )
+            ):
+                raise OperationError(Issue.REMOTE_INPUT)
+            if (
+                self.kind == "Duration"
+                and value not in {"off", "0"}
+                and not re.fullmatch(
+                    r"-?(\d+(\.\d+)?(ns|us|µs|ms|s|m|h|d|w|M|y))+|-?\d+(\.\d+)?", value
+                )
+            ):
+                raise OperationError(Issue.REMOTE_INPUT)
+        return value
+
+    def applies_to(self, provider: str) -> bool:
+        if not self.provider:
+            return True
+        matched = provider in self.provider.lstrip("!").split(",")
+        return not matched if self.provider.startswith("!") else matched
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    description: str
+    options: tuple[Option, ...]
+    prefix: str = ""
+    virtual: bool | None = None
+
+    def option(self, name: str) -> Option:
+        return next((o for o in self.options if o.name == name), Option(name, ""))
+
+
+@dataclass(frozen=True)
+class Remote:
+    config_id: str
+    remote_id: str
+    revision: str
+    name: str
+    backend: str
+
+    def __post_init__(self) -> None:
+        for value in (self.config_id, self.remote_id):
+            if str(UUID(value)) != value:
+                raise ValueError("Invalid remote identity")
+        if not re.fullmatch(r"[a-f0-9]{64}", self.revision):
+            raise ValueError("Invalid remote revision")
+
+
+@dataclass(frozen=True)
+class RemoteEditor:
+    remote: Remote | None
+    provider: Provider
+    values: dict[str, str] = field(repr=False)
+    present: frozenset[str] = frozenset()
+    scope: tuple[str, str] | None = None
+    targets: tuple[Remote, ...] = ()
+
+
+@dataclass(frozen=True)
+class ProviderCatalog:
+    config_id: str
+    revision: str
+    providers: tuple[Provider, ...]
+    remotes: tuple[Remote, ...] = ()
+
+
+@dataclass(frozen=True)
+class Question:
+    option: Option
+    retry: bool = False
+
+
+class ConnectionState(StrEnum):
+    SUCCESS = "success"
+    AUTHENTICATION = "authentication"
+    TRUST = "trust"
+    UNSUPPORTED = "unsupported"
+    NETWORK = "network"
+    PATH = "path"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True)
+class ConnectionResult:
+    remote: Remote
+    state: ConnectionState
+    checked_at: str
+
+
+@dataclass(frozen=True)
+class RemoteResult:
+    remotes: tuple[Remote, ...] = ()
+    question: Question | None = None
+    ready_to_save: bool = False

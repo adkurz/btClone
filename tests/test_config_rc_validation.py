@@ -5,11 +5,11 @@ import json
 import httpx
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import LIMIT
-from rclone_manager.infrastructure.config_rc import ConfigController, metadata
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import LIMIT
+from btclone.infrastructure.config_rc import ConfigController, metadata
 
 
 @pytest.mark.integration

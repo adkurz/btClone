@@ -7,21 +7,21 @@ import pytest
 import wx
 from test_native import pump
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.configuration import (
+from btclone.application.services import PreferencesService
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
 )
-from rclone_manager.domain.models import Language
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.config_files import write_private
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.config_operations import ConfigurationOperations
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
+from btclone.domain.models import Language
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.config_operations import ConfigurationOperations
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
@@ -73,9 +73,7 @@ def test_native_source_create_export_protection_and_recovery_actions(
         "mode_choice",
         lambda current=None: current or ConfigProtectionMode.PLAINTEXT,
     )
-    monkeypatch.setattr(
-        "rclone_manager.ui.config_operations.show_details", lambda *args: None
-    )
+    monkeypatch.setattr("btclone.ui.config_operations.show_details", lambda *args: None)
 
     def completed():
         pump(app, lambda: not controller.busy, timeout=20)

@@ -10,16 +10,16 @@ import pytest
 import pywintypes
 import win32cred
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
     CredentialReference,
 )
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import write_private
-from rclone_manager.infrastructure.config_rc import ConfigController
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.config_rc import ConfigController
 
 
 @pytest.mark.integration
@@ -118,11 +118,11 @@ def test_cold_plaintext_restart_never_imports_keyring(configs):
     script = """
 import sys, threading
 from pathlib import Path
-from rclone_manager.application.configurations import ConfigBindingService
-from rclone_manager.infrastructure.config_repository import ConfigRepository
-from rclone_manager.infrastructure.credentials import WindowsCredentialStore
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.domain.configuration import ConfigState
+from btclone.application.configurations import ConfigBindingService
+from btclone.infrastructure.config_repository import ConfigRepository
+from btclone.infrastructure.credentials import WindowsCredentialStore
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.domain.configuration import ConfigState
 cancel = threading.Event()
 service = ConfigBindingService(ConfigRepository(Path(sys.argv[1])), WindowsCredentialStore(), cancel, Path(sys.argv[1])/'unused-private')
 service.executable = WindowsDependencies(cancel).rclone(sys.argv[2])
@@ -152,7 +152,7 @@ def test_helper_rejects_unregistered_reference_and_plaintext_without_output(conf
         [
             sys.executable,
             "-m",
-            "rclone_manager.password_helper",
+            "btclone.password_helper",
             reference.config_id,
             reference.config_id,
             reference.generation,
@@ -170,7 +170,7 @@ def test_helper_rejects_unregistered_reference_and_plaintext_without_output(conf
 def test_credential_collision_never_relocates_another_username(configs):
     from uuid import uuid4
 
-    from rclone_manager.infrastructure.credentials import backend
+    from btclone.infrastructure.credentials import backend
 
     service, root = configs
     reference = CredentialReference.new(str(uuid4()), service.namespace)
@@ -194,7 +194,7 @@ def test_credential_collision_never_relocates_another_username(configs):
         [
             sys.executable,
             "-m",
-            "rclone_manager.password_helper",
+            "btclone.password_helper",
             reference.config_id,
             reference.config_id,
             "none",

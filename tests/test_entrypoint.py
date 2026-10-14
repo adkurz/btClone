@@ -16,7 +16,7 @@ def test_truncated_catalog_startup_falls_back_and_records_diagnostic(
     workspace, tmp_path, language, content
 ):
     locale_root = tmp_path / "locale"
-    catalog = locale_root / "de" / "LC_MESSAGES" / "rclone_manager.mo"
+    catalog = locale_root / "de" / "LC_MESSAGES" / "btclone.mo"
     catalog.parent.mkdir(parents=True)
     catalog.write_bytes(content)
     # Patch only resource location and system locale in the disposable child.
@@ -26,9 +26,9 @@ import locale
 import sys
 from pathlib import Path
 from unittest.mock import patch
-import rclone_manager.main as entry
-import rclone_manager.infrastructure.localization as localization
-from rclone_manager.domain.models import Language
+import btclone.main as entry
+import btclone.infrastructure.localization as localization
+from btclone.domain.models import Language
 original = localization.Translation
 root = Path(sys.argv.pop(1))
 preference = sys.argv.pop(1)
@@ -86,7 +86,7 @@ def test_real_entrypoint_without_rclone_and_without_keyring(workspace, language)
             [
                 sys.executable,
                 "-c",
-                "from rclone_manager.main import main; import sys; "
+                "from btclone.main import main; import sys; "
                 "result=main(); assert not any(m.startswith('keyring') for m in sys.modules); "
                 "raise SystemExit(result)",
                 "--state-dir",
@@ -113,7 +113,7 @@ def test_real_entrypoint_without_rclone_and_without_keyring(workspace, language)
 
 @pytest.mark.native
 def test_corrupt_state_startup_reports_error_and_preserves_bytes(workspace):
-    from rclone_manager.infrastructure.paths import prepare_directory
+    from btclone.infrastructure.paths import prepare_directory
 
     prepare_directory(workspace)
     file = workspace / "settings.sqlite3"
@@ -122,7 +122,7 @@ def test_corrupt_state_startup_reports_error_and_preserves_bytes(workspace):
         [
             sys.executable,
             "-c",
-            "import rclone_manager.main as m; "
+            "import btclone.main as m; "
             "errors=[]; m.show_error=lambda *args: errors.append(args); "
             "result=m.main(); assert result==1; assert errors; "
             "assert 'safely' in errors[0][2] or 'sicher' in errors[0][2]",
@@ -142,7 +142,7 @@ def test_second_production_instance_activates_first(workspace):
     command = [
         sys.executable,
         "-m",
-        "rclone_manager",
+        "btclone",
         "--state-dir",
         str(workspace),
         "--smoke-seconds",

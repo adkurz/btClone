@@ -8,16 +8,16 @@ import win32con
 import win32gui
 import wx
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_editing import visible_value
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Language
-from rclone_manager.domain.remotes import Provider, Remote, RemoteEditor
-from rclone_manager.infrastructure.config_files import write_private
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.provider_metadata import option
-from rclone_manager.ui.remote_form import RemoteForm
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_editing import visible_value
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Language
+from btclone.domain.remotes import Provider, Remote, RemoteEditor
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.provider_metadata import option
+from btclone.ui.remote_form import RemoteForm
 
 
 @pytest.fixture(scope="module")
@@ -110,7 +110,7 @@ def test_real_native_editor_values_and_changed_only_save(
             transactions.change_protection(mode, "Edit-test-unlock-ä!")
     if mode == ConfigProtectionMode.PLAINTEXT:
         monkeypatch.setattr(
-            "rclone_manager.infrastructure.credentials.backend",
+            "btclone.infrastructure.credentials.backend",
             lambda: pytest.fail("Plaintext editor accessed keyring"),
         )
     remotes = RemoteService(service)

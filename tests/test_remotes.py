@@ -2,13 +2,13 @@
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import ConnectionState
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import ConnectionState
+from btclone.infrastructure.config_files import write_private
 
 
 @pytest.mark.integration
@@ -36,7 +36,7 @@ def test_real_crud_modes_sources(configs, monkeypatch, mode, source):
             tx.change_protection(mode, "Phase4-test-password-ä-123!")
     if mode == ConfigProtectionMode.PLAINTEXT:
         monkeypatch.setattr(
-            "rclone_manager.infrastructure.credentials.backend",
+            "btclone.infrastructure.credentials.backend",
             lambda: pytest.fail("Plaintext accessed keyring"),
         )
     remotes = RemoteService(service)

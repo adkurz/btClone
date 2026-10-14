@@ -9,8 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from rclone_manager.domain.models import Issue, OperationError, State
-from rclone_manager.infrastructure.dependencies import (
+from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure.dependencies import (
     WindowsDependencies,
     fingerprint,
     local_absolute,
@@ -68,7 +68,7 @@ def test_real_rclone_and_invalid_program(external_rclone):
 
 def test_path_discovery_ignores_relative_network_empty(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependencies.rclone_locations", lambda cancel: ()
+        "btclone.infrastructure.dependencies.rclone_locations", lambda cancel: ()
     )
     exe = tmp_path / "rclone.exe"
     exe.write_bytes(b"bad")

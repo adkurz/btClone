@@ -2,13 +2,13 @@
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
 )
-from rclone_manager.infrastructure.config_files import observe, write_private
+from btclone.infrastructure.config_files import observe, write_private
 
 
 @pytest.mark.integration
@@ -18,7 +18,7 @@ def test_direct_plaintext_rc_and_restart_no_keyring(configs, monkeypatch):
     content = b"[existing]\ntype = local\nunknown_field = preserved\n\n[encrypted-content]\ntype = crypt\nremote = existing:folder\npassword = obscured-fixture\n"
     write_private(file, content)
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.credentials.backend",
+        "btclone.infrastructure.credentials.backend",
         lambda: pytest.fail("Plaintext accessed keyring"),
     )
     preview = service.inspect(file, ConfigSourceMode.EXPLICIT_PATH)

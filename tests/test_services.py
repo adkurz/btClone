@@ -3,10 +3,10 @@ from dataclasses import replace
 
 import pytest
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.models import Assessment, Language, OperationError, State
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Assessment, Language, OperationError, State
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.settings import SqliteSettings
 
 
 @pytest.mark.integration

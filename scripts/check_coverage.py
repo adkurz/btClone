@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src/rclone_manager"
+SOURCE = ROOT / "src/btclone"
 
 
 def security_module(path: Path) -> bool:

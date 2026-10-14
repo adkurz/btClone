@@ -1,5 +1,10 @@
 # Phase 3 implementation and validation
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 User close-out (2026-10-13): live tests and NVDA behavior were accepted.
 The retained detailed results/checklists below do not turn unrecorded manual
 JAWS/scaling/clean-machine checks into passed tests. New Phase 4 acceptance is
@@ -46,7 +51,7 @@ selected executables and operation/protection prerequisites remain validated.
 WinFsp is not used by
 these configuration workflows. No production configurations/cloud accounts or
 production credential namespaces are test fixtures. Vault entries use unique
-`RcloneManager-test-*` services and are deleted individually after verification.
+`btClone-test-*` services and are deleted individually after verification.
 
 ```powershell
 uv run --locked python scripts/check.py
@@ -103,7 +108,7 @@ Ordinary process output is bounded and never interpolated into errors.
 The fresh Onedir package includes the compiled German catalog, explicit Windows
 keyring adapter, pywin32/timezone runtime, license notices, build manifest and
 labeled build-environment SBOM. Neither rclone nor WinFsp is bundled. Deploy the
-whole `dist/phase3-validated ü/RcloneManager` directory. It is unsigned development
+whole `<historical-delivery>` directory. It is unsigned development
 output, not an accepted 1.0 release.
 
 Final `dist/phase3-validated ü/package-evidence.json`: 1962 validated files,

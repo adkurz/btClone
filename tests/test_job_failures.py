@@ -5,8 +5,8 @@ import ctypes as c
 import pytest
 from native_faults import library
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import process_tree as jobs
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import process_tree as jobs
 
 
 @pytest.mark.parametrize(

@@ -15,17 +15,17 @@ import win32security
 from native_faults import library
 from test_install_journal import setup
 
-from rclone_manager.domain.installation import Dependency, InstallRecord
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import (
+from btclone.domain.installation import Dependency, InstallRecord
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import (
     config_files,
     config_lock,
     owned_files,
     paths,
     settings,
 )
-from rclone_manager.infrastructure.activity import history
-from rclone_manager.infrastructure.installation_store import InstallationStore
+from btclone.infrastructure.activity import history
+from btclone.infrastructure.installation_store import InstallationStore
 
 
 def assert_storage_error(operation):

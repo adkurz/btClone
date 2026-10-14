@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from test_installations import local_msi, setup
 
-from rclone_manager.domain.installation import Dependency, InstallRecord, Stage
-from rclone_manager.domain.models import Assessment, Issue, OperationError, State
-from rclone_manager.infrastructure import dependency_installer as installers
+from btclone.domain.installation import Dependency, InstallRecord, Stage
+from btclone.domain.models import Assessment, Issue, OperationError, State
+from btclone.infrastructure import dependency_installer as installers
 
 
 @pytest.mark.parametrize(

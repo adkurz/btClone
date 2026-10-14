@@ -6,14 +6,14 @@ import time
 import pytest
 import wx
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.models import Language, State
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Language, State
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
 
 
 @pytest.fixture(scope="module")
@@ -48,6 +48,7 @@ def test_real_views_preferences_background_discovery(
     service = PreferencesService(store, WindowsDependencies(cancel))
     logger = activity_logger(workspace)
     frame = MainFrame(Translation(language), language)
+    assert frame.GetTitle() == "btClone"
     controller = Controller(frame, service, logger, cancel, ())
     frame.Show()
     try:
@@ -101,7 +102,7 @@ def test_real_views_preferences_background_discovery(
 @pytest.mark.native
 def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependencies.rclone_locations", lambda cancel: ()
+        "btclone.infrastructure.dependencies.rclone_locations", lambda cancel: ()
     )
     monkeypatch.setenv("PATH", "")
     store = SqliteSettings(workspace)

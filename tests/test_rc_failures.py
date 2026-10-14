@@ -9,8 +9,8 @@ import httpx
 import pytest
 import pywintypes
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import config_rc as rc
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import config_rc as rc
 
 
 def controller():
@@ -105,8 +105,8 @@ def test_launch_and_auth_cleanup_failure_preserve_exact_owned_evidence(
     configs, monkeypatch, fault
 ):
     service, root = configs
-    from rclone_manager.application.config_transactions import ConfigTransactions
-    from rclone_manager.domain.configuration import (
+    from btclone.application.config_transactions import ConfigTransactions
+    from btclone.domain.configuration import (
         ConfigProtectionMode,
         ConfigSourceMode,
     )

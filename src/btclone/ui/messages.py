@@ -1,0 +1,168 @@
+"""Translate complete application messages at the presentation boundary."""
+
+from collections.abc import Callable
+
+from btclone.domain.models import Issue, State
+
+
+def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
+    messages = {
+        Issue.REMOTE_CONTEXT: _(
+            "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
+        ),
+        Issue.REMOTE_CONNECTION: _(
+            "The read-only remote test failed. Review its result, timestamp and configuration revision in Remotes. Provider errors and credentials are excluded from diagnostics."
+        ),
+        Issue.REMOTE_INPUT: _(
+            "A remote name or option is invalid. Review required values, secure transport, choices, ports and SSH host verification. No unsafe fallback was used."
+        ),
+        Issue.REMOTE_METADATA: _(
+            "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
+        ),
+        Issue.REMOTE_DEPENDENCY: _(
+            "This change is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remove dependencies before deleting; supported renames update references together."
+        ),
+        Issue.REMOTE_CRYPT_CONFIRM: _(
+            "Crypt creation or changes to keys, paths and filename settings require confirmation because existing files can become inaccessible. Review the cloud-content encryption warning."
+        ),
+        Issue.REMOTE_UNSUPPORTED: _(
+            "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."
+        ),
+        Issue.REMOTE_SETUP: _(
+            "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."
+        ),
+        Issue.REMOTE_STALE: _(
+            "The selected remote belongs to another configuration or an earlier file revision. Reload remotes and review the current selection before changing it."
+        ),
+        Issue.CONFIG_CONTEXT: _(
+            "This private copy would change configuration-directory references. Use the original in place, or review and explicitly adjust those references in rclone before importing. The source was preserved."
+        ),
+        Issue.CONFIG_MISSING: _(
+            "The configuration file is missing. Preserve its binding and backups; choose another existing file or restore a verified backup. No empty replacement was created."
+        ),
+        Issue.CONFIG_INVALID: _(
+            "The configuration format or rclone validation failed. A failed unlock does not prove plaintext. Preserve the file, check the existing password and selected rclone, or restore a verified backup."
+        ),
+        Issue.CONFIG_LOCKED: _(
+            "The encrypted configuration could not be unlocked. Recover or register its existing password; the file and protection have been preserved."
+        ),
+        Issue.CONFIG_CONFLICT: _(
+            "The configuration, source path or transaction candidate changed. Reload and review it before retrying. Newer bytes have not been rolled back."
+        ),
+        Issue.CONFIG_ACCESS: _(
+            "Configuration access failed or its path is unsafe. Check local file and directory permissions, close independent writers, or choose an optional private copy. Existing permissions were not rewritten."
+        ),
+        Issue.CONFIG_SPECIAL: _(
+            "Rclone reported a memory-only or unsupported configuration location. Choose a persistent existing local file explicitly; shell profiles are never executed for discovery."
+        ),
+        Issue.CONFIG_RECOVERY: _(
+            "Configuration recovery is required. Preserve configurations.sqlite3, config-backups and config-transactions. Reconcile the transaction or explicitly restore a verified manager backup; no write is automatically repeated."
+        ),
+        Issue.CREDENTIAL: _(
+            "Windows Credential Manager could not complete the requested operation. Repair same-user access and retry or register the existing password. No alternate backend or password file is used; plaintext operation remains available."
+        ),
+        Issue.RC: _(
+            "The authenticated local rclone controller failed. Check the selected compatible executable and configuration, then retry. No unauthenticated fallback was started."
+        ),
+        Issue.NONE: _("No error."),
+        Issue.MISSING: _(
+            "The dependency is missing. Browse for rclone or open the official instructions, then check again."
+        ),
+        Issue.PATH: _(
+            "Choose an absolute local path to an existing executable. Network paths are not supported."
+        ),
+        Issue.ARCHITECTURE: _(
+            "The file is not a Windows x64 executable. Choose the Windows x64 release."
+        ),
+        Issue.VERSION: _(
+            "The program did not report a valid Windows x64 rclone version. Choose another executable."
+        ),
+        Issue.TIMEOUT: _(
+            "The dependency check timed out. Check the executable and try again."
+        ),
+        Issue.CANCELLED: _(
+            "The operation was cancelled. Existing installations and preferences were preserved."
+        ),
+        Issue.OUTPUT_LIMIT: _(
+            "The program produced too much output. Choose a valid rclone executable."
+        ),
+        Issue.CHANGED: _(
+            "The executable changed during verification. Check again before using it."
+        ),
+        Issue.CHECK_FAILED: _(
+            "The dependency could not be checked. Verify file access and installation, then try again."
+        ),
+        Issue.STATE_STORAGE: _(
+            "Settings could not be read or saved safely. Preserve the settings directory and backups; check permissions or restore a known-good copy while the application is closed."
+        ),
+        Issue.UNEXPECTED: _(
+            "The operation failed unexpectedly. Review Activity and try again."
+        ),
+        Issue.ACTIVATION: _(
+            "The running application could not be activated. Check its window or wait for it to finish starting, then try again. A second instance has not been opened."
+        ),
+        Issue.DOWNLOAD: _(
+            "The verified download could not complete. Check your connection or use an existing installation. No installer was started; retry when ready."
+        ),
+        Issue.HASH: _(
+            "The artifact or source manifest failed verification. No installer was started. Preserve the safe error code and obtain a reviewed application update; do not bypass verification."
+        ),
+        Issue.ARCHIVE: _(
+            "The archive contains an invalid or unsafe layout. No executable was installed. Use an existing verified installation or a reviewed application update."
+        ),
+        Issue.SIGNATURE: _(
+            "The installer signature or publisher failed verification. The installer was not started. Use only the reviewed official release."
+        ),
+        Issue.TRUST_UNAVAILABLE: _(
+            "Windows could not establish installer trust or revocation status. The installer was not started. Check network access and Windows certificate services, then retry."
+        ),
+        Issue.DESTINATION: _(
+            "The installation destination already exists or could not be used safely. It was not overwritten. Browse for an existing executable or check directory permissions."
+        ),
+        Issue.ALREADY_INSTALLED: _(
+            "An existing installation or uncertain dependency state prevents assisted installation. Select the existing executable or use its original installer or package manager for repair."
+        ),
+        Issue.ELEVATION: _(
+            "Windows elevation was declined. The installer was not started. Try again only when you want to authorize the official installer."
+        ),
+        Issue.INSTALLER: _(
+            "Windows Installer did not complete successfully. Review its own message and check dependencies again. Existing installations and preferences were not overwritten by the manager."
+        ),
+        Issue.OUTCOME_UNKNOWN: _(
+            "The installation outcome is unknown. Evidence was retained and automatic installation is blocked. Finish the original Windows installer and restart Windows if needed, then check again. Preserve staging and the installation journal for recovery."
+        ),
+        Issue.CLEANUP: _(
+            "Owned staging could not be cleaned safely. It was retained. Close other programs using it, preserve the installation journal, and check again; do not delete unrelated files."
+        ),
+    }
+    return messages[issue]
+
+
+def state_text(state: State, _: Callable[[str], str]) -> str:
+    return {
+        State.NOT_CHECKED: _("Not checked"),
+        State.MISSING: _("Missing"),
+        State.READY: _("Verified for dependency discovery"),
+        State.INVALID: _("Invalid"),
+        State.FAILED: _("Check failed"),
+    }[state]
+
+
+def activity_text(code: str, _: Callable[[str], str]) -> str:
+    return {
+        "startup": _("Application started."),
+        "discovery": _("Dependency check completed."),
+        "selection": _("The verified rclone selection was saved."),
+        "installation_review": _("The dependency installation offer was reviewed."),
+        "installation": _("Dependency installation completed and was verified."),
+        "preferences": _(
+            "Preferences saved. Language changes apply after you close and reopen the application."
+        ),
+        "error": _("An operation failed."),
+        "catalog": _(
+            "The German catalog is missing or damaged. English is being used. Repair the application resources."
+        ),
+        "configuration": _(
+            "A configuration operation completed. Review Configuration for its current source, protection and recovery status."
+        ),
+    }[code]

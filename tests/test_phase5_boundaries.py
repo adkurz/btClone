@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from rclone_manager.application.remote_crypt import validate_crypt
-from rclone_manager.application.remote_oauth import commit_authorization, request_cancel
-from rclone_manager.application.remote_safety import secure_options
-from rclone_manager.application.remote_setup_state import setup_question
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import Provider
-from rclone_manager.infrastructure import oauth_jobs
+from btclone.application.remote_crypt import validate_crypt
+from btclone.application.remote_oauth import commit_authorization, request_cancel
+from btclone.application.remote_safety import secure_options
+from btclone.application.remote_setup_state import setup_question
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import Provider
+from btclone.infrastructure import oauth_jobs
 
 
 @pytest.mark.parametrize(

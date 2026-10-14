@@ -9,7 +9,7 @@ import pywintypes
 import win32api
 import win32event
 
-from rclone_manager.infrastructure.process import run_probe
+from btclone.infrastructure.process import run_probe
 
 
 @pytest.mark.integration

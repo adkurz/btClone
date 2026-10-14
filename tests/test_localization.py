@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.models import Language
-from rclone_manager.infrastructure.localization import Translation, resolve_language
+from btclone.domain.models import Language
+from btclone.infrastructure.localization import Translation, resolve_language
 
 
 @pytest.mark.parametrize(
@@ -34,7 +34,7 @@ def test_german_catalog_uses_connection_terminology():
 
     path = (
         Path(__file__).resolve().parents[1]
-        / "src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.po"
+        / "src/btclone/resources/locale/de/LC_MESSAGES/btclone.po"
     )
     with path.open("rb") as stream:
         catalog = read_po(stream, locale="de", abort_invalid=True)
@@ -63,8 +63,7 @@ def test_english_catalog_uses_remote_terminology():
     from babel.messages.pofile import read_po
 
     path = (
-        Path(__file__).resolve().parents[1]
-        / "src/rclone_manager/resources/locale/rclone_manager.pot"
+        Path(__file__).resolve().parents[1] / "src/btclone/resources/locale/btclone.pot"
     )
     with path.open("rb") as stream:
         catalog = read_po(stream, abort_invalid=True)
@@ -97,7 +96,7 @@ def test_english_catalog_uses_remote_terminology():
 def test_corrupt_catalog(tmp_path, content):
     path = tmp_path / "de" / "LC_MESSAGES"
     path.mkdir(parents=True)
-    catalog = path / "rclone_manager.mo"
+    catalog = path / "btclone.mo"
     catalog.write_bytes(content)
     translation = Translation(Language.GERMAN, tmp_path)
     assert translation.catalog_failed and translation.language == "en"
@@ -118,7 +117,7 @@ def test_catalog_with_unknown_charset_falls_back_without_rewriting(tmp_path):
     )
     path = tmp_path / "de" / "LC_MESSAGES"
     path.mkdir(parents=True)
-    catalog = path / "rclone_manager.mo"
+    catalog = path / "btclone.mo"
     catalog.write_bytes(content)
     translation = Translation(Language.GERMAN, tmp_path)
     assert translation.catalog_failed and translation.language == "en"

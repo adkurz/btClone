@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from rclone_manager.domain.models import Issue
-from rclone_manager.infrastructure.activity import activity_logger, history, record
-from rclone_manager.infrastructure.paths import prepare_directory
+from btclone.domain.models import Issue
+from btclone.infrastructure.activity import activity_logger, history, record
+from btclone.infrastructure.paths import prepare_directory
 
 
 def test_activity_persists_only_codes_and_rejects_untrusted_text(workspace):

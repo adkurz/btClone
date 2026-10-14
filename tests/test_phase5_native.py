@@ -12,19 +12,19 @@ from test_native import pump
 from test_phase5_oauth import begin
 from test_phase5_remotes import ready
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Language
-from rclone_manager.domain.remotes import RemoteEditor
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
-from rclone_manager.ui.oauth_dialog import OAuthDialog
-from rclone_manager.ui.option_input import OptionInput
-from rclone_manager.ui.remote_form import RemoteForm
+from btclone.application.services import PreferencesService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Language
+from btclone.domain.remotes import RemoteEditor
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+from btclone.ui.oauth_dialog import OAuthDialog
+from btclone.ui.option_input import OptionInput
+from btclone.ui.remote_form import RemoteForm
 
 
 @pytest.mark.native
@@ -57,9 +57,7 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
     workflow.service = remotes
     workflow.advanced.service = remotes
     monkeypatch.setattr(workflow, "consent", lambda _: True)
-    monkeypatch.setattr(
-        "rclone_manager.ui.remote_setup.confirmation", lambda *args: True
-    )
+    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     frame.Show()
     try:
         owner.configuration.render(service.reload())
@@ -113,7 +111,7 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         base = next(r for r in frame.remotes.rows if r.name == "base")
         reviewed = []
         monkeypatch.setattr(
-            "rclone_manager.ui.remote_advanced.confirmation",
+            "btclone.ui.remote_advanced.confirmation",
             lambda *args: reviewed.append(args[-1]) or False,
         )
         workflow.advanced.review_change("rename", base, "renamed")
@@ -155,7 +153,7 @@ def test_reauthorize_question_is_a_native_boolean_not_a_password(
             },
         )
     service.reload()
-    from rclone_manager.application.remote_oauth import reauthorize
+    from btclone.application.remote_oauth import reauthorize
 
     remote = next(r for r in remotes.list() if r.name == "account")
     result = reauthorize(remotes, remote)
@@ -232,7 +230,7 @@ def test_native_oauth_progress_owned_cancel(
                     workers.submit(browser).result(timeout=10)
                 pump(app, future.done, timeout=25)
                 if cancelled:
-                    from rclone_manager.domain.models import OperationError
+                    from btclone.domain.models import OperationError
 
                     with pytest.raises(OperationError):
                         future.result()

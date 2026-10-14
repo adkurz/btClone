@@ -11,15 +11,15 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import Option
-from rclone_manager.infrastructure.config_rc import ConfigController
-from rclone_manager.infrastructure.provider_metadata import providers
-from rclone_manager.infrastructure.remote_repository import safe_backend
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import Option
+from btclone.infrastructure.config_rc import ConfigController
+from btclone.infrastructure.provider_metadata import providers
+from btclone.infrastructure.remote_repository import safe_backend
 
 
 def ready(configs):
@@ -74,7 +74,7 @@ def test_snapshot_rejects_external_write_before_backend_contact(configs, monkeyp
     service, remotes, root, remote = ready(configs)
     original = Path(service.repository.active().path)
     external = b"[localfixture]\ntype = local\nchanged = independent-writer\n"
-    from rclone_manager.application import remote_testing
+    from btclone.application import remote_testing
 
     read = remote_testing.read
     calls = []

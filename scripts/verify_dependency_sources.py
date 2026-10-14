@@ -6,12 +6,12 @@ import threading
 from dataclasses import asdict
 from pathlib import Path
 
-from rclone_manager.domain.installation import Dependency, Progress
-from rclone_manager.infrastructure.download import Downloader
-from rclone_manager.infrastructure.installer_trust import verify_hash, verify_msi
-from rclone_manager.infrastructure.manifest import approved_artifacts
-from rclone_manager.infrastructure.owned_files import held_directory, held_file
-from rclone_manager.infrastructure.paths import prepare_directory
+from btclone.domain.installation import Dependency, Progress
+from btclone.infrastructure.download import Downloader
+from btclone.infrastructure.installer_trust import verify_hash, verify_msi
+from btclone.infrastructure.manifest import approved_artifacts
+from btclone.infrastructure.owned_files import held_directory, held_file
+from btclone.infrastructure.paths import prepare_directory
 
 
 def main() -> int:

@@ -1,4 +1,4 @@
-# Rclone Manager
+# btClone
 
 A native Windows x64 application for using existing rclone configurations,
 optional configuration protection, verified backup/recovery, external dependency
@@ -14,6 +14,11 @@ browser authorization and guarded dependency changes; new manual and live-accoun
 acceptance remains pending. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
 Mounting follows later.
 
+The product is **btClone**. Its Python distribution, module, source directory,
+gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
+Application directories, credentials and Windows process identities use btClone.
+See [product identity verification](docs/RENAME_VALIDATION.md).
+
 ## Run from source
 
 Requirements: Windows x64, CPython 3.14.7, and uv. Neither rclone nor WinFsp is
@@ -22,7 +27,7 @@ bundled or automatically installed. The application remains usable without them.
 ```powershell
 uv sync --locked
 uv run --locked python scripts/translations.py compile
-uv run --locked python -m rclone_manager
+uv run --locked python -m btclone
 ```
 
 The installation selector opens at startup only when no rclone choice is saved
@@ -39,7 +44,7 @@ and Check again remain available in the selector. Installation buttons appear
 for missing dependencies, and download cancellation appears during installation.
 
 Assisted rclone installations live separately under
-`%LOCALAPPDATA%/Programs/RcloneManagerDependencies/rclone/<version>`. Explicitly
+`%LOCALAPPDATA%/Programs/btCloneDependencies/rclone/<version>`. Explicitly
 select the verified executable after installation. WinFsp uses its signed MSI,
 full Windows Installer interface and normal UAC; the manager remains unelevated.
 Cancel downloads in the manager and an already started MSI in its own interface.
@@ -56,7 +61,7 @@ details. Overview uses native status text; full installation evidence is selecta
 through Installation details. Error and Activity text can be selected and copied.
 
 Nonsecret settings and bounded Activity files live in the Windows known
-LocalAppData folder under `RcloneManager`. The application refuses unsafe storage
+LocalAppData folder under `btClone`. The application refuses unsafe storage
 and damaged/incompatible databases; it preserves their contents and reports
 recovery guidance. A separate `dependency-installations.sqlite3`
 stores nonsecret ownership, installer identity and restart evidence without
@@ -74,7 +79,7 @@ encrypted use. Plaintext use requires no keyring or password helper. WinFsp is
 not required for configuration management.
 
 Create and Import private copy are separate optional actions. New private files
-use the Windows known RoamingAppData folder under `RcloneManager`.
+use the Windows known RoamingAppData folder under `btClone`.
 Imports preserve protection by default and leave the source unchanged. Imports
 with `RCLONE_CONFIG_DIR` references are deferred to avoid changing their meaning.
 Manager metadata and mode-preserving backups use the private LocalAppData state
@@ -180,10 +185,9 @@ uv build --no-sources
 
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
-`<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/phase5-2026-10-14 ü/RcloneManager/RcloneManager.exe`; see
-[the Phase 5 validation](docs/PHASE5_VALIDATION.md). The earlier phase
-completion build is retained separately. Keep the entire directory,
+`<output-dir>/btClone/btClone.exe`. The current verified build is
+`dist/btclone-rename-2026-10-15/btClone/btClone.exe`; see
+[the rename verification](docs/RENAME_VALIDATION.md). Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.

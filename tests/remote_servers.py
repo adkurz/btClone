@@ -21,7 +21,7 @@ from pyftpdlib.handlers import FTPHandler
 from pyftpdlib.ioloop import IOLoop
 from pyftpdlib.servers import FTPServer
 
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.infrastructure.config_files import write_private
 
 USER, PASSWORD = "phase4-fixture", "Phase4-backend-password-ä!"
 

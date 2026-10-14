@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
 )
-from rclone_manager.domain.models import OperationError
-from rclone_manager.infrastructure.config_files import observe, write_private
+from btclone.domain.models import OperationError
+from btclone.infrastructure.config_files import observe, write_private
 
 
 @pytest.mark.integration
@@ -89,7 +89,7 @@ def test_plaintext_create_copy_save_restore_with_unavailable_store(
 ):
     service, root = configs
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.credentials.backend",
+        "btclone.infrastructure.credentials.backend",
         lambda: pytest.fail("Plaintext must not initialize the backend"),
     )
     transactions = ConfigTransactions(service)
@@ -155,7 +155,7 @@ def test_restore_with_explicit_target_mode_and_backup_password_recovery(configs)
 def test_encrypted_private_import_can_use_a_different_password(configs):
     from dataclasses import replace
 
-    from rclone_manager.domain.configuration import CredentialReference
+    from btclone.domain.configuration import CredentialReference
 
     service, root = configs
     transactions = ConfigTransactions(service)

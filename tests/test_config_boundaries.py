@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import ConfigProtectionMode as Mode
-from rclone_manager.domain.configuration import ConfigSourceMode as Source
-from rclone_manager.domain.configuration import ConfigState, ConfigView
-from rclone_manager.domain.models import Issue, OperationError, State
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import ConfigProtectionMode as Mode
+from btclone.domain.configuration import ConfigSourceMode as Source
+from btclone.domain.configuration import ConfigState, ConfigView
+from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure.config_files import write_private
 
 
 def selected(service, root):
@@ -41,7 +41,7 @@ def test_unavailable_binary_and_unverified_help_never_enable_protection(
         service.context(preview.binding)
     service.executable = executable
     monkeypatch.setattr(
-        "rclone_manager.application.configurations.run_probe",
+        "btclone.application.configurations.run_probe",
         lambda *args: b"unverified help",
     )
     assert not service.protection_capable()
@@ -56,7 +56,7 @@ def test_changed_executable_and_locked_source_are_rejected_before_launch(
     service, root = configs
     binding, _ = selected(service, root)
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependencies.fingerprint",
+        "btclone.infrastructure.dependencies.fingerprint",
         lambda *args: ("0" * 64, "changed"),
     )
     with pytest.raises(OperationError) as failure:
@@ -174,7 +174,7 @@ def test_candidate_validation_failure_never_writes_live_file(
     else:
         mode, password = Mode.PLAINTEXT, None
         if fault == "wrong_mode":
-            from rclone_manager.application import config_commit
+            from btclone.application import config_commit
 
             real = config_commit.observe
 
@@ -235,7 +235,7 @@ def test_commit_guards_and_failed_readback_retain_recovery_intent(
         expected = Issue.CONFIG_RECOVERY
     elif fault == "resolved_target":
         monkeypatch.setattr(
-            "rclone_manager.application.config_commit.target_path",
+            "btclone.application.config_commit.target_path",
             lambda path: root / "different.conf",
         )
     else:
@@ -308,7 +308,7 @@ def test_malformed_discovery_is_never_persistent_source_authority(
 ):
     import threading
 
-    from rclone_manager.infrastructure import config_locator
+    from btclone.infrastructure import config_locator
 
     monkeypatch.setattr(config_locator, "run_probe", lambda *args, **kwargs: output)
     locator = config_locator.ConfigLocator(

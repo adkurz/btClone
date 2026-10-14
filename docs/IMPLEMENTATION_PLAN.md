@@ -1,4 +1,9 @@
-# Rclone Manager — Implementation Plan for Codex
+# btClone — Implementation Plan for Codex
+
+Product naming: **btClone** in native UI and Windows executable metadata;
+`btclone` for the Python distribution, imports, source package, GUI command and
+gettext catalogs. Application storage, credential namespaces, activation pipes
+and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
 **Document status:** implementation specification / authoritative project roadmap  
 **Revised:** 2026-10-13  
@@ -56,7 +61,7 @@ Build a reliable, keyboard-first, screen-reader-friendly desktop manager for rcl
 11. **Only real production behavior.** No demo data, success-only service stubs, simulated mounts/transfers/installations, or invented progress. A missing prerequisite is an explicit state, not a reason to switch to a fake backend.
 12. **English source plus German translation is P1.** Use Python `gettext` at runtime and Babel for catalog extraction, update, validation, compilation, and locale-aware formatting. Deliver both languages for each completed phase.
 13. **WinFsp is a separately installed dependency.** Detect it and offer installation when missing. Missing WinFsp blocks mounting, not configuration management or later non-mount transfers.
-14. **Existing configuration reuse is P1.** Prefer `Use rclone configuration` with discovery by the selected rclone, plus `Choose configuration file` and optional private create/import. Do not force `%APPDATA%/RcloneManager/rclone.conf`, silently copy a live config, rewrite the user's environment, or switch configuration identity without confirmation. See Section 6.
+14. **Existing configuration reuse is P1.** Prefer `Use rclone configuration` with discovery by the selected rclone, plus `Choose configuration file` and optional private create/import. Do not force `%APPDATA%/btClone/rclone.conf`, silently copy a live config, rewrite the user's environment, or switch configuration identity without confirmation. See Section 6.
 
 ### Production functionality and truthful progress contract
 
@@ -110,7 +115,7 @@ A smaller working application is acceptable between phases. An application that 
 **No bundling means no `rclone.exe` or rclone archive in the source distribution, wheel, PyInstaller output, portable ZIP, or future application installer.** An executable downloaded later with explicit user consent is a **separate external installation**, not an application payload. Test infrastructure may install approved rclone versions in its own tool cache, which must never enter release artifacts.
 
 **Packaging mode:** explicitly use PyInstaller `--onedir`, never `--onefile`.
-Use tool-independent build paths: `dist/phase1/RcloneManager` for the current
+Use tool-independent build paths: `dist/phase1/btClone` for the current
 development package and `target/package-<id>` for isolated build work.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock`; use its prebuilt Windows x64 bootloader without compiler
@@ -169,7 +174,7 @@ Use the standard gettext PO/MO catalog model with Babel tooling, rather than par
 
 **Catalog and code rules:**
 
-- Domain: `rclone_manager`. Source template: `src/rclone_manager/resources/locale/rclone_manager.pot`. German source catalog: `src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.po`. Compile the corresponding `.mo` into build/runtime resources.
+- Domain: `btclone`. Source template: `src/btclone/resources/locale/btclone.pot`. German source catalog: `src/btclone/resources/locale/de/LC_MESSAGES/btclone.po`. Compile the corresponding `.mo` into build/runtime resources.
 - Version-control the extraction configuration, POT, and PO. Generate MO files during preparation/build; do not maintain two independent translation sources. Document running catalog compilation before the source application; packaging must compile and include catalogs automatically.
 - Use a small translation service and literal English strings with `_()`, `gettext`, `ngettext`, and `pgettext` as appropriate. Avoid translating at module import before a locale is selected. Keep domain models and error codes language-neutral; convert them to text at the presentation boundary.
 - Translate labels, menu captions, dialog titles, help, tooltips, accessible names/descriptions, dependency installation stages, validation messages, security warnings, recovery guidance, empty states, error summaries, and notification text. Menu mnemonics may differ by language; keyboard shortcuts must remain consistent.
@@ -194,14 +199,14 @@ encoding = utf-8
 ```
 
 ```text
-uv run pybabel extract -F babel.cfg --add-comments=TRANSLATORS -o src/rclone_manager/resources/locale/rclone_manager.pot src/rclone_manager
+uv run pybabel extract -F babel.cfg --add-comments=TRANSLATORS -o src/btclone/resources/locale/btclone.pot src/btclone
 
 # Run init once when the German catalog is first created, not on every update.
-uv run pybabel init -D rclone_manager -i src/rclone_manager/resources/locale/rclone_manager.pot -d src/rclone_manager/resources/locale -l de
+uv run pybabel init -D btclone -i src/btclone/resources/locale/btclone.pot -d src/btclone/resources/locale -l de
 
 # After source strings change, update and edit/review the German PO.
-uv run pybabel update -D rclone_manager -i src/rclone_manager/resources/locale/rclone_manager.pot -d src/rclone_manager/resources/locale -l de
-uv run pybabel compile -D rclone_manager -d src/rclone_manager/resources/locale --statistics
+uv run pybabel update -D btclone -i src/btclone/resources/locale/btclone.pot -d src/btclone/resources/locale -l de
+uv run pybabel compile -D btclone -d src/btclone/resources/locale --statistics
 ```
 
 Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** The manually invoked local quality gate must reject missing/fuzzy German translations for application-owned strings introduced in a completed phase; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
@@ -394,7 +399,7 @@ All three source modes support plaintext and encrypted files. Version 1.0 has **
 
 ### Active configuration, ownership, and paths
 
-Use the single **active `ConfigBinding`** as the source of truth for the live path. In the default workflow this is the original file reported by rclone; in explicit mode it is the user-selected file. `%APPDATA%/RcloneManager/rclone.conf` is only the optional `MANAGED_PRIVATE` path. Keep nonsecret application state at `%LOCALAPPDATA%/RcloneManager/` (SQLite, logs, runtime status), restricted mode-preserving backups under its `config-backups/<config-uuid>/` hierarchy, and VFS caches at `%LOCALAPPDATA%/RcloneManager/cache/<mount-id>/`. The config may be unencrypted or encrypted. Establish/recheck restricted ACLs on new application-owned sensitive artifacts; inspect existing external-file permissions without silently changing them. Stage replacement candidates on the target filesystem when needed for tested replacement semantics, with approved permissions and cleanup. Do not insist that external configs, symlinks, or all staging paths live under application data.
+Use the single **active `ConfigBinding`** as the source of truth for the live path. In the default workflow this is the original file reported by rclone; in explicit mode it is the user-selected file. `%APPDATA%/btClone/rclone.conf` is only the optional `MANAGED_PRIVATE` path. Keep nonsecret application state at `%LOCALAPPDATA%/btClone/` (SQLite, logs, runtime status), restricted mode-preserving backups under its `config-backups/<config-uuid>/` hierarchy, and VFS caches at `%LOCALAPPDATA%/btClone/cache/<mount-id>/`. The config may be unencrypted or encrypted. Establish/recheck restricted ACLs on new application-owned sensitive artifacts; inspect existing external-file permissions without silently changing them. Stage replacement candidates on the target filesystem when needed for tested replacement semantics, with approved permissions and cleanup. Do not insist that external configs, symlinks, or all staging paths live under application data.
 
 - For an encrypted config, its unlock password is persisted **only in Windows Credential Manager through `keyring`**, never SQLite, JSON, the registry, or an application-owned password file. For an unencrypted config, no unlock password exists. Application metadata may hold protection state, nonsecret credential references where applicable, and transaction records, never password values or an additional password blob.
 - Backend passwords, OAuth tokens, and crypt settings remain in rclone's configuration in the representation its supported APIs require. In unencrypted mode this file can contain directly usable or reversibly obscured credentials; it is intentionally not encrypted at rest by this application. Do not replace required values with masks, move all secrets to keyring, or pretend `rclone obscure` is secure protection [R15].
@@ -437,7 +442,7 @@ The selected integration is Python `keyring`'s **`keyring.backends.Windows.WinVa
 
 ### Credential identifiers and lifecycle
 
-**Application design:** assign each accepted logical config binding a stable random UUID in either protection mode, independent of remote names, mount profiles, translated labels, executable paths, and installation versions. Only encrypted password generations need credential entries. Every saved generation has its own random UUID and unique service name, for example `RcloneManager/config/<config-uuid>/unlock/v1/<generation-uuid>`, with the fixed keyring username `config-unlock`. This avoids sharing service targets between usernames/generations. Never include a password, email address, cloud account name, or remote path in these identifiers.
+**Application design:** assign each accepted logical config binding a stable random UUID in either protection mode, independent of remote names, mount profiles, translated labels, executable paths, and installation versions. Only encrypted password generations need credential entries. Every saved generation has its own random UUID and unique service name, for example `btClone/config/<config-uuid>/unlock/v1/<generation-uuid>`, with the fixed keyring username `config-unlock`. This avoids sharing service targets between usernames/generations. Never include a password, email address, cloud account name, or remote path in these identifiers.
 
 - `CredentialReference` contains only validated nonsecret fields: namespace/schema version, config UUID, generation UUID, service name, and username. An active plaintext config has no active reference. Multiple mounts of the same encrypted active binding reuse its active reference rather than creating separate passwords. References needed only by retained encrypted backups or pending transactions remain separately tracked; routine plaintext operation does not access them.
 - Build service names from validated IDs in the adapter. The helper must not accept arbitrary service names, backend module paths, or unrelated credential identifiers from its caller. Keep production and tests in separate namespaces; tests use unique run IDs and delete only entries they created.
@@ -571,7 +576,7 @@ Use SQLite for settings/profiles/history and migrations, not as a substitute for
 Target structure, added incrementally as its real implementations arrive (adjust modules when warranted, but preserve dependencies; do not create dozens of empty placeholders):
 
 ```text
-rclone-manager/
+btClone/
   README.md
   AGENTS.md
   docs/
@@ -592,7 +597,7 @@ rclone-manager/
   babel.cfg
   compatibility/rclone.json
   CHANGELOG.md
-  src/rclone_manager/
+  src/btclone/
     __main__.py
     bootstrap.py
     domain/
@@ -654,8 +659,8 @@ rclone-manager/
     resources/
       dependency_sources.json
       locale/
-        rclone_manager.pot
-        de/LC_MESSAGES/rclone_manager.po
+        btclone.pot
+        de/LC_MESSAGES/btclone.po
   tests/
     unit/
     integration/

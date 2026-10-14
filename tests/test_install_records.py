@@ -1,6 +1,6 @@
 import threading
 
-from rclone_manager.infrastructure import install_records
+from btclone.infrastructure import install_records
 
 
 def test_records_are_only_hints_with_bounded_known_fields(monkeypatch):

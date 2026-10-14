@@ -1,4 +1,4 @@
-# AGENTS.md — Rclone Manager
+# AGENTS.md — btClone
 
 Repository-wide instructions for Codex. The detailed product specification and phase acceptance criteria belong in `docs/IMPLEMENTATION_PLAN.md`; this file defines the working rules and invariants that must remain true throughout development.
 

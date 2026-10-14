@@ -1,0 +1,62 @@
+"""Native underlying-remote selection, without exposing crypt keys."""
+
+from collections.abc import Callable
+
+import wx
+
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import RemoteEditor
+
+
+class CryptTarget(wx.Panel):
+    def __init__(
+        self, parent: wx.Window, editor: RemoteEditor, _: Callable[[str], str]
+    ) -> None:
+        super().__init__(parent)
+        self.initial = editor.values.get("remote", "")
+        self.preserve = "remote" in editor.present
+        self.names = tuple(r.name for r in editor.targets if r != editor.remote)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(self, label=_("&Underlying remote")), 0, wx.ALL, 8)
+        self.remote = wx.Choice(
+            self,
+            choices=[
+                _("Keep existing target")
+                if self.preserve
+                else _("Choose an existing remote"),
+                *self.names,
+            ],
+        )
+        name, separator, path = self.initial.partition(":")
+        self.remote.SetSelection(
+            self.names.index(name) + 1 if name in self.names else 0
+        )
+        layout.Add(self.remote, 0, wx.EXPAND | wx.ALL, 8)
+        layout.Add(
+            wx.StaticText(self, label=_("&Directory within the underlying remote")),
+            0,
+            wx.ALL,
+            8,
+        )
+        self.path = wx.TextCtrl(self, value=path)
+        layout.Add(self.path, 0, wx.EXPAND | wx.ALL, 8)
+        notice = wx.StaticText(
+            self,
+            label=_(
+                "Crypt encrypts cloud content. Configuration-file encryption is a separate setting. Use a dedicated empty directory: existing unencrypted files are not converted. Losing passwords or changing keys, paths or filename settings can make existing files inaccessible."
+            ),
+        )
+        notice.Wrap(self.FromDIP(590))
+        layout.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        self.SetSizer(layout)
+
+    def value(self) -> str:
+        selected = self.remote.GetSelection()
+        if selected <= 0:
+            if self.preserve and self.path.GetValue() == self.initial.partition(":")[2]:
+                return self.initial
+            raise OperationError(Issue.REMOTE_INPUT)
+        path = self.path.GetValue()
+        if len(path) > 32768 or any(ord(c) < 32 for c in path):
+            raise OperationError(Issue.REMOTE_INPUT)
+        return self.names[selected - 1] + ":" + path

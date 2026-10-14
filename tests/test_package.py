@@ -24,12 +24,12 @@ def packager(monkeypatch):
 @pytest.fixture
 def artifact(tmp_path):
     for name in (
-        "RcloneManager.exe",
+        "btClone.exe",
         "_internal/python314.dll",
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp314-win_amd64.pyd",
-        "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo",
-        "_internal/rclone_manager/resources/dependency_sources.json",
+        "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
+        "_internal/btclone/resources/dependency_sources.json",
     ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,10 +104,7 @@ def test_catalog_recovery_smoke_restores_resource_even_after_launch_failure(
 ):
     import json
 
-    catalog = (
-        artifact
-        / "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
-    )
+    catalog = artifact / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo"
     original = catalog.read_bytes()
     work = tmp_path / "work"
     work.mkdir()
@@ -177,11 +174,11 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
 @pytest.mark.parametrize(
     "name",
     [
-        "RcloneManager.exe",
+        "btClone.exe",
         "_internal/python314.dll",
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp314-win_amd64.pyd",
-        "_internal/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo",
+        "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         "compatibility/rclone.json",
     ],
 )
@@ -249,7 +246,7 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     assert (output / "build.incomplete").is_file()
     assert not (output / "package-evidence.json").exists()
     monkeypatch.setattr(
-        sys, "argv", ["package.py", "--check-only", str(output / "RcloneManager")]
+        sys, "argv", ["package.py", "--check-only", str(output / "btClone")]
     )
     with pytest.raises(ValueError, match="Incomplete"):
         packager.main()
@@ -281,6 +278,5 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         )
     } <= set(command)
     assert any(
-        item.startswith("--add-data=") and "rclone_manager.mo" in item
-        for item in command
+        item.startswith("--add-data=") and "btclone.mo" in item for item in command
     )

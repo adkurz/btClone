@@ -5,12 +5,12 @@ from uuid import uuid4
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import OperationError
-from rclone_manager.infrastructure.config_repository import ConfigRepository
-from rclone_manager.infrastructure.remote_repository import write_identities
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import OperationError
+from btclone.infrastructure.config_repository import ConfigRepository
+from btclone.infrastructure.remote_repository import write_identities
 
 
 @pytest.mark.integration
@@ -83,7 +83,7 @@ def test_invalid_identity_sets_rejected_before_deleting_prior(damage):
 
 
 def test_no_gui_remote_dispatch_has_no_widgets(monkeypatch):
-    from rclone_manager import config_verification, main
+    from btclone import config_verification, main
 
     calls = []
     monkeypatch.setattr(main, "prepare_external_program_runtime", lambda: None)
@@ -94,6 +94,6 @@ def test_no_gui_remote_dispatch_has_no_widgets(monkeypatch):
         main.wx, "App", lambda *args: pytest.fail("No-GUI dispatch created widgets")
     )
     monkeypatch.setattr(
-        "sys.argv", ["rclone-manager", "--verify-remotes", "C:/isolated-state"]
+        "sys.argv", ["btclone", "--verify-remotes", "C:/isolated-state"]
     )
     assert main.main() == 7 and calls == [("C:/isolated-state", True)]

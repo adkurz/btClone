@@ -1,5 +1,10 @@
 # Phase 4 verification
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-13. **Implementation complete — acceptance pending** for the new
 Phase 4 manual workflows. The preceding Phase 3 live/NVDA acceptance is recorded
 separately from these new checks. No commit or publication was performed.
@@ -77,7 +82,7 @@ supplement the final complete suite; the full gate is the coverage evidence.
 
 ## Package evidence and limits
 
-Deliver the complete directory `dist/phase4-2026-10-13 ü/RcloneManager`, including
+Deliver the complete directory `<historical-delivery>`, including
 `_internal`, manifest, compatibility snapshot, notices and build-environment SBOM.
 The SBOM includes development tools and is labeled accordingly; it does not imply
 they are shipped. The package remains unsigned.

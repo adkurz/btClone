@@ -5,20 +5,20 @@ from uuid import uuid4
 
 import pytest
 
-from rclone_manager.domain.configuration import (
+from btclone.domain.configuration import (
     ConfigBinding,
     ConfigProtectionMode,
     ConfigSourceMode,
     CredentialReference,
     Observation,
 )
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.credentials import WindowsCredentialStore, backend
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.credentials import WindowsCredentialStore, backend
 
 
 @pytest.mark.parametrize(
     "namespace",
-    ["other-app", "RcloneManager-test-unsafe/path", "RcloneManager-test-" + "x" * 80],
+    ["other-app", "btClone-test-unsafe/path", "btClone-test-" + "x" * 80],
 )
 def test_foreign_or_malformed_credential_namespaces_rejected(namespace):
     with pytest.raises(ValueError):
@@ -74,7 +74,7 @@ def test_binding_cannot_retarget_a_credential_or_plaintext_mode():
 )
 def test_invalid_password_never_reaches_the_vault(monkeypatch, password):
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.credentials.backend",
+        "btclone.infrastructure.credentials.backend",
         lambda: pytest.fail("Invalid secret reached keyring"),
     )
     with pytest.raises(OperationError) as failure:

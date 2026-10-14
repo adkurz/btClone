@@ -1,0 +1,220 @@
+"""Mode-preserving recovery transactions; no cached full-file rollback."""
+
+from dataclasses import replace
+from pathlib import Path
+from uuid import uuid4
+
+from btclone.application.configurations import ConfigBindingService
+from btclone.domain.configuration import (
+    ConfigBinding,
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+    ConfigView,
+    CredentialReference,
+    PendingConfig,
+)
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import (
+    commit_bytes,
+    digest,
+    observe,
+    read,
+    restricted,
+    target_path,
+    validate_components,
+    write_private,
+)
+from btclone.infrastructure.config_rc import metadata
+from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.owned_files import dispose_leaf
+from btclone.infrastructure.paths import prepare_directory
+
+
+class ConfigCommit:
+    """Durable candidate preparation and checked live-file commit."""
+
+    def __init__(self, service: ConfigBindingService) -> None:
+        self.service = service
+        self.repository = service.repository
+        self.cancel = service.cancel
+
+    def prepare(
+        self,
+        source: ConfigBinding,
+        destination: Path,
+        mode: ConfigProtectionMode,
+        password: str | None,
+        action: str,
+    ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
+        validate_components(destination)
+        if action in {"create", "import", "export"} and destination.exists():
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        if (
+            mode != source.observation.protection or password is not None
+        ) and not self.service.protection_capable():
+            raise OperationError(Issue.VERSION)
+        old_active = self.repository.active()
+        definitions = self.service.definitions(source)
+        if (
+            action == "import"
+            and destination.parent != Path(source.path).parent
+            and any(
+                "RCLONE_CONFIG_DIR" in value.upper()
+                for fields in definitions.values()
+                for value in fields.values()
+            )
+        ):
+            raise OperationError(Issue.CONFIG_CONTEXT)
+        stage_root = self.repository.directory / "config-transactions"
+        prepare_directory(stage_root)
+        operation = str(uuid4())
+        stage = stage_root / operation
+        prepare_directory(stage)
+        path = stage / "candidate.conf"
+        write_private(path, read(Path(source.path)))
+        observation = observe(path)
+        config_id = (
+            source.config_id
+            if action in {"replace", "restore", "restore_missing", "export"}
+            else str(uuid4())
+        )
+        new = (
+            CredentialReference.new(config_id, self.service.namespace)
+            if password is not None
+            else None
+        )
+        reference = (
+            new
+            if mode == ConfigProtectionMode.ENCRYPTED and new
+            else source.credential
+            if mode == ConfigProtectionMode.ENCRYPTED
+            else None
+        )
+        after = ConfigBinding(
+            config_id,
+            source.source
+            if action in {"replace", "restore", "restore_missing", "export"}
+            else ConfigSourceMode.MANAGED_PRIVATE,
+            str(destination),
+            source.cwd,
+            replace(
+                observation,
+                path=str(destination),
+                target=str(destination),
+                protection=mode,
+            ),
+            reference,
+            tuple(
+                (key, value)
+                for key, value in source.location_context
+                if key != "RCLONE_CONFIG"
+                or action in {"replace", "restore", "restore_missing", "export"}
+            ),
+        )
+        pending = PendingConfig(
+            operation,
+            old_active,
+            after,
+            str(path),
+            observation.sha256,
+            "prepared",
+            action,
+        )
+        self.repository.begin(pending)
+        try:
+            if new:
+                self.repository.retain_reference(new)
+                self.service.secrets.store(new, password or "")
+            candidate = replace(source, path=str(path), observation=observation)
+            if mode == ConfigProtectionMode.ENCRYPTED and new:
+                command(
+                    self.service.context(candidate),
+                    ("config", "encryption", "set"),
+                    self.cancel,
+                    new=new,
+                )
+            elif (
+                mode == ConfigProtectionMode.PLAINTEXT
+                and source.observation.protection == ConfigProtectionMode.ENCRYPTED
+            ):
+                command(
+                    self.service.context(candidate),
+                    ("config", "encryption", "remove"),
+                    self.cancel,
+                )
+            candidate = ConfigBinding(
+                config_id,
+                after.source,
+                str(path),
+                source.cwd,
+                observe(path),
+                reference,
+                after.location_context,
+            )
+            if candidate.observation.protection != mode or not restricted(path):
+                raise OperationError(Issue.CONFIG_INVALID)
+            if self.service.definitions(candidate) != definitions:
+                raise OperationError(Issue.CONFIG_INVALID)
+            pending = replace(
+                pending,
+                after=replace(
+                    after,
+                    observation=replace(
+                        candidate.observation,
+                        path=str(destination),
+                        target=str(destination),
+                    ),
+                ),
+                candidate_hash=candidate.observation.sha256,
+                phase="validated",
+            )
+            self.repository.update(pending)
+            return pending, definitions
+        except Exception:
+            # No live write has happened. Explicit reconciliation safely retires
+            # this attempt while retaining its exact paths/password generations.
+            raise
+
+    def commit(
+        self, pending: PendingConfig, definitions: dict[str, dict[str, str]]
+    ) -> ConfigView:
+        if self.cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
+        data = read(Path(pending.candidate))
+        if digest(data) != pending.candidate_hash:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        target = Path(pending.after.path)
+        pending = replace(pending, phase="commit_intent")
+        self.repository.update(pending)
+        if pending.action in {"replace", "restore"}:
+            before = pending.before
+            if before is None or target != Path(before.path):
+                raise OperationError(Issue.CONFIG_RECOVERY)
+            current_target = str(target_path(target))
+            if current_target != before.observation.target:
+                raise OperationError(Issue.CONFIG_CONFLICT)
+            commit_bytes(
+                target, pending.expected_hash or before.observation.sha256, data
+            )
+        else:
+            write_private(target, data)
+        binding = replace(pending.after, observation=observe(target))
+        if (
+            binding.observation.sha256 != pending.candidate_hash
+            or self.service.definitions(binding) != definitions
+        ):
+            raise OperationError(Issue.CONFIG_RECOVERY)
+        self.repository.update(replace(pending, phase="written", after=binding))
+        if pending.action == "export":
+            self.repository.abandon()
+        else:
+            self.repository.save(binding, pending.before, clear_pending=True)
+        # Cleanup only the exact application-owned candidate after durable commit.
+        dispose_leaf(Path(pending.candidate), expected_sha256=pending.candidate_hash)
+        if (
+            binding.source == ConfigSourceMode.RCLONE_DEFAULT
+            and pending.action != "export"
+        ):
+            return self.service.reload()
+        return ConfigView(binding, ConfigState.READY, metadata(definitions))

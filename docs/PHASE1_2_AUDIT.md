@@ -1,5 +1,10 @@
 # Phase 1 and Phase 2 audit
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Historical audit snapshot. The catalog defect is now fixed, accessibility was
 accepted by the user, and disposable Windows integration was explicitly deferred.
 The current decision and evidence are in [PHASE1_2_COMPLETION.md](PHASE1_2_COMPLETION.md).
@@ -26,8 +31,8 @@ This is not a claim that mocked installer outcomes prove actual installation.
 
 ## Confirmed finding: P2 — truncated German catalogs prevent English fallback
 
-Locations: `src/rclone_manager/infrastructure/localization.py:31-37`,
-`src/rclone_manager/main.py:65`, and `tests/test_localization.py:31-35`.
+Locations: `src/btclone/infrastructure/localization.py:31-37`,
+`src/btclone/main.py:65`, and `tests/test_localization.py:31-35`.
 
 The plan requires a missing or corrupt application catalog to fall back to
 English with a reviewable diagnostic. `gettext.GNUTranslations` raises
@@ -88,8 +93,8 @@ The audit did not implement that correction.
 | Bandit component | No medium/high finding; three reported low-severity findings |
 | pip-audit component | No known dependency vulnerabilities; editable application skipped as documented |
 | `uv lock --check` | Passed |
-| `uv run --locked python scripts/package.py --check-only dist/phase2-verified/RcloneManager` | Passed, 1,962 package files checked |
-| SHA-256 of retained `RcloneManager.exe` | Matches `PHASE2_VALIDATION.md`: `b92f9401463149e723f827c7a2a33bba29c5c5c92b8f1e566365821fb86d3f8c` |
+| `uv run --locked python scripts/package.py --check-only <historical-delivery>` | Passed, 1,962 package files checked |
+| SHA-256 of the historical executable | Matches `PHASE2_VALIDATION.md`: `b92f9401463149e723f827c7a2a33bba29c5c5c92b8f1e566365821fb86d3f8c` |
 | Isolated malformed-catalog experiment | Confirmed the defect above; no production catalog changed |
 | `git diff --check` | Passed before reporting; only audit/status documentation was changed |
 

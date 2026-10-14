@@ -7,10 +7,10 @@ from dataclasses import replace
 
 import pytest
 
-from rclone_manager.domain.installation import Dependency
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import archives
-from rclone_manager.infrastructure.manifest import approved_artifacts
+from btclone.domain.installation import Dependency
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import archives
+from btclone.infrastructure.manifest import approved_artifacts
 
 
 def archive_fixture(tmp_path):

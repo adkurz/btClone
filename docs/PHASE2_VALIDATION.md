@@ -1,5 +1,10 @@
 # Phase 2 validation
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-13. **Phase 2 complete under the agreed acceptance scope.**
 The user accepted accessibility and explicitly deferred disposable Windows
 installation acceptance; see [completion](PHASE1_2_COMPLETION.md).
@@ -99,7 +104,7 @@ uv build --no-sources
 The fresh onedir artifact passed runtime/German/resource/source-manifest checks,
 forbidden external-payload scanning and actual English/German starts from another
 working directory. Manifest, license notices and labeled environment SBOM are
-included. Keep the complete `dist/phase2-verified/RcloneManager` directory.
+included. Keep the complete `<historical-delivery>` directory.
 `dist/phase2-verified/package-evidence.json` records both successful language runs.
 
 The actual windowed packaged `--verify-installer` helper returned the same valid

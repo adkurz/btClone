@@ -10,26 +10,26 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.configurations import ConfigBindingService
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.configurations import ConfigBindingService
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     CredentialReference,
 )
-from rclone_manager.domain.models import Language
-from rclone_manager.infrastructure.config_repository import ConfigRepository
-from rclone_manager.infrastructure.credentials import WindowsCredentialStore
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.paths import prepare_directory
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.domain.models import Language
+from btclone.infrastructure.config_repository import ConfigRepository
+from btclone.infrastructure.credentials import WindowsCredentialStore
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.settings import SqliteSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify(package: Path) -> Path:
-    executable = package / "RcloneManager.exe"
+    executable = package / "btClone.exe"
     rclone = shutil.which("rclone.exe")
     if not executable.is_file() or rclone is None:
         raise ValueError("Built package and external rclone required")
@@ -42,7 +42,7 @@ def verify(package: Path) -> Path:
         WindowsCredentialStore(),
         cancel,
         root / "private",
-        namespace=f"RcloneManager-test-{uuid4()}",
+        namespace=f"btClone-test-{uuid4()}",
     )
     service.executable = WindowsDependencies(cancel).rclone(str(Path(rclone).resolve()))
     transactions = ConfigTransactions(service)

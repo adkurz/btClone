@@ -1,5 +1,10 @@
 # Phase 1 and Phase 2 completion
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-13. Phases 1 and 2 are complete under the user's agreed acceptance
 scope. Phases 3–10 remain not started. No commit, publication or driver installation
 was performed.
@@ -62,7 +67,7 @@ preserves usable English UI and reviewable translated Activity diagnostics.
 | `uv run --locked python scripts/package.py --smoke --output-dir dist/phase1-2-complete` | Fresh Onedir build passed resource/payload gates, two real language starts and three catalog-recovery starts |
 | `uv lock --check` | Passed; exact lock unchanged |
 | `uv build --no-sources` | Source distribution and wheel built successfully; wheel rebuilt from sdist |
-| `uv run --locked python scripts/package.py --check-only dist/phase1-2-complete/RcloneManager` | Passed, 1,962 files; no incomplete marker |
+| `uv run --locked python scripts/package.py --check-only <historical-delivery>` | Passed, 1,962 files; no incomplete marker |
 | Locked Python wheel/archive/resource inspection | German MO matches source and restored standalone resource; wheel has no executable/MSI/database/config payload; executable archive confirms Onedir and excludes test modules |
 | `git diff --check` | Passed; source/build/tests/documentation diff reviewed, existing audit changes preserved |
 
@@ -71,7 +76,7 @@ sandbox denied uv cache writes. Their authorized reruns passed; this was a host
 boundary, not a product failure.
 
 The new standalone executable is
-`dist/phase1-2-complete/RcloneManager/RcloneManager.exe`. Keep its whole directory.
+`<historical-delivery>.exe`. Keep its whole directory.
 Its SHA-256 is `5308eb59f59fc5e8dff631476dcec98f43e45b08317b2ea934ab124cd3e6283c`.
 `dist/phase1-2-complete/package-evidence.json` reports 1,962 checked package files,
 `smoke_runs=2` and `catalog_recovery_smoke_runs=3`. The artifact is unsigned

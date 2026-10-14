@@ -6,9 +6,9 @@ import win32gui
 import wx
 from test_remote_assistant import click, editor
 
-from rclone_manager.domain.models import Language
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.ui.remote_form import RemoteForm
+from btclone.domain.models import Language
+from btclone.infrastructure.localization import Translation
+from btclone.ui.remote_form import RemoteForm
 
 
 @pytest.fixture(scope="module")

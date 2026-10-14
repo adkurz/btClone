@@ -3,12 +3,12 @@
 import pytest
 from remote_servers import ftp, sftp, webdav
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.remotes import ConnectionState
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.remotes import ConnectionState
+from btclone.infrastructure.config_files import write_private
 
 
 @pytest.mark.integration

@@ -9,21 +9,21 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 import wx
 
-from rclone_manager.application.installations import InstallationService
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.installation import Dependency, Progress, Stage
-from rclone_manager.domain.models import Assessment, Discovery, Language, State
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.dependency_installer import DependencyInstaller
-from rclone_manager.infrastructure.installation_files import InstallationFiles
-from rclone_manager.infrastructure.installation_store import InstallationStore
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
-from rclone_manager.ui.installation_controller import InstallationController
-from rclone_manager.ui.installation_dialog import confirm_installation
+from btclone.application.installations import InstallationService
+from btclone.application.services import PreferencesService
+from btclone.domain.installation import Dependency, Progress, Stage
+from btclone.domain.models import Assessment, Discovery, Language, State
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.dependency_installer import DependencyInstaller
+from btclone.infrastructure.installation_files import InstallationFiles
+from btclone.infrastructure.installation_store import InstallationStore
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+from btclone.ui.installation_controller import InstallationController
+from btclone.ui.installation_dialog import confirm_installation
 
 
 def test_worker_and_cancellation_progress_cannot_overfill_mailbox():

@@ -1,0 +1,142 @@
+"""Held Windows directory/file identities for private installation artifacts."""
+
+import ctypes
+import hashlib
+import os
+from collections.abc import Generator
+from contextlib import ExitStack, contextmanager
+from ctypes import wintypes
+from pathlib import Path
+
+import pywintypes
+import win32con
+import win32file
+
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.dependencies import local_absolute
+
+
+@contextmanager
+def held_directory(directory: Path) -> Generator[None]:
+    """Deny ancestor replacement/deletion for the entire filesystem operation."""
+    local_absolute(str(directory))
+    with ExitStack() as handles:
+        try:
+            for path in (*reversed(directory.parents), directory):
+                handle = win32file.CreateFile(
+                    str(path),
+                    # FILE_LIST_DIRECTORY makes share denial apply to rename;
+                    # attribute-only directory handles do not protect identity.
+                    0x81,  # FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES
+                    win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                    None,
+                    win32con.OPEN_EXISTING,
+                    win32con.FILE_FLAG_BACKUP_SEMANTICS
+                    | 0x00200000,  # FILE_FLAG_OPEN_REPARSE_POINT
+                    None,
+                )
+                handles.callback(handle.Close)
+                attributes = win32file.GetFileInformationByHandle(handle)[0]
+                if (
+                    attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
+                    or not attributes & win32con.FILE_ATTRIBUTE_DIRECTORY
+                ):
+                    raise OperationError(Issue.DESTINATION)
+            yield
+        except (OSError, pywintypes.error) as exc:
+            raise OperationError(Issue.DESTINATION) from exc
+
+
+@contextmanager
+def held_file(path: Path) -> Generator[None]:
+    """Prevent mutation/replacement between hash/trust checks and launch."""
+    with held_directory(path.parent):
+        try:
+            handle = win32file.CreateFile(
+                str(path),
+                win32con.GENERIC_READ,
+                win32con.FILE_SHARE_READ,
+                None,
+                win32con.OPEN_EXISTING,
+                0x00200000,
+                None,
+            )
+            try:
+                attributes = win32file.GetFileInformationByHandle(handle)[0]
+                if (
+                    attributes
+                    & (
+                        win32con.FILE_ATTRIBUTE_REPARSE_POINT
+                        | win32con.FILE_ATTRIBUTE_DIRECTORY
+                    )
+                    or path.stat().st_nlink != 1
+                ):
+                    raise OperationError(Issue.DESTINATION)
+                yield
+            finally:
+                handle.Close()
+        except pywintypes.error as exc:
+            raise OperationError(Issue.DESTINATION) from exc
+
+
+def dispose_leaf(
+    path: Path, *, directory: bool = False, expected_sha256: str | None = None
+) -> None:
+    """Delete only the opened leaf, retaining ancestor/target handles throughout.
+
+    No recursive deletion and no path-based deletion after validation. Directory
+    deletion succeeds only when empty; unknown children are preserved.
+    """
+    with held_directory(path.parent):
+        try:
+            handle = win32file.CreateFile(
+                str(path),
+                win32con.DELETE
+                | 0x80
+                | (win32con.GENERIC_READ if expected_sha256 else 0),
+                win32con.FILE_SHARE_READ
+                | (0 if expected_sha256 else win32con.FILE_SHARE_WRITE),
+                None,
+                win32con.OPEN_EXISTING,
+                win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000,
+                None,
+            )
+            try:
+                attributes = win32file.GetFileInformationByHandle(handle)[0]
+                is_directory = bool(attributes & win32con.FILE_ATTRIBUTE_DIRECTORY)
+                if (
+                    attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
+                    or is_directory != directory
+                ):
+                    raise OperationError(Issue.CLEANUP)
+                if not directory and os.stat(path).st_nlink != 1:
+                    raise OperationError(Issue.CLEANUP)
+                if expected_sha256:
+                    size = win32file.GetFileSize(handle)
+                    if directory or size > 16 * 1024 * 1024:
+                        raise OperationError(Issue.CLEANUP)
+                    data = win32file.ReadFile(handle, size)[1] if size else b""
+                    if hashlib.sha256(data).hexdigest() != expected_sha256:
+                        raise OperationError(Issue.CONFIG_CONFLICT)
+                api = ctypes.WinDLL(
+                    "kernel32", use_last_error=True
+                ).SetFileInformationByHandle
+                api.argtypes = [
+                    wintypes.HANDLE,
+                    ctypes.c_int,
+                    ctypes.c_void_p,
+                    wintypes.DWORD,
+                ]
+                api.restype = wintypes.BOOL
+                disposition = wintypes.BOOL(True)
+                if not api(
+                    int(handle),
+                    4,
+                    ctypes.byref(disposition),
+                    ctypes.sizeof(disposition),
+                ):
+                    raise OperationError(Issue.CLEANUP)
+            finally:
+                handle.Close()
+        except pywintypes.error as exc:
+            raise OperationError(Issue.CLEANUP) from exc

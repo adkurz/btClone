@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 import pywintypes
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import process
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import process
 
 
 @pytest.mark.parametrize("fault", ["launch", "stdout", "cancel", "peek", "read"])

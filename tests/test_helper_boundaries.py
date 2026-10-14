@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from native_faults import library
 
-from rclone_manager import main, msi_helper, trust_helper
-from rclone_manager.domain.installation import Dependency, Offer, Stage
-from rclone_manager.domain.models import Issue
-from rclone_manager.infrastructure.installation_files import InstallationFiles
-from rclone_manager.infrastructure.installation_store import InstallationStore
-from rclone_manager.infrastructure.manifest import approved_artifacts
+from btclone import main, msi_helper, trust_helper
+from btclone.domain.installation import Dependency, Offer, Stage
+from btclone.domain.models import Issue
+from btclone.infrastructure.installation_files import InstallationFiles
+from btclone.infrastructure.installation_store import InstallationStore
+from btclone.infrastructure.manifest import approved_artifacts
 
 
 @pytest.mark.parametrize("fault", ["verify", "write", "short", "success"])
@@ -125,7 +125,7 @@ def test_entrypoint_helper_dispatch_never_creates_widgets(
     import importlib
 
     calls, prepared = [], []
-    helper = importlib.import_module("rclone_manager." + module)
+    helper = importlib.import_module("btclone." + module)
     monkeypatch.setattr(
         main, "prepare_external_program_runtime", lambda: prepared.append(True)
     )
@@ -135,7 +135,7 @@ def test_entrypoint_helper_dispatch_never_creates_widgets(
         lambda *args: pytest.fail("No-GUI helper must not create wx.App"),
     )
     monkeypatch.setattr(helper, "main", lambda *args: calls.append(args) or 7)
-    monkeypatch.setattr("sys.argv", ["rclone-manager", flag, *arguments])
+    monkeypatch.setattr("sys.argv", ["btclone", flag, *arguments])
     assert main.main() == 7
     assert prepared == [True]
     assert (
@@ -149,7 +149,7 @@ def test_source_trust_helper_entrypoint_writes_only_pipe_result(monkeypatch):
     import runpy
     import sys
 
-    from rclone_manager.infrastructure import windows_trust
+    from btclone.infrastructure import windows_trust
 
     writes = []
 
@@ -166,8 +166,8 @@ def test_source_trust_helper_entrypoint_writes_only_pipe_result(monkeypatch):
     )
     monkeypatch.setattr(c, "WinDLL", lambda *args, **kwargs: kernel)
     monkeypatch.setattr("sys.argv", ["trust_helper", "C:/fixture/not-executed.msi"])
-    monkeypatch.delitem(sys.modules, "rclone_manager.trust_helper")
+    monkeypatch.delitem(sys.modules, "btclone.trust_helper")
     with pytest.raises(SystemExit) as result:
-        runpy.run_module("rclone_manager.trust_helper", run_name="__main__")
+        runpy.run_module("btclone.trust_helper", run_name="__main__")
     assert result.value.code == 0
     assert b'"status": -1' in writes[0]

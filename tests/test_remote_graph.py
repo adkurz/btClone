@@ -4,14 +4,14 @@ import json
 
 import pytest
 
-from rclone_manager.domain.models import OperationError
-from rclone_manager.domain.remote_graph import (
+from btclone.domain.models import OperationError
+from btclone.domain.remote_graph import (
     ReferenceBudget,
     RemoteGraph,
     mentions_remote,
     target,
 )
-from rclone_manager.domain.remotes import Provider
+from btclone.domain.remotes import Provider
 
 PROVIDERS = tuple(
     Provider(n, n, (), virtual=n != "local")

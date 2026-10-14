@@ -1,0 +1,218 @@
+"""Plain native fields; optional details hold help and explicit saved-value removal."""
+
+from collections.abc import Callable
+
+import wx
+
+from btclone.domain.remotes import Option
+from btclone.ui.remote_text import option_label
+
+
+class OptionInput:
+    """Preserve omitted/redacted values; only deliberate replacements are submitted."""
+
+    def __init__(
+        self,
+        parent: wx.Window,
+        layout: wx.BoxSizer,
+        option: Option,
+        _: Callable[[str], str],
+        value: str = "",
+        *,
+        editing: bool = False,
+        present: bool = False,
+    ) -> None:
+        self.option, self.editing, self.present, self._ = option, editing, present, _
+        self.remove_saved = False
+        self.on_change: Callable[[], None] | None = None
+        caption = option_label(option, _)
+        if option.required:
+            caption = _("%(field)s (required)") % {"field": caption}
+        label = wx.StaticText(parent, label=caption)
+        label.Wrap(parent.FromDIP(560))
+        layout.Add(label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 8)
+        self.choices = [v for v, _help in option.examples]
+        if option.kind == "bool":
+            self.choices = ["false", "true"]
+        if option.secret:
+            self.control = wx.TextCtrl(parent, style=wx.TE_PASSWORD)
+        elif self.choices or option.exclusive or option.kind == "bool":
+            if "" not in self.choices:
+                self.choices.insert(0, "")
+            # Examples need not be exhaustive. Retain existing/custom defaults
+            # without turning the native dropdown into an editable combobox.
+            if self.allows_custom and value not in self.choices:
+                self.choices.append(value)
+            labels = [
+                _("Use default")
+                if not v
+                else _("Yes")
+                if v == "true"
+                else _("No")
+                if v == "false"
+                else v
+                for v in self.choices
+            ]
+            self.control = wx.Choice(parent, choices=labels)
+            self.control.SetSelection(
+                self.choices.index(value) if value in self.choices else 0
+            )
+        else:
+            self.control = wx.TextCtrl(parent, value=value)
+        self.initial = self.value()
+        controls = wx.BoxSizer(wx.HORIZONTAL)
+        controls.Add(self.control, 1, wx.EXPAND)
+        self.control.SetMinSize(parent.FromDIP((220, -1)))
+        self.details = wx.Button(parent, label=_("Details..."))
+        self.details.SetName(
+            _("Details for %(field)s") % {"field": option_label(option, _)}
+        )
+        self.details.Bind(wx.EVT_BUTTON, self.show_details)
+        controls.Add(self.details, 0, wx.LEFT, 8)
+        layout.Add(controls, 0, wx.EXPAND | wx.ALL, 8)
+        self.notice = wx.StaticText(parent)
+        self.kept_notice = (
+            _("A saved value is kept unless you enter a replacement.")
+            if editing and present and (option.secret or not value)
+            else ""
+        )
+        self.notice.SetLabel(self.kept_notice)
+        self.notice.Show(bool(self.kept_notice))
+        self.notice.Wrap(parent.FromDIP(560))
+        layout.Add(self.notice, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        if option.name in {"key_file", "known_hosts_file", "pubkey_file"}:
+            browse = wx.Button(parent, label=_("Choose file..."))
+
+            def choose(event: wx.Event) -> None:
+                dialog = wx.FileDialog(
+                    parent,
+                    _("Choose an existing key or known hosts file"),
+                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+                )
+                try:
+                    if dialog.ShowModal() == wx.ID_OK:
+                        self.set_removed(False)
+                        self.set_value(dialog.GetPath())
+                finally:
+                    dialog.Destroy()
+                    self.control.SetFocus()
+
+            browse.Bind(wx.EVT_BUTTON, choose)
+            layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+    def show_details(self, event: wx.Event) -> None:
+        _ = self._
+        option = self.option
+        dialog = wx.Dialog(
+            self.control.GetParent(),
+            title=option_label(option, _),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(
+            wx.StaticText(dialog, label=_("Original upstream help (English)")),
+            0,
+            wx.ALL,
+            12,
+        )
+        text = (
+            option.help
+            + "\n\n"
+            + _("Default: %(value)s")
+            % {
+                "value": _("Secret; hidden") if option.secret else option.default,
+            }
+        )
+        if not option.secret:
+            text += "\n\n" + "\n".join(f"{v}: {help_}" for v, help_ in option.examples)
+        help_control = wx.TextCtrl(
+            dialog, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY
+        )
+        layout.Add(help_control, 1, wx.EXPAND | wx.ALL, 12)
+        custom = None
+        if self.allows_custom:
+            layout.Add(
+                wx.StaticText(dialog, label=_("Custom value")),
+                0,
+                wx.LEFT | wx.RIGHT,
+                12,
+            )
+            custom = wx.TextCtrl(dialog, value=self.value())
+            layout.Add(custom, 0, wx.EXPAND | wx.ALL, 12)
+        reset = wx.CheckBox(dialog, label=_("Remove saved value and use the default"))
+        reset.SetValue(self.remove_saved)
+        reset.Show(self.editing and self.present)
+        layout.Add(reset, 0, wx.ALL, 12)
+        layout.Add(
+            dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12
+        )
+        dialog.SetSizer(layout)
+        dialog.SetSize(dialog.FromDIP((600, 380)))
+        dialog.SetMinSize(dialog.FromDIP((480, 300)))
+        help_control.SetFocus()
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+                if custom is not None:
+                    self.set_value(custom.GetValue())
+                self.set_removed(reset.GetValue())
+        finally:
+            dialog.Destroy()
+            (self.details if self.remove_saved else self.control).SetFocus()
+
+    @property
+    def allows_custom(self) -> bool:
+        """Offer free values separately only where upstream examples allow them."""
+        return bool(self.option.examples) and not (
+            self.option.exclusive or self.option.kind == "bool" or self.option.secret
+        )
+
+    def set_value(self, value: str) -> None:
+        """Retain file-picker and custom values; validate them when collecting."""
+        if isinstance(self.control, wx.Choice):
+            if value not in self.choices:
+                self.choices.append(value)
+                self.control.Append(value)
+            self.control.SetSelection(self.choices.index(value))
+        else:
+            self.control.SetValue(value)
+
+    def set_removed(self, removed: bool) -> None:
+        """Keep the pending removal visible and allow its explicit reversal."""
+        self.remove_saved = removed
+        self.control.Enable(not removed)
+        self.notice.SetLabel(
+            self._("Saved value will be removed.") if removed else self.kept_notice
+        )
+        self.notice.Show(removed or bool(self.kept_notice))
+        self.notice.Wrap(self.control.GetParent().FromDIP(560))
+        window = self.control.GetParent()
+        while window:
+            window.Layout()
+            if isinstance(window, wx.ScrolledWindow):
+                window.FitInside()
+            window = window.GetParent()
+        if self.on_change:
+            self.on_change()
+
+    def value(self) -> str:
+        if isinstance(self.control, wx.Choice):
+            index = self.control.GetSelection()
+            return self.choices[index] if index >= 0 else ""
+        return self.control.GetValue()
+
+    def change(self) -> tuple[str, str | None]:
+        """A blank secret always preserves the saved value, even after typing."""
+        if self.remove_saved:
+            return "remove", None
+        value = self.value()
+        if value == self.initial or (self.option.secret and not value):
+            return "keep", None
+        if isinstance(self.control, wx.Choice) and not value:
+            return ("remove", None) if self.editing and self.present else ("keep", None)
+        if not value and self.editing and self.present and not self.option.required:
+            return "remove", None
+        return "set", self.option.validate(value)
+
+    def clear(self) -> None:
+        if isinstance(self.control, wx.TextCtrl):
+            self.control.ChangeValue("")

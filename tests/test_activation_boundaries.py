@@ -5,8 +5,8 @@ import pywintypes
 import winerror
 from native_faults import library
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import instance as activation
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import instance as activation
 
 
 def test_unknown_session_never_creates_global_activation_objects(

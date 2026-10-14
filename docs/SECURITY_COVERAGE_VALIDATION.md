@@ -1,14 +1,19 @@
 # Security coverage and installer response validation
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-13. Scope: audit point 3, the 95% security/domain coverage target.
 Existing compatibility/local-workflow changes are preserved. No Phase 4 feature,
 commit, publication, production configuration or driver installation is included.
 
 ## Measurement and enforced scope
 
-The old `source = ["rclone_manager"]` package discovery omitted an unimported
+The old `source = ["btclone"]` package discovery omitted an unimported
 adapter in a namespace directory: `infrastructure/windows_trust.py`. The new
-filesystem source measures every Python file under `src/rclone_manager`, including
+filesystem source measures every Python file under `src/btclone`, including
 that adapter and modules not imported by a particular test run. No `omit`,
 coverage exclusion or `pragma: no cover` is introduced.
 
@@ -66,7 +71,7 @@ German messages remain the localization scope; manual accessibility is separate.
 
 Locked Windows x64 CPython 3.14.7, wxPython 4.3.1 and keyring 25.7.0. Real rclone
 fixtures use the external executable; credential entries have unique
-`RcloneManager-test-*` namespaces and are individually cleaned. Test state lives
+`btClone-test-*` namespaces and are individually cleaned. Test state lives
 in disposable local directories, never production configs or cloud accounts.
 
 Focused development runs: 47 configuration/RC/Job/gate tests passed in 37.95s;
@@ -115,7 +120,7 @@ records four plaintext and four encrypted starts with real external rclone
 requested gates completed; no `build.incomplete` remains. The compatibility
 snapshot is manifest-bound; neither rclone nor WinFsp is bundled.
 
-Artifact: `dist/security-coverage-2026-10-13/RcloneManager/RcloneManager.exe`.
+Artifact: `<historical-delivery>.exe`.
 SHA-256: `5B328315CF623CAB16183D49AC907705AF0CFD1F04874F9DD9B82BBE7F44A12C`.
 Build log: `target/security-coverage-package.log`; summary:
 `dist/security-coverage-2026-10-13/package-evidence.json`; configuration evidence:
@@ -123,7 +128,7 @@ Build log: `target/security-coverage-package.log`; summary:
 The unsigned development artifact does not constitute manual release acceptance.
 
 Final `uv lock --check`, `scripts/check_coverage.py`, `scripts/rclone_policy.py`,
-`scripts/package.py --check-only dist/security-coverage-2026-10-13/RcloneManager`,
+`scripts/package.py --check-only <historical-delivery>`,
 Ruff lint/format and `git diff --check` passed. Python commands used
 `uv run --locked`; no dependency or lockfile change was required.
 

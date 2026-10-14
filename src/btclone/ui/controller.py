@@ -1,0 +1,520 @@
+"""Serialized work, bounded result queue and GUI-thread-only delivery."""
+
+import queue
+import threading
+from collections import deque
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from logging import Logger
+from typing import TypeVar
+
+import wx
+
+from btclone.application.configurations import ConfigBindingService
+from btclone.application.installations import InstallationService
+from btclone.application.remotes import RemoteService
+from btclone.application.services import PreferencesService
+from btclone.domain.configuration import ConfigState, ConfigView
+from btclone.domain.models import (
+    Assessment,
+    Discovery,
+    Issue,
+    Language,
+    OperationError,
+    State,
+)
+from btclone.domain.remotes import ConnectionResult, ConnectionState
+from btclone.infrastructure.activity import Activity, record
+from btclone.ui.config_controller import ConfigurationController
+from btclone.ui.dependency_text import (
+    rclone_details,
+    rclone_summary,
+    winfsp_details,
+    winfsp_summary,
+)
+from btclone.ui.dialogs import show_details, show_error
+from btclone.ui.frame import MainFrame
+from btclone.ui.installation_controller import InstallationController
+from btclone.ui.messages import activity_text, issue_text, state_text
+from btclone.ui.remote_controller import RemoteController
+
+T = TypeVar("T")
+
+
+class Controller:
+    def __init__(
+        self,
+        frame: MainFrame,
+        service: PreferencesService,
+        logger: Logger,
+        cancel: threading.Event,
+        events: tuple[Activity, ...],
+        installations: InstallationService | None = None,
+        install_cancel: threading.Event | None = None,
+        configurations: ConfigBindingService | None = None,
+    ) -> None:
+        self.frame = frame
+        self.view = frame.installation_window
+        self.started = False
+        self.startup_discovery = False
+        self.winfsp_details = ""
+        self.service = service
+        self.logger = logger
+        self.cancel = cancel
+        self._ = frame.translation.gettext
+        self.executor = ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="application"
+        )
+        self.results: queue.Queue[Callable[[], None]] = queue.Queue(maxsize=4)
+        self.busy = False
+        self.closing = False
+        self.candidates: tuple[Assessment, ...] = ()
+        self.selected = service.settings.selected
+        self.events: deque[Activity] = deque(events, maxlen=200)
+        self.timer = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, self._drain, self.timer)
+        frame.Bind(wx.EVT_CLOSE, self._close)
+        self.timer.Start(50)
+        for key in ("browse", "refresh"):
+            handler = self.browse if key == "browse" else self.refresh
+            self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
+        frame.Bind(wx.EVT_MENU, self.refresh, id=frame.actions["refresh"])
+        frame.Bind(
+            wx.EVT_MENU, self.open_installations, id=frame.actions["installations"]
+        )
+        self.view.buttons["select"].Bind(wx.EVT_BUTTON, self.select)
+        self.view.buttons["select"].Disable()
+        self.view.buttons["details"].Bind(wx.EVT_BUTTON, self._review)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._row)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_DESELECTED, self._row)
+        self.view.rclone_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._review)
+        self.view.rclone_list.Bind(wx.EVT_CONTEXT_MENU, self._context)
+        self.view.Bind(wx.EVT_CHAR_HOOK, self._selector_key)
+        frame.summary_details.Bind(wx.EVT_BUTTON, self.details)
+        frame.Bind(wx.EVT_MENU, self.details, id=frame.actions["details"])
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda event: self._page(frame.activity),
+            id=frame.actions["activity"],
+        )
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda event: self._page(frame.preferences),
+            id=frame.actions["preferences"],
+        )
+        frame.Bind(wx.EVT_MENU, lambda event: frame.Close(), id=frame.actions["exit"])
+        frame.Bind(wx.EVT_MENU, self.help, id=frame.actions["help"])
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda event: wx.LaunchDefaultBrowser("https://rclone.org/install/"),
+            id=frame.actions["rclone_help"],
+        )
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda event: wx.LaunchDefaultBrowser("https://winfsp.dev/rel/"),
+            id=frame.actions["winfsp_help"],
+        )
+        frame.save.Bind(wx.EVT_BUTTON, self.save)
+        self.render_activity()
+        self.installations = (
+            InstallationController(
+                self, installations, install_cancel or threading.Event()
+            )
+            if installations
+            else None
+        )
+        self.configuration = (
+            ConfigurationController(self, configurations) if configurations else None
+        )
+        if not self.configuration:
+            frame.GetMenuBar().Enable(frame.actions["configuration"], False)
+        self.remotes = (
+            RemoteController(self, RemoteService(configurations))
+            if configurations
+            else None
+        )
+        if not self.remotes:
+            for key in frame.remote_captions:
+                frame.GetMenuBar().Enable(frame.actions[key], False)
+
+    def start(self) -> None:
+        """Revalidate the saved choice; show selection only when it needs attention."""
+        if self.started:
+            return
+        self.started = True
+        self.startup_discovery = True
+        if self.selected is None:
+            self.open_installations()
+        self._discover()
+
+    def open_installations(self, event: wx.Event | None = None) -> None:
+        self.view.open()
+
+    def _selector_key(self, event: wx.KeyEvent) -> None:
+        # The modeless dialog has no menu bar of its own. Preserve the usual
+        # recheck shortcuts while its list/buttons have keyboard focus.
+        if event.GetKeyCode() == wx.WXK_F5 or (
+            event.ControlDown() and event.GetKeyCode() == ord("R")
+        ):
+            self.refresh()
+        elif event.GetKeyCode() == wx.WXK_F1:
+            self.help(event)
+        elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
+            self.view.Close()
+            self._page(
+                self.frame.activity
+                if event.GetKeyCode() == ord("L")
+                else self.frame.preferences
+            )
+        else:
+            event.Skip()
+
+    def _page(self, page: wx.Window) -> None:
+        self.frame.notebook.SetSelection(self.frame.notebook.FindPage(page))
+        (
+            self.frame.activity_text
+            if page == self.frame.activity
+            else self.frame.language
+        ).SetFocus()
+
+    def submit(
+        self, work: Callable[[], T], complete: Callable[[T], None], code: str
+    ) -> None:
+        if self.busy or self.closing:
+            return
+        self.busy = True
+        self.frame.SetStatusText(self._("Working..."))
+        self._enable(False)
+
+        def run() -> None:
+            try:
+                value = work()
+                issue = Issue.NONE
+                if isinstance(value, Discovery):
+                    assessments = (*value.candidates, value.winfsp)
+                    issue = next(
+                        (
+                            item.issue
+                            for item in assessments
+                            if item.issue != Issue.NONE
+                        ),
+                        Issue.NONE,
+                    )
+                elif isinstance(value, ConfigView):
+                    issue = {
+                        ConfigState.LOCKED: Issue.CONFIG_LOCKED,
+                        ConfigState.INVALID: Issue.CONFIG_INVALID,
+                        ConfigState.UNAVAILABLE: Issue.CONFIG_ACCESS,
+                        ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
+                        ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
+                    }.get(value.state, Issue.NONE)
+                elif isinstance(value, ConnectionResult):
+                    issue = (
+                        Issue.NONE
+                        if value.state == ConnectionState.SUCCESS
+                        else Issue.REMOTE_CONNECTION
+                    )
+                elif isinstance(value, Issue):
+                    issue = value
+                event = record(self.logger, code, issue)
+
+                def deliver() -> None:
+                    self.events.append(event)
+                    complete(value)
+            except Exception as exc:
+                # Never log exception strings: a child program can emit secrets.
+                issue = (
+                    exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
+                )
+                try:
+                    event = record(self.logger, "error", issue)
+                except OSError:
+                    event = None
+
+                def deliver(
+                    issue: Issue = issue, event: Activity | None = event
+                ) -> None:
+                    if event:
+                        self.events.append(event)
+                    self.error(issue)
+
+            self.results.put(deliver)
+
+        self.executor.submit(run)
+
+    def _drain(self, event: wx.TimerEvent) -> None:
+        if self.installations and not self.closing:
+            self.installations.poll()
+        try:
+            callback = self.results.get_nowait()
+        except queue.Empty:
+            return
+        self.busy = False
+        if self.closing:
+            self._dispose()
+            return
+        self._enable(True)
+        self.frame.SetStatusText(self._("Ready"))
+        callback()
+        self.render_activity()
+
+    def _enable(self, enabled: bool) -> None:
+        for key in ("browse", "refresh"):
+            self.view.buttons[key].Enable(enabled)
+        self.frame.GetMenuBar().Enable(self.frame.actions["refresh"], enabled)
+        self.frame.save.Enable(enabled)
+        self._row(None)
+        if self.installations:
+            self.installations.enable()
+        if self.configuration:
+            self.configuration.enable()
+        if self.remotes:
+            self.remotes.enable()
+
+    def refresh(self, event: wx.Event | None = None) -> None:
+        # The visible installation selector owns user-requested rechecks.
+        if (
+            not self.view.IsShown()
+            and self.frame.notebook.GetCurrentPage() == self.frame.remotes
+            and self.remotes
+        ):
+            self.remotes.refresh()
+            return
+        self._discover()
+
+    def _discover(self) -> None:
+        """Check dependencies even when startup leaves the selector hidden."""
+
+        def work() -> Discovery:
+            if self.installations:
+                self.installations.service.check(self.installations.publish)
+            return self.service.discover()
+
+        self.submit(work, self.discovered, "discovery")
+
+    def discovered(self, discovery: Discovery) -> None:
+        self.candidates = discovery.candidates
+        self.selected = discovery.selected
+        if self.installations:
+            self.installations.discovered(discovery)
+        table = self.view.rclone_list
+        table.DeleteAllItems()
+        for index, candidate in enumerate(self.candidates):
+            table.InsertItem(index, candidate.path)
+            table.SetItem(index, 1, candidate.version)
+            table.SetItem(index, 2, state_text(candidate.state, self._))
+            table.SetItemData(index, index)
+        if self.candidates:
+            table.Select(0)
+            table.Focus(0)
+        self.render_selected()
+        self.winfsp_details = winfsp_details(discovery.winfsp, self._)
+        message = winfsp_summary(discovery.winfsp, self._)
+        self.view.winfsp.set_text(message)
+        self.frame.winfsp_status.set_text(message)
+        self._row(None)
+
+        if self.startup_discovery:
+            self.startup_discovery = False
+            if self.selected is not None and self.selected.state != State.READY:
+                self.open_installations()
+
+        if self.configuration:
+            self.configuration.dependency_changed()
+
+    def render_selected(self) -> None:
+        message = rclone_summary(self.selected, self._)
+        self.frame.rclone_status.set_text(message)
+        self.view.selected_status.set_text(message)
+
+    def details(self, event: wx.Event | None = None) -> None:
+        show_details(
+            self.frame,
+            self._("Installation details"),
+            "\n\n".join(
+                filter(
+                    None,
+                    (
+                        rclone_details(self.selected, self._),
+                        self.winfsp_details,
+                        self.frame.installation_status.text,
+                    ),
+                )
+            ),
+        )
+
+    def _candidate(self) -> Assessment | None:
+        row = self.view.rclone_list.GetFirstSelected()
+        if row < 0:
+            return None
+        identity = self.view.rclone_list.GetItemData(row)
+        return self.candidates[identity] if identity < len(self.candidates) else None
+
+    def _row(self, event: wx.Event | None) -> None:
+        candidate = self._candidate()
+        self.view.buttons["select"].Enable(
+            not self.busy
+            and not self.closing
+            and candidate is not None
+            and candidate.state == State.READY
+        )
+        self.view.buttons["details"].Enable(candidate is not None)
+
+    def _review(self, event: wx.Event | None) -> None:
+        candidate = self._candidate()
+        if candidate is not None:
+            show_details(
+                self.view, self._("Rclone details"), rclone_details(candidate, self._)
+            )
+
+    def _context(self, event: wx.ContextMenuEvent) -> None:
+        position = event.GetPosition()
+        table = self.view.rclone_list
+        if position != wx.DefaultPosition:
+            row, _flags = table.HitTest(table.ScreenToClient(position))
+            selected_row = table.GetFirstSelected()
+            if selected_row >= 0:
+                table.Select(selected_row, False)
+            if row >= 0:
+                table.Select(row)
+                table.Focus(row)
+        else:
+            row = table.GetFocusedItem()
+            if row >= 0:
+                selected_row = table.GetFirstSelected()
+                if selected_row >= 0:
+                    table.Select(selected_row, False)
+                table.Select(row)
+        menu = wx.Menu()
+        try:
+            item = menu.Append(wx.ID_ANY, self._("Review details"))
+            use = menu.Append(wx.ID_ANY, self._("Use selected rclone"))
+            menu.Enable(item.GetId(), self._candidate() is not None)
+            candidate = self._candidate()
+            menu.Enable(
+                use.GetId(),
+                not self.busy
+                and candidate is not None
+                and candidate.state == State.READY,
+            )
+            menu.Bind(wx.EVT_MENU, self._review, id=item.GetId())
+            menu.Bind(wx.EVT_MENU, self.select, id=use.GetId())
+            table.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+            table.SetFocus()
+
+    def browse(self, event: wx.Event) -> None:
+        dialog = wx.FileDialog(
+            self.view,
+            self._("Choose an existing rclone executable"),
+            wildcard=self._("Windows executables (*.exe)|*.exe"),
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        )
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+                path = dialog.GetPath()
+                self.submit(
+                    lambda: self.service.select(path), self.selected_result, "selection"
+                )
+        finally:
+            dialog.Destroy()
+            if self.view.IsShown():
+                self.view.rclone_list.SetFocus()
+
+    def select(self, event: wx.Event) -> None:
+        candidate = self._candidate()
+        if candidate is not None:
+            self.submit(
+                lambda: self.service.select(candidate.path),
+                self.selected_result,
+                "selection",
+            )
+
+    def selected_result(self, assessment: Assessment) -> None:
+        self.selected = assessment
+        self.render_selected()
+        if self.configuration:
+            self.configuration.dependency_changed()
+
+    def save(self, event: wx.Event) -> None:
+        language = list(Language)[self.frame.language.GetSelection()]
+        self.submit(
+            lambda: self.service.language(language),
+            lambda settings: self.frame.SetStatusText(
+                self._("Preferences saved. Close and reopen to apply the language.")
+            ),
+            "preferences",
+        )
+
+    def render_activity(self) -> None:
+        self.frame.activity_text.ChangeValue(
+            "\n\n".join(
+                f"{self.frame.translation.time(item.timestamp)}  {activity_text(item.code, self._)}"
+                + (
+                    "\n" + issue_text(item.issue, self._)
+                    if item.issue != Issue.NONE
+                    else ""
+                )
+                for item in self.events
+            )
+        )
+
+    def error(self, issue: Issue) -> None:
+        if self.remotes and issue in {
+            Issue.REMOTE_STALE,
+            Issue.CONFIG_CONFLICT,
+            Issue.CONFIG_RECOVERY,
+        }:
+            self.remotes.ready = False
+            self.remotes.enable()
+        if self.configuration and issue.value.startswith(
+            ("config_", "credential", "rc")
+        ):
+            self.configuration.render(
+                ConfigView(self.configuration.current.binding, ConfigState.UNAVAILABLE)
+            )
+        focus = wx.Window.FindFocus()
+        show_error(
+            self.view if self.view.IsShown() else self.frame,
+            self._("Error"),
+            issue_text(issue, self._),
+            self._("Safe diagnostic code: %(code)s") % {"code": issue.value},
+            self._("Details"),
+        )
+        if focus and not focus.IsBeingDeleted():
+            focus.SetFocus()
+
+    def help(self, event: wx.Event) -> None:
+        if self.remotes and self.frame.notebook.GetCurrentPage() == self.frame.remotes:
+            self.remotes.help()
+            return
+        show_error(
+            self.view if self.view.IsShown() else self.frame,
+            self._("Help"),
+            self._(
+                "Use Tools > Installations to select rclone or install missing dependencies. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
+            ),
+            self._(
+                "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
+            ),
+            self._("Keyboard shortcuts"),
+        )
+
+    def _close(self, event: wx.CloseEvent) -> None:
+        self.closing = True
+        self.cancel.set()
+        if self.installations:
+            self.installations.cancel.set()
+        if self.busy and event.CanVeto():
+            event.Veto()
+            self.frame.SetStatusText(
+                self._("Closing; waiting for the current check to stop...")
+            )
+            return
+        self._dispose()
+
+    def _dispose(self) -> None:
+        self.timer.Stop()
+        self.executor.shutdown(wait=False, cancel_futures=True)
+        self.frame.Destroy()

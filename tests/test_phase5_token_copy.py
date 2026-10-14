@@ -3,7 +3,7 @@
 import pytest
 from test_phase5_remotes import ready, selected
 
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 
 
 @pytest.mark.integration

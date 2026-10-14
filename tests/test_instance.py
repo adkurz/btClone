@@ -2,7 +2,7 @@ import threading
 
 import pytest
 
-from rclone_manager.infrastructure.instance import SingleInstance
+from btclone.infrastructure.instance import SingleInstance
 
 
 @pytest.mark.integration
@@ -12,6 +12,8 @@ def test_real_same_user_activation_and_shutdown(workspace):
     delivered = threading.Event()
     try:
         assert first.primary
+        assert first.name.startswith("btClone-")
+        assert first.pipe_name == "\\\\.\\pipe\\" + first.name
         first.listen(delivered.set)
         second = SingleInstance(workspace)
         assert not second.primary

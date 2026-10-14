@@ -7,13 +7,13 @@ import win32con
 import win32gui
 import wx
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Language, OperationError
-from rclone_manager.domain.remotes import Option, Provider, Remote, RemoteEditor
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.ui.remote_form import RemoteForm
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Language, OperationError
+from btclone.domain.remotes import Option, Provider, Remote, RemoteEditor
+from btclone.infrastructure.localization import Translation
+from btclone.ui.remote_form import RemoteForm
 
 
 @pytest.fixture(scope="module")

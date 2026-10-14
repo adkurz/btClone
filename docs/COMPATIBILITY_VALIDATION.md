@@ -1,5 +1,10 @@
 # Rclone compatibility evidence correction
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Historical Phase 3 correction evidence below is retained. The user subsequently
 accepted Phase 3 live/NVDA tests on 2026-10-13. Current Phase 4 capability and
 package results are recorded in [Phase 4 validation](PHASE4_VALIDATION.md).
@@ -52,7 +57,7 @@ validated messages. No new manual accessibility acceptance is claimed.
 
 Windows x64; locked CPython 3.14.7, wxPython 4.3.1, keyring 25.7.0,
 PyInstaller 6.22.3; external rclone **1.75.2**. Disposable fixtures and unique
-`RcloneManager-test-*` vault entries only; no production configs or cloud data.
+`btClone-test-*` vault entries only; no production configs or cloud data.
 
 | Command/check | Observed result |
 |---|---|
@@ -63,7 +68,7 @@ PyInstaller 6.22.3; external rclone **1.75.2**. Disposable fixtures and unique
 | `uv run --locked python scripts/rclone_policy.py` | 2 versions, 7 verified capability groups, manual acceptance pending |
 | `uv lock --check` | Passed; lockfile unchanged |
 | `uv run --locked python scripts/package.py --smoke --output-dir dist/rclone-compatibility-2026-10-13` | Fresh Onedir build, resource/payload checks and actual source/package integration passed |
-| `uv run --locked python scripts/package.py --check-only dist/rclone-compatibility-2026-10-13/RcloneManager` | Passed; 1,963 files, required policy/manifest and no forbidden dependency payload |
+| `uv run --locked python scripts/package.py --check-only <historical-delivery>` | Passed; 1,963 files, required policy/manifest and no forbidden dependency payload |
 | Source/package policy and manifest hash | Identical SHA-256 `ab59b96bf6e49100a25c7decf7d0e4cf38196185b97e8cddc3710bc56c00747f` |
 | `git diff --check` | Passed; final source/tests/documentation diff inspected |
 
@@ -76,7 +81,7 @@ followed a sandbox denial of uv's interpreter cache, not a product failure.
 
 Quality log: `target/rclone-compatibility-quality.log`.
 Build log: `target/rclone-compatibility-package.log`.
-Fresh package: `dist/rclone-compatibility-2026-10-13/RcloneManager`; deploy the
+Fresh package: `<historical-delivery>`; deploy the
 whole directory with `_internal`. No `build.incomplete` remains. This is an
 unsigned development build, not accepted 1.0 release output.
 

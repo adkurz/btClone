@@ -3,6 +3,11 @@
 Phases 1–3 implementation, 2026-10-13. The authoritative scope remains
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
+The production package is `btclone`; user-facing identity and Windows executable
+metadata use btClone. Application storage, credential references and internal
+mutex/activation identities use btClone. Storage still requires native owner,
+ACL and link validation. See [identity verification](RENAME_VALIDATION.md).
+
 - `domain/models.py`: immutable nonsecret settings, dependency assessments,
   neutral error codes and adapter protocols. No wx, subprocess or OS imports.
 - `application/services.py`: validates selections before saving and revalidates

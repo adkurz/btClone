@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
-from rclone_manager.domain.models import Issue, OperationError, State
-from rclone_manager.infrastructure import dependencies
+from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure import dependencies
 
 
 @pytest.mark.parametrize(

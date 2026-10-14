@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Rename the application to btClone throughout native UI, English/German catalogs,
+  Python package/imports, helper commands, metadata, scripts and documentation.
+  Deliver `btClone.exe` with Windows product/version information and `btclone` source,
+  wheel, command and gettext identities. Use btClone application directories,
+  credential services, activation pipes and configuration mutexes. Remove obsolete
+  product aliases and storage/credential fallback selection. Keep native storage
+  validation and plaintext operation without credential-store access.
+
 - Populate remote edit fields with saved server addresses, usernames and ordinary
   URLs from rclone. Respect the distinction between Sensitive diagnostic metadata
   and password input without backend/field allowlists. Preserve saved passwords,
@@ -221,7 +229,7 @@
 ### Packaging
 
 - Removed obsolete build outputs and intermediate packaging directories at the
-  user's request. Retained the verified package at `dist/phase1/RcloneManager`
+  user's request. Retained the verified historical Onedir package
   and changed build/documented paths to tool-independent names.
 
 - Switched the implementation plan, locked build tooling and Windows packaging

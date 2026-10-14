@@ -1,5 +1,10 @@
 # Phase 1 validation — 2026-10-13
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Current status: **Phase 1 complete under the agreed acceptance scope**; see
 [completion](PHASE1_2_COMPLETION.md) for the recovery fix and user acceptance.
 The original evidence below covers Phase 1 only and predates Phase 2 and that
@@ -77,7 +82,7 @@ or invent a runtime minimum/mount version or authenticity claim.
 | `uv run --locked bandit -r src -ll` | No medium/high finding; two reviewed low subprocess hints |
 | `uv run --locked pip-audit --skip-editable` | No known vulnerabilities; editable manager deliberately skipped |
 | Migration build: `scripts/package.py --smoke` with a fresh explicit output directory | PyInstaller Onedir built; actual English/German starts from another cwd with spaces/Unicode state paths; no error/catalog event; external payload exclusion passed |
-| `uv run --locked python scripts/package.py --check-only dist/phase1/RcloneManager` | Required Onedir/native/catalog files and runtime ZIP gate passed after cleanup/move |
+| `uv run --locked python scripts/package.py --check-only <historical-delivery>` | Required Onedir/native/catalog files and runtime ZIP gate passed after cleanup/move |
 | `uv build --no-sources` | Source distribution and wheel built successfully; wheel rebuilt from sdist |
 | Wheel resource/payload inspection | German MO present; no external executable/installer/settings payload |
 | `git diff --check` | Passed; tracked and new source reviewed without staging/committing |
@@ -127,7 +132,7 @@ refer to the corrected implementation, not those intermediate failures.
 
 ## Artifact and local logs
 
-- `dist/phase1/RcloneManager/RcloneManager.exe`, with its complete directory.
+- `<historical-delivery>.exe`, with its complete directory.
 - `build-manifest.json`, `build-environment-sbom.json`, `THIRD_PARTY_NOTICES.txt`
   inside that directory. The SBOM explicitly includes the build environment's
   quality tools and is not advertised as a minimal shipped-module SBOM.
@@ -150,7 +155,7 @@ refer to the corrected implementation, not those intermediate failures.
   error/catalog events, using isolated state. Evidence:
   `target/package-path-evidence.json`. The artifact was retained/moved, not rebuilt;
   manual accessibility/clean-machine acceptance remains pending.
-- `dist/rclone_manager-0.1.0.tar.gz` and `dist/rclone_manager-0.1.0-py3-none-any.whl`.
+- The historical source archive and wheel (before the product rename).
 
 ## Original manual results — historical snapshot
 

@@ -7,22 +7,22 @@ from uuid import uuid4
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     CredentialReference,
     PendingConfig,
 )
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import (
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import (
     LIMIT,
     observe,
     protection,
     write_private,
 )
-from rclone_manager.infrastructure.config_repository import ConfigRepository, encode
-from rclone_manager.infrastructure.paths import prepare_directory
+from btclone.infrastructure.config_repository import ConfigRepository, encode
+from btclone.infrastructure.paths import prepare_directory
 
 
 @pytest.mark.integration
@@ -137,10 +137,10 @@ def test_invalid_encoding_and_oversize_creation_preserve_existing_files(configs)
 
 @pytest.mark.integration
 def test_optional_private_root_ignores_location_environment(monkeypatch):
-    from rclone_manager.infrastructure.paths import private_config_directory
+    from btclone.infrastructure.paths import private_config_directory
 
     original = private_config_directory()
     for name in ("APPDATA", "USERPROFILE", "HOME", "RCLONE_CONFIG"):
         monkeypatch.setenv(name, "Z:\\untrusted\\redirect")
     assert private_config_directory() == original
-    assert original.is_absolute() and original.name == "RcloneManager"
+    assert original.is_absolute() and original.name == "btClone"

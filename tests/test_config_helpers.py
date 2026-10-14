@@ -11,14 +11,14 @@ import pywintypes
 import win32file
 import win32pipe
 
-from rclone_manager import config_verification, password_helper
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone import config_verification, password_helper
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     CredentialReference,
 )
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.settings import SqliteSettings
 
 
 def pipe_result(operation):

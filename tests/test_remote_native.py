@@ -6,24 +6,24 @@ import pytest
 import wx
 from test_native import pump
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Language
-from rclone_manager.domain.remotes import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.services import PreferencesService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Language
+from btclone.domain.remotes import (
     ConnectionState,
     Option,
     Provider,
     RemoteEditor,
 )
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
-from rclone_manager.ui.remote_form import RemoteForm
-from rclone_manager.ui.remote_text import connection_status, connection_text
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_text import connection_status, connection_text
 
 
 @pytest.fixture(scope="module")
@@ -62,11 +62,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     frame.Show()
     frame.notebook.SetSelection(0)
     monkeypatch.setattr(remote_controller.workflows, "consent", lambda caption: True)
+    monkeypatch.setattr("btclone.ui.remote_workflows.confirmation", lambda *args: True)
     monkeypatch.setattr(
-        "rclone_manager.ui.remote_workflows.confirmation", lambda *args: True
-    )
-    monkeypatch.setattr(
-        "rclone_manager.ui.remote_workflows.show_details",
+        "btclone.ui.remote_workflows.show_details",
         lambda *args: diagnostics.append(args[-1]),
     )
 
@@ -75,9 +73,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         test_results.append(args)
         diagnostics.append(args[-1])
 
-    monkeypatch.setattr(
-        "rclone_manager.ui.remote_controller.show_details", result_dialog
-    )
+    monkeypatch.setattr("btclone.ui.remote_controller.show_details", result_dialog)
     providers = remote_controller.service.registry(service.verified_active())
     monkeypatch.setattr(
         wx.SingleChoiceDialog,

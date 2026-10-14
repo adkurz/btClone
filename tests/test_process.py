@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.process import probe_environment, run_probe
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.process import probe_environment, run_probe
 
 
 def test_environment_has_no_inherited_secret_or_command(monkeypatch):

@@ -11,14 +11,14 @@ from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po, write_po
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src" / "rclone_manager"
+SOURCE = ROOT / "src" / "btclone"
 LOCALE = SOURCE / "resources" / "locale"
-POT = LOCALE / "rclone_manager.pot"
-PO = LOCALE / "de" / "LC_MESSAGES" / "rclone_manager.po"
+POT = LOCALE / "btclone.pot"
+PO = LOCALE / "de" / "LC_MESSAGES" / "btclone.po"
 
 
 def extracted() -> Catalog:
-    catalog = Catalog(project="Rclone Manager", version="0.1.0")
+    catalog = Catalog(project="btClone", version="0.1.0")
     for name, line, message, comments, context in extract_from_dir(
         str(SOURCE),
         method_map=[("**.py", "python")],

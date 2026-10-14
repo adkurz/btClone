@@ -8,17 +8,17 @@ import win32con
 import win32gui
 import wx
 
-from rclone_manager.domain.models import Language, OperationError
-from rclone_manager.domain.remotes import (
+from btclone.domain.models import Language, OperationError
+from btclone.domain.remotes import (
     Option,
     Provider,
     ProviderCatalog,
     Remote,
     RemoteEditor,
 )
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.ui.remote_form import RemoteForm
-from rclone_manager.ui.remote_workflows import RemoteWorkflows
+from btclone.infrastructure.localization import Translation
+from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_workflows import RemoteWorkflows
 
 
 @pytest.fixture(scope="module")

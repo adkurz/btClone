@@ -1,26 +1,26 @@
 [project]
-name = "rclone-manager"
+name = "btclone"
 version = "0.1.0"
 description = "Native Windows manager for external rclone installations"
 requires-python = ">=3.14,<3.15"
 dependencies = ["wxPython==4.3.1", "Babel>=2.17,<3", "keyring>=25.6,<26", "pywin32>=311; sys_platform == 'win32'", "httpx>=0.28,<0.29"]
 
 [project.gui-scripts]
-rclone-manager = "rclone_manager.main:main"
+btclone = "btclone.main:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rclone_manager"]
+packages = ["src/btclone"]
 exclude = ["**/.gitkeep", "**/README.md"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo" = "rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
+"src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo" = "btclone/resources/locale/de/LC_MESSAGES/btclone.mo"
 
 [tool.hatch.build.targets.sdist.force-include]
-"src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo" = "src/rclone_manager/resources/locale/de/LC_MESSAGES/rclone_manager.mo"
+"src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo" = "src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo"
 
 [dependency-groups]
 dev = [
@@ -48,7 +48,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["E501"] # Complete gettext sentences must remain extractable literals.
 
 [tool.pyright]
-include = ["src/rclone_manager/domain", "src/rclone_manager/application", "src/rclone_manager/infrastructure"]
+include = ["src/btclone/domain", "src/btclone/application", "src/btclone/infrastructure"]
 typeCheckingMode = "strict"
 pythonVersion = "3.14"
 pythonPlatform = "Windows"
@@ -59,7 +59,7 @@ testpaths = ["tests"]
 markers = ["integration: real Windows adapters and external processes", "native: real wx controls"]
 
 [tool.coverage.run]
-source = ["src/rclone_manager"]
+source = ["src/btclone"]
 patch = ["subprocess"]
 
 [tool.uv]

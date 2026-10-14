@@ -7,13 +7,13 @@ from dataclasses import replace
 
 import pytest
 
-from rclone_manager.domain.installation import Dependency
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.installer_trust import verify_msi
-from rclone_manager.infrastructure.manifest import approved_artifacts
-from rclone_manager.infrastructure.msi import boot_identity, installer_running
-from rclone_manager.infrastructure.msi_process import run_installer
-from rclone_manager.infrastructure.owned_files import held_file
+from btclone.domain.installation import Dependency
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.installer_trust import verify_msi
+from btclone.infrastructure.manifest import approved_artifacts
+from btclone.infrastructure.msi import boot_identity, installer_running
+from btclone.infrastructure.msi_process import run_installer
+from btclone.infrastructure.owned_files import held_file
 
 
 @pytest.mark.parametrize(
@@ -40,7 +40,7 @@ def test_bad_signature_publisher_certificate_or_offline_trust_blocks(
         certificate_sha256="approved",
     )
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.installer_trust.run_probe",
+        "btclone.infrastructure.installer_trust.run_probe",
         lambda *args, **kwargs: json.dumps(
             {"status": status, "publisher": publisher, "certificate_sha256": cert}
         ).encode(),
@@ -54,7 +54,7 @@ def test_bad_hash_never_calls_windows_trust(tmp_path, monkeypatch):
     path = tmp_path / "test.msi"
     path.write_bytes(b"untrusted")
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.installer_trust.run_probe",
+        "btclone.infrastructure.installer_trust.run_probe",
         lambda *args, **kwargs: pytest.fail("Wrong bytes must not reach helper"),
     )
     with pytest.raises(OperationError) as failure:
@@ -79,7 +79,7 @@ def test_owned_launch_helper_cancellation_cannot_claim_msi_cancel(
             return json.dumps({"issue": issue.value}).encode()
         raise OperationError(issue)
 
-    monkeypatch.setattr("rclone_manager.infrastructure.msi_process.run_probe", run)
+    monkeypatch.setattr("btclone.infrastructure.msi_process.run_probe", run)
     with pytest.raises(OperationError) as failure:
         run_installer(tmp_path, "test-only", threading.Event())
     assert failure.value.issue == expected

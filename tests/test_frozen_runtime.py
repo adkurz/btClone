@@ -11,7 +11,7 @@ def test_frozen_runtime_clears_child_search_and_supports_native_import(tmp_path)
     code = """
 import ctypes, sys
 from ctypes import wintypes
-import rclone_manager.infrastructure.frozen_runtime as runtime
+import btclone.infrastructure.frozen_runtime as runtime
 kernel = ctypes.WinDLL('kernel32', use_last_error=True)
 kernel.SetDllDirectoryW.argtypes = [wintypes.LPCWSTR]
 kernel.SetDllDirectoryW.restype = wintypes.BOOL
@@ -37,8 +37,8 @@ assert kernel.GetDllDirectoryW(len(buffer), buffer) == 0
 
 
 def test_missing_frozen_runtime_fails_closed(monkeypatch):
-    from rclone_manager.domain.models import Issue, OperationError
-    from rclone_manager.infrastructure import frozen_runtime
+    from btclone.domain.models import Issue, OperationError
+    from btclone.infrastructure import frozen_runtime
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", "relative", raising=False)
@@ -52,8 +52,8 @@ def test_missing_frozen_runtime_fails_closed(monkeypatch):
 def test_native_loader_failure_has_no_fallback_or_leaked_handle(
     monkeypatch, tmp_path, failure
 ):
-    from rclone_manager.domain.models import Issue, OperationError
-    from rclone_manager.infrastructure import frozen_runtime
+    from btclone.domain.models import Issue, OperationError
+    from btclone.infrastructure import frozen_runtime
 
     class Handle:
         closed = False

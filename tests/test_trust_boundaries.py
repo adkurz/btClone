@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from native_faults import library
 
-from rclone_manager.domain.installation import Dependency
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import helper_output, installer_trust, windows_trust
-from rclone_manager.infrastructure.manifest import approved_artifacts
+from btclone.domain.installation import Dependency
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import helper_output, installer_trust, windows_trust
+from btclone.infrastructure.manifest import approved_artifacts
 
 
 @pytest.mark.integration

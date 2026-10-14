@@ -34,7 +34,7 @@ The [compatibility validator](../compatibility/README.md) checks version/capabil
 scope, baseline evidence and repository links without launching dependencies.
 It does not replace real integration/package execution or manual acceptance.
 
-Coverage measures the complete `src/rclone_manager` directory, including namespace
+Coverage measures the complete `src/btclone` directory, including namespace
 directories and unimported adapters. `check_coverage.py` compares the measured
 inventory to every production Python file and rejects missing/foreign/duplicate
 paths and invalid counts. It requires **95% per non-UI module** (domain,
@@ -122,10 +122,10 @@ This automated verification is neither
 screen-reader acceptance nor clean-machine release acceptance.
 
 The default executable is
-`dist/phase1/RcloneManager/RcloneManager.exe`. Keep its whole directory.
+`dist/phase1/btClone/btClone.exe`. Keep its whole directory.
 The latest configuration build with its validated compatibility snapshot is
-`dist/phase4-2026-10-13 ü/RcloneManager`;
-see [current evidence](PHASE4_VALIDATION.md).
+`dist/btclone-rename-2026-10-15/btClone`;
+see [current evidence](RENAME_VALIDATION.md).
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke
@@ -151,12 +151,12 @@ hashes and native WinFsp signature/publisher/revocation policy:
 
 ```powershell
 uv run --locked python scripts/verify_dependency_sources.py --download-dir target/phase2-review-next
-$env:RCLONE_MANAGER_REVIEW_DIR = (Resolve-Path target/phase2-review-next).Path
+$env:BTCLONE_REVIEW_DIR = (Resolve-Path target/phase2-review-next).Path
 uv run --locked pytest -m integration -q
 uv run --locked python scripts/package.py --smoke --output-dir dist/phase2-next
 ```
 
-`RCLONE_MANAGER_REVIEW_DIR` is a test-only fixture location. Without it, tests
+`BTCLONE_REVIEW_DIR` is a test-only fixture location. Without it, tests
 look under `target/phase2-review`; missing artifacts skip the affected real
 integration tests and must be reported as unrun. Both cache/build roots refuse
 existing outputs. Never include these caches in application artifacts.
@@ -174,11 +174,11 @@ they do not install a driver. See [Phase 2 evidence](PHASE2_VALIDATION.md) and
 uv run --locked pytest -q tests/test_configurations.py tests/test_config_safety.py tests/test_config_recovery.py tests/test_config_discovery.py tests/test_config_copy.py tests/test_config_credentials.py tests/test_config_helpers.py tests/test_config_models.py tests/test_config_metadata.py tests/test_config_rc_validation.py tests/test_config_native.py tests/test_process_tree.py
 uv run --locked python scripts/check.py
 uv run --locked python scripts/package.py --smoke --output-dir "dist/phase3-next ü"
-uv run --locked python scripts/verify_config_package.py --package "dist/phase3-next ü/RcloneManager"
+uv run --locked python scripts/verify_config_package.py --package "dist/phase3-next ü/btClone"
 ```
 
 Use the last command only to reverify a retained package; `--smoke` already invokes
-it. Fixtures use disposable restricted paths and unique `RcloneManager-test-*`
+it. Fixtures use disposable restricted paths and unique `btClone-test-*`
 credential namespaces, deleting only their registered entries afterward.
 
 Real rclone tests cover oracle default/portable/XDG/env/explicit discovery,

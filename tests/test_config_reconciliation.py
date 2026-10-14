@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import ConfigProtectionMode as Mode
-from rclone_manager.domain.configuration import ConfigSourceMode as Source
-from rclone_manager.domain.configuration import ConfigState
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import ConfigProtectionMode as Mode
+from btclone.domain.configuration import ConfigSourceMode as Source
+from btclone.domain.configuration import ConfigState
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import write_private
 
 
 @pytest.mark.integration
@@ -46,7 +46,7 @@ def test_backup_readback_and_existing_creation_refuse_without_live_changes(
     with pytest.raises(OperationError) as failure:
         transactions.create(Path(binding.path), Source.EXPLICIT_PATH, Mode.PLAINTEXT)
     assert failure.value.issue == Issue.CONFIG_CONFLICT
-    from rclone_manager.application import config_transactions
+    from btclone.application import config_transactions
 
     real = config_transactions.read
     monkeypatch.setattr(
@@ -89,7 +89,7 @@ def test_reconciliation_never_repeats_writes(configs, monkeypatch, fault):
     if fault == "export":
         write_private(destination, Path(pending.candidate).read_bytes())
     elif fault == "observe_error":
-        from rclone_manager.application import config_transactions
+        from btclone.application import config_transactions
 
         def denied(path):
             raise OperationError(Issue.CONFIG_ACCESS)
@@ -124,7 +124,7 @@ def test_recovery_requires_matching_active_identity_and_retains_denied_read(
         transactions.recover_backup(backup)
     assert failure.value.issue == Issue.CONFIG_RECOVERY
     service.accept(first)
-    from rclone_manager.application import config_transactions
+    from btclone.application import config_transactions
 
     def denied(path):
         raise OperationError(Issue.CONFIG_ACCESS)

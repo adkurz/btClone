@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.configuration import ConfigSourceMode, ConfigState
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_environment import config_environment
-from rclone_manager.infrastructure.config_files import write_private
-from rclone_manager.infrastructure.config_locator import ConfigLocator
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.process import run_probe
+from btclone.domain.configuration import ConfigSourceMode, ConfigState
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_environment import config_environment
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.config_locator import ConfigLocator
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.process import run_probe
 
 
 @pytest.mark.integration
@@ -42,7 +42,7 @@ def test_discovery_against_same_context_rclone_oracle(configs, monkeypatch, case
         directory = root / name
         directory.mkdir()
         monkeypatch.setenv(variable, str(directory))
-    from rclone_manager.infrastructure.paths import prepare_directory
+    from btclone.infrastructure.paths import prepare_directory
 
     portable = root / "portable ü"
     prepare_directory(portable)
@@ -139,7 +139,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
     assert first.exists() and second.exists()
     # Existing private files are offered before a newly discovered external source.
     service.repository.path.unlink()
-    from rclone_manager.infrastructure.config_repository import ConfigRepository
+    from btclone.infrastructure.config_repository import ConfigRepository
 
     service.repository = ConfigRepository(root / "state")
     service.private_directory.mkdir()
@@ -175,7 +175,7 @@ def test_environment_strips_overrides_and_preserves_exact_location(monkeypatch):
 def test_approved_location_context_is_frozen_and_requires_reacceptance(
     configs, monkeypatch
 ):
-    from rclone_manager.infrastructure.config_environment import operation_environment
+    from btclone.infrastructure.config_environment import operation_environment
 
     service, root = configs
     path = root / "source.conf"

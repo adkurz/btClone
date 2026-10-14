@@ -6,14 +6,14 @@ import pytest
 import win32con
 import win32file
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
 )
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import write_private
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import write_private
 
 
 def active_plain(service, root):
@@ -137,7 +137,7 @@ def test_cancellation_and_failed_store_preserve_plaintext(configs, monkeypatch):
 def test_held_handle_blocks_native_writes_and_readonly_reload(configs):
     service, root = configs
     path, transactions = active_plain(service, root)
-    from rclone_manager.infrastructure.config_files import opened
+    from btclone.infrastructure.config_files import opened
 
     with opened(path, write=True):
         with pytest.raises(OSError):

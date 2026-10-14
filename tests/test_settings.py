@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from rclone_manager.domain.models import Assessment, Language, OperationError, State
-from rclone_manager.infrastructure.paths import prepare_directory, state_directory
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.domain.models import Assessment, Language, OperationError, State
+from btclone.infrastructure.paths import prepare_directory, state_directory
+from btclone.infrastructure.settings import SqliteSettings
 
 
 @pytest.mark.integration

@@ -1,6 +1,17 @@
 # Phase status
 
-Updated: 2026-10-14. Phases 1–4 are **complete under the agreed acceptance scope**.
+The focused product rename uses btClone throughout the application and `btclone`
+for Python/package/gettext identities, application storage, credentials and
+Windows process coordination. See [rename verification](RENAME_VALIDATION.md)
+for current full-gate/package evidence; historical acceptance and phase boundaries
+remain unchanged.
+
+Current rename verification passed 852 tests with one native symlink-privilege
+skip and 92.87% overall coverage; all per-module security thresholds, static/
+catalog/security gates and fresh Onedir/source/wheel checks passed. Fresh manual
+NVDA/JAWS, scaling/high contrast and clean-machine acceptance were not rerun.
+
+Updated: 2026-10-15. Phases 1–4 are **complete under the agreed acceptance scope**.
 The catalog-recovery defect is fixed; accessibility was accepted by the user.
 The user explicitly deferred disposable Windows integration acceptance because
 no VM is available. Deferred checks are not reported as passed; see

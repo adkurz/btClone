@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from test_phase5_remotes import ready
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_oauth import request_cancel
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_oauth import request_cancel
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
 
 
 @pytest.mark.integration

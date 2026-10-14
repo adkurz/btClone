@@ -5,15 +5,15 @@ from pathlib import Path
 import pytest
 from phase5_servers import writable_webdav
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import ConnectionState
-from rclone_manager.infrastructure.config_files import write_private
-from rclone_manager.infrastructure.config_runtime import command
-from rclone_manager.infrastructure.credentials import backend as credential_backend
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import ConnectionState
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.credentials import backend as credential_backend
 
 
 def ready(configs, mode, source, monkeypatch):
@@ -41,7 +41,7 @@ def ready(configs, mode, source, monkeypatch):
             tx.change_protection(mode, "Disposable-config-unlock!")
     if mode == ConfigProtectionMode.PLAINTEXT:
         monkeypatch.setattr(
-            "rclone_manager.infrastructure.credentials.backend",
+            "btclone.infrastructure.credentials.backend",
             lambda: pytest.fail("Plaintext keyring access"),
         )
     return service, RemoteService(service), root
@@ -129,7 +129,7 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
     )
     # The explicit conversion needs the vault; preserve approved location inputs.
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.credentials.backend", credential_backend
+        "btclone.infrastructure.credentials.backend", credential_backend
     )
     ConfigTransactions(service).change_protection(
         ConfigProtectionMode.ENCRYPTED

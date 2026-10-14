@@ -5,12 +5,12 @@ from pathlib import Path
 import pytest
 from test_phase5_remotes import ready, selected
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_oauth import reauthorize
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_rc import ConfigController
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_oauth import reauthorize
+from btclone.application.remote_testing import test_connection as connection
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_rc import ConfigController
 
 
 @pytest.mark.integration

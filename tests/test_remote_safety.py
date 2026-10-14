@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import Option, Question
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import Option, Question
 
 
 def ready(service, mode=ConfigProtectionMode.PLAINTEXT):

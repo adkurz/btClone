@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.installation import Dependency, Stage
-from rclone_manager.domain.models import Assessment, Issue, OperationError, State
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.dependency_installer import DependencyInstaller
-from rclone_manager.infrastructure.installation_files import InstallationFiles
-from rclone_manager.infrastructure.installation_store import InstallationStore
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.domain.installation import Dependency, Stage
+from btclone.domain.models import Assessment, Issue, OperationError, State
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.dependency_installer import DependencyInstaller
+from btclone.infrastructure.installation_files import InstallationFiles
+from btclone.infrastructure.installation_store import InstallationStore
+from btclone.infrastructure.settings import SqliteSettings
 
 
 class Probe:
@@ -57,11 +57,11 @@ def local_msi(backend, monkeypatch):
         lambda artifact, target, progress: target.write_bytes(data),
     )
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.verify_msi",
+        "btclone.infrastructure.dependency_installer.verify_msi",
         lambda *args: None,
     )
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.boot_identity",
+        "btclone.infrastructure.dependency_installer.boot_identity",
         lambda cancel: "boot-before",
     )
 
@@ -143,7 +143,7 @@ def test_msi_exit_requires_real_redetection_and_persists_restart(
         return code
 
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.run_installer", execute
+        "btclone.infrastructure.dependency_installer.run_installer", execute
     )
     events = []
     if code in (0, 3010):
@@ -165,7 +165,7 @@ def test_installer_exit_without_runtime_is_unknown_and_no_repeat(
     backend, _, store = setup(workspace)
     local_msi(backend, monkeypatch)
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.run_installer",
+        "btclone.infrastructure.dependency_installer.run_installer",
         lambda *args: 0,
     )
     with pytest.raises(OperationError) as failure:
@@ -194,7 +194,7 @@ def test_interrupted_download_cleanup_and_unknown_launch_reboot_reconciliation(
     run = backend.files.prepare(backend.offer(Dependency.WINFSP))
     store.save_run(replace(run, stage=Stage.UNKNOWN, boot="old-boot"))
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.boot_identity",
+        "btclone.infrastructure.dependency_installer.boot_identity",
         lambda cancel: "old-boot",
     )
     backend.reconcile(lambda value: None)
@@ -203,7 +203,7 @@ def test_interrupted_download_cleanup_and_unknown_launch_reboot_reconciliation(
         State.READY, version="2.1.25156.0", path="C:\\test-only\\winfsp.dll"
     )
     monkeypatch.setattr(
-        "rclone_manager.infrastructure.dependency_installer.boot_identity",
+        "btclone.infrastructure.dependency_installer.boot_identity",
         lambda cancel: "new-boot",
     )
     backend.reconcile(lambda value: None)

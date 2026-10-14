@@ -1,5 +1,10 @@
 # Phase 5 validation
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Date: 2026-10-14. Status: Implementation complete — acceptance pending.
 
 The user confirmed the preceding NVDA tests are green on 2026-10-14 and
@@ -94,7 +99,7 @@ reported as successful gates.
 `uv run --locked python scripts/package.py --smoke --output-dir
 "dist/phase5-2026-10-14 ü"` completed with exit code 0:
 
-- PyInstaller Onedir artifact: `dist/phase5-2026-10-14 ü/RcloneManager`,
+- PyInstaller Onedir artifact: `<historical-delivery>`,
   1,964 files, complete `_internal`, Phase 5 manifest, catalog, license notices,
   build-environment SBOM and hashed compatibility policy. External rclone and
   WinFsp are absent. The `build.incomplete` marker is removed only on success.

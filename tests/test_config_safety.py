@@ -8,20 +8,20 @@ from uuid import uuid4
 import pytest
 import pywintypes
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.domain.configuration import (
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
     CredentialReference,
 )
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.config_files import (
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import (
     LIMIT,
     observe,
     write_private,
 )
-from rclone_manager.infrastructure.config_lock import config_lease
+from btclone.infrastructure.config_lock import config_lease
 
 
 @pytest.mark.integration
@@ -85,7 +85,7 @@ def test_disk_full_at_write_retains_original_and_journal(configs, monkeypatch):
     )
     with monkeypatch.context() as patch:
         patch.setattr(
-            "rclone_manager.infrastructure.config_files.win32file.WriteFile",
+            "btclone.infrastructure.config_files.win32file.WriteFile",
             lambda *args: (_ for _ in ()).throw(
                 pywintypes.error(112, "WriteFile", "fixture disk full")
             ),
@@ -129,7 +129,7 @@ def test_backend_failure_is_safe_and_never_falls_back(configs, monkeypatch, oper
         service.secrets.store(reference, "Phase3-retained-credential!")
     with monkeypatch.context() as patch:
         patch.setattr(
-            "rclone_manager.infrastructure.credentials.backend",
+            "btclone.infrastructure.credentials.backend",
             lambda: (_ for _ in ()).throw(RuntimeError("fixture failure")),
         )
         with pytest.raises(OperationError) as failure:

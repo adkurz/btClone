@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.application.config_transactions import ConfigTransactions
-from rclone_manager.application.remote_testing import test_connection as connection
-from rclone_manager.application.remotes import RemoteService
-from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.domain.remotes import ConnectionState
-from rclone_manager.infrastructure.config_rc import ConfigController
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import ConnectionState
+from btclone.infrastructure.config_rc import ConfigController
 
 
 def ready(configs):
@@ -136,7 +136,7 @@ def test_removed_secret_empty_input_and_snapshot_faults(configs, monkeypatch):
     with monkeypatch.context() as patch:
         binding = service.verified_active()
         patch.setattr(
-            "rclone_manager.application.remotes.observe",
+            "btclone.application.remotes.observe",
             lambda path: replace(binding.observation, sha256="0" * 64),
         )
         with pytest.raises(OperationError):

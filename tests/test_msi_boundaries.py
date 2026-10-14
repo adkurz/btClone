@@ -9,8 +9,8 @@ import pytest
 from native_faults import library
 from test_msi_launch import adapters
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure import msi, msi_process
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import msi, msi_process
 
 
 @pytest.mark.parametrize("initialized", [-1, 0, 1])

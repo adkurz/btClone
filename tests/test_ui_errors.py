@@ -6,14 +6,14 @@ import time
 import pytest
 import wx
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.models import Issue, Language, OperationError
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Issue, Language, OperationError
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native

@@ -4,7 +4,7 @@ import pytest
 import pywintypes
 import win32pipe
 
-from rclone_manager.infrastructure.instance import SingleInstance
+from btclone.infrastructure.instance import SingleInstance
 
 
 @pytest.mark.integration

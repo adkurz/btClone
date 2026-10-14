@@ -5,16 +5,16 @@ from uuid import uuid4
 
 import pytest
 
-from rclone_manager.application.remote_safety import (
+from btclone.application.remote_safety import (
     independent,
     question_supported,
     secure_options,
     setup_supported,
 )
-from rclone_manager.domain.models import OperationError
-from rclone_manager.domain.remotes import Option, Provider, Remote, remote_name
-from rclone_manager.infrastructure.provider_metadata import option, providers, text
-from rclone_manager.infrastructure.remote_connection import connection_error
+from btclone.domain.models import OperationError
+from btclone.domain.remotes import Option, Provider, Remote, remote_name
+from btclone.infrastructure.provider_metadata import option, providers, text
+from btclone.infrastructure.remote_connection import connection_error
 
 
 @pytest.mark.parametrize(

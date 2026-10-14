@@ -6,17 +6,17 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.installation import Dependency, InstallRecord, Offer, Stage
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.installation_files import InstallationFiles
-from rclone_manager.infrastructure.installation_store import InstallationStore
-from rclone_manager.infrastructure.manifest import approved_artifacts
-from rclone_manager.infrastructure.owned_files import (
+from btclone.domain.installation import Dependency, InstallRecord, Offer, Stage
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.installation_files import InstallationFiles
+from btclone.infrastructure.installation_store import InstallationStore
+from btclone.infrastructure.manifest import approved_artifacts
+from btclone.infrastructure.owned_files import (
     dispose_leaf,
     held_directory,
     held_file,
 )
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.settings import SqliteSettings
 
 
 def setup(workspace):

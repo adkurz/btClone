@@ -29,7 +29,7 @@ def external_rclone():
 
 
 def reviewed_path(name):
-    directory = os.environ.get("RCLONE_MANAGER_REVIEW_DIR")
+    directory = os.environ.get("BTCLONE_REVIEW_DIR")
     root = (
         Path(directory)
         if directory
@@ -55,11 +55,11 @@ def reviewed_winfsp():
 
 @pytest.fixture
 def configs(workspace, external_rclone):
-    from rclone_manager.application.configurations import ConfigBindingService
-    from rclone_manager.infrastructure.config_repository import ConfigRepository
-    from rclone_manager.infrastructure.credentials import WindowsCredentialStore
-    from rclone_manager.infrastructure.dependencies import WindowsDependencies
-    from rclone_manager.infrastructure.paths import prepare_directory
+    from btclone.application.configurations import ConfigBindingService
+    from btclone.infrastructure.config_repository import ConfigRepository
+    from btclone.infrastructure.credentials import WindowsCredentialStore
+    from btclone.infrastructure.dependencies import WindowsDependencies
+    from btclone.infrastructure.paths import prepare_directory
 
     prepare_directory(workspace)
     cancel = threading.Event()
@@ -68,7 +68,7 @@ def configs(workspace, external_rclone):
         WindowsCredentialStore(),
         cancel,
         workspace / "private",
-        namespace=f"RcloneManager-test-{uuid.uuid4()}",
+        namespace=f"btClone-test-{uuid.uuid4()}",
     )
     service.executable = WindowsDependencies(cancel).rclone(external_rclone)
     yield service, workspace

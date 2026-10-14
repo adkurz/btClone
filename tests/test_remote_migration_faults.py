@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from rclone_manager.domain.models import OperationError
-from rclone_manager.infrastructure.config_repository import backup_schema_v1
-from rclone_manager.infrastructure.paths import prepare_directory
+from btclone.domain.models import OperationError
+from btclone.infrastructure.config_repository import backup_schema_v1
+from btclone.infrastructure.paths import prepare_directory
 
 
 @pytest.mark.parametrize("fault", ["limit", "timeout", "invalid_copy"])
@@ -22,7 +22,7 @@ def test_bounded_migration_backups_retained(workspace, monkeypatch, fault):
     elif fault == "timeout":
         times = iter((0, 11))
         monkeypatch.setattr(
-            "rclone_manager.infrastructure.config_repository.time.monotonic",
+            "btclone.infrastructure.config_repository.time.monotonic",
             lambda: next(times),
         )
         source = SimpleNamespace(

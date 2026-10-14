@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.manifest import approved_artifacts
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.manifest import approved_artifacts
 
 
 @pytest.mark.parametrize(
@@ -26,7 +26,7 @@ from rclone_manager.infrastructure.manifest import approved_artifacts
 def test_manifest_rejects_unsafe_policy(tmp_path, monkeypatch, mutation):
     source = (
         Path(__file__).resolve().parents[1]
-        / "src/rclone_manager/resources/dependency_sources.json"
+        / "src/btclone/resources/dependency_sources.json"
     )
     data = json.loads(source.read_text(encoding="utf-8"))
     first, second = data["artifacts"]
@@ -53,9 +53,7 @@ def test_manifest_rejects_unsafe_policy(tmp_path, monkeypatch, mutation):
     path = tmp_path / "resources/dependency_sources.json"
     path.parent.mkdir()
     path.write_text(json.dumps(data), encoding="utf-8")
-    monkeypatch.setattr(
-        "rclone_manager.infrastructure.manifest.files", lambda name: tmp_path
-    )
+    monkeypatch.setattr("btclone.infrastructure.manifest.files", lambda name: tmp_path)
     with pytest.raises(OperationError) as failure:
         approved_artifacts()
     assert failure.value.issue == Issue.HASH

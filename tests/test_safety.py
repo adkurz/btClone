@@ -8,10 +8,10 @@ import win32con
 import win32file
 import win32security
 
-from rclone_manager.domain.models import Issue, OperationError, State
-from rclone_manager.infrastructure.dependencies import WindowsDependencies, fingerprint
-from rclone_manager.infrastructure.paths import prepare_directory, verify_leaf
-from rclone_manager.infrastructure.settings import SqliteSettings
+from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure.dependencies import WindowsDependencies, fingerprint
+from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.settings import SqliteSettings
 
 
 def test_unsafe_existing_directory_is_not_repermissioned(tmp_path):

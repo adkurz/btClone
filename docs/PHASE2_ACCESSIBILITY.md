@@ -1,11 +1,17 @@
 # Phase 2 disposable Windows and accessibility acceptance
 
+Product naming and source paths in this historical report now use btClone.
+Results, counts and hashes still describe the original run before the rename;
+`<historical-delivery>` denotes its retained original build, not a new btClone build.
+See [current rename verification](RENAME_VALIDATION.md) for the rebuilt application.
+
 Status: **Accessibility accepted by the user; disposable installation integration
 explicitly deferred**, 2026-10-13, because no VM is available. Deeper accessibility
 tests will follow. See [completion](PHASE1_2_COMPLETION.md) for the scope decision.
 For the deferred tests, execute in disposable Windows 11 x64 environments with
 snapshots, ordinary unelevated user accounts and NVDA; record JAWS when available.
-Use the entire unsigned development directory from `dist/phase1-2-complete/RcloneManager`.
+For a new manual run, use the entire unsigned development directory from
+`dist/btclone-rename-2026-10-15/btClone`; record that new run separately.
 Never remove production WinFsp/rclone or use production configurations to prepare
 these tests. Record OS/dependency versions, artifact hash, tester/date, language,
 screen reader, actual outcome and unresolved defects for each scenario.

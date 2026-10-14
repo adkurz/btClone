@@ -9,11 +9,11 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from rclone_manager.domain.installation import Artifact, Dependency, Stage
-from rclone_manager.domain.models import Issue, OperationError
-from rclone_manager.infrastructure.archives import extract_rclone
-from rclone_manager.infrastructure.download import Downloader, approved_redirect
-from rclone_manager.infrastructure.manifest import approved_artifacts
+from btclone.domain.installation import Artifact, Dependency, Stage
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.archives import extract_rclone
+from btclone.infrastructure.download import Downloader, approved_redirect
+from btclone.infrastructure.manifest import approved_artifacts
 
 
 def artifact(data=b"approved-data"):
@@ -33,7 +33,7 @@ def client(monkeypatch, handler):
         assert kwargs["trust_env"] is False and kwargs["follow_redirects"] is False
         return original(transport=httpx.MockTransport(handler), **kwargs)
 
-    monkeypatch.setattr("rclone_manager.infrastructure.download.httpx.Client", factory)
+    monkeypatch.setattr("btclone.infrastructure.download.httpx.Client", factory)
 
 
 def response(request, data, headers=None):

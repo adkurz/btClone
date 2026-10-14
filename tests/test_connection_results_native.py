@@ -7,16 +7,16 @@ from uuid import uuid4
 import pytest
 import wx
 
-from rclone_manager.application.services import PreferencesService
-from rclone_manager.domain.models import Language
-from rclone_manager.domain.remotes import ConnectionResult, ConnectionState, Remote
-from rclone_manager.infrastructure.activity import activity_logger
-from rclone_manager.infrastructure.dependencies import WindowsDependencies
-from rclone_manager.infrastructure.localization import Translation
-from rclone_manager.infrastructure.settings import SqliteSettings
-from rclone_manager.ui.controller import Controller
-from rclone_manager.ui.frame import MainFrame
-from rclone_manager.ui.remote_text import connection_text
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Language
+from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+from btclone.ui.remote_text import connection_text
 
 
 @pytest.fixture(scope="module")
