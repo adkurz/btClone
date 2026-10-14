@@ -6,6 +6,8 @@
 
 - [0004: Dynamic remotes and same-mode candidate mutations](0004-dynamic-remotes.md)
 
+- [0005: Crypt, OAuth and transactional dependency graphs](0005-crypt-oauth-and-dependencies.md)
+
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;
 actual acceptance evidence lives in the phase reports.

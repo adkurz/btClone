@@ -6,6 +6,7 @@ import wx
 
 from rclone_manager.domain.models import OperationError
 from rclone_manager.domain.remotes import Option, RemoteEditor, remote_name
+from rclone_manager.ui.crypt_target import CryptTarget
 from rclone_manager.ui.dialogs import show_details
 from rclone_manager.ui.option_input import OptionInput
 from rclone_manager.ui.remote_text import option_label, security_help
@@ -17,7 +18,7 @@ class RemoteForm(wx.Dialog):
     ) -> None:
         super().__init__(
             parent,
-            title=_("Edit connection") if editor.remote else _("Add connection"),
+            title=_("Edit remote") if editor.remote else _("Add remote"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.editor, self._, self.step = editor, _, 0
@@ -35,7 +36,7 @@ class RemoteForm(wx.Dialog):
             layout.Add(page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         identity = wx.BoxSizer(wx.VERTICAL)
         identity.Add(
-            wx.StaticText(self.pages[0], label=_("&Connection name")), 0, wx.ALL, 8
+            wx.StaticText(self.pages[0], label=_("&Remote name")), 0, wx.ALL, 8
         )
         self.name = wx.TextCtrl(
             self.pages[0], value=editor.remote.name if editor.remote else ""
@@ -54,15 +55,24 @@ class RemoteForm(wx.Dialog):
         notice = wx.StaticText(
             self.pages[1],
             label=_(
-                "Enter your connection details. Unchanged settings and saved passwords are kept. Open advanced settings only when needed."
+                "Enter your remote details. Unchanged settings and saved passwords are kept. Open advanced settings only when needed."
             ),
         )
         notice.Wrap(self.FromDIP(590))
         settings.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        self.crypt_target = (
+            CryptTarget(self.pages[1], editor, _)
+            if editor.provider.name == "crypt"
+            else None
+        )
+        if self.crypt_target:
+            settings.Add(self.crypt_target, 0, wx.EXPAND)
         # Construct the checkbox and advanced panel after basic controls for tab order.
         self.inputs: dict[tuple[str, str], OptionInput] = {}
         self.holders: dict[tuple[str, str], wx.Panel] = {}
         for field in editor.provider.options:
+            if self.crypt_target and field.name == "remote":
+                continue
             if not field.advanced and not field.hidden:
                 self.add_field(self.pages[1], settings, field)
         self.advanced = wx.CheckBox(self.pages[1], label=_("Schow advanced settings"))
@@ -70,6 +80,8 @@ class RemoteForm(wx.Dialog):
         self.advanced_panel = wx.Panel(self.pages[1])
         advanced_layout = wx.BoxSizer(wx.VERTICAL)
         for field in editor.provider.options:
+            if self.crypt_target and field.name == "remote":
+                continue
             if field.advanced and not field.hidden:
                 self.add_field(self.advanced_panel, advanced_layout, field)
         self.ask_all = wx.CheckBox(
@@ -83,7 +95,7 @@ class RemoteForm(wx.Dialog):
         self.pages[1].SetSizer(settings)
         review_layout = wx.BoxSizer(wx.VERTICAL)
         review_layout.Add(
-            wx.StaticText(self.pages[2], label=_("Review your connection")),
+            wx.StaticText(self.pages[2], label=_("Review your remote")),
             0,
             wx.ALL,
             8,
@@ -96,7 +108,7 @@ class RemoteForm(wx.Dialog):
         self.error = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.error.SetMinSize(self.FromDIP((-1, 55)))
         layout.Add(self.error, 0, wx.EXPAND | wx.ALL, 12)
-        help_button = wx.Button(self, label=_("Connection &help..."))
+        help_button = wx.Button(self, label=_("Remote &help..."))
         help_button.Bind(
             wx.EVT_BUTTON,
             lambda event: show_details(self, _("Remote setup help"), security_help(_)),
@@ -168,7 +180,7 @@ class RemoteForm(wx.Dialog):
         self.step = step
         titles = [
             self._("Name"),
-            self._("Connection settings"),
+            self._("Remote settings"),
             self._("Review and save"),
         ]
         self.heading.SetLabel(
@@ -184,12 +196,15 @@ class RemoteForm(wx.Dialog):
         self.error.Hide()
         self.error_label.Hide()
         self.back.Enable(step > 0)
-        self.next.SetLabel(self._("&Save connection") if step == 2 else self._("&Next"))
+        self.next.SetLabel(self._("&Save remote") if step == 2 else self._("&Next"))
         self.next.SetDefault()
         self.Layout()
         if step == 0:
             self.name.SetFocus()
         elif step == 1:
+            if self.crypt_target:
+                self.crypt_target.remote.SetFocus()
+                return
             first = next(
                 (
                     input_.control
@@ -206,6 +221,10 @@ class RemoteForm(wx.Dialog):
     def collect(self) -> None:
         parameters: dict[str, str] = {}
         removed = []
+        if self.crypt_target:
+            value = self.crypt_target.value()
+            if value != self.crypt_target.initial:
+                parameters["remote"] = value
         for (name, _variant), input_ in self.inputs.items():
             field = input_.option
             if not field.applies_to(self.variant()):
@@ -248,9 +267,7 @@ class RemoteForm(wx.Dialog):
                     if name in self.parameters
                     and input_.option.applies_to(self.variant())
                 ]
-                text = self._(
-                    "Connection: %(name)s\nStorage provider: %(provider)s"
-                ) % {
+                text = self._("Remote: %(name)s\nStorage provider: %(provider)s") % {
                     "name": self.name.GetValue(),
                     "provider": self.editor.provider.name,
                 }
@@ -274,7 +291,7 @@ class RemoteForm(wx.Dialog):
                 self.EndModal(wx.ID_OK)
         except OperationError:
             message = self._(
-                "Review the connection name and required fields, choices or numeric ranges. No changes have been saved."
+                "Review the remote name and required fields, choices or numeric ranges. No changes have been saved."
             )
             if self.invalid_input:
                 message = (

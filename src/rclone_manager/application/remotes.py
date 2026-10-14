@@ -1,20 +1,21 @@
 """Real provider discovery and revision-bound, mode-preserving remote mutations."""
 
-import re
-import time
-from dataclasses import dataclass, field, replace
+import queue
+import threading
+from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
 from rclone_manager.application.config_transactions import ConfigTransactions
 from rclone_manager.application.configurations import ConfigBindingService
+from rclone_manager.application.remote_crypt import validate_crypt
 from rclone_manager.application.remote_safety import (
-    question_supported,
     secure_options,
-    setup_supported,
 )
+from rclone_manager.application.remote_setup_state import Setup
 from rclone_manager.domain.configuration import ConfigBinding, PendingConfig
 from rclone_manager.domain.models import Issue, OperationError
+from rclone_manager.domain.remote_graph import SINGLE_TARGET, RemoteGraph
 from rclone_manager.domain.remotes import (
     Provider,
     ProviderCatalog,
@@ -28,24 +29,8 @@ from rclone_manager.infrastructure.config_files import observe
 from rclone_manager.infrastructure.config_lock import config_lease
 from rclone_manager.infrastructure.config_rc import ConfigController
 from rclone_manager.infrastructure.owned_files import dispose_leaf
-from rclone_manager.infrastructure.provider_metadata import option, providers, text
+from rclone_manager.infrastructure.provider_metadata import providers
 from rclone_manager.infrastructure.remote_repository import RemoteRepository
-
-
-@dataclass
-class Setup:
-    pending: PendingConfig
-    provider: Provider
-    name: str
-    before: dict[str, dict[str, str]] = field(repr=False)
-    parameters: dict[str, str] = field(repr=False)
-    removed: tuple[str, ...]
-    identities: tuple[tuple[str, str, str], ...]
-    ask_all: bool = False
-    question: Question | None = None
-    state: str = field(default="", repr=False)
-    started: float = field(default_factory=time.monotonic)
-    steps: int = 0
 
 
 class RemoteService:
@@ -61,6 +46,10 @@ class RemoteService:
         self.identities = RemoteRepository(self.repository)
         self.transactions = ConfigTransactions(service)
         self.setup: Setup | None = None
+        self.auth_cancel = threading.Event()
+        self.auth_urls: queue.Queue[str] = queue.Queue(maxsize=1)
+        self.auth_gate = threading.Lock()
+        self.auth_committing = threading.Event()
 
     def controller(self, binding: ConfigBinding) -> ConfigController:
         return ConfigController(
@@ -89,11 +78,13 @@ class RemoteService:
         return self.snapshot()[2]
 
     def catalog(self) -> ProviderCatalog:
-        binding = self.service.verified_active()
+        binding, _, remotes = self.snapshot()
         registry = self.registry(binding)
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        return ProviderCatalog(binding.config_id, binding.observation.sha256, registry)
+        return ProviderCatalog(
+            binding.config_id, binding.observation.sha256, registry, remotes
+        )
 
     def provider(self, binding: ConfigBinding, name: str) -> Provider:
         found = next((p for p in self.registry(binding) if p.name == name), None)
@@ -114,25 +105,9 @@ class RemoteService:
             remote_name(remote.name)
 
     def editor(self, remote: Remote, *, diagnostics: bool = False) -> RemoteEditor:
-        binding, definitions, _ = self.snapshot()
-        self.selected(remote, binding, read_only=diagnostics)
-        fields = definitions[remote.name]
-        if diagnostics:
-            return RemoteEditor(
-                remote, Provider(remote.backend, "", ()), {}, frozenset(fields)
-            )
-        provider = self.provider(binding, remote.backend)
-        # Secret/unknown options never cross into an editor's existing values.
-        values = {
-            o.name: fields[o.name]
-            for o in provider.options
-            if o.name in fields
-            and not any(p.secret for p in provider.options if p.name == o.name)
-            # Legacy URLs may carry userinfo, signed queries or path tokens even
-            # when upstream marks the option public. Keep them without display.
-            and not re.search(r"[a-z][a-z0-9+.-]*://", fields[o.name], re.I)
-        }
-        return RemoteEditor(remote, provider, values, frozenset(fields))
+        from rclone_manager.application.remote_editing import editor
+
+        return editor(self, remote, diagnostics)
 
     def begin(
         self,
@@ -143,6 +118,7 @@ class RemoteService:
         removed: tuple[str, ...] = (),
         ask_all: bool = False,
         expected_scope: tuple[str, str] | None = None,
+        acknowledge_crypt: bool = False,
     ) -> RemoteResult:
         active = self.service.verified_active()
         with config_lease(active.config_id):
@@ -160,7 +136,6 @@ class RemoteService:
             elif name in {r.name for r in remotes}:
                 raise OperationError(Issue.REMOTE_INPUT)
             provider = self.provider(binding, backend)
-            setup_supported(provider)
             existing = dict(definitions[remote.name]) if remote else {}
             for key in removed:
                 existing.pop(key, None)
@@ -181,6 +156,20 @@ class RemoteService:
                 if o.required and not ask_all and not effective.get(o.name, o.default):
                     raise OperationError(Issue.REMOTE_INPUT)
             secure_options(provider, effective)
+            if backend == "crypt":
+                validate_crypt(
+                    name,
+                    effective,
+                    definitions,
+                    self.registry(binding),
+                    set(parameters) | set(removed),
+                    acknowledge_crypt,
+                )
+            elif backend in SINGLE_TARGET:
+                RemoteGraph.build(
+                    {**definitions, name: {**effective, "type": backend}},
+                    self.registry(binding),
+                ).require_safe()
             self.transactions.backup(binding)
             pending, before = self.transactions.commit.prepare(
                 binding,
@@ -202,6 +191,8 @@ class RemoteService:
                 identities,
                 ask_all and remote is None,
             )
+            self.auth_cancel.clear()
+            self.auth_committing.clear()
             try:
                 return self._step("config/update" if remote else "config/create")
             except Exception:
@@ -216,45 +207,9 @@ class RemoteService:
         )
 
     def _step(self, route: str, answer: str | None = None) -> RemoteResult:
-        setup = self.setup
-        if setup is None:
-            raise OperationError(Issue.REMOTE_SETUP)
-        if setup.steps >= 1024 or time.monotonic() - setup.started > 600:
-            raise OperationError(Issue.TIMEOUT)
-        setup.steps += 1
-        opts: dict[str, object] = {"nonInteractive": True, "obscure": True}
-        if setup.ask_all and answer is None:
-            opts["all"] = True
-        if answer is not None:
-            opts.update({"continue": True, "state": setup.state, "result": answer})
-        values: dict[str, object] = {
-            "name": setup.name,
-            "parameters": setup.parameters,
-            "opt": opts,
-        }
-        if route == "config/create":
-            values["type"] = setup.provider.name
-        with self.controller(self.candidate(setup)).running() as rc:
-            if setup.removed and answer is None:
-                rc.call(
-                    "config/unset", {"name": setup.name, "keys": list(setup.removed)}
-                )
-            raw = rc.call(route, values)
-        state = text(raw.get("State", ""), 32768)
-        error = text(raw.get("Error", ""))
-        if state:
-            question = option(raw.get("Option"))
-            question_supported(state, question.name)
-            setup.state = state
-            # Raw rclone errors may echo credentials; expose a safe retry message.
-            setup.question = Question(
-                replace(question, default="") if question.secret else question,
-                bool(error),
-            )
-            return RemoteResult(question=setup.question)
-        if error:
-            raise OperationError(Issue.REMOTE_SETUP)
-        return self.finish(setup)
+        from rclone_manager.application.remote_continuation import step
+
+        return step(self, route, answer)
 
     def answer(self, question: Question, value: str) -> RemoteResult:
         setup = self.setup
@@ -264,6 +219,10 @@ class RemoteService:
             if question != setup.question:
                 raise OperationError(Issue.REMOTE_SETUP)
             question.option.validate(value)
+            if not question.option.name.startswith("config_"):
+                setup.changed_by_backend.add(question.option.name)
+            elif question.option.name in {"config_token", "config_verification_code"}:
+                setup.changed_by_backend.add("token")
             secure_options(
                 setup.provider,
                 {
@@ -283,6 +242,14 @@ class RemoteService:
         definitions = self.service.definitions(candidate)
         if setup.name in definitions:
             secure_options(setup.provider, definitions[setup.name])
+            if setup.provider.name in SINGLE_TARGET:
+                RemoteGraph.build(definitions, self.registry(candidate)).require_safe()
+                submitted_target = setup.parameters.get("remote")
+                if (
+                    submitted_target is not None
+                    and definitions[setup.name].get("remote") != submitted_target
+                ):
+                    raise OperationError(Issue.CONFIG_INVALID)
         if (
             candidate.observation.protection
             != setup.pending.after.observation.protection
@@ -298,10 +265,17 @@ class RemoteService:
             if (
                 key not in setup.parameters
                 and key not in setup.removed
+                and key not in setup.changed_by_backend
                 and definitions[setup.name].get(key) != value
             ):
                 raise OperationError(Issue.CONFIG_INVALID)
-        return self.publish(setup.pending, candidate, definitions, setup.identities)
+        return self.publish(
+            setup.pending,
+            candidate,
+            definitions,
+            setup.identities,
+            authorizing=setup.authorizing,
+        )
 
     def publish(
         self,
@@ -309,6 +283,8 @@ class RemoteService:
         candidate: ConfigBinding,
         definitions: dict[str, dict[str, str]],
         identities: tuple[tuple[str, str, str], ...],
+        *,
+        authorizing: bool = False,
     ) -> RemoteResult:
         if (
             candidate.observation.protection != pending.after.observation.protection
@@ -328,6 +304,10 @@ class RemoteService:
             ),
             remote_updates=identities,
         )
+        if authorizing:
+            from rclone_manager.application.remote_oauth import commit_authorization
+
+            commit_authorization(self)
         self.repository.update(pending)
         # From this point uncertainty retains the journal; abort cannot abandon a
         # commit intent. Reconciliation couples file bytes and remote UUIDs.
@@ -355,3 +335,10 @@ class RemoteService:
         from rclone_manager.application.remote_basics import basic
 
         return basic(self, action, remote, name)
+
+    def dependents(self, remote: Remote) -> tuple[str, ...]:
+        binding, definitions, _ = self.snapshot()
+        self.selected(remote, binding)
+        return RemoteGraph.build(definitions, self.registry(binding)).dependents(
+            remote.name
+        )

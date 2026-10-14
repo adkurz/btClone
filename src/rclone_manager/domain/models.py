@@ -62,6 +62,7 @@ class Issue(StrEnum):
     REMOTE_STALE = "remote_stale"
     REMOTE_CONNECTION = "remote_connection"
     REMOTE_CONTEXT = "remote_context"
+    REMOTE_CRYPT_CONFIRM = "remote_crypt_confirm"
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,8 @@
 # 0004: Dynamic remotes and same-mode candidate mutations
 
-Status: Implemented design; Phase 4 acceptance pending. Date: 2026-10-13.
+Status: Implemented; NVDA accepted by the user on 2026-10-14 under the agreed
+phase scope. Original design date: 2026-10-13. Phase 5 extensions are recorded
+in [ADR 0005](0005-crypt-oauth-and-dependencies.md).
 
 ## Decision
 
@@ -15,7 +17,8 @@ and unknown labels are explicitly identified as English. Application guidance,
 errors and keyboard actions have complete German translations.
 
 Native controls have persistent adjacent labels. A three-step assistant presents
-name, connection settings and a value-redacted review. Advanced settings start
+name, remote settings and a value-redacted review. English application text uses
+Remote/Remotes; German uses Verbindung/Verbindungen. Advanced settings start
 collapsed. Direct field edits produce only changed parameters; reverting to the
 initial value omits the field. Clearing an optional visible nonsecret stored
 value removes that option. Compact field details provide explicit removal and

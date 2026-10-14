@@ -9,8 +9,10 @@ the user on 2026-10-13. Phase 4 validation is recorded in
 Phases 1 and 2 are complete under the
 [agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
 by the user; deeper disposable Windows integration testing is deferred.
-Provider-driven remote editing is implemented in Phase 4. Crypt/browser setup
-and dependency-aware advanced changes follow in Phase 5; mounting follows later.
+Phase 4 NVDA was accepted by the user on 2026-10-14. Phase 5 implements Crypt,
+browser authorization and guarded dependency changes; new manual and live-account
+acceptance remains pending. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
+Mounting follows later.
 
 ## Run from source
 
@@ -139,21 +141,37 @@ fields and commits only after validation. Confirm the quiet window for independe
 editors/token writers. Observable conflicts block writes; uncertain outcomes retain
 the journal for configuration reconciliation. Duplicate gets a new UUID; manager
 rename retains its UUID. Wrapper/unknown dependencies conservatively block unsafe
-rename/delete. Deletion removes a definition, never cloud files. Crypt and browser
-authorization setup report the Phase 5 boundary without fake completion.
+rename/delete. Deletion removes a definition, never cloud files. Use **Dependent
+remotes** to review the verified graph. Supported crypt/alias/chunker renames
+show affected definitions and propagate references within one transaction.
+
+To add Crypt, select the `crypt` provider and choose an existing underlying remote
+and a dedicated empty directory. Enter a new password and optional separate salt,
+then review filename/directory options and the key-loss warning. Cloud encryption
+does not require configuration-file encryption. Existing plain files are not
+converted. Editing preserves blank existing secrets; key/path/filename changes
+require confirmation. A duplicate shares the same target and keys.
+
+OAuth providers use the normal setup continuation. Select browser authorization
+and confirm opening the provider page. A native status dialog stays available
+with Open in browser and Cancel. Cancellation waits for the owned worker to stop;
+tokens are committed only after successful validation and conflict checks.
+**Authorize remote again** starts the same workflow for an existing OAuth remote.
+Unknown APIs/providers fail with recovery guidance. Never put tokens in diagnostics.
 
 Right-click, Shift+F10 and Menu share the actions; empty-space actions do not use
 old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
 reload the current view. The Connections tab retains Add connection and Details
 buttons; reload is available through both menus and the keyboard shortcuts.
 See [design](docs/adr/0004-dynamic-remotes.md) and
-[new manual accessibility checks](docs/PHASE4_ACCESSIBILITY.md).
+[Phase 5 design](docs/adr/0005-crypt-oauth-and-dependencies.md), plus
+[new manual accessibility checks](docs/PHASE5_ACCESSIBILITY.md).
 
 ## Verify and build
 
 ```powershell
 uv run --locked python scripts/check.py
-uv run --locked python scripts/package.py --smoke --output-dir dist/phase3-next
+uv run --locked python scripts/package.py --smoke --output-dir dist/phase5-next
 # Optional source/wheel build, after compiling catalogs:
 uv build --no-sources
 ```
@@ -161,8 +179,8 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/RcloneManager/RcloneManager.exe`. The current verified build is
-`dist/security-coverage-2026-10-13/RcloneManager/RcloneManager.exe`; see
-[the coverage/package validation](docs/SECURITY_COVERAGE_VALIDATION.md). The earlier phase
+`dist/phase5-2026-10-14 ü/RcloneManager/RcloneManager.exe`; see
+[the Phase 5 validation](docs/PHASE5_VALIDATION.md). The earlier phase
 completion build is retained separately. Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
@@ -171,7 +189,8 @@ It includes the German catalog, dependency license notices, build manifest,
 and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
 New builds additionally include the validated [rclone compatibility policy](compatibility/README.md)
 and its build-manifest hash. The policy distinguishes historical 1.75.1 dependency
-checks from the proven 1.75.2 Phase 3 baseline; it does not impose a runtime
+checks from the proven 1.75.2 configuration, Crypt, graph and controlled OAuth
+baseline; it does not impose a runtime
 version cutoff or replace the actual executable/operation checks. Older packages
 remain historical snapshots without this new policy resource.
 It is an unsigned development artifact, not the accepted 1.0 release.

@@ -10,6 +10,7 @@ from rclone_manager.domain.remotes import ProviderCatalog, RemoteEditor, RemoteR
 from rclone_manager.ui.config_dialog import confirmation
 from rclone_manager.ui.dialogs import show_details
 from rclone_manager.ui.option_input import OptionInput
+from rclone_manager.ui.remote_advanced import RemoteAdvanced
 from rclone_manager.ui.remote_form import RemoteForm
 
 if TYPE_CHECKING:
@@ -25,6 +26,7 @@ class RemoteWorkflows:
             controller.view,
             controller._,
         )
+        self.advanced = RemoteAdvanced(self)
 
     def create(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_create"):
@@ -40,22 +42,20 @@ class RemoteWorkflows:
         dialog = wx.SingleChoiceDialog(
             self.view,
             self._(
-                "Choose the connection type. Provider descriptions supplied by rclone are in English."
+                "Choose the remote type. Provider descriptions supplied by rclone are in English."
             ),
-            self._("Choose connection type"),
+            self._("Choose remote type"),
             [f"{p.name} — {p.description}" for p in providers],
         )
         try:
             if dialog.ShowModal() == wx.ID_OK:
-                if providers[dialog.GetSelection()].name == "crypt":
-                    self.unavailable()
-                    return
                 self.form(
                     RemoteEditor(
                         None,
                         providers[dialog.GetSelection()],
                         {},
                         scope=(catalog.config_id, catalog.revision),
+                        targets=catalog.remotes,
                     )
                 )
         finally:
@@ -67,9 +67,6 @@ class RemoteWorkflows:
             return
         remote = self.view.selected()
         if remote:
-            if remote.backend == "crypt":
-                self.unavailable()
-                return
             self.owner.submit(
                 lambda: self.service.editor(remote), self.form, "configuration"
             )
@@ -92,6 +89,15 @@ class RemoteWorkflows:
         finally:
             form.dispose()
             self.view.table.SetFocus()
+        acknowledged = editor.provider.name == "crypt"
+        if acknowledged and not confirmation(
+            self.view,
+            self._("Cloud-content encryption"),
+            self._(
+                "Use a dedicated empty target directory. Existing unencrypted files are not converted. Losing crypt passwords or changing keys, target paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Save this crypt definition?"
+            ),
+        ):
+            return
         if self.consent(self._("Save remote configuration")):
             self.owner.submit(
                 lambda: self.service.begin(
@@ -102,6 +108,7 @@ class RemoteWorkflows:
                     removed,
                     ask_all,
                     editor.scope,
+                    acknowledge_crypt=acknowledged,
                 ),
                 self.completed,
                 "configuration",
@@ -111,7 +118,7 @@ class RemoteWorkflows:
         if question := result.question:
             dialog = wx.Dialog(
                 self.view,
-                title=self._("Continue connection setup"),
+                title=self._("Continue remote setup"),
                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             )
             layout = wx.BoxSizer(wx.VERTICAL)
@@ -138,6 +145,15 @@ class RemoteWorkflows:
                     wx.ALL,
                     12,
                 )
+            if question.option.name in {"config_token", "config_verification_code"}:
+                guidance = wx.StaticText(
+                    dialog,
+                    label=self._(
+                        "Paste the token or code from a trusted rclone authorization flow. This is private input; never include it in diagnostics. Use browser authorization on this computer when available."
+                    ),
+                )
+                guidance.Wrap(dialog.FromDIP(600))
+                layout.Add(guidance, 0, wx.EXPAND | wx.ALL, 12)
             control = OptionInput(
                 dialog, layout, question.option, self._, question.option.default
             )
@@ -167,6 +183,9 @@ class RemoteWorkflows:
                     "configuration",
                 )
             else:
+                if question.option.name == "config_is_local" and answer == "true":
+                    self.advanced.authorization(question, answer)
+                    return
                 self.owner.submit(
                     lambda: self.service.answer(question, answer),
                     self.completed,
@@ -216,7 +235,21 @@ class RemoteWorkflows:
             % {"name": remote.name},
         ):
             return
-        if self.consent(self._("Change remote definition")):
+        if (
+            action == "duplicate"
+            and remote.backend == "crypt"
+            and not confirmation(
+                self.view,
+                self._("Duplicate crypt remote"),
+                self._(
+                    "The duplicate will use the same target, passwords and encryption keys. It does not create an independent encrypted store. Continue?"
+                ),
+            )
+        ):
+            return
+        if action in {"rename", "delete"}:
+            self.advanced.review_change(action, remote, name)
+        elif self.consent(self._("Change remote definition")):
             self.owner.submit(
                 lambda: self.service.basic(action, remote, name),
                 self.completed,

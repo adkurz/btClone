@@ -36,11 +36,18 @@ def main(directory: str, remote_metadata: bool = False) -> int:
         remote_proof: dict[str, int] = {}
         if remote_metadata and view.state.value == "ready":
             from rclone_manager.application.remotes import RemoteService
+            from rclone_manager.domain.remote_graph import RemoteGraph
 
             remotes = RemoteService(service)
+            binding, definitions, rows = remotes.snapshot()
+            registry = remotes.registry(binding)
+            graph = RemoteGraph.build(definitions, registry)
+            graph.require_safe()
             remote_proof = {
-                "provider_count": len(remotes.registry(service.verified_active())),
-                "remote_count": len(remotes.list()),
+                "provider_count": len(registry),
+                "remote_count": len(rows),
+                "crypt_count": sum(r.backend == "crypt" for r in rows),
+                "dependency_edges": sum(t is not None for t in graph.edges.values()),
             }
         write_result(
             {

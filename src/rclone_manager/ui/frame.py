@@ -42,9 +42,11 @@ class MainFrame(wx.Frame):
         view_menu = wx.Menu()
         remote_menu = wx.Menu()
         self.remote_captions = {
-            "remote_create": _("&Add connection...\tCtrl+N"),
-            "remote_edit": _("&Edit connection...\tCtrl+E"),
-            "remote_test": _("&Test connection..."),
+            "remote_create": _("&Add remote...\tCtrl+N"),
+            "remote_edit": _("&Edit remote...\tCtrl+E"),
+            "remote_test": _("&Test remote..."),
+            "remote_authorize": _("Authorize remote &again..."),
+            "remote_dependencies": _("Dependent re&motes..."),
             "remote_duplicate": _("D&uplicate remote..."),
             "remote_rename": _("&Rename remote..."),
             "remote_delete": _("&Delete remote..."),

@@ -1,0 +1,97 @@
+# 0005: Crypt, OAuth and transactional dependency graphs
+
+Status: Implemented design; Phase 5 acceptance pending. Date: 2026-10-14.
+
+## Crypt and references
+
+Provider metadata still comes from the selected external binary. Native Crypt
+setup selects an existing named remote and a directory; imported absolute local
+targets can be retained. Password and salt never populate editor fields. Creating
+Crypt or changing its keys/path/filename settings requires an explicit warning
+and confirmation. A dedicated empty target is recommended; existing unencrypted
+files are not converted. Configuration encryption and cloud-content encryption
+are separate. Plaintext configurations never require the unlock credential store.
+Disabling data encryption and accepting bad encrypted blocks are rejected.
+
+The graph understands the tested single-target `remote` semantics of crypt,
+alias and chunker. It preserves case-sensitive names, paths and all other fields.
+Unrecognized providers, virtual wrappers, inline backend expressions, additional
+relationship fields, missing targets and cycles retain uncertainty and block
+destructive changes. Nested relationships are traversed without Python recursion.
+Connection tests validate trust for every underlying backend before contact.
+Reference scanning uses literal colon positions and at most 256 preceding
+characters, with a shared limit of 1,048,576 marker/suffix checks per graph.
+This permits ordinary token-bearing configurations without repeated-prefix
+regex backtracking; excessive complexity blocks mutation. Test coverage includes
+100 ordinary token-bearing definitions and hostile long-prefix/budget inputs.
+
+Renames show dependent names for confirmation and update every direct reference
+on the same-mode candidate. Deleting a referenced definition is prohibited.
+Clones preserve keys and references but receive a new manager UUID; the UI warns
+that a Crypt clone is the same encrypted store. A rename retains its UUID.
+Future profile references must use these immutable config-scoped UUIDs; this
+phase introduces no profiles, mounts or jobs and therefore has no persisted
+profile references to migrate. Never create a parallel name-based identity store.
+
+All operations reuse the restricted candidate, same-mode backup, held target,
+observable-revision comparison, durable commit intent and exact-byte recovery
+from ADRs 0003/0004. Definitions and manager identities finish in the same SQLite
+transaction. No stale full-file restore is performed on failure. Independent
+writers must stop during the confirmed commit window; application locks are
+not a universal cross-process transaction protocol.
+
+## OAuth
+
+Use rclone's provider-driven noninteractive continuation rather than implementing
+provider OAuth or injecting an authorization success. Browser consent starts an
+authenticated async `config/update` on the restricted candidate. The controller
+remains alive until its job finishes. Poll `job/status` and `config/oauthstatus`
+against that exact owned controller/job/executeId. Missing APIs fail honestly.
+
+Rclone receives `config_auth_no_browser` only on the candidate. The GUI launches
+only the validated `http://127.0.0.1:53682/auth?state=...` URL from the controller's
+OAuth status. The selected rclone treats `config_` inputs as ephemeral; the
+no-browser setting stays in its in-memory mapper and is not stored. Existing
+unknown fields therefore remain untouched. Rclone handles
+callback state verification, token exchange and the provider's browser flow.
+The native dialog shows measured running/waiting state, offers reopening and
+cancellation, and stays open until the worker actually stops. The user-visible
+setup lifetime is bounded to ten minutes, with separately bounded RC requests.
+Closing/cancelling terminates only the owned Windows Job and private helper tree.
+The user's browser is launched by wx outside that process tree.
+Cancellation remains available through token exchange and candidate validation.
+A short pure-state lock linearizes cancellation against the start of publication;
+no I/O is performed under that lock. Before publication, even a late cancellation
+discards the candidate. Once saving starts, the dialog disables cancellation and
+awaits the verified save/recovery outcome. It never attempts to undo a live commit.
+
+No authorization code, token, client secret, upstream error, encoded authorize
+command or generated token help/default goes into diagnostics. Private token/code
+input uses native password controls. CLI values and environment never carry
+backend secrets. Child diagnostic output is discarded with a strict byte bound.
+Password answers in rclone's all-options continuation require an obscured value:
+the worker sends the clear answer through authenticated `core/obscure` JSON,
+validates its bounded response, and passes only the encoded answer to the next
+step. Encoding failure abandons the candidate. Obscuring is rclone's storage
+format, not configuration encryption. Real FTP authentication verifies this
+continuation in both configuration protection modes.
+Reauthorization uses the same candidate/continuation workflow. Successful OAuth
+may replace the selected token; omitted unrelated fields and other remotes must
+match the original snapshot. External changes abort publication instead of
+restoring old tokens. Lost unlock credentials abort without protection downgrade.
+HTTP auth/token endpoints are permitted only for loopback fixtures; real endpoints
+require HTTPS. Plaintext token persistence is the authorized rclone-config exception.
+
+## Evidence and limitations
+
+Actual rclone 1.75.2 Crypt local/WebDAV content round trips and controlled OAuth
+peers are integration evidence. Controlled peers do not establish a live provider
+account's login, refresh, expiry or page accessibility. Native control/event-loop
+tests do not establish physical-keyboard NVDA or JAWS acceptance. See
+[Phase 5 validation](../PHASE5_VALIDATION.md).
+
+API references checked against the selected version:
+[OAuth continuation and status](https://github.com/rclone/rclone/blob/v1.75.2/lib/oauthutil/oauthutil.go),
+[configuration RC](https://github.com/rclone/rclone/blob/v1.75.2/fs/config/rc.go),
+[async jobs](https://rclone.org/rc/#running-asynchronous-jobs-with-_async--true),
+[Crypt](https://rclone.org/crypt/).

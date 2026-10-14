@@ -109,3 +109,24 @@ identities together with the config binding/journal. No option values enter it.
 Native Remotes, forms and thin workflows use the existing single worker/result
 queue; they never run filesystem, network, vault or process work on the GUI thread.
 See [ADR 0004](adr/0004-dynamic-remotes.md).
+
+## Phase 5 advanced remote boundaries
+
+`domain/remote_graph.py` owns exact single-target dependencies, bounded traversal,
+cycle/uncertainty rejection and reference rewriting. `remote_crypt.py` validates
+targets, supported encryption choices and confirmation. `remote_editing.py`
+builds redacted models, including inline-backend credential rejection, and
+`remote_setup_state.py` holds only the in-memory continuation. The existing
+service, journal, database connection owner and Windows lease are retained.
+`remote_continuation.py` executes one bounded provider step using that same
+owner. Passwords from rclone's all-options continuation use its authenticated
+`core/obscure` API before direct result storage; obfuscation is not encryption.
+
+`remote_oauth.py` adapts rclone continuations to `oauth_jobs.py`, which observes
+one owned async controller/job and discards child diagnostics. Rclone implements
+callback state checking and token exchange. A bounded URL mailbox and scoped
+cancellation event cross the worker boundary. `ui/remote_advanced.py`,
+`crypt_target.py` and `oauth_dialog.py` implement native review, selection and
+progress on the GUI thread. The browser is launched outside the owned child Job.
+No new worker pool, secret database, token log or provider OAuth framework exists.
+See [ADR 0005](adr/0005-crypt-oauth-and-dependencies.md).

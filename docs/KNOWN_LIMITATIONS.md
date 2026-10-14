@@ -5,9 +5,9 @@ The catalog-recovery defect is fixed. Accessibility was accepted by the user;
 deeper testing and disposable Windows integration were explicitly deferred.
 
 The compact installation layout and Phase 3 live tests/NVDA were accepted by
-the user on 2026-10-13. The new Phase 4 view/forms have separate manual checks in
-[Phase 4 accessibility](PHASE4_ACCESSIBILITY.md); prior acceptance does not prove
-these new workflows.
+the user on 2026-10-13. Phase 4 NVDA was confirmed on 2026-10-14. New Phase 5
+Crypt/OAuth/dependency workflows have separate pending manual and live-account
+checks in [Phase 5 evidence](PHASE5_VALIDATION.md).
 
 - User accessibility acceptance is recorded separately from agent verification.
   Detailed screen-reader/scaling/high-contrast results were not supplied; deeper
@@ -39,7 +39,7 @@ these new workflows.
   from fresh-login, other-account and clean-machine acceptance.
 - The labeled build-environment SBOM includes development tools; it does not
   imply that all listed tools ship in the standalone application.
-- Bandit reports seven reviewed low-severity subprocess/hash hints, with no
+- Bandit reports eight reviewed low-severity hints, with no
   medium/high finding. See the phase report for rationale.
 - Phase 2 real WinFsp installation/UAC/license/cancel/rollback/reboot acceptance
   requires disposable Windows environments and was explicitly deferred by the
@@ -53,7 +53,7 @@ these new workflows.
 - Network verification is intentionally strict: no environment proxies, alternate
   hosts, insecure TLS, trust-offline fallback or automatic source/version updates.
   Enterprise proxy-only environments may require manual dependency installation.
-- Phase 3 live/NVDA acceptance is recorded from the user. Phase 4's new
+- Phase 3 and Phase 4 NVDA acceptance is recorded from the user. New Phase 5
   physical-keyboard NVDA/JAWS, scaling/high contrast, fresh login and clean-machine
   checks remain pending. Native link creation is unavailable on this host and
   skips explicitly. See [Phase 4 evidence](PHASE4_VALIDATION.md).
@@ -75,10 +75,11 @@ these new workflows.
   remain available for encrypted backups and external copies. No password transfer
   or automatic cross-account recovery is provided. Password recovery display is
   explicit; secure erasure of Python memory or old plaintext copies is not promised.
-- Phase 4 implements dynamic provider-driven CRUD and real connection tests.
-  Unknown wrappers/relationships conservatively block duplicate/rename/delete.
-  Crypt setup/editing, browser authorization and dependency propagation require
-  Phase 5; existing definitions are preserved. Unknown upstream option help
+- Phase 5 implements Crypt and exact single-target crypt/alias/chunker graphs.
+  Unknown wrappers/relationships, inline backends, cycles and missing targets
+  conservatively block destructive changes. OAuth is implemented through rclone;
+  controlled peers prove integration, while live provider-account/refresh and
+  browser-page accessibility acceptance remain unrun. Unknown upstream option help
   remains explicitly English. Read-only sources allow details/reload/testing.
 - Connection tests use a same-mode isolated snapshot, preserve the original and
   discard snapshot token updates. Config-directory macro references are deferred

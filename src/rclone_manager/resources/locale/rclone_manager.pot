@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rclone Manager 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-13 23:18+0200\n"
+"POT-Creation-Date: 2026-10-14 19:12+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:167 ui/controller.py:478
+#: main.py:167 ui/controller.py:480
 msgid "Error"
 msgstr ""
 
@@ -28,7 +28,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:172 ui/controller.py:481
+#: main.py:172 ui/controller.py:483
 msgid "Details"
 msgstr ""
 
@@ -552,48 +552,48 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:255 ui/frame.py:96
+#: ui/controller.py:257 ui/frame.py:98
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:331
+#: ui/controller.py:333
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:365
+#: ui/controller.py:367
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:388
+#: ui/controller.py:390
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:389
+#: ui/controller.py:391
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:408
+#: ui/controller.py:410
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:409
+#: ui/controller.py:411
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:443
+#: ui/controller.py:445
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 
-#: ui/controller.py:480
+#: ui/controller.py:482
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:492
+#: ui/controller.py:494
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:494
+#: ui/controller.py:496
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -601,7 +601,7 @@ msgid ""
 " and errors."
 msgstr ""
 
-#: ui/controller.py:497
+#: ui/controller.py:499
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -611,12 +611,36 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:499
+#: ui/controller.py:501
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:510
+#: ui/controller.py:512
 msgid "Closing; waiting for the current check to stop..."
+msgstr ""
+
+#: ui/crypt_target.py:20
+msgid "&Underlying remote"
+msgstr ""
+
+#: ui/crypt_target.py:24
+msgid "Keep existing target"
+msgstr ""
+
+#: ui/crypt_target.py:26
+msgid "Choose an existing remote"
+msgstr ""
+
+#: ui/crypt_target.py:36
+msgid "&Directory within the underlying remote"
+msgstr ""
+
+#: ui/crypt_target.py:46
+msgid ""
+"Crypt encrypts cloud content. Configuration-file encryption is a separate"
+" setting. Use a dedicated empty directory: existing unencrypted files are"
+" not converted. Losing passwords or changing keys, paths or filename "
+"settings can make existing files inaccessible."
 msgstr ""
 
 #: ui/dependencies_dialog.py:14
@@ -659,7 +683,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:119
+#: ui/dependencies_dialog.py:44 ui/frame.py:121
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -747,137 +771,145 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/frame.py:36 ui/remote_controller.py:211
+#: ui/frame.py:36 ui/remote_controller.py:219
 msgid "Remotes"
 msgstr ""
 
 #: ui/frame.py:45
-msgid "&Add connection...\tCtrl+N"
+msgid "&Add remote...\tCtrl+N"
 msgstr ""
 
 #: ui/frame.py:46
-msgid "&Edit connection...\tCtrl+E"
+msgid "&Edit remote...\tCtrl+E"
 msgstr ""
 
 #: ui/frame.py:47
-msgid "&Test connection..."
+msgid "&Test remote..."
 msgstr ""
 
 #: ui/frame.py:48
-msgid "D&uplicate remote..."
+msgid "Authorize remote &again..."
 msgstr ""
 
 #: ui/frame.py:49
-msgid "&Rename remote..."
+msgid "Dependent re&motes..."
 msgstr ""
 
 #: ui/frame.py:50
-msgid "&Delete remote..."
+msgid "D&uplicate remote..."
 msgstr ""
 
 #: ui/frame.py:51
-msgid "Remote &details..."
+msgid "&Rename remote..."
 msgstr ""
 
 #: ui/frame.py:52
+msgid "&Delete remote..."
+msgstr ""
+
+#: ui/frame.py:53
+msgid "Remote &details..."
+msgstr ""
+
+#: ui/frame.py:54
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:57
+#: ui/frame.py:59
 msgid "E&xit\tAlt+F4"
 msgstr ""
 
-#: ui/frame.py:58
+#: ui/frame.py:60
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:59
+#: ui/frame.py:61
 msgid "&Configuration..."
 msgstr ""
 
-#: ui/frame.py:60
+#: ui/frame.py:62
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:61
+#: ui/frame.py:63
 msgid "&Preferences\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:62
+#: ui/frame.py:64
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:63 ui/frame.py:133
+#: ui/frame.py:65 ui/frame.py:135
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:68
+#: ui/frame.py:70
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:69
+#: ui/frame.py:71
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:73
+#: ui/frame.py:75
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:75
+#: ui/frame.py:77
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:76
+#: ui/frame.py:78
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:77
+#: ui/frame.py:79
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:78
+#: ui/frame.py:80
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:79
+#: ui/frame.py:81
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:115
+#: ui/frame.py:117
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:118
+#: ui/frame.py:120
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:129
+#: ui/frame.py:131
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr ""
 
-#: ui/frame.py:138
+#: ui/frame.py:140
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:153
+#: ui/frame.py:155
 msgid "Recent activity (selectable; newest entries at the end)"
 msgstr ""
 
-#: ui/frame.py:169
+#: ui/frame.py:171
 msgid "&Interface language"
 msgstr ""
 
-#: ui/frame.py:175
+#: ui/frame.py:177
 msgid "System default"
 msgstr ""
 
-#: ui/frame.py:183
+#: ui/frame.py:185
 msgid ""
 "Language changes apply after you close and reopen the application. It "
 "will not restart automatically."
 msgstr ""
 
-#: ui/frame.py:187
+#: ui/frame.py:189
 msgid "&Save preferences"
 msgstr ""
 
@@ -996,8 +1028,8 @@ msgstr ""
 
 #: ui/messages.py:11
 msgid ""
-"The isolated connection test would change RCLONE_CONFIG_DIR semantics. "
-"Review relative configuration references before testing. The original "
+"The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review"
+" relative configuration references before testing. The original "
 "configuration was preserved."
 msgstr ""
 
@@ -1023,79 +1055,86 @@ msgstr ""
 
 #: ui/messages.py:23
 msgid ""
-"This remote change is blocked because a wrapper, dependent remote or "
-"unknown relationship is present. Review dependencies; advanced "
-"relationship changes are implemented in the next phase."
+"This change is blocked by dependent remotes, a cycle, a missing target or"
+" unknown wrapper semantics. Remove dependencies before deleting; "
+"supported renames update references together."
 msgstr ""
 
 #: ui/messages.py:26
 msgid ""
-"This backend needs crypt, browser authorization or external-command setup"
-" that is not available in this phase. Setup was not completed and the "
-"live configuration was preserved."
+"Crypt creation or changes to keys, paths and filename settings require "
+"confirmation because existing files can become inaccessible. Review the "
+"cloud-content encryption warning."
 msgstr ""
 
 #: ui/messages.py:29
+msgid ""
+"The selected backend or rclone API does not support this operation "
+"safely. External-command setup and unknown dependency semantics remain "
+"unavailable. The original configuration was preserved."
+msgstr ""
+
+#: ui/messages.py:32
 msgid ""
 "Backend setup could not be validated. The original configuration is "
 "preserved; reconcile any retained transaction before retrying."
 msgstr ""
 
-#: ui/messages.py:32
+#: ui/messages.py:35
 msgid ""
 "The selected remote belongs to another configuration or an earlier file "
 "revision. Reload remotes and review the current selection before changing"
 " it."
 msgstr ""
 
-#: ui/messages.py:35
+#: ui/messages.py:38
 msgid ""
 "This private copy would change configuration-directory references. Use "
 "the original in place, or review and explicitly adjust those references "
 "in rclone before importing. The source was preserved."
 msgstr ""
 
-#: ui/messages.py:38
+#: ui/messages.py:41
 msgid ""
 "The configuration file is missing. Preserve its binding and backups; "
 "choose another existing file or restore a verified backup. No empty "
 "replacement was created."
 msgstr ""
 
-#: ui/messages.py:41
+#: ui/messages.py:44
 msgid ""
 "The configuration format or rclone validation failed. A failed unlock "
 "does not prove plaintext. Preserve the file, check the existing password "
 "and selected rclone, or restore a verified backup."
 msgstr ""
 
-#: ui/messages.py:44
+#: ui/messages.py:47
 msgid ""
 "The encrypted configuration could not be unlocked. Recover or register "
 "its existing password; the file and protection have been preserved."
 msgstr ""
 
-#: ui/messages.py:47
+#: ui/messages.py:50
 msgid ""
 "The configuration, source path or transaction candidate changed. Reload "
 "and review it before retrying. Newer bytes have not been rolled back."
 msgstr ""
 
-#: ui/messages.py:50
+#: ui/messages.py:53
 msgid ""
 "Configuration access failed or its path is unsafe. Check local file and "
 "directory permissions, close independent writers, or choose an optional "
 "private copy. Existing permissions were not rewritten."
 msgstr ""
 
-#: ui/messages.py:53
+#: ui/messages.py:56
 msgid ""
 "Rclone reported a memory-only or unsupported configuration location. "
 "Choose a persistent existing local file explicitly; shell profiles are "
 "never executed for discovery."
 msgstr ""
 
-#: ui/messages.py:56
+#: ui/messages.py:59
 msgid ""
 "Configuration recovery is required. Preserve configurations.sqlite3, "
 "config-backups and config-transactions. Reconcile the transaction or "
@@ -1103,7 +1142,7 @@ msgid ""
 "repeated."
 msgstr ""
 
-#: ui/messages.py:59
+#: ui/messages.py:62
 msgid ""
 "Windows Credential Manager could not complete the requested operation. "
 "Repair same-user access and retry or register the existing password. No "
@@ -1111,142 +1150,142 @@ msgid ""
 "available."
 msgstr ""
 
-#: ui/messages.py:62
+#: ui/messages.py:65
 msgid ""
 "The authenticated local rclone controller failed. Check the selected "
 "compatible executable and configuration, then retry. No unauthenticated "
 "fallback was started."
 msgstr ""
 
-#: ui/messages.py:64
+#: ui/messages.py:67
 msgid "No error."
 msgstr ""
 
-#: ui/messages.py:66
+#: ui/messages.py:69
 msgid ""
 "The dependency is missing. Browse for rclone or open the official "
 "instructions, then check again."
 msgstr ""
 
-#: ui/messages.py:69
+#: ui/messages.py:72
 msgid ""
 "Choose an absolute local path to an existing executable. Network paths "
 "are not supported."
 msgstr ""
 
-#: ui/messages.py:72
+#: ui/messages.py:75
 msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
 msgstr ""
 
-#: ui/messages.py:75
+#: ui/messages.py:78
 msgid ""
 "The program did not report a valid Windows x64 rclone version. Choose "
 "another executable."
 msgstr ""
 
-#: ui/messages.py:78
+#: ui/messages.py:81
 msgid "The dependency check timed out. Check the executable and try again."
 msgstr ""
 
-#: ui/messages.py:81
+#: ui/messages.py:84
 msgid ""
 "The operation was cancelled. Existing installations and preferences were "
 "preserved."
 msgstr ""
 
-#: ui/messages.py:84
+#: ui/messages.py:87
 msgid "The program produced too much output. Choose a valid rclone executable."
 msgstr ""
 
-#: ui/messages.py:87
+#: ui/messages.py:90
 msgid "The executable changed during verification. Check again before using it."
 msgstr ""
 
-#: ui/messages.py:90
+#: ui/messages.py:93
 msgid ""
 "The dependency could not be checked. Verify file access and installation,"
 " then try again."
 msgstr ""
 
-#: ui/messages.py:93
+#: ui/messages.py:96
 msgid ""
 "Settings could not be read or saved safely. Preserve the settings "
 "directory and backups; check permissions or restore a known-good copy "
 "while the application is closed."
 msgstr ""
 
-#: ui/messages.py:96
+#: ui/messages.py:99
 msgid "The operation failed unexpectedly. Review Activity and try again."
 msgstr ""
 
-#: ui/messages.py:99
+#: ui/messages.py:102
 msgid ""
 "The running application could not be activated. Check its window or wait "
 "for it to finish starting, then try again. A second instance has not been"
 " opened."
 msgstr ""
 
-#: ui/messages.py:102
+#: ui/messages.py:105
 msgid ""
 "The verified download could not complete. Check your connection or use an"
 " existing installation. No installer was started; retry when ready."
 msgstr ""
 
-#: ui/messages.py:105
+#: ui/messages.py:108
 msgid ""
 "The artifact or source manifest failed verification. No installer was "
 "started. Preserve the safe error code and obtain a reviewed application "
 "update; do not bypass verification."
 msgstr ""
 
-#: ui/messages.py:108
+#: ui/messages.py:111
 msgid ""
 "The archive contains an invalid or unsafe layout. No executable was "
 "installed. Use an existing verified installation or a reviewed "
 "application update."
 msgstr ""
 
-#: ui/messages.py:111
+#: ui/messages.py:114
 msgid ""
 "The installer signature or publisher failed verification. The installer "
 "was not started. Use only the reviewed official release."
 msgstr ""
 
-#: ui/messages.py:114
+#: ui/messages.py:117
 msgid ""
 "Windows could not establish installer trust or revocation status. The "
 "installer was not started. Check network access and Windows certificate "
 "services, then retry."
 msgstr ""
 
-#: ui/messages.py:117
+#: ui/messages.py:120
 msgid ""
 "The installation destination already exists or could not be used safely. "
 "It was not overwritten. Browse for an existing executable or check "
 "directory permissions."
 msgstr ""
 
-#: ui/messages.py:120
+#: ui/messages.py:123
 msgid ""
 "An existing installation or uncertain dependency state prevents assisted "
 "installation. Select the existing executable or use its original "
 "installer or package manager for repair."
 msgstr ""
 
-#: ui/messages.py:123
+#: ui/messages.py:126
 msgid ""
 "Windows elevation was declined. The installer was not started. Try again "
 "only when you want to authorize the official installer."
 msgstr ""
 
-#: ui/messages.py:126
+#: ui/messages.py:129
 msgid ""
 "Windows Installer did not complete successfully. Review its own message "
 "and check dependencies again. Existing installations and preferences were"
 " not overwritten by the manager."
 msgstr ""
 
-#: ui/messages.py:129
+#: ui/messages.py:132
 msgid ""
 "The installation outcome is unknown. Evidence was retained and automatic "
 "installation is blocked. Finish the original Windows installer and "
@@ -1254,73 +1293,115 @@ msgid ""
 "installation journal for recovery."
 msgstr ""
 
-#: ui/messages.py:132
+#: ui/messages.py:135
 msgid ""
 "Owned staging could not be cleaned safely. It was retained. Close other "
 "programs using it, preserve the installation journal, and check again; do"
 " not delete unrelated files."
 msgstr ""
 
-#: ui/messages.py:140
+#: ui/messages.py:143
 msgid "Not checked"
 msgstr ""
 
-#: ui/messages.py:141
+#: ui/messages.py:144
 msgid "Missing"
 msgstr ""
 
-#: ui/messages.py:142
+#: ui/messages.py:145
 msgid "Verified for dependency discovery"
 msgstr ""
 
-#: ui/messages.py:143
+#: ui/messages.py:146
 msgid "Invalid"
 msgstr ""
 
-#: ui/messages.py:144
+#: ui/messages.py:147
 msgid "Check failed"
 msgstr ""
 
-#: ui/messages.py:150
+#: ui/messages.py:153
 msgid "Application started."
 msgstr ""
 
-#: ui/messages.py:151
+#: ui/messages.py:154
 msgid "Dependency check completed."
 msgstr ""
 
-#: ui/messages.py:152
+#: ui/messages.py:155
 msgid "The verified rclone selection was saved."
 msgstr ""
 
-#: ui/messages.py:153
+#: ui/messages.py:156
 msgid "The dependency installation offer was reviewed."
 msgstr ""
 
-#: ui/messages.py:154
+#: ui/messages.py:157
 msgid "Dependency installation completed and was verified."
 msgstr ""
 
-#: ui/messages.py:156
+#: ui/messages.py:159
 msgid ""
 "Preferences saved. Language changes apply after you close and reopen the "
 "application."
 msgstr ""
 
-#: ui/messages.py:158
+#: ui/messages.py:161
 msgid "An operation failed."
 msgstr ""
 
-#: ui/messages.py:160
+#: ui/messages.py:163
 msgid ""
 "The German catalog is missing or damaged. English is being used. Repair "
 "the application resources."
 msgstr ""
 
-#: ui/messages.py:163
+#: ui/messages.py:166
 msgid ""
 "A configuration operation completed. Review Configuration for its current"
 " source, protection and recovery status."
+msgstr ""
+
+#: ui/oauth_dialog.py:18 ui/remote_advanced.py:92
+msgid "Browser authorization"
+msgstr ""
+
+#: ui/oauth_dialog.py:24
+msgid "Authorization status"
+msgstr ""
+
+#: ui/oauth_dialog.py:28
+msgid ""
+"Waiting for rclone to start browser authorization. Complete the "
+"provider's sign-in in your browser, then return here. Provider pages may "
+"have their own accessibility limitations. The original configuration "
+"remains unchanged until validation and save finish."
+msgstr ""
+
+#: ui/oauth_dialog.py:33
+msgid "&Open authorization in browser"
+msgstr ""
+
+#: ui/oauth_dialog.py:36 ui/remote_form.py:121
+msgid "&Cancel"
+msgstr ""
+
+#: ui/oauth_dialog.py:57
+msgid ""
+"Cancellation requested. Waiting for the owned authorization process to "
+"stop."
+msgstr ""
+
+#: ui/oauth_dialog.py:61 ui/oauth_dialog.py:70
+msgid ""
+"Authorization has finished and saving has started. Waiting for the "
+"verified save outcome; cancellation is no longer available."
+msgstr ""
+
+#: ui/oauth_dialog.py:83
+msgid ""
+"Authorization is running. Complete sign-in in your browser. This setup "
+"expires ten minutes after it began."
 msgstr ""
 
 #: ui/option_input.py:30
@@ -1386,7 +1467,45 @@ msgstr ""
 msgid "Saved value will be removed."
 msgstr ""
 
-#: ui/remote_controller.py:91
+#: ui/remote_advanced.py:32
+msgid "Authorize remote again"
+msgstr ""
+
+#: ui/remote_advanced.py:48
+msgid "Dependent remotes"
+msgstr ""
+
+#: ui/remote_advanced.py:51
+msgid "No dependent remotes in this verified configuration revision."
+msgstr ""
+
+#: ui/remote_advanced.py:70
+msgid "Rename dependent remote graph"
+msgstr ""
+
+#: ui/remote_advanced.py:72
+#, python-format
+msgid ""
+"Renaming %(name)s also updates references in these dependent remotes:\n"
+"%(remotes)s\n"
+"\n"
+"Definitions and manager identities are committed together. Cloud files "
+"and encryption keys are preserved. Continue?"
+msgstr ""
+
+#: ui/remote_advanced.py:78 ui/remote_workflows.py:252
+msgid "Change remote definition"
+msgstr ""
+
+#: ui/remote_advanced.py:94
+msgid ""
+"Open the provider's sign-in in your browser? Tokens are saved only after "
+"rclone completes authorization and the original configuration is checked "
+"for external changes. Cancellation or timeout before saving preserves the"
+" original."
+msgstr ""
+
+#: ui/remote_controller.py:99
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -1394,51 +1513,51 @@ msgid ""
 "Configuration protection: %(protection)s"
 msgstr ""
 
-#: ui/remote_controller.py:106
+#: ui/remote_controller.py:114
 msgid ""
-"This configuration is read-only. Details, reload and connection tests "
-"remain available; configuration changes are disabled."
+"This configuration is read-only. Details, reload and remote tests remain "
+"available; configuration changes are disabled."
 msgstr ""
 
-#: ui/remote_controller.py:112 ui/remotes_panel.py:22
+#: ui/remote_controller.py:120 ui/remotes_panel.py:22
 msgid ""
 "Select a ready configuration through Tools > Configuration, then reload "
 "remotes."
 msgstr ""
 
-#: ui/remote_controller.py:138
+#: ui/remote_controller.py:146
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
 msgstr ""
 
-#: ui/remote_controller.py:140
-msgid "Read-only connection test"
+#: ui/remote_controller.py:148
+msgid "Read-only remote test"
 msgstr ""
 
-#: ui/remote_controller.py:150
+#: ui/remote_controller.py:158
 msgid "FTP transport"
 msgstr ""
 
-#: ui/remote_controller.py:152
+#: ui/remote_controller.py:160
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
 "transport?"
 msgstr ""
 
-#: ui/remote_controller.py:167
-msgid "Connection test result"
+#: ui/remote_controller.py:175
+msgid "Remote test result"
 msgstr ""
 
-#: ui/remote_controller.py:168
+#: ui/remote_controller.py:176
 #, python-format
 msgid ""
-"Connection: %(name)s\n"
+"Remote: %(name)s\n"
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:213
+#: ui/remote_controller.py:221
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -1448,130 +1567,126 @@ msgid ""
 "Enter: review selected remote details\n"
 "F1: this help\n"
 "\n"
-"Connection tests list one directory without recursion. Empty directories "
-"are valid. Configuration changes retain a backup with the same protection"
-" mode."
+"Remote tests list one directory without recursion. Empty directories are "
+"valid. Configuration changes retain a backup with the same protection "
+"mode."
 msgstr ""
 
-#: ui/remote_form.py:20
-msgid "Edit connection"
+#: ui/remote_form.py:21
+msgid "Edit remote"
 msgstr ""
 
-#: ui/remote_form.py:20
-msgid "Add connection"
+#: ui/remote_form.py:21
+msgid "Add remote"
 msgstr ""
 
-#: ui/remote_form.py:38
-msgid "&Connection name"
+#: ui/remote_form.py:39
+msgid "&Remote name"
 msgstr ""
 
-#: ui/remote_form.py:47
+#: ui/remote_form.py:48
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr ""
 
-#: ui/remote_form.py:57
+#: ui/remote_form.py:58
 msgid ""
-"Enter your connection details. Unchanged settings and saved passwords are"
-" kept. Open advanced settings only when needed."
+"Enter your remote details. Unchanged settings and saved passwords are "
+"kept. Open advanced settings only when needed."
 msgstr ""
 
-#: ui/remote_form.py:68
+#: ui/remote_form.py:78
 msgid "Schow advanced settings"
 msgstr ""
 
-#: ui/remote_form.py:76
+#: ui/remote_form.py:88
 msgid "Ask additional provider questions"
 msgstr ""
 
-#: ui/remote_form.py:86
-msgid "Review your connection"
+#: ui/remote_form.py:98
+msgid "Review your remote"
 msgstr ""
 
-#: ui/remote_form.py:94
+#: ui/remote_form.py:106
 msgid "Validation details"
 msgstr ""
 
-#: ui/remote_form.py:99
-msgid "Connection &help..."
+#: ui/remote_form.py:111
+msgid "Remote &help..."
 msgstr ""
 
-#: ui/remote_form.py:102
+#: ui/remote_form.py:114
 msgid "Remote setup help"
 msgstr ""
 
-#: ui/remote_form.py:107
+#: ui/remote_form.py:119
 msgid "&Back"
 msgstr ""
 
-#: ui/remote_form.py:108 ui/remote_form.py:187
+#: ui/remote_form.py:120 ui/remote_form.py:199
 msgid "&Next"
 msgstr ""
 
-#: ui/remote_form.py:109
-msgid "&Cancel"
-msgstr ""
-
-#: ui/remote_form.py:170 ui/remotes_panel.py:35
+#: ui/remote_form.py:182 ui/remotes_panel.py:35
 msgid "Name"
 msgstr ""
 
-#: ui/remote_form.py:171
-msgid "Connection settings"
+#: ui/remote_form.py:183
+msgid "Remote settings"
 msgstr ""
 
-#: ui/remote_form.py:172
+#: ui/remote_form.py:184
 msgid "Review and save"
 msgstr ""
 
-#: ui/remote_form.py:175
+#: ui/remote_form.py:187
 #, python-format
 msgid "Step %(number)s of 3: %(title)s"
 msgstr ""
 
-#: ui/remote_form.py:187
-msgid "&Save connection"
+#: ui/remote_form.py:199
+msgid "&Save remote"
 msgstr ""
 
-#: ui/remote_form.py:252
+#: ui/remote_form.py:270
 #, python-format
 msgid ""
-"Connection: %(name)s\n"
+"Remote: %(name)s\n"
 "Storage provider: %(provider)s"
 msgstr ""
 
-#: ui/remote_form.py:257
+#: ui/remote_form.py:274
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:259
+#: ui/remote_form.py:276
 msgid "None; existing values or defaults are kept"
 msgstr ""
 
-#: ui/remote_form.py:261
+#: ui/remote_form.py:278
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:262
+#: ui/remote_form.py:279
 msgid "None"
 msgstr ""
 
-#: ui/remote_form.py:266
+#: ui/remote_form.py:283
 msgid "Additional provider questions will follow after saving."
 msgstr ""
 
-#: ui/remote_form.py:269
+#: ui/remote_form.py:286
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
 msgstr ""
 
-#: ui/remote_form.py:277
+#: ui/remote_form.py:294
 msgid ""
-"Review the connection name and required fields, choices or numeric "
-"ranges. No changes have been saved."
+"Review the remote name and required fields, choices or numeric ranges. No"
+" changes have been saved."
 msgstr ""
 
 #: ui/remote_text.py:10
@@ -1662,143 +1777,187 @@ msgstr ""
 msgid "Disable certificate validation"
 msgstr ""
 
+#: ui/remote_text.py:33
+msgid "OAuth client ID"
+msgstr ""
+
+#: ui/remote_text.py:34
+msgid "OAuth client secret"
+msgstr ""
+
 #: ui/remote_text.py:35
+msgid "Use browser authorization"
+msgstr ""
+
+#: ui/remote_text.py:36
+msgid "Replace existing authorization"
+msgstr ""
+
+#: ui/remote_text.py:37
+msgid "Authorization token (private input)"
+msgstr ""
+
+#: ui/remote_text.py:38
+msgid "Authorization code (private input)"
+msgstr ""
+
+#: ui/remote_text.py:41
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr ""
 
-#: ui/remote_text.py:43
+#: ui/remote_text.py:49
 msgid "Successful"
 msgstr ""
 
-#: ui/remote_text.py:44
+#: ui/remote_text.py:50
 msgid "Failed: authentication/access"
 msgstr ""
 
-#: ui/remote_text.py:45
+#: ui/remote_text.py:51
 msgid "Failed: server identity"
 msgstr ""
 
-#: ui/remote_text.py:46
+#: ui/remote_text.py:52
 msgid "Unsupported"
 msgstr ""
 
-#: ui/remote_text.py:47
+#: ui/remote_text.py:53
 msgid "Failed: network"
 msgstr ""
 
-#: ui/remote_text.py:48
+#: ui/remote_text.py:54
 msgid "Failed: directory"
 msgstr ""
 
-#: ui/remote_text.py:49
+#: ui/remote_text.py:55
 msgid "Failed"
 msgstr ""
 
-#: ui/remote_text.py:56
+#: ui/remote_text.py:62
 msgid ""
-"Connection verified by a read-only directory listing. Empty directories "
-"are valid; capacity was not required."
+"Remote verified by a read-only directory listing. Empty directories are "
+"valid; capacity was not required."
 msgstr ""
 
-#: ui/remote_text.py:59
+#: ui/remote_text.py:65
 msgid ""
 "Authentication or access was rejected. Check backend credentials and "
 "permissions; no raw server error is displayed."
 msgstr ""
 
-#: ui/remote_text.py:62
+#: ui/remote_text.py:68
 msgid ""
 "Server identity verification failed. Check the TLS certificate or trusted"
 " SSH host key; verification was not disabled."
 msgstr ""
 
-#: ui/remote_text.py:65
+#: ui/remote_text.py:71
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
 msgstr ""
 
-#: ui/remote_text.py:68
+#: ui/remote_text.py:74
 msgid ""
 "The server could not be reached within the deadline. Check its address, "
 "port and network, then retry."
 msgstr ""
 
-#: ui/remote_text.py:71
+#: ui/remote_text.py:77
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
 msgstr ""
 
-#: ui/remote_text.py:74
+#: ui/remote_text.py:80
 msgid ""
 "The directory test failed without a reliable error classification. Review"
 " backend settings; no credentials are included in diagnostics."
 msgstr ""
 
-#: ui/remote_text.py:81
+#: ui/remote_text.py:87
 msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
 "transport encryption unless TLS is selected. Certificate and SSH host "
-"checks are never disabled automatically. Crypt and browser authorization "
-"setup follow in the next phase."
-msgstr ""
-
-#: ui/remote_workflows.py:43
-msgid ""
-"Choose the connection type. Provider descriptions supplied by rclone are "
-"in English."
+"checks are never disabled automatically. Crypt encrypts cloud content "
+"separately from configuration-file protection. Browser authorization is "
+"cancellable and saves tokens only after validation."
 msgstr ""
 
 #: ui/remote_workflows.py:45
-msgid "Choose connection type"
+msgid ""
+"Choose the remote type. Provider descriptions supplied by rclone are in "
+"English."
+msgstr ""
+
+#: ui/remote_workflows.py:47
+msgid "Choose remote type"
 msgstr ""
 
 #: ui/remote_workflows.py:95
+msgid "Cloud-content encryption"
+msgstr ""
+
+#: ui/remote_workflows.py:97
+msgid ""
+"Use a dedicated empty target directory. Existing unencrypted files are "
+"not converted. Losing crypt passwords or changing keys, target paths or "
+"filename settings can make existing files inaccessible. Keep a secure "
+"backup of your keys. Save this crypt definition?"
+msgstr ""
+
+#: ui/remote_workflows.py:101
 msgid "Save remote configuration"
 msgstr ""
 
-#: ui/remote_workflows.py:114
-msgid "Continue connection setup"
+#: ui/remote_workflows.py:121
+msgid "Continue remote setup"
 msgstr ""
 
-#: ui/remote_workflows.py:122
+#: ui/remote_workflows.py:129
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
 msgstr ""
 
-#: ui/remote_workflows.py:134
+#: ui/remote_workflows.py:141
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
 msgstr ""
 
-#: ui/remote_workflows.py:147
+#: ui/remote_workflows.py:152
+msgid ""
+"Paste the token or code from a trusted rclone authorization flow. This is"
+" private input; never include it in diagnostics. Use browser "
+"authorization on this computer when available."
+msgstr ""
+
+#: ui/remote_workflows.py:163
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
 msgstr ""
 
-#: ui/remote_workflows.py:199
+#: ui/remote_workflows.py:218
 msgid "New remote name"
 msgstr ""
 
-#: ui/remote_workflows.py:200
+#: ui/remote_workflows.py:219
 msgid "Duplicate remote"
 msgstr ""
 
-#: ui/remote_workflows.py:202
+#: ui/remote_workflows.py:221
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:212
+#: ui/remote_workflows.py:231
 msgid "Delete remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:214
+#: ui/remote_workflows.py:233
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -1806,11 +1965,17 @@ msgid ""
 "mode backup is retained."
 msgstr ""
 
-#: ui/remote_workflows.py:219
-msgid "Change remote definition"
+#: ui/remote_workflows.py:243
+msgid "Duplicate crypt remote"
 msgstr ""
 
-#: ui/remote_workflows.py:235
+#: ui/remote_workflows.py:245
+msgid ""
+"The duplicate will use the same target, passwords and encryption keys. It"
+" does not create an independent encrypted store. Continue?"
+msgstr ""
+
+#: ui/remote_workflows.py:268
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -1821,16 +1986,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:244
+#: ui/remote_workflows.py:277
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:254
+#: ui/remote_workflows.py:287
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:263
+#: ui/remote_workflows.py:296
 msgid "Remote details"
 msgstr ""
 
@@ -1851,7 +2016,7 @@ msgid "Notes"
 msgstr ""
 
 #: ui/remotes_panel.py:47
-msgid "&Add connection..."
+msgid "&Add remote..."
 msgstr ""
 
 #: ui/remotes_panel.py:78

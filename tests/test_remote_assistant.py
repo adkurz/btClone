@@ -93,7 +93,7 @@ def test_connection_type_picker_wording_and_selection(
         assert dialog.GetTitle() == (
             "Verbindungstyp wählen"
             if language == Language.GERMAN
-            else "Choose connection type"
+            else "Choose remote type"
         )
         labels = [
             child.GetLabel()
@@ -102,7 +102,7 @@ def test_connection_type_picker_wording_and_selection(
         ]
         assert (
             translation.gettext(
-                "Choose the connection type. Provider descriptions supplied by rclone are in English."
+                "Choose the remote type. Provider descriptions supplied by rclone are in English."
             )
             in labels
         )
@@ -134,6 +134,9 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
     try:
         form.Show()
         app.Yield()
+        assert form.GetTitle() == (
+            "Verbindung hinzufügen" if language == Language.GERMAN else "Add remote"
+        )
         assert form.step == 0 and not form.back.IsEnabled()
         assert form.pages[0].IsShown() and not form.pages[1].IsShown()
         click(form.next)
@@ -150,6 +153,9 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
         form.inputs["pass", ""].control.ChangeValue("test-secret-do-not-display")
         click(form.next)
         assert form.step == 2 and not form.error.IsShown()
+        assert form.next.GetLabel() == (
+            "Verbindung &speichern" if language == Language.GERMAN else "&Save remote"
+        )
         assert "test-secret" not in form.review.GetValue()
         assert "https://" not in form.review.GetValue()
         click(form.back)

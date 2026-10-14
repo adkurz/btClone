@@ -173,6 +173,9 @@ Use the standard gettext PO/MO catalog model with Babel tooling, rather than par
 - Version-control the extraction configuration, POT, and PO. Generate MO files during preparation/build; do not maintain two independent translation sources. Document running catalog compilation before the source application; packaging must compile and include catalogs automatically.
 - Use a small translation service and literal English strings with `_()`, `gettext`, `ngettext`, and `pgettext` as appropriate. Avoid translating at module import before a locale is selected. Keep domain models and error codes language-neutral; convert them to text at the presentation boundary.
 - Translate labels, menu captions, dialog titles, help, tooltips, accessible names/descriptions, dependency installation stages, validation messages, security warnings, recovery guidance, empty states, error summaries, and notification text. Menu mnemonics may differ by language; keyboard shortcuts must remain consistent.
+- Use "Remote"/"Remotes" for rclone configurations' remote definitions throughout
+  English application text, including menus, setup, help, tests and diagnostics.
+  Reserve "connection" for actual network connections, not remote definitions.
 - Use "Verbindung"/"Verbindungen" for remotes throughout German application text,
   including help, errors and diagnostics. Label backend selection "Verbindungstyp",
   never as a file storage location. Preserve technical keys and user-defined names.
@@ -832,15 +835,16 @@ behavior. Unrecorded/deferred Windows gates are preserved in the phase evidence.
 
 **Priority:** P1. **Prerequisite:** Phase 3.
 
-Implementation complete on 2026-10-13; new Phase 4 manual acceptance remains
-pending. Actual source/package checks: [Phase 4 verification](PHASE4_VALIDATION.md).
+Implementation complete on 2026-10-13; the user confirmed NVDA acceptance on
+2026-10-14 and authorized Phase 5 under the agreed scope. Unrecorded manual
+release gates remain explicit. Actual source/package checks: [Phase 4 verification](PHASE4_VALIDATION.md).
 
 **Working outcome:** real remotes can be created, edited, tested, duplicated, renamed, and removed where the operation is dependency-safe, using native provider-driven forms rather than hard-coded demo providers.
 
 **Implement as one phase:**
 
 - Discover provider/option metadata from the actual selected rclone version. Implement typed fields, defaults, validation, secrets, choices, advanced options, and the documented noninteractive continuation state machine over authenticated RC JSON.
-- Present connection setup as a native Name / Connection settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged and blank saved secrets, and provide intentional removal through on-demand field details. Back retains input and Cancel never submits changes.
+- Present remote setup as a native Name / Remote settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged and blank saved secrets, and provide intentional removal through on-demand field details. Back retains input and Cancel never submits changes.
 - Use native non-editable dropdowns for suggested values, including Vendor. Preserve existing/custom defaults; allow nonexclusive custom values through labelled field Details without adding an edit field to the dropdown.
 - A functional Remotes view, create/edit dialogs, redacted details, read-only diagnostics, real safe connection tests, and correct error distinctions. Preserve untouched fields and existing secrets when editing; do not overwrite a secret with a mask or blank field by accident.
 - Backed-by-tests create/read/update/delete and duplicate/rename services using actual supported commands/APIs, **mode-preserving transactional backups**, config-scoped persistent manager IDs, the active binding's original path, current-file conflict checks, and partial-write protection. Do not invent a `config/rename` API, force encryption during edits, or decrypt an encrypted config to simplify a mutation.
@@ -853,6 +857,9 @@ pending. Actual source/package checks: [Phase 4 verification](PHASE4_VALIDATION.
 **Boundary:** no mounts, transfers, or pretend OAuth completion. Provider discovery remains dynamic; a setup flow not yet implemented must report that limitation honestly, not fabricate a remote or authorization result. Crypt and browser authorization are completed next.
 
 ### Phase 5 — Crypt, OAuth, and dependency-aware remote changes
+
+Implemented on 2026-10-14; new manual and live-account acceptance remain pending.
+Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 
 **Priority:** P1. **Prerequisite:** Phase 4.
 

@@ -9,7 +9,7 @@ from test_native import pump
 from rclone_manager.application.config_transactions import ConfigTransactions
 from rclone_manager.application.services import PreferencesService
 from rclone_manager.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from rclone_manager.domain.models import Issue, Language
+from rclone_manager.domain.models import Language
 from rclone_manager.domain.remotes import (
     ConnectionState,
     Option,
@@ -91,8 +91,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         "GetValue",
         lambda dialog: (
             str(root)
-            if dialog.GetTitle()
-            == frame.translation.gettext("Read-only connection test")
+            if dialog.GetTitle() == frame.translation.gettext("Read-only remote test")
             else "native-copy"
             if dialog.GetTitle() == frame.translation.gettext("Duplicate remote")
             else "native-renamed"
@@ -167,7 +166,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         menu("remote_test")
         assert panel.tests[initial].state == "success"
         assert len(test_results) == 1
-        assert test_results[-1][1] == owner._("Connection test result")
+        assert test_results[-1][1] == owner._("Remote test result")
         assert "native-created" in test_results[-1][2]
         assert connection_text(ConnectionState.SUCCESS, owner._) in test_results[-1][2]
         assert panel.table.GetItemText(0, 2) == connection_status(
@@ -261,6 +260,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.table.GetWindowStyle() & wx.LC_REPORT
         assert "native-copy" in {r.name for r in panel.rows}
         with monkeypatch.context() as choices:
+            offered = []
             choices.setattr(
                 wx.SingleChoiceDialog,
                 "GetSelection",
@@ -271,11 +271,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             choices.setattr(
                 remote_controller.workflows,
                 "form",
-                lambda editor: pytest.fail("Phase 5 crypt form must not be offered"),
+                offered.append,
             )
             remote_controller.workflows.create()
             pump(app, lambda: not owner.busy, timeout=45)
-            assert errors == [Issue.REMOTE_UNSUPPORTED]
+            assert not errors
+            assert (
+                offered[0].provider.name == "crypt" and offered[0].targets == panel.rows
+            )
             errors.clear()
         remote_controller.writable = False
         remote_controller.enable()

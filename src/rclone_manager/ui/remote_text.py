@@ -30,6 +30,12 @@ def option_label(option: Option, _: Callable[[str], str]) -> str:
         "bearer_token": _("Bearer token"),
         "token": _("Authorization token"),
         "no_check_certificate": _("Disable certificate validation"),
+        "client_id": _("OAuth client ID"),
+        "client_secret": _("OAuth client secret"),
+        "config_is_local": _("Use browser authorization"),
+        "config_refresh_token": _("Replace existing authorization"),
+        "config_token": _("Authorization token (private input)"),
+        "config_verification_code": _("Authorization code (private input)"),
     }
     label = common.get(
         option.name, _("Upstream field (English): %(key)s") % {"key": option.name}
@@ -53,7 +59,7 @@ def connection_status(state: ConnectionState, _: Callable[[str], str]) -> str:
 def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
     return {
         ConnectionState.SUCCESS: _(
-            "Connection verified by a read-only directory listing. Empty directories are valid; capacity was not required."
+            "Remote verified by a read-only directory listing. Empty directories are valid; capacity was not required."
         ),
         ConnectionState.AUTHENTICATION: _(
             "Authentication or access was rejected. Check backend credentials and permissions; no raw server error is displayed."
@@ -78,5 +84,5 @@ def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
 
 def security_help(_: Callable[[str], str]) -> str:
     return _(
-        "WebDAV requires HTTPS except for local test servers. SFTP tests require a known hosts file or pinned host keys. FTP sends credentials without transport encryption unless TLS is selected. Certificate and SSH host checks are never disabled automatically. Crypt and browser authorization setup follow in the next phase."
+        "WebDAV requires HTTPS except for local test servers. SFTP tests require a known hosts file or pinned host keys. FTP sends credentials without transport encryption unless TLS is selected. Certificate and SSH host checks are never disabled automatically. Crypt encrypts cloud content separately from configuration-file protection. Browser authorization is cancellable and saves tokens only after validation."
     )

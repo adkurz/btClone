@@ -8,7 +8,7 @@ from rclone_manager.domain.models import Issue, State
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
         Issue.REMOTE_CONTEXT: _(
-            "The isolated connection test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
+            "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
         ),
         Issue.REMOTE_CONNECTION: _(
             "The read-only remote test failed. Review its result, timestamp and configuration revision in Remotes. Provider errors and credentials are excluded from diagnostics."
@@ -20,10 +20,13 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
         ),
         Issue.REMOTE_DEPENDENCY: _(
-            "This remote change is blocked because a wrapper, dependent remote or unknown relationship is present. Review dependencies; advanced relationship changes are implemented in the next phase."
+            "This change is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remove dependencies before deleting; supported renames update references together."
+        ),
+        Issue.REMOTE_CRYPT_CONFIRM: _(
+            "Crypt creation or changes to keys, paths and filename settings require confirmation because existing files can become inaccessible. Review the cloud-content encryption warning."
         ),
         Issue.REMOTE_UNSUPPORTED: _(
-            "This backend needs crypt, browser authorization or external-command setup that is not available in this phase. Setup was not completed and the live configuration was preserved."
+            "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."
         ),
         Issue.REMOTE_SETUP: _(
             "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."

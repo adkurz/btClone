@@ -66,6 +66,26 @@ def secure_options(
         raise OperationError(Issue.REMOTE_INPUT)
     if any(fields.get(key) for key in ("password_command", "ssh", "server_command")):
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
+    for key in ("auth_url", "token_url"):
+        if fields.get(key):
+            parts = urlsplit(fields[key])
+            if (
+                parts.username
+                or parts.password
+                or parts.fragment
+                or parts.scheme not in {"http", "https"}
+                or not parts.hostname
+                or (
+                    parts.scheme == "http"
+                    and parts.hostname not in {"127.0.0.1", "localhost", "::1"}
+                )
+            ):
+                raise OperationError(Issue.REMOTE_INPUT)
+    if provider.name == "crypt" and any(
+        fields.get(key, "").lower() in {"true", "1", "yes"}
+        for key in ("no_data_encryption", "pass_bad_blocks")
+    ):
+        raise OperationError(Issue.REMOTE_INPUT)
     if provider.name == "sftp":
         if fields.get("known_hosts_file", "").lower() == "none":
             raise OperationError(Issue.REMOTE_INPUT)
@@ -91,15 +111,11 @@ def secure_options(
 
 
 def setup_supported(provider: Provider) -> None:
-    if provider.name == "crypt":
+    if not provider.name:
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
 
 
 def question_supported(state: str, key: str) -> None:
-    # Browser auth must never be triggered by answering a generic continuation.
-    if "oauth" in state.lower() or key in {
-        "config_is_local",
-        "config_token",
-        "config_auth_type",
-    }:
-        raise OperationError(Issue.REMOTE_UNSUPPORTED)
+    # State is an opaque, bounded rclone continuation, never a browser URL.
+    if not state or not key:
+        raise OperationError(Issue.REMOTE_SETUP)

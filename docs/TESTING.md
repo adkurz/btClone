@@ -199,3 +199,19 @@ not an end-user setup mode. `--state-dir` isolates optional private config creat
 as well as preferences/metadata; never use production state for probes.
 Manual fresh-login/NVDA/JAWS/high-contrast acceptance is separate; see
 [Phase 3 results](PHASE3_VALIDATION.md) and [procedure](PHASE3_ACCESSIBILITY.md).
+
+## Phase 5 Crypt, OAuth and graph verification
+
+```powershell
+uv run --locked pytest -q tests/test_phase5_remotes.py tests/test_phase5_oauth.py tests/test_phase5_recovery.py tests/test_phase5_boundaries.py tests/test_remote_graph.py tests/test_phase5_native.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir "dist/phase5-2026-10-14 ü"
+```
+
+Run OAuth tests serially: rclone owns the documented loopback callback port
+53682. They use controlled test peers, never live account tokens, and do not
+launch a real browser in automation. Crypt content tests use actual rclone CLI
+against isolated local and writable WebDAV fixtures. No transfer UI is added.
+New package probes verify three definitions, one Crypt and two graph edges across
+four cold metadata probes, both modes/languages, plus existing helper/startup gates.
+Manual/liveness evidence: [Phase 5 validation](PHASE5_VALIDATION.md).

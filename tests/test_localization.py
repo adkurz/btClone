@@ -55,8 +55,32 @@ def test_german_catalog_uses_connection_terminology():
         for source in sources:
             if re.search(r"\bremotes?\b", source, re.IGNORECASE):
                 assert all("Verbindung" in value for value in values), message.id
-    assert german.gettext("Choose connection type") == "Verbindungstyp wählen"
+    assert german.gettext("Choose remote type") == "Verbindungstyp wählen"
     assert german.gettext("Backend") == "Verbindungstyp"
+
+
+def test_english_catalog_uses_remote_terminology():
+    from babel.messages.pofile import read_po
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "src/rclone_manager/resources/locale/rclone_manager.pot"
+    )
+    with path.open("rb") as stream:
+        catalog = read_po(stream, abort_invalid=True)
+    network_message = (
+        "The verified download could not complete. Check your connection or use an "
+        "existing installation. No installer was started; retry when ready."
+    )
+    for message in catalog:
+        sources = message.id if isinstance(message.id, tuple) else (message.id,)
+        for source in sources:
+            if source and source != network_message:
+                assert not re.search(r"\bconnections?\b", source, re.IGNORECASE), source
+    english = Translation(Language.ENGLISH)
+    for source in ("Remotes", "Add remote", "Choose remote type", "Remote test result"):
+        assert catalog.get(source) is not None
+        assert english.gettext(source) == source
 
 
 @pytest.mark.parametrize(

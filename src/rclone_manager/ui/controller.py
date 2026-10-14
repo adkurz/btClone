@@ -214,6 +214,8 @@ class Controller:
                         if value.state == ConnectionState.SUCCESS
                         else Issue.REMOTE_CONNECTION
                     )
+                elif isinstance(value, Issue):
+                    issue = value
                 event = record(self.logger, code, issue)
 
                 def deliver() -> None:

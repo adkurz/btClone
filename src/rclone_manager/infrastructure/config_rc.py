@@ -160,6 +160,9 @@ class ConfigController:
             "config/delete",
             "config/unset",
             "operations/list",
+            "job/status",
+            "config/oauthstatus",
+            "core/obscure",
         }:
             raise OperationError(Issue.RC)
         if self.cancel.is_set():
@@ -209,12 +212,18 @@ class ConfigController:
                         raise connection_error(bytes(buffer))
                     if route == "config/providers":
                         raise OperationError(Issue.REMOTE_METADATA)
+                    if (
+                        route in {"job/status", "config/oauthstatus", "core/obscure"}
+                        and response.status_code == 404
+                    ):
+                        raise OperationError(Issue.REMOTE_UNSUPPORTED)
                     if route in {
                         "config/create",
                         "config/update",
                         "config/password",
                         "config/delete",
                         "config/unset",
+                        "core/obscure",
                     }:
                         raise OperationError(Issue.REMOTE_SETUP)
                     raise OperationError(

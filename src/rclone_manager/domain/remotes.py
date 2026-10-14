@@ -45,11 +45,14 @@ class Option:
         return (
             self.password
             or self.sensitive
-            or bool(
-                re.search(
-                    r"password|token|secret|key_pem|api_key|access_key|cookie",
-                    self.name,
-                    re.I,
+            or (
+                not (self.name == "config_refresh_token" and self.kind == "bool")
+                and bool(
+                    re.search(
+                        r"password|token|secret|key_pem|api_key|access_key|cookie",
+                        self.name,
+                        re.I,
+                    )
                 )
             )
         )
@@ -147,6 +150,7 @@ class RemoteEditor:
     values: dict[str, str] = field(repr=False)
     present: frozenset[str] = frozenset()
     scope: tuple[str, str] | None = None
+    targets: tuple[Remote, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -154,6 +158,7 @@ class ProviderCatalog:
     config_id: str
     revision: str
     providers: tuple[Provider, ...]
+    remotes: tuple[Remote, ...] = ()
 
 
 @dataclass(frozen=True)

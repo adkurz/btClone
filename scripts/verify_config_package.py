@@ -69,6 +69,16 @@ def verify(package: Path) -> Path:
             password = view.binding.credential
             remotes = RemoteService(service)
             created = remotes.begin("package-local", "local", {}).remotes[0]
+            remotes.begin(
+                "package-crypt",
+                "crypt",
+                {
+                    "remote": "package-local:" + str(root),
+                    "password": "Disposable-package-crypt-password!",
+                },
+                acknowledge_crypt=True,
+            )
+            remotes.begin("package-alias", "alias", {"remote": "package-crypt:"})
             store = SqliteSettings(service.repository.directory)
             for language in (Language.ENGLISH, Language.GERMAN):
                 store.save(
@@ -107,7 +117,9 @@ def verify(package: Path) -> Path:
                 if (
                     result.returncode
                     or remote_proof.get("provider_count", 0) < 60
-                    or remote_proof.get("remote_count") != 1
+                    or remote_proof.get("remote_count") != 3
+                    or remote_proof.get("crypt_count") != 1
+                    or remote_proof.get("dependency_edges") != 2
                     or mode == ConfigProtectionMode.PLAINTEXT
                     and remote_proof.get("keyring_loaded") is not False
                 ):
@@ -117,7 +129,12 @@ def verify(package: Path) -> Path:
                 evidence["remote_metadata_probes"] = (
                     int(evidence["remote_metadata_probes"]) + 1
                 )
-                if remotes.list()[0].remote_id != created.remote_id:
+                if (
+                    next(
+                        r for r in remotes.list() if r.name == "package-local"
+                    ).remote_id
+                    != created.remote_id
+                ):
                     raise ValueError("Packaged restart changed the remote identity")
                 evidence["remote_identity_restarts"] = (
                     int(evidence["remote_identity_restarts"]) + 1

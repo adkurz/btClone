@@ -80,7 +80,7 @@ def test_result_dialog_and_column(
         assert dialog.GetTitle() == (
             "Ergebnis des Verbindungstests"
             if language == Language.GERMAN
-            else "Connection test result"
+            else "Remote test result"
         )
         assert remote.name in text.GetValue()
         assert expected in text.GetValue()

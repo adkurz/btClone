@@ -75,7 +75,14 @@ def test_setup_responses_fail_closed(configs, monkeypatch, fault):
         return original_call(rc, route, values)
 
     monkeypatch.setattr(ConfigController, "call", call)
-    if fault == "secret_question":
+    if fault == "oauth":
+        result = remotes.begin("candidate", "local", {})
+        assert result.question.option.name == "config_is_local"
+        assert (
+            original.read_bytes() == before
+        )  # No browser or live write before consent.
+        remotes.abort()
+    elif fault == "secret_question":
         result = remotes.begin("candidate", "local", {})
         assert result.question.retry and result.question.option.default == ""
         assert "secret-default" not in repr(result)

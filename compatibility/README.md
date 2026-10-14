@@ -2,6 +2,8 @@
 
 Current correction and actual local/package results:
 [validation report](../docs/COMPATIBILITY_VALIDATION.md).
+Phase 5 extends that historical baseline with real Crypt content, dependency
+transactions and controlled OAuth peers; see [Phase 5 evidence](../docs/PHASE5_VALIDATION.md).
 
 `rclone.json` is the versioned evidence registry for Windows amd64, not a bundled
 executable lock or permission to launch an arbitrary binary. Schema 2 distinguishes
@@ -10,10 +12,10 @@ the globally recorded capability scope from each version's actual evidence.
 | Actual version | Recorded integration scope | Evidence |
 |---|---|---|
 | 1.75.1 | Dependency discovery/PE/version checks and isolated assisted installation | [Phase 1](../docs/PHASE1_VALIDATION.md), [Phase 2](../docs/PHASE2_VALIDATION.md) |
-| 1.75.2 | Phase 3 configuration/credential/recovery and Phase 4 dynamic remote CRUD, real backend tests and native forms | [Phase 3](../docs/PHASE3_VALIDATION.md), [Phase 4](../docs/PHASE4_VALIDATION.md) |
+| 1.75.2 | Phase 3 configurations, Phase 4 dynamic CRUD and Phase 5 Crypt content, dependency graphs and controlled OAuth peers | [Phase 3](../docs/PHASE3_VALIDATION.md), [Phase 4](../docs/PHASE4_VALIDATION.md), [Phase 5](../docs/PHASE5_VALIDATION.md) |
 
 `minimum_api_version = "1.75.2"` means the lowest **recorded and fully verified
-Phase 4 baseline**. It does not identify the first upstream release implementing
+Phase 5 controlled-fixture baseline**. It does not identify the first upstream release implementing
 these APIs or impose a numeric runtime cutoff. Versions below, above or absent
 from the registry still require the existing executable/operation checks. A
 tested version never bypasses those checks. No selected executable is silently
@@ -29,10 +31,11 @@ Phase 3 evidence covers default, explicit and optional private sources and both
 plaintext/encrypted protection. Plaintext needs no unlock credential/helper.
 Phase 4 additionally records dynamic provider-driven forms/continuations/CRUD
 and real local/WebDAV/FTP/SFTP password/key fixtures across all source/protection
-modes. The user accepted Phase 3 live/NVDA behavior; new Phase 4 manual acceptance
-remains pending. Preserved token/crypt fields do not prove OAuth refresh or crypt
-cloud-content operations. Those workflows, mounts, transfers and schedules remain
-explicitly unverified; this registry does not close manual acceptance. The separate
+modes. The user accepted Phase 4 NVDA behavior on 2026-10-14. Phase 5 proves real
+Crypt local/WebDAV content and OAuth exchanges with controlled test peers, with
+separate source/protection, cancellation and recovery evidence. Live provider-account
+OAuth refresh, new Phase 5 manual acceptance, mounts, transfers and schedules remain
+explicitly unverified; this registry does not close those gates. The separate
 [security coverage follow-up](../docs/SECURITY_COVERAGE_VALIDATION.md) meets and
 enforces the 95% per-module target without changing the runtime version policy.
 

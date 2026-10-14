@@ -29,6 +29,9 @@ def test_valid_names_options_and_identities():
     assert remote_name("Größe +@_-1") == "Größe +@_-1"
     assert Option("key_pem", "").secret
     assert not Option("url", "").secret
+    assert not Option("config_refresh_token", "", kind="bool").secret
+    assert Option("config_refresh_token", "", kind="string").secret
+    assert Option("config_refresh_token", "", kind="bool", sensitive=True).secret
     provider = Provider("local", "Local", (Option("port", "", "int"),))
     assert provider.option("port").kind == "int"
     assert provider.option("unknown").name == "unknown"
@@ -172,11 +175,13 @@ def test_independent_and_setup_boundary():
     )
     setup_supported(local)
     question_supported("ordinary-state", "port")
-    for state, key in [("*oauth", "ordinary"), ("state", "config_is_local")]:
+    for state, key in [("", "ordinary"), ("state", "")]:
         with pytest.raises(OperationError):
             question_supported(state, key)
+    setup_supported(Provider("crypt", "Crypt", ()))
+    question_supported("*oauth", "config_is_local")
     with pytest.raises(OperationError):
-        setup_supported(Provider("crypt", "Crypt", ()))
+        setup_supported(Provider("", "", ()))
 
 
 @pytest.mark.parametrize(

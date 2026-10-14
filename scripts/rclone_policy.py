@@ -18,6 +18,11 @@ PHASE4 = {
     "config_recovery",
     "provider_remote_workflows",
 }
+PHASE5 = PHASE4 | {
+    "crypt_content_operations",
+    "remote_dependency_graph",
+    "oauth_candidate_workflows",
+}
 
 
 def unique_strings(value: Any) -> set[str]:
@@ -56,8 +61,12 @@ def load_policy(
         raise ValueError("Unsupported compatibility policy schema")
     verified = unique_strings(policy.get("capabilities_verified"))
     pending = unique_strings(policy.get("capabilities_not_verified"))
-    if verified != PHASE4 or verified & pending or "mounting" not in pending:
-        raise ValueError("Contradictory Phase 4 capability scope")
+    if (
+        verified not in (PHASE4, PHASE5)
+        or verified & pending
+        or "mounting" not in pending
+    ):
+        raise ValueError("Contradictory recorded capability scope")
     expectations = policy.get("capability_expectations")
     if (
         not isinstance(expectations, dict)
@@ -142,5 +151,5 @@ def load_policy(
 if __name__ == "__main__":
     policy = load_policy(evidence_root=ROOT)
     print(
-        f"Rclone policy: {len(policy['tested_versions'])} versions, {len(PHASE4)} verified capability groups; manual acceptance pending"
+        f"Rclone policy: {len(policy['tested_versions'])} versions, {len(policy['capabilities_verified'])} verified capability groups; manual acceptance pending"
     )

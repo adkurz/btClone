@@ -44,7 +44,7 @@ class RemotesPanel(wx.Panel):
         self.buttons: dict[str, wx.Button] = {}
         actions = wx.BoxSizer(wx.HORIZONTAL)
         for key, label in (
-            ("create", _("&Add connection...")),
+            ("create", _("&Add remote...")),
             ("details", _("&Details...")),
         ):
             button = wx.Button(self, label=label)

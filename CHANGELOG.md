@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Implement genuine Crypt setup/edit, existing-target selection and key-loss
+  warnings independently of configuration encryption. Add exact Crypt/alias/chunker
+  dependency graphs, reviewed rename propagation and guarded deletion with shared
+  same-mode backup, UUID and recovery transactions.
+- Support real rclone browser OAuth and reauthorization using owned async RC jobs,
+  private-loopback browser opening, observable progress, cancellation/timeouts and
+  conflict-safe token publication. Keep codes/tokens/client secrets out of diagnostics.
+- Deliver English/German native controls and disposable Crypt local/WebDAV, OAuth
+  peer, recovery and negative-path regressions. Record Phase 4 NVDA acceptance and
+  retain separate new Phase 5 manual/live-account/package evidence.
+
+- Consistently use Remote/Remotes in English menus, setup, help, validation and
+  diagnostics. Preserve German Verbindung/Verbindungen wording and translations;
+  network-connection guidance retains its distinct meaning.
+
 - Remove the Actions and Reload buttons from the Connections tab. Keep reload
   and all contextual commands in the connection menu and native context menu,
   with existing keyboard shortcuts, availability checks and focus restoration.

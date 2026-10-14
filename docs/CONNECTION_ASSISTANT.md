@@ -1,14 +1,18 @@
 # Connection assistant validation
 
 Date: 2026-10-13. Focused Phase 4 usability refinement; no later phase started.
-Phase 4 remains **Implementation complete — acceptance pending**.
+This historical refinement was included in the Phase 4 NVDA acceptance confirmed
+by the user on 2026-10-14. Phase 5 now adds Crypt target selection, dependency
+review and browser authorization; see [current Phase 5 evidence](PHASE5_VALIDATION.md).
 
 ## Behavior and implementation
 
-The native assistant has three steps: Name, Connection settings, Review and save.
+The native assistant has three steps: Name, Remote settings, Review and save.
 Back retains input, Next validates, and only the final Save submits to the existing
 serialized service. Provider selection and continuation use simpler application
-guidance. Create/edit menu commands and the primary button use connection wording.
+guidance. English application text uses Remote/Remotes consistently; German uses
+Verbindung/Verbindungen. This includes create/edit commands, the primary button,
+provider selection, review, help and test results.
 
 Inputs have persistent native labels. Text fields stay editable; suggested values
 use native non-editable dropdowns. Unchanged values are
@@ -184,6 +188,29 @@ The full coverage gate, real-rclone integration, dependency audit, fresh package
 and manual NVDA/JAWS, keyboard/scaling/high-contrast acceptance were not rerun
 for this wording fix. Retained packages do not include it. Phase 4 remains
 **Implementation complete — acceptance pending**.
+
+## English remote terminology follow-up
+
+Date: 2026-10-13. Replace 24 English application messages' connection wording
+with Remote/Remotes, including menus, provider selection, assistant labels,
+help, review and test results. Existing German translations are retained exactly.
+The download recovery hint still refers to an actual network connection.
+This supersedes earlier English captions recorded in this document.
+
+- `uv run --locked pytest -q tests/test_localization.py tests/test_remote_assistant.py tests/test_connection_results_native.py tests/test_ui_layout.py tests/test_remote_native.py -k 'not real_remote'`:
+  **59 passed, 4 deselected**. Includes English/German native selection,
+  cancellation, assistant titles/save labels, result dialogs and focus checks,
+  plus a catalog-wide terminology regression with an explicit network exception.
+- `uv run --locked ruff check .`, `uv run --locked ruff format --check .`,
+  `uv run --locked pyright` and `git diff --check`: passed.
+- `uv run --locked python scripts/translations.py extract`, `update`, `check`
+  and `compile`: passed, **380 validated German messages**, no fuzzy/missing
+  entries, placeholder errors or extraction drift. Runtime MO regenerated.
+- `uv run --locked bandit -r src -ll`: no medium/high findings; seven low findings.
+
+No security/service changes. Native labels, mnemonics and shortcuts are retained.
+Fresh package, real-remote integration and manual NVDA/JAWS checks were not run
+for this text-only change. Phase statuses and prior acceptance remain unchanged.
 
 ## Manual acceptance
 

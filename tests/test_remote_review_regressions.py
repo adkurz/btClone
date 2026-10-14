@@ -205,6 +205,23 @@ def test_backend_rejection_is_not_master_password_failure(monkeypatch, route, is
     assert error.value.issue == issue and "secret" not in str(error.value)
 
 
+@pytest.mark.parametrize("route", ["job/status", "config/oauthstatus", "core/obscure"])
+def test_unavailable_oauth_api_is_explicit(monkeypatch, route):
+    rc = ConfigController.__new__(ConfigController)
+    rc.cancel, rc.url, rc.password = threading.Event(), "http://127.0.0.1:1", "fixture"
+    rc.context = SimpleNamespace(binding=SimpleNamespace(credential=object()))
+    client = httpx.Client
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(404, json={"error": "unsupported"})
+    )
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kwargs: client(transport=transport, **kwargs)
+    )
+    with pytest.raises(OperationError) as error:
+        rc.call(route, {})
+    assert error.value.issue == Issue.REMOTE_UNSUPPORTED
+
+
 @pytest.mark.integration
 def test_unknown_backend_diagnostics_are_redacted(configs):
     service, remotes, _, _ = ready(configs)

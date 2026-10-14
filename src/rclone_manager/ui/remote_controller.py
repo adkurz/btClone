@@ -43,6 +43,8 @@ class RemoteController:
             "remote_rename": lambda event: self.workflows.basic("rename"),
             "remote_delete": lambda event: self.workflows.basic("delete"),
             "remote_refresh": self.refresh,
+            "remote_authorize": self.workflows.advanced.reauthorize,
+            "remote_dependencies": self.workflows.advanced.dependencies,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(wx.EVT_MENU, handler, id=owner.frame.actions[key])
@@ -70,7 +72,13 @@ class RemoteController:
             and not self.owner.closing
             and (
                 self.writable
-                or action in {"remote_details", "remote_test", "remote_refresh"}
+                or action
+                in {
+                    "remote_details",
+                    "remote_test",
+                    "remote_refresh",
+                    "remote_dependencies",
+                }
             )
             and (
                 action in {"remote_create", "remote_refresh"}
@@ -103,7 +111,7 @@ class RemoteController:
                     self.view.status.text
                     + "\n"
                     + self._(
-                        "This configuration is read-only. Details, reload and connection tests remain available; configuration changes are disabled."
+                        "This configuration is read-only. Details, reload and remote tests remain available; configuration changes are disabled."
                     )
                 )
         else:
@@ -137,7 +145,7 @@ class RemoteController:
             self._(
                 "Directory to list without recursion (empty means remote root). For a local backend, enter an existing absolute directory."
             ),
-            self._("Read-only connection test"),
+            self._("Read-only remote test"),
         )
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -164,8 +172,8 @@ class RemoteController:
         self.view.tested(result)
         show_details(
             self.view,
-            self._("Connection test result"),
-            self._("Connection: %(name)s\nResult: %(result)s")
+            self._("Remote test result"),
+            self._("Remote: %(name)s\nResult: %(result)s")
             % {
                 "name": result.remote.name,
                 "result": connection_status(result.state, self._),
@@ -210,7 +218,7 @@ class RemoteController:
             self.view,
             self._("Remotes"),
             self._(
-                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF5 or Ctrl+R: reload configuration\nDelete: delete selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nConnection tests list one directory without recursion. Empty directories are valid. Configuration changes retain a backup with the same protection mode."
+                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF5 or Ctrl+R: reload configuration\nDelete: delete selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Configuration changes retain a backup with the same protection mode."
             ),
         )
 

@@ -9,6 +9,7 @@ from uuid import uuid4
 from rclone_manager.application.remote_safety import secure_options
 from rclone_manager.application.remotes import RemoteService
 from rclone_manager.domain.models import Issue, OperationError
+from rclone_manager.domain.remote_graph import SINGLE_TARGET, RemoteGraph
 from rclone_manager.domain.remotes import ConnectionResult, ConnectionState, Remote
 from rclone_manager.infrastructure.config_files import (
     digest,
@@ -33,7 +34,13 @@ def test_connection(
     service.selected(remote, binding)
     provider = service.provider(binding, remote.backend)
     fields = definitions[remote.name]
-    secure_options(provider, fields, connection=True)
+    if remote.backend in SINGLE_TARGET:
+        registry = service.registry(binding)
+        for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
+            nested = next(p for p in registry if p.name == definitions[name]["type"])
+            secure_options(nested, definitions[name], connection=True)
+    else:
+        secure_options(provider, fields, connection=True)
     if len(path) > 32768 or any(ord(c) < 32 for c in path):
         raise OperationError(Issue.REMOTE_INPUT)
     if any(
