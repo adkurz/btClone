@@ -1,5 +1,12 @@
 # btClone
 
+The [2026-10-15 phase audit](docs/PHASE_AUDIT_2026-10-15.md) identified two safety
+defects and a configuration-metadata display defect. The wrapper-test trust bypass
+(A1) is corrected; [focused, full-gate and package verification](docs/WRAPPER_TRUST_VALIDATION.md)
+passed. Phase 4 retains its agreed acceptance scope. Imported Crypt boolean settings
+(A2) and provider-name display (A3) remain open. Phase 5 completion remains blocked
+by A2 and outstanding manual/live-account acceptance.
+
 A native Windows x64 application for using existing rclone configurations,
 optional configuration protection, verified backup/recovery, external dependency
 management, dynamic remote configuration, real connection tests, Activity and

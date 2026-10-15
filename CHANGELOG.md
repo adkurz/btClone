@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Validate the complete selected dependency path before every connection test.
+  Reject unknown wrappers and unsafe nested SFTP options before backend contact,
+  while retaining independent safe tests and stricter whole-graph mutation
+  checks. Explain blocked tests in English/German and add real-rclone/SFTP
+  regressions across configuration sources and protection modes (audit A1).
+
+- Audit the existing Phase 1–5 implementation and evidence. Record reproduced
+  underlying-wrapper trust and imported Crypt-boolean safety defects, reopen
+  current Phase 4–5 completion pending fixes, identify valid backend names shown
+  as unknown in configuration metadata, and preserve historical acceptance
+  and explicitly deferred manual/live-account checks. Correct the stale claim
+  that Phase 5 has not started. This documentation change does not fix the defects.
+
 - Rename the application to btClone throughout native UI, English/German catalogs,
   Python package/imports, helper commands, metadata, scripts and documentation.
   Deliver `btClone.exe` with Windows product/version information and `btclone` source,

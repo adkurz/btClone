@@ -20,7 +20,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
         ),
         Issue.REMOTE_DEPENDENCY: _(
-            "This change is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remove dependencies before deleting; supported renames update references together."
+            "This operation is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remote tests require verified underlying backends. Remove dependencies before deleting; supported renames update references together."
         ),
         Issue.REMOTE_CRYPT_CONFIRM: _(
             "Crypt creation or changes to keys, paths and filename settings require confirmation because existing files can become inaccessible. Review the cloud-content encryption warning."

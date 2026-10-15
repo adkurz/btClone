@@ -1,5 +1,15 @@
 # Known limitations
 
+The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified two safety
+blockers. The wrapper-test trust bypass (A1) is resolved with passing focused,
+full-gate and fresh package evidence. Phase 4 retains its agreed acceptance scope. Unknown
+wrapper tests are now refused before backend contact. See the
+[correction evidence](WRAPPER_TRUST_VALIDATION.md). Imported
+`no_data_encryption = t` still bypasses Crypt safety policy (A2) and blocks
+Phase 5 completion alongside its pending manual/live-account acceptance.
+The same audit records a Phase 3 display defect: valid backend names containing
+spaces, such as `google cloud storage`, appear as unknown in Configuration details.
+
 Phases 1–2 are complete under the [agreed acceptance scope](PHASE1_2_COMPLETION.md).
 The catalog-recovery defect is fixed. Accessibility was accepted by the user;
 deeper testing and disposable Windows integration were explicitly deferred.
@@ -77,7 +87,8 @@ checks in [Phase 5 evidence](PHASE5_VALIDATION.md).
   explicit; secure erasure of Python memory or old plaintext copies is not promised.
 - Phase 5 implements Crypt and exact single-target crypt/alias/chunker graphs.
   Unknown wrappers/relationships, inline backends, cycles and missing targets
-  conservatively block destructive changes. OAuth is implemented through rclone;
+  conservatively block destructive changes and connection tests on affected
+  dependency paths. Independent verified connections remain testable. OAuth is implemented through rclone;
   controlled peers prove integration, while live provider-account/refresh and
   browser-page accessibility acceptance remain unrun. Unknown upstream option help
   remains explicitly English. Read-only sources allow details/reload/testing.
@@ -90,7 +101,7 @@ checks in [Phase 5 evidence](PHASE5_VALIDATION.md).
 - Schema-1 migration requires a verified private recovery copy. At most five
   retained migration copies are allowed; exhaustion requires explicit review.
   Config-scoped remote identities are bounded to 4,096 per configuration.
-- Phases 5–10 remain not started. Mounting, tray, transfers and schedules are not
+- Phases 6–10 remain not started. Mounting, tray, transfers and schedules are not
   offered. Phase 4 tests use disposable local protocol servers, not cloud accounts.
 
 Missing/damaged catalogs fall back to English with a diagnostic and constitute

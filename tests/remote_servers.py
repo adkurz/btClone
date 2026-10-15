@@ -136,7 +136,7 @@ def ftp(root: Path):
 
 
 @contextlib.contextmanager
-def sftp(root: Path, *, key_auth=False):
+def sftp(root: Path, *, key_auth=False, contacted=None):
     logging.getLogger("paramiko.transport").setLevel(logging.CRITICAL)
     host_key = paramiko.RSAKey.generate(2048)
     user_key = paramiko.RSAKey.generate(2048)
@@ -233,6 +233,8 @@ def sftp(root: Path, *, key_auth=False):
                 continue
             except OSError:
                 break
+            if contacted is not None:
+                contacted.set()
             worker = threading.Thread(target=serve, args=(client,), daemon=True)
             workers.append(worker)
             worker.start()

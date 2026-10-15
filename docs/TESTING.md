@@ -215,3 +215,17 @@ against isolated local and writable WebDAV fixtures. No transfer UI is added.
 New package probes verify three definitions, one Crypt and two graph edges across
 four cold metadata probes, both modes/languages, plus existing helper/startup gates.
 Manual/liveness evidence: [Phase 5 validation](PHASE5_VALIDATION.md).
+
+## Connection-test dependency and trust regression
+
+```powershell
+uv run --locked pytest -q tests/test_remote_graph.py tests/test_remote_test_trust.py tests/test_remote_faults.py tests/test_phase5_recovery.py tests/test_remote_connections.py tests/test_phase5_remotes.py tests/test_localization.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/wrapper-trust-2026-10-15-final
+```
+
+Use a new package output root for a later rerun. The real loopback SFTP fixture
+observes backend contact; unknown wrappers and unsafe underlying SSH options
+must fail before a listing request. Independent safe connections still work.
+See [the correction evidence](WRAPPER_TRUST_VALIDATION.md) for exact outcomes
+and the separate manual acceptance boundary.

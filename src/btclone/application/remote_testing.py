@@ -9,7 +9,7 @@ from uuid import uuid4
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_graph import SINGLE_TARGET, RemoteGraph
+from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
 from btclone.infrastructure.config_files import (
     digest,
@@ -32,15 +32,14 @@ def test_connection(
     """
     binding, definitions, _ = service.snapshot()
     service.selected(remote, binding)
-    provider = service.provider(binding, remote.backend)
-    fields = definitions[remote.name]
-    if remote.backend in SINGLE_TARGET:
-        registry = service.registry(binding)
-        for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
-            nested = next(p for p in registry if p.name == definitions[name]["type"])
-            secure_options(nested, definitions[name], connection=True)
-    else:
-        secure_options(provider, fields, connection=True)
+    # Even an unsupported wrapper can cause rclone to contact other backends.
+    # Establish the entire selected path before creating any listing controller.
+    registry = service.registry(binding)
+    providers = {provider.name: provider for provider in registry}
+    for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
+        secure_options(
+            providers[definitions[name]["type"]], definitions[name], connection=True
+        )
     if len(path) > 32768 or any(ord(c) < 32 for c in path):
         raise OperationError(Issue.REMOTE_INPUT)
     if any(

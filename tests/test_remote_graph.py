@@ -66,6 +66,45 @@ def test_uncertain_and_cyclic_graphs_block(definitions):
     graph = RemoteGraph.build(definitions, PROVIDERS)
     with pytest.raises(OperationError):
         graph.require_safe()
+    with pytest.raises(OperationError):
+        graph.lineage("base")
+
+
+@pytest.mark.parametrize(
+    "unrelated",
+    [
+        {"other": {"type": "future_backend"}},
+        {"other": {"type": "union", "upstreams": "base:"}},
+        {"other": {"type": "alias", "remote": "missing:"}},
+        {"other": {"type": "alias", "remote": "other:"}},
+    ],
+)
+def test_connection_lineage_ignores_unrelated_uncertainty_but_mutations_do_not(
+    unrelated,
+):
+    graph = RemoteGraph.build(
+        {
+            "base": {"type": "local"},
+            "selected": {"type": "alias", "remote": "base:directory"},
+            **unrelated,
+        },
+        PROVIDERS,
+    )
+    assert graph.lineage("selected") == ("selected", "base")
+    with pytest.raises(OperationError):
+        graph.require_safe()
+    with pytest.raises(OperationError):
+        graph.lineage("other")
+
+
+def test_connection_lineage_rejects_unknown_edge_and_unverified_provider():
+    with pytest.raises(OperationError):
+        RemoteGraph({"base": "missing"}, frozenset()).lineage("base")
+    graph = RemoteGraph.build(
+        {"base": {"type": "future"}}, (Provider("future", "", ()),)
+    )
+    with pytest.raises(OperationError):
+        graph.lineage("base")
 
 
 @pytest.mark.parametrize(

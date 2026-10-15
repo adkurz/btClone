@@ -19,6 +19,12 @@ Unrecognized providers, virtual wrappers, inline backend expressions, additional
 relationship fields, missing targets and cycles retain uncertainty and block
 destructive changes. Nested relationships are traversed without Python recursion.
 Connection tests validate trust for every underlying backend before contact.
+Every selected backend, including an unknown wrapper, must first pass dependency
+resolution. Unknown semantics, cycles and missing targets on the selected path
+block testing before a listing controller or snapshot is created. An unrelated
+uncertain definition does not block an independent verified connection test;
+mutations still require the entire graph to be safe. See the
+[wrapper trust correction](../WRAPPER_TRUST_VALIDATION.md).
 Reference scanning uses literal colon positions and at most 256 preceding
 characters, with a shared limit of 1,048,576 marker/suffix checks per graph.
 This permits ordinary token-bearing configurations without repeated-prefix

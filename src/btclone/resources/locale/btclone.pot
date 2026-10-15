@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-15 00:17+0200\n"
+"POT-Creation-Date: 2026-10-15 18:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1050,9 +1050,10 @@ msgstr ""
 
 #: ui/messages.py:23
 msgid ""
-"This change is blocked by dependent remotes, a cycle, a missing target or"
-" unknown wrapper semantics. Remove dependencies before deleting; "
-"supported renames update references together."
+"This operation is blocked by dependent remotes, a cycle, a missing target"
+" or unknown wrapper semantics. Remote tests require verified underlying "
+"backends. Remove dependencies before deleting; supported renames update "
+"references together."
 msgstr ""
 
 #: ui/messages.py:26

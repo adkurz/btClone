@@ -148,13 +148,19 @@ class RemoteGraph:
         return expected
 
     def lineage(self, name: str) -> tuple[str, ...]:
-        """Return every underlying backend for trust validation before I/O."""
-        self.require_safe()
+        """Verify only the contacted path; unrelated uncertainty cannot be reached.
+
+        Mutations still require the complete graph to be safe. Connection tests
+        may inspect an independent known backend without opening unknown wrappers
+        elsewhere, but every visited node must have proven dependency semantics.
+        """
         result: list[str] = []
+        visited: set[str] = set()
         node: str | None = name
         while node is not None:
-            if node not in self.edges:
+            if node in visited or node not in self.edges or node in self.uncertain:
                 raise OperationError(Issue.REMOTE_DEPENDENCY)
+            visited.add(node)
             result.append(node)
             node = self.edges[node]
         return tuple(result)

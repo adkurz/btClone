@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-14 22:41+0200\n"
+"POT-Creation-Date: 2026-10-15 18:26+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:167 ui/controller.py:480
+#: main.py:169 ui/controller.py:480
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:170
+#: main.py:172
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:172 ui/controller.py:483
+#: main.py:174 ui/controller.py:483
 msgid "Details"
 msgstr "Details"
 
@@ -1231,14 +1231,16 @@ msgstr ""
 
 #: ui/messages.py:23
 msgid ""
-"This change is blocked by dependent remotes, a cycle, a missing target or"
-" unknown wrapper semantics. Remove dependencies before deleting; "
-"supported renames update references together."
+"This operation is blocked by dependent remotes, a cycle, a missing target"
+" or unknown wrapper semantics. Remote tests require verified underlying "
+"backends. Remove dependencies before deleting; supported renames update "
+"references together."
 msgstr ""
-"Diese Änderung wird durch abhängige Verbindungen, einen Zyklus, ein "
-"fehlendes Ziel oder unbekannte Wrapper-Eigenschaften blockiert. Entfernen"
-" Sie Abhängigkeiten vor dem Löschen. Beim unterstützten Umbenennen werden"
-" die Verweise gemeinsam aktualisiert."
+"Dieser Vorgang wird durch abhängige Verbindungen, einen Zyklus, ein "
+"fehlendes Ziel oder unbekannte Wrapper-Eigenschaften blockiert. "
+"Verbindungstests erfordern überprüfte zugrunde liegende Verbindungstypen."
+" Entfernen Sie Abhängigkeiten vor dem Löschen. Beim unterstützten "
+"Umbenennen werden die Verweise gemeinsam aktualisiert."
 
 #: ui/messages.py:26
 msgid ""
@@ -1693,7 +1695,7 @@ msgstr ""
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/remote_form.py:125
+#: ui/oauth_dialog.py:36 ui/remote_form.py:136
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -1930,24 +1932,24 @@ msgstr ""
 "Verzeichnisse sind gültig. Bei Konfigurationsänderungen bleibt ein Backup"
 " im gleichen Schutzmodus erhalten."
 
-#: ui/remote_form.py:21
+#: ui/remote_form.py:32
 msgid "Edit remote"
 msgstr "Verbindung bearbeiten"
 
-#: ui/remote_form.py:21
+#: ui/remote_form.py:32
 msgid "Add remote"
 msgstr "Verbindung hinzufügen"
 
-#: ui/remote_form.py:43
+#: ui/remote_form.py:54
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:52
+#: ui/remote_form.py:63
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:62
+#: ui/remote_form.py:73
 msgid ""
 "Enter your remote details. Unchanged settings and saved passwords are "
 "kept. Open advanced settings only when needed."
@@ -1956,60 +1958,60 @@ msgstr ""
 "gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
 "Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:82
+#: ui/remote_form.py:93
 msgid "Schow advanced settings"
 msgstr "Erweiterte Einstellungen anzeigen"
 
-#: ui/remote_form.py:92
+#: ui/remote_form.py:103
 msgid "Ask additional provider questions"
 msgstr "Zusätzliche Fragen des Anbieters stellen"
 
-#: ui/remote_form.py:102
+#: ui/remote_form.py:113
 msgid "Review your remote"
 msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:110
+#: ui/remote_form.py:121
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
-#: ui/remote_form.py:115
+#: ui/remote_form.py:126
 msgid "Remote &help..."
 msgstr "&Hilfe zur Verbindung..."
 
-#: ui/remote_form.py:118
+#: ui/remote_form.py:129
 msgid "Remote setup help"
 msgstr "Hilfe zur Verbindungseinrichtung"
 
-#: ui/remote_form.py:123
+#: ui/remote_form.py:134
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:124 ui/remote_form.py:214 ui/remote_setup.py:254
+#: ui/remote_form.py:135 ui/remote_form.py:225 ui/remote_setup.py:254
 msgid "&Next"
 msgstr "&Weiter"
 
-#: ui/remote_form.py:197 ui/remotes_panel.py:35
+#: ui/remote_form.py:208 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/remote_form.py:198
+#: ui/remote_form.py:209
 msgid "Remote settings"
 msgstr "Verbindungseinstellungen"
 
-#: ui/remote_form.py:199
+#: ui/remote_form.py:210
 msgid "Review and save"
 msgstr "Prüfen und speichern"
 
-#: ui/remote_form.py:202
+#: ui/remote_form.py:213
 #, python-format
 msgid "Step %(number)s of 3: %(title)s"
 msgstr "Schritt %(number)s von 3: %(title)s"
 
-#: ui/remote_form.py:214
+#: ui/remote_form.py:225
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:291
+#: ui/remote_form.py:302
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2018,25 +2020,25 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:295
+#: ui/remote_form.py:306
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:297
+#: ui/remote_form.py:308
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:299
+#: ui/remote_form.py:310
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:300
+#: ui/remote_form.py:311
 msgid "None"
 msgstr "Keine"
 
-#: ui/remote_form.py:304
+#: ui/remote_form.py:315
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -2044,7 +2046,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:307
+#: ui/remote_form.py:318
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -2053,7 +2055,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:321
+#: ui/remote_form.py:332
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
