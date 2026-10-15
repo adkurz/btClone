@@ -26,6 +26,7 @@ class Setup:
     authorizing: bool = False
     defer_save: bool = False
     validated_hash: str = ""
+    acknowledge_crypt: bool = False
 
 
 def setup_question(raw: object, retry: bool) -> Question:

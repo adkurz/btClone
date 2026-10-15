@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-15 18:26+0200\n"
+"POT-Creation-Date: 2026-10-15 20:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -632,10 +632,11 @@ msgstr ""
 
 #: ui/crypt_target.py:46
 msgid ""
-"Crypt encrypts cloud content. Configuration-file encryption is a separate"
-" setting. Use a dedicated empty directory: existing unencrypted files are"
-" not converted. Losing passwords or changing keys, paths or filename "
-"settings can make existing files inaccessible."
+"Crypt content protection follows rclone's options and is separate from "
+"configuration-file encryption. no_data_encryption permits unencrypted "
+"content; pass_bad_blocks permits damaged data. Use a dedicated empty "
+"directory: existing files are not converted. Losing passwords or changing"
+" keys, paths or filename settings can make existing files inaccessible."
 msgstr ""
 
 #: ui/dependencies_dialog.py:14
@@ -1058,9 +1059,9 @@ msgstr ""
 
 #: ui/messages.py:26
 msgid ""
-"Crypt creation or changes to keys, paths and filename settings require "
-"confirmation because existing files can become inaccessible. Review the "
-"cloud-content encryption warning."
+"Crypt creation or changes to keys, paths, filename settings or "
+"content/integrity protection require confirmation. Review the Crypt "
+"configuration warning before continuing."
 msgstr ""
 
 #: ui/messages.py:29
@@ -1405,61 +1406,61 @@ msgstr ""
 msgid "%(field)s (required)"
 msgstr ""
 
-#: ui/option_input.py:47
+#: ui/option_input.py:49
 msgid "Use default"
 msgstr ""
 
-#: ui/option_input.py:49
+#: ui/option_input.py:51
 msgid "Yes"
 msgstr ""
 
-#: ui/option_input.py:51
+#: ui/option_input.py:53
 msgid "No"
 msgstr ""
 
-#: ui/option_input.py:66
+#: ui/option_input.py:68
 msgid "Details..."
 msgstr ""
 
-#: ui/option_input.py:68
+#: ui/option_input.py:70
 #, python-format
 msgid "Details for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:75
+#: ui/option_input.py:77
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 
-#: ui/option_input.py:84
+#: ui/option_input.py:86
 msgid "Choose file..."
 msgstr ""
 
-#: ui/option_input.py:89
+#: ui/option_input.py:91
 msgid "Choose an existing key or known hosts file"
 msgstr ""
 
-#: ui/option_input.py:113
+#: ui/option_input.py:115
 msgid "Original upstream help (English)"
 msgstr ""
 
-#: ui/option_input.py:121
+#: ui/option_input.py:123
 #, python-format
 msgid "Default: %(value)s"
 msgstr ""
 
-#: ui/option_input.py:123
+#: ui/option_input.py:125
 msgid "Secret; hidden"
 msgstr ""
 
-#: ui/option_input.py:135
+#: ui/option_input.py:137
 msgid "Custom value"
 msgstr ""
 
-#: ui/option_input.py:142
+#: ui/option_input.py:144
 msgid "Remove saved value and use the default"
 msgstr ""
 
-#: ui/option_input.py:184
+#: ui/option_input.py:186
 msgid "Saved value will be removed."
 msgstr ""
 
@@ -1712,15 +1713,17 @@ msgid ""
 msgstr ""
 
 #: ui/remote_setup.py:97
-msgid "Cloud-content encryption"
+msgid "Crypt configuration"
 msgstr ""
 
 #: ui/remote_setup.py:99
 msgid ""
-"Use a dedicated empty target directory. Existing unencrypted files are "
-"not converted. Losing crypt passwords or changing keys, target paths or "
-"filename settings can make existing files inaccessible. Keep a secure "
-"backup of your keys. Save this crypt definition?"
+"Rclone applies the selected Crypt options. no_data_encryption can store "
+"file contents unencrypted; pass_bad_blocks can return damaged data "
+"instead of failing. Use a dedicated empty target: existing files are not "
+"converted. Losing passwords or changing keys, paths or filename settings "
+"can make existing files inaccessible. Keep a secure backup of your keys. "
+"Continue with these settings?"
 msgstr ""
 
 #: ui/remote_setup.py:148
@@ -1966,9 +1969,10 @@ msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
 "transport encryption unless TLS is selected. Certificate and SSH host "
-"checks are never disabled automatically. Crypt encrypts cloud content "
-"separately from configuration-file protection. Browser authorization is "
-"cancellable and saves tokens only after validation."
+"checks are never disabled automatically. Crypt content protection follows"
+" its rclone options and is separate from configuration-file protection. "
+"Browser authorization is cancellable and saves tokens only after "
+"validation."
 msgstr ""
 
 #: ui/remote_workflows.py:46
@@ -2068,7 +2072,7 @@ msgid "Not tested for this configuration revision"
 msgstr ""
 
 #: ui/remotes_panel.py:83
-msgid "Crypt"
+msgid "Crypt (see settings)"
 msgstr ""
 
 #: ui/remotes_panel.py:85

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Let rclone own backend option semantics through authenticated HTTP RC. Replace
+  blanket Crypt flag restrictions and independent Crypt/FTP semantic checks with
+  explicit Crypt risk acknowledgement, rechecked before candidate publication.
+  Preserve imported Boolean spellings visibly, explain content/integrity risks in
+  English/German and qualify the Crypt table label. Retain trust, secret,
+  dependency and config-transaction safeguards. This supersedes the earlier A2
+  option-ban policy below.
+
 - Match rclone's exact boolean interpretation in remote safety checks. Reject
   imported Crypt data-encryption/integrity bypass flags such as `t`, fail closed
   on malformed security flags, and validate both FTP TLS modes. Add real-rclone

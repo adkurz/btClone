@@ -11,13 +11,24 @@ Crypt or changing its keys/path/filename settings requires an explicit warning
 and confirmation. A dedicated empty target is recommended; existing unencrypted
 files are not converted. Configuration encryption and cloud-content encryption
 are separate. Plaintext configurations never require the unlock credential store.
-Disabling data encryption and accepting bad encrypted blocks are rejected.
-Safety booleans follow rclone's exact Go true/false spellings, including `t`/`f`.
-Missing/empty input retains these flags' false defaults; malformed values fail
-closed without echoing their contents. The same parser protects the existing
-trust flags and mutually exclusive FTP TLS modes. It is applied before imported
-edits, continuation answers, candidate publication and selected-path tests.
-See the [Crypt boolean correction](../CRYPT_BOOLEAN_VALIDATION.md).
+Rclone owns backend option semantics through authenticated HTTP RC; the manager
+does not forbid `no_data_encryption`/`pass_bad_blocks`, interpret their imported
+Boolean spellings, impose independent filename/encoding allowlists or duplicate
+FTP TLS combination validation. This supersedes the earlier blanket restriction
+after the user's architecture clarification on 2026-10-15. Metadata-driven native
+form validation remains. RC may accept stored values before a backend operation
+reports an error; a saved definition is not a successful connection test.
+
+Crypt creation and changes to keys/path/filename options or either content-risk
+flag require explicit acknowledgement. The native warning explains plaintext
+content, damaged-data acceptance and loss of access; accepting prepares a draft
+and explicit Save publishes it. Candidate risk-field changes are rechecked against
+the in-memory acknowledgement before publication. Existing options are preserved
+on unrelated edits and read-only tests do not enforce the former option ban.
+Imported Boolean spellings remain visible without normalization. Table/help text
+describes protection as depending on the chosen rclone settings. Existing trust,
+command-execution, secret, dependency and file-transaction boundaries are retained.
+See [current correction evidence](../RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 
 The graph understands the tested single-target `remote` semantics of crypt,
 alias and chunker. It preserves case-sensitive names, paths and all other fields.

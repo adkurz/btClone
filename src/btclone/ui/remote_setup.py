@@ -94,9 +94,9 @@ class RemoteSetup:
         acknowledged = self.form.editor.provider.name == "crypt"
         if acknowledged and not confirmation(
             self.form,
-            self._("Cloud-content encryption"),
+            self._("Crypt configuration"),
             self._(
-                "Use a dedicated empty target directory. Existing unencrypted files are not converted. Losing crypt passwords or changing keys, target paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Save this crypt definition?"
+                "Rclone applies the selected Crypt options. no_data_encryption can store file contents unencrypted; pass_bad_blocks can return damaged data instead of failing. Use a dedicated empty target: existing files are not converted. Losing passwords or changing keys, paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Continue with these settings?"
             ),
         ):
             return

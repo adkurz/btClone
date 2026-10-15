@@ -35,7 +35,7 @@ class RemotesPanel(wx.Panel):
                 (_("Name"), 180),
                 (_("Backend"), 160),
                 (_("Validation"), 280),
-                (_("Content encryption"), 160),
+                (_("Content encryption"), 240),
                 (_("Notes"), 240),
             )
         ):
@@ -80,7 +80,7 @@ class RemotesPanel(wx.Panel):
             self.table.SetItem(
                 i,
                 3,
-                _("Crypt")
+                _("Crypt (see settings)")
                 if remote.backend == "crypt"
                 else _("None / upstream unknown"),
             )

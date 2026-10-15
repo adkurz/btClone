@@ -25,11 +25,8 @@ CRYPT_FLAGS = ("no_data_encryption", "pass_bad_blocks")
 
 
 @pytest.mark.parametrize("value", TRUE_VALUES)
-def test_crypt_true_spellings_are_rejected(value):
-    for key in CRYPT_FLAGS:
-        with pytest.raises(OperationError) as error:
-            secure_options(Provider("crypt", "", ()), {key: value})
-        assert error.value.issue == Issue.REMOTE_INPUT
+def test_crypt_true_spellings_are_delegated_to_rclone(value):
+    secure_options(Provider("crypt", "", ()), {key: value for key in CRYPT_FLAGS})
 
 
 @pytest.mark.parametrize("value", FALSE_VALUES)
@@ -39,12 +36,8 @@ def test_crypt_false_and_unset_spellings_remain_usable(value):
 
 
 @pytest.mark.parametrize("value", INVALID_VALUES)
-def test_invalid_crypt_booleans_fail_closed_without_echoing_values(value):
-    for key in CRYPT_FLAGS:
-        with pytest.raises(OperationError) as error:
-            secure_options(Provider("crypt", "", ()), {key: value})
-        assert error.value.issue == Issue.REMOTE_INPUT
-        assert value not in str(error.value)
+def test_crypt_boolean_validity_is_delegated_to_rclone(value):
+    secure_options(Provider("crypt", "", ()), {key: value for key in CRYPT_FLAGS})
 
 
 @pytest.mark.parametrize(
@@ -61,10 +54,8 @@ def test_other_security_booleans_use_the_same_interpretation(key):
 
 
 @pytest.mark.parametrize("value", TRUE_VALUES)
-def test_ftp_rejects_both_tls_modes_for_every_true_spelling(value):
-    with pytest.raises(OperationError) as error:
-        secure_options(Provider("ftp", "", ()), {"tls": value, "explicit_tls": "t"})
-    assert error.value.issue == Issue.REMOTE_INPUT
+def test_ftp_tls_combinations_are_delegated_to_rclone(value):
+    secure_options(Provider("ftp", "", ()), {"tls": value, "explicit_tls": "t"})
 
 
 @pytest.mark.parametrize("value", FALSE_VALUES)
@@ -77,11 +68,9 @@ def test_ftp_allows_one_tls_mode_for_every_false_spelling(value):
 
 
 @pytest.mark.parametrize("value", INVALID_VALUES)
-def test_ftp_rejects_invalid_tls_even_when_the_other_mode_is_false(value):
+def test_ftp_tls_validity_is_delegated_to_rclone(value):
     for fields in (
         {"tls": value, "explicit_tls": "false"},
         {"tls": "false", "explicit_tls": value},
     ):
-        with pytest.raises(OperationError) as error:
-            secure_options(Provider("ftp", "", ()), fields)
-        assert error.value.issue == Issue.REMOTE_INPUT
+        secure_options(Provider("ftp", "", ()), fields)

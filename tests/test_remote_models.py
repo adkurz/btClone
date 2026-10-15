@@ -197,7 +197,6 @@ def test_independent_and_setup_boundary():
         ("webdav", {"url": "http://example.org"}, False),
         ("webdav", {"url": "https://user:secret@example.org"}, False),
         ("webdav", {"url": "file:///tmp"}, False),
-        ("ftp", {"tls": "true", "explicit_tls": "true"}, False),
     ],
 )
 def test_secure_defaults(backend, fields, connection):

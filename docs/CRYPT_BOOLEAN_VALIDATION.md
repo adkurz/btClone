@@ -1,5 +1,11 @@
 # Crypt boolean safety correction
 
+**Historical policy, superseded:** the user subsequently clarified that rclone
+owns backend option semantics. The former Crypt/FTP restrictions below are replaced
+with rclone-owned evaluation and explicit Crypt risk acknowledgement. See
+[current behavior and evidence](RCLONE_OPTION_AUTHORITY_VALIDATION.md). Original
+measurements below remain the results of that earlier implementation.
+
 Date: 2026-10-15. Scope: audit finding A2. No later phase is implemented.
 Finding A1 is already resolved; provider-name display finding A3 remains open.
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-15 18:26+0200\n"
+"POT-Creation-Date: 2026-10-15 20:50+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -747,17 +747,19 @@ msgstr "&Verzeichnis in der zugrunde liegenden Verbindung"
 
 #: ui/crypt_target.py:46
 msgid ""
-"Crypt encrypts cloud content. Configuration-file encryption is a separate"
-" setting. Use a dedicated empty directory: existing unencrypted files are"
-" not converted. Losing passwords or changing keys, paths or filename "
-"settings can make existing files inaccessible."
+"Crypt content protection follows rclone's options and is separate from "
+"configuration-file encryption. no_data_encryption permits unencrypted "
+"content; pass_bad_blocks permits damaged data. Use a dedicated empty "
+"directory: existing files are not converted. Losing passwords or changing"
+" keys, paths or filename settings can make existing files inaccessible."
 msgstr ""
-"Crypt verschlüsselt Cloud-Inhalte. Die Verschlüsselung der "
-"Konfigurationsdatei ist eine separate Einstellung. Verwenden Sie ein "
-"eigenes leeres Verzeichnis: Bestehende unverschlüsselte Dateien werden "
-"nicht umgewandelt. Verlorene Passwörter oder geänderte Schlüssel, Pfade "
-"oder Dateinameneinstellungen können bestehende Dateien unzugänglich "
-"machen."
+"Der Schutz der Inhalte durch Crypt richtet sich nach den rclone-Optionen "
+"und ist unabhängig von der Verschlüsselung der Konfigurationsdatei. "
+"no_data_encryption erlaubt unverschlüsselte Inhalte; pass_bad_blocks "
+"erlaubt beschädigte Daten. Verwenden Sie ein eigenes leeres Verzeichnis: "
+"Vorhandene Dateien werden nicht umgewandelt. Verlorene Passwörter oder "
+"Änderungen an Schlüsseln, Pfaden oder Dateinameneinstellungen können "
+"vorhandene Dateien unzugänglich machen."
 
 #: ui/dependencies_dialog.py:14
 msgid "Installations"
@@ -1244,14 +1246,14 @@ msgstr ""
 
 #: ui/messages.py:26
 msgid ""
-"Crypt creation or changes to keys, paths and filename settings require "
-"confirmation because existing files can become inaccessible. Review the "
-"cloud-content encryption warning."
+"Crypt creation or changes to keys, paths, filename settings or "
+"content/integrity protection require confirmation. Review the Crypt "
+"configuration warning before continuing."
 msgstr ""
-"Das Erstellen einer Crypt-Verbindung sowie Änderungen an Schlüsseln, "
-"Pfaden und Dateinameneinstellungen erfordern eine Bestätigung, da "
-"bestehende Dateien unzugänglich werden können. Beachten Sie die Warnung "
-"zur Verschlüsselung von Cloud-Inhalten."
+"Das Erstellen einer Crypt-Verbindung oder Änderungen an Schlüsseln, "
+"Pfaden, Dateinameneinstellungen oder dem Schutz von Inhalt und Integrität"
+" erfordern eine Bestätigung. Lesen Sie vor dem Fortfahren den Warnhinweis"
+" zur Crypt-Konfiguration."
 
 #: ui/messages.py:29
 msgid ""
@@ -1729,63 +1731,63 @@ msgstr ""
 msgid "%(field)s (required)"
 msgstr "%(field)s (erforderlich)"
 
-#: ui/option_input.py:47
+#: ui/option_input.py:49
 msgid "Use default"
 msgstr "Vorgabe verwenden"
 
-#: ui/option_input.py:49
+#: ui/option_input.py:51
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/option_input.py:51
+#: ui/option_input.py:53
 msgid "No"
 msgstr "Nein"
 
-#: ui/option_input.py:66
+#: ui/option_input.py:68
 msgid "Details..."
 msgstr "Details..."
 
-#: ui/option_input.py:68
+#: ui/option_input.py:70
 #, python-format
 msgid "Details for %(field)s"
 msgstr "Details zu %(field)s"
 
-#: ui/option_input.py:75
+#: ui/option_input.py:77
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 "Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
 "eingeben."
 
-#: ui/option_input.py:84
+#: ui/option_input.py:86
 msgid "Choose file..."
 msgstr "Datei wählen..."
 
-#: ui/option_input.py:89
+#: ui/option_input.py:91
 msgid "Choose an existing key or known hosts file"
 msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
 
-#: ui/option_input.py:113
+#: ui/option_input.py:115
 msgid "Original upstream help (English)"
 msgstr "Originalhilfe des Anbieters (Englisch)"
 
-#: ui/option_input.py:121
+#: ui/option_input.py:123
 #, python-format
 msgid "Default: %(value)s"
 msgstr "Standard: %(value)s"
 
-#: ui/option_input.py:123
+#: ui/option_input.py:125
 msgid "Secret; hidden"
 msgstr "Geheimwert; ausgeblendet"
 
-#: ui/option_input.py:135
+#: ui/option_input.py:137
 msgid "Custom value"
 msgstr "Eigener Wert"
 
-#: ui/option_input.py:142
+#: ui/option_input.py:144
 msgid "Remove saved value and use the default"
 msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 
-#: ui/option_input.py:184
+#: ui/option_input.py:186
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
@@ -2093,22 +2095,26 @@ msgstr ""
 "Einrichtung prüfen und speichern."
 
 #: ui/remote_setup.py:97
-msgid "Cloud-content encryption"
-msgstr "Verschlüsselung von Cloud-Inhalten"
+msgid "Crypt configuration"
+msgstr "Crypt-Konfiguration"
 
 #: ui/remote_setup.py:99
 msgid ""
-"Use a dedicated empty target directory. Existing unencrypted files are "
-"not converted. Losing crypt passwords or changing keys, target paths or "
-"filename settings can make existing files inaccessible. Keep a secure "
-"backup of your keys. Save this crypt definition?"
+"Rclone applies the selected Crypt options. no_data_encryption can store "
+"file contents unencrypted; pass_bad_blocks can return damaged data "
+"instead of failing. Use a dedicated empty target: existing files are not "
+"converted. Losing passwords or changing keys, paths or filename settings "
+"can make existing files inaccessible. Keep a secure backup of your keys. "
+"Continue with these settings?"
 msgstr ""
-"Verwenden Sie ein eigenes leeres Zielverzeichnis. Bestehende "
-"unverschlüsselte Dateien werden nicht umgewandelt. Verlorene Crypt-"
-"Passwörter oder geänderte Schlüssel, Zielpfade oder "
-"Dateinameneinstellungen können bestehende Dateien unzugänglich machen. "
-"Bewahren Sie eine sichere Sicherung Ihrer Schlüssel auf. Diese Crypt-"
-"Verbindung speichern?"
+"Rclone wendet die gewählten Crypt-Optionen an. no_data_encryption kann "
+"Dateiinhalte unverschlüsselt speichern; pass_bad_blocks kann beschädigte "
+"Daten zurückgeben, statt mit einem Fehler abzubrechen. Verwenden Sie ein "
+"eigenes leeres Ziel: Vorhandene Dateien werden nicht umgewandelt. "
+"Verlorene Passwörter oder Änderungen an Schlüsseln, Pfaden oder "
+"Dateinameneinstellungen können vorhandene Dateien unzugänglich machen. "
+"Bewahren Sie eine sichere Kopie Ihrer Schlüssel auf. Mit diesen "
+"Einstellungen fortfahren?"
 
 #: ui/remote_setup.py:148
 msgid "Complete remote setup"
@@ -2388,17 +2394,19 @@ msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
 "transport encryption unless TLS is selected. Certificate and SSH host "
-"checks are never disabled automatically. Crypt encrypts cloud content "
-"separately from configuration-file protection. Browser authorization is "
-"cancellable and saves tokens only after validation."
+"checks are never disabled automatically. Crypt content protection follows"
+" its rclone options and is separate from configuration-file protection. "
+"Browser authorization is cancellable and saves tokens only after "
+"validation."
 msgstr ""
 "WebDAV erfordert HTTPS, außer bei lokalen Testservern. SFTP-Tests "
-"erfordern eine Datei bekannter Hosts oder festgelegte Hostschlüssel. FTP "
+"benötigen eine Datei bekannter Hosts oder festgelegte Hostschlüssel. FTP "
 "überträgt Zugangsdaten ohne Transportverschlüsselung, wenn TLS nicht "
-"ausgewählt ist. Zertifikats- und SSH-Hostprüfungen werden niemals "
-"automatisch deaktiviert. Crypt verschlüsselt Cloud-Inhalte unabhängig vom"
-" Schutz der Konfigurationsdatei. Die Browser-Autorisierung kann "
-"abgebrochen werden und speichert Tokens erst nach der Prüfung."
+"gewählt ist. Zertifikats- und SSH-Hostprüfungen werden nie automatisch "
+"abgeschaltet. Der Schutz der Inhalte durch Crypt richtet sich nach den "
+"rclone-Optionen und ist unabhängig vom Schutz der Konfigurationsdatei. "
+"Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
+" der Prüfung gespeichert."
 
 #: ui/remote_workflows.py:46
 msgid ""
@@ -2511,8 +2519,8 @@ msgid "Not tested for this configuration revision"
 msgstr "Für diesen Dateistand nicht geprüft"
 
 #: ui/remotes_panel.py:83
-msgid "Crypt"
-msgstr "Krypt"
+msgid "Crypt (see settings)"
+msgstr "Crypt (siehe Einstellungen)"
 
 #: ui/remotes_panel.py:85
 msgid "None / upstream unknown"
@@ -2700,4 +2708,10 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Save remote configuration"
 #~ msgstr "Verbindungskonfiguration speichern"
+
+#~ msgid "Cloud-content encryption"
+#~ msgstr "Verschlüsselung von Cloud-Inhalten"
+
+#~ msgid "Crypt"
+#~ msgstr "Krypt"
 

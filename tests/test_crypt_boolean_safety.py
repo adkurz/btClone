@@ -1,4 +1,4 @@
-"""Real rclone imports/candidates must not bypass Crypt's safety policy."""
+"""Rclone owns Crypt semantics; btClone preserves data and requires consent."""
 
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def create_vault(remotes, root):
 
 
 def update(remotes, service, fields):
-    """Import an independent writer's values using authenticated real RC."""
+    """Import independent changes through actual authenticated rclone RC."""
     with remotes.controller(service.verified_active()).running() as rc:
         result = rc.call(
             "config/update",
@@ -40,88 +40,106 @@ def update(remotes, service, fields):
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_imported_crypt_booleans_block_edit_and_nested_test_before_side_effects(
+def test_imported_crypt_options_remain_usable_and_changes_require_consent(
     configs, monkeypatch, mode, source
 ):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
     target = create_vault(remotes, root)
     remotes.begin("wrapped", "alias", {"remote": "vault:"})
+    update(remotes, service, {"no_data_encryption": "t", "pass_bad_blocks": "T"})
     original = Path(service.repository.active().path)
+    before = original.read_bytes()
     initial = service.definitions(service.verified_active())
-    real_call = ConfigController.call
-    for key in ("no_data_encryption", "pass_bad_blocks"):
-        for value in ("t", "invalid-private-value"):
-            update(remotes, service, {key: value})
-            before = original.read_bytes()
-            files = set(service.repository.directory.rglob("*"))
-            with monkeypatch.context() as patch:
-
-                def call(rc, route, values):
-                    assert route not in {
-                        "operations/list",
-                        "config/create",
-                        "config/update",
-                        "config/unset",
-                    }, "Rejected input reached backend I/O or candidate mutation"
-                    return real_call(rc, route, values)
-
-                patch.setattr(ConfigController, "call", call)
-                for name in ("vault", "wrapped"):
-                    with pytest.raises(OperationError) as blocked:
-                        connection(remotes, selected(remotes, name))
-                    assert blocked.value.issue == Issue.REMOTE_INPUT
-                with pytest.raises(OperationError) as blocked:
-                    remotes.begin(
-                        "vault",
-                        "crypt",
-                        {"description": "Unrelated edit"},
-                        selected(remotes, "vault"),
-                        acknowledge_crypt=True,
-                    )
-                assert blocked.value.issue == Issue.REMOTE_INPUT
-            assert original.read_bytes() == before
-            assert set(service.repository.directory.rglob("*")) == files
-            assert not service.repository.pending() and remotes.setup is None
-            assert not (service.repository.directory / "remote-tests").exists()
-            assert not list(target.iterdir())
-            update(remotes, service, {key: "f"})
-
-    # Go's short false spelling must remain usable, with actual encrypted output.
+    for name in ("vault", "wrapped"):
+        assert (
+            connection(remotes, selected(remotes, name)).state
+            == ConnectionState.SUCCESS
+        )
+    assert original.read_bytes() == before
+    # Keeping imported options does not require a new acknowledgement in the API.
     remotes.begin(
-        "vault",
-        "crypt",
-        {"description": "Safe imported false values"},
-        selected(remotes, "vault"),
-        acknowledge_crypt=True,
+        "vault", "crypt", {"description": "Unrelated edit"}, selected(remotes, "vault")
     )
-    assert (
-        connection(remotes, selected(remotes, "wrapped")).state
-        == ConnectionState.SUCCESS
-    )
+    after = service.definitions(service.verified_active())
+    assert after["vault"] == {**initial["vault"], "description": "Unrelated edit"}
+    assert after.get("unrelated") == initial.get("unrelated")
     plain = root / "plain.txt"
-    content = b"Disposable Crypt boolean regression content.\n" * 20
+    content = b"Disposable explicitly selected Crypt behavior.\n" * 20
     plain.write_bytes(content)
-    context = service.context(service.verified_active())
     command(
-        context,
-        ("copyto", str(plain), "vault:file.txt", "--retries", "1"),
+        service.context(service.verified_active()),
+        ("copyto", str(plain), "vault:chosen.txt", "--retries", "1"),
         service.cancel,
     )
     stored = list(target.iterdir())
-    assert len(stored) == 1
-    encrypted = stored[0].read_bytes()
-    assert encrypted.startswith(b"RCLONE\0\0") and content not in encrypted
-    assert command(context, ("cat", "vault:file.txt"), service.cancel) == content
+    assert len(stored) == 1 and stored[0].read_bytes() == content
+    for key in ("no_data_encryption", "pass_bad_blocks"):
+        before = original.read_bytes()
+        with pytest.raises(OperationError) as blocked:
+            remotes.begin("vault", "crypt", {key: "false"}, selected(remotes, "vault"))
+        assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
+        assert original.read_bytes() == before and not service.repository.pending()
+        remotes.begin(
+            "vault",
+            "crypt",
+            {key: "false"},
+            selected(remotes, "vault"),
+            acknowledge_crypt=True,
+        )
+    context = service.context(service.verified_active())
+    command(
+        context,
+        ("copyto", str(plain), "vault:encrypted.txt", "--retries", "1"),
+        service.cancel,
+    )
+    encrypted = [path for path in target.iterdir() if path != stored[0]]
+    assert len(encrypted) == 1
+    assert encrypted[0].read_bytes().startswith(b"RCLONE\0\0")
+    assert command(context, ("cat", "vault:encrypted.txt"), service.cancel) == content
+    assert stored[0].read_bytes() == content  # Existing content is never converted.
     after = service.definitions(service.verified_active())
     assert after["vault"]["password"] == initial["vault"]["password"]
     assert after.get("unrelated") == initial.get("unrelated")
     assert service.repository.active().path == str(original)
     assert service.repository.active().observation.protection == mode
+    assert not service.repository.pending()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_candidate_crypt_booleans_are_revalidated_before_publication(
+def test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure(
+    configs, monkeypatch, mode
+):
+    service, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    create_vault(remotes, root)
+    real_call = ConfigController.call
+    listings = []
+
+    def call(rc, route, values):
+        if route == "operations/list":
+            listings.append(values["fs"])
+        return real_call(rc, route, values)
+
+    monkeypatch.setattr(ConfigController, "call", call)
+    for key in ("no_data_encryption", "pass_bad_blocks"):
+        update(remotes, service, {key: "invalid-private-value"})
+        original = Path(service.repository.active().path)
+        before = original.read_bytes()
+        result = connection(remotes, selected(remotes, "vault"))
+        assert result.state == ConnectionState.FAILED
+        assert "invalid-private-value" not in repr(result)
+        assert original.read_bytes() == before
+        update(remotes, service, {key: "false"})
+    assert listings == ["vault:", "vault:"]
+    assert service.repository.active().observation.protection == mode
+    assert not service.repository.pending()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
     configs, monkeypatch, mode
 ):
     service, remotes, root = ready(
@@ -129,46 +147,98 @@ def test_candidate_crypt_booleans_are_revalidated_before_publication(
     )
     create_vault(remotes, root)
     original = Path(service.repository.active().path)
-    before = original.read_bytes()
     real_call = ConfigController.call
     for key in ("no_data_encryption", "pass_bad_blocks"):
-        for value in ("t", "invalid-private-value"):
-            with monkeypatch.context() as patch:
+        before = original.read_bytes()
+        with monkeypatch.context() as patch:
 
-                def call(rc, route, values, *, key=key, value=value):
-                    result = real_call(rc, route, values)
-                    if route == "config/update":
-                        real_call(
-                            rc,
-                            "config/update",
-                            {
-                                "name": "vault",
-                                "parameters": {key: value},
-                                "opt": {"nonInteractive": True},
-                            },
-                        )
-                    return result
-
-                patch.setattr(ConfigController, "call", call)
-                with pytest.raises(OperationError) as blocked:
-                    remotes.begin(
-                        "vault",
-                        "crypt",
-                        {"description": "Candidate edit"},
-                        selected(remotes, "vault"),
-                        acknowledge_crypt=True,
+            def call(rc, route, values, *, key=key):
+                result = real_call(rc, route, values)
+                if route == "config/update":
+                    real_call(
+                        rc,
+                        "config/update",
+                        {
+                            "name": "vault",
+                            "parameters": {key: "t"},
+                            "opt": {"nonInteractive": True},
+                        },
                     )
-                assert blocked.value.issue == Issue.REMOTE_INPUT
-            assert original.read_bytes() == before
-            assert not service.repository.pending() and remotes.setup is None
-            assert service.repository.active().observation.protection == mode
+                return result
+
+            patch.setattr(ConfigController, "call", call)
+            with pytest.raises(OperationError) as blocked:
+                remotes.begin(
+                    "vault",
+                    "crypt",
+                    {"description": "Backend changes"},
+                    selected(remotes, "vault"),
+                )
+            assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
+            assert original.read_bytes() == before and not service.repository.pending()
+            remotes.begin(
+                "vault",
+                "crypt",
+                {"description": "Backend changes"},
+                selected(remotes, "vault"),
+                acknowledge_crypt=True,
+            )
+        assert service.definitions(service.verified_active())["vault"][key] == "t"
+        assert not service.repository.pending() and remotes.setup is None
+        assert service.repository.active().observation.protection == mode
+
+
+@pytest.mark.integration
+def test_real_crypt_continuation_accepts_confirmed_risky_options(configs, monkeypatch):
+    service, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    remotes.begin("base", "local", {})
+    target = root / "continuation-content"
+    target.mkdir()
+    answers = {
+        "remote": f"base:{target}",
+        "password": "Disposable-continuation-key!",
+        "no_data_encryption": "true",
+        "pass_bad_blocks": "true",
+    }
+    result = remotes.begin(
+        "questions",
+        "crypt",
+        {key: value for key, value in answers.items() if key in {"remote", "password"}},
+        ask_all=True,
+        acknowledge_crypt=True,
+    )
+    seen = set()
+    for _ in range(50):
+        if result.question is None:
+            break
+        option = result.question.option
+        answer = (
+            ("false" if option.name in seen else "true")
+            if option.name == "config_fs_advanced"
+            else answers.get(option.name, option.default)
+        )
+        seen.add(option.name)
+        result = remotes.answer(result.question, answer)
+    assert result.question is None
+    assert {"no_data_encryption", "pass_bad_blocks"} <= seen
+    fields = service.definitions(service.verified_active())["questions"]
+    assert fields["no_data_encryption"] == fields["pass_bad_blocks"] == "true"
+    assert (
+        connection(remotes, selected(remotes, "questions")).state
+        == ConnectionState.SUCCESS
+    )
 
 
 @pytest.mark.integration
 def test_rclone_effective_boolean_spellings_against_real_crypt_content(
     configs, monkeypatch
 ):
-    """The test-only unsafe cases prove the parser contract against actual bytes."""
+    """The selected external rclone, rather than a manager parser, is authoritative."""
     service, remotes, root = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -179,12 +249,11 @@ def test_rclone_effective_boolean_spellings_against_real_crypt_content(
     plain = root / "oracle.txt"
     content = b"Disposable boolean parser oracle.\n" * 10
     plain.write_bytes(content)
-    for value, unsafe in (
+    for value, unencrypted in (
         *((value, True) for value in ("1", "t", "T", "TRUE", "true", "True")),
         *((value, False) for value in ("0", "f", "F", "FALSE", "false", "False", "")),
     ):
         update(remotes, service, {"no_data_encryption": value})
-        # Bypass the application deliberately, using disposable files only.
         command(
             service.context(service.verified_active()),
             ("copyto", str(plain), "vault:oracle.txt", "--retries", "1"),
@@ -193,10 +262,11 @@ def test_rclone_effective_boolean_spellings_against_real_crypt_content(
         stored = list(target.iterdir())
         assert len(stored) == 1
         actual = stored[0].read_bytes()
-        if unsafe:
-            assert actual == content
-        else:
-            assert actual.startswith(b"RCLONE\0\0") and content not in actual
+        assert (
+            actual == content
+            if unencrypted
+            else actual.startswith(b"RCLONE\0\0") and content not in actual
+        )
         stored[0].unlink()
     update(remotes, service, {"no_data_encryption": "invalid-private-value"})
     with pytest.raises(OperationError):

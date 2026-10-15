@@ -48,6 +48,8 @@ def native_setup(app, configs, monkeypatch):
         configs_service, remotes, root = ready(configs, mode, source, monkeypatch)
         if source == ConfigSourceMode.MANAGED_PRIVATE:
             remotes.begin("unrelated", "local", {})
+        if backend == "crypt":
+            remotes.begin("base", "local", {})
         preferences = PreferencesService(
             SqliteSettings(root / "state"), WindowsDependencies(configs_service.cancel)
         )
@@ -72,7 +74,11 @@ def native_setup(app, configs, monkeypatch):
         form = RemoteForm(
             frame.remotes,
             RemoteEditor(
-                None, provider, {}, scope=(catalog.config_id, catalog.revision)
+                None,
+                provider,
+                {},
+                scope=(catalog.config_id, catalog.revision),
+                targets=catalog.remotes,
             ),
             frame.translation.gettext,
         )

@@ -41,7 +41,9 @@ class OptionInput:
                 self.choices.insert(0, "")
             # Examples need not be exhaustive. Retain existing/custom defaults
             # without turning the native dropdown into an editable combobox.
-            if self.allows_custom and value not in self.choices:
+            if value not in self.choices and (
+                self.allows_custom or (editing and present and option.kind == "bool")
+            ):
                 self.choices.append(value)
             labels = [
                 _("Use default")

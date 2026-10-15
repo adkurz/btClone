@@ -43,7 +43,7 @@ class CryptTarget(wx.Panel):
         notice = wx.StaticText(
             self,
             label=_(
-                "Crypt encrypts cloud content. Configuration-file encryption is a separate setting. Use a dedicated empty directory: existing unencrypted files are not converted. Losing passwords or changing keys, paths or filename settings can make existing files inaccessible."
+                "Crypt content protection follows rclone's options and is separate from configuration-file encryption. no_data_encryption permits unencrypted content; pass_bad_blocks permits damaged data. Use a dedicated empty directory: existing files are not converted. Losing passwords or changing keys, paths or filename settings can make existing files inaccessible."
             ),
         )
         notice.Wrap(self.FromDIP(590))

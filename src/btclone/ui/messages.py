@@ -23,7 +23,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "This operation is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remote tests require verified underlying backends. Remove dependencies before deleting; supported renames update references together."
         ),
         Issue.REMOTE_CRYPT_CONFIRM: _(
-            "Crypt creation or changes to keys, paths and filename settings require confirmation because existing files can become inaccessible. Review the cloud-content encryption warning."
+            "Crypt creation or changes to keys, paths, filename settings or content/integrity protection require confirmation. Review the Crypt configuration warning before continuing."
         ),
         Issue.REMOTE_UNSUPPORTED: _(
             "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."

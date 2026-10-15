@@ -2,7 +2,8 @@
 
 Date: 2026-10-15. Scope: audit finding A1 only. Findings A2 (imported Crypt boolean
 values) and A3 (provider-name display) remained open at this report's completion.
-A2 is subsequently corrected; see [its current evidence](CRYPT_BOOLEAN_VALIDATION.md)
+A2's former option ban is superseded by the user's rclone-authority decision; see
+[current behavior and evidence](RCLONE_OPTION_AUTHORITY_VALIDATION.md)
 and [current phase status](PHASE_STATUS.md). No later phase is implemented.
 
 ## Behavior and implementation
@@ -107,5 +108,5 @@ clean-machine acceptance are not performed by these automated tests. Previously
 recorded user acceptance is retained. **A1 is resolved; Phase 4 returns to its
 agreed acceptance scope.** Manual release gates remain separate. Phase 5 remains
 blocked by A2 and its pending manual/live-account acceptance at this report's
-completion. The subsequent A2 correction linked above supersedes that safety
-blocker; Phase 5 manual/live-account acceptance and A3 remain open.
+completion. The subsequent option-authority decision linked above supersedes
+that former policy blocker; Phase 5 manual/live-account acceptance and A3 remain open.

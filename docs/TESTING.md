@@ -52,20 +52,21 @@ they supplement actual Windows/rclone/vault/pipe and read-only signature tests.
 They do not establish real UAC/driver, fresh-login, screen-reader or crash-machine
 acceptance. See [security coverage evidence](SECURITY_COVERAGE_VALIDATION.md).
 
-## Crypt boolean safety regression
+## Crypt option authority and consent regression
 
 ```powershell
-uv run --locked pytest -q tests/test_remote_boolean_policy.py tests/test_remote_safety.py tests/test_crypt_boolean_safety.py
+uv run --locked pytest -q tests/test_remote_boolean_policy.py tests/test_phase5_boundaries.py tests/test_remote_models.py tests/test_crypt_boolean_safety.py tests/test_crypt_consent_native.py tests/test_rclone_backend_authority.py
 ```
 
-These tests cover exact rclone boolean spellings, imported Crypt flags across
-all source/protection modes, direct/nested tests blocked before I/O, candidate
-publication checks, real encrypted output and a disposable parser oracle.
-The oracle intentionally writes unsafe plaintext content only inside its
-isolated test directory, through a direct rclone command that bypasses application
-policy. Plaintext configurations must never access keyring. Use the full gate
-for coverage/static/catalog/security acceptance and a fresh package smoke for
-standalone evidence. See [actual correction evidence](CRYPT_BOOLEAN_VALIDATION.md).
+These tests distinguish rclone-owned backend semantics from btClone-owned trust
+boundaries. They cover imported Crypt options across all source/protection modes,
+direct/nested real tests, explicit risk acknowledgement and publication checks,
+rclone-originated malformed-value failures, actual configured plaintext/encrypted
+output and a disposable parser oracle. Native English/German tests cover warning
+decline/accept/Save and exact imported Boolean display/preservation. All data is
+disposable; plaintext configs prohibit keyring access. Use the full gate for
+coverage/static/catalog/security acceptance and a fresh package smoke for
+standalone evidence. See [current evidence](RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 
 ## Phase 4 disposable integration
 

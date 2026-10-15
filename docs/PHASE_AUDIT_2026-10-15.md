@@ -5,6 +5,24 @@ plan, ADRs 0001–0005, automated/integration tests and retained standalone evid
 The initial working tree was clean. This audit changes documentation only;
 production fixes, later phases and new manual acceptance are outside this change.
 
+## Superseding option-authority decision
+
+The user clarified that rclone owns backend option semantics. A2 was inconsistent
+enforcement of an additional btClone restriction, not faulty rclone behavior:
+`no_data_encryption` legitimately selects unencrypted content. The blanket ban
+and the initial fix below are superseded by explicit Crypt risk acknowledgement
+and rclone-owned evaluation through authenticated HTTP RC. Existing configs remain
+usable, and rclone errors are reported without secrets. A1's trust correction is
+retained, A3 remains open and Phase 5 manual/live-account acceptance is pending.
+See [current behavior and verification](RCLONE_OPTION_AUTHORITY_VALIDATION.md).
+The original audit and initial correction results below retain their historical
+meaning; they do not define the current option policy.
+The current refinement's full gate passed 937 tests with one native privilege
+skip, 93.11% overall coverage, all enforced module thresholds and the complete
+static/catalog/security gate. The fresh 1,964-file Onedir passed language/catalog,
+plaintext/encrypted config, helper and remote/identity restart smoke gates; the
+linked current report records the results and separate manual acceptance limits.
+
 ## A1 correction update
 
 A1 is corrected in production code. The focused gate passed 106 tests, including

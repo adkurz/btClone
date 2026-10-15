@@ -92,10 +92,6 @@ def secure_options(
                 )
             ):
                 raise OperationError(Issue.REMOTE_INPUT)
-    if provider.name == "crypt" and any(
-        _boolean(fields, key) for key in ("no_data_encryption", "pass_bad_blocks")
-    ):
-        raise OperationError(Issue.REMOTE_INPUT)
     if provider.name == "sftp":
         if fields.get("known_hosts_file", "").lower() == "none":
             raise OperationError(Issue.REMOTE_INPUT)
@@ -112,10 +108,6 @@ def secure_options(
             "localhost",
             "::1",
         }:
-            raise OperationError(Issue.REMOTE_INPUT)
-    if provider.name == "ftp":
-        tls, explicit_tls = _boolean(fields, "tls"), _boolean(fields, "explicit_tls")
-        if tls and explicit_tls:
             raise OperationError(Issue.REMOTE_INPUT)
 
 

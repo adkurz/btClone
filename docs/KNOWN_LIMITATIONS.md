@@ -1,12 +1,17 @@
 # Known limitations
 
-The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified two safety
-blockers. The wrapper-test trust bypass (A1) is resolved with passing focused,
+The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified a trust defect
+and inconsistent enforcement of the former Crypt policy. The wrapper-test trust
+bypass (A1) is resolved with passing focused,
 full-gate and fresh package evidence. Phase 4 retains its agreed acceptance scope. Unknown
 wrapper tests are now refused before backend contact. See the
-[correction evidence](WRAPPER_TRUST_VALIDATION.md). The imported Crypt boolean
-bypass (A2) is also corrected, with exact rclone boolean parsing and rejected
-malformed values; see [current verification](CRYPT_BOOLEAN_VALIDATION.md).
+[correction evidence](WRAPPER_TRUST_VALIDATION.md). A2 described inconsistent
+enforcement of an additional btClone policy, not incorrect rclone behavior. The
+user clarified that rclone owns backend option semantics; Crypt content-risk
+settings now require warning/consent rather than a blanket ban. See
+[current verification](RCLONE_OPTION_AUTHORITY_VALIDATION.md). A successful RC
+config update does not prove that all stored backend options will work; rclone
+may reject malformed values only when the backend is opened.
 Phase 5 is implementation complete with manual/live-account acceptance pending.
 The same audit records a Phase 3 display defect: valid backend names containing
 spaces, such as `google cloud storage`, appear as unknown in Configuration details.

@@ -1,10 +1,12 @@
 # btClone
 
-The [2026-10-15 phase audit](docs/PHASE_AUDIT_2026-10-15.md) identified two safety
-defects and a configuration-metadata display defect. The wrapper-test trust bypass
+The [2026-10-15 phase audit](docs/PHASE_AUDIT_2026-10-15.md) identified a trust
+defect, inconsistent enforcement of the former Crypt policy and a defect in
+configuration metadata display. The wrapper-test trust bypass
 (A1) is corrected; [focused, full-gate and package verification](docs/WRAPPER_TRUST_VALIDATION.md)
-passed. Phase 4 retains its agreed acceptance scope. The imported Crypt boolean
-bypass (A2) is also corrected; see [current verification](docs/CRYPT_BOOLEAN_VALIDATION.md).
+passed. Phase 4 retains its agreed acceptance scope. Following the user's
+clarification, rclone owns backend option semantics; Crypt risk settings require
+warning/consent rather than a blanket ban. See [current verification](docs/RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 Phase 5 is implementation complete with manual/live-account acceptance pending.
 Provider-name display (A3) remains open.
 

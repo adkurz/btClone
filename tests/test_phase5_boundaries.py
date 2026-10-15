@@ -138,16 +138,29 @@ def test_crypt_confirmation_choices_and_existing_local_target():
     with pytest.raises(OperationError) as error:
         validate_crypt("vault", fields, definitions, registry, set(fields), False)
     assert error.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-    for invalid in (
+    with pytest.raises(OperationError):
+        validate_crypt(
+            "vault",
+            {**fields, "remote": "C:\\local"},
+            definitions,
+            registry,
+            set(fields),
+            True,
+        )
+    # Backend validity belongs to rclone, not another manager allowlist.
+    for backend_fields in (
         {"password": ""},
-        {"remote": "C:\\local"},
-        {"filename_encryption": "bad"},
-        {"filename_encoding": "bad"},
+        {"filename_encryption": "future-value"},
+        {"filename_encoding": "future-value"},
     ):
-        with pytest.raises(OperationError):
-            validate_crypt(
-                "vault", {**fields, **invalid}, definitions, registry, set(fields), True
-            )
+        validate_crypt(
+            "vault",
+            {**fields, **backend_fields},
+            definitions,
+            registry,
+            set(fields),
+            True,
+        )
     existing = {
         "vault": {"type": "crypt", "remote": "C:\\existing", "password": "protected"}
     }
@@ -157,13 +170,11 @@ def test_crypt_confirmation_choices_and_existing_local_target():
 @pytest.mark.parametrize(
     "fields",
     [
-        {"no_data_encryption": "true"},
-        {"pass_bad_blocks": "1"},
         {"auth_url": "http://example.org/"},
         {"token_url": "https://user:password@example.org/"},
     ],
 )
-def test_unsafe_crypt_or_authorization_options(fields):
+def test_unsafe_authorization_endpoints_remain_blocked(fields):
     with pytest.raises(OperationError):
         secure_options(Provider("crypt", "", ()), fields)
 

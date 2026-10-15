@@ -13,8 +13,18 @@ RISK_FIELDS = frozenset(
         "directory_name_encryption",
         "filename_encoding",
         "suffix",
+        "no_data_encryption",
+        "pass_bad_blocks",
     }
 )
+
+
+def require_crypt_consent(
+    changed: set[str], acknowledged: bool, *, creating: bool = False
+) -> None:
+    """Confirm risky changes without interpreting or forbidding backend values."""
+    if (creating or changed & RISK_FIELDS) and not acknowledged:
+        raise OperationError(Issue.REMOTE_CRYPT_CONFIRM)
 
 
 def validate_crypt(
@@ -25,26 +35,14 @@ def validate_crypt(
     changed: set[str],
     acknowledged: bool,
 ) -> None:
-    """Creation/key/path changes require explicit loss-of-access acknowledgement.
+    """Check consent and manager-owned dependency safety, not backend semantics.
 
     A crypt target is an existing named backend. This deliberately rules out
     inline definitions and cycles rather than attempting to interpret secrets.
-    The UI warns about nonempty targets even when remote listing is unavailable.
+    The UI explains content/integrity and loss-of-access risks before setup,
+    including nonempty targets when remote listing is unavailable.
     """
-    if (name not in definitions or changed & RISK_FIELDS) and not acknowledged:
-        raise OperationError(Issue.REMOTE_CRYPT_CONFIRM)
-    if not effective.get("password"):
-        raise OperationError(Issue.REMOTE_INPUT)
-    if effective.get("filename_encryption", "standard") not in {
-        "standard",
-        "obfuscate",
-        "off",
-    } or effective.get("filename_encoding", "base32") not in {
-        "base32",
-        "base64",
-        "base32768",
-    }:
-        raise OperationError(Issue.REMOTE_INPUT)
+    require_crypt_consent(changed, acknowledged, creating=name not in definitions)
     if target(effective.get("remote", ""), set(definitions)) is None and (
         name not in definitions
         or effective.get("remote") != definitions[name].get("remote")

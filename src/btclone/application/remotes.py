@@ -8,7 +8,11 @@ from uuid import uuid4
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.remote_crypt import validate_crypt
+from btclone.application.remote_crypt import (
+    RISK_FIELDS,
+    require_crypt_consent,
+    validate_crypt,
+)
 from btclone.application.remote_safety import (
     secure_options,
 )
@@ -193,6 +197,7 @@ class RemoteService:
                 identities,
                 ask_all and remote is None,
                 defer_save=defer_save,
+                acknowledge_crypt=acknowledge_crypt,
             )
             self.auth_cancel.clear()
             self.auth_committing.clear()
@@ -252,6 +257,17 @@ class RemoteService:
         definitions = self.service.definitions(candidate)
         if setup.name in definitions:
             secure_options(setup.provider, definitions[setup.name])
+            if setup.provider.name == "crypt":
+                previous = setup.before.get(setup.name, {})
+                require_crypt_consent(
+                    {
+                        key
+                        for key in RISK_FIELDS
+                        if definitions[setup.name].get(key) != previous.get(key)
+                    },
+                    setup.acknowledge_crypt,
+                    creating=setup.name not in setup.before,
+                )
             if setup.provider.name in SINGLE_TARGET:
                 RemoteGraph.build(definitions, self.registry(candidate)).require_safe()
                 submitted_target = setup.parameters.get("remote")
