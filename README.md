@@ -187,6 +187,11 @@ See [design](docs/adr/0004-dynamic-remotes.md) and
 
 ## Verify and build
 
+For focused development feedback, use `uv run --locked python scripts/check.py --quick`.
+Add `--tests <file-or-node-id> ...` for affected integration/native tests.
+See [test selection](docs/TESTING.md#development-feedback) for scope and examples;
+the full gate below remains the final quality check.
+
 ```powershell
 uv run --locked python scripts/check.py
 uv run --locked python scripts/package.py --smoke --output-dir dist/phase5-next

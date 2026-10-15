@@ -3,7 +3,82 @@
 Use the exact uv lock on Windows x64. Run the documented quality, integration
 and packaging commands locally by hand. No hosted workflow is required.
 
-## Quality commands
+## Development feedback
+
+Use the quick checks while developing a focused change:
+
+```powershell
+uv run --locked python scripts/check.py --quick
+```
+
+This runs Ruff lint/format, strict Pyright, rclone policy validation, catalog
+validation/compilation, pytest excluding both `integration` and `native`, and
+Bandit. It skips coverage generation/acceptance and the network dependency audit.
+`--no-cov` prevents inherited pytest-cov options from replacing the full coverage
+data; quick checks never validate an old coverage report. The completion message
+identifies the remaining full checks. Runtime includes static checks and catalog
+compilation as well as the fast test layer; explicitly selected integration/native
+tests add their own runtime.
+
+Add the affected integration/native files or individual pytest node IDs explicitly:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_configurations.py::test_direct_plaintext_rc_and_restart_no_keyring tests/test_config_native.py
+```
+
+The selected tests run in a second pytest invocation without marker exclusions,
+after the fast test layer. Selected files run in full, including any fast cases
+already covered by the first invocation; use node IDs to narrow a selection.
+Both test invocations disable coverage. Paths are relative to the repository
+root, even when the script is launched by absolute path from another directory.
+Quote node IDs containing spaces or shell metacharacters. `--tests` requires
+`--quick`; no selection is silently applied to the full gate. Failures, missing
+test paths and empty selections stop execution with pytest's nonzero exit code.
+
+Choose tests by the behavior affected, not just the edited filename:
+
+| Change | Additional focused verification |
+|---|---|
+| Pure validation/model logic | Related model/parser tests; integration if adapter contracts change |
+| Config discovery, protection, credentials or recovery | Relevant real-rclone/config/helper tests across applicable sources and both protection modes |
+| Remote CRUD, Crypt, OAuth or trust | Relevant remote/Phase 5 integration and fault tests, including source/protection interactions |
+| Native UI, focus or labels | Affected `*_native.py`/layout tests in English and German; relevant manual keyboard/screen-reader checks |
+| Localization | Catalog checks already run; add affected native/fallback tests |
+| Packaging, dependencies or startup | Related package/entry-point tests plus a fresh standalone smoke when applicable |
+
+Existing sections below provide the larger workflow selections. Keep real
+integration tests marked `integration` and wx tests marked `native` so the quick
+selection remains useful. This is explicit developer selection, not automatic
+changed-file dependency analysis. No tests or source/protection matrices are
+removed. Run the full quality gate for final phase/release evidence, broad
+refactors and changes whose impact cannot be bounded. Complete the relevant
+package, live integration and manual acceptance separately.
+
+### Development check verification — 2026-10-15
+
+The exact `--quick --tests` example above passed against the locked CPython 3.14
+Windows environment: **572 fast tests passed in 5.64s**, including nine new
+orchestration regressions; **five selected real config/native tests passed in
+60.38s**, covering plaintext without keyring access and actual configuration
+workers/protection/recovery/focus in English and German. The combined command
+completed in **72.32s**, including Ruff lint/format, strict Pyright (zero errors
+or warnings), compatibility policy, validation/compilation of all 420 German
+messages, and Bandit (zero medium/high findings; eight existing low findings).
+
+The same run deliberately inherited
+`PYTEST_ADDOPTS=--cov=src/btclone --cov-report=xml:target/quick-unwanted.xml`.
+The unwanted report was not created, and SHA-256 comparisons confirmed unchanged
+`.coverage`, `coverage.xml` and `target/coverage.json`. Evidence is retained in
+`target/development-quick-check.log` and `target/development-quick-check-evidence.json`.
+Regression tests also check default full-gate dispatch, explicit selection without
+marker exclusions, failure propagation, rejection of invalid CLI arguments and
+preventing coverage acceptance after a failed full pytest invocation.
+
+The full suite/coverage gate, dependency audit, fresh package and manual NVDA/JAWS
+acceptance were not rerun for this developer-tooling change. No production logic,
+native UI or translation messages changed. Phase acceptance remains unchanged.
+
+## Full quality gate
 
 ```powershell
 uv sync --locked
@@ -11,7 +86,7 @@ uv lock --check
 uv run --locked python scripts/check.py
 ```
 
-The project gate fails on the first failing command and runs:
+With no options, the project gate still fails on the first failing command and runs:
 
 ```powershell
 uv run --locked ruff check .

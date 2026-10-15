@@ -1,6 +1,9 @@
 # Development scripts
 
-- `check.py`: fail-fast locked Ruff/Pyright/tests/catalog/security/dependency gate.
+- `check.py`: full fail-fast locked Ruff/Pyright/tests/catalog/security/dependency
+  gate by default. `--quick` runs static/catalog/Bandit checks and tests excluding
+  integration/native, without coverage or dependency audit. Add `--tests <file-or-node-id> ...`
+  with `--quick` to run affected integration/native tests without marker exclusions.
 - `check_coverage.py`: require the complete measured production inventory,
   95% per non-UI security/domain module and 85% overall after the fresh full
   pytest run; reject missing or invalid evidence without coverage exclusions.

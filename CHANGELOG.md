@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add an explicit quick development check with the fast pytest layer and existing
+  static/catalog/Bandit checks. Support additional selected integration/native
+  files or node IDs without marker exclusions. Preserve the default full quality
+  gate, coverage thresholds and dependency audit; document focused selection and
+  the distinction between development feedback and final acceptance.
+
 - Preserve valid backend names containing spaces in configuration metadata and
   the native Configuration list. Share the existing bounded identifier rule
   across metadata, providers and remote identities, retaining invalid-value

@@ -1,6 +1,8 @@
 # Tests
 
-Run `uv run --locked python scripts/check.py` from the repository root.
+Use `uv run --locked python scripts/check.py --quick` during focused development.
+Add `--tests <file-or-node-id> ...` for affected integration/native workflows.
+Run `uv run --locked python scripts/check.py` for the full quality gate.
 See [verification](../docs/TESTING.md) for individual commands and evidence.
 Native/Windows tests use disposable local fixture directories and real processes.
 Mocks/fakes are restricted to negative-path test fixtures. Tests never use

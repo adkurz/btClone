@@ -1,5 +1,17 @@
 # Phase status
 
+## Focused development checks — 2026-10-15
+
+The local quality script now supports explicit `--quick` feedback and additional
+`--tests` integration/native selections. Default full-suite coverage and dependency
+audit remain unchanged. The locked quick run passed 572 fast tests (including nine
+new orchestration regressions), five selected real configuration/native tests,
+Ruff/Pyright/policy/catalog/Bandit checks, and preservation of existing coverage
+evidence despite inherited coverage options. See [development check verification](TESTING.md#development-check-verification--2026-10-15).
+This tooling change does not alter production security, accessibility/localization
+or any phase acceptance. Full coverage/audit, fresh package and manual acceptance
+were not rerun.
+
 ## Backend-name display correction — 2026-10-15
 
 Audit A3 is resolved. Valid rclone backend names containing spaces now appear
