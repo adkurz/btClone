@@ -8,7 +8,8 @@ passed. Phase 4 retains its agreed acceptance scope. Following the user's
 clarification, rclone owns backend option semantics; Crypt risk settings require
 warning/consent rather than a blanket ban. See [current verification](docs/RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 Phase 5 is implementation complete with manual/live-account acceptance pending.
-Provider-name display (A3) remains open.
+Provider-name display (A3) is corrected; see
+[focused verification](docs/BACKEND_METADATA_VALIDATION.md).
 
 A native Windows x64 application for using existing rclone configurations,
 optional configuration protection, verified backup/recovery, external dependency
@@ -196,8 +197,8 @@ uv build --no-sources
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/btClone/btClone.exe`. The current verified build is
-`dist/btclone-rename-2026-10-15/btClone/btClone.exe`; see
-[the rename verification](docs/RENAME_VALIDATION.md). Keep the entire directory,
+`dist/backend-metadata-2026-10-15/btClone/btClone.exe`; see
+[the backend metadata verification](docs/BACKEND_METADATA_VALIDATION.md). Keep the entire directory,
 including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.

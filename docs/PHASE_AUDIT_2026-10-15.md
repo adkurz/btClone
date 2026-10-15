@@ -5,6 +5,17 @@ plan, ADRs 0001–0005, automated/integration tests and retained standalone evid
 The initial working tree was clean. This audit changes documentation only;
 production fixes, later phases and new manual acceptance are outside this change.
 
+## A3 correction update
+
+A3 is corrected: configuration metadata, provider parsing and remote identities
+share the existing bounded backend-name policy. Actual rclone names containing
+spaces now reach the native English/German Configuration list unchanged; invalid
+values remain hidden and backend options stay rclone-owned. Source/protection,
+UUID/data-preservation, negative-path and package results are recorded in
+[the focused evidence](BACKEND_METADATA_VALIDATION.md). The original A3 findings
+below describe the pre-fix implementation; earlier A1/option-authority decisions
+and outstanding manual acceptance remain unchanged.
+
 ## Superseding option-authority decision
 
 The user clarified that rclone owns backend option semantics. A2 was inconsistent
@@ -13,7 +24,8 @@ enforcement of an additional btClone restriction, not faulty rclone behavior:
 and the initial fix below are superseded by explicit Crypt risk acknowledgement
 and rclone-owned evaluation through authenticated HTTP RC. Existing configs remain
 usable, and rclone errors are reported without secrets. A1's trust correction is
-retained, A3 remains open and Phase 5 manual/live-account acceptance is pending.
+retained; A3 is resolved by the later correction above, and Phase 5 manual/
+live-account acceptance is pending.
 See [current behavior and verification](RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 The original audit and initial correction results below retain their historical
 meaning; they do not define the current option policy.
@@ -155,6 +167,10 @@ values, create/edit/continuations, wrapped tests, both protection modes and the
 other security booleans using the same comparison pattern.
 
 ### A3 — P2: Valid provider names containing spaces are shown as unknown
+
+**Resolved:** shared identifier policy and native display correction; see
+[current verification](BACKEND_METADATA_VALIDATION.md). The observations below
+retain their original pre-fix meaning.
 
 Location: `src/btclone/infrastructure/config_rc.py:267–268`, consumed by
 `src/btclone/ui/config_dialog.py` in its existing-remote list.

@@ -45,8 +45,10 @@ Authenticated loopback RC, secret transport/redaction, existing certificate/SSH
 trust and external-command boundaries, dependency/reference checks, chosen
 config identity/path/protection, private same-mode candidates/backups, external
 writer detection and recoverable commit remain enforced. This is a focused
-Phase 5 refinement; A1 remains resolved, A3 remains open, and Phases 6–10 are not
-implemented.
+Phase 5 refinement; A1 remains resolved and Phases 6–10 are not implemented.
+A3 was still open during this run and was subsequently corrected in the
+[backend-name display fix](BACKEND_METADATA_VALIDATION.md), without changing
+the option-authority behavior verified here.
 
 ## Verification
 

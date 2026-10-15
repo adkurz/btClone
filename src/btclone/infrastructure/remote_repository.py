@@ -1,17 +1,11 @@
 """Nonsecret UUIDs stored in the binding database and committed with its journal."""
 
-import re
 import sqlite3
 from uuid import UUID, uuid4
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Remote
+from btclone.domain.remotes import Remote, safe_backend
 from btclone.infrastructure.config_repository import ConfigRepository
-
-
-def safe_backend(value: str) -> str:
-    """Backend identifiers are public; malformed raw config values are not."""
-    return value if re.fullmatch(r"[a-z][a-z0-9_ ]{0,127}", value) else ""
 
 
 def write_identities(

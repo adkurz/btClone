@@ -9,6 +9,15 @@ from uuid import UUID
 from btclone.domain.models import Issue, OperationError
 
 
+def safe_backend(value: str) -> str:
+    """Retain bounded public rclone identifiers, including names with spaces.
+
+    This display/schema boundary never interprets backend options. Invalid raw
+    configuration values remain hidden rather than becoming diagnostic text.
+    """
+    return value if re.fullmatch(r"[a-z][a-z0-9_ ]{0,127}", value) else ""
+
+
 def remote_name(value: str) -> str:
     """Use rclone's Unicode name rules; reject Windows drive ambiguity."""
     if (

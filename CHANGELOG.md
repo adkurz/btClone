@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Preserve valid backend names containing spaces in configuration metadata and
+  the native Configuration list. Share the existing bounded identifier rule
+  across metadata, providers and remote identities, retaining invalid-value
+  redaction. Add real-rclone source/protection and English/German native regression
+  coverage for audit A3 without changing backend option semantics or config data.
+
 - Let rclone own backend option semantics through authenticated HTTP RC. Replace
   blanket Crypt flag restrictions and independent Crypt/FTP semantic checks with
   explicit Crypt risk acknowledgement, rechecked before candidate publication.

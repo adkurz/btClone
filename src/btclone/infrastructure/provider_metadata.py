@@ -4,7 +4,7 @@ import re
 from typing import Any, cast
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Option, Provider
+from btclone.domain.remotes import Option, Provider, safe_backend
 
 
 def text(value: Any, limit: int = 32768) -> str:
@@ -72,7 +72,7 @@ def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
         value = cast(dict[str, Any], value)
         name = text(value.get("Name"), 128)
         # Actual names include spaces ("google cloud storage").
-        if not re.fullmatch(r"[a-z][a-z0-9_ ]*", name):
+        if not safe_backend(name):
             raise OperationError(Issue.REMOTE_METADATA)
         fields: Any = value.get("Options") or []
         if not isinstance(fields, list) or len(cast(list[Any], fields)) > 512:

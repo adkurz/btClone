@@ -22,6 +22,7 @@ import win32pipe
 
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import safe_backend
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -261,11 +262,6 @@ class ConfigController:
 def metadata(definitions: dict[str, dict[str, str]]) -> tuple[RemoteMetadata, ...]:
     """Never pass option values, tokens, passwords or arbitrary dumps to the GUI."""
     return tuple(
-        RemoteMetadata(
-            name,
-            backend
-            if re.fullmatch(r"[a-z][a-z0-9_]{0,63}", backend := fields.get("type", ""))
-            else "",
-        )
+        RemoteMetadata(name, safe_backend(fields.get("type", "")))
         for name, fields in definitions.items()
     )

@@ -13,8 +13,9 @@ settings now require warning/consent rather than a blanket ban. See
 config update does not prove that all stored backend options will work; rclone
 may reject malformed values only when the backend is opened.
 Phase 5 is implementation complete with manual/live-account acceptance pending.
-The same audit records a Phase 3 display defect: valid backend names containing
-spaces, such as `google cloud storage`, appear as unknown in Configuration details.
+The audit's Phase 3 backend-name display defect (A3) is corrected: valid names
+containing spaces, such as `google cloud storage`, are retained in Configuration
+details. Invalid values remain hidden. See [verification](BACKEND_METADATA_VALIDATION.md).
 
 Phases 1–2 are complete under the [agreed acceptance scope](PHASE1_2_COMPLETION.md).
 The catalog-recovery defect is fixed. Accessibility was accepted by the user;

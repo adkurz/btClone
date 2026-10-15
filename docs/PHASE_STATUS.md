@@ -1,5 +1,18 @@
 # Phase status
 
+## Backend-name display correction — 2026-10-15
+
+Audit A3 is resolved. Valid rclone backend names containing spaces now appear
+unchanged in the native Configuration list. Metadata, provider parsing and remote
+identities share one bounded identifier rule; invalid values remain hidden.
+No config data, option semantics, UUIDs, native controls or translations changed.
+The focused regression run passed 128 tests; Ruff/Pyright/catalog/security checks
+and a fresh 1,964-file standalone package smoke passed. The full repository
+test/coverage gate was not rerun for this focused correction.
+See [focused verification](BACKEND_METADATA_VALIDATION.md) for actual tests,
+package evidence and explicitly unrun checks. Phase acceptance boundaries below
+remain unchanged; Phase 5 manual/live-account acceptance is still pending.
+
 ## Current audit overlay — 2026-10-15
 
 The [implemented-phase audit](PHASE_AUDIT_2026-10-15.md) reproduced a trust defect
@@ -29,7 +42,7 @@ restart probes. Current complete evidence is recorded in
 [the option-authority evidence](RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 **Phase 5 is Implementation complete — acceptance pending**, with outstanding
 manual/live-account acceptance. Phases 1–3 retain agreed acceptance with documented
-deferred gates; Phase 3 has an open, noncritical backend-name display defect (A3).
+deferred gates; Phase 3's backend-name display defect (A3) is now resolved above.
 Phases 6–10 are not started. Earlier implementation/acceptance statements describe
 historical decisions and do not waive open safety defects.
 
@@ -40,7 +53,7 @@ passed its 1,964-file structural check. Separate real-rclone reproductions confi
 A1/A2 in both protection modes and A3 against actual provider metadata.
 Those measurements describe the original documentation-only audit; A1's later
 production correction and the superseding option-authority decision are linked above.
-A3 remains open.
+The later A3 correction is recorded above.
 Full commands, results and scope limits are recorded in the linked report.
 
 ## Existing implementation and historical acceptance
@@ -184,7 +197,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 |---|---|---|---|---|---|---|---|---|
 | 1. Application, localization, and dependency discovery | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed; catalog/startup regressions pass | Real Windows SQLite, external rclone 1.75.1, WinFsp 2.1.25156.0, activation and native controls passed | 114 messages validated; English fallback and durable diagnostics verified for damaged catalogs | Accessibility accepted by user; deeper testing later | Fresh Onedir build, two language starts and three catalog-recovery starts passed | No known open implementation defect; clean-machine/deeper testing deferred by user | [Completion](PHASE1_2_COMPLETION.md), [original audit](PHASE1_2_AUDIT.md), [validation](PHASE1_VALIDATION.md), [accessibility](PHASE1_ACCESSIBILITY.md) |
 | 2. Dependency installation and repair guidance | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed | Actual HTTPS downloads/hashes recorded; isolated rclone extraction/probe/commit/restart and native MSI trust passed; no driver installation on development host | 114 messages validated; native consent/progress in both languages | Accessibility accepted by user; deeper testing later | Fresh Onedir resource/payload gates, language starts and catalog recovery passed; earlier windowed-helper evidence retained | Disposable WinFsp/UAC/cancel/rollback/reboot and clean-machine acceptance explicitly deferred by user | [Completion](PHASE1_2_COMPLETION.md), [validation](PHASE2_VALIDATION.md), [deferred procedure](PHASE2_ACCESSIBILITY.md), [ADR](adr/0002-dependency-installation.md) |
-| 3. Existing configurations, protection, and recovery | Complete — user accepted live tests and NVDA | 464 passed/1 skipped; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 92.51% overall/domain 100%; every non-UI module >=95% | Real rclone 1.75.2 source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery; measured native trust and ownership faults | 246 validated messages; real native workflows and package starts in both languages | NVDA accepted by user on 2026-10-13; JAWS/scaling/high contrast not independently recorded | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Audit A3: valid backend-name display defect; fresh-login/other-account/clean-machine/native link acceptance unrun | [Coverage follow-up](SECURITY_COVERAGE_VALIDATION.md), [validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
+| 3. Existing configurations, protection, and recovery | Complete — user accepted live tests and NVDA | 464 passed/1 skipped; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 92.51% overall/domain 100%; every non-UI module >=95% | Real rclone 1.75.2 source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery; measured native trust and ownership faults | 246 validated messages; real native workflows and package starts in both languages | NVDA accepted by user on 2026-10-13; JAWS/scaling/high contrast not independently recorded | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Audit A3 resolved; fresh-login/other-account/clean-machine/native link acceptance unrun | [Coverage follow-up](SECURITY_COVERAGE_VALIDATION.md), [validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
 | 4. Dynamic remote management | Complete — agreed acceptance; A1 resolved | A1 follow-up: 867 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.15% overall, every non-UI module >=95% | Real 69-provider rclone 1.75.2 CRUD, all source/protection modes, WebDAV/FTP/SFTP/key/TLS/SSH fixtures, continuation and recoverable failures | A1 follow-up: 420 messages validated; native forms both languages | NVDA accepted by user on 2026-10-14; unrecorded JAWS/scaling/high contrast remain separate | Fresh Onedir; language/catalog/config/helper gates and four cold remote/UUID probes passed | A1 resolved; manual release gates unrun; independent writers must stop | [A1 correction](WRAPPER_TRUST_VALIDATION.md), [historical validation](PHASE4_VALIDATION.md), [accessibility](PHASE4_ACCESSIBILITY.md), [ADR](adr/0004-dynamic-remotes.md) |
 | 5. Crypt, OAuth, and dependent remotes | Implementation complete — acceptance pending; rclone option authority clarified | Full gate: 937 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.11% overall and every non-UI module >=95% | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP failures; historical WebDAV/OAuth cases also rerun in full gate | 420 messages validated/compiled; six revised translations; English/German decline/accept/Save and exact stored-value tests passed | New Phase 5 workflows pending | Fresh 1,964-file Onedir: language/catalog recovery, 4 plaintext/4 encrypted starts, helper checks and 4 remote/identity restart probes passed | Former A2 ban superseded by user decision; live OAuth/manual acceptance unrun | [Current refinement](RCLONE_OPTION_AUTHORITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
 | 6. Real mounting and safe unmounting | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 5; usable WinFsp | [Plan](IMPLEMENTATION_PLAN.md#phase-6--real-mounts-vfs-settings-and-safe-unmounting) |
