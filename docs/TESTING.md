@@ -80,6 +80,12 @@ native UI or translation messages changed. Phase acceptance remains unchanged.
 
 ## Full quality gate
 
+For measured remote-operation performance and the retained executable/config
+safety boundaries, see [scoped rclone verification](RCLONE_PERFORMANCE_VALIDATION.md).
+The six-case profiler command there measures the real workflow without removing
+tests or weakening the full gate. Do not compare its profiled, coverage-free
+runtime directly to the complete suite's coverage runtime.
+
 ```powershell
 uv sync --locked
 uv lock --check

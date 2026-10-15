@@ -22,6 +22,7 @@ from btclone.infrastructure.config_locator import ConfigLocator
 from btclone.infrastructure.config_rc import ConfigController, metadata
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.config_runtime import verified_executable
+from btclone.infrastructure.executable_lease import executable_lease
 from btclone.infrastructure.process import run_probe
 
 
@@ -87,12 +88,7 @@ class ConfigBindingService:
         selected = self.executable
         if selected is None or selected.state != State.READY:
             raise OperationError(Issue.CHECK_FAILED)
-        from btclone.infrastructure.dependencies import fingerprint
-        from btclone.infrastructure.owned_files import held_file
-
-        with held_file(Path(selected.path)):
-            if fingerprint(Path(selected.path), self.cancel)[0] != selected.sha256:
-                raise OperationError(Issue.CHANGED)
+        with executable_lease(Path(selected.path), selected.sha256, self.cancel):
             return ConfigLocator(Path(selected.path), cwd, self.cancel).discover()
 
     def inspect(

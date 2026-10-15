@@ -13,11 +13,12 @@ from btclone.application.remote_crypt import (
     require_crypt_consent,
     validate_crypt,
 )
+from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import (
     secure_options,
 )
 from btclone.application.remote_setup_state import Setup
-from btclone.domain.configuration import ConfigBinding, PendingConfig
+from btclone.domain.configuration import ConfigBinding, LaunchContext, PendingConfig
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import SINGLE_TARGET, RemoteGraph
 from btclone.domain.remotes import (
@@ -29,12 +30,25 @@ from btclone.domain.remotes import (
     RemoteResult,
     remote_name,
 )
+from btclone.infrastructure.config_environment import operation_environment
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import ConfigController
+from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.provider_metadata import providers
 from btclone.infrastructure.remote_repository import RemoteRepository
+
+type _RegistryKey = tuple[str, str, str, tuple[tuple[str, str], ...]]
+
+
+def _registry_key(context: LaunchContext) -> _RegistryKey:
+    return (
+        context.executable,
+        context.executable_hash,
+        context.binding.cwd,
+        tuple(sorted(operation_environment(context.binding.location_context).items())),
+    )
 
 
 class RemoteService:
@@ -54,6 +68,7 @@ class RemoteService:
         self.auth_urls: queue.Queue[str] = queue.Queue(maxsize=1)
         self.auth_gate = threading.Lock()
         self.auth_committing = threading.Event()
+        self._registry_cache: tuple[_RegistryKey, tuple[Provider, ...]] | None = None
 
     def controller(self, binding: ConfigBinding) -> ConfigController:
         return ConfigController(
@@ -63,9 +78,31 @@ class RemoteService:
         )
 
     def registry(self, binding: ConfigBinding) -> tuple[Provider, ...]:
-        with self.controller(binding).running() as rc:
-            return providers(rc.call("config/providers", {}))
+        """Cache one immutable public schema, never configuration values/secrets.
 
+        Even a cache hit requires held executable validation. Failed queries or
+        selection changes evict the entry; schemas never persist to disk. Include
+        cwd and the sanitized launch environment for context-dependent defaults.
+        """
+        context = self.service.context(binding)
+        key = _registry_key(context)
+        cached = self._registry_cache
+        if cached is not None and key == cached[0]:
+            try:
+                with verified_executable(context, self.service.cancel):
+                    return cached[1]
+            except Exception:
+                self._registry_cache = None
+                raise
+        self._registry_cache = None
+        with self.controller(binding).running() as rc:
+            registry = providers(rc.call("config/providers", {}))
+        if _registry_key(self.service.context(binding)) != key:
+            raise OperationError(Issue.CHANGED)
+        self._registry_cache = key, registry
+        return registry
+
+    @verified_operation
     def snapshot(
         self,
     ) -> tuple[ConfigBinding, dict[str, dict[str, str]], tuple[Remote, ...]]:
@@ -81,6 +118,7 @@ class RemoteService:
     def list(self) -> tuple[Remote, ...]:
         return self.snapshot()[2]
 
+    @verified_operation
     def catalog(self) -> ProviderCatalog:
         binding, _, remotes = self.snapshot()
         registry = self.registry(binding)
@@ -108,11 +146,13 @@ class RemoteService:
         if not read_only:
             remote_name(remote.name)
 
+    @verified_operation
     def editor(self, remote: Remote, *, diagnostics: bool = False) -> RemoteEditor:
         from btclone.application.remote_editing import editor
 
         return editor(self, remote, diagnostics)
 
+    @verified_operation
     def begin(
         self,
         name: str,
@@ -214,6 +254,7 @@ class RemoteService:
             observation=observe(Path(setup.pending.candidate)),
         )
 
+    @verified_operation
     def _step(self, route: str, answer: str | None = None) -> RemoteResult:
         from btclone.application.remote_continuation import step
 
@@ -245,6 +286,7 @@ class RemoteService:
             self.abort()
             raise
 
+    @verified_operation
     def finish(self, setup: Setup) -> RemoteResult:
         candidate = self.candidate(setup)
         if not candidate.observation.private:
@@ -335,6 +377,7 @@ class RemoteService:
             self.abort()
             raise
 
+    @verified_operation
     def publish(
         self,
         pending: PendingConfig,
@@ -389,11 +432,13 @@ class RemoteService:
         dispose_leaf(Path(pending.candidate))
         self.repository.abandon()
 
+    @verified_operation
     def basic(self, action: str, remote: Remote, name: str = "") -> RemoteResult:
         from btclone.application.remote_basics import basic
 
         return basic(self, action, remote, name)
 
+    @verified_operation
     def dependents(self, remote: Remote) -> tuple[str, ...]:
         binding, definitions, _ = self.snapshot()
         self.selected(remote, binding)

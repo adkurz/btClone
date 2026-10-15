@@ -6,6 +6,7 @@ from itertools import islice
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.models import Issue, OperationError
@@ -22,6 +23,7 @@ from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.remote_connection import ConnectionFailure
 
 
+@verified_operation
 def test_connection(
     service: RemoteService, remote: Remote, path: str = ""
 ) -> ConnectionResult:

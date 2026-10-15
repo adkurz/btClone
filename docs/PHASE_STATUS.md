@@ -1,5 +1,25 @@
 # Phase status
 
+## Scoped rclone performance — 2026-10-15
+
+Remote worker operations now reuse executable hash validation only while Windows
+handles prevent mutation/replacement. A single immutable provider-schema cache
+is bound to the verified executable and launch context. Configuration/source,
+credential, revision, candidate readback and durable recovery checks remain fresh.
+The unchanged six-case real CRUD matrix passed in 141.26s instead of 170.15s
+under cProfile, with full fingerprints reduced from 426 to 136 and RC controllers
+from 267 to 231. This is a focused development measurement, not new full-suite or
+release acceptance. See [verification and impact](RCLONE_PERFORMANCE_VALIDATION.md).
+The final quick checks passed 592 fast tests and all static/catalog/security
+checks; the focused selection passed 140 cases including real Crypt/OAuth/trust,
+recovery and English/German native workflows. Full coverage and dependency audit
+were not rerun for this bounded change.
+A fresh 1,964-file Onedir passed language/catalog recovery, plaintext/encrypted
+configuration, helper, remote-metadata and identity-restart smoke checks against
+external rclone 1.75.2. Fresh manual NVDA/JAWS/live-account acceptance remains
+separate from these development-machine results.
+No UI/localization behavior or phase acceptance boundaries change.
+
 ## Focused development checks — 2026-10-15
 
 The local quality script now supports explicit `--quick` feedback and additional

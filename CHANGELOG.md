@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Reduce repeated rclone work in synchronous remote operations. Reuse executable
+  hash validation only while Windows handles prevent mutation/replacement, and
+  cache one public provider schema per executable and launch context. Retain
+  fresh configuration, credential, source/revision and candidate readback checks;
+  release executable leases before waiting for the next user decision.
+
 - Add an explicit quick development check with the fast pytest layer and existing
   static/catalog/Bandit checks. Support additional selected integration/native
   files or node IDs without marker exclusions. Preserve the default full quality

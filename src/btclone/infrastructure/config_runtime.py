@@ -6,13 +6,12 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from btclone.domain.configuration import CredentialReference, LaunchContext
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
 )
-from btclone.infrastructure.dependencies import fingerprint
-from btclone.infrastructure.owned_files import held_file
+from btclone.infrastructure.executable_lease import executable_lease
 from btclone.infrastructure.process import run_probe
 
 
@@ -20,10 +19,9 @@ from btclone.infrastructure.process import run_probe
 def verified_executable(
     context: LaunchContext, cancel: threading.Event
 ) -> Generator[Path]:
-    executable = Path(context.executable)
-    with held_file(executable):
-        if fingerprint(executable, cancel)[0] != context.executable_hash:
-            raise OperationError(Issue.CHANGED)
+    with executable_lease(
+        Path(context.executable), context.executable_hash, cancel
+    ) as executable:
         yield executable
 
 

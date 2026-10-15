@@ -83,6 +83,30 @@ cleanup retains recovery. After commit intent, uncertainty retains the journal
 and never retries/rolls back automatically. App close/crash retains unfinished
 evidence for explicit reconciliation.
 
+### Scoped executable validation and provider metadata reuse — 2026-10-15
+
+Synchronous remote worker operations hold the selected executable and its ancestor
+directories through the existing Windows share-denial handles. Hash validation is
+performed once inside that held scope. Nested probes/controllers with the same
+path and expected SHA-256 reuse the live lease; another path/hash is independently
+validated. The lease is thread-owned, marked inactive before release and reset on
+every exit, including exceptions. A copied context cannot reuse an expired or
+other-thread lease. Cancellation remains checked on every lease entry. Return to
+the UI ends the lease, so the next question/Save action revalidates the binary.
+An external updater may find the selected executable busy during a worker step;
+no handles remain across user think time.
+
+Each RemoteService retains at most one immutable parsed `config/providers` schema
+in memory, bound to executable path/hash, working directory and the sanitized
+launch environment. Hits still require held executable validation. Changed keys,
+failed hit validation and failed/malformed replacement queries cannot use an old
+entry. A context change during a query rejects the result. Only upstream public
+schema metadata is cached; configuration definitions, tokens, credentials, source
+discovery, revisions and protection/readback results remain fresh. All existing
+candidate/controller lifetimes, source checks, credential lookups and durable
+transaction validation remain in place. See [performance verification](../TESTING.md)
+for the measured scope and commands.
+
 Independent editors/token writers must still stop during the authorized write
 window. Manager locks do not coordinate arbitrary applications; the existing held
 write is not crash-atomic to readers. Observable conflicts/open writers block
