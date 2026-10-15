@@ -1,7 +1,9 @@
 # Connection-test wrapper trust correction
 
 Date: 2026-10-15. Scope: audit finding A1 only. Findings A2 (imported Crypt boolean
-values) and A3 (provider-name display) remain open. No later phase is implemented.
+values) and A3 (provider-name display) remained open at this report's completion.
+A2 is subsequently corrected; see [its current evidence](CRYPT_BOOLEAN_VALIDATION.md)
+and [current phase status](PHASE_STATUS.md). No later phase is implemented.
 
 ## Behavior and implementation
 
@@ -104,4 +106,6 @@ Fresh physical-keyboard NVDA/JAWS, scaling/high contrast, fresh login and
 clean-machine acceptance are not performed by these automated tests. Previously
 recorded user acceptance is retained. **A1 is resolved; Phase 4 returns to its
 agreed acceptance scope.** Manual release gates remain separate. Phase 5 remains
-blocked by A2 and its pending manual/live-account acceptance; A3 is still open.
+blocked by A2 and its pending manual/live-account acceptance at this report's
+completion. The subsequent A2 correction linked above supersedes that safety
+blocker; Phase 5 manual/live-account acceptance and A3 remain open.

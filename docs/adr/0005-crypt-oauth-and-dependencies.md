@@ -12,6 +12,12 @@ and confirmation. A dedicated empty target is recommended; existing unencrypted
 files are not converted. Configuration encryption and cloud-content encryption
 are separate. Plaintext configurations never require the unlock credential store.
 Disabling data encryption and accepting bad encrypted blocks are rejected.
+Safety booleans follow rclone's exact Go true/false spellings, including `t`/`f`.
+Missing/empty input retains these flags' false defaults; malformed values fail
+closed without echoing their contents. The same parser protects the existing
+trust flags and mutually exclusive FTP TLS modes. It is applied before imported
+edits, continuation answers, candidate publication and selected-path tests.
+See the [Crypt boolean correction](../CRYPT_BOOLEAN_VALIDATION.md).
 
 The graph understands the tested single-target `remote` semantics of crypt,
 alias and chunker. It preserves case-sensitive names, paths and all other fields.

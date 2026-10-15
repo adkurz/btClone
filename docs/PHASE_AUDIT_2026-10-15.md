@@ -13,9 +13,25 @@ the fresh final standalone build passed its automated smoke gates. The final
 full gate passed 867 tests with one native privilege skip, 93.15% overall coverage,
 all enforced module thresholds and static/catalog/security checks. A1 is resolved;
 Phase 4 returns to its agreed acceptance scope. See
-[the correction evidence](WRAPPER_TRUST_VALIDATION.md). A2 and A3 remain open.
+[the correction evidence](WRAPPER_TRUST_VALIDATION.md). A2 was still open at that point.
 The original observations, measurements and phase conclusions below retain the
 audit's pre-fix state; current completion is recorded in [phase status](PHASE_STATUS.md).
+
+## A2 correction update
+
+A2 is corrected in production code. The policy uses rclone's exact Boolean
+spellings, rejects unsafe true values and malformed security flags, and retains
+empty/unset false defaults. Focused unit and real-rclone tests passed across all
+configuration sources/protection modes, including direct/nested rejection before
+backend I/O, candidate publication checks and actual content encryption. See
+[current correction evidence](CRYPT_BOOLEAN_VALIDATION.md) for commands and
+full-gate/package results. Phase 5 returns to **Implementation complete — acceptance
+pending**; manual/live-account gates remain open. A3 remains open. The original
+audit findings and measurements below retain their historical pre-fix meaning.
+The A2 full gate passed 929 tests with one native privilege skip, 93.16% overall
+coverage, every enforced module threshold and all static/catalog/security gates.
+The fresh 1,964-file Onedir also passed language/catalog/configuration/helper and
+remote/identity smoke checks.
 
 ## Original audit conclusion
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Match rclone's exact boolean interpretation in remote safety checks. Reject
+  imported Crypt data-encryption/integrity bypass flags such as `t`, fail closed
+  on malformed security flags, and validate both FTP TLS modes. Add real-rclone
+  regressions for all configuration sources/protection modes, candidate
+  publication, unchanged source data and actual encrypted content (audit A2).
+
 - Validate the complete selected dependency path before every connection test.
   Reject unknown wrappers and unsafe nested SFTP options before backend contact,
   while retaining independent safe tests and stricter whole-graph mutation

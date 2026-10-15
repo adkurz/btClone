@@ -4,9 +4,10 @@ The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified two safety
 blockers. The wrapper-test trust bypass (A1) is resolved with passing focused,
 full-gate and fresh package evidence. Phase 4 retains its agreed acceptance scope. Unknown
 wrapper tests are now refused before backend contact. See the
-[correction evidence](WRAPPER_TRUST_VALIDATION.md). Imported
-`no_data_encryption = t` still bypasses Crypt safety policy (A2) and blocks
-Phase 5 completion alongside its pending manual/live-account acceptance.
+[correction evidence](WRAPPER_TRUST_VALIDATION.md). The imported Crypt boolean
+bypass (A2) is also corrected, with exact rclone boolean parsing and rejected
+malformed values; see [current verification](CRYPT_BOOLEAN_VALIDATION.md).
+Phase 5 is implementation complete with manual/live-account acceptance pending.
 The same audit records a Phase 3 display defect: valid backend names containing
 spaces, such as `google cloud storage`, appear as unknown in Configuration details.
 

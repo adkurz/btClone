@@ -18,6 +18,17 @@ WRAPPERS = {
 }
 
 
+def _boolean(fields: dict[str, str], key: str) -> bool:
+    """Match rclone's Go booleans; empty retains these flags' false default."""
+    value = fields.get(key, "")
+    if value in {"1", "t", "T", "TRUE", "true", "True"}:
+        return True
+    if value in {"", "0", "f", "F", "FALSE", "false", "False"}:
+        return False
+    # Do not echo untrusted configuration values, which may contain secrets.
+    raise OperationError(Issue.REMOTE_INPUT)
+
+
 def independent(
     name: str, definitions: dict[str, dict[str, str]], providers: tuple[Provider, ...]
 ) -> None:
@@ -54,7 +65,7 @@ def secure_options(
 ) -> None:
     """Never silently turn off certificate/host validation or execute commands."""
     if any(
-        fields.get(key, "").lower() in {"true", "1", "yes"}
+        _boolean(fields, key)
         for key in (
             "no_check_certificate",
             "insecure",
@@ -82,8 +93,7 @@ def secure_options(
             ):
                 raise OperationError(Issue.REMOTE_INPUT)
     if provider.name == "crypt" and any(
-        fields.get(key, "").lower() in {"true", "1", "yes"}
-        for key in ("no_data_encryption", "pass_bad_blocks")
+        _boolean(fields, key) for key in ("no_data_encryption", "pass_bad_blocks")
     ):
         raise OperationError(Issue.REMOTE_INPUT)
     if provider.name == "sftp":
@@ -103,11 +113,10 @@ def secure_options(
             "::1",
         }:
             raise OperationError(Issue.REMOTE_INPUT)
-    if (
-        provider.name == "ftp"
-        and fields.get("tls") == fields.get("explicit_tls") == "true"
-    ):
-        raise OperationError(Issue.REMOTE_INPUT)
+    if provider.name == "ftp":
+        tls, explicit_tls = _boolean(fields, "tls"), _boolean(fields, "explicit_tls")
+        if tls and explicit_tls:
+            raise OperationError(Issue.REMOTE_INPUT)
 
 
 def setup_supported(provider: Provider) -> None:
