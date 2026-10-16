@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Remove the repeated configuration-file confirmation after confirming remote
+  deletion. Keep the definition-only deletion warning, cancellation, dependency
+  blocking, revision checks and mode-preserving transactional backups.
+
 - Reuse one operation-scoped source readback when preparing remote creation and
   edits. Remove the duplicate source controller while retaining fresh credential,
   executable, source identity/byte checks, same-mode backups, candidate readback

@@ -62,6 +62,11 @@ and ambiguous base64-password detection. Obscuring is not encryption.
 
 ## Writes, identity and recovery
 
+Remote deletion uses its existing definition-only confirmation as authorization
+to update the selected configuration, without a second configuration-file prompt.
+Cancellation still performs no write. Dependency review and all service-level
+identity, revision, same-mode backup and transaction checks remain required.
+
 Validate config UUID, source location, original path, executable and file revision.
 Creation catalogs/forms also carry the config UUID and revision; a stale form
 cannot write to a newly selected source. Remote names follow rclone's case-sensitive

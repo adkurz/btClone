@@ -14,7 +14,7 @@ from test_phase5_remotes import ready
 
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import RemoteEditor
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -119,6 +119,12 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         assert "native-vault" in reviewed[0] and "base" in service.definitions(
             service.verified_active()
         )
+        before = service.repository.active()
+        workflow.advanced.review_change("delete", base, "")
+        pump(app, lambda: not owner.busy, timeout=45)
+        assert errors == [Issue.REMOTE_DEPENDENCY]
+        assert service.repository.active() == before
+        assert "base" in service.definitions(service.verified_active())
     finally:
         if owner.busy:
             service.cancel.set()

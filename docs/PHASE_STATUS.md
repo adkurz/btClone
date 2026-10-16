@@ -1,5 +1,29 @@
 # Phase status
 
+## Single remote deletion confirmation — 2026-10-16
+
+After the existing definition-only deletion confirmation, the worker reviews
+dependencies and deletes from the selected configuration without asking again
+whether to edit that file. Cancellation leaves the file unchanged; referenced
+definitions remain blocked. Service-level source/revision checks, same-mode
+backups and recovery are unchanged. Existing English/German warning text and
+native controls are retained; one redundant modal interruption is removed.
+Validation command:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_remote_native.py::test_native_real_remote_workflows tests/test_phase5_native.py::test_native_crypt_and_dependency_review tests/test_remotes.py
+```
+
+Passed: 649 fast tests and 13 selected real/native tests (272.24s), including
+English/German deletion and cancellation in both protection modes, dependent
+definition blocking and real CRUD across all three sources/both modes. Ruff
+lint/format, Pyright, policy checks, validation/compilation of 422 German messages
+and Bandit (zero medium/high findings) passed. `git diff --check` passed.
+Full coverage, dependency audit, fresh package, physical-keyboard, NVDA/JAWS,
+scaling/high-contrast and clean-machine acceptance were not rerun.
+Phase scope and acceptance remain unchanged; Phase 5 remains
+**Implementation complete — acceptance pending**.
+
 ## Scoped source readback during draft preparation — 2026-10-16
 
 Remote creation/editing now reuse one source readback inside the current worker

@@ -303,7 +303,42 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         menu("remote_refresh")
         assert len(reloads) == 2 and all(thread != gui_thread for thread in reloads)
         select("native-renamed")
-        menu("remote_delete")
+        with monkeypatch.context() as deletion:
+            confirmations = []
+            accepted = False
+
+            def confirm_delete(parent, caption, message):
+                confirmations.append((caption, message))
+                return accepted
+
+            deletion.setattr("btclone.ui.remote_workflows.confirmation", confirm_delete)
+            deletion.setattr(
+                owner.configuration,
+                "shared_confirmation",
+                lambda caption: pytest.fail("Deletion repeated configuration consent"),
+            )
+            # Restore the real consent route so an accidental second prompt fails.
+            deletion.setattr(
+                remote_controller.workflows,
+                "consent",
+                type(remote_controller.workflows).consent.__get__(
+                    remote_controller.workflows
+                ),
+            )
+            before = Path(service.repository.active().path).read_bytes()
+            first = len(routes)
+            menu("remote_delete")
+            assert Path(service.repository.active().path).read_bytes() == before
+            assert len(routes) == first
+            assert panel.selected().remote_id == initial
+            accepted = True
+            menu("remote_delete")
+            assert len(confirmations) == 2
+            assert all(
+                caption == owner._("Delete remote definition")
+                and "native-renamed" in message
+                for caption, message in confirmations
+            )
         assert all(r.name != "native-renamed" for r in panel.rows)
         select("native-copy")
         backend = next(p for p in providers if p.name == "sftp")
