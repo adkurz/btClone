@@ -128,8 +128,11 @@ The assistant guides you through Name, Connection settings and Review and save.
 Edit fields directly; only changed values are submitted. Advanced settings are
 collapsed initially, and compact field Details offer original help and deliberate
 saved-value removal. Back retains your input; Cancel never submits the form.
-Existing passwords/tokens/private-key bodies remain blank and protected; leaving
-them blank preserves them. Saved server addresses, usernames and other ordinary
+Existing passwords populate their native protected fields masked with asterisks.
+Unchanged values are preserved; actual edits replace them. Clearing a loaded
+optional password removes it, while required fields remain validated. Tokens,
+private-key bodies and unsupported passwords remain blank and protected; leaving
+those fields unchanged preserves them. Saved server addresses, usernames and other ordinary
 settings populate their native fields. Rclone's `Sensitive` metadata requests
 redacted diagnostic output; it does not turn account identifiers into passwords.
 Existing URLs with userinfo, queries or fragments remain hidden because they may

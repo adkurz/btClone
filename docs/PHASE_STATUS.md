@@ -1,5 +1,27 @@
 # Phase status
 
+## Saved remote password masks — 2026-10-16
+
+Following the clarified request, existing `IsPassword` values populate their
+native protected fields directly, masked with asterisks. The separate display is
+removed. Unchanged/reverted values are preserved; real edits are saved, and
+clearing a loaded optional password removes it subject to required-field checks.
+Unsupported values remain blank and preserved with explicit English/German
+guidance. Native Windows editing/masking semantics apply. Passwords remain in
+memory only for protected editing, excluded from repr, review and diagnostics;
+controls, initial values and model password maps are cleared on disposal.
+See [focused evidence](PASSWORD_MASK_VALIDATION.md) for actual checks.
+The locked quick gate passed 600 fast tests and 84 selected real/native cases;
+six additional real password-save/cancel/clear source/protection cases and all
+16 final native password-field cases passed. Ruff/Pyright/catalog/Bandit checks
+and a fresh 1,982-file Onedir smoke/check-only passed. All 422 German messages
+validate and compile. The prior successful dependency audit still covers the
+unchanged dependency versions; it was not rerun for this interaction correction.
+Fresh physical-keyboard, screen-reader, scaling/high-contrast, clean-machine and
+live-account acceptance remain unrun; full coverage was not rerun.
+Phase scope and acceptance are unchanged; Phase 5 remains **Implementation
+complete — acceptance pending**.
+
 ## Remote settings focus correction — 2026-10-16
 
 Entering remote settings now focuses the native advanced-settings checkbox when

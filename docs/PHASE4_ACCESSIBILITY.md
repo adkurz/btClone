@@ -35,7 +35,10 @@ Phase 4 Onedir build, never production cloud data.
    Where upstream permits custom values, enter one through Details / Custom value
    (German: Eigener Wert), cancel and confirm it, and check selection/focus retention.
 3. Exercise direct edits, reverting to the initial value, field Details removal
-   and its reversal, and Ctrl+E. Stored secrets remain blank/protected;
+   and its reversal, and Ctrl+E. Existing passwords appear masked directly in
+   native protected fields, with no separate saved-password display. Verify
+   partial edits, unchanged/reverted preservation and clearing with required-field
+   validation. Tokens/private keys and unsupported passwords remain blank;
    ordinary speech, Activity and errors never repeat them. Confirm preservation
    through real backend behavior, not spoken raw dumps.
    On the Name step when editing, Tab and Shift+Tab must reach the name field

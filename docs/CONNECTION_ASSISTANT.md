@@ -311,6 +311,26 @@ Manual scenario: edit a Dropbox remote, activate Next from Name, confirm speech
 and focus identify the advanced-settings checkbox, navigate to browser sign-in,
 then use Back/Next. Repeat when adding, in both languages and the packaged build.
 
+## Saved password masks
+
+Editing populates the existing password directly in its native protected field,
+masked with asterisks. There is no separate saved-password display or extra
+keyboard stop. Unchanged/reverted values submit nothing; partial edits and new
+values submit the actual password. Clearing a loaded optional password removes
+it; required passwords still need valid input. Native Windows UTF-16 masking
+and editing semantics apply. Existing empty/absent and unsupported passwords
+receive English/German guidance. An unsupported value stays blank and preserved
+unless explicitly replaced or removed through Details. Only rclone's
+`IsPassword` metadata selects prefilled password controls; tokens/private keys
+and other concealed values remain hidden.
+See [implementation and evidence](PASSWORD_MASK_VALIDATION.md).
+
+Manual acceptance: edit WebDAV/SFTP/FTP and Crypt definitions in both languages
+and config protection modes. Verify the native password label and protected state,
+no spoken plaintext, partial edits, empty/unknown values, replacements, Back,
+explicit clearing/removal/reversal and Cancel. Verify long values under scaling/high
+contrast in source and packaged builds. Fresh NVDA/JAWS acceptance remains unrun.
+
 ## Manual acceptance
 
 The 2026-10-14 Save refinement removes the extra configuration-path confirmation

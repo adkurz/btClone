@@ -849,7 +849,14 @@ release gates remain explicit. Actual source/package checks: [Phase 4 verificati
 **Implement as one phase:**
 
 - Discover provider/option metadata from the actual selected rclone version. Implement typed fields, defaults, validation, secrets, choices, advanced options, and the documented noninteractive continuation state machine over authenticated RC JSON.
-- Present remote setup as a native Name / Remote settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged and blank saved secrets, and provide intentional removal through on-demand field details. Back retains input and Cancel never submits changes.
+- Present remote setup as a native Name / Remote settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged secrets and concealed unsupported values, and provide intentional removal through on-demand field details. Loaded password fields additionally support deliberate clearing as specified below. Back retains input and Cancel never submits changes.
+- Populate existing `IsPassword` values directly in native protected password
+  fields masked with asterisks, without a separate saved-password display.
+  Preserve unchanged/reverted values and save real replacements. Clearing a
+  loaded optional password removes it; required passwords remain validated.
+  Decode in the worker, retain values only in memory for protected editing, and
+  exclude them from repr, review, diagnostics, logs and application persistence.
+  Unknown/unsupported values remain blank and preserved with explicit guidance.
 - Use native non-editable dropdowns for suggested values, including Vendor. Preserve existing/custom defaults; allow nonexclusive custom values through labelled field Details without adding an edit field to the dropdown.
 - A functional Remotes view, create/edit dialogs, redacted details, read-only diagnostics, real safe connection tests, and correct error distinctions. Preserve untouched fields and existing secrets when editing; do not overwrite a secret with a mask or blank field by accident.
 - Backed-by-tests create/read/update/delete and duplicate/rename services using actual supported commands/APIs, **mode-preserving transactional backups**, config-scoped persistent manager IDs, the active binding's original path, current-file conflict checks, and partial-write protection. Do not invent a `config/rename` API, force encryption during edits, or decrypt an encrypted config to simplify a mutation.

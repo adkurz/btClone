@@ -1,4 +1,4 @@
-"""Load editable settings while retaining saved secrets outside native UI."""
+"""Load settings and isolate passwords for native protected editing."""
 
 import re
 from typing import TYPE_CHECKING
@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from btclone.domain.models import OperationError
 from btclone.domain.remote_graph import SINGLE_TARGET, target
 from btclone.domain.remotes import Provider, Remote, RemoteEditor
+from btclone.infrastructure.remote_password import password_value
 
 if TYPE_CHECKING:
     from btclone.application.remotes import RemoteService
@@ -61,4 +62,16 @@ def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteE
         except OperationError:
             # Inline backend expressions can contain passwords/API keys.
             values.pop("remote")
-    return RemoteEditor(remote, provider, values, frozenset(fields), targets=remotes)
+    passwords = {
+        o.name: password_value(fields[o.name])
+        for o in provider.options
+        if o.password and o.name in fields
+    }
+    return RemoteEditor(
+        remote,
+        provider,
+        values,
+        frozenset(fields),
+        targets=remotes,
+        passwords=passwords,
+    )

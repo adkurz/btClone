@@ -163,6 +163,10 @@ class RemoteEditor:
     present: frozenset[str] = frozenset()
     scope: tuple[str, str] | None = None
     targets: tuple[Remote, ...] = ()
+    # Memory-only native password inputs, never ordinary values or diagnostics.
+    passwords: dict[str, str | None] = field(
+        default_factory=dict[str, str | None], repr=False
+    )
 
 
 @dataclass(frozen=True)

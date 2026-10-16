@@ -3,6 +3,11 @@
 Date: 2026-10-14. Focused fix within existing remote management; Phase 5 remains
 Implementation complete — acceptance pending. No later phase is started.
 
+The existing-password blank-input behavior described below is superseded by the
+clarified 2026-10-16 [native password-field editing](PASSWORD_MASK_VALIDATION.md).
+The Sensitive/IsPassword and URL rules remain current; dated test results below
+describe their original implementation.
+
 ## Root cause and behavior
 
 The editor discarded every URI and treated rclone's `Sensitive` metadata as a

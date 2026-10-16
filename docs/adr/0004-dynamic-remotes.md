@@ -23,8 +23,21 @@ collapsed. Direct field edits produce only changed parameters; reverting to the
 initial value omits the field. Clearing an optional visible nonsecret stored
 value removes that option. Compact field details provide explicit removal and
 reversal for saved values, including redacted fields. Existing
-passwords/tokens/private-key bodies never populate the editor; empty new secrets
-cannot silently replace stored secrets.
+tokens/private-key bodies never populate editable controls. The clarified
+2026-10-16 request puts existing `IsPassword` values directly in their native
+protected password fields, using an asterisk mask and ordinary partial editing.
+There is no separate saved-password display. The worker decodes rclone's public
+obscure format into a repr-excluded password map used only by these controls.
+Compare real initial/current values: unchanged and reverted passwords submit
+nothing; edits submit the actual replacement, never a placeholder mask.
+Clearing a loaded optional password removes it; required defaults are validated.
+Unavailable passwords stay blank with explicit guidance and are preserved unless
+replaced or intentionally removed through Details. Other blank private fields
+retain their existing preservation behavior. On disposal, clear controls,
+initial values, password maps and pending parameters. Native masking follows
+Windows UTF-16 edit semantics. Config encryption and keyring policy are unchanged.
+Passwords stay out of repr, ordinary UI text, diagnostics and persistence outside
+the established rclone files. See [focused evidence](../PASSWORD_MASK_VALIDATION.md).
 All suggested-value fields use native non-editable `wx.Choice` dropdowns, even
 when upstream examples are not exhaustive. Such fields preserve custom existing
 values/defaults and offer a labelled custom-value input in Details; Cancel keeps

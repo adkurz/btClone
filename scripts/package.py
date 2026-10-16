@@ -262,6 +262,9 @@ def main() -> int:
         "pywin32",
         "pywin32-ctypes",
         "httpx",
+        "cryptography",
+        "cffi",
+        "pycparser",
     ):
         distribution = importlib.metadata.distribution(name)
         notices.append(

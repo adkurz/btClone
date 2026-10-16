@@ -165,6 +165,7 @@ class RemoteForm(wx.Dialog):
             current,
             editing=self.editor.remote is not None,
             present=field.name in self.editor.present,
+            saved_password=self.editor.passwords.get(field.name),
         )
         holder.SetSizer(row)
         layout.Add(holder, 0, wx.EXPAND)
@@ -356,5 +357,6 @@ class RemoteForm(wx.Dialog):
     def dispose(self) -> None:
         for input_ in self.inputs.values():
             input_.clear()
+        self.editor.passwords.clear()
         self.parameters.clear()
         self.Destroy()

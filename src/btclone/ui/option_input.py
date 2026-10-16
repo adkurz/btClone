@@ -2,6 +2,8 @@
 
 from collections.abc import Callable
 
+import win32con
+import win32gui
 import wx
 
 from btclone.domain.remotes import Option
@@ -21,6 +23,7 @@ class OptionInput:
         *,
         editing: bool = False,
         present: bool = False,
+        saved_password: str | None = None,
     ) -> None:
         self.option, self.editing, self.present, self._ = option, editing, present, _
         self.remove_saved = False
@@ -35,7 +38,20 @@ class OptionInput:
         if option.kind == "bool":
             self.choices = ["false", "true"]
         if option.secret:
-            self.control = wx.TextCtrl(parent, style=wx.TE_PASSWORD)
+            self.control = wx.TextCtrl(
+                parent,
+                style=wx.TE_PASSWORD,
+            )
+            # Two extra UTF-16 units ensure oversized native insertions remain
+            # invalid after truncation instead of becoming an accepted secret.
+            self.control.SetMaxLength(131074)
+            if editing and option.password and saved_password:
+                self.control.ChangeValue(saved_password)
+            # Keep the native protected edit role and standard editing/undo.
+            # Only the masking glyph changes; no placeholder is ever submitted.
+            win32gui.SendMessage(
+                self.control.GetHandle(), win32con.EM_SETPASSWORDCHAR, ord("*"), 0
+            )
         elif self.choices or option.exclusive or option.kind == "bool":
             if "" not in self.choices:
                 self.choices.insert(0, "")
@@ -78,6 +94,17 @@ class OptionInput:
             if editing and present and (option.secret or not value)
             else ""
         )
+        if editing and option.password:
+            if not present or saved_password == "":
+                self.kept_notice = _("No password is saved.")
+            elif saved_password is None:
+                self.kept_notice = (
+                    _(
+                        "The saved password could not be loaded. Leave the field unchanged to keep it."
+                    )
+                    + "\n"
+                    + self.kept_notice
+                )
         self.notice.SetLabel(self.kept_notice)
         self.notice.Show(bool(self.kept_notice))
         self.notice.Wrap(parent.FromDIP(560))
@@ -203,10 +230,18 @@ class OptionInput:
         return self.control.GetValue()
 
     def change(self) -> tuple[str, str | None]:
-        """A blank secret always preserves the saved value, even after typing."""
+        """Compare actual protected values; never replace a password with a mask."""
         if self.remove_saved:
             return "remove", None
         value = self.value()
+        if (
+            self.editing
+            and self.present
+            and self.option.password
+            and self.initial
+            and not value
+        ):
+            return "remove", None
         if value == self.initial or (self.option.secret and not value):
             return "keep", None
         if isinstance(self.control, wx.Choice) and not value:
@@ -218,3 +253,4 @@ class OptionInput:
     def clear(self) -> None:
         if isinstance(self.control, wx.TextCtrl):
             self.control.ChangeValue("")
+        self.initial = ""

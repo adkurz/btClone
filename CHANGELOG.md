@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Populate existing remote passwords directly in native protected password fields
+  masked with asterisks. Preserve unchanged values, save actual edits and retain
+  native partial editing; remove the separate saved-password display. Clearing a
+  loaded optional password removes it; required passwords still need valid input.
+  Keep decoded values in memory only and exclude them from review, diagnostics,
+  logs and command-line arguments. Translate empty/unavailable states in German.
+
 - Focus the advanced-settings checkbox when entering a remote settings page
   without visible provider fields, including Dropbox. Make the page change
   apparent to keyboard/screen-reader users and retain normal field focus for

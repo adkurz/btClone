@@ -1,5 +1,6 @@
 """Real rclone metadata/readback and native edit fields across config modes."""
 
+from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
@@ -114,6 +115,11 @@ def test_real_native_editor_values_and_changed_only_save(
             lambda: pytest.fail("Plaintext editor accessed keyring"),
         )
     remotes = RemoteService(service)
+    passwords = {
+        "webdav": "Fixture-backend-secret!",
+        "sftp": "Grüße-密码-e\u0301!",
+        "ftp": "🔑-пароль-***",
+    }
     for backend in ("webdav", "sftp", "ftp"):
         endpoint = "url" if backend == "webdav" else "host"
         address = "https://example.invalid/dav" if backend == "webdav" else "127.0.0.1"
@@ -123,7 +129,7 @@ def test_real_native_editor_values_and_changed_only_save(
             {
                 endpoint: address,
                 "user": "stored-user",
-                "pass": "Fixture-backend-secret!",
+                "pass": passwords[backend],
             },
         )
     parent = wx.Frame(None)
@@ -141,9 +147,15 @@ def test_real_native_editor_values_and_changed_only_save(
             assert not model.provider.option("user").password
             assert model.provider.option("pass").password
             assert "pass" not in model.values
+            assert model.passwords["pass"] == passwords[backend]
             assert not remotes.editor(remote, diagnostics=True).values
+            assert not remotes.editor(remote, diagnostics=True).passwords
             for language in (Language.ENGLISH, Language.GERMAN):
-                form = RemoteForm(parent, model, Translation(language).gettext)
+                form = RemoteForm(
+                    parent,
+                    replace(model, passwords=dict(model.passwords)),
+                    Translation(language).gettext,
+                )
                 try:
                     form.Show()
                     form.show_step(1)
@@ -160,10 +172,13 @@ def test_real_native_editor_values_and_changed_only_save(
                         label = siblings[siblings.index(control) - 1]
                         assert isinstance(label, wx.StaticText) and label.GetLabel()
                         assert input_.value() == (
-                            "" if name == "pass" else model.values[name]
+                            passwords[backend] if name == "pass" else model.values[name]
                         )
                     form.collect()
                     assert not form.parameters and not form.removed
+                    password_input = form.inputs["pass", ""]
+                    assert password_input.value() == passwords[backend]
+                    assert passwords[backend] not in password_input.notice.GetLabel()
                     form.inputs["user", ""].control.ChangeValue("changed-user")
                     form.collect()
                     assert form.parameters == {"user": "changed-user"}
