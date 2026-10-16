@@ -3,6 +3,7 @@
 import sqlite3
 from uuid import UUID, uuid4
 
+from btclone.domain.configuration import RemoteMetadata
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Remote, safe_backend
 from btclone.infrastructure.config_repository import ConfigRepository
@@ -40,6 +41,19 @@ class RemoteRepository:
     def refresh(
         self, config_id: str, revision: str, definitions: dict[str, dict[str, str]]
     ) -> tuple[Remote, ...]:
+        return self.refresh_metadata(
+            config_id,
+            revision,
+            tuple(
+                RemoteMetadata(name, safe_backend(fields.get("type", "")))
+                for name, fields in definitions.items()
+            ),
+        )
+
+    def refresh_metadata(
+        self, config_id: str, revision: str, metadata: tuple[RemoteMetadata, ...]
+    ) -> tuple[Remote, ...]:
+        """Reconcile identities from one fresh public view, without a second dump."""
         with self.configurations.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             rows = connection.execute(
@@ -47,18 +61,20 @@ class RemoteRepository:
                 (config_id,),
             ).fetchall()
             prior = {row[1]: (row[0], row[2]) for row in rows}
+            definitions = {
+                remote.name: safe_backend(remote.backend) for remote in metadata
+            }
             result = tuple(
                 Remote(
                     config_id,
                     prior[name][0]
-                    if name in prior
-                    and prior[name][1] == safe_backend(fields.get("type", ""))
+                    if name in prior and prior[name][1] == backend
                     else str(uuid4()),
                     revision,
                     name,
-                    safe_backend(fields.get("type", "")),
+                    backend,
                 )
-                for name, fields in sorted(definitions.items())
+                for name, backend in sorted(definitions.items())
             )
             write_identities(
                 connection,

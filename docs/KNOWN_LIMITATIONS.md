@@ -6,6 +6,12 @@ coordination with independent configuration writers. Executable leases end when
 the synchronous worker call returns; manual/package acceptance remains separate
 from development performance measurements. See [the decision](adr/0004-dynamic-remotes.md).
 
+Configuration and remote-list views now share one fresh worker result, including
+the view returned after remote Save. This avoids duplicate reads; it is not a
+cache or a promise that independent writers cannot change a delivered revision.
+Later actions still revalidate source, credentials and file state. See
+[shared-view verification](CONFIG_OVERVIEW_VALIDATION.md).
+
 The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified a trust defect
 and inconsistent enforcement of the former Crypt policy. The wrapper-test trust
 bypass (A1) is resolved with passing focused,

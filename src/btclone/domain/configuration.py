@@ -4,8 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID, uuid4
+
+if TYPE_CHECKING:
+    from btclone.domain.remotes import Remote
 
 
 class ConfigSourceMode(StrEnum):
@@ -139,6 +142,9 @@ class ConfigView:
     state: ConfigState
     remotes: tuple[RemoteMetadata, ...] = ()
     discovered_path: str = ""
+    # Only active, freshly validated views carry revision-bound identity rows.
+    # None distinguishes an inspection/non-ready result from a verified empty list.
+    remote_rows: tuple[Remote, ...] | None = None
 
 
 @dataclass(frozen=True)

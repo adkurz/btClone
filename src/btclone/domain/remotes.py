@@ -4,9 +4,13 @@ import math
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
+
+if TYPE_CHECKING:
+    from btclone.domain.configuration import ConfigView
 
 
 def safe_backend(value: str) -> str:
@@ -205,3 +209,4 @@ class RemoteResult:
     remotes: tuple[Remote, ...] = ()
     question: Question | None = None
     ready_to_save: bool = False
+    config_view: ConfigView | None = None

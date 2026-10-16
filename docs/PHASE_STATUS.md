@@ -1,5 +1,28 @@
 # Phase status
 
+## Shared configuration and remote-list result — 2026-10-16
+
+One fresh worker read now supplies configuration metadata and revision-bound
+remote UUID rows together. Remote Save returns the committed view directly,
+removing the subsequent reload/list cycle while retaining source, executable,
+credential, transaction and external-change checks. The locked quick gate passed
+606 fast tests and 129 selected real/native cases, including English/German
+workflows in both protection modes, plus static/catalog/Bandit checks. Counts
+overlap. The six-case comparison measured 24-48% faster reload and 43-53% faster
+edit Save including its former follow-up reload, with profiler overhead and
+single observations. A fresh 1,982-file Onedir passed smoke and structural checks.
+See [verification](CONFIG_OVERVIEW_VALIDATION.md) for measured scope, actual
+commands and unrun acceptance gates. Phase scope and acceptance remain
+unchanged; Phase 5 remains **Implementation complete — acceptance pending**.
+
+## Remote workflow performance investigation — 2026-10-16
+
+The current six-case real CRUD matrix passed in 145.16s. A separate disposable
+108-measurement investigation identifies duplicate reload/list reads, repeated
+draft source reads and per-request HTTP clients as optimization opportunities.
+See the [analysis and evidence](RCLONE_PERFORMANCE_ANALYSIS.md). This is
+documentation only; production behavior and phase acceptance are unchanged.
+
 ## Saved remote password masks — 2026-10-16
 
 Following the clarified request, existing `IsPassword` values populate their

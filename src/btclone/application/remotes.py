@@ -415,11 +415,7 @@ class RemoteService:
         self.setup = None
         view = self.transactions.commit.commit(pending, definitions)
         assert view.binding is not None
-        return RemoteResult(
-            self.identities.refresh(
-                view.binding.config_id, view.binding.observation.sha256, definitions
-            )
-        )
+        return RemoteResult(view.remote_rows or (), config_view=view)
 
     def abort(self) -> None:
         setup = self.setup

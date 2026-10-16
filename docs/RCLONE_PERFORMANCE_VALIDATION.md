@@ -1,5 +1,10 @@
 # Scoped rclone performance verification
 
+For the follow-up investigation against the current Python 3.15 environment,
+including remaining duplicate reads and the HTTP-client experiment, see
+[remote workflow performance analysis](RCLONE_PERFORMANCE_ANALYSIS.md).
+Its recommendations are not implemented by that investigation.
+
 Date: 2026-10-15. Scope: reduce repeated executable validation and provider queries
 in the existing remote workflows. No tests, source/protection matrices, dependency
 versions, configuration/credential rules or acceptance thresholds are removed.

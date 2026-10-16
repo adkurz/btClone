@@ -24,6 +24,7 @@ from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.executable_lease import executable_lease
 from btclone.infrastructure.process import run_probe
+from btclone.infrastructure.remote_repository import RemoteRepository
 
 
 class ConfigBindingService:
@@ -145,7 +146,7 @@ class ConfigBindingService:
             if view.binding is None:
                 raise OperationError(Issue.CONFIG_INVALID)
             self.repository.save(view.binding, old)
-            return view
+            return self.with_remote_rows(view)
 
     def validate_selection(
         self, binding: ConfigBinding, password: str | None = None
@@ -177,6 +178,25 @@ class ConfigBindingService:
             raise OperationError(Issue.CANCELLED)
         if self.repository.pending():
             raise OperationError(Issue.CONFIG_RECOVERY)
+
+    def with_remote_rows(self, view: ConfigView) -> ConfigView:
+        """Finish a fresh active read on the worker; retain no config values.
+
+        Call only after rclone readback and the active binding's durable save.
+        Recheck the source/revision/executable before reconciling public metadata,
+        and the file again afterward. No result authorizes a later edit or Save.
+        """
+        if view.state != ConfigState.READY or view.binding is None:
+            return view
+        binding = self.verified_active()
+        if binding != view.binding:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        rows = RemoteRepository(self.repository).refresh_metadata(
+            binding.config_id, binding.observation.sha256, view.remotes
+        )
+        if observe(Path(binding.path)) != binding.observation:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        return replace(view, remote_rows=rows)
 
     def reload(self, *, startup: bool = False) -> ConfigView:
         self.protection_capable()
@@ -211,7 +231,9 @@ class ConfigBindingService:
             refreshed = replace(binding, observation=current)
             definitions = self.definitions(refreshed)
             self.repository.save(refreshed, binding)
-            return ConfigView(refreshed, ConfigState.READY, metadata(definitions))
+            return self.with_remote_rows(
+                ConfigView(refreshed, ConfigState.READY, metadata(definitions))
+            )
         except OperationError as exc:
             states = {
                 Issue.CONFIG_MISSING: ConfigState.MISSING,

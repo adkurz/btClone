@@ -323,7 +323,9 @@ class ConfigTransactions:
                 self.repository.abandon()
                 return self.service.reload()
             self.repository.save(binding, pending.before, clear_pending=True)
-            return ConfigView(binding, ConfigState.READY, metadata(definitions))
+            return self.service.with_remote_rows(
+                ConfigView(binding, ConfigState.READY, metadata(definitions))
+            )
         if (
             pending.before
             and path == Path(pending.before.path)

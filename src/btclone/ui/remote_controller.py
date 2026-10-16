@@ -87,7 +87,7 @@ class RemoteController:
         )
 
     def configuration_changed(self, view: ConfigView) -> None:
-        self.ready = view.state == ConfigState.READY
+        self.ready = view.state == ConfigState.READY and view.remote_rows is not None
         self.writable = bool(view.binding and view.binding.observation.writable)
         identity = view.binding.config_id if view.binding else ""
         if not self.ready or identity != self.config_id:
@@ -122,7 +122,7 @@ class RemoteController:
             )
         self.enable()
         if self.ready:
-            self.owner.submit(self.service.list, self.listed, "configuration")
+            self.listed(view.remote_rows or ())
 
     def listed(self, remotes: tuple[Remote, ...]) -> None:
         self.view.render(remotes)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Build configuration and remote-list views from one fresh rclone read on the
+  worker, including revision-bound remote UUIDs. Reuse the committed view after
+  remote Save instead of starting another reload/list cycle. Retain source,
+  executable, credential, revision and transaction checks; preserve native list
+  selection and focus without caching configuration values or changing labels.
+
 - Populate existing remote passwords directly in native protected password fields
   masked with asterisks. Preserve unchanged values, save actual edits and retain
   native partial editing; remove the separate saved-password display. Clearing a

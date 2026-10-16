@@ -127,6 +127,25 @@ commit rather than restore an old full-file snapshot.
 
 ## Connections and Phase 5 boundary
 
+### Shared fresh configuration view — 2026-10-16
+
+Ready active `ConfigView` results include immutable `remote_rows` with configuration
+UUID, remote UUID and file revision. The configuration service derives these rows
+from the same public metadata produced by its fresh rclone read, on the worker,
+after durably adopting the binding. It retains the former listing's active-source,
+location-context, pending-journal and executable checks and verifies the complete
+file observation before and after identity reconciliation. Inspection/non-ready
+views carry `None`, distinct from a verified empty tuple; they cannot enable remote
+actions. Full definitions and credentials do not cross this boundary.
+
+Reload/accept and committed configuration/recovery results supply both native views
+in one delivery. Remote publication includes the committed view in `RemoteResult`;
+the GUI renders it directly and retains selection/focus without another reload.
+Export-only views do not claim active remote rows. No configuration/credential
+cache or persistent controller is introduced, and later edit/Save operations keep
+their independent fresh checks. Draft preparation and HTTP client ownership are
+unchanged. See [verification](../CONFIG_OVERVIEW_VALIDATION.md).
+
 Tests perform real bounded nonrecursive directory listings against restricted
 same-mode snapshots using original working/profile context. Empty listings
 succeed. Authentication/access, TLS/SSH identity, unsupported listing, missing

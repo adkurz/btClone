@@ -1,6 +1,7 @@
 """Real native forms, menu/worker workflows and redaction, with injected user choices."""
 
 import threading
+from pathlib import Path
 
 import pytest
 import wx
@@ -17,6 +18,7 @@ from btclone.domain.remotes import (
     RemoteEditor,
 )
 from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -123,6 +125,31 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
     gui_thread = threading.get_ident()
+    routes = []
+    route_threads = []
+    original_call = ConfigController.call
+
+    def counted_call(rc, route, values):
+        routes.append(route)
+        route_threads.append(threading.get_ident())
+        return original_call(rc, route, values)
+
+    monkeypatch.setattr(ConfigController, "call", counted_call)
+    reload_events = []
+    reload_service = service.reload
+
+    def counted_reload(*, startup=False):
+        reload_events.append(threading.get_ident())
+        return reload_service(startup=startup)
+
+    monkeypatch.setattr(service, "reload", counted_reload)
+    monkeypatch.setattr(
+        remote_controller.service,
+        "list",
+        lambda: pytest.fail(
+            "The UI must use the rows from its fresh configuration result"
+        ),
+    )
 
     def completed():
         # Waiting for the user's final Save is idle worker time, but the modal
@@ -141,10 +168,12 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert not errors
 
     def menu(key):
+        first = len(route_threads)
         frame.GetEventHandler().ProcessEvent(
             wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
         )
         completed()
+        assert all(thread != gui_thread for thread in route_threads[first:])
 
     def select(name):
         current = panel.table.GetFirstSelected()
@@ -162,14 +191,30 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert {
             child for child in panel.GetChildren() if isinstance(child, wx.Button)
         } == set(panel.buttons.values())
+        owner.configuration.render(
+            service.inspect(
+                Path(service.repository.active().path), ConfigSourceMode.MANAGED_PRIVATE
+            )
+        )
+        assert not remote_controller.ready and not owner.busy
         owner.configuration.reload()
         completed()
+        assert routes == ["core/version", "config/dump"]
+        assert all(thread != gui_thread for thread in route_threads)
+        assert panel.rows == () and remote_controller.allowed("remote_create")
         menu("remote_create")
         assert panel.selected().name == "native-created"
+        assert len(reload_events) == 1
         select("native-created")
         initial = panel.selected().remote_id
         menu("remote_edit")
         assert panel.selected().remote_id == initial
+        assert owner.configuration.current.remote_rows == panel.rows
+        assert (
+            owner.configuration.current.binding.observation.sha256
+            == panel.selected().revision
+        )
+        assert len(reload_events) == 1
         select("native-created")
         assert (
             service.definitions(service.verified_active())["native-created"]["nounc"]

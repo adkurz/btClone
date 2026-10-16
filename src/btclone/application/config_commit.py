@@ -217,4 +217,7 @@ class ConfigCommit:
             and pending.action != "export"
         ):
             return self.service.reload()
-        return ConfigView(binding, ConfigState.READY, metadata(definitions))
+        view = ConfigView(binding, ConfigState.READY, metadata(definitions))
+        return (
+            view if pending.action == "export" else self.service.with_remote_rows(view)
+        )

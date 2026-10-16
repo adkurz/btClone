@@ -177,7 +177,10 @@ class RemoteWorkflows:
         new = {r.remote_id for r in result.remotes} - {
             r.remote_id for r in self.view.rows
         }
-        self.view.render(result.remotes)
+        if result.config_view is not None and self.owner.configuration:
+            self.owner.configuration.render(result.config_view)
+        else:
+            self.view.render(result.remotes)
         if len(new) == 1:
             row = next(i for i, r in enumerate(self.view.rows) if r.remote_id in new)
             current = self.view.table.GetFirstSelected()
@@ -185,7 +188,8 @@ class RemoteWorkflows:
                 self.view.table.Select(current, False)
             self.view.table.Select(row)
             self.view.table.Focus(row)
-        self.controller.refresh()
+        if result.config_view is None or not self.owner.configuration:
+            self.controller.refresh()
 
     def basic(self, action: str) -> None:
         if not self.controller.allowed("remote_" + action):
