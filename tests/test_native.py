@@ -5,6 +5,7 @@ import time
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Language, State
@@ -47,10 +48,13 @@ def test_real_views_preferences_background_discovery(
     cancel = threading.Event()
     service = PreferencesService(store, WindowsDependencies(cancel))
     logger = activity_logger(workspace)
+    # Deliver native messages left pending during non-GUI fixture setup.
+    app.Yield()
     frame = MainFrame(Translation(language), language)
     assert frame.GetTitle() == "btClone"
     controller = Controller(frame, service, logger, cancel, ())
     frame.Show()
+    app.Yield()
     try:
         assert frame.notebook.GetPageCount() == 4
         assert frame.notebook.GetPageText(3) == (
@@ -91,7 +95,7 @@ def test_real_views_preferences_background_discovery(
         )
         assert frame.activity_text.GetValue()
         assert frame.notebook.GetSelection() == 3
-        assert wx.Window.FindFocus() == focus
+        assert wx.Window.FindFocus() == focus, focus_state(focus)
     finally:
         frame.Close()
         app.Yield()

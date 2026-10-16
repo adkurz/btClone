@@ -211,6 +211,14 @@ Registry mocks are only negative-path fixtures; real WinFsp detection separately
 inspects the installed runtime. No production configs, credentials or cloud data
 are used. A skipped external-rclone test is not successful integration evidence.
 
+With a shown native frame, perform real fixture readbacks through the worker as
+well. Worker idleness does not prove that a deferred `wx.CallAfter` form has
+opened or returned: wait for the actual workflow/callback result. Deliver pending
+native messages after slow fixture preparation and frame display before testing
+initial focus; retain exact focus assertions and existing deadlines. Run native
+test processes sequentially. See [native test synchronization evidence](NATIVE_TEST_STABILITY_VALIDATION.md)
+for the full-suite findings and verification boundary.
+
 PyInstaller 6.22.3 uses its prebuilt Windows x64 bootloader, requiring no MSVC
 installation. The script compiles catalogs and builds explicitly with `--onedir`,
 `--windowed`, `--noupx` and the `_internal` runtime layout. It
@@ -233,7 +241,8 @@ The default executable is
 `dist/phase1/btClone/btClone.exe`. Keep its whole directory.
 The latest configuration build with its validated compatibility snapshot is
 `dist/python315-wx432-2026-10-16/btClone`;
-see [runtime update evidence and the open full-suite focus finding](RUNTIME_UPDATE_VALIDATION.md).
+see [runtime update evidence and the historical full-suite focus finding](RUNTIME_UPDATE_VALIDATION.md)
+and the [current native test follow-up](NATIVE_TEST_STABILITY_VALIDATION.md).
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke

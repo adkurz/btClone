@@ -1,5 +1,30 @@
 # Phase status
 
+## Native workflow test synchronization — 2026-10-16
+
+The remote native test driver now keeps configuration/provider readbacks on the
+worker and waits for deferred forms to return, including modal cleanup. Native
+setup delivers pending messages before initial focus. Exact focus assertions
+retain their original comparisons/deadlines; failure-only window-state metadata
+excludes field values and titles. Application code and localization are unchanged.
+
+The corrected tests passed the locked quick gate (649 fast tests) and 29 selected
+native cases under coverage, including English/German and both protection modes.
+A diagnostic full repeat of the prior collected test functions passed 1,128 tests
+with one privileged-link skip; the exact intermittent Win32 error 87 trigger was
+not reproduced or established. The unchanged full gate on the corrected sources
+then passed **1,130 tests with one known link skip in 3,485.22s (58:05)**.
+Coverage is **93.17%**, with every required non-UI module at least 95%;
+Ruff/Pyright/policy/catalogs/Bandit/dependency audit passed. The tested Python
+sources remained unchanged throughout that final run. See
+[findings and executed commands](NATIVE_TEST_STABILITY_VALIDATION.md).
+
+The user confirmed green NVDA checks and real-account OAuth sign-in, cancellation,
+reauthorization and token renewal. These confirmations close those manual items;
+unrecorded/deferred release checks remain separate. Phase 5 is complete under the
+agreed development-phase acceptance scope. The test blocker is cleared; Phase 6
+retains its usable-WinFsp prerequisite and is not started.
+
 ## Single remote deletion confirmation — 2026-10-16
 
 After the existing definition-only deletion confirmation, the worker reviews
@@ -365,7 +390,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 2. Dependency installation and repair guidance | Complete — agreed phase acceptance | Combined 174-test/Ruff/Pyright/Babel/Bandit/audit gate passed | Actual HTTPS downloads/hashes recorded; isolated rclone extraction/probe/commit/restart and native MSI trust passed; no driver installation on development host | 114 messages validated; native consent/progress in both languages | Accessibility accepted by user; deeper testing later | Fresh Onedir resource/payload gates, language starts and catalog recovery passed; earlier windowed-helper evidence retained | Disposable WinFsp/UAC/cancel/rollback/reboot and clean-machine acceptance explicitly deferred by user | [Completion](PHASE1_2_COMPLETION.md), [validation](PHASE2_VALIDATION.md), [deferred procedure](PHASE2_ACCESSIBILITY.md), [ADR](adr/0002-dependency-installation.md) |
 | 3. Existing configurations, protection, and recovery | Complete — user accepted live tests and NVDA | 464 passed/1 skipped; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 92.51% overall/domain 100%; every non-UI module >=95% | Real rclone 1.75.2 source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery; measured native trust and ownership faults | 246 validated messages; real native workflows and package starts in both languages | NVDA accepted by user on 2026-10-13; JAWS/scaling/high contrast not independently recorded | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Audit A3 resolved; fresh-login/other-account/clean-machine/native link acceptance unrun | [Coverage follow-up](SECURITY_COVERAGE_VALIDATION.md), [validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
 | 4. Dynamic remote management | Complete — agreed acceptance; A1 resolved | A1 follow-up: 867 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.15% overall, every non-UI module >=95% | Real 69-provider rclone 1.75.2 CRUD, all source/protection modes, WebDAV/FTP/SFTP/key/TLS/SSH fixtures, continuation and recoverable failures | A1 follow-up: 420 messages validated; native forms both languages | NVDA accepted by user on 2026-10-14; unrecorded JAWS/scaling/high contrast remain separate | Fresh Onedir; language/catalog/config/helper gates and four cold remote/UUID probes passed | A1 resolved; manual release gates unrun; independent writers must stop | [A1 correction](WRAPPER_TRUST_VALIDATION.md), [historical validation](PHASE4_VALIDATION.md), [accessibility](PHASE4_ACCESSIBILITY.md), [ADR](adr/0004-dynamic-remotes.md) |
-| 5. Crypt, OAuth, and dependent remotes | Implementation complete — acceptance pending; rclone option authority clarified | Full gate: 937 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.11% overall and every non-UI module >=95% | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP failures; historical WebDAV/OAuth cases also rerun in full gate | 420 messages validated/compiled; six revised translations; English/German decline/accept/Save and exact stored-value tests passed | New Phase 5 workflows pending | Fresh 1,964-file Onedir: language/catalog recovery, 4 plaintext/4 encrypted starts, helper checks and 4 remote/identity restart probes passed | Former A2 ban superseded by user decision; live OAuth/manual acceptance unrun | [Current refinement](RCLONE_OPTION_AUTHORITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
+| 5. Crypt, OAuth, and dependent remotes | Complete — agreed development-phase acceptance | Final full gate: 1,130 passed/1 privileged-link skip; Ruff/Pyright/policy/catalogs/coverage/Bandit/audit passed; 93.17% overall, every required non-UI module >=95%. Focused: 649 fast and 29 native under coverage passed (overlapping selections) | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP/WebDAV/OAuth fixtures; user confirmed real-account sign-in/cancel/reauthorization/token renewal | 422 messages validated/compiled; English/German native workflows in both protection modes passed | Confirmed green by user on 2026-10-16 | Retained 1,982-file Onedir check passed; this follow-up changes tests/docs only and does not claim a fresh build | Test blocker cleared; exact historical Win32 focus trigger unproven, with failure-only metadata retained; deferred release checks remain separate | [Native follow-up](NATIVE_TEST_STABILITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
 | 6. Real mounting and safe unmounting | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 5; usable WinFsp | [Plan](IMPLEMENTATION_PLAN.md#phase-6--real-mounts-vfs-settings-and-safe-unmounting) |
 | 7. Mount resilience and runtime reconciliation | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 6 prerequisite | [Plan](IMPLEMENTATION_PLAN.md#phase-7--mount-resilience-recovery-and-external-dependency-changes) |
 | 8. Desktop integration and 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 7; all blocking 1.0 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-8--desktop-integration-diagnostics-and-accepted-10-release) |

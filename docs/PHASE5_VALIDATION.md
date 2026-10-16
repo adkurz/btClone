@@ -1,5 +1,14 @@
 # Phase 5 validation
 
+Current follow-up (2026-10-16): the user confirmed green NVDA and real-account
+OAuth sign-in, cancellation, reauthorization and token renewal. The corrected
+native test driver passed the unchanged full gate: 1,130 tests and one known
+privileged-link skip, 93.17% coverage and all required quality/security stages.
+Phase 5 is complete under the agreed development-phase scope; deferred release
+checks remain separate and Phase 6 is not started. See
+[current findings, commands and limits](NATIVE_TEST_STABILITY_VALIDATION.md).
+The dated results and pending statements below retain their historical context.
+
 Product naming and source paths in this historical report now use btClone.
 Results, counts and hashes still describe the original run before the rename;
 `<historical-delivery>` denotes its retained original build, not a new btClone build.

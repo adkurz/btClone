@@ -1,5 +1,12 @@
 # Python 3.15 and wxPython 4.3.2 runtime update
 
+Current follow-up (2026-10-16): native test-driver synchronization was corrected
+without weakening focus assertions or changing application code. The unchanged
+full gate now passes; see [current native test verification](NATIVE_TEST_STABILITY_VALIDATION.md).
+The exact intermittent Win32 trigger remains unproven. The original update
+results, counts and open-at-the-time acceptance statements below are retained as
+historical evidence rather than a statement of the current full-gate status.
+
 Requested: 2026-10-15. Verification: 2026-10-15 to 2026-10-16.
 Scope: update the existing Windows x64 application runtime,
 development targets and standalone artifact checks at the user's request.

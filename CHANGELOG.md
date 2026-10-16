@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Correct native workflow test synchronization: keep real configuration readbacks
+  on the worker, wait for deferred setup forms to finish, and deliver pending
+  native messages before assigning initial focus. Retain strict focus, threading,
+  cancellation and safety assertions without increasing timeouts. Collect native
+  window states only on focus assertion failure, excluding field values/titles.
+
 - Remove the repeated configuration-file confirmation after confirming remote
   deletion. Keep the definition-only deletion warning, cancellation, dependency
   blocking, revision checks and mode-preserving transactional backups.

@@ -1,10 +1,12 @@
 """Real native forms, menu/worker workflows and redaction, with injected user choices."""
 
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 from test_native import pump
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -53,6 +55,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
     )
     preferences.select(service.executable.path)
+    # Deliver native messages left pending by synchronous fixture preparation.
+    app.Yield()
     logger = activity_logger(root / "state")
     frame = MainFrame(Translation(language), language)
     owner = Controller(
@@ -62,6 +66,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     errors, diagnostics, test_results = [], [], []
     owner.error = errors.append
     frame.Show()
+    app.Yield()
     frame.notebook.SetSelection(0)
     monkeypatch.setattr(remote_controller.workflows, "consent", lambda caption: True)
     monkeypatch.setattr("btclone.ui.remote_workflows.confirmation", lambda *args: True)
@@ -76,7 +81,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         diagnostics.append(args[-1])
 
     monkeypatch.setattr("btclone.ui.remote_controller.show_details", result_dialog)
-    providers = remote_controller.service.registry(service.verified_active())
     monkeypatch.setattr(
         wx.SingleChoiceDialog,
         "GetSelection",
@@ -124,12 +128,22 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         return save_when_ready(form, show_modal)
 
     monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
+    completed_forms = 0
+    workflow_form = remote_controller.workflows.form
+
+    def finished_form(editor: RemoteEditor) -> None:
+        nonlocal completed_forms
+        workflow_form(editor)
+        completed_forms += 1
+
+    monkeypatch.setattr(remote_controller.workflows, "form", finished_form)
     gui_thread = threading.get_ident()
     routes = []
     route_threads = []
     original_call = ConfigController.call
 
     def counted_call(rc, route, values):
+        assert threading.get_ident() != gui_thread, "RC I/O blocked the GUI thread"
         routes.append(route)
         route_threads.append(threading.get_ident())
         return original_call(rc, route, values)
@@ -151,13 +165,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         ),
     )
 
-    def completed():
+    def completed(after_forms=0):
         # Waiting for the user's final Save is idle worker time, but the modal
         # workflow has not finished. Do not exit its event loop at that point.
         pump(
             app,
             lambda: (
                 not owner.busy
+                and (bool(errors) or completed_forms >= after_forms)
                 and not any(
                     isinstance(window, RemoteForm) and window.IsShown()
                     for window in wx.GetTopLevelWindows()
@@ -167,12 +182,25 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         )
         assert not errors
 
+    def read_on_worker[T](work: Callable[[], T]) -> T:
+        """Keep real fixture readbacks on the same worker as production actions."""
+        found: list[T] = []
+        owner.submit(work, found.append, "configuration")
+        completed()
+        assert len(found) == 1
+        return found[0]
+
     def menu(key):
         first = len(route_threads)
+        # The worker becomes idle before CallAfter opens the setup form. Wait
+        # for that workflow to return, including modal disposal and publication.
+        after_forms = completed_forms + int(
+            key in {"remote_create", "remote_edit"} and remote_controller.allowed(key)
+        )
         frame.GetEventHandler().ProcessEvent(
             wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
         )
-        completed()
+        completed(after_forms)
         assert all(thread != gui_thread for thread in route_threads[first:])
 
     def select(name):
@@ -187,13 +215,21 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_controller.enable()
 
     try:
+        providers = read_on_worker(
+            lambda: remote_controller.service.registry(service.verified_active())
+        )
+        routes.clear()
+        route_threads.clear()
         assert set(panel.buttons) == {"create", "details"}
         assert {
             child for child in panel.GetChildren() if isinstance(child, wx.Button)
         } == set(panel.buttons.values())
         owner.configuration.render(
-            service.inspect(
-                Path(service.repository.active().path), ConfigSourceMode.MANAGED_PRIVATE
+            read_on_worker(
+                lambda: service.inspect(
+                    Path(service.repository.active().path),
+                    ConfigSourceMode.MANAGED_PRIVATE,
+                )
             )
         )
         assert not remote_controller.ready and not owner.busy
@@ -217,7 +253,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert len(reload_events) == 1
         select("native-created")
         assert (
-            service.definitions(service.verified_active())["native-created"]["nounc"]
+            read_on_worker(lambda: service.definitions(service.verified_active()))[
+                "native-created"
+            ]["nounc"]
             == "false"
         )
         menu("remote_test")
@@ -229,7 +267,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.table.GetItemText(0, 2) == connection_status(
             ConnectionState.SUCCESS, owner._
         )
-        assert wx.Window.FindFocus() == panel.table
+        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         with monkeypatch.context() as missing_path:
             missing_path.setattr(
                 wx.TextEntryDialog, "GetValue", lambda dialog: str(root / "missing")
@@ -241,7 +279,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.table.GetItemText(0, 2) == connection_status(
             ConnectionState.PATH, owner._
         )
-        assert wx.Window.FindFocus() == panel.table
+        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         menu("remote_details")
         assert "nounc = " in diagnostics[-1] and "false" not in diagnostics[-1]
         menu("remote_duplicate")
@@ -293,7 +331,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert sum(enabled for _, enabled in menus[-1]) == 2
         completed()
         assert len(reloads) == 1 and reloads[0] != gui_thread
-        assert wx.Window.FindFocus() == panel.table
+        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         assert {remote.name for remote in panel.rows} == {
             "native-renamed",
             "native-copy",
@@ -325,10 +363,17 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                     remote_controller.workflows
                 ),
             )
-            before = Path(service.repository.active().path).read_bytes()
+            before = read_on_worker(
+                lambda: Path(service.repository.active().path).read_bytes()
+            )
             first = len(routes)
             menu("remote_delete")
-            assert Path(service.repository.active().path).read_bytes() == before
+            assert (
+                read_on_worker(
+                    lambda: Path(service.repository.active().path).read_bytes()
+                )
+                == before
+            )
             assert len(routes) == first
             assert panel.selected().remote_id == initial
             accepted = True
@@ -366,7 +411,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 offered.append,
             )
             remote_controller.workflows.create()
-            pump(app, lambda: not owner.busy, timeout=45)
+            pump(app, lambda: not owner.busy and bool(offered), timeout=45)
             assert not errors
             assert (
                 offered[0].provider.name == "crypt" and offered[0].targets == panel.rows

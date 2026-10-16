@@ -870,7 +870,10 @@ release gates remain explicit. Actual source/package checks: [Phase 4 verificati
 
 ### Phase 5 — Crypt, OAuth, and dependency-aware remote changes
 
-Implemented on 2026-10-14; new manual and live-account acceptance remain pending.
+Implemented on 2026-10-14; accepted under the agreed development-phase scope on
+2026-10-16 after the user's green NVDA/real-account OAuth confirmations and the
+corrected full quality gate. Deferred release checks remain separate. See the
+[current native test and acceptance follow-up](NATIVE_TEST_STABILITY_VALIDATION.md).
 Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 
 **Priority:** P1. **Prerequisite:** Phase 4.
