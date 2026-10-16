@@ -37,16 +37,14 @@ def test_malformed_reply_cannot_replace_binding_or_expose_fields(
         service.context(binding), root / "runtime", service.cancel
     )
     controller.url = "http://127.0.0.1:1"
-    original = httpx.Client
     payload = reply if isinstance(reply, bytes) else json.dumps(reply).encode()
     transport = httpx.MockTransport(
         lambda request: httpx.Response(200, content=payload)
     )
-    monkeypatch.setattr(
-        httpx, "Client", lambda **kwargs: original(transport=transport, **kwargs)
-    )
-    with pytest.raises(OperationError):
-        controller.definitions()
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        monkeypatch.setattr(controller, "_client", client)
+        with pytest.raises(OperationError):
+            controller.definitions()
     assert service.repository.active() == binding
 
 
@@ -62,7 +60,6 @@ def test_rc_error_limits_and_cancellation_remain_safe_codes(configs, monkeypatch
         service.context(binding), root / "runtime", service.cancel
     )
     controller.url = "http://127.0.0.1:1"
-    original = httpx.Client
     for status, content, issue in (
         (401, b"fixture secret response", Issue.RC),
         (200, b"x" * (LIMIT + 1), Issue.OUTPUT_LIMIT),
@@ -72,26 +69,21 @@ def test_rc_error_limits_and_cancellation_remain_safe_codes(configs, monkeypatch
                 status, content=content
             )
         )
-        monkeypatch.setattr(
-            httpx,
-            "Client",
-            lambda transport=transport, **kwargs: original(
-                transport=transport, **kwargs
-            ),
-        )
-        with pytest.raises(OperationError) as failure:
-            controller.call("config/dump", {})
-        assert failure.value.issue == issue
-        assert "fixture" not in str(failure.value)
-    with pytest.raises(OperationError):
-        controller.call("config/update", {"value": float("nan")})
-    service.cancel.set()
-    try:
-        with pytest.raises(OperationError) as failure:
-            controller.call("config/dump", {})
-        assert failure.value.issue == Issue.CANCELLED
-    finally:
-        service.cancel.clear()
+        with httpx.Client(transport=transport, trust_env=False) as client:
+            monkeypatch.setattr(controller, "_client", client)
+            with pytest.raises(OperationError) as failure:
+                controller.call("config/dump", {})
+            assert failure.value.issue == issue
+            assert "fixture" not in str(failure.value)
+            with pytest.raises(OperationError):
+                controller.call("config/update", {"value": float("nan")})
+            service.cancel.set()
+            try:
+                with pytest.raises(OperationError) as failure:
+                    controller.call("config/dump", {})
+                assert failure.value.issue == Issue.CANCELLED
+            finally:
+                service.cancel.clear()
     assert service.repository.active() == binding
     assert (
         metadata({"local": {"type": "secret\nvalue", "token": "fixture-secret"}})[

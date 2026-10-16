@@ -60,7 +60,15 @@ restricted temporary htpasswd and authenticated JSON. No secret config dump is
 logged or sent to widgets; only remote names/backend types cross the GUI boundary.
 Reads and explicit saves use fresh rclone views. Controllers have scoped lifetimes,
 bounded JSON/output/waits and no unauthenticated fallback. CLI version/help probes
-also remain bounded. Suspended process creation assigns an unnamed kill-on-close
+also remain bounded. Each controller owns one HTTPX client from its readiness
+request until that controller exits. Its pool is limited to one connection;
+authentication, endpoint and client are never reused by another controller.
+The client closes on success, cancellation and failure before owned-process
+cleanup; response cookies are discarded between calls. Environment proxy/trust
+inputs remain disabled, TLS verification defaults remain enabled, redirects stay
+disabled and existing deadlines/response limits/error classification are retained.
+See [HTTP client verification](../RCLONE_HTTP_CLIENT_VALIDATION.md).
+Suspended process creation assigns an unnamed kill-on-close
 Windows Job before resuming the initial thread, so helper descendants cannot
 outlive cancellation or a timeout. Only the owned tree is terminated. Windows
 job termination is asynchronous; auth cleanup retries only sharing violations for

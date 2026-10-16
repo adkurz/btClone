@@ -1,9 +1,10 @@
 # Remote workflow performance investigation
 
 Date: 2026-10-16. The original investigation below changed no production behavior.
-Recommendation 1 was subsequently authorized and implemented; see its separate
-[verification](CONFIG_OVERVIEW_VALIDATION.md). Recommendations 2 and 3 remain
-proposals. Phase scope and acceptance remain unchanged.
+Recommendations 1 and 2 were subsequently authorized and implemented; see the
+separate [shared-view verification](CONFIG_OVERVIEW_VALIDATION.md) and
+[HTTP client verification](RCLONE_HTTP_CLIENT_VALIDATION.md). Recommendation 3
+remains a proposal. Phase scope and acceptance remain unchanged.
 
 ## Result
 

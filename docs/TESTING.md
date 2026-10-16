@@ -89,6 +89,8 @@ For measured remote-operation performance and the retained executable/config
 safety boundaries, see [scoped rclone verification](RCLONE_PERFORMANCE_VALIDATION.md).
 For the shared configuration/list result, six-source/protection regressions and
 native delivery/selection checks, see [shared-view verification](CONFIG_OVERVIEW_VALIDATION.md).
+For controller-owned HTTP clients, lifetime/failure regressions and paired
+workflow measurements, see [HTTP client verification](RCLONE_HTTP_CLIENT_VALIDATION.md).
 The six-case profiler command there measures the real workflow without removing
 tests or weakening the full gate. Do not compare its profiled, coverage-free
 runtime directly to the complete suite's coverage runtime.

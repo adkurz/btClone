@@ -1,0 +1,274 @@
+"""A pooled transport belongs to exactly one bounded controller lifetime."""
+
+import base64
+import threading
+from contextlib import nullcontext
+from types import SimpleNamespace
+
+import httpx
+import pytest
+
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import config_rc as rc
+
+
+@pytest.fixture
+def lifetime(monkeypatch, tmp_path):
+    events, clients, settings, requests = [], [], [], []
+    context = SimpleNamespace(
+        binding=SimpleNamespace(
+            path=str(tmp_path / "fixture.conf"),
+            credential=None,
+            cwd=str(tmp_path),
+            location_context=(),
+        ),
+        state_directory=str(tmp_path),
+    )
+    state = SimpleNamespace(fault="", target=None, status=200)
+    original_client = httpx.Client
+
+    class Stream(httpx.SyncByteStream):
+        def __iter__(self):
+            if state.fault == "cancel":
+                state.target.cancel.set()
+            yield b'{"ok":true}'
+            if state.fault == "stream":
+                raise httpx.ReadError("private fixture output")
+
+        def close(self):
+            events.append("response closed")
+
+    def respond(request):
+        requests.append(request)
+        if state.status != 200 and request.url.path != "/core/version":
+            return httpx.Response(
+                state.status,
+                content=b"private fixture response",
+                headers={
+                    "Location": "http://example.invalid/never-contact",
+                    "Set-Cookie": "fixture=private",
+                },
+            )
+        if request.url.path == "/config/dump":
+            return httpx.Response(200, stream=Stream())
+        return httpx.Response(
+            200, json={"ok": True}, headers={"Set-Cookie": "fixture=private"}
+        )
+
+    class Transport(httpx.MockTransport):
+        def close(self):
+            events.append("client closed")
+            if state.fault == "close":
+                raise OSError("private fixture output")
+
+    def client(**kwargs):
+        settings.append(kwargs)
+        if state.fault == "constructor":
+            raise OSError("private fixture output")
+        result = original_client(transport=Transport(respond), **kwargs)
+        clients.append(result)
+        return result
+
+    def process(*args, **kwargs):
+        child = SimpleNamespace(
+            pid=123,
+            stderr=SimpleNamespace(close=lambda: events.append("stderr closed")),
+            poll=lambda: None,
+            kill=lambda: events.append("process killed"),
+            wait=lambda **kwargs: events.append("process waited"),
+        )
+        return child
+
+    def ready(target):
+        if state.fault == "readiness":
+            raise OperationError(Issue.TIMEOUT)
+        target.url = "http://127.0.0.1:12345"
+        target.call("core/version", {})
+
+    def dispose(*args, **kwargs):
+        assert state.target._client is None
+        assert state.target.password == state.target.url == ""
+        events.append("auth disposed")
+        if state.fault == "cleanup":
+            raise OperationError(Issue.CLEANUP)
+
+    monkeypatch.setattr(rc, "prepare_directory", lambda *args: None)
+    monkeypatch.setattr(rc, "write_private", lambda *args: None)
+    monkeypatch.setattr(rc, "dispose_leaf", dispose)
+    monkeypatch.setattr(
+        rc, "verified_executable", lambda *args: nullcontext(tmp_path / "rclone.exe")
+    )
+    monkeypatch.setattr(rc.subprocess, "Popen", process)
+    monkeypatch.setattr(
+        rc,
+        "ProcessTree",
+        lambda pid: SimpleNamespace(close=lambda: events.append("job closed")),
+    )
+    monkeypatch.setattr(rc.ConfigController, "_ready", ready)
+    monkeypatch.setattr(rc.httpx, "Client", client)
+
+    def controller():
+        state.target = rc.ConfigController(context, tmp_path, threading.Event())
+        return state.target
+
+    return SimpleNamespace(
+        controller=controller,
+        events=events,
+        clients=clients,
+        settings=settings,
+        requests=requests,
+        state=state,
+    )
+
+
+def test_one_client_includes_readiness_without_cookie_or_auth_reuse(lifetime):
+    target = lifetime.controller()
+    password = target.password
+    with pytest.raises(OperationError):
+        target.call("core/version", {})
+    with target.running():
+        client = target._client
+        assert client is lifetime.clients[0] and not client.is_closed
+        for _ in range(3):
+            assert target.call("core/version", {}) == {"ok": True}
+            assert not client.cookies
+        with pytest.raises(OperationError), target.running():
+            pytest.fail("Nested entry must not replace an active controller")
+        assert not client.is_closed
+    assert len(lifetime.clients) == 1 and client.is_closed
+    assert lifetime.events.index("client closed") < lifetime.events.index("job closed")
+    assert target._client is None and target.url == target.password == ""
+    assert len(lifetime.requests) == 4
+    assert all("cookie" not in request.headers for request in lifetime.requests)
+    expected = "Basic " + base64.b64encode(f"manager:{password}".encode()).decode()
+    assert all(r.headers["authorization"] == expected for r in lifetime.requests)
+    settings = lifetime.settings[0]
+    assert settings["trust_env"] is settings["follow_redirects"] is False
+    assert settings.get("verify", True) is True
+    assert settings["timeout"].connect == 2 and settings["timeout"].read == 10
+    assert settings["limits"].max_connections == 1
+    assert settings["limits"].max_keepalive_connections == 1
+    with pytest.raises(OperationError):
+        target.call("core/version", {})
+    with pytest.raises(OperationError), target.running():
+        pytest.fail("An ended controller must not restart with its old client")
+    second = lifetime.controller()
+    with second.running():
+        assert second._client is not client and second.password != password
+    assert len(lifetime.clients) == 2 and all(c.is_closed for c in lifetime.clients)
+    assert lifetime.settings[0]["auth"] != lifetime.settings[1]["auth"]
+
+
+@pytest.mark.parametrize(
+    "fault,issue",
+    [
+        ("constructor", Issue.RC),
+        ("readiness", Issue.TIMEOUT),
+        ("stream", Issue.RC),
+        ("cancel", Issue.CANCELLED),
+        ("close", Issue.RC),
+        ("cleanup", Issue.CLEANUP),
+    ],
+)
+def test_every_exit_drops_client_and_auth_before_owned_cleanup(lifetime, fault, issue):
+    target = lifetime.controller()
+    lifetime.state.fault = fault
+    with pytest.raises(OperationError) as failure, target.running():
+        target.call("config/dump", {})
+    assert failure.value.issue == issue and "private" not in str(failure.value)
+    assert target._client is None and target.url == target.password == ""
+    assert all(c.is_closed and not c.cookies for c in lifetime.clients)
+    assert "process waited" in lifetime.events and "auth disposed" in lifetime.events
+    if lifetime.clients:
+        assert lifetime.events.index("client closed") < lifetime.events.index(
+            "job closed"
+        )
+    if fault in {"stream", "cancel"}:
+        assert lifetime.events.index("response closed") < lifetime.events.index(
+            "client closed"
+        )
+
+
+def test_caller_failure_still_closes_the_owned_client(lifetime):
+    target = lifetime.controller()
+    with pytest.raises(ValueError, match="caller fixture"), target.running():
+        raise ValueError("caller fixture")
+    assert lifetime.clients[0].is_closed
+    assert target._client is None and target.url == target.password == ""
+    assert "auth disposed" in lifetime.events
+
+
+@pytest.mark.parametrize(
+    "route,status,issue",
+    [
+        ("config/dump", 302, Issue.RC),
+        ("config/dump", 401, Issue.RC),
+        ("config/providers", 500, Issue.REMOTE_METADATA),
+        ("config/create", 500, Issue.REMOTE_SETUP),
+        ("core/obscure", 404, Issue.REMOTE_UNSUPPORTED),
+    ],
+)
+def test_pooled_errors_keep_classification_without_redirect_retry_or_cookies(
+    lifetime, route, status, issue
+):
+    target = lifetime.controller()
+    with target.running():
+        lifetime.state.status = status
+        with pytest.raises(OperationError) as failure:
+            target.call(route, {})
+        assert failure.value.issue == issue and "private" not in str(failure.value)
+        assert not lifetime.clients[0].cookies
+        assert len(lifetime.requests) == 2
+        assert target.call("core/version", {}) == {"ok": True}
+        assert len(lifetime.clients) == 1 and len(lifetime.requests) == 3
+        assert all(r.url.host == "127.0.0.1" for r in lifetime.requests)
+        assert all("cookie" not in r.headers for r in lifetime.requests)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("encrypted", [False, True])
+def test_real_controller_owns_one_client_and_releases_it(
+    configs, monkeypatch, encrypted
+):
+    from btclone.application.config_transactions import ConfigTransactions
+    from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+
+    service, root = configs
+    mode = (
+        ConfigProtectionMode.ENCRYPTED if encrypted else ConfigProtectionMode.PLAINTEXT
+    )
+    binding = (
+        ConfigTransactions(service)
+        .create(
+            None,
+            ConfigSourceMode.MANAGED_PRIVATE,
+            mode,
+            "Disposable-client-fixture-123!" if encrypted else None,
+        )
+        .binding
+    )
+    if not encrypted:
+        monkeypatch.setattr(
+            "btclone.infrastructure.credentials.backend",
+            lambda: pytest.fail("Plaintext accessed keyring"),
+        )
+    clients = []
+    original = httpx.Client
+
+    def client(**kwargs):
+        result = original(**kwargs)
+        clients.append(result)
+        return result
+
+    monkeypatch.setattr(rc.httpx, "Client", client)
+    target = rc.ConfigController(
+        service.context(binding), root / "runtime", service.cancel
+    )
+    with target.running():
+        for _ in range(4):
+            assert target.definitions() == {}
+        assert len(clients) == 1 and target._client is clients[0]
+        assert not clients[0].is_closed
+    assert clients[0].is_closed and target._client is None
+    assert target.password == target.url == ""
+    assert not list((root / "runtime").glob("*.auth"))

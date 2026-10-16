@@ -45,9 +45,19 @@ class ConfigController:
         self.tree: ProcessTree | None = None
         self.url = ""
         self.password = secrets.token_urlsafe(32)
+        self._client: httpx.Client | None = None
+        self._started = False
 
     @contextmanager
     def running(self) -> Generator[ConfigController]:
+        """Own one client from readiness through the last request, then close it.
+
+        Controllers are single-use: neither authentication nor pooled connections
+        may survive a process lifetime or be shared with another launch context.
+        """
+        if self._started:
+            raise OperationError(Issue.RC)
+        self._started = True
         prepare_directory(self.directory)
         auth = self.directory / f"rc-{uuid4()}.auth"
         # Htpasswd SHA-1 is applied to a fresh random 256-bit token, never a
@@ -84,11 +94,25 @@ class ConfigController:
                     creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
                 )
                 self.tree = ProcessTree(self.process.pid)
-                self._ready()
-                yield self
-        except OSError as exc:
+                with httpx.Client(
+                    trust_env=False,
+                    timeout=httpx.Timeout(10, connect=2),
+                    auth=("manager", self.password),
+                    follow_redirects=False,
+                    limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
+                ) as client:
+                    self._client = client
+                    self._ready()
+                    yield self
+        except (OSError, httpx.HTTPError) as exc:
             raise OperationError(Issue.RC) from exc
         finally:
+            # The context manager closes the transport even when readiness or a
+            # streamed request fails. Drop its reference before native cleanup,
+            # which can itself fail while retaining owned recovery evidence.
+            self._client = None
+            self.url = ""
+            self.password = ""
             if self.tree:
                 self.tree.close()
             if self.process:
@@ -97,7 +121,6 @@ class ConfigController:
                 self.process.wait(timeout=3)
                 if self.process.stderr:
                     self.process.stderr.close()
-            self.password = ""
             # TerminateJobObject/job close is asynchronous. The process wait can
             # finish just before Windows releases the htpasswd file's last I/O
             # reference. Retry only native sharing violations, with exact bytes.
@@ -168,6 +191,9 @@ class ConfigController:
             raise OperationError(Issue.RC)
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
+        client = self._client
+        if client is None or not self.url:
+            raise OperationError(Issue.RC)
         try:
             payload = json.dumps(values, allow_nan=False).encode("utf-8")
             if len(payload) > LIMIT:
@@ -183,19 +209,14 @@ class ConfigController:
                 and values
             ):
                 raise OperationError(Issue.RC)
-            with (
-                httpx.Client(
-                    trust_env=False,
-                    timeout=httpx.Timeout(10, connect=2),
-                    auth=("manager", self.password),
-                ) as client,
-                client.stream(
-                    "POST",
-                    self.url + "/" + route,
-                    content=payload,
-                    headers={"Content-Type": "application/json"},
-                ) as response,
-            ):
+            # Pool connections only; never replay response cookies as new state.
+            client.cookies.clear()
+            with client.stream(
+                "POST",
+                self.url + "/" + route,
+                content=payload,
+                headers={"Content-Type": "application/json"},
+            ) as response:
                 buffer = bytearray()
                 deadline = time.monotonic() + 15
                 for chunk in response.iter_bytes():
@@ -238,6 +259,8 @@ class ConfigController:
                 return cast(dict[str, Any], result)
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             raise OperationError(Issue.RC) from exc
+        finally:
+            client.cookies.clear()
 
     def definitions(self) -> dict[str, dict[str, str]]:
         raw = self.call("config/dump", {})

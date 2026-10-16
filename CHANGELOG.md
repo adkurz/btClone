@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Reuse one bounded HTTP connection pool per short-lived rclone configuration
+  controller, including readiness and OAuth polling. Close it on every exit and
+  discard endpoint/authentication state before native cleanup. Retain fresh
+  controller/configuration lifetimes, verified executable and credential checks,
+  timeouts, response bounds and safe error mapping; never replay response cookies.
+
 - Build configuration and remote-list views from one fresh rclone read on the
   worker, including revision-bound remote UUIDs. Reuse the committed view after
   remote Save instead of starting another reload/list cycle. Retain source,

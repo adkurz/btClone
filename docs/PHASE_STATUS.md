@@ -1,5 +1,20 @@
 # Phase status
 
+## Controller-owned HTTP clients — 2026-10-16
+
+Each short-lived rclone controller now owns one bounded HTTP client through
+readiness, requests and existing OAuth polling. Every exit closes it before
+native cleanup and drops endpoint/authentication state; response cookies are
+never replayed. Executable, credential, source, revision, candidate and transaction
+checks retain their existing boundaries. The paired six-case workflow measurement
+improved from 94.77s to 91.13s (about 3.8%), with client constructions halved and
+identical RC requests/controller counts. The locked quick gate passed 619 fast
+tests and 98 selected real/native cases, plus Ruff/Pyright/catalog/Bandit checks.
+Counts overlap. A fresh 1,982-file Onedir passed smoke and structural checks.
+See [verification](RCLONE_HTTP_CLIENT_VALIDATION.md) for commands,
+scope and separate acceptance limits. Phase scope and acceptance are unchanged;
+Phase 5 remains **Implementation complete — acceptance pending**.
+
 ## Shared configuration and remote-list result — 2026-10-16
 
 One fresh worker read now supplies configuration metadata and revision-bound

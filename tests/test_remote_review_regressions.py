@@ -188,37 +188,39 @@ def test_false_mutation_success_never_commits(configs, monkeypatch, fault):
     ],
 )
 def test_backend_rejection_is_not_master_password_failure(monkeypatch, route, issue):
-    rc = ConfigController.__new__(ConfigController)
-    rc.cancel, rc.url, rc.password = threading.Event(), "http://127.0.0.1:1", "fixture"
-    rc.context = SimpleNamespace(binding=SimpleNamespace(credential=object()))
-    client = httpx.Client
+    rc = ConfigController(
+        SimpleNamespace(binding=SimpleNamespace(credential=object())),
+        None,
+        threading.Event(),
+    )
+    rc.url = "http://127.0.0.1:1"
     transport = httpx.MockTransport(
         lambda request: httpx.Response(
             400, content=b'{"error":"secret backend failure"}'
         )
     )
-    monkeypatch.setattr(
-        httpx, "Client", lambda **kwargs: client(transport=transport, **kwargs)
-    )
-    with pytest.raises(OperationError) as error:
-        rc.call(route, {} if route == "config/providers" else {"name": "fixture"})
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        monkeypatch.setattr(rc, "_client", client)
+        with pytest.raises(OperationError) as error:
+            rc.call(route, {} if route == "config/providers" else {"name": "fixture"})
     assert error.value.issue == issue and "secret" not in str(error.value)
 
 
 @pytest.mark.parametrize("route", ["job/status", "config/oauthstatus", "core/obscure"])
 def test_unavailable_oauth_api_is_explicit(monkeypatch, route):
-    rc = ConfigController.__new__(ConfigController)
-    rc.cancel, rc.url, rc.password = threading.Event(), "http://127.0.0.1:1", "fixture"
-    rc.context = SimpleNamespace(binding=SimpleNamespace(credential=object()))
-    client = httpx.Client
+    rc = ConfigController(
+        SimpleNamespace(binding=SimpleNamespace(credential=object())),
+        None,
+        threading.Event(),
+    )
+    rc.url = "http://127.0.0.1:1"
     transport = httpx.MockTransport(
         lambda _: httpx.Response(404, json={"error": "unsupported"})
     )
-    monkeypatch.setattr(
-        httpx, "Client", lambda **kwargs: client(transport=transport, **kwargs)
-    )
-    with pytest.raises(OperationError) as error:
-        rc.call(route, {})
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        monkeypatch.setattr(rc, "_client", client)
+        with pytest.raises(OperationError) as error:
+            rc.call(route, {})
     assert error.value.issue == Issue.REMOTE_UNSUPPORTED
 
 

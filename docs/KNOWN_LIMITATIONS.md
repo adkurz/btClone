@@ -12,6 +12,12 @@ cache or a promise that independent writers cannot change a delivered revision.
 Later actions still revalidate source, credentials and file state. See
 [shared-view verification](CONFIG_OVERVIEW_VALIDATION.md).
 
+Each short-lived controller now reuses its own bounded HTTP client. This reduces
+transport setup, not the required process starts, configuration reads or unlock
+checks. A paired local workflow measurement improved by about 3.8%; the much
+larger HTTP-only batch gain is not an end-to-end latency guarantee. See
+[HTTP client verification](RCLONE_HTTP_CLIENT_VALIDATION.md).
+
 The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified a trust defect
 and inconsistent enforcement of the former Crypt policy. The wrapper-test trust
 bypass (A1) is resolved with passing focused,

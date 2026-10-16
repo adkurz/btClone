@@ -63,7 +63,6 @@ def test_failed_readiness_is_bounded_and_redacted(monkeypatch, fault, issue):
 def test_stream_cancellation_transport_failure_and_input_bounds(monkeypatch):
     target = controller()
     target.url = "http://127.0.0.1:1"
-    original = httpx.Client
 
     class Interrupted(httpx.SyncByteStream):
         def __iter__(self):
@@ -73,11 +72,10 @@ def test_stream_cancellation_transport_failure_and_input_bounds(monkeypatch):
     transport = httpx.MockTransport(
         lambda request: httpx.Response(200, stream=Interrupted())
     )
-    monkeypatch.setattr(
-        httpx, "Client", lambda **kwargs: original(transport=transport, **kwargs)
-    )
-    with pytest.raises(OperationError) as failure:
-        target.call("config/dump", {})
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        monkeypatch.setattr(target, "_client", client)
+        with pytest.raises(OperationError) as failure:
+            target.call("config/dump", {})
     assert failure.value.issue == Issue.CANCELLED
     target.cancel.clear()
     transport = httpx.MockTransport(
@@ -85,12 +83,14 @@ def test_stream_cancellation_transport_failure_and_input_bounds(monkeypatch):
             httpx.ConnectError("secret connection detail")
         )
     )
-    with pytest.raises(OperationError) as failure:
-        target.call("config/dump", {})
-    assert failure.value.issue == Issue.RC and "secret" not in str(failure.value)
-    with pytest.raises(OperationError) as failure:
-        target.call("config/create", {"secret": "x" * rc.LIMIT})
-    assert failure.value.issue == Issue.OUTPUT_LIMIT
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        monkeypatch.setattr(target, "_client", client)
+        with pytest.raises(OperationError) as failure:
+            target.call("config/dump", {})
+        assert failure.value.issue == Issue.RC and "secret" not in str(failure.value)
+        with pytest.raises(OperationError) as failure:
+            target.call("config/create", {"secret": "x" * rc.LIMIT})
+        assert failure.value.issue == Issue.OUTPUT_LIMIT
     monkeypatch.setattr(
         target, "call", lambda *args: {str(index): {} for index in range(4097)}
     )
