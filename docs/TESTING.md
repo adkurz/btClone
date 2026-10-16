@@ -23,6 +23,11 @@ them against production configurations, cloud accounts or caches. The full uncha
 gate remains required for phase evidence. See [Phase 6 verification](PHASE6_VALIDATION.md).
 The status regressions also exercise actual native cache handles and their release,
 unknown probes, retained upload counters, and English/German table/Details/focus.
+For interrupted profile reconstruction and confirmed resume, also select
+`tests/test_mount_restart.py` and `tests/test_mount_restart_native.py`. The former
+terminates a disposable child manager while a real VFS write is queued and proves
+that a new service resumes it from the same cache. See
+[restart evidence and limits](MOUNT_RESTART_VALIDATION.md).
 
 Use the quick checks while developing a focused change:
 

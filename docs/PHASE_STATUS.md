@@ -1,5 +1,30 @@
 # Phase status
 
+## Mount-profile restart correction — 2026-10-16
+
+Saved profiles retain their configuration/remote UUIDs across clean and interrupted
+manager restarts. Configuration delivery now refreshes already-loaded mount names.
+Explicit Mount after an interrupted run reviews the fresh configuration and asks
+before resuming retained writes through the original target/cache. Native resource
+reservations and handle checks refuse conflicting or unknown use; failures preserve
+intent and all caches. Corrected native confirmation signatures restore regular
+unmount/Exit handling. The last clean stop validates rclone's final config updates.
+
+This is a focused user-requested manual recovery addition to Phase 6. Automated
+restart/adoption, backoff, login automount and the remainder of Phase 7 remain
+unimplemented. Phase 6 retains **Implementation complete — acceptance pending**;
+manual packaged keyboard/NVDA/JAWS and release acceptance are separate. See
+[actual checks and scope](MOUNT_RESTART_VALIDATION.md).
+
+The broad locked quick gate passed 771 fast and 172 selected real/native cases.
+After the final stopped-state/read-failure correction, the quick gate passed
+772 fast and nine selected cases, including both native workflows in both
+languages/protection modes. Ruff, Pyright, policy/catalog checks (518 messages)
+and Bandit passed; the broad run is documented separately from that final delta.
+The final 1,982-file Onedir at `dist/mount-restart-checked-2026-10-16/btClone`
+passed documented smoke and independent structural checks. Required manual
+packaged-mount/reboot/screen-reader acceptance remains separate.
+
 ## Phase 6 — real mounts — 2026-10-16
 
 Post-upload status follow-up: preserve upload counters during native cache-handle
@@ -14,8 +39,9 @@ fixed-folder mounts, UUID-bound profiles, VFS settings, private caches,
 authenticated loopback RC, measured readiness/write-back, native English/German
 actions, guarded stop/force/remount and explicit Exit behavior are connected.
 Configuration mutations/source switches are blocked while mounts may write tokens.
-Uncertain launches retain their caches and block automatic reuse. Retry/reboot
-reconciliation remains Phase 7. See [usage](MOUNTS.md), [design](adr/0006-real-mounts.md)
+Uncertain launches retain their caches and block automatic reuse. Broader
+retry/reboot reconciliation remains Phase 7; the explicit manual-resume follow-up
+above is the focused exception. See [usage](MOUNTS.md), [design](adr/0006-real-mounts.md)
 and [executed evidence and pending checks](PHASE6_VALIDATION.md).
 
 The unchanged full quality gate passed **1,250 tests with one native-link skip in
@@ -25,8 +51,8 @@ meets 95%. Ruff, Pyright, policy/catalog checks (515 German messages), Bandit
 test and tooling fingerprints stayed unchanged. The final standalone package
 passed smoke and independent structural checks (1,982 files; no bundled external
 dependencies). Packaged mount/Explorer, physical keyboard, NVDA/JAWS,
-scaling/high contrast and clean-machine acceptance remain unverified. Phase 7
-has not started. Earlier
+scaling/high contrast and clean-machine acceptance remain unverified. The broader
+Phase 7 scope remains pending beyond the focused correction above. Earlier
 "Phase 6 not started" statements below are historical.
 
 ## Native workflow test synchronization — 2026-10-16

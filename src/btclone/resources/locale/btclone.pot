@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 18:29+0200\n"
+"POT-Creation-Date: 2026-10-16 19:34+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -734,7 +734,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:214 ui/mounts_panel.py:69
+#: ui/mount_controller.py:269 ui/mounts_panel.py:69
 msgid "Unknown"
 msgstr ""
 
@@ -768,7 +768,7 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/frame.py:37 ui/remote_controller.py:219
+#: ui/frame.py:37 ui/remote_controller.py:223
 msgid "Remotes"
 msgstr ""
 
@@ -1108,9 +1108,11 @@ msgstr ""
 
 #: ui/messages.py:26
 msgid ""
-"This mount has an uncertain or forced previous stop. Its cache and launch"
-" record are preserved. Automatic restart, profile changes and deletion "
-"are blocked; preserve mounts.sqlite3 and the cache for recovery review."
+"The previous mount was interrupted or forced to stop. Its profile, cache "
+"and launch record are preserved. Select Mount to review the current "
+"configuration and explicitly resume retained writes. The original target "
+"and cache must be free. Profile changes and deletion remain blocked until"
+" a clean stop."
 msgstr ""
 
 #: ui/messages.py:29
@@ -1463,32 +1465,47 @@ msgid ""
 " source, protection and recovery status."
 msgstr ""
 
-#: ui/mount_controller.py:182
+#: ui/mount_controller.py:191
 msgid "Delete mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:184
+#: ui/mount_controller.py:193
 msgid "Delete this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:200
+#: ui/mount_controller.py:230
+msgid "Resume interrupted mount"
+msgstr ""
+
+#: ui/mount_controller.py:232
+#, python-format
+msgid ""
+"Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
+" applications using the previous mount. Review that this is still the "
+"intended remote and cloud location. Retained cached writes may be "
+"uploaded again and overwrite cloud changes; interrupted writes may be "
+"incomplete. The original target and cache must be free. No cache or "
+"launch record is discarded."
+msgstr ""
+
+#: ui/mount_controller.py:253
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:212
+#: ui/mount_controller.py:267
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:225
+#: ui/mount_controller.py:280
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:227
+#: ui/mount_controller.py:282
 msgid ""
 "Close every application and file using this mount before continuing. "
 "Rclone cannot prove that other applications have stopped writing. Unmount"
@@ -1496,43 +1513,43 @@ msgid ""
 "blocks normal stop. Caches are retained."
 msgstr ""
 
-#: ui/mount_controller.py:259
+#: ui/mount_controller.py:313
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:261
+#: ui/mount_controller.py:315
 msgid ""
 "Force stop terminates only this owned mount process. Open or pending "
 "writes may not reach the backend. Caches are preserved and automatic "
 "reuse is blocked for recovery. Continue only if you accept this risk."
 msgstr ""
 
-#: ui/mount_controller.py:307
+#: ui/mount_controller.py:360
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:312
+#: ui/mount_controller.py:365
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:324
+#: ui/mount_controller.py:377
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:330
+#: ui/mount_controller.py:383
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:332
+#: ui/mount_controller.py:385
 msgid ""
 "Close all applications and files using the mounts. Stop all owned mounts "
 "and exit? Pending, failed or unknown write-back keeps the application "
 "open. Cancel keeps every mount running."
 msgstr ""
 
-#: ui/mount_controller.py:349
+#: ui/mount_controller.py:401
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -1999,39 +2016,39 @@ msgid ""
 "remotes."
 msgstr ""
 
-#: ui/remote_controller.py:146
+#: ui/remote_controller.py:150
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
 msgstr ""
 
-#: ui/remote_controller.py:148
+#: ui/remote_controller.py:152
 msgid "Read-only remote test"
 msgstr ""
 
-#: ui/remote_controller.py:158
+#: ui/remote_controller.py:162
 msgid "FTP transport"
 msgstr ""
 
-#: ui/remote_controller.py:160
+#: ui/remote_controller.py:164
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
 "transport?"
 msgstr ""
 
-#: ui/remote_controller.py:175
+#: ui/remote_controller.py:179
 msgid "Remote test result"
 msgstr ""
 
-#: ui/remote_controller.py:176
+#: ui/remote_controller.py:180
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:221
+#: ui/remote_controller.py:225
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"

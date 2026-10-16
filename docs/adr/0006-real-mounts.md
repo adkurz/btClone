@@ -90,8 +90,10 @@ kill. Force stop has separate explicit data-loss consent and kills only the owne
 Job. Every cache remains. Launch intent is durable before starting: uncertain,
 crashed, failed-after-launch or forced runs block reuse/edit/delete for recovery.
 There is no automatic adoption/restart or recovery replay in Phase 6; Phase 7 owns
-that workflow. Closing the frame asks to stop active mounts and retains the app
-when work or stopping is blocked/cancelled.
+that workflow. The focused manual-resume addition below supersedes only the
+blanket prohibition on explicitly resuming a retained launch. Closing the frame
+asks to stop active mounts and retains the app when work or stopping is blocked
+or cancelled.
 
 Manager source/protection/remote mutations are blocked while mounts exist because
 rclone may refresh tokens in the original configuration. Read-only operations and
@@ -103,3 +105,36 @@ with 1.75.1: [VFS RC](https://github.com/rclone/rclone/blob/v1.75.2/vfs/rc.go),
 [Windows mount](https://github.com/rclone/rclone/blob/v1.75.2/cmd/cmount/mount.go),
 [core quit](https://github.com/rclone/rclone/blob/v1.75.2/fs/rc/internal.go),
 [remote features](https://github.com/rclone/rclone/blob/v1.75.2/fs/operations/rc.go).
+
+## Interrupted-profile follow-up — 2026-10-16
+
+The user reported an interrupted manager restart leaving an intact UUID-bound
+profile permanently blocked. Read-only diagnosis confirmed matching configuration
+and remote UUIDs, one retained run and changed configuration bytes. Separately,
+configuration delivery did not refresh already-rendered mount names, and mount
+confirmation calls supplied four arguments to a three-argument helper.
+
+Mount now offers explicit, warned resume after a fresh configuration review.
+Normal start still refuses uncertain intent. Resume retains the exact recorded
+target/cache and immutable saved profile settings; automatic letters cannot fall
+back to another letter. Both native manager reservations and a negative cache
+handle scan are required. Missing caches, occupied targets, unknown probes,
+source/protection failures and failed launches never clear the retained intent.
+No existing process is adopted or terminated by name. Rclone itself reloads its
+retained VFS cache with the same settings; queued writes may resume only after
+the user's confirmation. This is not proof that partially written data survived
+intact or that cloud conflicts can be merged. Old schema-v1 run records work in
+place without a migration; the user must confirm the current remote/location,
+since those old records contain only target/cache rather than a historical
+snapshot of backend settings.
+
+The last clean stop reloads the current configuration through the normal source,
+protection and credential checks to persist rclone's final token updates. Startup
+still refuses unexpected source/protection/hash changes. Configuration delivery
+refreshes mount labels on the GUI thread without I/O or focus changes, including
+when profile loading finishes first. Recovery confirmation is deferred out of
+the worker-result timer, following existing native modal workflows.
+
+The scope is this user-requested manual restart correction. Automated adoption,
+backoff, login automount and the remainder of Phase 7 are unimplemented. See
+[executed evidence and limits](../MOUNT_RESTART_VALIDATION.md).

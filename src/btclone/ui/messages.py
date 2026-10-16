@@ -23,7 +23,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Unmount is blocked by pending, failed or unknown write-back. Close files and applications, wait for uploads and check again. Force stop is a separate action with a data-loss warning."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "This mount has an uncertain or forced previous stop. Its cache and launch record are preserved. Automatic restart, profile changes and deletion are blocked; preserve mounts.sqlite3 and the cache for recovery review."
+            "The previous mount was interrupted or forced to stop. Its profile, cache and launch record are preserved. Select Mount to review the current configuration and explicitly resume retained writes. The original target and cache must be free. Profile changes and deletion remain blocked until a clean stop."
         ),
         Issue.MOUNT_SESSION: _(
             "Mounting requires an unelevated Windows session. Close this elevated application and reopen it normally so drives are visible to your usual Explorer session."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 18:29+0200\n"
+"POT-Creation-Date: 2026-10-16 19:34+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -868,7 +868,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:214 ui/mounts_panel.py:69
+#: ui/mount_controller.py:269 ui/mounts_panel.py:69
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -902,7 +902,7 @@ msgstr "Aktivitäten"
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/frame.py:37 ui/remote_controller.py:219
+#: ui/frame.py:37 ui/remote_controller.py:223
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1297,15 +1297,18 @@ msgstr ""
 
 #: ui/messages.py:26
 msgid ""
-"This mount has an uncertain or forced previous stop. Its cache and launch"
-" record are preserved. Automatic restart, profile changes and deletion "
-"are blocked; preserve mounts.sqlite3 and the cache for recovery review."
+"The previous mount was interrupted or forced to stop. Its profile, cache "
+"and launch record are preserved. Select Mount to review the current "
+"configuration and explicitly resume retained writes. The original target "
+"and cache must be free. Profile changes and deletion remain blocked until"
+" a clean stop."
 msgstr ""
-"Diese Einbindung wurde zuvor mit ungewissem Ergebnis oder erzwungen "
-"gestoppt. Zwischenspeicher und Startaufzeichnung bleiben erhalten. "
-"Automatischer Neustart, Profiländerungen und Löschen sind gesperrt. "
-"Bewahren Sie mounts.sqlite3 und den Zwischenspeicher zur Prüfung der "
-"Wiederherstellung auf."
+"Die vorherige Einhängung wurde unterbrochen oder zwangsweise beendet. "
+"Profil, Cache und Startnachweis bleiben erhalten. Wählen Sie Einhängen, "
+"um die aktuelle Konfiguration zu prüfen und zurückbehaltene "
+"Schreibvorgänge ausdrücklich fortzusetzen. Der bisherige Einhängepunkt "
+"und Cache müssen frei sein. Profiländerungen und Löschen bleiben bis zum "
+"ordnungsgemäßen Aushängen gesperrt."
 
 #: ui/messages.py:29
 msgid ""
@@ -1807,17 +1810,40 @@ msgstr ""
 "Konfiguration den aktuellen Quellen-, Schutz- und "
 "Wiederherstellungsstatus."
 
-#: ui/mount_controller.py:182
+#: ui/mount_controller.py:191
 msgid "Delete mount profile"
 msgstr "Einbindungsprofil löschen"
 
-#: ui/mount_controller.py:184
+#: ui/mount_controller.py:193
 msgid "Delete this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil löschen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher "
 "bleiben erhalten."
 
-#: ui/mount_controller.py:200
+#: ui/mount_controller.py:230
+msgid "Resume interrupted mount"
+msgstr "Unterbrochene Einhängung fortsetzen"
+
+#: ui/mount_controller.py:232
+#, python-format
+msgid ""
+"Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
+" applications using the previous mount. Review that this is still the "
+"intended remote and cloud location. Retained cached writes may be "
+"uploaded again and overwrite cloud changes; interrupted writes may be "
+"incomplete. The original target and cache must be free. No cache or "
+"launch record is discarded."
+msgstr ""
+"Profil %(profile)s mit der Verbindung %(remote)s in %(path)s fortsetzen? "
+"Schließen Sie alle Anwendungen, die die bisherige Einhängung verwenden. "
+"Prüfen Sie, ob dies weiterhin die vorgesehene Verbindung und der "
+"vorgesehene Cloud-Speicherort ist. Zurückbehaltene Schreibvorgänge im "
+"Cache können erneut hochgeladen werden und Änderungen in der Cloud "
+"überschreiben; unterbrochene Schreibvorgänge können unvollständig sein. "
+"Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
+"Startnachweis werden verworfen."
+
+#: ui/mount_controller.py:253
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -1825,7 +1851,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:212
+#: ui/mount_controller.py:267
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -1834,11 +1860,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:225
+#: ui/mount_controller.py:280
 msgid "Unmount safely"
 msgstr "Kontrolliert aushängen"
 
-#: ui/mount_controller.py:227
+#: ui/mount_controller.py:282
 msgid ""
 "Close every application and file using this mount before continuing. "
 "Rclone cannot prove that other applications have stopped writing. Unmount"
@@ -1851,11 +1877,11 @@ msgstr ""
 " Ausstehende, fehlgeschlagene oder unbekannte Schreibvorgänge blockieren "
 "normales Stoppen. Zwischenspeicher bleiben erhalten."
 
-#: ui/mount_controller.py:259
+#: ui/mount_controller.py:313
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:261
+#: ui/mount_controller.py:315
 msgid ""
 "Force stop terminates only this owned mount process. Open or pending "
 "writes may not reach the backend. Caches are preserved and automatic "
@@ -1867,15 +1893,15 @@ msgstr ""
 "wird zur Wiederherstellung gesperrt. Fahren Sie nur fort, wenn Sie dieses"
 " Risiko akzeptieren."
 
-#: ui/mount_controller.py:307
+#: ui/mount_controller.py:360
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:312
+#: ui/mount_controller.py:365
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:324
+#: ui/mount_controller.py:377
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -1883,11 +1909,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:330
+#: ui/mount_controller.py:383
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:332
+#: ui/mount_controller.py:385
 msgid ""
 "Close all applications and files using the mounts. Stop all owned mounts "
 "and exit? Pending, failed or unknown write-back keeps the application "
@@ -1898,7 +1924,7 @@ msgstr ""
 "fehlgeschlagenen oder unbekannten Schreibvorgängen bleibt die Anwendung "
 "geöffnet. Abbrechen lässt alle Einbindungen weiterlaufen."
 
-#: ui/mount_controller.py:349
+#: ui/mount_controller.py:401
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2444,7 +2470,7 @@ msgstr ""
 "Wählen Sie eine bereite Konfiguration über Extras > Konfiguration und "
 "laden Sie dann die Verbindungen neu."
 
-#: ui/remote_controller.py:146
+#: ui/remote_controller.py:150
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -2453,15 +2479,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:148
+#: ui/remote_controller.py:152
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:158
+#: ui/remote_controller.py:162
 msgid "FTP transport"
 msgstr "FTP-Transport"
 
-#: ui/remote_controller.py:160
+#: ui/remote_controller.py:164
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
@@ -2471,11 +2497,11 @@ msgstr ""
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
 " dieser Verbindung fortfahren?"
 
-#: ui/remote_controller.py:175
+#: ui/remote_controller.py:179
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:176
+#: ui/remote_controller.py:180
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2484,7 +2510,7 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:221
+#: ui/remote_controller.py:225
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -3278,4 +3304,21 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Crypt"
 #~ msgstr "Krypt"
+
+#~ msgid ""
+#~ "This mount has an uncertain or "
+#~ "forced previous stop. Its cache and "
+#~ "launch record are preserved. Automatic "
+#~ "restart, profile changes and deletion "
+#~ "are blocked; preserve mounts.sqlite3 and "
+#~ "the cache for recovery review."
+#~ msgstr ""
+#~ "Diese Einbindung wurde zuvor mit "
+#~ "ungewissem Ergebnis oder erzwungen gestoppt."
+#~ " Zwischenspeicher und Startaufzeichnung bleiben"
+#~ " erhalten. Automatischer Neustart, "
+#~ "Profiländerungen und Löschen sind gesperrt."
+#~ " Bewahren Sie mounts.sqlite3 und den "
+#~ "Zwischenspeicher zur Prüfung der "
+#~ "Wiederherstellung auf."
 

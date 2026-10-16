@@ -123,10 +123,14 @@ class RemoteController:
         self.enable()
         if self.ready:
             self.listed(view.remote_rows or ())
+        elif self.owner.mounts:
+            self.owner.mounts.render_current()
 
     def listed(self, remotes: tuple[Remote, ...]) -> None:
         self.view.render(remotes)
         self.enable()
+        if self.owner.mounts:
+            self.owner.mounts.render_current()
 
     def refresh(self, event: wx.Event | None = None) -> None:
         if configuration := self.owner.configuration:

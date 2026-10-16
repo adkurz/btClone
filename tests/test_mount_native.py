@@ -1,6 +1,7 @@
 """Real native profiles, background delivery, focus and shutdown consent paths."""
 
 from types import SimpleNamespace
+from unittest.mock import create_autospec
 
 import pytest
 import wx
@@ -16,6 +17,7 @@ from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.config_dialog import confirmation
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.mount_form import MountForm
@@ -62,7 +64,10 @@ def test_native_mount_profile_worker_and_exit(configs, monkeypatch, language, mo
         confirmed.append(args[1])
         return True
 
-    monkeypatch.setattr("btclone.ui.mount_controller.confirmation", consent)
+    monkeypatch.setattr(
+        "btclone.ui.mount_controller.confirmation",
+        create_autospec(confirmation, side_effect=consent),
+    )
     frame.Show()
     app.Yield()
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))

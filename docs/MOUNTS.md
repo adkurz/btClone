@@ -57,11 +57,27 @@ an upload enqueued during handle release cannot be hidden by earlier zero counts
 **Force stop** requires separate confirmation and can lose open/pending writes.
 It preserves all cache files and marks the launch uncertain. Failed/crashed/forced
 runs cannot automatically reuse their cache, edit or delete the affected profile.
-Preserve `mounts.sqlite3`, the original configuration and the cache for recovery
-review. Do not delete the database or cache as a repair. Phase 7 supplies the guarded
-recovery/reconciliation workflow; Phase 6 does not replay uncertain uploads.
+Select the preserved profile and choose **Mount** to resume after an interruption.
+btClone reloads the original configuration and asks you to review its current
+remote and cloud location. Accept only if those still match the interrupted
+operation. Retained cached writes may upload again and overwrite cloud changes;
+an interrupted write may be incomplete. Cancelling preserves the blocked profile.
+The original mountpoint must be free, including the previous letter for automatic
+drive selection. The exact retained cache must exist and pass both the exclusive
+manager reservation and native open-handle checks. Missing, occupied or uncertain
+locations remain blocked; no alternate target/cache is substituted. A failed
+resume retains the original launch record. Only a verified normal stop clears it.
+
+Preserve `mounts.sqlite3`, the original configuration and the cache. Do not delete
+the database or cache as a repair. This explicitly requested, manual resume is a
+focused follow-up to Phase 6; automatic restart, process adoption, retry policy
+and broader reboot reconciliation remain Phase 7 work. See
+[restart verification](MOUNT_RESTART_VALIDATION.md).
 
 Exit asks before stopping active mounts. Cancelling keeps them running; blocked
 write-back keeps btClone open. Configuration changes require stopping mounts first,
-since they may update tokens. Login startup, automount, tray and retry/reboot
-reconciliation belong to later phases and are not enabled here.
+since they may update tokens. After the last clean stop, btClone reloads and
+validates the final configuration, preserving refreshed tokens and stable UUIDs
+for the next startup. Source/protection changes and missing credentials retain
+their existing recovery requirements. Login startup, automount, tray and automatic
+retry/reboot reconciliation belong to later phases and are not enabled here.

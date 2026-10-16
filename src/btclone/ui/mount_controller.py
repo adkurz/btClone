@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.mounts import MountService
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.domain.remotes import Remote
@@ -66,16 +67,17 @@ class MountController:
         active = bool(observation and observation.pid)
         available = not self.owner.busy and not self.owner.closing
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
+        recovery = bool(observation and observation.issue == Issue.MOUNT_RECOVERY)
         for key in self.handlers:
             enabled = available and (ready if key == "create" else bool(profile))
             if key in {"start", "edit", "delete"}:
                 enabled = enabled and not active
-                if observation and observation.issue == Issue.MOUNT_RECOVERY:
+                if recovery and key != "start":
                     enabled = False
             if key in {"start", "remount"}:
                 enabled = (
                     enabled
-                    and ready
+                    and (ready or (key == "start" and recovery))
                     and self.owner.winfsp_ready
                     and bool(
                         profile
@@ -115,6 +117,13 @@ class MountController:
         self.view.render(profiles, observations, names)
         self.loaded = True
         self.enable()
+
+    def render_current(self) -> None:
+        """Refresh UUID-derived names after configuration delivery, without I/O."""
+        if self.loaded:
+            self.render((self.view.rows, tuple(self.view.observations.values())))
+        else:
+            self.enable()
 
     def reload(self, event: wx.Event | None = None, *, select: str = "") -> None:
         def loaded(result: MountRows) -> None:
@@ -183,7 +192,6 @@ class MountController:
             self._(
                 "Delete this profile? Cloud data and retained VFS caches are preserved."
             ),
-            self._,
         ):
             self.owner.submit(
                 lambda: self.service.store.delete(profile.profile_id),
@@ -193,18 +201,65 @@ class MountController:
 
     def start(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():
-            self.starting = True
-            self.service.cancel.clear()
-            self.view.status.set_text(
+            observation = self.view.observations.get(profile.profile_id)
+            if observation and observation.issue == Issue.MOUNT_RECOVERY:
+                self.resume(profile)
+                return
+            self.launch(profile)
+
+    def resume(self, profile: MountProfile) -> None:
+        """Review a fresh same-source configuration before explicit cache replay."""
+
+        def reviewed(view: ConfigView) -> None:
+            if self.owner.closing:
+                return
+            if self.owner.configuration:
+                self.owner.configuration.render(view)
+            remote = next(
+                (r for r in view.remote_rows or () if r.remote_id == profile.remote_id),
+                None,
+            )
+            if view.state != ConfigState.READY or view.binding is None:
+                self.owner.error(Issue.CONFIG_CONFLICT)
+                return
+            if view.binding.config_id != profile.config_id or remote is None:
+                self.owner.error(Issue.REMOTE_STALE)
+                return
+            if confirmation(
+                self.owner.frame,
+                self._("Resume interrupted mount"),
                 self._(
-                    "Starting mount; waiting for filesystem evidence. Cancel start retains any live process for safe stopping."
+                    "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes; interrupted writes may be incomplete. The original target and cache must be free. No cache or launch record is discarded."
                 )
+                % {
+                    "profile": profile.name,
+                    "remote": remote.name,
+                    "path": view.binding.path,
+                },
+            ):
+                self.launch(profile, recover=True)
+
+        self.owner.submit(
+            self.service.configurations.reload,
+            lambda view: wx.CallAfter(reviewed, view),
+            "configuration",
+        )
+
+    def launch(self, profile: MountProfile, *, recover: bool = False) -> None:
+        self.starting = True
+        self.service.cancel.clear()
+        self.view.status.set_text(
+            self._(
+                "Starting mount; waiting for filesystem evidence. Cancel start retains any live process for safe stopping."
             )
-            self.owner.submit(
-                lambda: self.service.start(profile.profile_id, reset_cancel=False),
-                self.completed,
-                "mount",
-            )
+        )
+        self.owner.submit(
+            lambda: self.service.start(
+                profile.profile_id, reset_cancel=False, recover=recover
+            ),
+            self.completed,
+            "mount",
+        )
 
     def completed(self, observation: MountObservation) -> None:
         self.starting = False
@@ -226,7 +281,6 @@ class MountController:
             self._(
                 "Close every application and file using this mount before continuing. Rclone cannot prove that other applications have stopped writing. Unmount only after you have closed them; pending, failed or unknown write-back blocks normal stop. Caches are retained."
             ),
-            self._,
         ):
             return
 
@@ -260,7 +314,6 @@ class MountController:
             self._(
                 "Force stop terminates only this owned mount process. Open or pending writes may not reach the backend. Caches are preserved and automatic reuse is blocked for recovery. Continue only if you accept this risk."
             ),
-            self._,
         ):
             self.owner.submit(
                 lambda: self.service.stop(profile.profile_id, force=True),
@@ -331,7 +384,6 @@ class MountController:
             self._(
                 "Close all applications and files using the mounts. Stop all owned mounts and exit? Pending, failed or unknown write-back keeps the application open. Cancel keeps every mount running."
             ),
-            self._,
         ):
             return False
 

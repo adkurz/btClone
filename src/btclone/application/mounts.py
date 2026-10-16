@@ -36,7 +36,7 @@ from btclone.infrastructure.paths import prepare_directory
 
 
 class MountService:
-    """At most eight owned processes; no retry/adoption or cache deletion in Phase 6.
+    """At most eight owned processes; explicit resume never discards cached writes.
 
     Stop requires user confirmation that applications have closed their files.
     Rclone's counters cannot establish that external writers have stopped. Unknown
@@ -105,13 +105,18 @@ class MountService:
         self.observations[identity] = result
         return result
 
-    def start(self, identity: str, *, reset_cancel: bool = True) -> MountObservation:
+    def start(
+        self, identity: str, *, reset_cancel: bool = True, recover: bool = False
+    ) -> MountObservation:
         if reset_cancel:
             self.cancel.clear()
         unelevated()
         if len(self.processes) >= 8 or identity in self.processes:
             raise OperationError(Issue.MOUNT_BUSY)
-        if identity in self.store.uncertain():
+        previous = self.store.previous(identity)
+        if previous is not None and not recover:
+            raise OperationError(Issue.MOUNT_RECOVERY)
+        if recover and previous is None:
             raise OperationError(Issue.MOUNT_RECOVERY)
         if WindowsDependencies(self.cancel).winfsp().state != State.READY:
             raise OperationError(Issue.MOUNT_DEPENDENCY)
@@ -151,16 +156,29 @@ class MountService:
         config_root = root / profile.config_id
         prepare_directory(config_root)
         cache = config_root / identity
+        target_profile = profile
+        if previous is not None:
+            # Never redirect retained uploads to a new cache or another target.
+            # An automatic drive resumes its original letter, without fallback.
+            if str(cache) != previous[1] or not cache.is_dir() or previous[0] == "auto":
+                raise OperationError(Issue.MOUNT_RECOVERY)
+            if profile.target != "auto" and profile.target != previous[0]:
+                raise OperationError(Issue.MOUNT_RECOVERY)
+            target_profile = replace(profile, target=previous[0])
         prepare_directory(cache)
         runtime = self.store.path.parent / "mount-runtime"
         prepare_directory(runtime)
         reservation = ExitStack()
         try:
             reservation.enter_context(reserve_cache(cache))
-            target = reservation.enter_context(reserve(profile))
+            target = reservation.enter_context(reserve(target_profile))
+            if previous is not None and cache_open_files(cache) is not False:
+                raise OperationError(Issue.MOUNT_RECOVERY)
             if self.cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
-            self.store.launch(identity, target, str(cache))
+            self.store.launch(
+                identity, target, str(cache), recover=previous is not None
+            )
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
             )
@@ -188,7 +206,8 @@ class MountService:
                 if not self.processes[identity].alive():
                     self._finish(
                         identity,
-                        clean=self.processes[identity].process is None,
+                        clean=self.processes[identity].process is None
+                        and previous is None,
                         state=MountState.FAILED,
                         issue=Issue.MOUNT_START,
                     )
@@ -201,17 +220,21 @@ class MountService:
     def inspect(self, identity: str) -> MountObservation:
         process = self.processes.get(identity)
         if process is None:
-            return self.observations.get(
-                identity,
-                MountObservation(
-                    identity,
-                    MountState.BLOCKED
-                    if identity in self.store.uncertain()
-                    else MountState.STOPPED,
-                    issue=Issue.MOUNT_RECOVERY
-                    if identity in self.store.uncertain()
-                    else Issue.NONE,
-                ),
+            result = self.observations.get(identity, MountObservation(identity))
+            previous = self.store.previous(identity)
+            if previous is None:
+                return result
+            # Durable intent, including a failed resume, remains actionable even
+            # when the last in-memory observation reported a launch failure.
+            return replace(
+                result,
+                state=MountState.BLOCKED,
+                target=previous[0],
+                pid=None,
+                ready=False,
+                rc=False,
+                writes=WriteStatus(),
+                issue=Issue.MOUNT_RECOVERY,
             )
         if not process.alive():
             return self._finish(
@@ -335,4 +358,8 @@ class MountService:
             checked_at=datetime.now(UTC).isoformat(),
         )
         self.observations[identity] = result
+        if clean and not self.processes:
+            # Publish the verified stop even if subsequent configuration access
+            # fails. Rclone may have saved tokens: validate its final file view.
+            self.configurations.reload()
         return result

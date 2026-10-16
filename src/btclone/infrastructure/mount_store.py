@@ -116,12 +116,32 @@ class MountStore:
                 raise OperationError(Issue.MOUNT_BUSY)
             connection.execute("DELETE FROM profiles WHERE id=?", (identity,))
 
-    def launch(self, identity: str, target: str, cache: str) -> None:
+    def previous(self, identity: str) -> tuple[str, str] | None:
+        """Read retained launch locations without clearing uncertain intent."""
         with self.connect() as connection:
-            if connection.execute(
-                "SELECT 1 FROM runs WHERE id=?", (identity,)
-            ).fetchone():
-                raise OperationError(Issue.MOUNT_RECOVERY)
+            row = connection.execute(
+                "SELECT target,cache FROM runs WHERE id=?", (identity,)
+            ).fetchone()
+        if row is None:
+            return None
+        if any(not isinstance(v, str) or not v or len(v) > 4096 for v in row):
+            raise OperationError(Issue.STATE_STORAGE)
+        return row[0], row[1]
+
+    def launch(
+        self, identity: str, target: str, cache: str, *, recover: bool = False
+    ) -> None:
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            previous = connection.execute(
+                "SELECT target,cache FROM runs WHERE id=?", (identity,)
+            ).fetchone()
+            if previous is not None or recover:
+                if not recover or previous != (target, cache):
+                    raise OperationError(Issue.MOUNT_RECOVERY)
+                # Recovery keeps the original durable intent through preflight,
+                # failed launches and another crash. Only a clean stop clears it.
+                return
             connection.execute(
                 "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
             )

@@ -15,6 +15,15 @@
 
 ## Unreleased
 
+- Keep saved mount profiles usable after restarts. Refresh UUID-derived remote
+  names after configuration delivery and validate rclone's final configuration
+  after the last clean stop. Add explicitly confirmed interrupted-mount resume
+  using the exact retained target/cache, with native reservation/handle checks
+  and preserved launch intent on failures. Retain pending VFS uploads for rclone
+  to resume, without automatic replay. Correct mount confirmation call signatures,
+  including normal unmount and Exit. Add English/German recovery guidance and
+  real child-process crash/upload and native cancellation regressions.
+
 - Keep measured upload/queue/error counters visible while native cache handles
   remain in use. Distinguish waiting for handle release from an unavailable
   handle check in English/German, and explain automatic recovery after delayed

@@ -910,6 +910,12 @@ Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 
 **Boundary:** retry/reboot reconciliation is completed in Phase 7. Until then, failures remain truthful and manually recoverable; do not add simulated `Recovering` loops. No separate transfer-job UI yet.
 
+User-requested focused follow-up on 2026-10-16: persisted profiles now support
+explicit, warned manual resume after an interrupted manager, using the original
+reserved target/cache and fresh configuration validation. Automatic restart,
+adoption and retry/reboot policy remain Phase 7 work. See
+[restart verification](MOUNT_RESTART_VALIDATION.md).
+
 ### Phase 7 — Mount resilience, recovery, and external-dependency changes
 
 **Priority:** P1. **Prerequisite:** Phase 6.
