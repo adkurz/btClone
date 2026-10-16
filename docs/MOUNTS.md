@@ -43,6 +43,17 @@ processing before an upload becomes visible. Cache content is not read by this
 check. Unreadable/reparse storage or more than 8,192 cache entries yields unknown
 status and requires recovery review or separately confirmed force stop.
 
+Upload counters remain visible while handles are in use. **Cache still in use**
+means a sharing probe detected an open handle, which can belong to rclone or
+Windows after the application closed its file; it does not establish that the
+user still has a document open. The status automatically clears when subsequent
+checks observe released handles. **Cache handle check unavailable** means the
+scan could not determine the state. Neither message is evidence of an upload
+failure. Review the separate failed-upload counter and Details. Do not force-stop
+or delete a cache merely to dismiss a temporary waiting status.
+After an apparently clear native probe, btClone rereads the upload counters so
+an upload enqueued during handle release cannot be hidden by earlier zero counts.
+
 **Force stop** requires separate confirmation and can lose open/pending writes.
 It preserves all cache files and marks the launch uncertain. Failed/crashed/forced
 runs cannot automatically reuse their cache, edit or delete the affected profile.

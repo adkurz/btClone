@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 16:06+0200\n"
+"POT-Creation-Date: 2026-10-16 18:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -329,7 +329,7 @@ msgstr ""
 msgid "Existing &remotes (names and backend types only)"
 msgstr ""
 
-#: ui/config_dialog.py:108 ui/mounts_panel.py:102
+#: ui/config_dialog.py:108 ui/mounts_panel.py:109
 msgid "Remote"
 msgstr ""
 
@@ -671,7 +671,7 @@ msgstr ""
 msgid "&Check again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/mounts_panel.py:118 ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/mounts_panel.py:125 ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr ""
 
@@ -734,7 +734,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:214 ui/mounts_panel.py:62
+#: ui/mount_controller.py:214 ui/mounts_panel.py:69
 msgid "Unknown"
 msgstr ""
 
@@ -788,11 +788,11 @@ msgstr ""
 msgid "&Delete mount profile..."
 msgstr ""
 
-#: ui/frame.py:52 ui/frame.py:98 ui/mounts_panel.py:116
+#: ui/frame.py:52 ui/frame.py:98 ui/mounts_panel.py:123
 msgid "&Mount"
 msgstr ""
 
-#: ui/frame.py:53 ui/mounts_panel.py:117
+#: ui/frame.py:53 ui/mounts_panel.py:124
 msgid "&Unmount..."
 msgstr ""
 
@@ -816,7 +816,7 @@ msgstr ""
 msgid "&Force stop..."
 msgstr ""
 
-#: ui/frame.py:59 ui/mounts_panel.py:119
+#: ui/frame.py:59 ui/mounts_panel.py:126
 msgid "Cancel &start"
 msgstr ""
 
@@ -1578,11 +1578,11 @@ msgstr ""
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:156
+#: ui/mount_form.py:98 ui/mounts_panel.py:163
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:158
+#: ui/mount_form.py:98 ui/mounts_panel.py:165
 msgid "Network drive"
 msgstr ""
 
@@ -1704,24 +1704,26 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: ui/mounts_panel.py:28
-msgid ""
-"Cache files are open or their handle status is unknown; normal stop is "
-"blocked."
-msgstr ""
-
-#: ui/mounts_panel.py:39
+#: ui/mounts_panel.py:36
 msgid "Write-back status unknown"
 msgstr ""
 
-#: ui/mounts_panel.py:41
+#: ui/mounts_panel.py:39
 #, python-format
 msgid ""
 "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active "
 "transfers: %(active)s"
 msgstr ""
 
-#: ui/mounts_panel.py:55
+#: ui/mounts_panel.py:47
+msgid "Cache still in use; waiting for handles to close."
+msgstr ""
+
+#: ui/mounts_panel.py:52
+msgid "Cache handle check unavailable; normal stop is blocked."
+msgstr ""
+
+#: ui/mounts_panel.py:62
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -1738,86 +1740,89 @@ msgid ""
 "Suppressed diagnostic bytes: %(bytes)s"
 msgstr ""
 
-#: ui/mounts_panel.py:63 ui/remote_form.py:315
+#: ui/mounts_panel.py:70 ui/remote_form.py:315
 msgid "None"
 msgstr ""
 
-#: ui/mounts_panel.py:64
+#: ui/mounts_panel.py:71
 msgid "Available"
 msgstr ""
 
-#: ui/mounts_panel.py:64
+#: ui/mounts_panel.py:71
 msgid "Unavailable"
 msgstr ""
 
-#: ui/mounts_panel.py:65
+#: ui/mounts_panel.py:72
 msgid "Supported"
 msgstr ""
 
-#: ui/mounts_panel.py:65
+#: ui/mounts_panel.py:72
 msgid "Unsupported or unknown"
 msgstr ""
 
-#: ui/mounts_panel.py:70
+#: ui/mounts_panel.py:77
 #, python-format
 msgid "VFS cache directory: %(path)s"
 msgstr ""
 
-#: ui/mounts_panel.py:76
+#: ui/mounts_panel.py:83
 msgid ""
 "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent"
 " folder; folders require fixed disk mode. VFS presets fill the actual "
 "settings. Close applications and files before unmounting; pending, "
-"failed, open or unknown cache state blocks normal stop. Force stop "
-"preserves caches and requires separate data-loss consent. Details shows "
-"the cache path and measured status. F5 / Ctrl+R refreshes status, Enter "
-"opens details, and Shift+F10 / Menu key opens row actions. Configuration "
-"changes require stopped mounts. Exit asks before stopping active mounts."
+"failed, open or unknown cache state blocks normal stop. Rclone or Windows"
+" may still use cache files after an application closes a file. Status "
+"updates automatically after these handles close; upload counters remain "
+"visible. Force stop preserves caches and requires separate data-loss "
+"consent. Details shows the cache path and measured status. F5 / Ctrl+R "
+"refreshes status, Enter opens details, and Shift+F10 / Menu key opens row"
+" actions. Configuration changes require stopped mounts. Exit asks before "
+"stopping active mounts."
 msgstr ""
 
-#: ui/mounts_panel.py:91
+#: ui/mounts_panel.py:98
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
 msgstr ""
 
-#: ui/mounts_panel.py:96
+#: ui/mounts_panel.py:103
 msgid "&Mount profiles"
 msgstr ""
 
-#: ui/mounts_panel.py:101 ui/remote_form.py:209 ui/remotes_panel.py:35
+#: ui/mounts_panel.py:108 ui/remote_form.py:209 ui/remotes_panel.py:35
 msgid "Name"
 msgstr ""
 
-#: ui/mounts_panel.py:103
+#: ui/mounts_panel.py:110
 msgid "Mountpoint"
 msgstr ""
 
-#: ui/mounts_panel.py:104
+#: ui/mounts_panel.py:111
 msgid "Mode"
 msgstr ""
 
-#: ui/mounts_panel.py:105
+#: ui/mounts_panel.py:112
 msgid "Status"
 msgstr ""
 
-#: ui/mounts_panel.py:106
+#: ui/mounts_panel.py:113
 msgid "Write-back"
 msgstr ""
 
-#: ui/mounts_panel.py:107
+#: ui/mounts_panel.py:114
 msgid "Autostart"
 msgstr ""
 
-#: ui/mounts_panel.py:115
+#: ui/mounts_panel.py:122
 msgid "&Add mount..."
 msgstr ""
 
-#: ui/mounts_panel.py:153
+#: ui/mounts_panel.py:160
 msgid "Unavailable in active configuration"
 msgstr ""
 
-#: ui/mounts_panel.py:161
+#: ui/mounts_panel.py:168
 msgid "Off"
 msgstr ""
 

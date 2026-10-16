@@ -14,13 +14,15 @@ Phase 6 focused selection (real WinFsp mounts use disposable local/WebDAV/Crypt
 backends, all source/protection modes and fixed/network/folder targets):
 
 ```powershell
-uv run --locked python scripts/check.py --quick --tests tests/test_mounts.py tests/test_mount_native.py tests/test_mount_launch_failures.py tests/test_mount_process.py tests/test_mount_boundaries.py
+uv run --locked python scripts/check.py --quick --tests tests/test_mounts.py tests/test_mount_native.py tests/test_mount_launch_failures.py tests/test_mount_process.py tests/test_mount_boundaries.py tests/test_mount_status.py
 ```
 
 Mount tests require a usable separately installed WinFsp and an unelevated session.
 They must fail honestly when these development prerequisites are absent. Never run
 them against production configurations, cloud accounts or caches. The full unchanged
 gate remains required for phase evidence. See [Phase 6 verification](PHASE6_VALIDATION.md).
+The status regressions also exercise actual native cache handles and their release,
+unknown probes, retained upload counters, and English/German table/Details/focus.
 
 Use the quick checks while developing a focused change:
 

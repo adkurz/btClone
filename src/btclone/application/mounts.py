@@ -223,22 +223,18 @@ class MountService:
         if process.drain_issue != Issue.NONE:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
-            stats = process.call("vfs/stats")
-            queue: dict[str, Any] = (
-                process.call("vfs/queue")
-                if process.profile.vfs.cache_mode != CacheMode.OFF
-                else {"queue": []}
-            )
-            core = process.call("core/stats")
-            writes = write_status(
-                stats, queue, core, process.profile.vfs.cache_mode != CacheMode.OFF
-            )
+            writes = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(process.cache)
                 if process.profile.vfs.cache_mode != CacheMode.OFF
                 else False,
             )
+            if writes.clear:
+                # Closing the last native handle can enqueue an upload after
+                # the first RC reads. Do not publish those stale zero counters.
+                # This is still an observation, not a freeze of external writers.
+                writes = replace(self._write_counters(process), cache_open=False)
             try:
                 polling = process.call("vfs/poll-interval").get("supported")
                 self.polling[identity] = polling if type(polling) is bool else None
@@ -252,6 +248,15 @@ class MountService:
             return self._update(identity, state, writes=writes)
         except OperationError:
             return self._update(identity, MountState.DEGRADED, Issue.RC)
+
+    def _write_counters(self, process: MountProcess) -> WriteStatus:
+        cached = process.profile.vfs.cache_mode != CacheMode.OFF
+        return write_status(
+            process.call("vfs/stats"),
+            process.call("vfs/queue") if cached else {"queue": []},
+            process.call("core/stats"),
+            cached,
+        )
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())

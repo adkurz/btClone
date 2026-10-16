@@ -2,6 +2,13 @@
 
 ## Phase 6 — real mounts — 2026-10-16
 
+Post-upload status follow-up: preserve upload counters during native cache-handle
+use and distinguish waiting for handle release from unavailable inspection.
+The live Dropbox mount returned to zero counters and no open cache handles during
+read-only diagnosis. Clear native probes now require fresh RC counter readback
+before reporting idle or allowing normal stop. See the focused
+follow-up evidence in [Phase 6 verification](PHASE6_VALIDATION.md).
+
 **Implementation complete — acceptance pending.** Real fixed/network drive and
 fixed-folder mounts, UUID-bound profiles, VFS settings, private caches,
 authenticated loopback RC, measured readiness/write-back, native English/German

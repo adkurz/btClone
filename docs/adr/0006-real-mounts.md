@@ -71,6 +71,18 @@ queue. VFS handle caching is explicitly disabled to avoid retaining handles mere
 for reuse. This complements the required user coordination; it is not an atomic
 kernel freeze. No cache is cleared to obtain a clean result.
 
+Presentation keeps native handle observations separate from measured RC counters:
+open handles append a waiting status, while an unavailable probe appends an
+explicit unknown-check restriction. Neither replaces upload/error counters or
+attributes a handle to a user application. A subsequent successful scan clears the
+waiting status automatically; the stop predicate still requires clear counters
+and a negative native handle probe. An apparently clear observation rereads RC
+counters after the native probe: releasing the last cache handle can enqueue an
+upload after the earlier counters were sampled. A newly queued/active, malformed
+or failed readback blocks stop. This closes stale-zero sampling during the probe;
+it does not claim an atomic freeze of future external writes. No arbitrary delay,
+ignored handle or speculative release timeout is used.
+
 After the check, authenticated `core/quit` requests rclone's exit hooks. A bounded
 wait observes process exit and disappearance of the identified filesystem. Timeout
 keeps ownership and the application open; it never escalates automatically to a

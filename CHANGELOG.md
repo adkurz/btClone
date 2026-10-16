@@ -15,6 +15,13 @@
 
 ## Unreleased
 
+- Keep measured upload/queue/error counters visible while native cache handles
+  remain in use. Distinguish waiting for handle release from an unavailable
+  handle check in English/German, and explain automatic recovery after delayed
+  rclone/Windows closes. Recheck RC counters after an apparently clear cache probe
+  so uploads enqueued during native handle release cannot reuse earlier zero
+  counters. Retain conservative normal-stop checks and all caches.
+
 - Correct native workflow test synchronization: keep real configuration readbacks
   on the worker, wait for deferred setup forms to finish, and deliver pending
   native messages before assigning initial focus. Retain strict focus, threading,

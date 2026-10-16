@@ -9,6 +9,72 @@ Environment: CPython 3.15.0 x64, wxPython 4.3.2, external rclone 1.75.2,
 external WinFsp 2.1.25156.0. All configurations, credentials, backends, targets and
 caches used by tests are disposable. No production configuration/cloud data is used.
 
+## Post-upload status follow-up — 2026-10-16
+
+The user's still-running Dropbox mount was inspected read-only. Its native cache
+probe returned `False`, both cached files could be probed without a sharing error,
+and the native table exposed zero queued/uploading/failed/active-transfer counters.
+The user independently confirmed that the warning had disappeared. The launch
+already disabled VFS handle caching. No mount was stopped, no cloud/cache content
+was read or modified, and no configuration or credential was extracted. The
+original transient handle owner or probe failure cannot be identified retroactively.
+
+The presentation defect was reproducible: an open **or unknown** handle observation
+replaced all upload counters with the same alarming message. The corrected native
+table, operation summary and Details retain counters and distinguish waiting for
+handle release from an unavailable check. English/German help explains delayed
+rclone/Windows use; no claim is made that a user application necessarily has a file
+open. Automatic fresh inspections remain enabled. Apparently clear native probes
+now reread the RC counters before publishing idle or authorizing normal stop.
+
+Regression coverage in `tests/test_mount_status.py` combines counter/handle states
+in both languages, actual Windows sharing violations and release, a blocked-stop
+inspection that recovers after closing its handle, and native table/Details/focus
+updates. Existing disposable real-mount tests retain the source/protection/target
+matrix and upload/stop/force behavior. Deterministic tests enqueue work, start a
+transfer, return malformed counters or fail RC after the native probe: every case
+must retain the process and never call `core/quit`.
+
+Focused verification command:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mount_status.py tests/test_mounts.py tests/test_mount_native.py tests/test_mount_process.py tests/test_mount_boundaries.py tests/test_mount_launch_failures.py
+```
+
+The first run passed 750 fast tests and **124/125 selected cases in 409.18s**.
+The existing independent-mount pending-write assertion failed, also in an unchanged
+isolated repeat. A disposable diagnostic run observed a queued file on the next
+inspection with no backend file. Explicitly flushing the fixture passed once but
+failed in the next selected run (91 other cases passed); it did not fix the race
+and was removed. The original test remains unchanged.
+
+The production fix rereads RC counters after an otherwise clear native probe,
+rejecting stale zero counters when closing the last handle enqueues an upload.
+The unchanged real pending-write case and new deterministic transition tests
+then passed in a **74-case selection in 13.69s**. Zero counters remain
+point-in-time observations, not an atomic freeze of Windows callbacks or other
+writers; the documented writer-coordination limit still applies. No stop
+predicate, timeout or safety assertion was relaxed.
+
+The final quick command above, including launch-failure coverage, completed with
+exit code 0 on the final sources:
+
+- **754 fast tests passed in 17.81s**; **145 selected real/native/boundary cases
+  passed in 413.87s (6:53)**. Counts overlap between the two pytest invocations.
+- Ruff lint/format, strict Pyright (zero errors/warnings), compatibility policy
+  and validation/compilation of **516 German messages** passed.
+- Bandit reported zero medium/high findings (12 existing low findings).
+- `git diff --check` passed. The original pending-write test is unchanged;
+  no arbitrary delay, longer timeout or relaxed safety predicate was introduced.
+
+Full coverage/dependency-audit and package checks below predate this focused status/stop
+change and are not rerun evidence for it. Fresh packaged mount, physical keyboard,
+NVDA/JAWS, scaling/high-contrast and clean-machine acceptance remain pending.
+The running application keeps its loaded code until a normal restart; no live
+patch or forced restart was attempted. Phase acceptance is unchanged.
+
+## Original phase implementation evidence
+
 Implementation locations:
 
 - `domain/mounts.py` defines validated profiles, VFS values and observed states.
