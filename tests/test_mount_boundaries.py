@@ -1,0 +1,422 @@
+"""Profile corruption, queue uncertainty, reservations and stop failure paths."""
+
+import json
+import sqlite3
+import threading
+from contextlib import ExitStack
+from dataclasses import asdict, replace
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+import pywintypes
+
+from btclone.application.mounts import MountService
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import (
+    CacheMode,
+    MountMode,
+    MountProfile,
+    MountState,
+    VfsSettings,
+)
+from btclone.infrastructure.mount_process import write_status
+from btclone.infrastructure.mount_store import MountStore, decode
+from btclone.infrastructure.mount_targets import (
+    ready,
+    reserve,
+    reserve_cache,
+    target_free,
+    unelevated,
+)
+from btclone.infrastructure.paths import prepare_directory
+
+
+def profile(**changes):
+    return replace(
+        MountProfile(str(uuid4()), str(uuid4()), str(uuid4()), "fixture"), **changes
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": ""},
+        {"name": " "},
+        {"name": "x" * 129},
+        {"name": "secret\n"},
+        {"subpath": "x" * 4097},
+        {"target": "x" * 261},
+        {"cache_root": "relative"},
+        {"cache_root": "C:\\" + "x" * 4096},
+        {"mode": "fixed"},
+        {"vfs": {}},
+        {"target": "C:"},
+        {"target": "relative"},
+        {"target": "C:\\folder", "mode": MountMode.NETWORK},
+    ],
+)
+def test_reject_invalid_profile_before_io(changes):
+    with pytest.raises(OperationError, match="mount_input"):
+        profile(**changes)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"cache_mode": "writes"},
+        {"read_only": 1},
+        {"poll_s": -1},
+        {"max_age_s": 31536001},
+        {"cache_poll_s": 0},
+        {"buffer_mib": 1025},
+        {"read_ahead_mib": 16385},
+        {"write_back_s": True},
+    ],
+)
+def test_vfs_bounds(changes):
+    with pytest.raises(OperationError, match="mount_input"):
+        VfsSettings(**changes)
+
+
+def test_uuid_and_locale_independent_arguments():
+    with pytest.raises((ValueError, OperationError)):
+        profile(profile_id="not-a-uuid")
+    args = VfsSettings(cache_mode=CacheMode.FULL, read_only=True, poll_s=60).arguments()
+    assert "--read-only" in args and "full" in args and "60s" in args
+    assert "--password-command" not in args and "--rc-no-auth" not in args
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["[]", "{}", '"str"', "{", "x" * 32769],
+    ids=["list", "empty", "string", "broken", "oversized"],
+)
+def test_corrupt_profile_not_replaced(raw):
+    with pytest.raises(OperationError, match="state_storage"):
+        decode(raw)
+
+
+def test_store_retains_uncertain_cache_and_rejects_mutation(workspace):
+    prepare_directory(workspace)
+    store = MountStore(workspace)
+    with pytest.raises(OperationError, match="mount_input"):
+        store.save(profile(subpath="ä" * 4096, cache_root="C:\\" + "ä" * 4000))
+    assert store.profiles() == ()
+    with store.connect() as connection:
+        assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+    with pytest.raises(OperationError, match="state_storage"):
+        store.launch(str(uuid4()), "Z:", "unreferenced")
+    item = profile()
+    store.save(item)
+    assert MountStore(workspace).profiles() == (item,)
+    store.launch(item.profile_id, "Z:", "cache-path")
+    for operation in (
+        lambda: store.save(item),
+        lambda: store.delete(item.profile_id),
+        lambda: store.launch(item.profile_id, "Y:", "another"),
+    ):
+        with pytest.raises(OperationError):
+            operation()
+    assert store.uncertain() == (item.profile_id,)
+    store.stopped(item.profile_id)
+    store.save(replace(item, name="changed"))
+    store.delete(item.profile_id)
+    assert store.profiles() == ()
+    with store.connect() as connection:
+        connection.execute("PRAGMA user_version=99")
+    with pytest.raises(OperationError, match="state_storage"):
+        MountStore(workspace)
+
+
+def test_store_bounds_and_database_failures(workspace, monkeypatch):
+    prepare_directory(workspace)
+    store = MountStore(workspace)
+    with store.connect() as connection:
+        connection.executemany(
+            "INSERT INTO profiles VALUES (?,?)",
+            [(str(i), json.dumps(asdict(profile()))) for i in range(128)],
+        )
+    with pytest.raises(OperationError, match="mount_busy"):
+        store.save(profile())
+    with store.connect() as connection:
+        connection.execute("INSERT INTO profiles VALUES ('overflow','{}')")
+    with pytest.raises(OperationError, match="state_storage"):
+        store.profiles()
+    monkeypatch.setattr(
+        sqlite3,
+        "connect",
+        lambda *args, **kwargs: (_ for _ in ()).throw(sqlite3.DatabaseError("private")),
+    )
+    with pytest.raises(OperationError, match="state_storage"):
+        store.uncertain()
+
+
+def test_store_rejects_mismatched_profile_identity(workspace):
+    prepare_directory(workspace)
+    store = MountStore(workspace)
+    item = profile()
+    with store.connect() as connection:
+        connection.execute(
+            "INSERT INTO profiles VALUES (?,?)",
+            (str(uuid4()), json.dumps(asdict(item))),
+        )
+    with pytest.raises(OperationError, match="state_storage"):
+        store.profiles()
+
+
+def test_target_rejects_existing_path_and_reparse(workspace, monkeypatch):
+    workspace.mkdir()
+    with pytest.raises(OperationError, match="mount_busy"):
+        target_free(str(workspace))
+    monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x400)
+    with pytest.raises(OperationError, match="mount_input"):
+        target_free(str(workspace / "new"))
+    monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0)
+    monkeypatch.setattr(
+        "win32api.GetVolumeInformation", lambda path: ("", 0, 0, 0, "FAT32")
+    )
+    with pytest.raises(OperationError, match="mount_input"):
+        target_free(str(workspace / "new"))
+
+
+def test_drive_collisions_and_native_probe_failures(monkeypatch):
+    monkeypatch.setattr("win32api.GetLogicalDrives", lambda: 1 << 25)
+    with pytest.raises(OperationError, match="mount_busy"):
+        target_free("Z:")
+    monkeypatch.setattr("win32api.GetLogicalDrives", lambda: 0)
+    monkeypatch.setattr("win32file.QueryDosDevice", lambda path: "reserved")
+    with pytest.raises(OperationError, match="mount_busy"):
+        target_free("Z:")
+    for error, expected in ((5, True), (2, False)):
+
+        def failed(path, error=error):
+            raise pywintypes.error(error, "probe", "private")
+
+        monkeypatch.setattr("win32file.QueryDosDevice", failed)
+        if expected:
+            with pytest.raises(OperationError, match="mount_busy"):
+                target_free("Z:")
+        else:
+            target_free("Z:")
+
+
+def test_elevated_mounts_blocked_and_token_always_closed(monkeypatch):
+    token = MagicMock()
+    monkeypatch.setattr("win32security.OpenProcessToken", lambda *args: token)
+    monkeypatch.setattr("win32security.GetTokenInformation", lambda *args: 1)
+    with pytest.raises(OperationError, match="mount_session"):
+        unelevated()
+    token.Close.assert_called_once()
+
+
+def test_auto_target_reservations_exclude_other_managers(monkeypatch):
+    monkeypatch.setattr(
+        "btclone.infrastructure.mount_targets.target_free", lambda target: None
+    )
+    first = profile()
+    with reserve(first) as one, reserve(profile()) as two:
+        assert one != two
+
+    def busy(target):
+        raise OperationError(Issue.MOUNT_BUSY)
+
+    monkeypatch.setattr("btclone.infrastructure.mount_targets.target_free", busy)
+    with pytest.raises(OperationError, match="mount_busy"), reserve(first):
+        pass
+    with (
+        pytest.raises(OperationError, match="mount_busy"),
+        reserve(profile(target="Z:")),
+    ):
+        pass
+
+
+def test_copied_profiles_cannot_share_live_cache(workspace):
+    prepare_directory(workspace)
+    with (
+        reserve_cache(workspace),
+        pytest.raises(OperationError, match="mount_busy"),
+        reserve_cache(workspace),
+    ):
+        pass
+    with reserve_cache(workspace):
+        pass
+
+
+def test_readiness_needs_owned_volume_identity(monkeypatch):
+    monkeypatch.setattr(
+        "win32api.GetVolumeInformation", lambda path: ("", 0, 0, 0, "FUSE-rclone")
+    )
+    monkeypatch.setattr(
+        "win32file.QueryDosDevice",
+        lambda path: "\\Device\\Volume{" + str(uuid4()) + "}\\server\\expected\0\0",
+    )
+    assert ready("Z:", "expected")
+    assert not ready("Z:", "other")
+    assert not ready("C:\\mount", "expected")
+
+    def missing(path):
+        raise pywintypes.error(2, "probe", "private")
+
+    monkeypatch.setattr("win32api.GetVolumeInformation", missing)
+    assert not ready("Z:", "expected")
+
+
+@pytest.mark.parametrize(
+    "stats,queue,core,cached",
+    [
+        ({"diskCache": []}, {"queue": []}, {"errors": 0}, True),
+        ({}, {"queue": []}, {"transferring": "wrong", "errors": 0}, False),
+        ({}, {"queue": []}, {"transferring": [None] * 4097, "errors": 0}, False),
+        ({}, {"queue": [None] * 4097}, {"errors": 0}, False),
+        ({}, {"queue": []}, {}, False),
+        ({}, {"queue": []}, {"errors": -1}, False),
+    ],
+)
+def test_unknown_or_oversized_write_status_blocks_stop(stats, queue, core, cached):
+    assert not write_status(stats, queue, core, cached).clear
+
+
+def mount_service(configs):
+    service = MountService(configs[0])
+    item = profile()
+    service.store.save(item)
+    process = MagicMock()
+    process.profile = item
+    process.target, process.label, process.suppressed = "Z:", "label", 0
+    process.cache = service.store.path.parent / "cache"
+    if not process.cache.exists():
+        prepare_directory(process.cache)
+    process.process.pid = 123
+    process.rc_verified = True
+    process.drain_issue = Issue.NONE
+    process.alive.return_value = True
+    process.filesystem_ready.return_value = True
+
+    def call(route, values=None):
+        return {
+            "vfs/stats": {
+                "diskCache": {
+                    "uploadsQueued": 0,
+                    "uploadsInProgress": 0,
+                    "erroredFiles": 0,
+                }
+            },
+            "vfs/queue": {"queue": []},
+            "core/stats": {"errors": 0},
+            "vfs/poll-interval": {"supported": True},
+            "vfs/refresh": {"result": {"": "OK"}},
+        }.get(route, {})
+
+    process.call.side_effect = call
+    service.processes[item.profile_id] = process
+    service.reservations[item.profile_id] = ExitStack()
+    service.store.launch(item.profile_id, "Z:", "retained")
+    return service, item, process
+
+
+def test_unknown_pending_and_failed_writes_retain_owned_process(configs):
+    service, item, process = mount_service(configs)
+    with pytest.raises(OperationError, match="mount_writes"):
+        service.stop(item.profile_id)
+    process.call.side_effect = OperationError(Issue.RC)
+    result = service.stop(item.profile_id, writers_closed=True)
+    assert result.state == MountState.BLOCKED and service.active()
+    process.dispose.assert_not_called()
+    process.call.side_effect = lambda route, values=None: {"queue": [{}]}
+    result = service.stop(item.profile_id, writers_closed=True)
+    assert not result.writes.clear and service.active()
+    assert service.store.uncertain() == (item.profile_id,)
+
+
+def test_refresh_failure_does_not_invent_success(configs):
+    service, item, process = mount_service(configs)
+    assert service.refresh(item.profile_id).ready
+    process.call.side_effect = lambda *args: {"result": {"": "private backend failure"}}
+    with pytest.raises(OperationError, match="rc"):
+        service.refresh(item.profile_id)
+    process.call.side_effect = lambda *args: {}
+    with pytest.raises(OperationError, match="rc"):
+        service.refresh(item.profile_id)
+    with pytest.raises(OperationError, match="mount_busy"):
+        service.refresh("missing")
+
+
+def test_force_and_unexpected_exit_preserve_recovery(configs):
+    service, item, process = mount_service(configs)
+    assert service.inspect(item.profile_id).writes.clear
+    result = service.stop(item.profile_id, force=True)
+    assert result.issue == Issue.MOUNT_RECOVERY and not service.active()
+    assert not result.writes.clear and result.writes.cache_open is None
+    process.dispose.assert_any_call(force=True)
+    assert service.store.uncertain() == (item.profile_id,)
+    service, item, process = mount_service(configs)
+    process.alive.return_value = False
+    assert service.inspect(item.profile_id).state == MountState.FAILED
+    assert not service.active() and item.profile_id in service.store.uncertain()
+    assert service.stop(item.profile_id).issue == Issue.MOUNT_RECOVERY
+    assert service.inspect(str(uuid4())).state == MountState.STOPPED
+
+
+def test_polling_unknown_pipe_failure_and_timeout_remain_visible(configs, monkeypatch):
+    service, item, process = mount_service(configs)
+    original = process.call.side_effect
+    process.call.side_effect = lambda route, values=None: (
+        (_ for _ in ()).throw(OperationError(Issue.RC))
+        if route == "vfs/poll-interval"
+        else original(route, values)
+    )
+    assert service.inspect(item.profile_id).polling is None
+    process.drain_issue = Issue.MOUNT_START
+    assert service.inspect(item.profile_id).state == MountState.DEGRADED
+    process.drain_issue = Issue.NONE
+    times = iter([0, 100])
+    monkeypatch.setattr(
+        "btclone.application.mounts.time.monotonic", lambda: next(times)
+    )
+    result = service.stop(item.profile_id, writers_closed=True)
+    assert result.issue == Issue.TIMEOUT and service.active()
+    process.dispose.assert_not_called()
+
+
+def test_profile_source_ids_and_referenced_deletion(configs, monkeypatch):
+    service, item, process = mount_service(configs)
+    assert service.configurations.remote_referenced(item.config_id, item.remote_id)
+    monkeypatch.setattr(
+        service.remotes,
+        "snapshot",
+        lambda: (SimpleNamespace(config_id="other"), {}, ()),
+    )
+    with pytest.raises(OperationError, match="remote_stale"):
+        service.save(item)
+    monkeypatch.setattr(
+        service.remotes,
+        "snapshot",
+        lambda: (
+            SimpleNamespace(config_id=item.config_id),
+            {},
+            (SimpleNamespace(remote_id=item.remote_id),),
+        ),
+    )
+    with pytest.raises(OperationError, match="mount_busy"):
+        service.save(item)
+    with pytest.raises(OperationError, match="mount_input"):
+        service._profile("missing")
+
+
+def test_mount_exit_policy_preserves_nonmount_cancellation():
+    from btclone.ui.mount_controller import MountController
+
+    service = SimpleNamespace(active=lambda: False, cancel=threading.Event())
+    owner = SimpleNamespace(busy=True, frame=MagicMock())
+    ui = SimpleNamespace(
+        service=service, owner=owner, starting=False, _=lambda text: text
+    )
+    assert MountController.request_exit(ui) is True
+    assert not service.cancel.is_set()
+    ui.starting = True
+    assert MountController.request_exit(ui) is False
+    assert service.cancel.is_set()
+    owner.busy = False
+    assert MountController.request_exit(ui) is True

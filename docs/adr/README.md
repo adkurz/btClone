@@ -7,6 +7,7 @@
 - [0004: Dynamic remotes and same-mode candidate mutations](0004-dynamic-remotes.md)
 
 - [0005: Crypt, OAuth and transactional dependency graphs](0005-crypt-oauth-and-dependencies.md)
+- [0006: Real mounts and conservative stopping](0006-real-mounts.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

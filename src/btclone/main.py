@@ -9,6 +9,7 @@ import wx
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.installations import InstallationService
+from btclone.application.mounts import MountService
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.activity import activity_logger, history, record
@@ -117,6 +118,15 @@ def main() -> int:
         events += (record(logger, "startup"),)
         if translation.catalog_failed:
             events += (record(logger, "catalog"),)
+        configurations = ConfigBindingService(
+            ConfigRepository(directory),
+            WindowsCredentialStore(),
+            cancel,
+            directory / "private-configurations"
+            if args.state_dir
+            else private_config_directory(),
+        )
+        mounts = MountService(configurations)
         app = wx.App(False)
         app.SetAppName("btClone")
         app.SetAppDisplayName("btClone")
@@ -132,14 +142,8 @@ def main() -> int:
             events,
             InstallationService(installer),
             install_cancel,
-            ConfigBindingService(
-                ConfigRepository(directory),
-                WindowsCredentialStore(),
-                cancel,
-                directory / "private-configurations"
-                if args.state_dir
-                else private_config_directory(),
-            ),
+            configurations,
+            mounts,
         )
         instance.listen(
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None

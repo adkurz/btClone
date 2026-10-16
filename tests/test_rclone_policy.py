@@ -37,7 +37,8 @@ def test_repository_evidence_and_phase_scope(policy_checker):
     records = {item["version"]: item for item in recorded["tested_versions"]}
     assert records["1.75.1"]["capabilities_verified"] == ["executable_discovery"]
     assert "password_helper" in records["1.75.2"]["capabilities_verified"]
-    assert "mounting" in recorded["capabilities_not_verified"]
+    assert "mounting" in recorded["capabilities_verified"]
+    assert "mounting" not in recorded["capabilities_not_verified"]
 
 
 @pytest.mark.parametrize(
@@ -64,7 +65,7 @@ def test_contradictory_claims_are_rejected(policy_checker, policy, tmp_path, dam
     elif damage == "missing_expectation":
         del policy["capability_expectations"]["authenticated_rc"]
     elif damage == "unknown_capability":
-        record["capabilities_verified"].append("mounting")
+        record["capabilities_verified"].append("scheduling")
     elif damage == "unproven_baseline":
         policy["minimum_api_version"] = "1.75.1"
     elif damage == "duplicate_version":

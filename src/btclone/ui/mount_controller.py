@@ -1,0 +1,397 @@
+"""Mount menus, keyboard parity and explicit shutdown consent on the GUI thread."""
+
+import time
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import wx
+
+from btclone.application.mounts import MountService
+from btclone.domain.models import Issue
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.remotes import Remote
+from btclone.ui.config_dialog import confirmation
+from btclone.ui.dialogs import show_details
+from btclone.ui.mount_form import MountForm
+from btclone.ui.mounts_panel import detail_text, help_text, state_text, write_text
+
+if TYPE_CHECKING:
+    from btclone.ui.controller import Controller
+
+type MountRows = tuple[tuple[MountProfile, ...], tuple[MountObservation, ...]]
+
+
+class MountController:
+    def __init__(self, owner: Controller, service: MountService) -> None:
+        self.owner, self.service, self.view, self._ = (
+            owner,
+            service,
+            owner.frame.mounts,
+            owner._,
+        )
+        self.loaded = False
+        self.next_poll = 0.0
+        self.starting = False
+        self.handlers = {
+            "create": self.create,
+            "edit": self.edit,
+            "delete": self.delete,
+            "start": self.start,
+            "stop": self.stop,
+            "remount": self.remount,
+            "refresh": self.refresh,
+            "open": self.open,
+            "details": self.details,
+            "force": self.force,
+            "cancel": lambda event: service.cancel.set(),
+        }
+        for key, handler in self.handlers.items():
+            owner.frame.Bind(
+                wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
+            )
+            if key in self.view.buttons:
+                self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
+        self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda event: self.enable())
+        self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda event: self.enable())
+        self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
+        self.view.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
+        self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
+        self.enable()
+
+    def enable(self) -> None:
+        profile = self.view.selected()
+        observation = (
+            self.view.observations.get(profile.profile_id) if profile else None
+        )
+        active = bool(observation and observation.pid)
+        available = not self.owner.busy and not self.owner.closing
+        ready = bool(self.owner.remotes and self.owner.remotes.ready)
+        for key in self.handlers:
+            enabled = available and (ready if key == "create" else bool(profile))
+            if key in {"start", "edit", "delete"}:
+                enabled = enabled and not active
+                if observation and observation.issue == Issue.MOUNT_RECOVERY:
+                    enabled = False
+            if key in {"start", "remount"}:
+                enabled = (
+                    enabled
+                    and ready
+                    and self.owner.winfsp_ready
+                    and bool(
+                        profile
+                        and self.owner.remotes
+                        and profile.config_id == self.owner.remotes.config_id
+                    )
+                )
+            if key in {"stop", "remount", "force", "refresh", "open"}:
+                enabled = enabled and active
+            if key in {"open", "refresh"}:
+                enabled = enabled and bool(observation and observation.ready)
+            if key == "refresh":
+                enabled = enabled and bool(observation and observation.rc)
+            if key == "cancel":
+                enabled = self.owner.busy and self.starting
+            self.owner.frame.GetMenuBar().Enable(
+                self.owner.frame.actions["mount_" + key], enabled
+            )
+            if key in self.view.buttons:
+                self.view.buttons[key].Enable(enabled)
+
+    def poll(self) -> None:
+        if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
+            return
+        if not self.loaded or self.service.active():
+            self.next_poll = time.monotonic() + 2
+            self.owner.submit(
+                lambda: (self.service.profiles(), self.service.inspect_all()),
+                self.render,
+                "mount",
+                background=True,
+            )
+
+    def render(self, result: MountRows) -> None:
+        profiles, observations = result
+        names = {r.remote_id: r.name for r in self.owner.frame.remotes.rows}
+        self.view.render(profiles, observations, names)
+        self.loaded = True
+        self.enable()
+
+    def reload(self, event: wx.Event | None = None, *, select: str = "") -> None:
+        def loaded(result: MountRows) -> None:
+            self.render(result)
+            if select:
+                self.owner.frame.notebook.SetSelection(
+                    self.owner.frame.notebook.FindPage(self.view)
+                )
+                for index, profile in enumerate(self.view.rows):
+                    if profile.profile_id == select:
+                        self.view.table.Select(index)
+                        self.view.table.Focus(index)
+                self.view.table.SetFocus()
+                self.enable()
+
+        self.owner.submit(
+            lambda: (self.service.profiles(), self.service.inspect_all()),
+            loaded,
+            "mount",
+        )
+
+    def form(self, profile: MountProfile | None = None) -> None:
+        previous_focus = wx.Window.FindFocus()
+
+        def ready(remotes: tuple[Remote, ...]) -> None:
+            if not remotes:
+                self.owner.error(Issue.CONFIG_MISSING)
+                return
+            dialog = MountForm(
+                self.owner.frame,
+                self.owner.frame.translation,
+                remotes,
+                profile,
+                self.owner.frame.remotes.selected(),
+            )
+            try:
+                if dialog.ShowModal() == wx.ID_OK and dialog.result:
+                    result = dialog.result
+                    self.owner.submit(
+                        lambda: self.service.save(result),
+                        lambda value: self.reload(select=result.profile_id),
+                        "mount",
+                    )
+            finally:
+                dialog.Destroy()
+                if previous_focus and not previous_focus.IsBeingDeleted():
+                    previous_focus.SetFocus()
+
+        self.owner.submit(
+            self.service.remotes.list,
+            lambda remotes: wx.CallAfter(ready, remotes),
+            "mount",
+        )
+
+    def create(self, event: wx.Event | None = None) -> None:
+        self.form()
+
+    def edit(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+            self.form(profile)
+
+    def delete(self, event: wx.Event | None = None) -> None:
+        if (profile := self.view.selected()) and confirmation(
+            self.owner.frame,
+            self._("Delete mount profile"),
+            self._(
+                "Delete this profile? Cloud data and retained VFS caches are preserved."
+            ),
+            self._,
+        ):
+            self.owner.submit(
+                lambda: self.service.store.delete(profile.profile_id),
+                lambda value: self.reload(),
+                "mount",
+            )
+
+    def start(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+            self.starting = True
+            self.service.cancel.clear()
+            self.view.status.set_text(
+                self._(
+                    "Starting mount; waiting for filesystem evidence. Cancel start retains any live process for safe stopping."
+                )
+            )
+            self.owner.submit(
+                lambda: self.service.start(profile.profile_id, reset_cancel=False),
+                self.completed,
+                "mount",
+            )
+
+    def completed(self, observation: MountObservation) -> None:
+        self.starting = False
+        self.view.status.set_text(
+            self._("Last mount operation at %(time)s: %(state)s\n%(writes)s")
+            % {
+                "time": observation.checked_at or self._("Unknown"),
+                "state": state_text(observation.state, self._),
+                "writes": write_text(observation, self._),
+            }
+        )
+        self.reload()
+
+    def stop(self, event: wx.Event | None = None, *, remount: bool = False) -> None:
+        profile = self.view.selected()
+        if not profile or not confirmation(
+            self.owner.frame,
+            self._("Unmount safely"),
+            self._(
+                "Close every application and file using this mount before continuing. Rclone cannot prove that other applications have stopped writing. Unmount only after you have closed them; pending, failed or unknown write-back blocks normal stop. Caches are retained."
+            ),
+            self._,
+        ):
+            return
+
+        def complete(result: MountObservation) -> None:
+            if (
+                remount
+                and result.state == MountState.STOPPED
+                and result.issue == Issue.NONE
+            ):
+                self.owner.submit(
+                    lambda: self.service.start(profile.profile_id),
+                    self.completed,
+                    "mount",
+                )
+            else:
+                self.completed(result)
+
+        self.owner.submit(
+            lambda: self.service.stop(profile.profile_id, writers_closed=True),
+            complete,
+            "mount",
+        )
+
+    def remount(self, event: wx.Event | None = None) -> None:
+        self.stop(remount=True)
+
+    def force(self, event: wx.Event | None = None) -> None:
+        if (profile := self.view.selected()) and confirmation(
+            self.owner.frame,
+            self._("Force stop — risk of data loss"),
+            self._(
+                "Force stop terminates only this owned mount process. Open or pending writes may not reach the backend. Caches are preserved and automatic reuse is blocked for recovery. Continue only if you accept this risk."
+            ),
+            self._,
+        ):
+            self.owner.submit(
+                lambda: self.service.stop(profile.profile_id, force=True),
+                self.completed,
+                "mount",
+            )
+
+    def refresh(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+            self.owner.submit(
+                lambda: self.service.refresh(profile.profile_id),
+                self.completed,
+                "mount",
+            )
+
+    def open(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+            # Recheck readiness on the worker before asking Windows to open it.
+            def checked(result: MountObservation) -> None:
+                if result.ready:
+                    wx.LaunchDefaultApplication(
+                        result.target + ("\\" if len(result.target) == 2 else "")
+                    )
+                else:
+                    self.owner.error(Issue.MOUNT_START)
+
+            self.owner.submit(
+                lambda: self.service.inspect(profile.profile_id), checked, "mount"
+            )
+
+    def details(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+            o = self.view.observations.get(
+                profile.profile_id, MountObservation(profile.profile_id)
+            )
+            root = (
+                Path(profile.cache_root)
+                if profile.cache_root
+                else self.service.store.path.parent / "mount-cache"
+            )
+            message = detail_text(
+                profile, o, str(root / profile.config_id / profile.profile_id), self._
+            )
+            show_details(self.owner.frame, self._("Mount details"), message)
+
+    def help(self) -> None:
+        show_details(
+            self.owner.frame,
+            self._("Mount help"),
+            help_text(self._),
+        )
+
+    def request_exit(self) -> bool:
+        if not self.service.active() and not (self.owner.busy and self.starting):
+            return True
+        if self.owner.busy:
+            if self.starting:
+                self.service.cancel.set()
+            self.owner.frame.SetStatusText(
+                self._(
+                    "Wait for the current mount operation before exiting. The application remains open."
+                )
+            )
+            return False
+        if not confirmation(
+            self.owner.frame,
+            self._("Stop mounts and exit"),
+            self._(
+                "Close all applications and files using the mounts. Stop all owned mounts and exit? Pending, failed or unknown write-back keeps the application open. Cancel keeps every mount running."
+            ),
+            self._,
+        ):
+            return False
+
+        def work() -> bool:
+            for identity in tuple(self.service.processes):
+                self.service.stop(identity, writers_closed=True)
+            return not self.service.active()
+
+        def complete(stopped: bool) -> None:
+            if stopped:
+                self.owner.frame.Close()
+            else:
+                self.view.status.set_text(
+                    self._(
+                        "Exit blocked: review write-back and mount details. The application remains open."
+                    )
+                )
+                self.reload()
+
+        self.owner.submit(work, complete, "mount")
+        return False
+
+    def key(self, event: wx.KeyEvent) -> None:
+        if (
+            event.GetKeyCode() == wx.WXK_DELETE
+            and not self.owner.busy
+            and self.owner.frame.GetMenuBar().IsEnabled(
+                self.owner.frame.actions["mount_delete"]
+            )
+        ):
+            self.delete()
+        else:
+            event.Skip()
+
+    def context(self, event: wx.ContextMenuEvent) -> None:
+        table = self.view.table
+        if event.GetPosition() != wx.DefaultPosition:
+            row, _flags = table.HitTest(table.ScreenToClient(event.GetPosition()))
+            previous = table.GetFirstSelected()
+            if previous >= 0:
+                table.Select(previous, False)
+            if row >= 0:
+                table.Select(row)
+                table.Focus(row)
+        else:
+            row = table.GetFocusedItem()
+            if row >= 0:
+                previous = table.GetFirstSelected()
+                if previous >= 0:
+                    table.Select(previous, False)
+                table.Select(row)
+        menu = wx.Menu()
+        try:
+            self.enable()
+            for key, caption in self.owner.frame.mount_captions.items():
+                identity = self.owner.frame.actions["mount_" + key]
+                menu.Append(identity, caption)
+                menu.Enable(identity, self.owner.frame.GetMenuBar().IsEnabled(identity))
+                menu.Bind(wx.EVT_MENU, self.handlers[key], id=identity)
+            table.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+            table.SetFocus()

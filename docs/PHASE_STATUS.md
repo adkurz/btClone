@@ -1,5 +1,27 @@
 # Phase status
 
+## Phase 6 — real mounts — 2026-10-16
+
+**Implementation complete — acceptance pending.** Real fixed/network drive and
+fixed-folder mounts, UUID-bound profiles, VFS settings, private caches,
+authenticated loopback RC, measured readiness/write-back, native English/German
+actions, guarded stop/force/remount and explicit Exit behavior are connected.
+Configuration mutations/source switches are blocked while mounts may write tokens.
+Uncertain launches retain their caches and block automatic reuse. Retry/reboot
+reconciliation remains Phase 7. See [usage](MOUNTS.md), [design](adr/0006-real-mounts.md)
+and [executed evidence and pending checks](PHASE6_VALIDATION.md).
+
+The unchanged full quality gate passed **1,250 tests with one native-link skip in
+4,015.96s (66:56)**. Overall measured coverage is **93.39%**; every non-UI module
+meets 95%. Ruff, Pyright, policy/catalog checks (515 German messages), Bandit
+(zero medium/high findings) and dependency audit passed. All 219 recorded source,
+test and tooling fingerprints stayed unchanged. The final standalone package
+passed smoke and independent structural checks (1,982 files; no bundled external
+dependencies). Packaged mount/Explorer, physical keyboard, NVDA/JAWS,
+scaling/high contrast and clean-machine acceptance remain unverified. Phase 7
+has not started. Earlier
+"Phase 6 not started" statements below are historical.
+
 ## Native workflow test synchronization — 2026-10-16
 
 The remote native test driver now keeps configuration/provider readbacks on the

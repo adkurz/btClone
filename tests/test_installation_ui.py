@@ -104,7 +104,7 @@ def test_consent_decline_progress_labels_and_installer_cancel_boundary(
         assert frame.installation_window.buttons["install_winfsp"].IsEnabled()
         assert frame.installation_window.buttons["install_winfsp"].IsShown()
         assert not frame.installation_window.buttons["cancel_install"].IsShown()
-        frame.notebook.SetSelection(3)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
         frame.language.SetFocus()
         focused = wx.Window.FindFocus()
         ui.active = True

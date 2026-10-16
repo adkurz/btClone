@@ -23,6 +23,7 @@ PHASE5 = PHASE4 | {
     "remote_dependency_graph",
     "oauth_candidate_workflows",
 }
+PHASE6 = PHASE5 | {"mounting"}
 
 
 def unique_strings(value: Any) -> set[str]:
@@ -62,9 +63,9 @@ def load_policy(
     verified = unique_strings(policy.get("capabilities_verified"))
     pending = unique_strings(policy.get("capabilities_not_verified"))
     if (
-        verified not in (PHASE4, PHASE5)
+        verified not in (PHASE4, PHASE5, PHASE6)
         or verified & pending
-        or "mounting" not in pending
+        or "mounting" not in verified | pending
     ):
         raise ValueError("Contradictory recorded capability scope")
     expectations = policy.get("capability_expectations")

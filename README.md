@@ -7,7 +7,8 @@ configuration metadata display. The wrapper-test trust bypass
 passed. Phase 4 retains its agreed acceptance scope. Following the user's
 clarification, rclone owns backend option semantics; Crypt risk settings require
 warning/consent rather than a blanket ban. See [current verification](docs/RCLONE_OPTION_AUTHORITY_VALIDATION.md).
-Phase 5 is implementation complete with manual/live-account acceptance pending.
+Phase 5 is complete under the agreed development acceptance scope recorded in
+[the current phase status](docs/PHASE_STATUS.md). Unrecorded release checks remain separate.
 Provider-name display (A3) is corrected; see
 [focused verification](docs/BACKEND_METADATA_VALIDATION.md).
 
@@ -21,9 +22,12 @@ Phases 1 and 2 are complete under the
 [agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
 by the user; deeper disposable Windows integration testing is deferred.
 Phase 4 NVDA was accepted by the user on 2026-10-14. Phase 5 implements Crypt,
-browser authorization and guarded dependency changes; new manual and live-account
-acceptance remains pending. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
-Mounting follows later.
+browser authorization and guarded dependency changes; later user acceptance is
+recorded in the current phase status. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
+Phase 6 adds real mount profiles and independent fixed/network drive and fixed-folder
+mounts with WinFsp, VFS settings and guarded stop/Exit. See [mount usage](docs/MOUNTS.md)
+and [current verification](docs/PHASE6_VALIDATION.md). Recovery/retry and desktop
+startup/tray integration remain in their subsequent phases.
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.

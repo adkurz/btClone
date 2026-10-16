@@ -35,7 +35,7 @@ from btclone.infrastructure.paths import prepare_directory
 class ConfigTransactions:
     """Candidates are private; held-target comparison excludes concurrent writes.
 
-    No mounts exist in Phase 3 and controllers are scoped to individual calls.
+    Manager mutations require mount quiescence; controllers are call-scoped.
     Independent clients must still pause writers; manager locks cannot own them.
     Intent remains durable on uncertain/partial writes; recovery never retries a
     mutation or restores stale bytes automatically.

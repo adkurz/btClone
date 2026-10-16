@@ -1,4 +1,4 @@
-"""Compact native overview, activity and preferences with menu-based setup."""
+"""Native remote/mount workflows, overview, activity and preferences."""
 
 from collections.abc import Callable
 
@@ -7,6 +7,7 @@ import wx
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
+from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.remotes_panel import RemotesPanel
 from btclone.ui.summary import Summary
 
@@ -34,6 +35,8 @@ class MainFrame(wx.Frame):
         self._preferences(_, language)
         self.remotes = RemotesPanel(self.notebook, translation)
         self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
+        self.mounts = MountsPanel(self.notebook, translation)
+        self.notebook.InsertPage(1, self.mounts, _("Mounts"))
         self.actions: dict[str, int] = {}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
@@ -41,6 +44,22 @@ class MainFrame(wx.Frame):
         tools_menu = wx.Menu()
         view_menu = wx.Menu()
         remote_menu = wx.Menu()
+        mount_menu = wx.Menu()
+        self.mount_captions = {
+            "create": _("&Add mount...\tCtrl+M"),
+            "edit": _("&Edit mount profile..."),
+            "delete": _("&Delete mount profile..."),
+            "start": _("&Mount"),
+            "stop": _("&Unmount..."),
+            "remount": _("Mount &again..."),
+            "refresh": _("&Refresh root directory"),
+            "open": _("Open in &Explorer"),
+            "details": _("Mount &details..."),
+            "force": _("&Force stop..."),
+            "cancel": _("Cancel &start"),
+        }
+        for key, caption in self.mount_captions.items():
+            self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()
         self.remote_captions = {
             "remote_create": _("&Add remote...\tCtrl+N"),
             "remote_edit": _("&Edit remote...\tCtrl+E"),
@@ -76,6 +95,7 @@ class MainFrame(wx.Frame):
         self.actions["help"] = help_item.GetId()
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))
+        menu_bar.Append(mount_menu, _("&Mount"))
         menu_bar.Append(view_menu, _("&View"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
@@ -90,6 +110,7 @@ class MainFrame(wx.Frame):
                     (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["help"]),
                     (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
                     (wx.ACCEL_CTRL, ord("E"), self.actions["remote_edit"]),
+                    (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
                 ]
             )
         )
@@ -103,7 +124,7 @@ class MainFrame(wx.Frame):
         if (
             isinstance(focus, (wx.TextCtrl, wx.ComboBox))
             and event.ControlDown()
-            and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"))
+            and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"), ord("M"))
         ):
             # Handle the hook before frame accelerators, while allowing the
             # native editor's normal key events to follow.

@@ -50,6 +50,7 @@ class ConfigCommit:
         *,
         source_snapshot: SourceSnapshot | None = None,
     ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
+        self.service.require_quiescent()
         if source_snapshot is not None and (
             action != "replace"
             or destination != Path(source.path)

@@ -1,0 +1,333 @@
+"""Real independent mounts; serialized worker operations and conservative stop."""
+
+import threading
+import time
+from contextlib import ExitStack
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+from btclone.application.configurations import ConfigBindingService
+from btclone.application.remote_safety import secure_options
+from btclone.application.remotes import RemoteService
+from btclone.domain.models import Issue, OperationError, State
+from btclone.domain.mounts import (
+    CacheMode,
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
+from btclone.domain.remote_graph import RemoteGraph
+from btclone.domain.remotes import remote_name
+from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_process import MountProcess, write_status
+from btclone.infrastructure.mount_store import MountStore
+from btclone.infrastructure.mount_targets import (
+    ready,
+    reserve,
+    reserve_cache,
+    unelevated,
+)
+from btclone.infrastructure.paths import prepare_directory
+
+
+class MountService:
+    """At most eight owned processes; no retry/adoption or cache deletion in Phase 6.
+
+    Stop requires user confirmation that applications have closed their files.
+    Rclone's counters cannot establish that external writers have stopped. Unknown
+    or busy write-back counters never authorize ordinary stop or application Exit.
+    """
+
+    def __init__(self, configurations: ConfigBindingService) -> None:
+        self.configurations = configurations
+        self.remotes = RemoteService(configurations)
+        self.store = MountStore(configurations.repository.directory)
+        self.cancel = threading.Event()
+        self.processes: dict[str, MountProcess] = {}
+        self.reservations: dict[str, ExitStack] = {}
+        self.observations: dict[str, MountObservation] = {}
+        self.polling: dict[str, bool | None] = {}
+        configurations.workloads = self.active
+        configurations.remote_referenced = lambda config, remote: any(
+            p.config_id == config and p.remote_id == remote
+            for p in self.store.profiles()
+        )
+
+    def active(self) -> bool:
+        # Thread-safe dictionary access is not used to publish widget state.
+        return bool(self.processes)
+
+    def profiles(self) -> tuple[MountProfile, ...]:
+        return self.store.profiles()
+
+    def save(self, profile: MountProfile) -> None:
+        binding, _, remotes = self.remotes.snapshot()
+        if binding.config_id != profile.config_id or not any(
+            r.remote_id == profile.remote_id for r in remotes
+        ):
+            raise OperationError(Issue.REMOTE_STALE)
+        if profile.profile_id in self.processes:
+            raise OperationError(Issue.MOUNT_BUSY)
+        self.store.save(profile)
+
+    def _profile(self, identity: str) -> MountProfile:
+        result = next((p for p in self.profiles() if p.profile_id == identity), None)
+        if result is None:
+            raise OperationError(Issue.MOUNT_INPUT)
+        return result
+
+    def _update(
+        self,
+        identity: str,
+        state: MountState,
+        issue: Issue = Issue.NONE,
+        writes: WriteStatus | None = None,
+    ) -> MountObservation:
+        process = self.processes.get(identity)
+        result = MountObservation(
+            identity,
+            state,
+            process.target if process else "",
+            process.process.pid if process and process.process else None,
+            process.filesystem_ready() if process else False,
+            bool(process and process.rc_verified),
+            self.polling.get(identity),
+            writes or WriteStatus(),
+            issue,
+            datetime.now(UTC).isoformat(),
+            process.suppressed if process else 0,
+        )
+        self.observations[identity] = result
+        return result
+
+    def start(self, identity: str, *, reset_cancel: bool = True) -> MountObservation:
+        if reset_cancel:
+            self.cancel.clear()
+        unelevated()
+        if len(self.processes) >= 8 or identity in self.processes:
+            raise OperationError(Issue.MOUNT_BUSY)
+        if identity in self.store.uncertain():
+            raise OperationError(Issue.MOUNT_RECOVERY)
+        if WindowsDependencies(self.cancel).winfsp().state != State.READY:
+            raise OperationError(Issue.MOUNT_DEPENDENCY)
+        profile = self._profile(identity)
+        binding, definitions, remotes = self.remotes.snapshot()
+        if binding.config_id != profile.config_id:
+            raise OperationError(Issue.CONFIG_CONTEXT)
+        remote = next((r for r in remotes if r.remote_id == profile.remote_id), None)
+        if remote is None:
+            raise OperationError(Issue.REMOTE_STALE)
+        remote_name(remote.name)
+        registry = self.remotes.registry(binding)
+        providers = {p.name: p for p in registry}
+        for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
+            secure_options(
+                providers[definitions[name]["type"]], definitions[name], connection=True
+            )
+        # Feature discovery is remote-specific, never a provider-name allowlist.
+        if profile.vfs.poll_s:
+            with self.remotes.controller(binding).running() as rc:
+                features = rc.call(
+                    "operations/fsinfo", {"fs": remote.name + ":" + profile.subpath}
+                ).get("Features")
+            if (
+                not isinstance(features, dict)
+                or cast(dict[str, Any], features).get("ChangeNotify") is not True
+            ):
+                raise OperationError(Issue.REMOTE_UNSUPPORTED)
+        if observe(Path(binding.path)) != binding.observation:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        root = (
+            Path(profile.cache_root)
+            if profile.cache_root
+            else self.store.path.parent / "mount-cache"
+        )
+        prepare_directory(root)
+        config_root = root / profile.config_id
+        prepare_directory(config_root)
+        cache = config_root / identity
+        prepare_directory(cache)
+        runtime = self.store.path.parent / "mount-runtime"
+        prepare_directory(runtime)
+        reservation = ExitStack()
+        try:
+            reservation.enter_context(reserve_cache(cache))
+            target = reservation.enter_context(reserve(profile))
+            if self.cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
+            self.store.launch(identity, target, str(cache))
+            process = MountProcess(
+                self.configurations.context(binding), profile, target, cache, runtime
+            )
+            process.remote = remote.name + ":" + profile.subpath
+            self.processes[identity] = process
+            self.reservations[identity] = reservation
+            self._update(identity, MountState.STARTING)
+            if observe(Path(binding.path)) != binding.observation:
+                raise OperationError(Issue.CONFIG_CONFLICT)
+            process.start(self.cancel)
+            deadline = time.monotonic() + 30
+            while process.alive() and time.monotonic() < deadline:
+                if process.filesystem_ready():
+                    return self.inspect(identity)
+                if self.cancel.wait(0.1):
+                    # A live launch may already accept writes: keep it owned.
+                    return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
+            if process.alive():
+                return self._update(identity, MountState.DEGRADED, Issue.TIMEOUT)
+            return self._finish(
+                identity, clean=False, state=MountState.FAILED, issue=Issue.MOUNT_START
+            )
+        except Exception:
+            if identity in self.processes:
+                if not self.processes[identity].alive():
+                    self._finish(
+                        identity,
+                        clean=self.processes[identity].process is None,
+                        state=MountState.FAILED,
+                        issue=Issue.MOUNT_START,
+                    )
+                else:
+                    self._update(identity, MountState.DEGRADED, Issue.MOUNT_START)
+            else:
+                reservation.close()
+            raise
+
+    def inspect(self, identity: str) -> MountObservation:
+        process = self.processes.get(identity)
+        if process is None:
+            return self.observations.get(
+                identity,
+                MountObservation(
+                    identity,
+                    MountState.BLOCKED
+                    if identity in self.store.uncertain()
+                    else MountState.STOPPED,
+                    issue=Issue.MOUNT_RECOVERY
+                    if identity in self.store.uncertain()
+                    else Issue.NONE,
+                ),
+            )
+        if not process.alive():
+            return self._finish(
+                identity,
+                clean=False,
+                state=MountState.FAILED,
+                issue=Issue.MOUNT_RECOVERY,
+            )
+        if process.drain_issue != Issue.NONE:
+            return self._update(identity, MountState.DEGRADED, process.drain_issue)
+        try:
+            stats = process.call("vfs/stats")
+            queue: dict[str, Any] = (
+                process.call("vfs/queue")
+                if process.profile.vfs.cache_mode != CacheMode.OFF
+                else {"queue": []}
+            )
+            core = process.call("core/stats")
+            writes = write_status(
+                stats, queue, core, process.profile.vfs.cache_mode != CacheMode.OFF
+            )
+            writes = replace(
+                writes,
+                cache_open=cache_open_files(process.cache)
+                if process.profile.vfs.cache_mode != CacheMode.OFF
+                else False,
+            )
+            try:
+                polling = process.call("vfs/poll-interval").get("supported")
+                self.polling[identity] = polling if type(polling) is bool else None
+            except OperationError:
+                self.polling[identity] = None
+            state = (
+                MountState.MOUNTED
+                if process.filesystem_ready()
+                else MountState.DEGRADED
+            )
+            return self._update(identity, state, writes=writes)
+        except OperationError:
+            return self._update(identity, MountState.DEGRADED, Issue.RC)
+
+    def inspect_all(self) -> tuple[MountObservation, ...]:
+        return tuple(self.inspect(p.profile_id) for p in self.profiles())
+
+    def refresh(self, identity: str) -> MountObservation:
+        process = self.processes.get(identity)
+        if process is None:
+            raise OperationError(Issue.MOUNT_BUSY)
+        result = process.call("vfs/refresh", {"recursive": "false"}).get("result")
+        if (
+            not isinstance(result, dict)
+            or not result
+            or any(value != "OK" for value in cast(dict[str, Any], result).values())
+        ):
+            raise OperationError(Issue.RC)
+        return self.inspect(identity)
+
+    def stop(
+        self, identity: str, *, writers_closed: bool = False, force: bool = False
+    ) -> MountObservation:
+        process = self.processes.get(identity)
+        if process is None:
+            return self.inspect(identity)
+        if force:
+            process.dispose(force=True)
+            return self._finish(
+                identity,
+                clean=False,
+                state=MountState.STOPPED,
+                issue=Issue.MOUNT_RECOVERY,
+            )
+        if not writers_closed:
+            raise OperationError(Issue.MOUNT_WRITES)
+        status = self.inspect(identity)
+        if identity not in self.processes:
+            return status
+        if not status.writes.clear:
+            return self._update(
+                identity, MountState.BLOCKED, Issue.MOUNT_WRITES, status.writes
+            )
+        self._update(identity, MountState.STOPPING, writes=status.writes)
+        process.call("core/quit")
+        deadline = time.monotonic() + 10
+        while process.alive() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        if process.alive():
+            return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT)
+        # Never equate process exit with upload completion. We retain every cache.
+        if ready(process.target, process.label):
+            return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY)
+        return self._finish(identity, clean=True, state=MountState.STOPPED)
+
+    def _finish(
+        self,
+        identity: str,
+        *,
+        clean: bool,
+        state: MountState,
+        issue: Issue = Issue.NONE,
+    ) -> MountObservation:
+        process = self.processes[identity]
+        process.dispose()
+        previous = self.observations.get(identity, MountObservation(identity))
+        del self.processes[identity]
+        self.reservations.pop(identity).close()
+        if clean:
+            self.store.stopped(identity)
+        result = replace(
+            previous,
+            state=state,
+            pid=None,
+            ready=False,
+            rc=False,
+            issue=issue,
+            writes=previous.writes if clean else WriteStatus(),
+            checked_at=datetime.now(UTC).isoformat(),
+        )
+        self.observations[identity] = result
+        return result

@@ -1,5 +1,14 @@
 # Known limitations
 
+Phase 6 mounts require unelevated Windows, external usable WinFsp and compatible
+rclone. Normal unmount requires applications/files to be closed and measured
+write-back/native-cache-handle checks; no atomic external-writer freeze is claimed.
+Unknown, busy or oversized cache scans block stop. Every cache is preserved.
+Forced/crashed/uncertain launches block profile reuse for recovery review. Recovery/
+retry/reboot reconciliation is Phase 7; login startup/tray is Phase 8. Manual
+packaged Explorer/NVDA/JAWS/scaling/high-contrast/clean-machine acceptance remains
+separate. See [usage](MOUNTS.md) and [Phase 6 evidence](PHASE6_VALIDATION.md).
+
 Remote-operation performance optimizations retain short-lived controllers and
 fresh configuration readback. They do not provide a persistent controller pool or
 coordination with independent configuration writers. Executable leases end when

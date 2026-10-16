@@ -1,0 +1,169 @@
+"""Native mount table with stable selections and reviewable measured status."""
+
+from collections.abc import Callable
+
+import wx
+
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.infrastructure.localization import Translation
+from btclone.ui.summary import Summary
+
+
+def state_text(state: MountState, _: Callable[[str], str]) -> str:
+    return {
+        MountState.STOPPED: _("Stopped"),
+        MountState.STARTING: _("Starting"),
+        MountState.MOUNTED: _("Mounted"),
+        MountState.DEGRADED: _("Degraded / unverified"),
+        MountState.STOPPING: _("Stopping"),
+        MountState.BLOCKED: _("Stop blocked / action required"),
+        MountState.FAILED: _("Failed"),
+    }[state]
+
+
+def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
+    writes = observation.writes
+    if writes.cache_open is not False:
+        return _(
+            "Cache files are open or their handle status is unknown; normal stop is blocked."
+        )
+    if any(
+        v is None
+        for v in (
+            writes.queued,
+            writes.uploading,
+            writes.failed,
+            writes.active_transfers,
+        )
+    ):
+        return _("Write-back status unknown")
+    return _(
+        "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active transfers: %(active)s"
+    ) % {
+        "queued": writes.queued,
+        "uploading": writes.uploading,
+        "failed": writes.failed,
+        "active": writes.active_transfers,
+    }
+
+
+def detail_text(
+    profile: MountProfile, o: MountObservation, cache: str, _: Callable[[str], str]
+) -> str:
+    """Format nonsecret observations and the profile's isolated cache location."""
+    message = _(
+        "Profile: %(name)s\nConfiguration UUID: %(config)s\nRemote UUID: %(remote)s\nMountpoint: %(target)s\nState: %(state)s\nObserved: %(time)s\nOwned process: %(pid)s\nAuthenticated control: %(rc)s\nPolling support: %(poll)s\n%(writes)s\nSafe diagnostic code: %(issue)s\nSuppressed diagnostic bytes: %(bytes)s"
+    ) % {
+        "name": profile.name,
+        "config": profile.config_id,
+        "remote": profile.remote_id,
+        "target": o.target or profile.target,
+        "state": state_text(o.state, _),
+        "time": o.checked_at or _("Unknown"),
+        "pid": o.pid or _("None"),
+        "rc": _("Available") if o.rc else _("Unavailable"),
+        "poll": _("Supported") if o.polling is True else _("Unsupported or unknown"),
+        "writes": write_text(o, _),
+        "issue": o.issue.value,
+        "bytes": o.suppressed_bytes,
+    }
+    return message + "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
+
+
+def help_text(_: Callable[[str], str]) -> str:
+    """Explain the implemented keyboard and cooperative stop contract."""
+    return _(
+        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Close applications and files before unmounting; pending, failed, open or unknown cache state blocks normal stop. Force stop preserves caches and requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Configuration changes require stopped mounts. Exit asks before stopping active mounts."
+    )
+
+
+class MountsPanel(wx.Panel):
+    def __init__(self, parent: wx.Window, translation: Translation) -> None:
+        super().__init__(parent)
+        self._ = translation.gettext
+        _ = self._
+        self.rows: tuple[MountProfile, ...] = ()
+        self.observations: dict[str, MountObservation] = {}
+        layout = wx.BoxSizer(wx.VERTICAL)
+        self.status = Summary(
+            self,
+            _(
+                "Select a configuration and create a mount profile. WinFsp is required only for mounting. Stop active mounts before changing configurations."
+            ),
+        )
+        layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
+        layout.Add(
+            wx.StaticText(self, label=_("&Mount profiles")), 0, wx.LEFT | wx.RIGHT, 12
+        )
+        self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
+        for i, (caption, width) in enumerate(
+            (
+                (_("Name"), 160),
+                (_("Remote"), 150),
+                (_("Mountpoint"), 180),
+                (_("Mode"), 110),
+                (_("Status"), 180),
+                (_("Write-back"), 330),
+                (_("Autostart"), 100),
+            )
+        ):
+            self.table.InsertColumn(i, caption, width=width)
+        layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 12)
+        actions = wx.BoxSizer(wx.HORIZONTAL)
+        self.buttons: dict[str, wx.Button] = {}
+        for key, caption in (
+            ("create", _("&Add mount...")),
+            ("start", _("&Mount")),
+            ("stop", _("&Unmount...")),
+            ("details", _("&Details...")),
+            ("cancel", _("Cancel &start")),
+        ):
+            button = wx.Button(self, label=caption)
+            self.buttons[key] = button
+            actions.Add(button, 0, wx.RIGHT, 8)
+        layout.Add(actions, 0, wx.ALL, 12)
+        self.SetSizer(layout)
+
+    def selected(self) -> MountProfile | None:
+        row = self.table.GetFirstSelected()
+        return self.rows[row] if 0 <= row < len(self.rows) else None
+
+    def render(
+        self,
+        profiles: tuple[MountProfile, ...],
+        observations: tuple[MountObservation, ...],
+        names: dict[str, str],
+    ) -> None:
+        previous = self.selected()
+        # Update cells in place on polls: never steal focus or rebuild the list.
+        same = profiles == self.rows
+        self.rows = profiles
+        self.observations = {o.profile_id: o for o in observations}
+        if not same:
+            self.table.DeleteAllItems()
+        for i, profile in enumerate(profiles):
+            if not same:
+                self.table.InsertItem(i, profile.name)
+            observation = self.observations.get(
+                profile.profile_id, MountObservation(profile.profile_id)
+            )
+            for column, value in enumerate(
+                (
+                    names.get(
+                        profile.remote_id, self._("Unavailable in active configuration")
+                    ),
+                    observation.target or profile.target,
+                    self._("Fixed disk")
+                    if profile.mode.value == "fixed"
+                    else self._("Network drive"),
+                    state_text(observation.state, self._),
+                    write_text(observation, self._),
+                    self._("Off"),
+                ),
+                1,
+            ):
+                if self.table.GetItemText(i, column) != value:
+                    self.table.SetItem(i, column, value)
+            if not same and previous and previous.profile_id == profile.profile_id:
+                self.table.Select(i)
+                self.table.Focus(i)

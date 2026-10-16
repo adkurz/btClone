@@ -1,5 +1,13 @@
 # Architecture
 
+Phase 6 adds `domain/mounts.py`, `application/mounts.py`, native profile/table/
+controller modules, and `infrastructure/mount_{store,targets,process,cache}.py`.
+Profiles and launch intent use an independent private database; UUID references
+reuse configuration/remote identity. A serial application worker owns process/RC
+operations; per-process bounded drainer threads never touch widgets. See
+[ADR 0006](adr/0006-real-mounts.md) for reservations, readiness, cache/write-back,
+configuration-writer coordination, stop/Exit safety and the Phase 7 boundary.
+
 Phases 1–3 implementation, 2026-10-13. The authoritative scope remains
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 

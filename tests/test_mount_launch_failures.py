@@ -1,0 +1,196 @@
+"""Preflight rejection and launch uncertainty must never kill or replay writes."""
+
+from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+from test_mount_boundaries import profile
+
+from btclone.application.mounts import MountService
+from btclone.domain.configuration import ConfigSourceMode
+from btclone.domain.models import Assessment, Issue, OperationError, State
+from btclone.domain.mounts import MountState, VfsSettings
+from btclone.infrastructure.config_files import write_private
+
+
+def arranged(configs, monkeypatch):
+    configurations, root = configs
+    source = root / "source.conf"
+    write_private(source, b"[disk]\ntype = local\n")
+    binding = configurations.inspect(
+        source, ConfigSourceMode.EXPLICIT_PATH, root
+    ).binding
+    item = profile(config_id=binding.config_id, target=str(root / "mount"))
+    remote = SimpleNamespace(remote_id=item.remote_id, name="disk")
+    service = MountService(configurations)
+    service.store.save(item)
+    monkeypatch.setattr(service.remotes, "snapshot", lambda: (binding, {}, (remote,)))
+    monkeypatch.setattr(service.remotes, "registry", lambda binding: ())
+    graph = MagicMock()
+    graph.lineage.return_value = ()
+    monkeypatch.setattr(
+        "btclone.application.mounts.RemoteGraph.build", lambda *args: graph
+    )
+    return service, item, binding
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "limit",
+        "missing_winfsp",
+        "config",
+        "remote",
+        "remote_name",
+        "polling",
+        "changed",
+        "cancelled",
+    ],
+)
+def test_preflight_blocks_before_process_creation(configs, monkeypatch, failure):
+    service, item, binding = arranged(configs, monkeypatch)
+    factory = MagicMock()
+    monkeypatch.setattr("btclone.application.mounts.MountProcess", factory)
+    if failure == "limit":
+        service.processes.update({str(i): MagicMock() for i in range(8)})
+    elif failure == "missing_winfsp":
+        monkeypatch.setattr(
+            "btclone.application.mounts.WindowsDependencies.winfsp",
+            lambda self: Assessment(State.MISSING),
+        )
+    elif failure == "config":
+        monkeypatch.setattr(
+            service.remotes,
+            "snapshot",
+            lambda: (replace(binding, config_id=profile().config_id), {}, ()),
+        )
+    elif failure == "remote":
+        monkeypatch.setattr(service.remotes, "snapshot", lambda: (binding, {}, ()))
+    elif failure == "remote_name":
+        remote = SimpleNamespace(remote_id=item.remote_id, name="--log-file=untrusted")
+        monkeypatch.setattr(
+            service.remotes, "snapshot", lambda: (binding, {}, (remote,))
+        )
+    elif failure == "polling":
+        service.store.save(replace(item, vfs=VfsSettings(poll_s=60)))
+        rc = MagicMock()
+        rc.running.return_value.__enter__.return_value.call.return_value = {
+            "Features": {"ChangeNotify": False}
+        }
+        monkeypatch.setattr(service.remotes, "controller", lambda binding: rc)
+    elif failure == "changed":
+        monkeypatch.setattr(
+            "btclone.application.mounts.observe",
+            lambda path: replace(binding.observation, sha256="changed"),
+        )
+    elif failure == "cancelled":
+        service.cancel.set()
+    with pytest.raises(OperationError):
+        service.start(item.profile_id, reset_cancel=failure != "cancelled")
+    factory.assert_not_called()
+    assert service.store.uncertain() == ()
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "launch_error",
+        "live_error",
+        "early_exit",
+        "timeout",
+        "cancel",
+        "changed_before_launch",
+    ],
+)
+def test_partial_launch_owns_uncertainty_and_never_silently_retries(
+    configs, monkeypatch, failure
+):
+    service, item, binding = arranged(configs, monkeypatch)
+    child = MagicMock()
+    child.process = (
+        None
+        if failure in {"launch_error", "changed_before_launch"}
+        else SimpleNamespace(pid=123)
+    )
+    child.alive.return_value = failure in {"live_error", "timeout", "cancel"}
+    child.target = item.target
+    child.suppressed = 0
+    child.rc_verified = False
+    child.filesystem_ready.return_value = False
+    child.drain_issue = Issue.NONE
+    if failure in {"launch_error", "live_error"}:
+        child.start.side_effect = OSError("private")
+    elif failure == "cancel":
+        child.start.side_effect = lambda cancel: cancel.set()
+    if failure == "timeout":
+        times = iter([0, 100])
+        monkeypatch.setattr(
+            "btclone.application.mounts.time.monotonic", lambda: next(times)
+        )
+    if failure == "changed_before_launch":
+        observed = iter(
+            [binding.observation, replace(binding.observation, sha256="changed")]
+        )
+        monkeypatch.setattr(
+            "btclone.application.mounts.observe", lambda path: next(observed)
+        )
+    monkeypatch.setattr("btclone.application.mounts.MountProcess", lambda *args: child)
+    if failure in {"launch_error", "live_error", "changed_before_launch"}:
+        with pytest.raises((OSError, OperationError)):
+            service.start(item.profile_id)
+    else:
+        result = service.start(item.profile_id)
+        assert result.state in {
+            MountState.FAILED,
+            MountState.DEGRADED,
+            MountState.BLOCKED,
+        }
+    if failure in {"launch_error", "changed_before_launch"}:
+        assert not service.active() and not service.store.uncertain()
+    else:
+        assert service.store.uncertain() == (item.profile_id,)
+    if failure in {"live_error", "timeout", "cancel"}:
+        assert service.active()
+        child.dispose.assert_not_called()
+        service.reservations.pop(item.profile_id).close()
+
+
+def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(
+    configs, monkeypatch
+):
+    from btclone.application.remote_basics import basic
+
+    service, item, binding = arranged(configs, monkeypatch)
+    service.processes[item.profile_id] = MagicMock()
+    with pytest.raises(OperationError, match="mount_busy"):
+        service.configurations.require_quiescent()
+    service.processes.clear()
+    monkeypatch.setattr(service.configurations, "verified_active", lambda: binding)
+    with pytest.raises(OperationError, match="mount_busy"):
+        basic(
+            service.remotes,
+            "delete",
+            SimpleNamespace(config_id=item.config_id, remote_id=item.remote_id),
+        )
+
+
+def test_polling_capability_comes_from_selected_backend(configs, monkeypatch):
+    service, item, binding = arranged(configs, monkeypatch)
+    service.store.save(replace(item, vfs=VfsSettings(poll_s=60)))
+    rc = MagicMock()
+    rc.running.return_value.__enter__.return_value.call.return_value = {
+        "Features": {"ChangeNotify": True}
+    }
+    monkeypatch.setattr(service.remotes, "controller", lambda binding: rc)
+    child = MagicMock()
+    child.process = None
+    child.alive.return_value = False
+    child.filesystem_ready.return_value = False
+    child.start.side_effect = OSError("stop test before starting process")
+    monkeypatch.setattr("btclone.application.mounts.MountProcess", lambda *args: child)
+    with pytest.raises(OSError):
+        service.start(item.profile_id)
+    rc.running.return_value.__enter__.return_value.call.assert_called_once_with(
+        "operations/fsinfo", {"fs": "disk:"}
+    )

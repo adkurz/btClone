@@ -184,6 +184,7 @@ class ConfigController:
             "config/delete",
             "config/unset",
             "operations/list",
+            "operations/fsinfo",
             "job/status",
             "config/oauthstatus",
             "core/obscure",

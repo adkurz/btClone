@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "scope": "Windows amd64 external rclone integration through Phase 5; controlled OAuth peers, live-account acceptance pending",
+  "scope": "Windows amd64 external rclone integration through Phase 6; controlled mount fixtures verified separately from pending manual packaged acceptance",
   "minimum_api_version": "1.75.2",
-  "minimum_api_version_meaning": "Lowest recorded version with the complete verified Phase 5 controlled-fixture capability set; not the earliest upstream implementation or a runtime version cutoff.",
+  "minimum_api_version_meaning": "Lowest recorded version with the complete verified Phase 6 controlled-fixture capability set; not the earliest upstream implementation or a runtime version cutoff.",
   "runtime_policy": "Validate the selected executable and the actual operation/protection prerequisites. A recorded version never bypasses probes; an unlisted, older or newer version is not automatically rejected. Never switch, update or downgrade the selected executable implicitly.",
   "required_probe": {
     "command": [
@@ -22,7 +22,8 @@
     "provider_remote_workflows",
     "crypt_content_operations",
     "remote_dependency_graph",
-    "oauth_candidate_workflows"
+    "oauth_candidate_workflows",
+    "mounting"
   ],
   "capability_expectations": {
     "executable_discovery": "Bounded version invocation, Windows amd64 PE/platform validation and held executable/hash revalidation; a version probe alone establishes no configuration capability or provenance.",
@@ -34,8 +35,9 @@
     "config_recovery": "Mode-preserving backups, verified restore, retained encrypted generations, observable conflict rejection and explicit exact-byte reconciliation; no automatic overwrite or protection downgrade. Independent writers must stop during a confirmed mutation.",
     "provider_remote_workflows": "Actual 69-provider discovery, typed native English/German forms, supported noninteractive continuation, same-mode candidates/backups and UUID-preserving CRUD. Real local/WebDAV/FTP/SFTP password/key tests in all source/protection modes; independent-writer and response/recovery faults. Phase 4 NVDA accepted by the user on 2026-10-14. Phase 5 extensions and their pending acceptance are recorded separately.",
     "crypt_content_operations": "Real Crypt encrypted names/bytes and readback over disposable local and writable WebDAV backends in both protection modes; source matrix, clone/rename, wrong keys and config-protection conversion preserve keys/content. New Phase 5 manual acceptance remains pending.",
-    "remote_dependency_graph": "Verified crypt/alias/chunker single-target graph, nested references, cycle/missing/unknown rejection, exact rename propagation and UUID-preserving same-mode transaction/reconciliation. No mount profiles exist yet; future references must use stable UUIDs.",
-    "oauth_candidate_workflows": "Actual rclone OAuth continuation, asynchronous job/status and private-loopback browser URL with controlled test HTTP peers across source/protection modes; complete/reauthorize/cancel/expiry/deny/conflict and token-safe diagnostics. This is not live-account or provider-refresh acceptance."
+    "remote_dependency_graph": "Verified crypt/alias/chunker single-target graph, nested references, cycle/missing/unknown rejection, exact rename propagation and UUID-preserving same-mode transaction/reconciliation. Phase 6 profiles use stable config/remote UUIDs and prevent deletion while referenced.",
+    "oauth_candidate_workflows": "Actual rclone OAuth continuation, asynchronous job/status and private-loopback browser URL with controlled test HTTP peers across source/protection modes; complete/reauthorize/cancel/expiry/deny/conflict and token-safe diagnostics. This is not live-account or provider-refresh acceptance.",
+    "mounting": "Real WinFsp fixed/network drive and fixed-folder mounts with independent owned foreground processes, immutable original config paths and mode-correct helpers; local, WebDAV and Crypt content round trips; source/protection matrix; authenticated loopback rejection; native English/German profiles and Exit; pending/cache-handle stop rejection and forced-cache retention. Packaged Explorer/NVDA/JAWS, scaling/high contrast, clean-machine and Phase 7 retry/reboot reconciliation remain unverified."
   },
   "tested_versions": [
     {
@@ -56,7 +58,7 @@
       "version": "1.75.2",
       "platform": "windows",
       "architecture": "amd64",
-      "date": "2026-10-14",
+      "date": "2026-10-16",
       "capabilities_verified": [
         "executable_discovery",
         "config_discovery",
@@ -68,7 +70,8 @@
         "provider_remote_workflows",
         "crypt_content_operations",
         "remote_dependency_graph",
-        "oauth_candidate_workflows"
+        "oauth_candidate_workflows",
+        "mounting"
       ],
       "evidence": [
         "docs/PHASE3_VALIDATION.md",
@@ -92,7 +95,13 @@
         "tests/test_phase5_recovery.py",
         "tests/test_phase5_boundaries.py",
         "tests/test_remote_graph.py",
-        "tests/test_phase5_native.py"
+        "tests/test_phase5_native.py",
+        "docs/PHASE6_VALIDATION.md",
+        "tests/test_mounts.py",
+        "tests/test_mount_native.py",
+        "tests/test_mount_process.py",
+        "tests/test_mount_boundaries.py",
+        "tests/test_mount_launch_failures.py"
       ],
       "source_modes": [
         "rclone_default",
@@ -109,7 +118,6 @@
   ],
   "capabilities_not_verified": [
     "oauth_token_refresh",
-    "mounting",
     "transfers",
     "scheduling"
   ],
@@ -117,7 +125,8 @@
     "New Phase 5 packaged physical-keyboard NVDA/JAWS, scaling and high contrast",
     "Live provider-account OAuth complete/cancel/expiry/reauthorize/refresh and browser-page accessibility",
     "Fresh same-user Windows login, other-account and clean-machine checks",
-    "Native symlink integration requiring unavailable Windows privilege"
+    "Native symlink integration requiring unavailable Windows privilege",
+    "Phase 6 packaged Explorer, physical-keyboard NVDA/JAWS, scaling/high contrast, clean-machine and Phase 7 retry/reboot reconciliation"
   ],
   "bundled_executable": false,
   "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity. Reviewed assisted-install artifact provenance belongs to resources/dependency_sources.json."

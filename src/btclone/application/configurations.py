@@ -1,6 +1,7 @@
 """Source binding and read-only validation. All public workflows run on one worker."""
 
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
@@ -45,6 +46,15 @@ class ConfigBindingService:
         self.executable: Assessment | None = None
         self.protection_available = False
         self._capability_hash = ""
+        self.workloads: Callable[[], bool] = lambda: False
+        self.remote_referenced: Callable[[str, str], bool] = lambda config, remote: (
+            False
+        )
+
+    def require_quiescent(self) -> None:
+        """Mounts may refresh tokens: never replace their source or protection."""
+        if self.workloads():
+            raise OperationError(Issue.MOUNT_BUSY)
 
     def protection_capable(self) -> bool:
         """Verify the selected binary's commands before offering conversion."""
@@ -140,6 +150,7 @@ class ConfigBindingService:
         from btclone.infrastructure.config_lock import config_lease
 
         with config_lease(binding.config_id):
+            self.require_quiescent()
             self.require_idle()
             old = self.repository.active()
             view = self.validate_selection(binding, password)

@@ -1,0 +1,246 @@
+"""Native labelled mount profile editor; every setting changes launch options."""
+
+from dataclasses import asdict
+from uuid import uuid4
+
+import wx
+import wx.lib.scrolledpanel as scrolled
+
+from btclone.domain.models import OperationError
+from btclone.domain.mounts import (
+    PRESETS,
+    CacheMode,
+    MountMode,
+    MountProfile,
+    VfsSettings,
+)
+from btclone.domain.remotes import Remote
+from btclone.infrastructure.localization import Translation
+
+
+class MountForm(wx.Dialog):
+    def __init__(
+        self,
+        parent: wx.Window,
+        translation: Translation,
+        remotes: tuple[Remote, ...],
+        profile: MountProfile | None = None,
+        selected: Remote | None = None,
+    ) -> None:
+        _ = translation.gettext
+        super().__init__(
+            parent,
+            title=_("Mount profile"),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
+        self._, self.remotes, self.profile = _, remotes, profile
+        self.result: MountProfile | None = None
+        self.SetSize(self.FromDIP((620, 680)))
+        self.SetMinSize(self.FromDIP((560, 420)))
+        body = scrolled.ScrolledPanel(self)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        self.fields: dict[str, wx.TextCtrl] = {}
+
+        def text(key: str, caption: str, value: str) -> wx.TextCtrl:
+            layout.Add(
+                wx.StaticText(body, label=caption), 0, wx.TOP | wx.LEFT | wx.RIGHT, 10
+            )
+            control = wx.TextCtrl(body, value=value)
+            layout.Add(control, 0, wx.EXPAND | wx.ALL, 10)
+            self.fields[key] = control
+            return control
+
+        text(
+            "name",
+            _("Profile &name"),
+            profile.name if profile else (selected.name if selected else ""),
+        )
+        layout.Add(wx.StaticText(body, label=_("&Remote")), 0, wx.ALL, 10)
+        self.remote = wx.Choice(body, choices=[r.name for r in remotes])
+        identity = (
+            profile.remote_id if profile else selected.remote_id if selected else ""
+        )
+        self.remote.SetSelection(
+            next((i for i, r in enumerate(remotes) if r.remote_id == identity), 0)
+        )
+        layout.Add(self.remote, 0, wx.EXPAND | wx.ALL, 10)
+        text(
+            "subpath",
+            _("Remote &directory (empty for root)"),
+            profile.subpath if profile else "",
+        )
+        layout.Add(wx.StaticText(body, label=_("Mount &target type")), 0, wx.ALL, 10)
+        self.target_type = wx.Choice(
+            body,
+            choices=[
+                _("Automatic drive letter"),
+                _("Drive letter"),
+                _("Folder (must not exist)"),
+            ],
+        )
+        self.target_type.SetSelection(
+            0
+            if not profile or profile.target == "auto"
+            else 1
+            if len(profile.target) == 2
+            else 2
+        )
+        layout.Add(self.target_type, 0, wx.EXPAND | wx.ALL, 10)
+        text(
+            "target",
+            _("Target &path or drive letter (D: to Z:)"),
+            "" if not profile or profile.target == "auto" else profile.target,
+        )
+        browse = wx.Button(body, label=_("Choose &parent folder..."))
+        layout.Add(browse, 0, wx.ALL, 10)
+        browse.Bind(wx.EVT_BUTTON, self.browse)
+        layout.Add(wx.StaticText(body, label=_("Mount &mode")), 0, wx.ALL, 10)
+        self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
+        self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
+        layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
+        layout.Add(wx.StaticText(body, label=_("VFS &preset")), 0, wx.ALL, 10)
+        self.preset = wx.Choice(
+            body,
+            choices=[
+                _("Conservative"),
+                _("General purpose"),
+                _("Read-only"),
+                _("Custom"),
+            ],
+        )
+        self.preset.SetSelection(3 if profile else 1)
+        layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
+        layout.Add(wx.StaticText(body, label=_("VFS &cache mode")), 0, wx.ALL, 10)
+        self.cache_mode = wx.Choice(body, choices=[m.value for m in CacheMode])
+        layout.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
+        self.read_only = wx.CheckBox(body, label=_("Read-&only filesystem"))
+        layout.Add(self.read_only, 0, wx.ALL, 10)
+        text(
+            "cache_root",
+            _("Private cache &directory (empty for application default)"),
+            profile.cache_root if profile else "",
+        )
+        for key, caption in (
+            ("max_size_mib", _("Cache maximum size (MiB)")),
+            ("max_age_s", _("Cache maximum age (seconds)")),
+            ("min_free_mib", _("Minimum free disk space (MiB)")),
+            ("cache_poll_s", _("Cache cleanup interval (seconds)")),
+            ("write_back_s", _("Write-back delay (seconds)")),
+            ("dir_cache_s", _("Directory cache duration (seconds)")),
+            ("poll_s", _("Remote polling interval (seconds; 0 disables)")),
+            ("buffer_mib", _("Buffer per open file (MiB; maximum 1024)")),
+            ("read_ahead_mib", _("Read ahead (MiB; full cache only)")),
+        ):
+            text(key, caption, "")
+        self.apply_vfs(profile.vfs if profile else VfsSettings())
+        self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
+        for key in asdict(VfsSettings()):
+            if key in self.fields:
+                self.fields[key].Bind(
+                    wx.EVT_TEXT, lambda event: self.preset.SetSelection(3)
+                )
+        self.cache_mode.Bind(wx.EVT_CHOICE, lambda event: self.preset.SetSelection(3))
+        self.read_only.Bind(wx.EVT_CHECKBOX, lambda event: self.preset.SetSelection(3))
+        self.target_type.Bind(wx.EVT_CHOICE, self.target_changed)
+        self.target_changed()
+        layout.Add(
+            wx.StaticText(
+                body,
+                label=_(
+                    "Mounts run in your current unelevated Windows session. Cache limits are soft limits; open or pending files may exceed them. Close applications before unmounting. VFS caching is not offline synchronization."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
+        body.SetSizer(layout)
+        for child in body.GetChildren():
+            if isinstance(child, wx.StaticText):
+                child.Wrap(self.FromDIP(520))
+        body.SetupScrolling(scroll_x=False)
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(body, 1, wx.EXPAND)
+        outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(outer)
+        self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
+        self.fields["name"].SetFocus()
+
+    def target_changed(self, event: wx.Event | None = None) -> None:
+        kind = self.target_type.GetSelection()
+        self.fields["target"].Enable(kind != 0)
+        if kind == 2:
+            self.mode.SetSelection(0)
+        self.mode.Enable(kind != 2)
+
+    def browse(self, event: wx.Event) -> None:
+        dialog = wx.DirDialog(
+            self,
+            self._(
+                "Choose the existing parent; append a new folder name in Target path."
+            ),
+        )
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+                self.target_type.SetSelection(2)
+                self.target_changed()
+                self.fields["target"].ChangeValue(
+                    dialog.GetPath().rstrip("\\") + "\\btClone-mount"
+                )
+                self.fields["target"].SetFocus()
+        finally:
+            dialog.Destroy()
+
+    def apply_vfs(self, settings: VfsSettings) -> None:
+        self.cache_mode.SetSelection(list(CacheMode).index(settings.cache_mode))
+        self.read_only.SetValue(settings.read_only)
+        for key, value in asdict(settings).items():
+            if key in self.fields:
+                self.fields[key].ChangeValue(str(value))
+
+    def choose_preset(self, event: wx.Event) -> None:
+        index = self.preset.GetSelection()
+        if index < 3:
+            self.apply_vfs(tuple(PRESETS.values())[index])
+
+    def save(self, event: wx.Event) -> None:
+        try:
+            remote = self.remotes[self.remote.GetSelection()]
+            values = {
+                key: int(self.fields[key].GetValue())
+                for key in asdict(VfsSettings())
+                if key not in {"cache_mode", "read_only"}
+            }
+            settings = VfsSettings(
+                cache_mode=list(CacheMode)[self.cache_mode.GetSelection()],
+                read_only=self.read_only.GetValue(),
+                **values,
+            )
+            kind = self.target_type.GetSelection()
+            target = "auto" if kind == 0 else self.fields["target"].GetValue().strip()
+            if kind == 1:
+                target = target.upper()
+                if len(target) != 2 or target[1] != ":":
+                    raise ValueError
+            self.result = MountProfile(
+                self.profile.profile_id if self.profile else str(uuid4()),
+                remote.config_id,
+                remote.remote_id,
+                self.fields["name"].GetValue(),
+                self.fields["subpath"].GetValue(),
+                target,
+                list(MountMode)[self.mode.GetSelection()],
+                self.fields["cache_root"].GetValue(),
+                settings,
+            )
+        except ValueError, IndexError, OperationError:
+            wx.MessageBox(
+                self._(
+                    "Review the profile, target and numeric VFS settings. Folder targets require fixed disk mode. Values must be nonnegative integers; cache cleanup must be at least one second."
+                ),
+                self._("Invalid mount profile"),
+                wx.OK | wx.ICON_ERROR,
+                self,
+            )
+            return
+        self.EndModal(wx.ID_OK)

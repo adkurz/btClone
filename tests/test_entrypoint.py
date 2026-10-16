@@ -42,7 +42,7 @@ frames = []
 def frame(translation, language):
     assert translation.language == 'en' and translation.catalog_failed
     value = original_frame(translation, language)
-    assert value.notebook.GetPageText(3) == 'Preferences'
+    assert value.notebook.GetPageText(value.notebook.FindPage(value.preferences)) == 'Preferences'
     frames.append(value)
     return value
 entry.MainFrame = frame

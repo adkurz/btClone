@@ -1,0 +1,244 @@
+"""Bounded RC/pipe failures, owned-process cleanup and cache sharing probes."""
+
+import io
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import httpx
+import pytest
+import pywintypes
+import win32con
+import win32file
+from test_mount_boundaries import profile
+
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_process import MountProcess
+from btclone.infrastructure.paths import prepare_directory
+
+
+def test_cache_handles_do_not_confuse_attributes_with_sharing(workspace):
+    prepare_directory(workspace)
+    file = workspace / "cached"
+    write_private(file, b"sensitive content is never read")
+    assert cache_open_files(workspace) is False
+    handle = win32file.CreateFile(
+        str(file), win32con.GENERIC_READ | win32con.GENERIC_WRITE, 3, None, 3, 0, None
+    )
+    try:
+        assert cache_open_files(workspace) is True
+    finally:
+        handle.Close()
+    assert cache_open_files(workspace) is False
+
+
+def test_cache_unreadable_reparse_and_bounds_are_unknown(workspace, monkeypatch):
+    prepare_directory(workspace)
+    monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x400)
+    assert cache_open_files(workspace) is None
+    monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x10)
+    monkeypatch.setattr(Path, "iterdir", lambda path: iter([workspace / "fake"] * 8193))
+    assert cache_open_files(workspace) is None
+
+    def denied(path):
+        raise PermissionError("private")
+
+    monkeypatch.setattr("win32api.GetFileAttributes", denied)
+    assert cache_open_files(workspace) is None
+
+
+@pytest.mark.parametrize(
+    "error,expected", [(2, False), (5, None), (32, True), (33, True)]
+)
+def test_cache_probe_failure_classification(workspace, monkeypatch, error, expected):
+    prepare_directory(workspace)
+    write_private(workspace / "cached", b"private")
+
+    def failed(*args):
+        raise pywintypes.error(error, "CreateFile", "private")
+
+    monkeypatch.setattr("win32file.CreateFile", failed)
+    assert cache_open_files(workspace) is expected
+
+
+def process(workspace):
+    prepare_directory(workspace)
+    result = MountProcess(SimpleNamespace(), profile(), "Z:", workspace, workspace)
+    result.url = "http://127.0.0.1:12345"
+    return result
+
+
+@pytest.mark.parametrize(
+    "failure", ["status", "json", "list", "oversized", "timeout", "transport"]
+)
+def test_rc_failures_never_escape_as_backend_text(workspace, monkeypatch, failure):
+    item = process(workspace)
+
+    def respond(request):
+        if failure == "transport":
+            raise httpx.ConnectError("private token")
+        if failure == "status":
+            return httpx.Response(500, json={"error": "private token"})
+        if failure == "json":
+            return httpx.Response(200, content=b"private token")
+        if failure == "list":
+            return httpx.Response(200, json=[])
+        return httpx.Response(
+            200, content=b"x" * (1024 * 1024 + 1) if failure == "oversized" else b"{}"
+        )
+
+    item.client = httpx.Client(transport=httpx.MockTransport(respond))
+    if failure == "timeout":
+        times = iter([0, 100])
+        monkeypatch.setattr(
+            "btclone.infrastructure.mount_process.time.monotonic", lambda: next(times)
+        )
+    try:
+        with pytest.raises(OperationError) as error:
+            item.call("vfs/stats")
+        assert str(error.value) in {"rc", "output_limit"}
+        assert not item.rc_verified
+        with pytest.raises(OperationError, match="rc"):
+            item.call("config/dump")
+    finally:
+        item.client.close()
+
+
+def test_rc_success_drops_cookies_and_owns_cleanup(workspace):
+    item = process(workspace)
+    requests = []
+
+    def respond(request):
+        requests.append(request)
+        return httpx.Response(
+            200, json={}, headers={"set-cookie": "secret=not-replayed"}
+        )
+
+    item.client = httpx.Client(transport=httpx.MockTransport(respond))
+    assert item.call("core/version") == {}
+    assert item.rc_verified
+    item.call("vfs/queue")
+    assert "cookie" not in requests[-1].headers
+    item.dispose()
+    assert item.client is None and item.password == "" and item.url == ""
+    with pytest.raises(OperationError, match="rc"):
+        item.call("core/version")
+
+
+@pytest.mark.parametrize("job_failure", [True, False])
+def test_launch_owns_before_resume_and_retains_live_on_dispose(
+    workspace, monkeypatch, job_failure
+):
+    item = process(workspace)
+    item.context = SimpleNamespace(
+        binding=SimpleNamespace(
+            path=str(workspace / "test.conf"),
+            credential=None,
+            cwd=str(workspace),
+            location_context=(),
+        ),
+        state_directory=str(workspace),
+    )
+
+    @contextmanager
+    def verified(context, cancel):
+        yield workspace / "verified.exe"
+
+    monkeypatch.setattr(
+        "btclone.infrastructure.mount_process.verified_executable", verified
+    )
+    child = MagicMock()
+    child.stderr = None
+    child.poll.return_value = None
+    monkeypatch.setattr(
+        "btclone.infrastructure.mount_process.subprocess.Popen",
+        lambda *args, **kwargs: child,
+    )
+    tree = MagicMock()
+
+    def owned(pid):
+        if job_failure:
+            raise OperationError(Issue.CHECK_FAILED)
+        return tree
+
+    monkeypatch.setattr("btclone.infrastructure.mount_process.ProcessTree", owned)
+    if job_failure:
+        with pytest.raises(OperationError, match="check_failed"):
+            item.start(threading.Event())
+        child.kill.assert_called_once()
+        child.poll.return_value = 0
+        item.dispose()
+    else:
+        item.start(threading.Event())
+        with pytest.raises(OperationError, match="mount_busy"):
+            item.dispose()
+        item.dispose(force=True)
+        tree.close.assert_called_once()
+        child.kill.assert_called_once()
+
+
+def test_pipe_errors_are_bounded_and_sanitized(workspace, monkeypatch):
+    item = process(workspace)
+    assert item.drain() is None
+    child = MagicMock()
+    child.stderr = io.BytesIO()
+    child.poll.return_value = None
+    item.process = child
+    monkeypatch.setattr("msvcrt.get_osfhandle", lambda fd: 1)
+    monkeypatch.setattr(child.stderr, "fileno", lambda: 1)
+
+    def peek(*args):
+        raise pywintypes.error(5, "PeekNamedPipe", "private")
+
+    monkeypatch.setattr("win32pipe.PeekNamedPipe", peek)
+    item._drain_background()
+    assert item.drain_issue == Issue.MOUNT_START
+    monkeypatch.setattr("win32pipe.PeekNamedPipe", lambda *args: (b"", 0, 0))
+    assert item.drain() is None
+
+    def broken(*args):
+        raise pywintypes.error(109, "PeekNamedPipe", "private")
+
+    monkeypatch.setattr("win32pipe.PeekNamedPipe", broken)
+    assert item.drain() is None
+
+
+def test_pipe_flood_retains_no_unbounded_backend_output(workspace, monkeypatch):
+    item = process(workspace)
+    item.url = ""
+    child = MagicMock()
+    child.stderr.closed = False
+    item.process = child
+    monkeypatch.setattr("msvcrt.get_osfhandle", lambda fd: 1)
+    monkeypatch.setattr("win32pipe.PeekNamedPipe", lambda *args: (b"", 4096, 0))
+    monkeypatch.setattr("os.read", lambda *args: b"x" * 4096)
+    item.drain()
+    item.drain()
+    assert len(item.buffer) <= 65536 and item.suppressed == 131072
+
+
+def test_auth_cleanup_only_retries_native_sharing(workspace, monkeypatch):
+    item = process(workspace)
+    item.auth_bytes = b"owned htpasswd"
+    write_private(item.auth, item.auth_bytes)
+    original = __import__(
+        "btclone.infrastructure.mount_process", fromlist=["dispose_leaf"]
+    ).dispose_leaf
+    attempts = []
+
+    def sharing(*args, **kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            try:
+                raise pywintypes.error(32, "CreateFile", "private")
+            except pywintypes.error as exc:
+                raise OperationError(Issue.CLEANUP) from exc
+        original(*args, **kwargs)
+
+    monkeypatch.setattr("btclone.infrastructure.mount_process.dispose_leaf", sharing)
+    item.dispose()
+    assert len(attempts) == 2 and not item.auth.exists()

@@ -7,6 +7,27 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.MOUNT_INPUT: _(
+            "The mount profile or target is invalid. Choose a free drive letter from D: to Z: or a nonexistent folder on local NTFS. Folder mounts require fixed disk mode. Review the numeric VFS settings."
+        ),
+        Issue.MOUNT_BUSY: _(
+            "An active mount, reserved target or referenced profile blocks this operation. Stop mounts before changing the configuration; remove referencing profiles before deleting a remote. No process or cache was removed."
+        ),
+        Issue.MOUNT_DEPENDENCY: _(
+            "WinFsp is unavailable. Use Tools > Installations to review or install it, then retry mounting. Configuration management remains available."
+        ),
+        Issue.MOUNT_START: _(
+            "The mount could not be verified. Review mount details and the selected executable, configuration and target. A live process remains owned for safe stopping; caches are preserved."
+        ),
+        Issue.MOUNT_WRITES: _(
+            "Unmount is blocked by pending, failed or unknown write-back. Close files and applications, wait for uploads and check again. Force stop is a separate action with a data-loss warning."
+        ),
+        Issue.MOUNT_RECOVERY: _(
+            "This mount has an uncertain or forced previous stop. Its cache and launch record are preserved. Automatic restart, profile changes and deletion are blocked; preserve mounts.sqlite3 and the cache for recovery review."
+        ),
+        Issue.MOUNT_SESSION: _(
+            "Mounting requires an unelevated Windows session. Close this elevated application and reopen it normally so drives are visible to your usual Explorer session."
+        ),
         Issue.REMOTE_CONTEXT: _(
             "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
         ),
@@ -151,6 +172,9 @@ def state_text(state: State, _: Callable[[str], str]) -> str:
 def activity_text(code: str, _: Callable[[str], str]) -> str:
     return {
         "startup": _("Application started."),
+        "mount": _(
+            "A mount operation completed. Review Mounts for measured state and write-back status."
+        ),
         "discovery": _("Dependency check completed."),
         "selection": _("The verified rclone selection was saved."),
         "installation_review": _("The dependency installation offer was reviewed."),

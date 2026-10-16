@@ -12,6 +12,7 @@ import wx
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.installations import InstallationService
+from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigState, ConfigView
@@ -23,6 +24,7 @@ from btclone.domain.models import (
     OperationError,
     State,
 )
+from btclone.domain.mounts import MountObservation
 from btclone.domain.remotes import ConnectionResult, ConnectionState
 from btclone.infrastructure.activity import Activity, record
 from btclone.ui.config_controller import ConfigurationController
@@ -36,6 +38,7 @@ from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.frame import MainFrame
 from btclone.ui.installation_controller import InstallationController
 from btclone.ui.messages import activity_text, issue_text, state_text
+from btclone.ui.mount_controller import MountController
 from btclone.ui.remote_controller import RemoteController
 
 T = TypeVar("T")
@@ -52,12 +55,14 @@ class Controller:
         installations: InstallationService | None = None,
         install_cancel: threading.Event | None = None,
         configurations: ConfigBindingService | None = None,
+        mounts: MountService | None = None,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
         self.started = False
         self.startup_discovery = False
         self.winfsp_details = ""
+        self.winfsp_ready = False
         self.service = service
         self.logger = logger
         self.cancel = cancel
@@ -67,6 +72,8 @@ class Controller:
         )
         self.results: queue.Queue[Callable[[], None]] = queue.Queue(maxsize=4)
         self.busy = False
+        self.background = False
+        self.after_background: Callable[[], None] | None = None
         self.closing = False
         self.candidates: tuple[Assessment, ...] = ()
         self.selected = service.settings.selected
@@ -136,6 +143,12 @@ class Controller:
         if not self.remotes:
             for key in frame.remote_captions:
                 frame.GetMenuBar().Enable(frame.actions[key], False)
+        self.mounts = MountController(self, mounts) if mounts else None
+        if not self.mounts:
+            for key in frame.mount_captions:
+                frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
+            for button in frame.mounts.buttons.values():
+                button.Disable()
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""
@@ -178,13 +191,23 @@ class Controller:
         ).SetFocus()
 
     def submit(
-        self, work: Callable[[], T], complete: Callable[[T], None], code: str
+        self,
+        work: Callable[[], T],
+        complete: Callable[[T], None],
+        code: str,
+        *,
+        background: bool = False,
     ) -> None:
+        if self.busy and self.background and not background and not self.closing:
+            self.after_background = lambda: self.submit(work, complete, code)
+            return
         if self.busy or self.closing:
             return
         self.busy = True
-        self.frame.SetStatusText(self._("Working..."))
-        self._enable(False)
+        self.background = background
+        if not background:
+            self.frame.SetStatusText(self._("Working..."))
+            self._enable(False)
 
         def run() -> None:
             try:
@@ -216,10 +239,13 @@ class Controller:
                     )
                 elif isinstance(value, Issue):
                     issue = value
-                event = record(self.logger, code, issue)
+                elif isinstance(value, MountObservation):
+                    issue = value.issue
+                event = None if background else record(self.logger, code, issue)
 
                 def deliver() -> None:
-                    self.events.append(event)
+                    if event:
+                        self.events.append(event)
                     complete(value)
             except Exception as exc:
                 # Never log exception strings: a child program can emit secrets.
@@ -236,7 +262,11 @@ class Controller:
                 ) -> None:
                     if event:
                         self.events.append(event)
-                    self.error(issue)
+                    if background and self.mounts:
+                        self.mounts.loaded = True
+                        self.frame.mounts.status.set_text(issue_text(issue, self._))
+                    else:
+                        self.error(issue)
 
             self.results.put(deliver)
 
@@ -245,6 +275,8 @@ class Controller:
     def _drain(self, event: wx.TimerEvent) -> None:
         if self.installations and not self.closing:
             self.installations.poll()
+        if self.mounts and not self.closing:
+            self.mounts.poll()
         try:
             callback = self.results.get_nowait()
         except queue.Empty:
@@ -253,10 +285,15 @@ class Controller:
         if self.closing:
             self._dispose()
             return
-        self._enable(True)
-        self.frame.SetStatusText(self._("Ready"))
+        if not self.background:
+            self._enable(True)
+            self.frame.SetStatusText(self._("Ready"))
         callback()
         self.render_activity()
+        if self.after_background:
+            pending = self.after_background
+            self.after_background = None
+            pending()
 
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
@@ -270,8 +307,13 @@ class Controller:
             self.configuration.enable()
         if self.remotes:
             self.remotes.enable()
+        if self.mounts:
+            self.mounts.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
+        if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
+            self.mounts.reload()
+            return
         # The visible installation selector owns user-requested rechecks.
         if (
             not self.view.IsShown()
@@ -309,9 +351,16 @@ class Controller:
             table.Focus(0)
         self.render_selected()
         self.winfsp_details = winfsp_details(discovery.winfsp, self._)
+        self.winfsp_ready = discovery.winfsp.state == State.READY
         message = winfsp_summary(discovery.winfsp, self._)
         self.view.winfsp.set_text(message)
         self.frame.winfsp_status.set_text(message)
+        if self.mounts:
+            if not self.winfsp_ready:
+                self.frame.mounts.status.set_text(
+                    issue_text(Issue.MOUNT_DEPENDENCY, self._)
+                )
+            self.mounts.enable()
         self._row(None)
 
         if self.startup_discovery:
@@ -461,6 +510,8 @@ class Controller:
         )
 
     def error(self, issue: Issue) -> None:
+        if self.mounts:
+            self.mounts.starting = False
         if self.remotes and issue in {
             Issue.REMOTE_STALE,
             Issue.CONFIG_CONFLICT,
@@ -486,6 +537,9 @@ class Controller:
             focus.SetFocus()
 
     def help(self, event: wx.Event) -> None:
+        if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
+            self.mounts.help()
+            return
         if self.remotes and self.frame.notebook.GetCurrentPage() == self.frame.remotes:
             self.remotes.help()
             return
@@ -502,6 +556,10 @@ class Controller:
         )
 
     def _close(self, event: wx.CloseEvent) -> None:
+        if self.mounts and not self.mounts.request_exit():
+            if event.CanVeto():
+                event.Veto()
+            return
         self.closing = True
         self.cancel.set()
         if self.installations:

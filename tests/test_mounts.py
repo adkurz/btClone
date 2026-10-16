@@ -1,0 +1,321 @@
+"""Disposable real WinFsp mounts and strict profile/write-status boundaries."""
+
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import httpx
+import pytest
+from phase5_servers import writable_webdav
+from test_phase5_remotes import ready
+
+from btclone.application.mounts import MountService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import OperationError
+from btclone.domain.mounts import (
+    CacheMode,
+    MountMode,
+    MountProfile,
+    MountState,
+    VfsSettings,
+)
+from btclone.infrastructure.mount_process import write_status
+
+
+def test_write_status_never_invents_known_empty_queue():
+    assert not write_status({}, {}, {}, True).clear
+    good = {
+        "diskCache": {"uploadsQueued": 0, "uploadsInProgress": 0, "erroredFiles": 0}
+    }
+    assert not write_status(good, {"queue": []}, {"errors": 0}, True).clear
+    assert not write_status(good, {"queue": [{}]}, {"errors": 0}, True).clear
+    assert not write_status(good, {"queue": []}, {"errors": 1}, True).clear
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize(
+    "mount_mode,folder",
+    [(MountMode.FIXED, True), (MountMode.FIXED, False), (MountMode.NETWORK, False)],
+)
+def test_real_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, folder):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    backend = root / "backend"
+    backend.mkdir()
+    (backend / "initial.txt").write_text("from backend")
+    mounts = MountService(config)
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "Disposable mount",
+        str(backend),
+        str(root / "mounted") if folder else "auto",
+        mount_mode,
+        vfs=VfsSettings(write_back_s=1),
+    )
+    mounts.save(profile)
+    source_bytes = Path(config.repository.active().path).read_bytes()
+    try:
+        result = mounts.start(profile.profile_id)
+        assert result.ready, result
+        process = mounts.processes[profile.profile_id]
+        with httpx.Client(trust_env=False) as unauthenticated:
+            for route in ("config/dump", "vfs/stats", "vfs/queue", "core/quit"):
+                assert (
+                    unauthenticated.post(process.url + "/" + route, json={}).status_code
+                    == 401
+                )
+        assert "--rc-no-auth" not in process.process.args
+        assert process.password not in process.process.args
+        assert ("--password-command" in process.process.args) == (
+            mode == ConfigProtectionMode.ENCRYPTED
+        )
+        target = Path(
+            result.target + "\\" if len(result.target) == 2 else result.target
+        )
+        assert (target / "initial.txt").read_text() == "from backend"
+        (target / "written.txt").write_text("actual mount write")
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            status = mounts.inspect(profile.profile_id)
+            if (backend / "written.txt").exists() and status.writes.clear:
+                break
+            time.sleep(0.2)
+        assert (backend / "written.txt").read_text() == "actual mount write"
+        assert status.writes.clear, status
+        assert (
+            mounts.processes[profile.profile_id].context.binding.path
+            == config.repository.active().path
+        )
+        with pytest.raises(OperationError, match="mount_busy"):
+            config.require_quiescent()
+        refreshed = mounts.refresh(profile.profile_id)
+        assert refreshed.ready
+        stopped = mounts.stop(profile.profile_id, writers_closed=True)
+        assert stopped.state == MountState.STOPPED, stopped
+        assert not mounts.active()
+        assert mounts.store.uncertain() == ()
+        assert Path(config.repository.active().path).read_bytes() == source_bytes
+    finally:
+        if mounts.active():
+            mounts.stop(profile.profile_id, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("crypt", [False, True])
+def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    backend = root / "backend"
+    backend.mkdir()
+    with writable_webdav(backend) as options:
+        remotes.begin("dav", "webdav", options)
+        if crypt:
+            remotes.begin(
+                "vault",
+                "crypt",
+                {
+                    "remote": "dav:",
+                    "password": "Disposable-crypt-key!",
+                    "password2": "Separate-salt!",
+                },
+                acknowledge_crypt=True,
+            )
+        remote = next(
+            r for r in remotes.list() if r.name == ("vault" if crypt else "dav")
+        )
+        mounts = MountService(config)
+        profile = MountProfile(
+            str(uuid4()),
+            remote.config_id,
+            remote.remote_id,
+            "WebDAV fixture",
+            target=str(root / "mount"),
+            vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=0),
+        )
+        mounts.save(profile)
+        try:
+            assert mounts.start(profile.profile_id).ready
+            mounted = Path(profile.target)
+            (mounted / "written.txt").write_text("real WebDAV content")
+            deadline = time.monotonic() + 12
+            while time.monotonic() < deadline:
+                if mounts.inspect(profile.profile_id).writes.clear and any(
+                    backend.iterdir()
+                ):
+                    break
+                time.sleep(0.2)
+            assert (mounted / "written.txt").read_text() == "real WebDAV content"
+            content = [p.read_bytes() for p in backend.rglob("*") if p.is_file()]
+            assert content
+            assert (
+                any(b"real WebDAV content" in value for value in content) is not crypt
+            )
+            # The verification read is another real file use. Wait for its
+            # native cache handle to close as well as for write-back to finish.
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                stopped_read = mounts.inspect(profile.profile_id)
+                if stopped_read.writes.clear:
+                    break
+                time.sleep(0.1)
+            assert stopped_read.writes.clear, stopped_read
+            assert (
+                mounts.stop(profile.profile_id, writers_closed=True).state
+                == MountState.STOPPED
+            )
+        finally:
+            if mounts.active():
+                mounts.stop(profile.profile_id, force=True)
+
+
+@pytest.mark.integration
+def test_independent_mounts_pending_stop_and_force_recovery(configs, monkeypatch):
+    config, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    backend = root / "backend"
+    backend.mkdir()
+    mounts = MountService(config)
+    profiles = [
+        MountProfile(
+            str(uuid4()),
+            remote.config_id,
+            remote.remote_id,
+            "Independent " + str(i),
+            str(backend),
+            str(root / f"mount-{i}"),
+            vfs=VfsSettings(write_back_s=60 if i == 0 else 0),
+        )
+        for i in range(2)
+    ]
+    for profile in profiles:
+        mounts.save(profile)
+    try:
+        for profile in profiles:
+            assert mounts.start(profile.profile_id).ready
+        assert len({p.cache for p in mounts.processes.values()}) == 2
+        with pytest.raises(OperationError, match="mount_busy"):
+            remotes.basic("delete", remote)
+        (Path(profiles[0].target) / "pending.txt").write_text("retained dirty payload")
+        assert not mounts.inspect(profiles[0].profile_id).writes.clear
+        assert (
+            mounts.stop(profiles[0].profile_id, writers_closed=True).state
+            == MountState.BLOCKED
+        )
+        assert (
+            mounts.stop(profiles[1].profile_id, writers_closed=True).state
+            == MountState.STOPPED
+        )
+        assert mounts.inspect(profiles[0].profile_id).ready
+        cache = mounts.processes[profiles[0].profile_id].cache
+        assert (
+            mounts.stop(profiles[0].profile_id, force=True).state == MountState.STOPPED
+        )
+        assert any(path.is_file() for path in cache.rglob("*"))
+        with pytest.raises(OperationError, match="mount_recovery"):
+            mounts.start(profiles[0].profile_id)
+        with pytest.raises(OperationError, match="mount_busy"):
+            remotes.basic("delete", next(r for r in remotes.list() if r.name == "disk"))
+    finally:
+        for identity in tuple(mounts.processes):
+            mounts.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("cache_mode", list(CacheMode))
+def test_actual_vfs_modes_and_readonly_enforcement(
+    configs, monkeypatch, mode, cache_mode
+):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    backend = root / "backend"
+    backend.mkdir()
+    (backend / "visible.txt").write_text("readable")
+    mounts = MountService(config)
+    item = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "read-only",
+        str(backend),
+        str(root / "mount"),
+        vfs=VfsSettings(
+            cache_mode=cache_mode,
+            read_only=True,
+            max_size_mib=32,
+            min_free_mib=0,
+            buffer_mib=2,
+            read_ahead_mib=1 if cache_mode == CacheMode.FULL else 0,
+        ),
+    )
+    mounts.save(item)
+    try:
+        assert mounts.start(item.profile_id).ready
+        assert (Path(item.target) / "visible.txt").read_text() == "readable"
+        with pytest.raises(OSError):
+            (Path(item.target) / "forbidden.txt").write_text("must not arrive")
+        assert not (backend / "forbidden.txt").exists()
+        options = mounts.processes[item.profile_id].call("vfs/stats")["opt"]
+        assert options["CacheMode"] == list(CacheMode).index(cache_mode)
+        assert (
+            options["ReadOnly"] is True and options["CacheMaxSize"] == 32 * 1024 * 1024
+        )
+        deadline = time.monotonic() + 8
+        while (
+            not mounts.inspect(item.profile_id).writes.clear
+            and time.monotonic() < deadline
+        ):
+            time.sleep(0.1)
+        assert (
+            mounts.stop(item.profile_id, writers_closed=True).state
+            == MountState.STOPPED
+        )
+    finally:
+        if mounts.active():
+            mounts.stop(item.profile_id, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_failed_mount_start_retains_uncertain_launch(configs, monkeypatch, mode):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    file = root / "not-a-directory.txt"
+    file.write_text("must be preserved")
+    mounts = MountService(config)
+    item = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "failed launch",
+        str(file),
+        str(root / "target"),
+    )
+    mounts.save(item)
+    try:
+        observation = mounts.start(item.profile_id)
+        assert observation.state == MountState.FAILED and not observation.ready
+        assert not mounts.active() and mounts.store.uncertain() == (item.profile_id,)
+        assert file.read_text() == "must be preserved"
+    finally:
+        if mounts.active():
+            mounts.stop(item.profile_id, force=True)

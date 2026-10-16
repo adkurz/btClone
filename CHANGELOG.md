@@ -1,5 +1,18 @@
 # Changelog
 
+## Phase 6 — 2026-10-16
+
+- Add real independent WinFsp mounts, persistent configuration/remote UUID-bound
+  profiles, fixed/network drive and fixed-folder targets, reservations and preflight.
+- Connect validated VFS presets/limits to actual rclone arguments with private
+  per-profile caches and remote-specific polling feature checks.
+- Add authenticated per-mount status/queue/root refresh, owned processes,
+  continuously bounded diagnostic draining, native English/German menus/forms,
+  keyboard/context parity, Explorer action and explicit stop/remount/Exit consent.
+- Block unsafe configuration changes during mounts and preserve uncertain caches
+  after crash/force; recovery/retry remains in Phase 7. See Phase 6 verification
+  for actual results and separate pending manual/release acceptance.
+
 ## Unreleased
 
 - Correct native workflow test synchronization: keep real configuration readbacks

@@ -19,6 +19,11 @@ def basic(
     service: RemoteService, action: str, remote: Remote, name: str = ""
 ) -> RemoteResult:
     active = service.service.verified_active()
+    service.service.require_quiescent()
+    if action == "delete" and service.service.remote_referenced(
+        remote.config_id, remote.remote_id
+    ):
+        raise OperationError(Issue.MOUNT_BUSY)
     with config_lease(active.config_id):
         binding, definitions, remotes = service.snapshot()
         service.selected(remote, binding)

@@ -1,0 +1,93 @@
+# 0006: Real mounts, scoped ownership and conservative stopping
+
+Date: 2026-10-16. Status: Implemented; verification and manual acceptance tracked
+in [Phase 6 evidence](../PHASE6_VALIDATION.md).
+
+Profiles have independent UUIDs and configuration/remote UUID references in a
+bounded, private `mounts.sqlite3` database. Names are presentation, never identity.
+Remote rename retains profile references; remote deletion requires removal of
+referencing profiles first. Other configuration bindings never retarget a profile.
+The database is independent of earlier schemas, so existing files are not migrated
+or rewritten. Unknown, foreign and corrupt schemas fail closed.
+
+Each mount has one hidden, unelevated foreground rclone process with a Job object
+assigned before its initial thread resumes. Launch retains the verified executable,
+original absolute configuration path, source context and protection-specific helper
+policy. Plaintext does not initialize keyring. Executable handles protect validation
+through launch; the running process keeps its immutable context. WinFsp remains
+external. A replaced executable never redirects an existing process.
+
+Current-user named semaphores reserve targets between managers. Drive probing
+checks logical drives and DOS-device reservations. Automatic selection scans Z: to
+D:. Folder mounts require a nonexistent leaf under a local non-reparse NTFS parent;
+held ancestors prevent replacement and a private temporary empty directory proves
+creation/deletion permission. Network mode is prohibited for folders. No selected
+mountpoint is created or deleted by the manager.
+
+Private cache directories use configuration UUID/profile UUID under the selected
+root. A separate native semaphore also prevents copied profiles in another manager
+from using the same live cache path. No two active mounts share a cache directory.
+Held cache ancestors prevent replacement during that process lifetime. Imported
+remote names pass the existing rclone-name validator before any CLI launch;
+option-like names never become process arguments. Profile JSON has matching
+encode/decode size limits, transactional schema creation and foreign-key checks.
+Settings serialize into validated
+rclone flags, with explicit presets and no arbitrary command input. Polling is off
+by default; a nonzero interval requires `operations/fsinfo` to establish actual
+`ChangeNotify` support for the selected remote/path. There is no backend allowlist.
+
+Readiness requires the owned process and native filesystem identity. A unique
+volume label identifies fixed mounts. WinFsp network drives return an empty volume
+label: the DOS-device mapping instead must contain the exact unique share name,
+with a WinFsp volume and `FUSE-rclone` filesystem. Process creation and elapsed time
+are never readiness evidence. Missing or failed RC leaves a degraded, owned mount,
+with unknown write-back and explicit restrictions.
+
+Per-mount RC binds only to `127.0.0.1:0`, with a fresh random token represented by
+a private htpasswd file. Tokens never enter CLI arguments or metadata. The HTTP
+client ignores proxy environment/cookies, rejects redirects, bounds responses and
+uses an operation route allowlist. No unauthenticated fallback exists. One bounded
+drain thread per process discards raw stderr continuously, retaining only a byte
+counter and the private endpoint needed by the worker. Upstream filenames, tokens
+and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
+
+Normal stop requires explicit confirmation that applications/files are closed and
+current `vfs/stats`, `vfs/queue` and `core/stats` evidence. Missing, malformed,
+inconsistent, pending or failed counters block stop. Rclone does not expose an
+atomic external-writer freeze/open-writer count through these APIs; VFS `inUse`
+is a VFS reference count, not a count of open files. The unelevated WinFsp experiment
+returned unsupported for `FSCTL_LOCK_VOLUME`; it is not used as a false guarantee.
+The confirmation makes the user's writer coordination explicit. Independent
+applications must remain closed through stop; counters do not prove cloud upload
+completion or atomic exclusion of new external writes.
+
+A real negative test showed that Windows may retain an open cache file after the
+application closed it, before it enters the upload queue. Zero-sharing native
+data-access probes detect these handles without reading cache content. An attribute
+handle is insufficient because Windows does not enforce that sharing check for
+attribute-only access. The bounded scan refuses uncertainty, reparse paths or more
+than 8,192 cache entries. Open/unknown handles block normal stop even with an empty
+queue. VFS handle caching is explicitly disabled to avoid retaining handles merely
+for reuse. This complements the required user coordination; it is not an atomic
+kernel freeze. No cache is cleared to obtain a clean result.
+
+After the check, authenticated `core/quit` requests rclone's exit hooks. A bounded
+wait observes process exit and disappearance of the identified filesystem. Timeout
+keeps ownership and the application open; it never escalates automatically to a
+kill. Force stop has separate explicit data-loss consent and kills only the owned
+Job. Every cache remains. Launch intent is durable before starting: uncertain,
+crashed, failed-after-launch or forced runs block reuse/edit/delete for recovery.
+There is no automatic adoption/restart or recovery replay in Phase 6; Phase 7 owns
+that workflow. Closing the frame asks to stop active mounts and retains the app
+when work or stopping is blocked/cancelled.
+
+Manager source/protection/remote mutations are blocked while mounts exist because
+rclone may refresh tokens in the original configuration. Read-only operations and
+additional independent mounts remain available. Independent writers are outside
+the manager's locks and must be coordinated by the user. There is no stale restore.
+
+API/source checks matched the selected external rclone 1.75.2 and were compared
+with 1.75.1: [VFS RC](https://github.com/rclone/rclone/blob/v1.75.2/vfs/rc.go),
+[Windows mount](https://github.com/rclone/rclone/blob/v1.75.2/cmd/cmount/mount.go),
+[core quit](https://github.com/rclone/rclone/blob/v1.75.2/fs/rc/internal.go),
+[remote features](https://github.com/rclone/rclone/blob/v1.75.2/fs/operations/rc.go).

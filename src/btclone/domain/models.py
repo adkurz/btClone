@@ -63,6 +63,13 @@ class Issue(StrEnum):
     REMOTE_CONNECTION = "remote_connection"
     REMOTE_CONTEXT = "remote_context"
     REMOTE_CRYPT_CONFIRM = "remote_crypt_confirm"
+    MOUNT_INPUT = "mount_input"
+    MOUNT_BUSY = "mount_busy"
+    MOUNT_DEPENDENCY = "mount_dependency"
+    MOUNT_START = "mount_start"
+    MOUNT_WRITES = "mount_writes"
+    MOUNT_RECOVERY = "mount_recovery"
+    MOUNT_SESSION = "mount_session"
 
 
 @dataclass(frozen=True)

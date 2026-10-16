@@ -52,7 +52,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
     try:
         assert frame.notebook.GetCurrentPage() == frame.remotes
         assert frame.notebook.GetPage(0) == frame.remotes
-        frame.notebook.SetSelection(1)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
         assert not view.IsShown()
         owner.start()
@@ -71,7 +71,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         menu("refresh")
         pump(app, lambda: not owner.busy)
         assert not view.IsShown()
-        frame.notebook.SetSelection(3)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
         frame.language.SetFocus()
         menu("installations")
         assert frame.installation_window is view and view.IsShown()
@@ -84,7 +84,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         menu("preferences")
         assert frame.notebook.GetCurrentPage() == frame.preferences
         assert wx.Window.FindFocus() == frame.language
-        frame.notebook.SetSelection(1)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
         inspected = []
 
@@ -188,7 +188,7 @@ def test_saved_selection_startup_only_opens_when_unusable(
             app.Yield()
         owner.start()
         assert not view.IsShown()
-        frame.notebook.SetSelection(1)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         owner.refresh()
         pump(app, lambda: not owner.busy)
         assert not view.IsShown()  # Dismissal survives subsequent discovery results.
