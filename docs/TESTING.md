@@ -3,6 +3,11 @@
 Use the exact uv lock on Windows x64. Run the documented quality, integration
 and packaging commands locally by hand. No hosted workflow is required.
 
+The current runtime is CPython 3.15.0 x64 with wxPython 4.3.2. After updating
+the checkout, `uv sync --locked` recreates an older `.venv` using the installed
+interpreter selected by `.python-version`. See [runtime update verification](RUNTIME_UPDATE_VALIDATION.md)
+for current evidence; earlier dated results below retain their original runtime.
+
 ## Development feedback
 
 Use the quick checks while developing a focused change:
@@ -221,8 +226,8 @@ screen-reader acceptance nor clean-machine release acceptance.
 The default executable is
 `dist/phase1/btClone/btClone.exe`. Keep its whole directory.
 The latest configuration build with its validated compatibility snapshot is
-`dist/btclone-rename-2026-10-15/btClone`;
-see [current evidence](RENAME_VALIDATION.md).
+`dist/python315-wx432-2026-10-16/btClone`;
+see [runtime update evidence and the open full-suite focus finding](RUNTIME_UPDATE_VALIDATION.md).
 Output roots must be new; repeat with `--output-dir dist/phase1-next`.
 The build script never deletes/reuses existing or incomplete builds. `build.incomplete`
 remains until every requested gate passes. Per-build work, spec and isolated smoke

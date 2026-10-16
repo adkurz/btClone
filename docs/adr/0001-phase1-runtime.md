@@ -10,8 +10,10 @@ Historical private-config/bundled-rclone designs do not apply.
 
 ## Decision
 
-Use wxPython 4.3.1 on CPython 3.14.7 Windows x64 and the exact uv lock. Keep
-domain/application interfaces typed; use one serialized worker and a bounded
+Use wxPython 4.3.2 on CPython 3.15.0 Windows x64 and the exact uv lock, following
+the user's runtime update request on 2026-10-15. This supersedes the original
+CPython 3.14.7/wxPython 4.3.1 baseline; dated Phase 1 evidence remains historical.
+Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
 
 Store only nonsecret preferences and validation metadata in SQLite schema v1.

@@ -32,8 +32,9 @@ See [product identity verification](docs/RENAME_VALIDATION.md).
 
 ## Run from source
 
-Requirements: Windows x64, CPython 3.14.7, and uv. Neither rclone nor WinFsp is
-bundled or automatically installed. The application remains usable without them.
+Requirements: Windows x64, CPython 3.15.0, wxPython 4.3.2 (installed by uv), and uv.
+Neither rclone nor WinFsp is bundled or automatically installed. The application
+remains usable without them.
 
 ```powershell
 uv sync --locked

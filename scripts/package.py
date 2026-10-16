@@ -96,11 +96,11 @@ def check_artifact(
     required = (
         directory / "btClone.exe",
         directory / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
-        directory / "_internal/python314.dll",
+        directory / "_internal/python315.dll",
         directory / "_internal/base_library.zip",
         directory / "_internal/btclone/resources/dependency_sources.json",
         directory / "_internal/win32/win32cred.pyd",
-        directory / "_internal/wx/_core.cp314-win_amd64.pyd",
+        directory / "_internal/wx/_core.cp315-win_amd64.pyd",
         directory / "compatibility/rclone.json",
     )
     if not all(file.is_file() for file in required):

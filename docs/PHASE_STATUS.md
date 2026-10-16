@@ -1,5 +1,25 @@
 # Phase status
 
+## Runtime update — 2026-10-15
+
+The selected baseline is now CPython 3.15.0 x64 and wxPython 4.3.2
+(wxWidgets 3.3.4), following the user's request. The uv lock, static-check targets
+and standalone Python/wx ABI checks are updated. The synchronized environment
+passed 594 fast tests plus Ruff/Pyright/policy/catalog/Bandit checks; the separate
+dependency audit passed. The full run completed 998 passing cases, one native
+focus failure and one Windows symlink-privilege skip. The unchanged focus test
+passed in both languages on its own, and all 17 preceding-choice/main-window
+native cases passed again under coverage. Its once-observed failure remains
+unresolved: the full quality gate is not green and coverage acceptance was not run.
+The fresh 1,969-file Onedir passed English/German discovery/catalog recovery,
+both config protection modes, helper rejection and cold metadata/identity probes
+against external rclone 1.75.2, plus the final structural check.
+See [runtime verification](RUNTIME_UPDATE_VALIDATION.md) for executed commands,
+standalone results and the separate manual acceptance boundary. Runtime
+implementation is complete; acceptance remains pending. Phase scope is unchanged;
+dated historical results below retain their original runtime. Fresh NVDA/JAWS
+and clean-machine acceptance remain unverified.
+
 ## Scoped rclone performance — 2026-10-15
 
 Remote worker operations now reuse executable hash validation only while Windows

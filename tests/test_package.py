@@ -25,9 +25,9 @@ def packager(monkeypatch):
 def artifact(tmp_path):
     for name in (
         "btClone.exe",
-        "_internal/python314.dll",
+        "_internal/python315.dll",
         "_internal/win32/win32cred.pyd",
-        "_internal/wx/_core.cp314-win_amd64.pyd",
+        "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         "_internal/btclone/resources/dependency_sources.json",
     ):
@@ -175,15 +175,33 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
     "name",
     [
         "btClone.exe",
-        "_internal/python314.dll",
+        "_internal/python315.dll",
         "_internal/win32/win32cred.pyd",
-        "_internal/wx/_core.cp314-win_amd64.pyd",
+        "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         "compatibility/rclone.json",
     ],
 )
 def test_missing_runtime_is_rejected(packager, artifact, name):
     (artifact / name).unlink()
+    with pytest.raises(ValueError, match="Missing"):
+        packager.check_artifact(artifact)
+
+
+@pytest.mark.parametrize(
+    ("current", "obsolete"),
+    [
+        ("_internal/python315.dll", "_internal/python314.dll"),
+        (
+            "_internal/wx/_core.cp315-win_amd64.pyd",
+            "_internal/wx/_core.cp314-win_amd64.pyd",
+        ),
+    ],
+)
+def test_previous_python_abi_cannot_replace_current_runtime(
+    packager, artifact, current, obsolete
+):
+    (artifact / current).rename(artifact / obsolete)
     with pytest.raises(ValueError, match="Missing"):
         packager.check_artifact(artifact)
 

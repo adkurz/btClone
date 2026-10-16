@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Update the Windows x64 baseline to CPython 3.15.0 and wxPython 4.3.2.
+  Refresh the uv lock and development targets, and require the Python 3.15
+  runtime and wx extension in standalone packages. Reject obsolete Python 3.14
+  replacements in package regression tests. Existing dated validation reports
+  retain their original runtime; fresh manual accessibility acceptance is separate.
+
 - Reduce repeated rclone work in synchronous remote operations. Reuse executable
   hash validation only while Windows handles prevent mutation/replacement, and
   cache one public provider schema per executable and launch context. Retain

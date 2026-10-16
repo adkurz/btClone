@@ -6,7 +6,7 @@ gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
 **Document status:** implementation specification / authoritative project roadmap  
-**Revised:** 2026-10-13  
+**Revised:** 2026-10-15 (runtime update)
 **Basis:** the user-supplied implementation plan dated 2026-10-08 and its 2026-10-13 revisions: ten complete phases, Windows Credential Manager through `keyring`, optional configuration encryption, and now direct use of existing configurations with default-path discovery delegated to rclone  
 **Primary platform:** Windows 11 x64 (Windows 11 24H2 is the initial test baseline)  
 **GUI:** Python + wxPython, using native controls  
@@ -92,8 +92,8 @@ A smaller working application is acceptable between phases. An application that 
 
 | Area | Decision |
 |---|---|
-| Language/runtime | **CPython 3.14 x64** for the initial release |
-| GUI | **Latest stable wxPython release** (4.3.1 verified on 2026-10-13); recheck during Phase 1 setup and pin the selected exact release in `uv.lock` |
+| Language/runtime | **CPython 3.15 x64**, with 3.15.0 pinned in `.python-version` |
+| GUI | **wxPython 4.3.2**, pinned in `uv.lock` as requested on 2026-10-15 |
 | Python project/dependency management | `pyproject.toml`, `uv` with committed lockfile and hash-verified distribution process |
 | Dependency boundaries | Domain interfaces via `typing.Protocol`; dataclasses / enums for models; no heavy dependency-injection framework |
 | Local application database | SQLite (`sqlite3`), migrations with a project-owned migration runner |
@@ -108,7 +108,7 @@ A smaller working application is acceptable between phases. An application that 
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP in 1.0; neither rclone nor WinFsp is included. A conventional signed application installer follows in Phase 10 |
 
-**Application dependency policy:** Use CPython 3.14 x64 and the latest stable wxPython release, as confirmed by the user on 2026-10-13. The current stable release is wxPython 4.3.1, verified against the [official release news](https://www.wxpython.org/news/) and [PyPI](https://pypi.org/project/wxPython/) on that date; PyPI lists a CPython 3.14 Windows x64 wheel. Recheck the latest stable release when setting up Phase 1, then pin its exact version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging in Phase 1; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy.
+**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The installed CPython is 3.15.0; [PyPI](https://pypi.org/project/wxPython/4.3.2/) lists the corresponding CPython 3.15 Windows x64 wheel, verified on that date. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
@@ -976,7 +976,7 @@ Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 | Topic | Decision / required proof |
 |---|---|
 | Main GUI | Native wxPython, never embedded web UI |
-| Initial wxPython | Latest stable release (4.3.1 verified on 2026-10-13); recheck at Phase 1 setup, pin the exact release, and verify NVDA/packaging |
+| wxPython baseline | 4.3.2 as requested on 2026-10-15; pin the exact release and verify NVDA/packaging |
 | Rclone version | Use an existing compatible external binary; record tested API baselines and approved optional-install artifacts, not a bundled pin; no implicit update |
 | Configuration file | One active `ConfigBinding`; default discovered by rclone and used in place, explicit file used in place, or optional private setup/import. Both protection modes supported; no mandatory copy |
 | Default discovery | Selected executable + `rclone config file`, no manager `--config` during discovery; preserve supported location inputs including exact `RCLONE_CONFIG`; validate the result, no guessed search order |
@@ -1008,7 +1008,7 @@ Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 
 **Experiments to run early (do not skip):**
 
-1. In Phase 1, recheck the latest stable wxPython release and verify it with CPython 3.14 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Complete tray-specific checks when Phase 8 implements tray behavior.
+1. Verify wxPython 4.3.2 with CPython 3.15 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Complete tray-specific checks when Phase 8 implements tray behavior.
 2. In Phase 3, first prove actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, fresh-login access, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
 3. In Phase 3, verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
 4. Verify authenticated RC `config/create`/`config/update`/`config/password` and crypt continuations in both config modes. Secret-bearing input belongs in protected JSON/process memory, not CLI arguments, ordinary stdout/logs, or diagnostics. Persistence is limited to the chosen rclone config and authorized mode-aware files; the helper's private password pipe is the encrypted-only exception. Test config protection preservation during backend token refresh.
@@ -1085,7 +1085,7 @@ For an existing repository, the current implemented phase is determined from cod
 
 ## 15. Authoritative documentation and constraints
 
-The supplied **Keyring + Config Modes revision** remains the basis for retained product, accessibility, backend, phase, installation, localization, and optional-encryption requirements. **This revision implements the user's new specification in the plan:** existing configurations are usable directly, and default-path discovery is delegated to the selected installed rclone. It supersedes the mandatory private-path/copy-based adoption rule, not the established safety or keyring requirements. Binding/ownership, source switching, shared-write handling, and tests are application design decisions, not claims that code exists or Windows tests ran. References [R16–R18] and the relevant general rclone documentation/source were checked on 2026-10-13 for discovery and shared-file behavior. The user confirmed CPython 3.14 and the latest stable wxPython release on 2026-10-13; wxPython 4.3.1 and its CPython 3.14 Windows x64 wheel were checked against official release news and PyPI as described in Section 2. Other references and version choices are retained from prior revisions, not independently reverified here. Codex must inspect the matching selected versions and produce actual integration evidence; documentation is not acceptance.
+The supplied **Keyring + Config Modes revision** remains the basis for retained product, accessibility, backend, phase, installation, localization, and optional-encryption requirements. **This revision implements the user's new specification in the plan:** existing configurations are usable directly, and default-path discovery is delegated to the selected installed rclone. It supersedes the mandatory private-path/copy-based adoption rule, not the established safety or keyring requirements. Binding/ownership, source switching, shared-write handling, and tests are application design decisions, not claims that code exists or Windows tests ran. References [R16–R18] and the relevant general rclone documentation/source were checked on 2026-10-13 for discovery and shared-file behavior. The original CPython 3.14/wxPython 4.3.1 baseline was confirmed on 2026-10-13; the user's 2026-10-15 request supersedes it with CPython 3.15/wxPython 4.3.2 as described in Section 2. Other references and version choices are retained from prior revisions, not independently reverified here. Codex must inspect the matching selected versions and produce actual integration evidence; documentation is not acceptance.
 
 **References for additions and changed integration choices:**
 
@@ -1095,7 +1095,7 @@ The supplied **Keyring + Config Modes revision** remains the basis for retained 
 - [R4] Windows WinVerifyTrust: <https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust>
 - [R5] Babel catalog workflow: <https://babel.pocoo.org/en/latest/messages.html>
 - [R6] Babel command-line extraction/init/update/compile: <https://babel.pocoo.org/en/latest/cmdline.html>
-- [R7] Python 3.14 gettext runtime: <https://docs.python.org/3.14/library/gettext.html>
+- [R7] Python 3.15 gettext runtime: <https://docs.python.org/3.15/library/gettext.html>
 - [R8] Rclone encryption-set/password-command rotation behavior: <https://rclone.org/commands/rclone_config_encryption_set/>
 - [R9] Python `keyring` API, backend configuration, and error behavior: <https://keyring.readthedocs.io/en/latest/>
 - [R10] Official `keyring` Windows backend (`WinVaultKeyring`), persistence property, and required bindings; consult the tag matching the project lockfile: <https://github.com/jaraco/keyring/blob/main/keyring/backends/Windows.py>
