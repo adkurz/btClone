@@ -18,6 +18,12 @@ checks. A paired local workflow measurement improved by about 3.8%; the much
 larger HTTP-only batch gain is not an end-to-end latency guarantee. See
 [HTTP client verification](RCLONE_HTTP_CLIENT_VALIDATION.md).
 
+Remote create/edit preparation reuses one source readback only inside its current
+worker operation. It does not cache definitions between dialog steps or skip
+candidate/Save readback. File identity/bytes, credentials and launch context remain
+checked; independent writers still require coordination during publication.
+See [source-read verification](REMOTE_SOURCE_SNAPSHOT_VALIDATION.md).
+
 The [2026-10-15 phase audit](PHASE_AUDIT_2026-10-15.md) identified a trust defect
 and inconsistent enforcement of the former Crypt policy. The wrapper-test trust
 bypass (A1) is resolved with passing focused,

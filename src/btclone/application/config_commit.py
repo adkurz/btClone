@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.config_source_snapshot import SourceSnapshot
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.configuration import (
     ConfigBinding,
@@ -46,7 +47,16 @@ class ConfigCommit:
         mode: ConfigProtectionMode,
         password: str | None,
         action: str,
+        *,
+        source_snapshot: SourceSnapshot | None = None,
     ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
+        if source_snapshot is not None and (
+            action != "replace"
+            or destination != Path(source.path)
+            or mode != source.observation.protection
+            or password is not None
+        ):
+            raise OperationError(Issue.CONFIG_CONFLICT)
         validate_components(destination)
         if action in {"create", "import", "export"} and destination.exists():
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -55,7 +65,11 @@ class ConfigCommit:
         ) and not self.service.protection_capable():
             raise OperationError(Issue.VERSION)
         old_active = self.repository.active()
-        definitions = self.service.definitions(source)
+        definitions = (
+            self.service.definitions(source)
+            if source_snapshot is None
+            else source_snapshot.reuse(self.service, source)
+        )
         if (
             action == "import"
             and destination.parent != Path(source.path).parent
@@ -72,7 +86,10 @@ class ConfigCommit:
         stage = stage_root / operation
         prepare_directory(stage)
         path = stage / "candidate.conf"
-        write_private(path, read(Path(source.path)))
+        data = read(Path(source.path))
+        if source_snapshot is not None:
+            source_snapshot.verify_copy(self.service, source, data)
+        write_private(path, data)
         observation = observe(path)
         config_id = (
             source.config_id

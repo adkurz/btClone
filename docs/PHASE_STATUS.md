@@ -1,5 +1,21 @@
 # Phase status
 
+## Scoped source readback during draft preparation — 2026-10-16
+
+Remote creation/editing now reuse one source readback inside the current worker
+operation. Context/expiry, live credentials/executable and exact source-copy
+checks retain candidate and explicit Save validation. The paired twelve-step
+preparation measurement improved from 31.350s to 25.945s (17.2%), with controllers
+reduced from 60 to 48 and dumps from 48 to 36. Thirty fast regressions cover all
+64 statements and 18 branches of the new module. The final locked quick gate
+passed 649 fast tests and 133 selected cases, including source/protection,
+recovery, OAuth, Crypt and English/German native workflows, plus
+Ruff/Pyright/catalog/Bandit checks. Counts overlap. A fresh 1,982-file Onedir
+passed smoke and structural checks. See
+[verification](REMOTE_SOURCE_SNAPSHOT_VALIDATION.md) for full commands and scope.
+Phase scope and acceptance remain unchanged; Phase 5 remains
+**Implementation complete — acceptance pending**.
+
 ## Controller-owned HTTP clients — 2026-10-16
 
 Each short-lived rclone controller now owns one bounded HTTP client through

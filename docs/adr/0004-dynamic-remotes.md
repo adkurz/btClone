@@ -144,7 +144,28 @@ the GUI renders it directly and retains selection/focus without another reload.
 Export-only views do not claim active remote rows. No configuration/credential
 cache or persistent controller is introduced, and later edit/Save operations keep
 their independent fresh checks. Draft preparation and HTTP client ownership are
-unchanged. See [verification](../CONFIG_OVERVIEW_VALIDATION.md).
+unchanged by that change. See [verification](../CONFIG_OVERVIEW_VALIDATION.md).
+
+### One source read during remote draft preparation — 2026-10-16
+
+Creation/editing now read the source once inside the config lease and use an
+operation-scoped `SourceSnapshot` for the same-mode in-place candidate preparation.
+The snapshot records the immutable launch context and sanitized environment; its
+readback is excluded from repr. It belongs to one service/thread, shares expiry
+across copies and is cleared on success, failure or cancellation before returning
+to the dialog. Independent dictionaries retain only the existing setup before-state.
+No snapshot is retained in `Setup`, used by another action or accepted by Save.
+
+Reuse requires the exact active binding, source/protection/credential generation,
+executable/context and current location inputs. Pending-state, held executable and
+encrypted credential-store checks remain live. Default discovery retains its
+existing operation-entry boundary; the removed source dump did not rediscover the
+default either. Compare complete source observations before/after copying and the
+copied bytes with the recorded hash before creating the private candidate.
+Continue validating the candidate through rclone, including its protection and
+definitions; post-mutation readback, backups, commit intent, held-target comparison
+and final target readback remain unchanged. Other preparation workflows retain
+their independent source dump. See [verification](../REMOTE_SOURCE_SNAPSHOT_VALIDATION.md).
 
 Tests perform real bounded nonrecursive directory listings against restricted
 same-mode snapshots using original working/profile context. Empty listings

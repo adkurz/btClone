@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Reuse one operation-scoped source readback when preparing remote creation and
+  edits. Remove the duplicate source controller while retaining fresh credential,
+  executable, source identity/byte checks, same-mode backups, candidate readback
+  and explicit Save validation. Expire the snapshot before returning to a dialog;
+  reject changed context, copied/expired scopes and source changes during copying.
+
 - Reuse one bounded HTTP connection pool per short-lived rclone configuration
   controller, including readiness and OAuth polling. Close it on every exit and
   discard endpoint/authentication state before native cleanup. Retain fresh

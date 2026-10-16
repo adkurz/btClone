@@ -91,6 +91,8 @@ For the shared configuration/list result, six-source/protection regressions and
 native delivery/selection checks, see [shared-view verification](CONFIG_OVERVIEW_VALIDATION.md).
 For controller-owned HTTP clients, lifetime/failure regressions and paired
 workflow measurements, see [HTTP client verification](RCLONE_HTTP_CLIENT_VALIDATION.md).
+For operation-scoped source reuse in remote draft preparation, copy-race/freshness
+regressions and paired timings, see [source-read verification](REMOTE_SOURCE_SNAPSHOT_VALIDATION.md).
 The six-case profiler command there measures the real workflow without removing
 tests or weakening the full gate. Do not compare its profiled, coverage-free
 runtime directly to the complete suite's coverage runtime.

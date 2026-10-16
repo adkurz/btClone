@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.config_source_snapshot import source_snapshot
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remote_crypt import (
@@ -167,8 +168,15 @@ class RemoteService:
         defer_save: bool = False,
     ) -> RemoteResult:
         active = self.service.verified_active()
-        with config_lease(active.config_id):
-            binding, definitions, remotes = self.snapshot()
+        with (
+            config_lease(active.config_id),
+            source_snapshot(self.service, active) as source,
+        ):
+            binding = source.context.binding
+            definitions = source.definitions()
+            remotes = self.identities.refresh(
+                binding.config_id, binding.observation.sha256, definitions
+            )
             if expected_scope is not None and expected_scope != (
                 binding.config_id,
                 binding.observation.sha256,
@@ -223,6 +231,7 @@ class RemoteService:
                 binding.observation.protection,
                 None,
                 "replace",
+                source_snapshot=source,
             )
             identities = tuple((r.remote_id, r.name, r.backend) for r in remotes)
             if not remote:
