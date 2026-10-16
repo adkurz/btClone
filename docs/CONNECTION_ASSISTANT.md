@@ -259,6 +259,58 @@ coverage/dependency-audit gates have not been rerun for this focused fix. Native
 navigation tests do not establish spoken screen-reader output. Phase statuses
 remain unchanged; Phase 5 remains **Implementation complete — acceptance pending**.
 
+## Checkbox-only settings page focus fix
+
+Focused correction on 2026-10-16 with CPython 3.15.0 / wxPython 4.3.2.
+On Next from Name, providers such as Dropbox can show only the advanced-settings
+and browser-sign-in checkboxes. The heading and page visibility already updated,
+but `RemoteForm.show_step()` fell back to Next when no provider input was visible.
+It now focuses the native advanced-settings checkbox. Tab then reaches the browser
+preference; Back restores the labelled name and repeated Next restores settings
+focus. Visible provider fields and Crypt targets retain their existing focus.
+The rule is generic and does not inspect provider names.
+
+Main changes: `src/btclone/ui/remote_form.py` and
+`tests/test_remote_settings_focus_native.py`. Modal Windows tests activate the
+actual Next button with `BM_CLICK`, check translated headings/page visibility,
+focus after event processing, Tab/Shift+Tab and repeated Back/Next. Cases cover
+create/edit in English/German with no fields, hidden fields, collapsed advanced
+fields and normal basic inputs. Real selected rclone metadata additionally covers
+Dropbox without cloud contact or provider authorization.
+
+Executed verification:
+
+- Before the fix, the new synthetic native cases reproduced the defect:
+  **12 failed, four passed**, four real-metadata cases deselected. The normal
+  basic-field controls passed while all checkbox-only cases retained button focus.
+- `uv run --locked pytest -q --no-cov tests/test_remote_settings_focus_native.py`:
+  **20 passed in 15.08s** after the fix, including actual external rclone
+  **1.75.2** Dropbox metadata. No live Dropbox authorization was started.
+- `uv run --locked python scripts/check.py --quick --tests tests/test_remote_settings_focus_native.py tests/test_remote_name_native.py tests/test_remote_assistant.py tests/test_remote_setup_native.py tests/test_phase5_native.py`:
+  passed, **594 fast tests** and **65 selected native/integration tests in 220.08s**.
+  The selected cases include existing Crypt/OAuth, deferred-save, Back/Cancel,
+  error/redaction, source/protection and English/German workflows. Ruff lint/format
+  (233 files), strict Pyright (zero errors/warnings), rclone policy, all **420 German
+  messages**, catalog compilation and Bandit passed (zero medium/high, eight low
+  findings). Log: `target/remote-settings-focus-check.log`.
+- A direct runtime probe confirmed CPython **3.15.0 x64**, wxPython **4.3.2** and
+  wxWidgets **3.3.4**. The quick command was retried with normal local access after
+  a sandbox uv-cache access-denied error; the rclone version probe also required
+  a retry after a sandbox DLL-load failure. Both retries passed.
+- `git diff --check`: passed. Changes remain uncommitted.
+
+There are no new application messages or catalog changes. Native checkbox labels,
+roles and states are retained. This focus-only change does not alter credentials,
+configuration writes, protection or source handling. Fresh package, physical
+keyboard, NVDA/JAWS, scaling/high-contrast and live-account acceptance remain
+unrun. Full coverage/dependency-audit acceptance and phase status are unchanged;
+the separate main-window focus failure recorded in
+[runtime verification](RUNTIME_UPDATE_VALIDATION.md) remains unresolved.
+
+Manual scenario: edit a Dropbox remote, activate Next from Name, confirm speech
+and focus identify the advanced-settings checkbox, navigate to browser sign-in,
+then use Back/Next. Repeat when adding, in both languages and the packaged build.
+
 ## Manual acceptance
 
 The 2026-10-14 Save refinement removes the extra configuration-path confirmation

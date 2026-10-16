@@ -1,5 +1,19 @@
 # Phase status
 
+## Remote settings focus correction — 2026-10-16
+
+Entering remote settings now focuses the native advanced-settings checkbox when
+no provider input is visible, including Dropbox. The page heading and visibility
+already changed; the former fallback kept focus on Next and concealed that
+transition from keyboard/screen-reader users. Ordinary fields and Crypt target
+focus retain their existing order. Phase scope and acceptance remain unchanged.
+See [focused evidence](CONNECTION_ASSISTANT.md#checkbox-only-settings-page-focus-fix).
+The locked quick checks passed 594 fast tests and 65 selected native/integration
+cases, including real rclone 1.75.2 Dropbox metadata in English/German, plus
+Ruff/Pyright/policy/catalog/Bandit checks on Python 3.15.0 / wxPython 4.3.2.
+Fresh manual NVDA/JAWS and package acceptance remain separate; this fix does not
+resolve the distinct main-window focus finding in the runtime update below.
+
 ## Runtime update — 2026-10-15
 
 The selected baseline is now CPython 3.15.0 x64 and wxPython 4.3.2

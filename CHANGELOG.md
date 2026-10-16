@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Focus the advanced-settings checkbox when entering a remote settings page
+  without visible provider fields, including Dropbox. Make the page change
+  apparent to keyboard/screen-reader users and retain normal field focus for
+  other providers. Add English/German native navigation and real-metadata tests.
+
 - Update the Windows x64 baseline to CPython 3.15.0 and wxPython 4.3.2.
   Refresh the uv lock and development targets, and require the Python 3.15
   runtime and wx extension in standalone packages. Reject obsolete Python 3.14

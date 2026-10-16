@@ -238,7 +238,10 @@ class RemoteForm(wx.Dialog):
                     if self.holders[key].IsShownOnScreen()
                     and input_.control.IsEnabled()
                 ),
-                self.next,
+                # Providers with only hidden/advanced options still have a
+                # settings page: focus its native checkbox so the page change
+                # is apparent to keyboard and screen-reader users.
+                self.advanced,
             )
             first.SetFocus()
         else:
