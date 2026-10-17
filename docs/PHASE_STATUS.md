@@ -1,5 +1,24 @@
 # Phase status
 
+## Unmount-first context menus — 2026-10-17
+
+Active mount context menus now place Unmount before Edit and Remove, matching
+the existing Mount-first order for stopped profiles. Native English/German
+captions, action availability, mouse/keyboard targeting and focus restoration
+are retained. No service, persistence, credential or safety-policy changes are
+introduced. Phase 6 remains **Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_mount_native.py` passed Ruff lint/format,
+strict Pyright, rclone policy, validation/compilation of 513 German messages,
+all **795 fast tests** (32.62s) and **52 native tests** (317.35s). Native cases
+cover both languages, runtime availability, mouse/keyboard ordering and real
+fixture mounts across source/protection modes. Bandit found no medium/high
+issues; `git diff --check` passed. The initial sandbox attempt failed on uv's
+interpreter cache; the complete rerun outside the sandbox passed. Evidence:
+`target/mount-unmount-menu-order-check-host.log`. Manual NVDA/JAWS, scaling/high
+contrast, fresh packaging, full coverage and dependency audit were not rerun.
+
 ## Selection-aware context-menu additions — 2026-10-17
 
 Mount context menus place Mount before Edit and Remove whenever mounting is

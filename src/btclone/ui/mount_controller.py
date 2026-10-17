@@ -435,7 +435,11 @@ class MountController:
         try:
             self.enable()
             captions = self.owner.frame.mount_captions
-            for key in ("start", *(key for key in captions if key != "start")):
+            for key in (
+                "start",
+                "stop",
+                *(key for key in captions if key not in {"start", "stop"}),
+            ):
                 if key == "create" and self.view.selected() is not None:
                     continue
                 caption = captions[key]

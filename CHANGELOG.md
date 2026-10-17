@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Place Unmount before Edit and Remove in active mount context menus, matching
+  the existing Mount-first order for stopped profiles in both languages.
+
 - Place Mount before Edit and Remove in mount context menus. Hide Add in mount
   and remote context menus while a profile or remote is selected; keep Add in
   both main menus with the existing availability checks and shortcuts.

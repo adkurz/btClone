@@ -200,6 +200,9 @@ def test_context_actions_follow_runtime_availability(
     if start_id in labels:
         assert labels[start_id] == start_caption
         assert captured[0][0] == start_id
+    stop_id = actions["mount_stop"]
+    if stop_id in labels:
+        assert captured[0][0] == stop_id
     for key, caption in expected.items():
         identity = actions["mount_" + key]
         assert labels[identity] == caption
@@ -286,6 +289,7 @@ def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
     table.Focus(1)
     ui.context(wx.ContextMenuEvent())
     keyboard = list(captured)
+    assert keyboard[0][0] == owner.frame.actions["mount_stop"]
     assert ui.view.selected() == second
     table.Select(1, False)
     table.Select(0)
