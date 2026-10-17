@@ -1,5 +1,47 @@
 # Phase status
 
+## Omit completed advanced-round questions — 2026-10-17
+
+The selected rclone receives its native ephemeral `config_fs_advanced=false`
+answer when every visible/applicable advanced field has a submitted form value
+or a successfully accepted continuation answer. This omits both an empty editing
+round and its final repeat question. Missing private/required fields remain open;
+hidden/inactive fields do not open a round. Provider selection and retry handling
+remain conservative. No private answer-value cache is added. Existing form
+answers, Crypt consent, candidate-only preparation, explicit Save, source/revision
+and protection checks remain intact. Native controls and catalogs are unchanged.
+This supersedes the explicit-reopening behavior recorded below. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification with CPython 3.15.0, wxPython 4.3.2 and external rclone 1.75.2:
+
+- `uv run --locked pytest -x -vv --no-cov -o faulthandler_timeout=45
+  tests/test_remote_advanced_completion.py
+  'tests/test_remote_question_defaults_native.py::test_real_crypt_completed_advanced_fields_skip_the_round_question[False-explicit_path-plaintext]'`
+  passed **17 focused cases** (10.06s).
+- `uv run --locked python scripts/check.py --quick --tests
+  tests/test_remote_question_defaults_native.py tests/test_remote_setup_native.py
+  tests/test_phase5_password_steps.py
+  tests/test_crypt_boolean_safety.py::test_real_crypt_continuation_accepts_confirmed_risky_options`
+  passed Ruff lint/format, strict Pyright, rclone policy, validation/compilation
+  of 513 German messages, **811 fast tests** (32.05s) and **42 selected
+  native/integration tests** (430.22s). The run set
+  `PYTEST_ADDOPTS='-vv -o faulthandler_timeout=45'` for progress/diagnostics.
+  Cases cover all source/protection modes, unchanged/changed form settings,
+  missing private inputs, Back/recollection, cancellation, explicit Save and
+  unrelated definitions. Partial Crypt rounds finish without a repeat question
+  in both protection modes; real OAuth and FTP password continuations remain
+  functional. Persisted definitions exclude the ephemeral answer.
+- Bandit found no medium/high issues. The two test files with added persistence
+  assertions also passed final targeted Ruff lint/format checks.
+- `git diff --check` passed. The sandbox refused uv interpreter-cache access;
+  the completed checks ran on the host. Evidence:
+  `target/advanced-completion-focused-host.log` and
+  `target/advanced-completion-check-final-host.log`.
+
+Full coverage/dependency audit, fresh packaging, manual keyboard/NVDA/JAWS,
+scaling/high contrast and live-account acceptance were not rerun.
+
 ## Open advanced fields after an explicit Yes — 2026-10-17
 
 Correct the form-default reuse regression below: `config_fs_advanced = true`

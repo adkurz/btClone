@@ -98,7 +98,7 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("changed", [False, True])
 @pytest.mark.integration
-def test_real_crypt_advanced_yes_opens_fields_and_preserves_continuation_edits(
+def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     app, native_setup, monkeypatch, mode, source, changed
 ):
     language = Language.GERMAN if changed else Language.ENGLISH
@@ -126,43 +126,14 @@ def test_real_crypt_advanced_yes_opens_fields_and_preserves_continuation_edits(
     click(form.next)
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
-    seen = []
-    advanced_rounds = 0
-    advanced_seen = []
-    for _ in range(64):
-        if setup.ready:
-            break
-        assert setup.question is not None
-        option = setup.question.option
-        seen.append(option.name)
-        assert option.name != "password"
-        if option.name == "config_fs_advanced":
-            if advanced_rounds:
-                assert advanced_seen, "Yes skipped every advanced field"
-            answer = "true" if advanced_rounds < 2 else "false"
-            advanced_rounds += 1
-        elif option.advanced:
-            assert advanced_rounds in {1, 2}
-            advanced_seen.append(option.name)
-            # Rclone must offer the current candidate value, including an edit
-            # from the previous round, rather than resetting to form defaults.
-            if option.name in expected:
-                assert option.default == expected[option.name]
-                assert setup.input.value() == expected[option.name]
-            answer = option.default
-            if option.name == "no_data_encryption" and advanced_rounds == 1:
-                answer = "true" if answer == "false" else "false"
-                expected[option.name] = answer
-        else:
-            assert option.name not in expected
-            assert option.name == "password2" and option.password
-            answer = "Disposable-question-salt!"
-        setup.input.set_value(answer)
-        click(form.next)
-        pump(app, lambda: not setup.busy, timeout=45)
-    assert setup.ready and advanced_rounds == 3
-    assert advanced_seen.count("no_data_encryption") == 2
-    assert seen.count("password2") == 1
+    # Only the missing private basic field remains. Completed advanced fields
+    # must require neither an editing round nor a Yes/No confirmation.
+    assert setup.question.option.name == "password2"
+    assert setup.question.option.password
+    setup.input.set_value("Disposable-question-salt!")
+    click(form.next)
+    pump(app, lambda: not setup.busy, timeout=45)
+    assert setup.ready and setup.question is None
     assert not closed and original.read_bytes() == before
     assert "Disposable-question" not in form.review.GetValue()
     candidate = service.definitions(remotes.candidate(remotes.setup))["question-vault"]
@@ -173,6 +144,7 @@ def test_real_crypt_advanced_yes_opens_fields_and_preserves_continuation_edits(
     active = service.verified_active()
     assert active.path == str(original) and active.observation.protection == mode
     stored = service.definitions(active)
+    assert "config_fs_advanced" not in stored["question-vault"]
     assert {k: v for k, v in stored.items() if k != "question-vault"} == previous
     assert all(stored["question-vault"].get(k) == v for k, v in expected.items())
     assert not service.repository.pending() and remotes.setup is None
@@ -181,7 +153,7 @@ def test_real_crypt_advanced_yes_opens_fields_and_preserves_continuation_edits(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("back", [False, True])
-def test_advanced_question_cancel_and_back_discard_only_the_candidate(
+def test_completed_advanced_fields_keep_cancel_back_and_recollection(
     app, native_setup, monkeypatch, mode, back
 ):
     service, remotes, form, setup, closed = native_setup(
@@ -196,26 +168,13 @@ def test_advanced_question_cancel_and_back_discard_only_the_candidate(
     form.name.ChangeValue("discard-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.inputs["password", ""].set_value("Disposable-cancel-key!")
-    form.inputs["password2", ""].set_value("Disposable-cancel-salt!")
+    if back:
+        form.inputs["password2", ""].set_value("Disposable-cancel-salt!")
     form.ask_all.SetValue(True)
     click(form.next)
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
-    assert setup.question.option.name == "config_fs_advanced"
-    setup.input.set_value("true")
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert setup.question.option.advanced
     if back:
-        for _ in range(32):
-            if setup.ready:
-                break
-            option = setup.question.option
-            setup.input.set_value(
-                "true" if option.name == "no_data_encryption" else option.default
-            )
-            click(form.next)
-            pump(app, lambda: not setup.busy, timeout=45)
         assert setup.ready
         click(form.back)
         pump(app, lambda: not setup.busy, timeout=45)
@@ -225,11 +184,9 @@ def test_advanced_question_cancel_and_back_discard_only_the_candidate(
         assert form.inputs["no_data_encryption", ""].value() == "false"
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.question.option.name == "config_fs_advanced"
-        setup.input.set_value("false")
-        click(form.next)
-        pump(app, lambda: not setup.busy, timeout=45)
         assert setup.ready
+    else:
+        assert setup.question.option.name == "password2"
     click(form.FindWindowById(wx.ID_CANCEL))
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_CANCEL]

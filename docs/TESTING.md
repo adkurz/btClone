@@ -94,13 +94,18 @@ explicit Save without repeated configuration consent.
 For additional provider questions, select
 `tests/test_remote_question_defaults_native.py`, `tests/test_remote_assistant.py`,
 `tests/test_remote_setup_native.py`, `tests/test_phase5_password_steps.py` and
-`tests/test_crypt_boolean_safety.py`. The question-default regressions check
+`tests/test_crypt_boolean_safety.py`. Fast completion-boundary regressions live in
+`tests/test_remote_advanced_completion.py`; they cover applicable/hidden options,
+empty answers, private/required omissions, provider selection and backend retries.
+The question-default regressions check
 metadata-driven applicable/default/empty values, deferred private/required inputs,
 invalid edits and both languages. Real-rclone Crypt cases cover every source and
-protection mode and changed/unchanged filename settings. Choosing Yes must open
-actual advanced fields with current candidate defaults; changed answers must
-survive another round, No, explicit Save and final readback. Basic form answers
-remain skipped. Separate Back/recollection and mid-question Cancel cases retain
+protection mode and changed/unchanged filename settings. Completed advanced fields
+must omit the Yes/No round question and retain form values through explicit Save
+and final readback. Real partial Crypt continuations still offer open fields;
+their final accepted answer must finish without another round question in both
+protection modes. Basic form answers remain skipped. Separate Back/recollection
+and mid-question Cancel cases retain
 the original bytes and remove the owned draft in both protection modes. Native
 choice selection and Next dispatch are exercised in English and German.
 Additional local OAuth cases prove that form defaults leave browser authorization

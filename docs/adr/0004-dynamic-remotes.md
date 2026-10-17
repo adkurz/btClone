@@ -59,29 +59,33 @@ Unknown fields remain preserved. Selectable diagnostics redact every option valu
 When creating a remote with additional provider questions, submit applicable
 visible form options including accepted defaults as rclone's native parameter
 answer overrides. This also covers advanced controls and explicitly selected
-Use default values. Rclone owns question sequencing and matches those overrides
-until the user explicitly chooses to edit advanced configuration. Hidden options
-and inactive variants are excluded. Blank private and required inputs stay
-unanswered so the backend can request them. New definitions may therefore
-explicitly store public defaults
-and empty optional values. Normal creation and existing-definition edits retain
-their changed-values-only contract. Back discards the candidate and recollects
+Use default values. Rclone owns question sequencing and matches those overrides.
+Hidden options and inactive variants are excluded. Blank private and required
+inputs stay unanswered so the backend can request them. New definitions may
+therefore explicitly store public defaults and empty optional values. Normal
+creation and existing-definition edits retain their changed-values-only contract.
+Back discards the candidate and recollects
 the controls on Next; publication still requires explicit Save. No new controls
 or messages are needed in either language.
 
-When the current rclone question is `config_fs_advanced`, answering Yes releases
-the parameter overrides for options marked `Advanced` in the selected binary's
-metadata. Keep them released for the remaining draft lifetime: otherwise rclone
-skips the whole round and asks the same question again, and resubmitting initial
-form values can overwrite continuation edits. The candidate retains its values;
-rclone's native update/edit behavior provides current values as question defaults.
-Secret defaults are still cleared before constructing UI question models.
-Basic form answers remain overrides. Rclone owns field ordering, validation and
-the final repeat-round question; No proceeds to backend setup/review. No provider
-or advanced-field allowlist, generated continuation state or automatic answer is
-introduced. Back/Cancel discard this draft state; Save retains the existing
-identity, consent, revision, protection and readback checks. This corrects the
-empty advanced rounds introduced by form-default reuse (2026-10-17).
+For additional questions, supply rclone's native ephemeral
+`config_fs_advanced=false` answer only when every visible, applicable `Advanced`
+option is covered by a submitted form parameter or a successfully accepted
+continuation answer. Explicit empty optional form values count; metadata defaults
+alone do not. An empty provider selector retains all potentially applicable
+fields. The current answer counts for its request, so rclone can finish the last
+field without another round question. Rejected answers are not retained as
+accepted. Keep only answered option names and the nonsecret provider selector in
+memory, never a second map of private answers. Rclone retains candidate values
+and owns field ordering, validation, backend setup and OAuth questions. Existing
+form overrides remain intact; do not reopen already accepted fields. An open
+advanced field leaves the ordinary Yes/No question available. No provider or
+advanced-field allowlist or generated continuation state is introduced, and the
+ephemeral answer is never stored in the configuration. Secret defaults are still
+cleared before constructing UI question models. Back/Cancel discard the draft;
+Save retains identity, consent, revision, protection and readback checks. This
+2026-10-17 simplification supersedes the earlier behavior that reopened advanced
+fields after Yes and still required a final No.
 
 Verified API basis: selected-version rclone
 [question overrides](https://github.com/rclone/rclone/blob/v1.75.2/fs/backend_config.go)

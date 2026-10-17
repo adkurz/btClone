@@ -28,25 +28,9 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
         opts["all"] = True
     if answer is not None:
         opts.update({"continue": True, "state": setup.state, "result": answer})
-    if (
-        answer == "true"
-        and setup.question
-        and setup.question.option.name == "config_fs_advanced"
-    ):
-        setup.edit_advanced = True
-    # Explicitly opening advanced editing releases those form answer overrides.
-    # Rclone retains the candidate values and supplies them as question defaults.
-    # Keep overrides released for later steps/rounds: resending them would both
-    # skip the questions and overwrite edits made through the continuation.
-    advanced = {o.name for o in setup.provider.options if o.advanced}
-    parameters = {
-        key: value
-        for key, value in setup.parameters.items()
-        if not (setup.edit_advanced and key in advanced)
-    }
     values: dict[str, object] = {
         "name": setup.name,
-        "parameters": parameters,
+        "parameters": setup.parameters_for_step(answer),
         "opt": opts,
     }
     if route == "config/create":
@@ -83,6 +67,8 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
             raw = rc.call(route, values)
     state = text(raw.get("State", ""), 32768)
     error = text(raw.get("Error", ""))
+    if answer is not None and not error:
+        setup.accept_answer(answer)
     if state:
         if service.auth_cancel.is_set():
             raise OperationError(Issue.CANCELLED)

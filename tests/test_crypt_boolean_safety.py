@@ -189,10 +189,13 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
 
 
 @pytest.mark.integration
-def test_real_crypt_continuation_accepts_confirmed_risky_options(configs, monkeypatch):
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_crypt_continuation_accepts_confirmed_risky_options(
+    configs, monkeypatch, mode
+):
     service, remotes, root = ready(
         configs,
-        ConfigProtectionMode.PLAINTEXT,
+        mode,
         ConfigSourceMode.EXPLICIT_PATH,
         monkeypatch,
     )
@@ -217,8 +220,9 @@ def test_real_crypt_continuation_accepts_confirmed_risky_options(configs, monkey
         if result.question is None:
             break
         option = result.question.option
+        assert option.name not in seen, "Completed advanced rounds must not repeat"
         answer = (
-            ("false" if option.name in seen else "true")
+            "true"
             if option.name == "config_fs_advanced"
             else answers.get(option.name, option.default)
         )
@@ -227,6 +231,7 @@ def test_real_crypt_continuation_accepts_confirmed_risky_options(configs, monkey
     assert result.question is None
     assert {"no_data_encryption", "pass_bad_blocks"} <= seen
     fields = service.definitions(service.verified_active())["questions"]
+    assert "config_fs_advanced" not in fields
     assert fields["no_data_encryption"] == fields["pass_bad_blocks"] == "true"
     assert (
         connection(remotes, selected(remotes, "questions")).state
