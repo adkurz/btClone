@@ -15,6 +15,11 @@
 
 ## Unreleased
 
+- Reuse applicable form values and accepted defaults as native rclone answers
+  when creating remotes with additional provider questions. Crypt filename and
+  directory encryption settings no longer repeat during advanced question rounds;
+  blank private/required inputs remain available for provider questions.
+
 - Place Unmount before Edit and Remove in active mount context menus, matching
   the existing Mount-first order for stopped profiles in both languages.
 

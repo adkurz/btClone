@@ -56,6 +56,21 @@ no partial/sanitized URL is substituted. Leaving these fields blank preserves
 the exact original. This corrects the overly broad Sensitive/URI policy on
 2026-10-14; see [focused verification](../REMOTE_EDIT_VALIDATION.md).
 Unknown fields remain preserved. Selectable diagnostics redact every option value.
+When creating a remote with additional provider questions, submit applicable
+visible form options including accepted defaults as rclone's native parameter
+answer overrides. This also covers advanced controls and explicitly selected
+Use default values. Rclone owns question sequencing and matches those overrides
+throughout repeated advanced rounds; there is no backend/option skip list or
+application-generated continuation state. Hidden options and inactive variants
+are excluded. Blank private and required inputs stay unanswered so the backend
+can request them. New definitions may therefore explicitly store public defaults
+and empty optional values. Normal creation and existing-definition edits retain
+their changed-values-only contract. Back discards the candidate and recollects
+the controls on Next; publication still requires explicit Save. No new controls
+or messages are needed in either language.
+Verified API basis: selected-version rclone
+[question overrides](https://github.com/rclone/rclone/blob/v1.75.2/fs/backend_config.go)
+and [parameter handling](https://github.com/rclone/rclone/blob/v1.75.2/fs/config/config.go).
 Credentials/answers travel only in authenticated RC JSON. New passwords use
 `obscure=true`; copied stored fields use `noObscure=true`, avoiding double-obscuring
 and ambiguous base64-password detection. Obscuring is not encryption.

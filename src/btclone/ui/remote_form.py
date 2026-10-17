@@ -260,6 +260,17 @@ class RemoteForm(wx.Dialog):
             if not field.applies_to(self.variant()):
                 continue
             self.invalid_input = input_
+            if self.editor.remote is None and self.ask_all.GetValue():
+                # Rclone uses parameters as native answer overrides during its
+                # entire question loop. Include accepted defaults on creation
+                # so unchanged fields are not asked again. Blank private or
+                # required inputs remain open for the provider to request.
+                value = input_.value()
+                if not value and isinstance(input_.control, wx.Choice):
+                    value = field.default
+                if value or not (field.required or field.secret):
+                    parameters[name] = field.validate(value)
+                continue
             if (
                 self.ask_all.GetValue()
                 and not input_.value()

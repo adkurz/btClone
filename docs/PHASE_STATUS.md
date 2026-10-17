@@ -1,5 +1,54 @@
 # Phase status
 
+## Reuse accepted form defaults in provider questions — 2026-10-17
+
+New-remote forms with additional provider questions now pass applicable values,
+including unchanged defaults and optional empty values, as rclone's native answer
+overrides. Rclone reuses them across repeated advanced rounds without a Crypt or
+option skip list. Use default resolves through metadata; deliberately cleared
+text fields retain their meaning. Blank private/required inputs remain available
+for questions. Hidden/inactive options are excluded. Ordinary creation and edits
+retain their changed-values-only behavior. Accepted defaults may be explicitly
+stored in new definitions; see ADR 0004. Candidate-only preparation, Crypt consent,
+Back/Cancel, explicit Save, source/revision/protection checks and credential
+delivery are retained. No native controls or messages changed. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification with CPython 3.15.0, wxPython 4.3.2 and external rclone 1.75.2:
+
+- `uv run --locked python scripts/check.py --quick` passed Ruff lint/format,
+  strict Pyright, rclone policy, validation/compilation of 513 German messages,
+  **795 fast tests** (34.09s) and Bandit (no medium/high findings).
+- `uv run --locked pytest -x -vv --no-cov -o faulthandler_timeout=45
+  tests/test_remote_question_defaults_native.py` passed its initial **14 cases**
+  (249.69s): generic English/German forms and real Crypt changed/default settings
+  across every source/protection combination, repeated advanced rounds, Back,
+  recollection, explicit Save and preservation of unrelated definitions.
+- `uv run --locked pytest -x -vv --no-cov -o faulthandler_timeout=45
+  tests/test_remote_question_defaults_native.py tests/test_remote_assistant.py
+  tests/test_remote_setup_native.py -k
+  'not test_real_crypt_questions_keep_form_values_without_repeating_them'`
+  passed **38 cases** (173.08s), including added real local OAuth continuations
+  with additional questions in both protection modes, navigation/focus,
+  cancellation, external writes, expiry, retries and secret-safe errors.
+- After distinguishing cleared text from Use default,
+  `uv run --locked pytest -q --no-cov
+  tests/test_remote_question_defaults_native.py -k collects` passed both final
+  English/German regressions (0.70s); the final quick check above also passed.
+- `uv run --locked pytest -q --no-cov tests/test_phase5_password_steps.py
+  tests/test_crypt_boolean_safety.py` passed **16 real integration cases**
+  (344.60s), including FTP authentication, Crypt content, imported Boolean
+  spellings, risky settings/consent and failed password encoding.
+- `git diff --check` passed. Sandbox uv-cache access failed; the complete checks
+  above ran successfully on the host. Logs: `target/remote-question-defaults-quick-final.log`,
+  `target/remote-question-defaults-native-host.log`,
+  `target/remote-question-defaults-assistant.log`,
+  `target/remote-question-defaults-cleared-inputs.log` and
+  `target/remote-question-defaults-integration.log`.
+
+Full coverage/dependency audit, fresh packaging, manual keyboard/NVDA/JAWS,
+scaling/high contrast and live-account acceptance were not rerun.
+
 ## Unmount-first context menus — 2026-10-17
 
 Active mount context menus now place Unmount before Edit and Remove, matching

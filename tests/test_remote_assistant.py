@@ -299,7 +299,12 @@ def test_provider_questions_can_defer_required_input(app):
     try:
         form.ask_all.SetValue(True)
         form.collect()
-        assert form.parameters == {}
+        assert form.parameters == {
+            "user": "",
+            "port": "443",
+            "no_check_certificate": "false",
+        }
+        assert "url" not in form.parameters and "pass" not in form.parameters
         form.ask_all.SetValue(False)
         with pytest.raises(OperationError):
             form.collect()

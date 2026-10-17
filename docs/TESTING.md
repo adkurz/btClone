@@ -91,6 +91,17 @@ confirmations, and CRUD across all source/protection modes. Include
 confirmation boundary; they verify that creation/editing/authorization still use
 explicit Save without repeated configuration consent.
 
+For additional provider questions, select
+`tests/test_remote_question_defaults_native.py`, `tests/test_remote_assistant.py`,
+`tests/test_remote_setup_native.py`, `tests/test_phase5_password_steps.py` and
+`tests/test_crypt_boolean_safety.py`. The question-default regressions check
+metadata-driven applicable/default/empty values, deferred private/required inputs,
+invalid edits and both languages. Real-rclone Crypt cases cover every source and
+protection mode, changed/unchanged filename settings, repeated advanced rounds,
+Back/recollection, unchanged original bytes until Save and unrelated definitions.
+Additional local OAuth cases prove that form defaults leave browser authorization
+and explicit Save intact in both protection modes.
+
 For rename-name initialization, `tests/test_remote_native.py` also checks that
 the real native text field contains the selected name, remains editable and
 passes the changed name to a real committed rename in English/German and both
