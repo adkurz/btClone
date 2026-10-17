@@ -108,7 +108,6 @@ class MountForm(wx.Dialog):
                 _("Custom"),
             ],
         )
-        self.preset.SetSelection(3 if profile else 1)
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
         layout.Add(wx.StaticText(body, label=_("VFS &cache mode")), 0, wx.ALL, 10)
         self.cache_mode = wx.Choice(body, choices=[m.value for m in CacheMode])
@@ -192,15 +191,27 @@ class MountForm(wx.Dialog):
             dialog.Destroy()
 
     def apply_vfs(self, settings: VfsSettings) -> None:
+        """Fill every VFS control without emitting user-edit text events.
+
+        Persisted values are authoritative, including for profiles saved before
+        preset recognition existed. Derive the label from the complete settings
+        rather than storing a second, potentially contradictory preset identity.
+        """
         self.cache_mode.SetSelection(list(CacheMode).index(settings.cache_mode))
         self.read_only.SetValue(settings.read_only)
         for key, value in asdict(settings).items():
             if key in self.fields:
                 self.fields[key].ChangeValue(str(value))
+        self.preset.SetSelection(
+            next(
+                (i for i, preset in enumerate(PRESETS.values()) if preset == settings),
+                len(PRESETS),
+            )
+        )
 
     def choose_preset(self, event: wx.Event) -> None:
         index = self.preset.GetSelection()
-        if index < 3:
+        if 0 <= index < len(PRESETS):
             self.apply_vfs(tuple(PRESETS.values())[index])
 
     def save(self, event: wx.Event) -> None:

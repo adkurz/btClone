@@ -23,6 +23,11 @@ them against production configurations, cloud accounts or caches. The full uncha
 gate remains required for phase evidence. See [Phase 6 verification](PHASE6_VALIDATION.md).
 The status regressions also exercise actual native cache handles and their release,
 unknown probes, retained upload counters, and English/German table/Details/focus.
+For VFS preset changes, also select `tests/test_mount_presets_native.py`. It checks
+every directed preset transition, all visible VFS values, native edit events,
+focus preservation, modal Save, reconstructed SQLite stores and reopened forms
+in English/German. Custom values, invalid edits, cancellation and unselected
+choice events are covered using disposable profiles, without production data.
 For interrupted profile reconstruction and confirmed resume, also select
 `tests/test_mount_restart.py` and `tests/test_mount_restart_native.py`. The former
 terminates a disposable child manager while a real VFS write is queued and proves

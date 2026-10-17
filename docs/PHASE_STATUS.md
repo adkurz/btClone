@@ -1,5 +1,25 @@
 # Phase status
 
+## VFS preset editor correction — 2026-10-17
+
+Existing mount profiles now display the preset matching their complete saved VFS
+settings. Preset changes replace every visible VFS field through the same native
+update path; manual custom values, validation, cancellation and keyboard focus
+are retained. Existing profiles require no schema migration. Actual settings
+remain the persisted authority and apply on the next launch. Native labels,
+English/German messages and mount safety boundaries are unchanged.
+See [cause, regression coverage and acceptance limits](VFS_PRESET_VALIDATION.md).
+This is a focused Phase 6 correction; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+The final locked quick gate passed **787 fast tests and 33 selected native
+tests**, including all 32 new preset regressions and the unchanged repeat of
+the failed mount case. Ruff, strict Pyright, policy/catalog validation and
+compilation (518 messages), and Bandit (zero medium/high findings) passed.
+The preceding broader selection passed 125 cases with one native focus failure
+after unmount; its cause remains unestablished and that run is not green.
+Full coverage/audit, fresh packaging and manual accessibility were not rerun.
+
 ## Remote Details after unmount correction — 2026-10-17
 
 The last clean unmount now delivers its already-validated configuration view

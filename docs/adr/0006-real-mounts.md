@@ -157,3 +157,13 @@ invalidates revision-bound test results and clears rows for nonready views.
 Only the final clean stop reloads; blocked, forced and nonfinal stops retain their
 existing safety behavior. Secrets never enter the queued public view. See
 [focused verification](../MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
+
+## VFS preset recognition — 2026-10-17
+
+The complete validated VFS settings remain the only persisted preset authority.
+The editor recognizes exact preset matches when reopening existing profiles;
+nonmatching combinations display Custom. One event-free application path fills
+every VFS control and its matching preset label. This avoids contradictory
+preset metadata and needs no schema migration. Manual changes remain explicit
+Custom edits until another preset is selected or the profile is reopened.
+See [focused verification](../VFS_PRESET_VALIDATION.md).

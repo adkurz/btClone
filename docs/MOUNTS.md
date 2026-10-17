@@ -14,7 +14,13 @@ return to its original binding or explicitly edit the stopped profile. Deleting 
 remote requires removal of its referencing profiles. Both unencrypted and encrypted
 configurations work in place. Only encrypted configurations use the unlock helper.
 
-VFS presets populate visible settings; custom changes are saved and used on the
+VFS presets replace all visible VFS settings, including cache mode, read-only,
+limits, intervals, buffer and read ahead. Save records these actual values;
+reopening recognizes a preset only when every saved VFS value matches it.
+Other combinations display **Custom** and retain their individual values.
+This also works for previously saved profiles without a database migration.
+Manual VFS edits mark the form **Custom**; choosing **Custom** itself preserves
+the current values. Cancel discards form changes. Saved changes apply on the
 next launch. Full cache supports read ahead; other modes reject a nonzero read-ahead
 value. Units are MiB and seconds. Cache limits are soft: open files and pending
 uploads may exceed them. The root must satisfy the app's private local NTFS storage

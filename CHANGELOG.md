@@ -15,6 +15,11 @@
 
 ## Unreleased
 
+- Recognize saved VFS presets from all persisted settings when reopening a mount
+  profile, instead of always displaying Custom. Keep every visible VFS field in
+  sync on preset changes and preserve custom settings and cancellation. Add
+  English/German native preset transition, durable readback and validation tests.
+
 - Refresh the visible configuration and remote rows together after the last
   clean unmount, including configuration changes made by rclone while mounted.
   Deliver the validated revision before remount or other completion actions;
