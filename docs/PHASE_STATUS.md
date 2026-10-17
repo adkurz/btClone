@@ -1,5 +1,28 @@
 # Phase status
 
+## Plain-language stop confirmations — 2026-10-17
+
+Simplify the English/German unmount, force-stop and exit confirmations. Ask users
+to save changes and close affected files/programs, then explain the action and
+why unfinished or uncertain uploads keep the mount/application active. Keep the
+forced-stop data-loss warning and retained-cache recovery information. Native
+dialogs and their default refusal, stop predicates and recovery behavior are
+unchanged. Only presentation and localization change; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_native.py tests/test_mount_status.py tests/test_mount_boundaries.py`
+passed Ruff, strict Pyright, policy/catalog validation and compilation (518
+messages), and all 787 fast tests. The additional selection had 83 passes and two
+failures in `test_native_mount_profile_worker_and_exit`: the default/plaintext/en
+case failed its focus assertion at line 206 after remote Details; the
+default/encrypted/en case failed its focus assertion at line 144 after mount
+startup, before the stop dialog. Their cause is unestablished; this run is not
+green. No focus code or assertions were changed. Separately,
+`uv run --locked bandit -r src -ll` passed with no medium/high findings, and
+`git diff --check` passed. Manual keyboard/NVDA/JAWS, scaling/high contrast,
+packaging, full coverage and dependency-audit checks were not rerun.
+
 ## General purpose full cache preset — 2026-10-17
 
 The General purpose VFS preset and new mount forms now select full caching.

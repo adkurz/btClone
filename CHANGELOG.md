@@ -15,6 +15,10 @@
 
 ## Unreleased
 
+- Simplify English/German unmount, force-stop and exit confirmations with plain
+  instructions and clear consequences. Retain native dialogs, default refusal,
+  upload/cache safety checks and the explicit forced-stop data-loss warning.
+
 - Use full VFS caching for the General purpose preset and new mount forms,
   caching reads as well as writes. Preserve saved profile values and the
   Conservative and Read-only presets.

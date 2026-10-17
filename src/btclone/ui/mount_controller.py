@@ -279,7 +279,7 @@ class MountController:
             self.owner.frame,
             self._("Unmount safely"),
             self._(
-                "Close every application and file using this mount before continuing. Rclone cannot prove that other applications have stopped writing. Unmount only after you have closed them; pending, failed or unknown write-back blocks normal stop. Caches are retained."
+                "Save your changes and close all files and programs using this mount.\n\nUnmount now? If changes have not finished uploading or their status is unclear, the mount stays active."
             ),
         ):
             return
@@ -312,7 +312,7 @@ class MountController:
             self.owner.frame,
             self._("Force stop — risk of data loss"),
             self._(
-                "Force stop terminates only this owned mount process. Open or pending writes may not reach the backend. Caches are preserved and automatic reuse is blocked for recovery. Continue only if you accept this risk."
+                "Force stop this mount? Changes that have not been uploaded may be lost. Locally cached files are kept for recovery."
             ),
         ):
             self.owner.submit(
@@ -382,7 +382,7 @@ class MountController:
             self.owner.frame,
             self._("Stop mounts and exit"),
             self._(
-                "Close all applications and files using the mounts. Stop all owned mounts and exit? Pending, failed or unknown write-back keeps the application open. Cancel keeps every mount running."
+                "Save your changes and close all files and programs using the mounts.\n\nStop all mounts and exit? If changes have not finished uploading or their status is unclear, btClone stays open."
             ),
         ):
             return False

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 19:34+0200\n"
+"POT-Creation-Date: 2026-10-17 14:17+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:173 ui/controller.py:531
+#: main.py:173 ui/controller.py:543
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:178 ui/controller.py:534
+#: main.py:178 ui/controller.py:546
 msgid "Details"
 msgstr "Details"
 
@@ -650,50 +650,50 @@ msgstr ""
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:290 ui/frame.py:119
+#: ui/controller.py:302 ui/frame.py:119
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:382
+#: ui/controller.py:394
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:416
+#: ui/controller.py:428
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:439
+#: ui/controller.py:451
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:440
+#: ui/controller.py:452
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:459
+#: ui/controller.py:471
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:460
+#: ui/controller.py:472
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:494
+#: ui/controller.py:506
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 "Einstellungen gespeichert. Schließen und öffnen Sie die Anwendung erneut,"
 " um die Sprache anzuwenden."
 
-#: ui/controller.py:533
+#: ui/controller.py:545
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:548
+#: ui/controller.py:560
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:550
+#: ui/controller.py:562
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -705,7 +705,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:553
+#: ui/controller.py:565
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -721,11 +721,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:555
+#: ui/controller.py:567
 msgid "Keyboard shortcuts"
 msgstr "Tastenkombinationen"
 
-#: ui/controller.py:570
+#: ui/controller.py:582
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1862,20 +1862,20 @@ msgstr ""
 
 #: ui/mount_controller.py:280
 msgid "Unmount safely"
-msgstr "Kontrolliert aushängen"
+msgstr "Einbindung trennen"
 
 #: ui/mount_controller.py:282
 msgid ""
-"Close every application and file using this mount before continuing. "
-"Rclone cannot prove that other applications have stopped writing. Unmount"
-" only after you have closed them; pending, failed or unknown write-back "
-"blocks normal stop. Caches are retained."
+"Save your changes and close all files and programs using this mount.\n"
+"\n"
+"Unmount now? If changes have not finished uploading or their status is "
+"unclear, the mount stays active."
 msgstr ""
-"Schließen Sie vor dem Fortfahren alle Anwendungen und Dateien, die diese "
-"Einbindung verwenden. Rclone kann nicht nachweisen, dass andere "
-"Anwendungen nicht mehr schreiben. Hängen Sie erst nach dem Schließen aus."
-" Ausstehende, fehlgeschlagene oder unbekannte Schreibvorgänge blockieren "
-"normales Stoppen. Zwischenspeicher bleiben erhalten."
+"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und Programme, "
+"die diese Einbindung verwenden.\n"
+"\n"
+"Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen wurden "
+"oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
 #: ui/mount_controller.py:313
 msgid "Force stop — risk of data loss"
@@ -1883,15 +1883,12 @@ msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
 #: ui/mount_controller.py:315
 msgid ""
-"Force stop terminates only this owned mount process. Open or pending "
-"writes may not reach the backend. Caches are preserved and automatic "
-"reuse is blocked for recovery. Continue only if you accept this risk."
+"Force stop this mount? Changes that have not been uploaded may be lost. "
+"Locally cached files are kept for recovery."
 msgstr ""
-"Erzwungenes Stoppen beendet nur diesen eigenen Einbindungsprozess. Offene"
-" oder ausstehende Schreibvorgänge erreichen möglicherweise das Ziel "
-"nicht. Zwischenspeicher bleiben erhalten; automatische Wiederverwendung "
-"wird zur Wiederherstellung gesperrt. Fahren Sie nur fort, wenn Sie dieses"
-" Risiko akzeptieren."
+"Stoppen dieser Einbindung erzwingen? Noch nicht hochgeladene Änderungen "
+"können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
+"Wiederherstellung erhalten."
 
 #: ui/mount_controller.py:360
 msgid "Mount details"
@@ -1915,14 +1912,16 @@ msgstr "Einbindungen stoppen und beenden"
 
 #: ui/mount_controller.py:385
 msgid ""
-"Close all applications and files using the mounts. Stop all owned mounts "
-"and exit? Pending, failed or unknown write-back keeps the application "
-"open. Cancel keeps every mount running."
+"Save your changes and close all files and programs using the mounts.\n"
+"\n"
+"Stop all mounts and exit? If changes have not finished uploading or their"
+" status is unclear, btClone stays open."
 msgstr ""
-"Schließen Sie alle Anwendungen und Dateien, die Einbindungen verwenden. "
-"Alle eigenen Einbindungen stoppen und beenden? Bei ausstehenden, "
-"fehlgeschlagenen oder unbekannten Schreibvorgängen bleibt die Anwendung "
-"geöffnet. Abbrechen lässt alle Einbindungen weiterlaufen."
+"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und Programme, "
+"die die Einbindungen verwenden.\n"
+"\n"
+"Alle Einbindungen stoppen und btClone beenden? Solange Änderungen noch nicht "
+"hochgeladen wurden oder ihr Status unklar ist, bleibt btClone geöffnet."
 
 #: ui/mount_controller.py:401
 msgid ""
@@ -2000,55 +1999,55 @@ msgstr "Schreibgeschützt"
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: ui/mount_form.py:113
+#: ui/mount_form.py:112
 msgid "VFS &cache mode"
 msgstr "VFS-&Cachemodus"
 
-#: ui/mount_form.py:116
+#: ui/mount_form.py:115
 msgid "Read-&only filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
-#: ui/mount_form.py:120
+#: ui/mount_form.py:119
 msgid "Private cache &directory (empty for application default)"
 msgstr "Privates Cache&verzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:124
+#: ui/mount_form.py:123
 msgid "Cache maximum size (MiB)"
 msgstr "Maximale Cachegröße (MiB)"
 
-#: ui/mount_form.py:125
+#: ui/mount_form.py:124
 msgid "Cache maximum age (seconds)"
 msgstr "Maximales Cachealter (Sekunden)"
 
-#: ui/mount_form.py:126
+#: ui/mount_form.py:125
 msgid "Minimum free disk space (MiB)"
 msgstr "Minimaler freier Speicherplatz (MiB)"
 
-#: ui/mount_form.py:127
+#: ui/mount_form.py:126
 msgid "Cache cleanup interval (seconds)"
 msgstr "Cachebereinigungsintervall (Sekunden)"
 
-#: ui/mount_form.py:128
+#: ui/mount_form.py:127
 msgid "Write-back delay (seconds)"
 msgstr "Verzögerung vor dem Hochladen (Sekunden)"
 
-#: ui/mount_form.py:129
+#: ui/mount_form.py:128
 msgid "Directory cache duration (seconds)"
 msgstr "Verzeichniscachedauer (Sekunden)"
 
-#: ui/mount_form.py:130
+#: ui/mount_form.py:129
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr "Pollingintervall der Verbindung (Sekunden; 0 deaktiviert)"
 
-#: ui/mount_form.py:131
+#: ui/mount_form.py:130
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr "Puffer je geöffneter Datei (MiB; maximal 1024)"
 
-#: ui/mount_form.py:132
+#: ui/mount_form.py:131
 msgid "Read ahead (MiB; full cache only)"
 msgstr "Vorauslesen (MiB; nur vollständiger Cache)"
 
-#: ui/mount_form.py:150
+#: ui/mount_form.py:149
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
@@ -2059,13 +2058,13 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:180
+#: ui/mount_form.py:179
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 "Wählen Sie den vorhandenen übergeordneten Ordner und ergänzen Sie im "
 "Zielpfad einen neuen Ordnernamen."
 
-#: ui/mount_form.py:239
+#: ui/mount_form.py:250
 msgid ""
 "Review the profile, target and numeric VFS settings. Folder targets "
 "require fixed disk mode. Values must be nonnegative integers; cache "
@@ -2076,7 +2075,7 @@ msgstr ""
 "sein; das Cachebereinigungsintervall muss mindestens eine Sekunde "
 "betragen."
 
-#: ui/mount_form.py:241
+#: ui/mount_form.py:252
 msgid "Invalid mount profile"
 msgstr "Ungültiges Einbindungsprofil"
 
@@ -3321,4 +3320,55 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 #~ " Bewahren Sie mounts.sqlite3 und den "
 #~ "Zwischenspeicher zur Prüfung der "
 #~ "Wiederherstellung auf."
+
+#~ msgid ""
+#~ "Close every application and file using"
+#~ " this mount before continuing. Rclone "
+#~ "cannot prove that other applications "
+#~ "have stopped writing. Unmount only after"
+#~ " you have closed them; pending, "
+#~ "failed or unknown write-back blocks "
+#~ "normal stop. Caches are retained."
+#~ msgstr ""
+#~ "Schließen Sie vor dem Fortfahren alle"
+#~ " Anwendungen und Dateien, die diese "
+#~ "Einbindung verwenden. Rclone kann nicht "
+#~ "nachweisen, dass andere Anwendungen nicht "
+#~ "mehr schreiben. Hängen Sie erst nach "
+#~ "dem Schließen aus. Ausstehende, "
+#~ "fehlgeschlagene oder unbekannte Schreibvorgänge "
+#~ "blockieren normales Stoppen. Zwischenspeicher "
+#~ "bleiben erhalten."
+
+#~ msgid ""
+#~ "Force stop terminates only this owned"
+#~ " mount process. Open or pending "
+#~ "writes may not reach the backend. "
+#~ "Caches are preserved and automatic reuse"
+#~ " is blocked for recovery. Continue "
+#~ "only if you accept this risk."
+#~ msgstr ""
+#~ "Erzwungenes Stoppen beendet nur diesen "
+#~ "eigenen Einbindungsprozess. Offene oder "
+#~ "ausstehende Schreibvorgänge erreichen möglicherweise"
+#~ " das Ziel nicht. Zwischenspeicher bleiben"
+#~ " erhalten; automatische Wiederverwendung wird "
+#~ "zur Wiederherstellung gesperrt. Fahren Sie "
+#~ "nur fort, wenn Sie dieses Risiko "
+#~ "akzeptieren."
+
+#~ msgid ""
+#~ "Close all applications and files using"
+#~ " the mounts. Stop all owned mounts"
+#~ " and exit? Pending, failed or unknown"
+#~ " write-back keeps the application "
+#~ "open. Cancel keeps every mount running."
+#~ msgstr ""
+#~ "Schließen Sie alle Anwendungen und "
+#~ "Dateien, die Einbindungen verwenden. Alle "
+#~ "eigenen Einbindungen stoppen und beenden? "
+#~ "Bei ausstehenden, fehlgeschlagenen oder "
+#~ "unbekannten Schreibvorgängen bleibt die "
+#~ "Anwendung geöffnet. Abbrechen lässt alle "
+#~ "Einbindungen weiterlaufen."
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 19:34+0200\n"
+"POT-Creation-Date: 2026-10-17 14:17+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:173 ui/controller.py:531
+#: main.py:173 ui/controller.py:543
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:178 ui/controller.py:534
+#: main.py:178 ui/controller.py:546
 msgid "Details"
 msgstr ""
 
@@ -547,48 +547,48 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:290 ui/frame.py:119
+#: ui/controller.py:302 ui/frame.py:119
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:382
+#: ui/controller.py:394
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:416
+#: ui/controller.py:428
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:439
+#: ui/controller.py:451
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:440
+#: ui/controller.py:452
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:459
+#: ui/controller.py:471
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:460
+#: ui/controller.py:472
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:494
+#: ui/controller.py:506
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 
-#: ui/controller.py:533
+#: ui/controller.py:545
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:548
+#: ui/controller.py:560
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:550
+#: ui/controller.py:562
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -596,7 +596,7 @@ msgid ""
 " and errors."
 msgstr ""
 
-#: ui/controller.py:553
+#: ui/controller.py:565
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -606,11 +606,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:555
+#: ui/controller.py:567
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:570
+#: ui/controller.py:582
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1507,10 +1507,10 @@ msgstr ""
 
 #: ui/mount_controller.py:282
 msgid ""
-"Close every application and file using this mount before continuing. "
-"Rclone cannot prove that other applications have stopped writing. Unmount"
-" only after you have closed them; pending, failed or unknown write-back "
-"blocks normal stop. Caches are retained."
+"Save your changes and close all files and programs using this mount.\n"
+"\n"
+"Unmount now? If changes have not finished uploading or their status is "
+"unclear, the mount stays active."
 msgstr ""
 
 #: ui/mount_controller.py:313
@@ -1519,9 +1519,8 @@ msgstr ""
 
 #: ui/mount_controller.py:315
 msgid ""
-"Force stop terminates only this owned mount process. Open or pending "
-"writes may not reach the backend. Caches are preserved and automatic "
-"reuse is blocked for recovery. Continue only if you accept this risk."
+"Force stop this mount? Changes that have not been uploaded may be lost. "
+"Locally cached files are kept for recovery."
 msgstr ""
 
 #: ui/mount_controller.py:360
@@ -1544,9 +1543,10 @@ msgstr ""
 
 #: ui/mount_controller.py:385
 msgid ""
-"Close all applications and files using the mounts. Stop all owned mounts "
-"and exit? Pending, failed or unknown write-back keeps the application "
-"open. Cancel keeps every mount running."
+"Save your changes and close all files and programs using the mounts.\n"
+"\n"
+"Stop all mounts and exit? If changes have not finished uploading or their"
+" status is unclear, btClone stays open."
 msgstr ""
 
 #: ui/mount_controller.py:401
@@ -1623,73 +1623,73 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: ui/mount_form.py:113
+#: ui/mount_form.py:112
 msgid "VFS &cache mode"
 msgstr ""
 
-#: ui/mount_form.py:116
+#: ui/mount_form.py:115
 msgid "Read-&only filesystem"
 msgstr ""
 
-#: ui/mount_form.py:120
+#: ui/mount_form.py:119
 msgid "Private cache &directory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:124
+#: ui/mount_form.py:123
 msgid "Cache maximum size (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:125
+#: ui/mount_form.py:124
 msgid "Cache maximum age (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:126
+#: ui/mount_form.py:125
 msgid "Minimum free disk space (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:127
+#: ui/mount_form.py:126
 msgid "Cache cleanup interval (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:128
+#: ui/mount_form.py:127
 msgid "Write-back delay (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:129
+#: ui/mount_form.py:128
 msgid "Directory cache duration (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:130
+#: ui/mount_form.py:129
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr ""
 
-#: ui/mount_form.py:131
+#: ui/mount_form.py:130
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr ""
 
-#: ui/mount_form.py:132
+#: ui/mount_form.py:131
 msgid "Read ahead (MiB; full cache only)"
 msgstr ""
 
-#: ui/mount_form.py:150
+#: ui/mount_form.py:149
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:180
+#: ui/mount_form.py:179
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 
-#: ui/mount_form.py:239
+#: ui/mount_form.py:250
 msgid ""
 "Review the profile, target and numeric VFS settings. Folder targets "
 "require fixed disk mode. Values must be nonnegative integers; cache "
 "cleanup must be at least one second."
 msgstr ""
 
-#: ui/mount_form.py:241
+#: ui/mount_form.py:252
 msgid "Invalid mount profile"
 msgstr ""
 
