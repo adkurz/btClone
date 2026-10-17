@@ -131,7 +131,7 @@ class MountForm(wx.Dialog):
             ("read_ahead_mib", _("Read ahead (MiB; full cache only)")),
         ):
             text(key, caption, "")
-        self.apply_vfs(profile.vfs if profile else VfsSettings())
+        self.apply_vfs(profile.vfs if profile else PRESETS["general"])
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
         for key in asdict(VfsSettings()):
             if key in self.fields:

@@ -15,7 +15,11 @@ remote requires removal of its referencing profiles. Both unencrypted and encryp
 configurations work in place. Only encrypted configurations use the unlock helper.
 
 VFS presets replace all visible VFS settings, including cache mode, read-only,
-limits, intervals, buffer and read ahead. Save records these actual values;
+limits, intervals, buffer and read ahead. **General purpose**, selected for new
+profiles, uses **full** to cache reads as well as writes. Conservative retains
+**writes** and Read-only retains **off**. Existing profiles keep their saved
+cache mode; an older General purpose profile using writes displays **Custom**
+until its settings match a current preset. Save records these actual values;
 reopening recognizes a preset only when every saved VFS value matches it.
 Other combinations display **Custom** and retain their individual values.
 This also works for previously saved profiles without a database migration.

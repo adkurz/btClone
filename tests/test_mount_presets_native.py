@@ -54,7 +54,7 @@ def choose(form, control, selection, event_type):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("initial", [*PRESETS.values(), CUSTOM])
+@pytest.mark.parametrize("initial", [*PRESETS.values(), CUSTOM, VfsSettings()])
 def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
@@ -112,11 +112,14 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
     form = MountForm(None, Translation(language), (remote,), selected=remote)
     try:
         assert form.preset.GetSelection() == 1
+        assert form.cache_mode.GetStringSelection() == "full"
+        args = PRESETS["general"].arguments()
+        assert args[args.index("--vfs-cache-mode") + 1] == "full"
         if field == "cache_mode":
             choose(
                 form,
                 form.cache_mode,
-                list(CacheMode).index(CacheMode.FULL),
+                list(CacheMode).index(CacheMode.WRITES),
                 wx.wxEVT_CHOICE,
             )
         elif field == "read_only":
@@ -140,12 +143,13 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("settings", [CUSTOM, VfsSettings()])
 def test_custom_profile_save_and_invalid_edit_cancel(
-    app, workspace, monkeypatch, language
+    app, workspace, monkeypatch, language, settings
 ):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
-        str(uuid4()), remote.config_id, remote.remote_id, "fixture", vfs=CUSTOM
+        str(uuid4()), remote.config_id, remote.remote_id, "fixture", vfs=settings
     )
     translation = Translation(language)
     with ThreadPoolExecutor(max_workers=1) as worker:
@@ -154,7 +158,7 @@ def test_custom_profile_save_and_invalid_edit_cancel(
         form = MountForm(None, translation, (remote,), profile)
         try:
             assert form.preset.GetSelection() == 3
-            assert_settings(form, CUSTOM)
+            assert_settings(form, settings)
             wx.CallAfter(form.save, wx.CommandEvent())
             assert form.ShowModal() == wx.ID_OK
             assert form.result == profile
@@ -170,7 +174,7 @@ def test_custom_profile_save_and_invalid_edit_cancel(
         monkeypatch.setattr(wx, "MessageBox", lambda *args: errors.append(args))
         try:
             assert form.preset.GetSelection() == 3
-            assert_settings(form, CUSTOM)
+            assert_settings(form, settings)
             choose(form, form.preset, 1, wx.wxEVT_CHOICE)
             form.fields["cache_poll_s"].SetValue("0")
             form.save(wx.CommandEvent())

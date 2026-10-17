@@ -91,7 +91,7 @@ PRESETS = {
     "conservative": VfsSettings(
         cache_mode=CacheMode.WRITES, buffer_mib=4, write_back_s=1
     ),
-    "general": VfsSettings(),
+    "general": VfsSettings(cache_mode=CacheMode.FULL),
     "readonly": VfsSettings(cache_mode=CacheMode.OFF, read_only=True, buffer_mib=4),
 }
 

@@ -1,5 +1,25 @@
 # Phase status
 
+## General purpose full cache preset — 2026-10-17
+
+The General purpose VFS preset and new mount forms now select full caching.
+Conservative remains writes and Read-only remains off; all numeric settings
+retain their previous values. Saved profiles retain their explicit cache modes,
+including older General purpose profiles using writes, which now display Custom.
+No migration or running-mount update is performed. Existing cache limits,
+security boundaries, native labels and English/German messages are unchanged.
+Phase 6 remains **Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_presets_native.py tests/test_mount_boundaries.py` passed:
+787 fast tests and 84 selected native/boundary cases. The native cases verify
+full caching in new English/German forms, serialized rclone flags, preset
+transitions and unchanged saved writes profiles through SQLite reconstruction,
+Save and cancellation. Ruff, strict Pyright, policy/catalog validation and
+compilation (518 messages), and Bandit (zero medium/high findings) passed.
+Full coverage/audit, fresh packaging, live cloud performance and manual
+keyboard/NVDA/JAWS acceptance were not rerun for this focused preset change.
+
 ## VFS preset editor correction — 2026-10-17
 
 Existing mount profiles now display the preset matching their complete saved VFS

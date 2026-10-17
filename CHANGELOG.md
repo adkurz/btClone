@@ -15,6 +15,10 @@
 
 ## Unreleased
 
+- Use full VFS caching for the General purpose preset and new mount forms,
+  caching reads as well as writes. Preserve saved profile values and the
+  Conservative and Read-only presets.
+
 - Recognize saved VFS presets from all persisted settings when reopening a mount
   profile, instead of always displaying Custom. Keep every visible VFS field in
   sync on preset changes and preserve custom settings and cancellation. Add
