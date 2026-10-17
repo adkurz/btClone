@@ -129,6 +129,7 @@ class RemoteWorkflows:
                 self._("Duplicate remote")
                 if action == "duplicate"
                 else self._("Rename remote"),
+                value=remote.name if action == "rename" else "",
             )
             try:
                 if dialog.ShowModal() != wx.ID_OK:

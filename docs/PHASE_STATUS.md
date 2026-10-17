@@ -1,5 +1,32 @@
 # Phase status
 
+## Prefilled remote rename — 2026-10-17
+
+The native rename dialog now starts with the selected remote's current name in
+its editable text field. Accepting uses the edited value; cancelling after editing
+performs no configuration write. Duplication still starts with an empty name.
+Existing English/German labels, native controls, dependency review and write
+safeguards are retained; no new translation strings are needed. Regression
+coverage checks the real native field and committed rename in both languages and
+both protection modes. This is a focused correction; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_native.py` passed Ruff lint/format, strict Pyright, policy/catalog
+validation and compilation (514 German messages), and 795 fast tests. Five of six
+native cases passed; the encrypted English workflow confirmed the rename but
+failed a later existing `wx.Window.FindFocus()` assertion after context-menu reload.
+The unchanged case passed in isolation with `uv run --locked pytest -q --no-cov
+'tests/test_remote_native.py::test_native_real_remote_workflows[encrypted-en]'`
+(35.88 seconds). `uv run --locked bandit -r src -ll` found no medium/high issues;
+`git diff --check` passed. The combined run is not recorded as a clean pass because
+of that focus failure. Evidence: `target/remote-rename-prefill-check.log` and
+`target/remote-rename-prefill-rerun.log`. An earlier test attempt incorrectly
+skipped native value transfer in its injected OK response; the test now invokes
+the same validator transfer as the real dialog. Production focus checks and
+rename safeguards were not weakened. Manual keyboard/NVDA/JAWS, scaling/high
+contrast, fresh packaging, full coverage and dependency audit were not rerun.
+
 ## Routine remote action confirmations — 2026-10-17
 
 Duplicate and rename now update the selected configuration without the redundant

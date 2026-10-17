@@ -94,18 +94,35 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         lambda dialog: next(i for i, p in enumerate(providers) if p.name == "local"),
     )
     monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", lambda dialog: wx.ID_OK)
-    monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_OK)
-    monkeypatch.setattr(
-        wx.TextEntryDialog,
-        "GetValue",
-        lambda dialog: (
-            str(root)
-            if dialog.GetTitle() == frame.translation.gettext("Read-only remote test")
-            else "native-copy"
-            if dialog.GetTitle() == frame.translation.gettext("Duplicate remote")
-            else "native-renamed"
-        ),
-    )
+
+    def enter_name(dialog):
+        if dialog.GetTitle() == frame.translation.gettext("Rename remote"):
+            assert dialog.GetValue() == panel.selected().name
+            text = next(
+                child
+                for child in dialog.GetChildren()
+                if isinstance(child, wx.TextCtrl)
+            )
+            assert text.IsEditable()
+            text.SetSelection(-1, -1)
+            text.WriteText("native-renamed")
+            assert text.GetValue() == "native-renamed"
+            # The injected modal response must transfer the native edit value
+            # just as the dialog's real OK handler does.
+            assert dialog.TransferDataFromWindow()
+            assert dialog.GetValue() == "native-renamed"
+        else:
+            if dialog.GetTitle() == frame.translation.gettext("Duplicate remote"):
+                assert dialog.GetValue() == ""
+            dialog.SetValue(
+                str(root)
+                if dialog.GetTitle()
+                == frame.translation.gettext("Read-only remote test")
+                else "native-copy"
+            )
+        return wx.ID_OK
+
+    monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", enter_name)
 
     show_modal = RemoteForm.ShowModal
 
@@ -289,11 +306,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         menu("remote_details")
         assert "nounc = " in diagnostics[-1] and "false" not in diagnostics[-1]
+
+        def cancel_name(dialog):
+            enter_name(dialog)
+            return wx.ID_CANCEL
+
         for action in ("remote_duplicate", "remote_rename"):
             with monkeypatch.context() as cancelled:
-                cancelled.setattr(
-                    wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_CANCEL
-                )
+                cancelled.setattr(wx.TextEntryDialog, "ShowModal", cancel_name)
                 before = read_on_worker(
                     lambda: Path(service.repository.active().path).read_bytes()
                 )

@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Prefill the rename dialog with the current remote name while keeping it editable.
+  Preserve cancellation and the empty name field when duplicating a remote.
+
 - Remove the redundant configuration-file confirmation from remote duplication
   and renaming, including renames after dependent-graph review. Retain Crypt,
   dependency, removal and mount-safety confirmations and all write safeguards.

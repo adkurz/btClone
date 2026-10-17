@@ -85,6 +85,12 @@ confirmations, and CRUD across all source/protection modes. Include
 confirmation boundary; they verify that creation/editing/authorization still use
 explicit Save without repeated configuration consent.
 
+For rename-name initialization, `tests/test_remote_native.py` also checks that
+the real native text field contains the selected name, remains editable and
+passes the changed name to a real committed rename in English/German and both
+protection modes. Cancelling after editing leaves the configuration unchanged;
+duplication retains its initially empty field.
+
 Choose tests by the behavior affected, not just the edited filename:
 
 | Change | Additional focused verification |
