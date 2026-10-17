@@ -28,6 +28,12 @@ For interrupted profile reconstruction and confirmed resume, also select
 terminates a disposable child manager while a real VFS write is queued and proves
 that a new service resumes it from the same cache. See
 [restart evidence and limits](MOUNT_RESTART_VALIDATION.md).
+The final-stop configuration-delivery regressions are in
+`tests/test_mount_configuration_delivery.py` and `tests/test_mount_native.py`:
+the native matrix rewrites a disposable configuration through real rclone while
+mounted, then checks immediate Details, selection/focus and remount revision
+delivery in all source/protection modes and both languages. See
+[executed evidence and limits](MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
 
 Use the quick checks while developing a focused change:
 

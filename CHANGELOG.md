@@ -15,6 +15,14 @@
 
 ## Unreleased
 
+- Refresh the visible configuration and remote rows together after the last
+  clean unmount, including configuration changes made by rclone while mounted.
+  Deliver the validated revision before remount or other completion actions;
+  revoke stale GUI readiness on reload failures. Preserve selected remote UUIDs,
+  keyboard focus, redacted Details and strict stale-editor rejection. Add real
+  English/German mount/unmount/Details/remount regressions across all configuration
+  sources and both protection modes, plus negative delivery/stop cases.
+
 - Keep saved mount profiles usable after restarts. Refresh UUID-derived remote
   names after configuration delivery and validate rclone's final configuration
   after the last clean stop. Add explicitly confirmed interrupted-mount resume

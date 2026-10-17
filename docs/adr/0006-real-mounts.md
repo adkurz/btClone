@@ -138,3 +138,22 @@ the worker-result timer, following existing native modal workflows.
 The scope is this user-requested manual restart correction. Automated adoption,
 backoff, login automount and the remainder of Phase 7 are unimplemented. See
 [executed evidence and limits](../MOUNT_RESTART_VALIDATION.md).
+
+## Final-stop configuration delivery — 2026-10-17
+
+The last clean stop's configuration reload can advance the durable file revision
+after a token refresh. Previously its returned public view was discarded, leaving
+visible remote rows at the old revision and causing `remote_stale` on Details.
+Keep one pending public `ConfigView` in the mount service, consumed on the
+serialized worker with that operation's result. The existing GUI result queue
+renders this exact view before invoking the success or error continuation. This
+also covers remount and compound operations that fail after the successful stop.
+Unexpected reload exceptions queue an unavailable view first, invalidating old
+rows without hiding the error or changing the verified stopped observation.
+
+No second configuration read, timer delay, automatic retry or relaxed revision
+check is needed. The standard renderer preserves same-UUID selection and focus,
+invalidates revision-bound test results and clears rows for nonready views.
+Only the final clean stop reloads; blocked, forced and nonfinal stops retain their
+existing safety behavior. Secrets never enter the queued public view. See
+[focused verification](../MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).

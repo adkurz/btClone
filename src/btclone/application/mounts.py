@@ -11,6 +11,7 @@ from typing import Any, cast
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import (
     CacheMode,
@@ -52,6 +53,7 @@ class MountService:
         self.reservations: dict[str, ExitStack] = {}
         self.observations: dict[str, MountObservation] = {}
         self.polling: dict[str, bool | None] = {}
+        self._configuration_view: ConfigView | None = None
         configurations.workloads = self.active
         configurations.remote_referenced = lambda config, remote: any(
             p.config_id == config and p.remote_id == remote
@@ -61,6 +63,16 @@ class MountService:
     def active(self) -> bool:
         # Thread-safe dictionary access is not used to publish widget state.
         return bool(self.processes)
+
+    def take_configuration_view(self) -> ConfigView | None:
+        """Consume the last stop's public view on the serialized worker.
+
+        Deliver this with that operation's result, including failures. A reload
+        can advance the durable revision or revoke readiness; neither may leave
+        old remote rows actionable in the GUI. No configuration values are kept.
+        """
+        view, self._configuration_view = self._configuration_view, None
+        return view
 
     def profiles(self) -> tuple[MountProfile, ...]:
         return self.store.profiles()
@@ -361,5 +373,7 @@ class MountService:
         if clean and not self.processes:
             # Publish the verified stop even if subsequent configuration access
             # fails. Rclone may have saved tokens: validate its final file view.
-            self.configurations.reload()
+            # Unexpected read failures must also revoke the previous GUI view.
+            self._configuration_view = ConfigView(None, ConfigState.UNAVAILABLE)
+            self._configuration_view = self.configurations.reload()
         return result

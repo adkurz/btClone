@@ -38,6 +38,14 @@ unknown write-back blocks normal stop. Wait for uploads, close files, review Det
 and refresh status, then retry. A timeout leaves the process owned; do not assume a
 local file close or process exit means the cloud received every write.
 
+After the last clean unmount, btClone validates rclone's final configuration
+and updates the visible remote list before another action continues. This
+includes saved OAuth token changes; the same remote stays selected and Details
+uses the current revision. If validation finds a changed source/protection mode,
+missing credentials or an unreadable configuration, remote actions remain
+unavailable until configuration recovery/reload succeeds. Previously opened
+editors still require their original revision and cannot overwrite newer changes.
+
 Open native cache handles also block normal stop, including delayed Windows close
 processing before an upload becomes visible. Cache content is not read by this
 check. Unreadable/reparse storage or more than 8,192 cache entries yields unknown

@@ -11,9 +11,10 @@ from test_phase5_remotes import ready
 from btclone.application.mounts import MountService
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language, OperationError
 from btclone.domain.mounts import MountMode
 from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -26,10 +27,11 @@ from btclone.ui.mount_form import MountForm
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_native_mount_profile_worker_and_exit(configs, monkeypatch, language, mode):
-    config, remotes, root = ready(
-        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
-    )
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_native_mount_profile_worker_and_exit(
+    configs, monkeypatch, language, mode, source
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
     remote = next(r for r in remotes.list() if r.name == "disk")
     backend = root / "content"
@@ -166,6 +168,64 @@ def test_native_mount_profile_worker_and_exit(configs, monkeypatch, language, mo
             frame.actions["mount_" + key] for key in frame.mount_captions
         }
         assert wx.Window.FindFocus() == frame.mounts.table
+        # Deterministic equivalent of a mount refreshing an OAuth token: real
+        # rclone rewrites the same file in its original protection mode.
+        frame.remotes.table.Select(
+            next(i for i, row in enumerate(frame.remotes.rows) if row.name == "disk")
+        )
+        previous = frame.remotes.selected()
+        command(
+            config.context(config.repository.active()),
+            ("config", "update", "disk", "description", "refreshed fixture"),
+            config.cancel,
+        )
+        ui.stop()
+        pump(
+            app,
+            lambda: not owner.busy and not mounts.active(),
+        )
+        current = frame.remotes.selected()
+        assert current.remote_id == previous.remote_id
+        assert current.revision != previous.revision
+        assert (
+            current.revision == owner.configuration.current.binding.observation.sha256
+        )
+        assert wx.Window.FindFocus() == frame.mounts.table
+        remote_details = []
+        monkeypatch.setattr(
+            "btclone.ui.remote_workflows.show_details",
+            lambda *args: remote_details.append(args[-1]),
+        )
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        frame.remotes.table.SetFocus()
+        owner.remotes.workflows.details()
+        pump(app, lambda: not owner.busy and bool(remote_details))
+        assert current.revision in remote_details[-1]
+        assert "refreshed fixture" not in remote_details[-1]
+        assert "freshest-unrelated-token" not in remote_details[-1]
+        assert wx.Window.FindFocus() == frame.remotes.table
+        # Updating the GUI must never authorize a previously captured editor.
+        with pytest.raises(OperationError) as stale:
+            remotes.editor(previous)
+        assert stale.value.issue == Issue.REMOTE_STALE
+        assert not errors
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        frame.mounts.table.SetFocus()
+        ui.start()
+        pump(app, lambda: not owner.busy and mounts.active())
+        command(
+            config.context(config.repository.active()),
+            ("config", "update", "disk", "description", "second refresh"),
+            config.cancel,
+        )
+        ui.remount()
+        pump(app, lambda: not owner.busy and mounts.active())
+        assert frame.remotes.selected().revision != current.revision
+        assert (
+            frame.remotes.selected().revision
+            == mounts.processes[item.profile_id].context.binding.observation.sha256
+        )
+        assert not errors
         # Closing must ask, keep the UI alive during the worker, then exit only
         # after actual process/filesystem disappearance.
         assert not ui.request_exit()

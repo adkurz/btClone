@@ -268,7 +268,19 @@ class Controller:
                     else:
                         self.error(issue)
 
-            self.results.put(deliver)
+            configuration_view = (
+                self.mounts.service.take_configuration_view() if self.mounts else None
+            )
+            operation_delivery = deliver
+
+            def deliver_with_configuration() -> None:
+                # Publish the exact worker readback before completion can start
+                # another action (notably remount), also on the exception path.
+                if configuration_view is not None and self.configuration:
+                    self.configuration.render(configuration_view)
+                operation_delivery()
+
+            self.results.put(deliver_with_configuration)
 
         self.executor.submit(run)
 

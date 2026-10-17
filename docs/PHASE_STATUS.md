@@ -1,5 +1,24 @@
 # Phase status
 
+## Remote Details after unmount correction — 2026-10-17
+
+The last clean unmount now delivers its already-validated configuration view
+with the worker result, before success or error continuations. Remote rows and
+configuration status share the refreshed revision after rclone writes tokens;
+same-UUID selection and focus survive. Locked/changed/unavailable readbacks and
+unexpected reload exceptions revoke GUI readiness. Strict stale-editor rejection,
+source/protection/credential checks and conservative stop/cache behavior remain.
+This focused Phase 6 correction also covers remount and compound-operation errors;
+it adds no Phase 7 scope or phase acceptance. Phase 6 remains
+**Implementation complete — acceptance pending**. See
+[focused checks and remaining acceptance](MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
+
+The locked quick gate passed 787 fast and 72 selected integration/native tests,
+including the twelve-case source/protection/language mount/unmount/Details/remount
+matrix and four native restart cases. Ruff, strict Pyright, policy/catalog checks
+(518 messages) and Bandit (zero medium/high findings) passed. Full coverage/audit,
+a fresh package, live Dropbox refresh and manual accessibility remain separate.
+
 ## Mount-profile restart correction — 2026-10-16
 
 Saved profiles retain their configuration/remote UUIDs across clean and interrupted
