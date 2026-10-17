@@ -4,12 +4,10 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from btclone.application.remote_oauth import reauthorize
-from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Question, Remote, RemoteResult
+from btclone.domain.models import Issue
+from btclone.domain.remotes import Remote, RemoteEditor
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
-from btclone.ui.oauth_dialog import OAuthDialog
 
 if TYPE_CHECKING:
     from btclone.ui.remote_workflows import RemoteWorkflows
@@ -29,10 +27,19 @@ class RemoteAdvanced:
         if not self.workflow.controller.allowed("remote_authorize"):
             return
         remote = self.view.selected()
-        if remote and self.workflow.consent(self._("Authorize remote again")):
+        if remote:
+
+            def prepared(editor: RemoteEditor) -> None:
+                if "token" not in {option.name for option in editor.provider.options}:
+                    editor.passwords.clear()
+                    self.owner.error(Issue.REMOTE_UNSUPPORTED)
+                    return
+                # The result timer must return before the modal loop needs it.
+                wx.CallAfter(self.workflow.form, editor, authorize_again=True)
+
             self.owner.submit(
-                lambda: reauthorize(self.service, remote),
-                self.workflow.completed,
+                lambda: self.service.editor(remote),
+                prepared,
                 "configuration",
             )
 
@@ -88,43 +95,3 @@ class RemoteAdvanced:
         self.owner.submit(
             lambda: self.service.dependents(remote), completed, "configuration"
         )
-
-    def authorization(self, question: Question, answer: str) -> None:
-        if not confirmation(
-            self.view,
-            self._("Browser authorization"),
-            self._(
-                "Open the provider's sign-in in your browser? Tokens are saved only after rclone completes authorization and the original configuration is checked for external changes. Cancellation or timeout before saving preserves the original."
-            ),
-        ):
-            self.owner.submit(
-                self.service.abort,
-                lambda _: self.workflow.controller.refresh(),
-                "configuration",
-            )
-            return
-        self.service.auth_cancel.clear()
-        self.service.auth_committing.clear()
-        while not self.service.auth_urls.empty():
-            self.service.auth_urls.get_nowait()
-        progress = OAuthDialog(self.view, self.service, self._)
-        progress.Show()
-        progress.status.SetFocus()
-
-        def work() -> RemoteResult | Issue:
-            try:
-                return self.service.answer(question, answer)
-            except Exception as exc:
-                return (
-                    exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
-                )
-
-        def completed(result: RemoteResult | Issue) -> None:
-            progress.dispose()
-            self.view.table.SetFocus()
-            if isinstance(result, Issue):
-                self.owner.error(result)
-            else:
-                self.workflow.completed(result)
-
-        self.owner.submit(work, completed, "configuration")

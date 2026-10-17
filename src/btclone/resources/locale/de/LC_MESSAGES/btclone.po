@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 15:19+0200\n"
+"POT-Creation-Date: 2026-10-17 15:33+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1864,11 +1864,11 @@ msgid ""
 "Unmount now? If changes have not finished uploading or their status is "
 "unclear, the mount stays active."
 msgstr ""
-"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und Programme, "
-"die diese Einbindung verwenden.\n"
+"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und "
+"Programme, die diese Einbindung verwenden.\n"
 "\n"
-"Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen wurden "
-"oder ihr Status unklar ist, bleibt die Einbindung aktiv."
+"Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
+"wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
 #: ui/mount_controller.py:313
 msgid "Force stop — risk of data loss"
@@ -1910,11 +1910,12 @@ msgid ""
 "Stop all mounts and exit? If changes have not finished uploading or their"
 " status is unclear, btClone stays open."
 msgstr ""
-"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und Programme, "
-"die die Einbindungen verwenden.\n"
+"Speichern Sie Ihre Änderungen und schließen Sie alle Dateien und "
+"Programme, die die Einbindungen verwenden.\n"
 "\n"
-"Alle Einbindungen stoppen und btClone beenden? Solange Änderungen noch nicht "
-"hochgeladen wurden oder ihr Status unklar ist, bleibt btClone geöffnet."
+"Alle Einbindungen stoppen und btClone beenden? Solange Änderungen noch "
+"nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
+"geöffnet."
 
 #: ui/mount_controller.py:401
 msgid ""
@@ -2254,7 +2255,7 @@ msgstr "In aktiver Konfiguration nicht verfügbar"
 msgid "Off"
 msgstr "Aus"
 
-#: ui/oauth_dialog.py:18 ui/remote_advanced.py:95
+#: ui/oauth_dialog.py:18
 msgid "Browser authorization"
 msgstr "Autorisierung im Browser"
 
@@ -2262,7 +2263,7 @@ msgstr "Autorisierung im Browser"
 msgid "Authorization status"
 msgstr "Autorisierungsstatus"
 
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:325
+#: ui/oauth_dialog.py:28 ui/remote_setup.py:341
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -2275,7 +2276,7 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/oauth_dialog.py:33 ui/remote_setup.py:61
+#: ui/oauth_dialog.py:33 ui/remote_setup.py:68
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
@@ -2283,7 +2284,7 @@ msgstr "Autorisierung im Browser &öffnen"
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:344
+#: ui/oauth_dialog.py:57 ui/remote_setup.py:360
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -2300,7 +2301,7 @@ msgstr ""
 "Warten auf das geprüfte Speicherergebnis; ein Abbruch ist nicht mehr "
 "möglich."
 
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:381
+#: ui/oauth_dialog.py:83 ui/remote_setup.py:397
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -2385,23 +2386,19 @@ msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
-#: ui/remote_advanced.py:32
-msgid "Authorize remote again"
-msgstr "Verbindung erneut autorisieren"
-
-#: ui/remote_advanced.py:48
+#: ui/remote_advanced.py:55
 msgid "Dependent remotes"
 msgstr "Abhängige Verbindungen"
 
-#: ui/remote_advanced.py:51
+#: ui/remote_advanced.py:58
 msgid "No dependent remotes in this verified configuration revision."
 msgstr "Keine abhängigen Verbindungen in dieser geprüften Konfigurationsversion."
 
-#: ui/remote_advanced.py:70
+#: ui/remote_advanced.py:77
 msgid "Rename dependent remote graph"
 msgstr "Verbindung mit Abhängigkeiten umbenennen"
 
-#: ui/remote_advanced.py:72
+#: ui/remote_advanced.py:79
 #, python-format
 msgid ""
 "Renaming %(name)s also updates references in these dependent remotes:\n"
@@ -2417,22 +2414,9 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_advanced.py:80 ui/remote_workflows.py:238
+#: ui/remote_advanced.py:87 ui/remote_workflows.py:166
 msgid "Change remote definition"
 msgstr "Verbindungsdefinition ändern"
-
-#: ui/remote_advanced.py:97 ui/remote_setup.py:262
-msgid ""
-"Open the provider's sign-in in your browser? Tokens are saved only after "
-"rclone completes authorization and the original configuration is checked "
-"for external changes. Cancellation or timeout before saving preserves the"
-" original."
-msgstr ""
-"Die Anmeldung beim Anbieter in Ihrem Browser öffnen? Tokens werden erst "
-"gespeichert, nachdem rclone die Autorisierung abgeschlossen hat und die "
-"ursprüngliche Konfiguration auf externe Änderungen geprüft wurde. Bei "
-"Abbruch oder Zeitüberschreitung vor dem Speichern bleibt das Original "
-"erhalten."
 
 #: ui/remote_controller.py:99
 #, python-format
@@ -2582,7 +2566,7 @@ msgstr "Hilfe zur Verbindungseinrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:135 ui/remote_form.py:226 ui/remote_setup.py:254
+#: ui/remote_form.py:135 ui/remote_form.py:226 ui/remote_setup.py:270
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -2651,11 +2635,11 @@ msgstr ""
 "Prüfen Sie den Verbindungsnamen, die Pflichtfelder, Auswahlwerte und "
 "Zahlenbereiche. Es wurden keine Änderungen gespeichert."
 
-#: ui/remote_setup.py:41
+#: ui/remote_setup.py:48
 msgid "Setup status"
 msgstr "Einrichtungsstatus"
 
-#: ui/remote_setup.py:48 ui/remote_workflows.py:145
+#: ui/remote_setup.py:55
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
@@ -2663,15 +2647,15 @@ msgstr ""
 "Die Einrichtung läuft zehn Minuten nach der ersten Anfrage ab. Abbrechen "
 "erhält die Originalkonfiguration."
 
-#: ui/remote_setup.py:57
+#: ui/remote_setup.py:64
 msgid "Use a token from another computer"
 msgstr "Token von einem anderen Computer verwenden"
 
-#: ui/remote_setup.py:75
+#: ui/remote_setup.py:82
 msgid "Start browser sign-in automatically when available"
 msgstr "Browser-Anmeldung automatisch starten, wenn verfügbar"
 
-#: ui/remote_setup.py:82
+#: ui/remote_setup.py:89
 msgid ""
 "Next prepares the remote and starts browser sign-in when enabled and "
 "supported. You can review and save afterward."
@@ -2680,11 +2664,11 @@ msgstr ""
 "wenn sie aktiviert ist und unterstützt wird. Anschließend können Sie die "
 "Einrichtung prüfen und speichern."
 
-#: ui/remote_setup.py:97
+#: ui/remote_setup.py:104
 msgid "Crypt configuration"
 msgstr "Crypt-Konfiguration"
 
-#: ui/remote_setup.py:99
+#: ui/remote_setup.py:106
 msgid ""
 "Rclone applies the selected Crypt options. no_data_encryption can store "
 "file contents unencrypted; pass_bad_blocks can return damaged data "
@@ -2702,11 +2686,11 @@ msgstr ""
 "Bewahren Sie eine sichere Kopie Ihrer Schlüssel auf. Mit diesen "
 "Einstellungen fortfahren?"
 
-#: ui/remote_setup.py:148
+#: ui/remote_setup.py:164
 msgid "Complete remote setup"
 msgstr "Verbindungseinrichtung abschließen"
 
-#: ui/remote_setup.py:169
+#: ui/remote_setup.py:185
 msgid ""
 "Checking remote setup. The configuration is saved only after all provider"
 " steps and validation finish."
@@ -2715,7 +2699,7 @@ msgstr ""
 " Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
 "gespeichert."
 
-#: ui/remote_setup.py:230
+#: ui/remote_setup.py:246
 msgid ""
 "Setup is complete. Save to apply the remote to the configuration. Back or"
 " Cancel discards the draft; the current configuration is unchanged."
@@ -2724,7 +2708,7 @@ msgstr ""
 "die Konfiguration zu übernehmen. Zurück oder Abbrechen verwirft den "
 "Entwurf; die aktuelle Konfiguration ist unverändert."
 
-#: ui/remote_setup.py:242
+#: ui/remote_setup.py:258
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
@@ -2733,7 +2717,20 @@ msgstr ""
 "Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
 "Wiederherstellung, bevor Sie es erneut versuchen."
 
-#: ui/remote_setup.py:266 ui/remote_workflows.py:111
+#: ui/remote_setup.py:278
+msgid ""
+"Open the provider's sign-in in your browser? Tokens are saved only after "
+"rclone completes authorization and the original configuration is checked "
+"for external changes. Cancellation or timeout before saving preserves the"
+" original."
+msgstr ""
+"Die Anmeldung beim Anbieter in Ihrem Browser öffnen? Tokens werden erst "
+"gespeichert, nachdem rclone die Autorisierung abgeschlossen hat und die "
+"ursprüngliche Konfiguration auf externe Änderungen geprüft wurde. Bei "
+"Abbruch oder Zeitüberschreitung vor dem Speichern bleibt das Original "
+"erhalten."
+
+#: ui/remote_setup.py:282
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -2741,11 +2738,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:270
+#: ui/remote_setup.py:286
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:280 ui/remote_workflows.py:123
+#: ui/remote_setup.py:296
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -2753,7 +2750,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:291 ui/remote_workflows.py:134
+#: ui/remote_setup.py:307
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -2764,7 +2761,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:352 ui/remote_setup.py:368
+#: ui/remote_setup.py:368 ui/remote_setup.py:384
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -2990,7 +2987,7 @@ msgstr ""
 "Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
 " der Prüfung gespeichert."
 
-#: ui/remote_workflows.py:46
+#: ui/remote_workflows.py:45
 msgid ""
 "Choose the remote type. Provider descriptions supplied by rclone are in "
 "English."
@@ -2998,31 +2995,31 @@ msgstr ""
 "Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
 "Anbieterbeschreibungen sind auf Englisch."
 
-#: ui/remote_workflows.py:48
+#: ui/remote_workflows.py:47
 msgid "Choose remote type"
 msgstr "Verbindungstyp wählen"
 
-#: ui/remote_workflows.py:103
-msgid "Continue remote setup"
-msgstr "Verbindung weiter einrichten"
+#: ui/remote_workflows.py:86
+msgid "Authorize remote again"
+msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:204
+#: ui/remote_workflows.py:132
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:205
+#: ui/remote_workflows.py:133
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:207
+#: ui/remote_workflows.py:135
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:217
+#: ui/remote_workflows.py:145
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:219
+#: ui/remote_workflows.py:147
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -3033,11 +3030,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:229
+#: ui/remote_workflows.py:157
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:231
+#: ui/remote_workflows.py:159
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -3046,7 +3043,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:254
+#: ui/remote_workflows.py:182
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3063,16 +3060,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:263
+#: ui/remote_workflows.py:191
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:273
+#: ui/remote_workflows.py:201
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:282
+#: ui/remote_workflows.py:210
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
@@ -3379,3 +3376,6 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Remote &details..."
 #~ msgstr "Verbindungs&details..."
+
+#~ msgid "Continue remote setup"
+#~ msgstr "Verbindung weiter einrichten"

@@ -1,5 +1,37 @@
 # Phase status
 
+## Shared reauthorization assistant — 2026-10-17
+
+Reauthorization now uses the native creation/editing assistant, without another
+configuration-file confirmation or a separate continuation/browser dialog. The
+explicit action answers rclone's initial non-retry boolean token-renewal question;
+other provider choices and retries remain interactive. Next starts browser sign-in
+according to the existing preference, and explicit Save publishes the validated
+draft. Back and cancellation discard it. Source/config/remote identity, protection,
+unknown fields, same-mode backups, external-writer checks and recovery journals
+remain enforced. Unsupported providers fail before the form opens. English/German
+native controls, labels and focus handling are reused; catalogs are regenerated
+and compiled. This is a focused correction; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_reauthorization_native.py tests/test_remote_setup_native.py
+tests/test_phase5_native.py tests/test_phase5_oauth.py tests/test_remote_drafts.py
+tests/test_remote_setup_cancel.py` passed Ruff lint/format, strict Pyright,
+policy/catalog validation and compilation (515 German messages), 795 fast tests
+and 74 selected integration/native tests (756.59 seconds), using CPython 3.15.0,
+wxPython 4.3.2 and external rclone 1.75.2. Bandit found no medium/high issues;
+`git diff --check` passed. New native cases exercise all six source/protection
+combinations, both languages, actual token exchange, changed settings and UUID/
+unknown-field preservation, plus browser/review cancellation, Back/retry,
+unsupported providers and independent-write rejection with retained recovery.
+The first targeted run had 19 passes and two failures because the new test
+incorrectly expected the journal to be removed after a commit-time external
+conflict. Corrected assertions require retained commit intent, candidate and
+protection; production recovery checks were not changed. Full coverage/audit,
+fresh packaging, live-provider and manual keyboard/NVDA/JAWS/scaling/high-contrast
+acceptance were not rerun for this focused correction.
+
 ## Consistent removal terminology — 2026-10-17
 
 Remote and mount actions now share Remove/Entfernen in their native main/context

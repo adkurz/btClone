@@ -9,7 +9,6 @@ from btclone.domain.models import Issue
 from btclone.domain.remotes import ProviderCatalog, RemoteEditor, RemoteResult
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
-from btclone.ui.option_input import OptionInput
 from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
@@ -81,9 +80,11 @@ class RemoteWorkflows:
         configuration = self.owner.configuration
         return bool(configuration and configuration.shared_confirmation(message))
 
-    def form(self, editor: RemoteEditor) -> None:
+    def form(self, editor: RemoteEditor, *, authorize_again: bool = False) -> None:
         form = RemoteForm(self.view, editor, self._)
-        setup = RemoteSetup(form, self)
+        if authorize_again:
+            form.SetTitle(self._("Authorize remote again"))
+        setup = RemoteSetup(form, self, authorize_again=authorize_again)
         try:
             response = form.ShowModal()
             result = setup.result
@@ -97,82 +98,9 @@ class RemoteWorkflows:
             self.controller.refresh()
 
     def completed(self, result: RemoteResult) -> None:
-        if question := result.question:
-            dialog = wx.Dialog(
-                self.view,
-                title=self._("Continue remote setup"),
-                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
-            )
-            layout = wx.BoxSizer(wx.VERTICAL)
-            layout.Add(
-                wx.StaticText(
-                    dialog,
-                    label=self._(
-                        "Your storage provider needs one more detail. Open field help if you need an explanation."
-                    ),
-                ),
-                0,
-                wx.ALL,
-                12,
-            )
-            if question.retry:
-                layout.Add(
-                    wx.StaticText(
-                        dialog,
-                        label=self._(
-                            "The backend rejected the previous answer. Review its field type and allowed values."
-                        ),
-                    ),
-                    0,
-                    wx.ALL,
-                    12,
-                )
-            if question.option.name in {"config_token", "config_verification_code"}:
-                guidance = wx.StaticText(
-                    dialog,
-                    label=self._(
-                        "Paste the token or code from a trusted rclone authorization flow. This is private input; never include it in diagnostics. Use browser authorization on this computer when available."
-                    ),
-                )
-                guidance.Wrap(dialog.FromDIP(600))
-                layout.Add(guidance, 0, wx.EXPAND | wx.ALL, 12)
-            control = OptionInput(
-                dialog, layout, question.option, self._, question.option.default
-            )
-            expiry = wx.StaticText(
-                dialog,
-                label=self._(
-                    "Setup expires ten minutes after the first request. Cancelling preserves the original configuration."
-                ),
-            )
-            expiry.Wrap(dialog.FromDIP(600))
-            layout.Add(expiry, 0, wx.EXPAND | wx.ALL, 12)
-            layout.Add(
-                dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12
-            )
-            dialog.SetSizerAndFit(layout)
-            dialog.SetMinSize(dialog.FromDIP((650, 300)))
-            control.control.SetFocus()
-            try:
-                answer = control.value() if dialog.ShowModal() == wx.ID_OK else None
-            finally:
-                control.clear()
-                dialog.Destroy()
-            if answer is None:
-                self.owner.submit(
-                    self.service.abort,
-                    lambda _: self.controller.refresh(),
-                    "configuration",
-                )
-            else:
-                if question.option.name == "config_is_local" and answer == "true":
-                    self.advanced.authorization(question, answer)
-                    return
-                self.owner.submit(
-                    lambda: self.service.answer(question, answer),
-                    self.completed,
-                    "configuration",
-                )
+        """Render committed results; continuations belong to the shared assistant."""
+        if result.question is not None or result.ready_to_save:
+            self.owner.error(Issue.REMOTE_SETUP)
             return
         new = {r.remote_id for r in result.remotes} - {
             r.remote_id for r in self.view.rows

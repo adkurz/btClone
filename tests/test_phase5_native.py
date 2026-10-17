@@ -136,7 +136,7 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
 
 
 @pytest.mark.native
-def test_reauthorize_question_is_a_native_boolean_not_a_password(
+def test_reauthorization_skips_refresh_confirmation_for_browser_choice(
     app, configs, monkeypatch
 ):
     service, remotes, _ = ready(
@@ -163,7 +163,7 @@ def test_reauthorize_question_is_a_native_boolean_not_a_password(
 
     remote = next(r for r in remotes.list() if r.name == "account")
     result = reauthorize(remotes, remote)
-    assert result.question.option.name == "config_refresh_token"
+    assert result.question.option.name == "config_is_local"
     dialog = wx.Dialog(None)
     layout = wx.BoxSizer(wx.VERTICAL)
     try:
@@ -178,7 +178,11 @@ def test_reauthorize_question_is_a_native_boolean_not_a_password(
         assert isinstance(control.control, wx.Choice)
         assert control.value() == "true"
         control.control.SetSelection(control.choices.index("false"))
-        assert remotes.answer(result.question, control.value()).question is None
+        assert (
+            remotes.answer(result.question, control.value()).question.option.name
+            == "config_token"
+        )
+        remotes.abort()
         control.clear()
     finally:
         dialog.Destroy()

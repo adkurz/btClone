@@ -354,6 +354,18 @@ Manual fresh-login/NVDA/JAWS/high-contrast acceptance is separate; see
 
 ## Phase 5 Crypt, OAuth and graph verification
 
+For reauthorization changes, include `tests/test_remote_reauthorization.py`,
+`tests/test_remote_reauthorization_native.py`, `tests/test_remote_setup_native.py`,
+`tests/test_phase5_native.py`, `tests/test_phase5_oauth.py` and the draft/fault
+regressions. The new cases verify menu dispatch without configuration consent,
+the real rclone initial refresh-token question, automatic browser sign-in and
+explicit Save in every source/protection mode. English/German native controls,
+unchanged bytes before Save, UUID/unknown-field preservation, Back, cancellation
+and independent writes are covered. Only the matching initial boolean renewal
+question may be answered by the reauthorization intent; arbitrary questions,
+different types and retries remain interactive. Controlled OAuth peers do not
+establish live provider-account or screen-reader acceptance.
+
 ```powershell
 uv run --locked pytest -q tests/test_phase5_remotes.py tests/test_phase5_oauth.py tests/test_phase5_recovery.py tests/test_phase5_boundaries.py tests/test_remote_graph.py tests/test_phase5_native.py
 uv run --locked python scripts/check.py

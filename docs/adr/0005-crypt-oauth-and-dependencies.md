@@ -89,7 +89,15 @@ input and reruns setup on the next attempt. No authorization result is replayed
 after restart. Unrelated manager operations remain blocked by the pending journal.
 Creation/editor callbacks schedule opening with `wx.CallAfter` so the owner's
 result timer can return before the modal loop needs its next worker result.
-The existing reauthorization menu retains its separately owned progress dialog.
+The reauthorization menu also opens this shared assistant, through `wx.CallAfter`,
+without a repeated configuration-file confirmation. Its explicit authorization
+intent answers only an initial non-retry boolean `config_refresh_token` question
+from rclone. It does not answer arbitrary provider questions or retries. The
+browser preference and actual boolean `config_is_local` continuation still govern
+browser sign-in on Next. Existing settings can be reviewed or changed; the renewed
+token is published only by explicit Save. Back/Cancel discards the draft through
+the same worker/resource lifetime as creation and editing. There is no separate
+reauthorization continuation-dialog or browser-confirmation route.
 All setup publication uses the cancellation gate, including non-OAuth answers
 and questions following authorization. Initial candidate preparation disables
 close/cancel until its bounded request completes, avoiding a race with the

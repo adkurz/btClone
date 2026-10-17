@@ -44,12 +44,32 @@ def click(button):
 def native_setup(app, configs, monkeypatch):
     resources = []
 
-    def create(mode, source, language=Language.ENGLISH, *, backend="dropbox"):
+    def create(
+        mode, source, language=Language.ENGLISH, *, backend="dropbox", endpoint=None
+    ):
         configs_service, remotes, root = ready(configs, mode, source, monkeypatch)
         if source == ConfigSourceMode.MANAGED_PRIVATE:
             remotes.begin("unrelated", "local", {})
         if backend == "crypt":
             remotes.begin("base", "local", {})
+        if endpoint is not None:
+            with remotes.controller(configs_service.verified_active()).running() as rc:
+                rc.call(
+                    "config/create",
+                    {
+                        "name": "inline-account",
+                        "type": backend,
+                        "parameters": {
+                            "token": '{"access_token":"original-fixture-token"}',
+                            "config_refresh_token": "false",
+                            "auth_url": endpoint + "/authorize",
+                            "token_url": endpoint + "/token",
+                            "unknown_field": "preserve-existing-value",
+                        },
+                        "opt": {"nonInteractive": True},
+                    },
+                )
+            configs_service.reload()
         preferences = PreferencesService(
             SqliteSettings(root / "state"), WindowsDependencies(configs_service.cancel)
         )
@@ -71,18 +91,25 @@ def native_setup(app, configs, monkeypatch):
         monkeypatch.setattr(workflow, "consent", lambda message: True)
         catalog = remotes.catalog()
         provider = next(p for p in catalog.providers if p.name == backend)
-        form = RemoteForm(
-            frame.remotes,
-            RemoteEditor(
+        editor = (
+            remotes.editor(
+                next(r for r in remotes.list() if r.name == "inline-account")
+            )
+            if endpoint is not None
+            else RemoteEditor(
                 None,
                 provider,
                 {},
                 scope=(catalog.config_id, catalog.revision),
                 targets=catalog.remotes,
-            ),
+            )
+        )
+        form = RemoteForm(
+            frame.remotes,
+            editor,
             frame.translation.gettext,
         )
-        setup = RemoteSetup(form, workflow)
+        setup = RemoteSetup(form, workflow, authorize_again=endpoint is not None)
         closed = []
         monkeypatch.setattr(form, "EndModal", closed.append)
         resources.append((configs_service, owner, frame, form, setup))

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from btclone.application.remote_oauth import request_cancel
+from btclone.application.remote_oauth import reauthorize, request_cancel
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Question, RemoteResult
 from btclone.ui.config_dialog import confirmation
@@ -26,8 +26,15 @@ class RemoteSetup:
     provider names, OAuth endpoints and client credentials are never hardcoded.
     """
 
-    def __init__(self, form: RemoteForm, workflow: RemoteWorkflows) -> None:
+    def __init__(
+        self,
+        form: RemoteForm,
+        workflow: RemoteWorkflows,
+        *,
+        authorize_again: bool = False,
+    ) -> None:
         self.form, self.workflow = form, workflow
+        self.authorize_again = authorize_again
         self.service, self.owner, self._ = workflow.service, workflow.owner, workflow._
         self.result: RemoteResult | None = None
         self.question: Question | None = None
@@ -114,10 +121,19 @@ class RemoteSetup:
             self.form.removed,
             self.form.ask_all.GetValue(),
         )
+
         # begin resets cancellation when it creates a candidate. During that
         # first request close waits for the result rather than racing the reset.
-        self.run(
-            lambda: self.service.begin(
+        def prepare() -> RemoteResult:
+            if self.authorize_again and editor.remote is not None:
+                return reauthorize(
+                    self.service,
+                    editor.remote,
+                    parameters,
+                    removed,
+                    defer_save=True,
+                )
+            return self.service.begin(
                 name,
                 editor.provider.name,
                 parameters,
@@ -127,9 +143,9 @@ class RemoteSetup:
                 editor.scope,
                 acknowledge_crypt=acknowledged,
                 defer_save=True,
-            ),
-            cancellable=False,
-        )
+            )
+
+        self.run(prepare, cancellable=False)
         self.started = True
 
     def save(self) -> None:

@@ -23,13 +23,42 @@ def authorize(
     )
 
 
-def reauthorize(service: RemoteService, remote: Remote) -> RemoteResult:
+def reauthorize(
+    service: RemoteService,
+    remote: Remote,
+    parameters: dict[str, str] | None = None,
+    removed: tuple[str, ...] = (),
+    *,
+    defer_save: bool = False,
+) -> RemoteResult:
+    """Renew authorization on a candidate through the regular setup protocol.
+
+    The explicit reauthorization action already answers rclone's initial
+    refresh-token question. Other provider choices and retries require input.
+    GUI callers defer publication until the shared assistant's explicit Save.
+    """
     binding, _, _ = service.snapshot()
     service.selected(remote, binding)
     provider = service.provider(binding, remote.backend)
     if "token" not in {o.name for o in provider.options}:
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
-    return service.begin(remote.name, remote.backend, {}, remote)
+    result = service.begin(
+        remote.name,
+        remote.backend,
+        parameters if parameters is not None else {},
+        remote,
+        removed,
+        defer_save=defer_save,
+    )
+    question = result.question
+    if (
+        question is not None
+        and question.option.name == "config_refresh_token"
+        and question.option.kind == "bool"
+        and not question.retry
+    ):
+        return service.answer(question, "true")
+    return result
 
 
 def commit_authorization(service: RemoteService) -> None:

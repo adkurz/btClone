@@ -15,6 +15,12 @@
 
 ## Unreleased
 
+- Run reauthorization through the same native assistant as remote creation and
+  editing, without another configuration-file confirmation. The explicit action
+  answers rclone's initial token-renewal question; browser sign-in starts on Next
+  and the renewed token remains a draft until Save. Preserve other provider
+  questions, cancellation, Back, source identity and same-mode conflict checks.
+
 - Standardize remote and mount removal actions as Remove/Entfernen in native
   main/context menus, confirmations, keyboard help and related safety guidance.
 
