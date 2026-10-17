@@ -1,5 +1,38 @@
 # Phase status
 
+## Open advanced fields after an explicit Yes — 2026-10-17
+
+Correct the form-default reuse regression below: `config_fs_advanced = true`
+previously skipped every supplied advanced option and immediately returned to
+the same question. Explicit Yes now releases those answer overrides using the
+selected rclone's `Advanced` metadata, for the remaining draft lifetime. Rclone
+opens the fields with current candidate defaults; continuation edits survive
+subsequent questions and rounds. No finishes advanced editing. Basic form answers,
+Crypt consent, candidate-only preparation, explicit Save, revision/source and
+protection checks remain in place. Back/Cancel discard the draft state. Native
+controls, labels and English/German catalogs are unchanged. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: the new real-rclone/native regression failed before the fix with
+`Yes skipped every advanced field` (1 failed, 15 deselected, 8.39s).
+
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_question_defaults_native.py tests/test_remote_assistant.py
+tests/test_remote_setup_native.py tests/test_phase5_password_steps.py
+tests/test_crypt_boolean_safety.py` passed Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of 513 German messages, all **795 fast
+tests** (31.30s) and **70 selected native/integration tests** (850.37s).
+The selected cases cover real Crypt Yes/No rounds, current defaults and persisted
+continuation edits across all source/protection modes, English/German native
+choice/Next dispatch, Back/recollection, mid-question cancellation, explicit Save,
+unrelated-definition preservation, OAuth continuations and real FTP/Crypt password
+behavior. Bandit found no medium/high issues; `git diff --check` passed. Sandbox
+uv interpreter-cache access failed, so the completed run used the host. Evidence:
+`target/crypt-advanced-before-host.log` and `target/crypt-advanced-check-host.log`.
+
+Full coverage/dependency audit, fresh packaging, manual keyboard/NVDA/JAWS,
+scaling/high contrast and live-account acceptance were not rerun.
+
 ## Reuse accepted form defaults in provider questions — 2026-10-17
 
 New-remote forms with additional provider questions now pass applicable values,

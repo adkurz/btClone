@@ -97,8 +97,12 @@ For additional provider questions, select
 `tests/test_crypt_boolean_safety.py`. The question-default regressions check
 metadata-driven applicable/default/empty values, deferred private/required inputs,
 invalid edits and both languages. Real-rclone Crypt cases cover every source and
-protection mode, changed/unchanged filename settings, repeated advanced rounds,
-Back/recollection, unchanged original bytes until Save and unrelated definitions.
+protection mode and changed/unchanged filename settings. Choosing Yes must open
+actual advanced fields with current candidate defaults; changed answers must
+survive another round, No, explicit Save and final readback. Basic form answers
+remain skipped. Separate Back/recollection and mid-question Cancel cases retain
+the original bytes and remove the owned draft in both protection modes. Native
+choice selection and Next dispatch are exercised in English and German.
 Additional local OAuth cases prove that form defaults leave browser authorization
 and explicit Save intact in both protection modes.
 

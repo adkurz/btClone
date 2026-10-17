@@ -15,6 +15,11 @@
 
 ## Unreleased
 
+- Fix repeated `config_fs_advanced` questions after choosing Yes. Explicit advanced
+  editing now opens rclone's metadata-defined fields with their current candidate
+  values; continuation edits survive subsequent questions and rounds. No finishes
+  advanced editing, and only Save publishes the draft.
+
 - Reuse applicable form values and accepted defaults as native rclone answers
   when creating remotes with additional provider questions. Crypt filename and
   directory encryption settings no longer repeat during advanced question rounds;
