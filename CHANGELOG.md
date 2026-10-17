@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Shorten singular remote actions in the shared main/context menus in English
+  and German. Retain plural reload/dependency captions, mnemonics and shortcuts.
+
 - Standardize the German mount action as Einhängen across main/context menus,
   the mount button and related mounting guidance, retaining native mnemonics.
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 14:43+0200\n"
+"POT-Creation-Date: 2026-10-17 15:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -671,7 +671,8 @@ msgstr ""
 msgid "&Check again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/mounts_panel.py:125 ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/mounts_panel.py:125
+#: ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr ""
 
@@ -821,19 +822,19 @@ msgid "Cancel &start"
 msgstr ""
 
 #: ui/frame.py:64
-msgid "&Add remote...\tCtrl+N"
+msgid "&Add...\tCtrl+N"
 msgstr ""
 
 #: ui/frame.py:65
-msgid "&Edit remote...\tCtrl+E"
+msgid "&Edit...\tCtrl+E"
 msgstr ""
 
 #: ui/frame.py:66
-msgid "&Test remote..."
+msgid "&Test..."
 msgstr ""
 
 #: ui/frame.py:67
-msgid "Authorize remote &again..."
+msgid "Authorize &again..."
 msgstr ""
 
 #: ui/frame.py:68
@@ -841,19 +842,15 @@ msgid "Dependent re&motes..."
 msgstr ""
 
 #: ui/frame.py:69
-msgid "D&uplicate remote..."
+msgid "D&uplicate..."
 msgstr ""
 
 #: ui/frame.py:70
-msgid "&Rename remote..."
+msgid "&Rename..."
 msgstr ""
 
 #: ui/frame.py:71
-msgid "&Delete remote..."
-msgstr ""
-
-#: ui/frame.py:72
-msgid "Remote &details..."
+msgid "&Delete..."
 msgstr ""
 
 #: ui/frame.py:73

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 14:43+0200\n"
+"POT-Creation-Date: 2026-10-17 15:14+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -793,7 +793,8 @@ msgstr "&Suchen..."
 msgid "&Check again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/mounts_panel.py:125 ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/mounts_panel.py:125
+#: ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr "&Details..."
 
@@ -955,40 +956,36 @@ msgid "Cancel &start"
 msgstr "Start ab&brechen"
 
 #: ui/frame.py:64
-msgid "&Add remote...\tCtrl+N"
-msgstr "Verbindung &hinzufügen...\tCtrl+N"
+msgid "&Add...\tCtrl+N"
+msgstr "&Hinzufügen...\tCtrl+N"
 
 #: ui/frame.py:65
-msgid "&Edit remote...\tCtrl+E"
-msgstr "Verbindung &bearbeiten...\tCtrl+E"
+msgid "&Edit...\tCtrl+E"
+msgstr "&Bearbeiten...\tCtrl+E"
 
 #: ui/frame.py:66
-msgid "&Test remote..."
-msgstr "Verbindung &testen..."
+msgid "&Test..."
+msgstr "&Testen..."
 
 #: ui/frame.py:67
-msgid "Authorize remote &again..."
-msgstr "Verbindung erneut &autorisieren..."
+msgid "Authorize &again..."
+msgstr "Erneut &autorisieren..."
 
 #: ui/frame.py:68
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
 #: ui/frame.py:69
-msgid "D&uplicate remote..."
-msgstr "Verbindung &duplizieren..."
+msgid "D&uplicate..."
+msgstr "&Duplizieren..."
 
 #: ui/frame.py:70
-msgid "&Rename remote..."
-msgstr "Verbindung &umbenennen..."
+msgid "&Rename..."
+msgstr "&Umbenennen..."
 
 #: ui/frame.py:71
-msgid "&Delete remote..."
-msgstr "Verbindung &löschen..."
-
-#: ui/frame.py:72
-msgid "Remote &details..."
-msgstr "Verbindungs&details..."
+msgid "&Delete..."
+msgstr "&Löschen..."
 
 #: ui/frame.py:73
 msgid "Re&load remotes"
@@ -3377,4 +3374,13 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "&Delete mount profile..."
 #~ msgstr "Einbindungsprofil &löschen..."
+
+#~ msgid "&Test remote..."
+#~ msgstr "Verbindung &testen..."
+
+#~ msgid "&Rename remote..."
+#~ msgstr "Verbindung &umbenennen..."
+
+#~ msgid "Remote &details..."
+#~ msgstr "Verbindungs&details..."
 

@@ -1,5 +1,23 @@
 # Phase status
 
+## Concise remote menu captions — 2026-10-17
+
+Singular remote actions now use Add, Edit, Test, Authorize again, Duplicate,
+Rename, Delete and Details in the shared native main/context menus, with
+equivalent concise German translations. Plural dependent-remotes and reload
+captions, mnemonics and shortcuts are retained. Only presentation changes;
+handlers, enablement, confirmations and security boundaries are unchanged.
+Phase 6 remains **Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py` passed Ruff lint/format, strict Pyright,
+policy/catalog validation and compilation (517 German messages), 787 fast tests
+and six native menu cases. The native cases assert exact English/German labels,
+main/context parity, mouse/keyboard context targeting, enabled/read-only/unavailable
+states and context action dispatch. Bandit reported no medium/high findings;
+`git diff --check` passed. Manual keyboard/NVDA/JAWS, scaling/high contrast,
+packaging, full coverage and dependency audit were not rerun for this text change.
+
 ## Consistent German mount action — 2026-10-17
 
 The German mount action now reads Einhängen in the main menu, context menus

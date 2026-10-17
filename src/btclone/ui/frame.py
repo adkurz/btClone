@@ -61,15 +61,15 @@ class MainFrame(wx.Frame):
         for key, caption in self.mount_captions.items():
             self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()
         self.remote_captions = {
-            "remote_create": _("&Add remote...\tCtrl+N"),
-            "remote_edit": _("&Edit remote...\tCtrl+E"),
-            "remote_test": _("&Test remote..."),
-            "remote_authorize": _("Authorize remote &again..."),
+            "remote_create": _("&Add...\tCtrl+N"),
+            "remote_edit": _("&Edit...\tCtrl+E"),
+            "remote_test": _("&Test..."),
+            "remote_authorize": _("Authorize &again..."),
             "remote_dependencies": _("Dependent re&motes..."),
-            "remote_duplicate": _("D&uplicate remote..."),
-            "remote_rename": _("&Rename remote..."),
-            "remote_delete": _("&Delete remote..."),
-            "remote_details": _("Remote &details..."),
+            "remote_duplicate": _("D&uplicate..."),
+            "remote_rename": _("&Rename..."),
+            "remote_delete": _("&Delete..."),
+            "remote_details": _("&Details..."),
             "remote_refresh": _("Re&load remotes"),
         }
         for key, caption in self.remote_captions.items():
