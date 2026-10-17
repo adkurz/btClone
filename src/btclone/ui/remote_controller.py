@@ -222,7 +222,7 @@ class RemoteController:
             self.view,
             self._("Remotes"),
             self._(
-                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF5 or Ctrl+R: reload configuration\nDelete: delete selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Configuration changes retain a backup with the same protection mode."
+                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF5 or Ctrl+R: reload configuration\nDelete: remove selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Configuration changes retain a backup with the same protection mode."
             ),
         )
 

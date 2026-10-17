@@ -1,5 +1,24 @@
 # Phase status
 
+## Consistent removal terminology — 2026-10-17
+
+Remote and mount actions now share Remove/Entfernen in their native main/context
+menus. Definition/profile confirmations, remote keyboard help and dependency/
+recovery guidance use the same terminology in English and German. Mnemonics,
+shortcuts, confirmation behavior and all security/cache safeguards are retained.
+Phase 6 remains **Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py tests/test_mount_menu_native.py
+tests/test_remote_native.py` passed Ruff lint/format, strict Pyright, policy/
+catalog validation and compilation (516 German messages), 787 fast tests and
+44 selected native cases (131.61 seconds). Cases cover exact English/German
+main/context captions, parity between remote/mount removal actions, enablement
+and real remote workflows in both protection modes, including cancellation and
+single confirmation. Bandit reported no medium/high findings;
+`git diff --check` passed. Manual keyboard/NVDA/JAWS, scaling/high contrast,
+packaging, full coverage and dependency audit were not rerun for this text change.
+
 ## Concise remote menu captions — 2026-10-17
 
 Singular remote actions now use Add, Edit, Test, Authorize again, Duplicate,

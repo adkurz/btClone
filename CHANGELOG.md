@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Standardize remote and mount removal actions as Remove/Entfernen in native
+  main/context menus, confirmations, keyboard help and related safety guidance.
+
 - Shorten singular remote actions in the shared main/context menus in English
   and German. Retain plural reload/dependency captions, mnemonics and shortcuts.
 

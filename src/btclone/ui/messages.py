@@ -11,7 +11,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The mount profile or target is invalid. Choose a free drive letter from D: to Z: or a nonexistent folder on local NTFS. Folder mounts require fixed disk mode. Review the numeric VFS settings."
         ),
         Issue.MOUNT_BUSY: _(
-            "An active mount, reserved target or referenced profile blocks this operation. Stop mounts before changing the configuration; remove referencing profiles before deleting a remote. No process or cache was removed."
+            "An active mount, reserved target or referenced profile blocks this operation. Stop mounts before changing the configuration; remove referencing profiles before removing a remote. No process or cache was removed."
         ),
         Issue.MOUNT_DEPENDENCY: _(
             "WinFsp is unavailable. Use Tools > Installations to review or install it, then retry mounting. Configuration management remains available."
@@ -23,7 +23,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Unmount is blocked by pending, failed or unknown write-back. Close files and applications, wait for uploads and check again. Force stop is a separate action with a data-loss warning."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "The previous mount was interrupted or forced to stop. Its profile, cache and launch record are preserved. Select Mount to review the current configuration and explicitly resume retained writes. The original target and cache must be free. Profile changes and deletion remain blocked until a clean stop."
+            "The previous mount was interrupted or forced to stop. Its profile, cache and launch record are preserved. Select Mount to review the current configuration and explicitly resume retained writes. The original target and cache must be free. Profile changes and removal remain blocked until a clean stop."
         ),
         Issue.MOUNT_SESSION: _(
             "Mounting requires an unelevated Windows session. Close this elevated application and reopen it normally so drives are visible to your usual Explorer session."
@@ -41,7 +41,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
         ),
         Issue.REMOTE_DEPENDENCY: _(
-            "This operation is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remote tests require verified underlying backends. Remove dependencies before deleting; supported renames update references together."
+            "This operation is blocked by dependent remotes, a cycle, a missing target or unknown wrapper semantics. Remote tests require verified underlying backends. Remove dependencies before removal; supported renames update references together."
         ),
         Issue.REMOTE_CRYPT_CONFIRM: _(
             "Crypt creation or changes to keys, paths, filename settings or content/integrity protection require confirmation. Review the Crypt configuration warning before continuing."

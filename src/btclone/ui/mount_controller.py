@@ -188,9 +188,9 @@ class MountController:
     def delete(self, event: wx.Event | None = None) -> None:
         if (profile := self.view.selected()) and confirmation(
             self.owner.frame,
-            self._("Delete mount profile"),
+            self._("Remove mount profile"),
             self._(
-                "Delete this profile? Cloud data and retained VFS caches are preserved."
+                "Remove this profile? Cloud data and retained VFS caches are preserved."
             ),
         ):
             self.owner.submit(

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 15:14+0200\n"
+"POT-Creation-Date: 2026-10-17 15:19+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -919,7 +919,7 @@ msgstr "Einbindung &hinzufügen...\tCtrl+M"
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:51
+#: ui/frame.py:51 ui/frame.py:71
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -982,10 +982,6 @@ msgstr "&Duplizieren..."
 #: ui/frame.py:70
 msgid "&Rename..."
 msgstr "&Umbenennen..."
-
-#: ui/frame.py:71
-msgid "&Delete..."
-msgstr "&Löschen..."
 
 #: ui/frame.py:73
 msgid "Re&load remotes"
@@ -1252,14 +1248,14 @@ msgstr ""
 msgid ""
 "An active mount, reserved target or referenced profile blocks this "
 "operation. Stop mounts before changing the configuration; remove "
-"referencing profiles before deleting a remote. No process or cache was "
+"referencing profiles before removing a remote. No process or cache was "
 "removed."
 msgstr ""
 "Eine aktive Einbindung, ein reserviertes Ziel oder ein verknüpftes Profil"
 " blockiert diesen Vorgang. Hängen Sie Einbindungen vor "
 "Konfigurationsänderungen aus und entfernen Sie verknüpfte Profile vor dem"
-" Löschen einer Verbindung. Es wurden keine Prozesse oder Zwischenspeicher"
-" entfernt."
+" Entfernen einer Verbindung. Es wurden keine Prozesse oder "
+"Zwischenspeicher entfernt."
 
 #: ui/messages.py:17
 msgid ""
@@ -1297,15 +1293,15 @@ msgid ""
 "The previous mount was interrupted or forced to stop. Its profile, cache "
 "and launch record are preserved. Select Mount to review the current "
 "configuration and explicitly resume retained writes. The original target "
-"and cache must be free. Profile changes and deletion remain blocked until"
-" a clean stop."
+"and cache must be free. Profile changes and removal remain blocked until "
+"a clean stop."
 msgstr ""
 "Die vorherige Einhängung wurde unterbrochen oder zwangsweise beendet. "
 "Profil, Cache und Startnachweis bleiben erhalten. Wählen Sie Einhängen, "
 "um die aktuelle Konfiguration zu prüfen und zurückbehaltene "
 "Schreibvorgänge ausdrücklich fortzusetzen. Der bisherige Einhängepunkt "
-"und Cache müssen frei sein. Profiländerungen und Löschen bleiben bis zum "
-"ordnungsgemäßen Aushängen gesperrt."
+"und Cache müssen frei sein. Profiländerungen und Entfernen bleiben bis "
+"zum ordnungsgemäßen Aushängen gesperrt."
 
 #: ui/messages.py:29
 msgid ""
@@ -1362,13 +1358,13 @@ msgstr ""
 msgid ""
 "This operation is blocked by dependent remotes, a cycle, a missing target"
 " or unknown wrapper semantics. Remote tests require verified underlying "
-"backends. Remove dependencies before deleting; supported renames update "
+"backends. Remove dependencies before removal; supported renames update "
 "references together."
 msgstr ""
 "Dieser Vorgang wird durch abhängige Verbindungen, einen Zyklus, ein "
 "fehlendes Ziel oder unbekannte Wrapper-Eigenschaften blockiert. "
 "Verbindungstests erfordern überprüfte zugrunde liegende Verbindungstypen."
-" Entfernen Sie Abhängigkeiten vor dem Löschen. Beim unterstützten "
+" Entfernen Sie Abhängigkeiten vor dem Entfernen. Beim unterstützten "
 "Umbenennen werden die Verweise gemeinsam aktualisiert."
 
 #: ui/messages.py:47
@@ -1808,14 +1804,14 @@ msgstr ""
 "Wiederherstellungsstatus."
 
 #: ui/mount_controller.py:191
-msgid "Delete mount profile"
-msgstr "Einbindungsprofil löschen"
+msgid "Remove mount profile"
+msgstr "Einbindungsprofil entfernen"
 
 #: ui/mount_controller.py:193
-msgid "Delete this profile? Cloud data and retained VFS caches are preserved."
+msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
-"Dieses Profil löschen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher "
-"bleiben erhalten."
+"Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
+" bleiben erhalten."
 
 #: ui/mount_controller.py:230
 msgid "Resume interrupted mount"
@@ -2511,7 +2507,7 @@ msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
 "F5 or Ctrl+R: reload configuration\n"
-"Delete: delete selected definition after confirmation\n"
+"Delete: remove selected definition after confirmation\n"
 "Shift+F10 or Menu key: contextual actions\n"
 "Enter: review selected remote details\n"
 "F1: this help\n"
@@ -2523,7 +2519,7 @@ msgstr ""
 "Strg+N: Verbindung erstellen\n"
 "Strg+E: ausgewählte Verbindung bearbeiten\n"
 "F5 oder Strg+R: Konfiguration neu laden\n"
-"Entf: ausgewählte Definition nach Bestätigung löschen\n"
+"Entf: ausgewählte Definition nach Bestätigung entfernen\n"
 "Umschalt+F10 oder Menütaste: Kontextaktionen\n"
 "Eingabe: Details der ausgewählten Verbindung prüfen\n"
 "F1: diese Hilfe\n"
@@ -3023,8 +3019,8 @@ msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
 #: ui/remote_workflows.py:217
-msgid "Delete remote definition"
-msgstr "Verbindungsdefinition löschen"
+msgid "Remove remote definition"
+msgstr "Verbindungsdefinition entfernen"
 
 #: ui/remote_workflows.py:219
 #, python-format
@@ -3383,4 +3379,3 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Remote &details..."
 #~ msgstr "Verbindungs&details..."
-

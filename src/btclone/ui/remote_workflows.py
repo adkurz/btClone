@@ -214,7 +214,7 @@ class RemoteWorkflows:
                 dialog.Destroy()
         if action == "delete" and not confirmation(
             self.view,
-            self._("Delete remote definition"),
+            self._("Remove remote definition"),
             self._(
                 "Remove the definition %(name)s from this configuration? Cloud files are not deleted. Dependent or uncertain configurations are blocked; a same-mode backup is retained."
             )

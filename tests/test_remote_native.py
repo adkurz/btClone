@@ -380,7 +380,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             menu("remote_delete")
             assert len(confirmations) == 2
             assert all(
-                caption == owner._("Delete remote definition")
+                caption == owner._("Remove remote definition")
                 and "native-renamed" in message
                 for caption, message in confirmations
             )

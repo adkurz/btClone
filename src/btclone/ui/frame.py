@@ -68,7 +68,7 @@ class MainFrame(wx.Frame):
             "remote_dependencies": _("Dependent re&motes..."),
             "remote_duplicate": _("D&uplicate..."),
             "remote_rename": _("&Rename..."),
-            "remote_delete": _("&Delete..."),
+            "remote_delete": _("&Remove..."),
             "remote_details": _("&Details..."),
             "remote_refresh": _("Re&load remotes"),
         }

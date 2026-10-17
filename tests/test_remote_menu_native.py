@@ -47,7 +47,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "Dependent re&motes...",
             "D&uplicate...",
             "&Rename...",
-            "&Delete...",
+            "&Remove...",
             "&Details...",
             "Re&load remotes",
         ]
@@ -60,7 +60,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "Abhängige &Verbindungen...",
             "&Duplizieren...",
             "&Umbenennen...",
-            "&Löschen...",
+            "Ent&fernen...",
             "&Details...",
             "Verbindungen &neu laden",
         ]
@@ -91,6 +91,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
     try:
         assert [item.GetItemLabel() for item in main_menu.GetMenuItems()] == expected
         assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == enabled
+        assert frame.remote_captions["remote_delete"] == frame.mount_captions["delete"]
         controller.context(wx.ContextMenuEvent())
         rectangle = frame.remotes.table.GetItemRect(0)
         position = frame.remotes.table.ClientToScreen(
