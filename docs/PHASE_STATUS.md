@@ -1,5 +1,22 @@
 # Phase status
 
+## Consistent German mount action — 2026-10-17
+
+The German mount action now reads Einhängen in the main menu, context menus
+and mount button, with the existing native mnemonic. Related mounting guidance
+uses the same verb. English source strings and mount behavior are unchanged.
+Phase 6 remains **Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_mount_native.py` passed Ruff lint/format,
+strict Pyright, policy/catalog validation and compilation (518 German messages),
+787 fast tests and 44 selected native cases (295.39 seconds), including the
+twelve real mount/source/protection/language cases. Native assertions check the
+exact English/German captions in the main menu, context menu and mount button.
+Bandit reported no medium/high findings; `git diff --check` passed. Manual
+keyboard/NVDA/JAWS, scaling/high contrast, packaging, full coverage and dependency
+audit were not rerun for this translation change.
+
 ## Concise mount menu captions — 2026-10-17
 
 Mount context and main menus share concise Edit/Remove captions, translated as

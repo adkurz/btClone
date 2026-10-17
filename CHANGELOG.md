@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Standardize the German mount action as Einhängen across main/context menus,
+  the mount button and related mounting guidance, retaining native mnemonics.
+
 - Shorten mount editing/removal menu captions to Edit/Remove in English and
   Bearbeiten/Entfernen in German, shared by the main menu and context menu.
 

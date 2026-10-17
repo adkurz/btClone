@@ -185,6 +185,16 @@ def test_context_actions_follow_runtime_availability(
         else {"edit": "&Edit...", "delete": "&Remove..."}
     )
     labels = {identity: label for identity, _, label in captured}
+    start_caption = (
+        "&Einhängen" if owner.frame.translation.language == "de" else "&Mount"
+    )
+    start_id = actions["mount_start"]
+    menu_bar = owner.frame.GetMenuBar()
+    assert menu_bar.FindItemById(start_id).GetItemLabel() == start_caption
+    assert menu_bar.GetMenuLabel(2) == start_caption
+    assert ui.view.buttons["start"].GetLabel() == start_caption
+    if start_id in labels:
+        assert labels[start_id] == start_caption
     for key, caption in expected.items():
         identity = actions["mount_" + key]
         assert labels[identity] == caption

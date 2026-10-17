@@ -807,7 +807,7 @@ msgstr "WinFsp: Prüfung läuft..."
 
 #: ui/dependencies_dialog.py:46
 msgid "WinFsp is required only for mounting."
-msgstr "WinFsp wird nur zum Einbinden benötigt."
+msgstr "WinFsp wird nur zum Einhängen benötigt."
 
 #: ui/dependencies_dialog.py:50
 msgid "Install rclone..."
@@ -924,7 +924,7 @@ msgstr "Ent&fernen..."
 
 #: ui/frame.py:52 ui/frame.py:98 ui/mounts_panel.py:123
 msgid "&Mount"
-msgstr "&Einbinden"
+msgstr "&Einhängen"
 
 #: ui/frame.py:53 ui/mounts_panel.py:124
 msgid "&Unmount..."
@@ -1139,7 +1139,7 @@ msgid ""
 msgstr ""
 "Die WinFsp-Installation erfordert einen Windows-Neustart. Starten Sie zu "
 "einem geeigneten Zeitpunkt neu und prüfen Sie anschließend erneut. "
-"Einbinden bleibt nicht verfügbar."
+"Einhängen bleibt nicht verfügbar."
 
 #: ui/installation_controller.py:85
 msgid ""
@@ -1147,7 +1147,7 @@ msgid ""
 "has not been tested."
 msgstr ""
 "Installation geprüft. Wählen Sie das installierte rclone ausdrücklich "
-"aus; Einbinden wurde noch nicht getestet."
+"aus; Einhängen wurde noch nicht getestet."
 
 #: ui/installation_controller.py:88
 msgid ""
@@ -2218,7 +2218,7 @@ msgid ""
 "only for mounting. Stop active mounts before changing configurations."
 msgstr ""
 "Wählen Sie eine Konfiguration und erstellen Sie ein Einbindungsprofil. "
-"WinFsp wird nur zum Einbinden benötigt. Stoppen Sie aktive Einbindungen "
+"WinFsp wird nur zum Einhängen benötigt. Stoppen Sie aktive Einbindungen "
 "vor Konfigurationswechseln."
 
 #: ui/mounts_panel.py:103
