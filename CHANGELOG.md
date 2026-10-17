@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Shorten mount editing/removal menu captions to Edit/Remove in English and
+  Bearbeiten/Entfernen in German, shared by the main menu and context menu.
+
 - Show only available runtime actions in mount context menus. Keep Edit, Delete
   and Details visible with their existing enablement rules; omit Cancel start
   outside startup and stop/remount/Explorer/cache actions when unavailable.

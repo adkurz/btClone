@@ -1,5 +1,21 @@
 # Phase status
 
+## Concise mount menu captions — 2026-10-17
+
+Mount context and main menus share concise Edit/Remove captions, translated as
+Bearbeiten/Entfernen in German. Native mnemonics and dialog ellipses are retained.
+Only captions change; handlers, enablement, confirmations, source/protection and
+cache-safety boundaries remain unchanged. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py` passed Ruff lint/format, strict Pyright,
+policy/catalog validation and compilation (518 German messages), 787 fast tests,
+32 native menu cases and Bandit (no medium/high findings). Native cases assert
+the exact English/German captions in both menus across available and disabled
+states. `git diff --check` passed. Manual keyboard/NVDA/JAWS, scaling/high contrast,
+packaging, full coverage and dependency audit were not rerun for this text change.
+
 ## State-aware mount context menus — 2026-10-17
 
 Mount context menus now omit unavailable runtime actions using the existing

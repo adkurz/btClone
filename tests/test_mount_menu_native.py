@@ -179,6 +179,16 @@ def test_context_actions_follow_runtime_availability(
     for identity, available in actual.items():
         assert owner.frame.GetMenuBar().IsEnabled(identity) == available
     assert all(label for _, _, label in captured)
+    expected = (
+        {"edit": "&Bearbeiten...", "delete": "Ent&fernen..."}
+        if owner.frame.translation.language == "de"
+        else {"edit": "&Edit...", "delete": "&Remove..."}
+    )
+    labels = {identity: label for identity, _, label in captured}
+    for key, caption in expected.items():
+        identity = actions["mount_" + key]
+        assert labels[identity] == caption
+        assert owner.frame.GetMenuBar().FindItemById(identity).GetItemLabel() == caption
     assert wx.Window.FindFocus() == ui.view.table
 
 

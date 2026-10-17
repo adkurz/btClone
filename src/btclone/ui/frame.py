@@ -47,8 +47,8 @@ class MainFrame(wx.Frame):
         mount_menu = wx.Menu()
         self.mount_captions = {
             "create": _("&Add mount...\tCtrl+M"),
-            "edit": _("&Edit mount profile..."),
-            "delete": _("&Delete mount profile..."),
+            "edit": _("&Edit..."),
+            "delete": _("&Remove..."),
             "start": _("&Mount"),
             "stop": _("&Unmount..."),
             "remount": _("Mount &again..."),
