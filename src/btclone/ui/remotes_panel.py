@@ -36,7 +36,6 @@ class RemotesPanel(wx.Panel):
                 (_("Backend"), 160),
                 (_("Validation"), 280),
                 (_("Content encryption"), 240),
-                (_("Notes"), 240),
             )
         ):
             self.table.InsertColumn(i, label, width=width)
@@ -83,9 +82,6 @@ class RemotesPanel(wx.Panel):
                 _("Crypt (see settings)")
                 if remote.backend == "crypt"
                 else _("None / upstream unknown"),
-            )
-            self.table.SetItem(
-                i, 4, _("Configuration definition; no cloud data is removed by CRUD.")
             )
             if previous and previous.remote_id == remote.remote_id:
                 self.table.Select(i)

@@ -1,5 +1,12 @@
 # Phase status
 
+## Remote-list notes removal — 2026-10-17
+
+Remove the repetitive Notes column from the English/German remote list and
+update the translation catalogs. Native actions and service safeguards are
+unchanged. See [focused layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17)
+for verification and unrun manual/package checks. Phase acceptance is unchanged.
+
 ## Omit completed advanced-round questions — 2026-10-17
 
 The selected rclone receives its native ephemeral `config_fs_advanced=false`

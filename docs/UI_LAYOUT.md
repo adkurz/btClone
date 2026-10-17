@@ -1,5 +1,27 @@
 # Compact installation UI
 
+## Remote list without repetitive notes (2026-10-17)
+
+Remove the Notes column and its repeated definition-only explanation from the
+native remote list in English and German. The remaining columns show name,
+backend, validation and content encryption. Native row selection, focus and
+menu actions retain their existing behavior. Removal confirmations and service
+safety checks are unchanged. The obsolete messages are removed from the Babel
+template and German catalog; the runtime catalog is recompiled.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py` passed all 811 fast tests and 20 native tests,
+Ruff lint/format, Pyright, rclone policy, validation/compilation of 511 German
+messages and Bandit (no medium/high findings). `git diff --check` passed.
+The first host run passed 811 fast and 19 native cases but timed out on simulated
+F2 delivery in `writable-en`; the repeated complete command passed. The exact
+cause of that initial timeout is unproven. Sandbox uv interpreter-cache access
+was denied, so completed checks ran on the host. Logs:
+`target/remote-list-notes-check-host.log` and
+`target/remote-list-notes-check-retry-host.log`. Full coverage/dependency audit,
+fresh packaging and manual NVDA/JAWS, scaling/high-contrast checks were not rerun.
+Phase acceptance is unchanged.
+
 ## Connections-tab menu actions (2026-10-13)
 
 The Connections tab now has only Add connection and Details buttons. The

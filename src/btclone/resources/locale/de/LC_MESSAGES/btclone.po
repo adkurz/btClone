@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 18:43+0200\n"
+"POT-Creation-Date: 2026-10-17 23:51+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -793,7 +793,7 @@ msgstr "&Suchen..."
 msgid "&Check again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr "&Details..."
 
@@ -2150,7 +2150,7 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:70 ui/remote_form.py:315
+#: ui/mounts_panel.py:70 ui/remote_form.py:326
 msgid "None"
 msgstr "Keine"
 
@@ -2580,7 +2580,7 @@ msgstr "Schritt %(number)s von 3: %(title)s"
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:306
+#: ui/remote_form.py:317
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2589,21 +2589,21 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:310
+#: ui/remote_form.py:321
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:312
+#: ui/remote_form.py:323
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:314
+#: ui/remote_form.py:325
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:319
+#: ui/remote_form.py:330
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -2611,7 +2611,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:322
+#: ui/remote_form.py:333
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -2620,7 +2620,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:336
+#: ui/remote_form.py:347
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -3078,29 +3078,21 @@ msgstr "Validierung"
 msgid "Content encryption"
 msgstr "Inhaltsverschlüsselung"
 
-#: ui/remotes_panel.py:39
-msgid "Notes"
-msgstr "Hinweise"
-
-#: ui/remotes_panel.py:47
+#: ui/remotes_panel.py:46
 msgid "&Add remote..."
 msgstr "Verbindung &hinzufügen..."
 
-#: ui/remotes_panel.py:78
+#: ui/remotes_panel.py:77
 msgid "Not tested for this configuration revision"
 msgstr "Für diesen Dateistand nicht geprüft"
 
-#: ui/remotes_panel.py:83
+#: ui/remotes_panel.py:82
 msgid "Crypt (see settings)"
 msgstr "Crypt (siehe Einstellungen)"
 
-#: ui/remotes_panel.py:85
+#: ui/remotes_panel.py:84
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
-
-#: ui/remotes_panel.py:88
-msgid "Configuration definition; no cloud data is removed by CRUD."
-msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "The check was cancelled."
 #~ msgstr "Die Prüfung wurde abgebrochen."

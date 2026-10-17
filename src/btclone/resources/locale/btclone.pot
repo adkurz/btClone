@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 18:43+0200\n"
+"POT-Creation-Date: 2026-10-17 23:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -671,7 +671,7 @@ msgstr ""
 msgid "&Check again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr ""
 
@@ -1749,7 +1749,7 @@ msgid ""
 "Suppressed diagnostic bytes: %(bytes)s"
 msgstr ""
 
-#: ui/mounts_panel.py:70 ui/remote_form.py:315
+#: ui/mounts_panel.py:70 ui/remote_form.py:326
 msgid "None"
 msgstr ""
 
@@ -2108,40 +2108,40 @@ msgstr ""
 msgid "&Save remote"
 msgstr ""
 
-#: ui/remote_form.py:306
+#: ui/remote_form.py:317
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Storage provider: %(provider)s"
 msgstr ""
 
-#: ui/remote_form.py:310
+#: ui/remote_form.py:321
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:312
+#: ui/remote_form.py:323
 msgid "None; existing values or defaults are kept"
 msgstr ""
 
-#: ui/remote_form.py:314
+#: ui/remote_form.py:325
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:319
+#: ui/remote_form.py:330
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
 msgstr ""
 
-#: ui/remote_form.py:322
+#: ui/remote_form.py:333
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
 msgstr ""
 
-#: ui/remote_form.py:336
+#: ui/remote_form.py:347
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -2522,27 +2522,19 @@ msgstr ""
 msgid "Content encryption"
 msgstr ""
 
-#: ui/remotes_panel.py:39
-msgid "Notes"
-msgstr ""
-
-#: ui/remotes_panel.py:47
+#: ui/remotes_panel.py:46
 msgid "&Add remote..."
 msgstr ""
 
-#: ui/remotes_panel.py:78
+#: ui/remotes_panel.py:77
 msgid "Not tested for this configuration revision"
 msgstr ""
 
-#: ui/remotes_panel.py:83
+#: ui/remotes_panel.py:82
 msgid "Crypt (see settings)"
 msgstr ""
 
-#: ui/remotes_panel.py:85
+#: ui/remotes_panel.py:84
 msgid "None / upstream unknown"
-msgstr ""
-
-#: ui/remotes_panel.py:88
-msgid "Configuration definition; no cloud data is removed by CRUD."
 msgstr ""
 

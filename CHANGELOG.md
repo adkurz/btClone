@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Remove the repetitive Notes column from the native remote list in English
+  and German.
+
 - Skip `config_fs_advanced` when every applicable advanced field is already
   answered, including accepted form defaults. Keep genuinely open fields and
   provider authorization questions available; finish completed advanced rounds
