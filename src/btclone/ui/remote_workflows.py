@@ -76,10 +76,6 @@ class RemoteWorkflows:
                 "configuration",
             )
 
-    def consent(self, message: str) -> bool:
-        configuration = self.owner.configuration
-        return bool(configuration and configuration.shared_confirmation(message))
-
     def form(self, editor: RemoteEditor, *, authorize_again: bool = False) -> None:
         form = RemoteForm(self.view, editor, self._)
         if authorize_again:
@@ -163,7 +159,7 @@ class RemoteWorkflows:
             return
         if action in {"rename", "delete"}:
             self.advanced.review_change(action, remote, name)
-        elif self.consent(self._("Change remote definition")):
+        else:
             self.owner.submit(
                 lambda: self.service.basic(action, remote, name),
                 self.completed,

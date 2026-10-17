@@ -68,8 +68,15 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     frame.Show()
     app.Yield()
     frame.notebook.SetSelection(0)
-    monkeypatch.setattr(remote_controller.workflows, "consent", lambda caption: True)
-    monkeypatch.setattr("btclone.ui.remote_workflows.confirmation", lambda *args: True)
+    monkeypatch.setattr(
+        owner.configuration,
+        "shared_confirmation",
+        lambda caption: pytest.fail("Remote action repeated configuration consent"),
+    )
+    monkeypatch.setattr(
+        "btclone.ui.remote_workflows.confirmation",
+        lambda *args: pytest.fail("Ordinary remote action requested confirmation"),
+    )
     monkeypatch.setattr(
         "btclone.ui.remote_workflows.show_details",
         lambda *args: diagnostics.append(args[-1]),
@@ -282,7 +289,27 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         menu("remote_details")
         assert "nounc = " in diagnostics[-1] and "false" not in diagnostics[-1]
+        for action in ("remote_duplicate", "remote_rename"):
+            with monkeypatch.context() as cancelled:
+                cancelled.setattr(
+                    wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_CANCEL
+                )
+                before = read_on_worker(
+                    lambda: Path(service.repository.active().path).read_bytes()
+                )
+                first = len(routes)
+                menu(action)
+                assert len(routes) == first
+                assert (
+                    read_on_worker(
+                        lambda: Path(service.repository.active().path).read_bytes()
+                    )
+                    == before
+                )
+                assert panel.selected().remote_id == initial
         menu("remote_duplicate")
+        assert panel.selected().name == "native-copy"
+        assert panel.selected().remote_id != initial
         select("native-created")
         menu("remote_rename")
         assert panel.selected().remote_id == initial
@@ -350,19 +377,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 return accepted
 
             deletion.setattr("btclone.ui.remote_workflows.confirmation", confirm_delete)
-            deletion.setattr(
-                owner.configuration,
-                "shared_confirmation",
-                lambda caption: pytest.fail("Deletion repeated configuration consent"),
-            )
-            # Restore the real consent route so an accidental second prompt fails.
-            deletion.setattr(
-                remote_controller.workflows,
-                "consent",
-                type(remote_controller.workflows).consent.__get__(
-                    remote_controller.workflows
-                ),
-            )
             before = read_on_worker(
                 lambda: Path(service.repository.active().path).read_bytes()
             )

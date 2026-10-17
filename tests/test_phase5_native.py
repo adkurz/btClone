@@ -2,6 +2,7 @@
 
 import queue
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import httpx
 import pytest
@@ -56,7 +57,11 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
     workflow = owner.remotes.workflows
     workflow.service = remotes
     workflow.advanced.service = remotes
-    monkeypatch.setattr(workflow, "consent", lambda _: True)
+    monkeypatch.setattr(
+        owner.configuration,
+        "shared_confirmation",
+        lambda caption: pytest.fail("Remote action repeated configuration consent"),
+    )
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     frame.Show()
     try:
@@ -108,6 +113,36 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
             owner.frame.actions["remote_dependencies"]
             and owner.frame.actions["remote_authorize"]
         )
+        monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_OK)
+        monkeypatch.setattr(wx.TextEntryDialog, "GetValue", lambda dialog: "vault-copy")
+        accepted = False
+        duplication = []
+
+        def confirm_duplicate(parent, caption, message):
+            duplication.append(caption)
+            return accepted
+
+        monkeypatch.setattr(
+            "btclone.ui.remote_workflows.confirmation", confirm_duplicate
+        )
+        table = frame.remotes.table
+        table.Select(table.GetFirstSelected(), False)
+        table.Select(
+            next(
+                i for i, r in enumerate(frame.remotes.rows) if r.name == "native-vault"
+            )
+        )
+        path = Path(service.repository.active().path)
+        before_bytes = path.read_bytes()
+        workflow.basic("duplicate")
+        assert not owner.busy and path.read_bytes() == before_bytes
+        accepted = True
+        workflow.basic("duplicate")
+        pump(app, lambda: not owner.busy, timeout=45)
+        assert duplication == [owner._("Duplicate crypt remote")] * 2
+        definitions = service.definitions(service.verified_active())
+        assert definitions["vault-copy"] == definitions["native-vault"]
+        assert not errors
         base = next(r for r in frame.remotes.rows if r.name == "base")
         reviewed = []
         monkeypatch.setattr(
@@ -125,6 +160,20 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         assert errors == [Issue.REMOTE_DEPENDENCY]
         assert service.repository.active() == before
         assert "base" in service.definitions(service.verified_active())
+        errors.clear()
+        monkeypatch.setattr(
+            "btclone.ui.remote_advanced.confirmation",
+            lambda *args: reviewed.append(args[-1]) or True,
+        )
+        workflow.advanced.review_change("rename", base, "renamed")
+        pump(app, lambda: not owner.busy, timeout=45)
+        assert not errors and len(reviewed) == 2
+        definitions = service.definitions(service.verified_active())
+        assert "base" not in definitions and "renamed" in definitions
+        assert all(
+            definitions[name]["remote"].startswith("renamed:")
+            for name in ("native-vault", "vault-copy")
+        )
     finally:
         if owner.busy:
             service.cancel.set()

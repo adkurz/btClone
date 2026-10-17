@@ -1,5 +1,35 @@
 # Phase status
 
+## Routine remote action confirmations — 2026-10-17
+
+Duplicate and rename now update the selected configuration without the redundant
+configuration-file confirmation, including after a dependent-graph rename review.
+The unused remote consent forwarding method is removed. Name-dialog cancellation,
+definition removal, Crypt duplication and dependent-graph confirmations remain
+effective. The audit found no generic configuration-write prompt in mount actions;
+their profile-removal, safe-stop/remount, recovery, force-stop and exit confirmations
+remain. Source/remote identity, revisions, same-mode backups, writer-conflict and
+recovery safeguards are unchanged. The obsolete English/German caption is removed
+from active catalogs; native labels and keyboard behavior are retained. This is
+a focused correction; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification command: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_native.py tests/test_phase5_native.py tests/test_remotes.py
+tests/test_remote_setup_native.py tests/test_remote_reauthorization_native.py`.
+Passed Ruff lint/format, strict Pyright, policy/catalog validation and compilation
+(514 German messages), 795 fast tests and 52 selected integration/native tests
+(661.40 seconds). The native cases cover English/German, both protection modes,
+ordinary duplicate/rename without generic consent, cancelled name/removal dialogs,
+Crypt-duplication refusal/acceptance, dependent-rename refusal/acceptance and
+dependency-blocked deletion. Real CRUD covers all six source/protection
+combinations; shared-assistant regressions retain explicit Save and conflict
+handling. Bandit reported no medium/high issues; `git diff --check` passed.
+Evidence: `target/remote-action-confirmations-check.log`. The first sandboxed
+attempt could not persist uv's interpreter cache; the repeated run passed in the
+normal Windows test environment. Full coverage/dependency audit, fresh packaging
+and manual keyboard/NVDA/JAWS/scaling/high-contrast acceptance were not rerun.
+
 ## Shared reauthorization assistant — 2026-10-17
 
 Reauthorization now uses the native creation/editing assistant, without another

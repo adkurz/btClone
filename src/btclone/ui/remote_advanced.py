@@ -82,15 +82,11 @@ class RemoteAdvanced:
                 )
             ):
                 return
-            # Deletion was already authorized by its definition-only confirmation.
-            if action == "delete" or self.workflow.consent(
-                self._("Change remote definition")
-            ):
-                self.owner.submit(
-                    lambda: self.service.basic(action, remote, name),
-                    self.workflow.completed,
-                    "configuration",
-                )
+            self.owner.submit(
+                lambda: self.service.basic(action, remote, name),
+                self.workflow.completed,
+                "configuration",
+            )
 
         self.owner.submit(
             lambda: self.service.dependents(remote), completed, "configuration"

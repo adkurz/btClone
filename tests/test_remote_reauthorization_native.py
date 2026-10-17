@@ -34,7 +34,11 @@ def test_menu_opens_shared_assistant_without_configuration_consent(
     view = SimpleNamespace(selected=lambda: remote)
     service = SimpleNamespace(editor=lambda remote: selected.append(remote) or editor)
     owner = SimpleNamespace(
-        submit=lambda work, completed, _: completed(work()), error=errors.append
+        submit=lambda work, completed, _: completed(work()),
+        error=errors.append,
+        configuration=SimpleNamespace(
+            shared_confirmation=lambda message: consents.append(message) or False
+        ),
     )
     workflow = RemoteWorkflows(
         SimpleNamespace(
@@ -44,9 +48,6 @@ def test_menu_opens_shared_assistant_without_configuration_consent(
             _=lambda text: text,
             allowed=lambda action: True,
         )
-    )
-    monkeypatch.setattr(
-        workflow, "consent", lambda message: consents.append(message) or False
     )
     monkeypatch.setattr(
         workflow, "form", lambda value, **kwargs: opened.append((value, kwargs))
@@ -106,7 +107,9 @@ def test_reauthorization_shared_source_protection_flow(
             wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
         )
         monkeypatch.setattr(
-            setup.workflow, "consent", lambda message: consents.append(message) or False
+            setup.owner.configuration,
+            "shared_confirmation",
+            lambda message: consents.append(message) or False,
         )
         show_question = setup.show_question
         monkeypatch.setattr(

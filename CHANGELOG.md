@@ -15,6 +15,10 @@
 
 ## Unreleased
 
+- Remove the redundant configuration-file confirmation from remote duplication
+  and renaming, including renames after dependent-graph review. Retain Crypt,
+  dependency, removal and mount-safety confirmations and all write safeguards.
+
 - Run reauthorization through the same native assistant as remote creation and
   editing, without another configuration-file confirmation. The explicit action
   answers rclone's initial token-renewal question; browser sign-in starts on Next

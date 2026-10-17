@@ -62,10 +62,16 @@ and ambiguous base64-password detection. Obscuring is not encryption.
 
 ## Writes, identity and recovery
 
-Remote deletion uses its existing definition-only confirmation as authorization
-to update the selected configuration, without a second configuration-file prompt.
-Cancellation still performs no write. Dependency review and all service-level
-identity, revision, same-mode backup and transaction checks remain required.
+Routine remote actions use the selected configuration without a repeated
+configuration-file confirmation. Duplicate and rename are authorized by accepting
+the new name; deletion retains its definition-only confirmation. Crypt duplication
+and dependent-graph renaming retain their specific impact confirmations.
+Cancelling a name or impact dialog performs no write. Dependency review and all
+service-level identity, revision, same-mode backup and transaction checks remain
+required. Mount actions have no generic configuration-write prompt; profile
+removal, safe stop/remount, interrupted-mount recovery, force stop and exit retain
+their specific confirmations described in ADR 0006. Configuration restore and
+protection changes retain their separate impact confirmations.
 
 Validate config UUID, source location, original path, executable and file revision.
 Creation catalogs/forms also carry the config UUID and revision; a stale form

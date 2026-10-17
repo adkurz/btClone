@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 15:33+0200\n"
+"POT-Creation-Date: 2026-10-17 16:48+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -2414,10 +2414,6 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_advanced.py:87 ui/remote_workflows.py:166
-msgid "Change remote definition"
-msgstr "Verbindungsdefinition ändern"
-
 #: ui/remote_controller.py:99
 #, python-format
 msgid ""
@@ -2999,27 +2995,27 @@ msgstr ""
 msgid "Choose remote type"
 msgstr "Verbindungstyp wählen"
 
-#: ui/remote_workflows.py:86
+#: ui/remote_workflows.py:82
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:132
+#: ui/remote_workflows.py:128
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:133
+#: ui/remote_workflows.py:129
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:135
+#: ui/remote_workflows.py:131
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:145
+#: ui/remote_workflows.py:141
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:147
+#: ui/remote_workflows.py:143
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -3030,11 +3026,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:157
+#: ui/remote_workflows.py:153
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:159
+#: ui/remote_workflows.py:155
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -3043,7 +3039,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:182
+#: ui/remote_workflows.py:178
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3060,16 +3056,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:191
+#: ui/remote_workflows.py:187
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:201
+#: ui/remote_workflows.py:197
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:210
+#: ui/remote_workflows.py:206
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
@@ -3379,3 +3375,6 @@ msgstr "Konfigurationsdefinition; die Verwaltung entfernt keine Cloud-Daten."
 
 #~ msgid "Continue remote setup"
 #~ msgstr "Verbindung weiter einrichten"
+
+#~ msgid "Change remote definition"
+#~ msgstr "Verbindungsdefinition ändern"

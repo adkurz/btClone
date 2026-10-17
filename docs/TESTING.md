@@ -75,6 +75,16 @@ Quote node IDs containing spaces or shell metacharacters. `--tests` requires
 `--quick`; no selection is silently applied to the full gate. Failures, missing
 test paths and empty selections stop execution with pytest's nonzero exit code.
 
+For remote action confirmations, select `tests/test_remote_native.py`,
+`tests/test_phase5_native.py` and `tests/test_remotes.py`. These exercise real
+duplicate/rename/remove workflows without generic configuration consent,
+cancelled name/removal dialogs, retained Crypt-duplication and dependent-graph
+confirmations, and CRUD across all source/protection modes. Include
+`tests/test_remote_setup_native.py` and
+`tests/test_remote_reauthorization_native.py` when changing the shared workflow
+confirmation boundary; they verify that creation/editing/authorization still use
+explicit Save without repeated configuration consent.
+
 Choose tests by the behavior affected, not just the edited filename:
 
 | Change | Additional focused verification |

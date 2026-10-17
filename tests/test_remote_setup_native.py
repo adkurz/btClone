@@ -88,7 +88,6 @@ def native_setup(app, configs, monkeypatch):
         pump(app, lambda: not owner.busy, timeout=45)
         workflow = owner.remotes.workflows
         owner.remotes.service = workflow.service = workflow.advanced.service = remotes
-        monkeypatch.setattr(workflow, "consent", lambda message: True)
         catalog = remotes.catalog()
         provider = next(p for p in catalog.providers if p.name == backend)
         editor = (
@@ -182,7 +181,9 @@ def test_inline_oauth_real_source_protection_matrix(
     launches = []
     consents = []
     monkeypatch.setattr(
-        setup.workflow, "consent", lambda message: consents.append(message) or False
+        setup.owner.configuration,
+        "shared_confirmation",
+        lambda message: consents.append(message) or False,
     )
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
@@ -376,7 +377,9 @@ def test_non_oauth_next_prepares_draft_and_back_or_cancel_discards_it(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
     )
     monkeypatch.setattr(
-        setup.workflow, "consent", lambda message: consents.append(message) or False
+        setup.owner.configuration,
+        "shared_confirmation",
+        lambda message: consents.append(message) or False,
     )
     form.name.ChangeValue("native-draft")
     click(form.next)
