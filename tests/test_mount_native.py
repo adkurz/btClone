@@ -135,7 +135,7 @@ def test_native_mount_profile_worker_and_exit(
         frame.mounts.table.SetFocus()
         ui.enable()
         ui.start()
-        assert frame.mounts.buttons["cancel"].IsEnabled()
+        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
         pump(
             app,
             lambda: not owner.busy and frame.mounts.observations[item.profile_id].ready,

@@ -115,7 +115,7 @@ def test_native_saved_profile_startup_and_interrupted_resume(
                 and owner.configuration.current.state == ConfigState.CHANGED
             ),
         )
-        assert frame.mounts.buttons["start"].IsEnabled()
+        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_start"])
         assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
         retained = mounts.store.previous(profile.profile_id)
         ui.start()

@@ -50,8 +50,6 @@ class MountController:
             owner.frame.Bind(
                 wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
             )
-            if key in self.view.buttons:
-                self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
         self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda event: self.enable())
         self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda event: self.enable())
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
@@ -96,8 +94,6 @@ class MountController:
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["mount_" + key], enabled
             )
-            if key in self.view.buttons:
-                self.view.buttons[key].Enable(enabled)
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:

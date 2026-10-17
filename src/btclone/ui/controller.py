@@ -147,8 +147,6 @@ class Controller:
         if not self.mounts:
             for key in frame.mount_captions:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
-            for button in frame.mounts.buttons.values():
-                button.Disable()
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""

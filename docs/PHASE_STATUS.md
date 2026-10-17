@@ -1,5 +1,40 @@
 # Phase status
 
+## Mounts-tab menu actions — 2026-10-17
+
+The Mounts tab no longer contains the redundant Add mount, Mount, Unmount,
+Details and Cancel start button row. The existing main menu and native context
+menu retain these actions, shared handlers and availability checks. Removing the
+buttons also removes their tab stops. Enter, Ctrl+M and keyboard-opened context
+menus remain available. No service, persistence, credential or safety-policy
+changes are introduced. Babel catalogs remove the unused button-only message;
+the English/German menu labels are retained. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_mount_native.py
+tests/test_mount_restart_native.py` passed Ruff lint/format, strict Pyright,
+rclone policy, 513-message German catalog validation/compilation and all 795 fast
+tests (32.21s). The first native stage stopped making observable progress and was
+interrupted; it is not counted as a clean combined quick-gate pass. An isolated
+menu rerun found two focus assertions in the new main-menu cancellation test:
+the fixture had not focused the Mounts list before dispatch. Explicitly focusing
+the list corrects the test setup without changing production behavior.
+
+The final repeat, `uv run --locked pytest -vv --no-cov
+-o faulthandler_timeout=45 tests/test_mount_menu_native.py
+tests/test_mount_native.py tests/test_mount_restart_native.py`, passed all
+**54 native cases in 368.94s**, including menu cancellation in both languages,
+real fixture mounts in all source/protection modes, selection/focus and explicit
+resume of retained profiles. Separately,
+`uv run --locked ruff check .`, `uv run --locked ruff format --check .`,
+`uv run --locked bandit -r src -ll` (no medium/high issues) and `git diff --check`
+passed. Sandbox uv-cache access failures required running the checks outside the
+sandbox. Logs: `target/mount-tab-buttons-check.log`,
+`target/mount-tab-buttons-menu.log`, `target/mount-tab-buttons-native.log` and
+`target/mount-tab-buttons-bandit.log`. Manual keyboard, NVDA/JAWS, scaling/high
+contrast, fresh packaging, full coverage and dependency audit were not rerun.
+
 ## Remote context-menu shortcut labels — 2026-10-17
 
 Remote context menus now retain the full translated native menu captions,

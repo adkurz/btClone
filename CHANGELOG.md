@@ -15,6 +15,10 @@
 
 ## Unreleased
 
+- Remove the redundant action-button row from the Mounts tab. Keep adding,
+  mounting, unmounting, Details and start cancellation available through the
+  main menu and context menu with their existing availability checks.
+
 - Display keyboard shortcuts, including F2 for renaming, in remote context menus
   opened by right-click or keyboard, matching the English/German main menu.
 

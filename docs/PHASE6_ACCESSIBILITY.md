@@ -8,9 +8,11 @@ reach all settings. Folder selection disables network mode and keeps that state
 visible. Presets populate the actual fields; custom edits mark the preset Custom.
 
 Ctrl+M creates a mount from the selected remote. Enter opens Details. Delete
-confirms profile deletion. Menus, ordinary buttons and Shift+F10/Menu-key/right-click
-context actions share the real handlers. Text editing retains ordinary control-key
-behavior. Polling updates changed cells without recreating rows or moving focus.
+confirms profile deletion. The Mounts tab has no action-button row; the main menu
+and Shift+F10/Menu-key/right-click context actions share the real handlers,
+including start cancellation during a running start. Text editing retains ordinary
+control-key behavior. Polling updates changed cells without recreating rows or
+moving focus.
 Errors remain selectable, and safe diagnostics exclude cache content, backend
 responses and all credentials. Routine checks do not steal focus or open dialogs.
 

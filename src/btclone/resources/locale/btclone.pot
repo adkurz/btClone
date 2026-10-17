@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 18:04+0200\n"
+"POT-Creation-Date: 2026-10-17 18:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:173 ui/controller.py:543
+#: main.py:173 ui/controller.py:541
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:178 ui/controller.py:546
+#: main.py:178 ui/controller.py:544
 msgid "Details"
 msgstr ""
 
@@ -543,52 +543,52 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:209
+#: ui/controller.py:207
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:302 ui/frame.py:120
+#: ui/controller.py:300 ui/frame.py:120
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:394
+#: ui/controller.py:392
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:428
+#: ui/controller.py:426
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:451
+#: ui/controller.py:449
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:452
+#: ui/controller.py:450
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:471
+#: ui/controller.py:469
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:472
+#: ui/controller.py:470
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:506
+#: ui/controller.py:504
 msgid "Preferences saved. Close and reopen to apply the language."
 msgstr ""
 
-#: ui/controller.py:545
+#: ui/controller.py:543
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:560
+#: ui/controller.py:558
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:562
+#: ui/controller.py:560
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -596,7 +596,7 @@ msgid ""
 " and errors."
 msgstr ""
 
-#: ui/controller.py:565
+#: ui/controller.py:563
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -606,11 +606,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:567
+#: ui/controller.py:565
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:582
+#: ui/controller.py:580
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -671,8 +671,7 @@ msgstr ""
 msgid "&Check again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/mounts_panel.py:125
-#: ui/remotes_panel.py:48
+#: ui/dependencies_dialog.py:35 ui/frame.py:72 ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr ""
 
@@ -680,7 +679,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:148
+#: ui/dependencies_dialog.py:44 ui/frame.py:145
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -735,7 +734,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:269 ui/mounts_panel.py:69
+#: ui/mount_controller.py:265 ui/mounts_panel.py:69
 msgid "Unknown"
 msgstr ""
 
@@ -789,11 +788,11 @@ msgstr ""
 msgid "&Remove..."
 msgstr ""
 
-#: ui/frame.py:52 ui/frame.py:98 ui/mounts_panel.py:123
+#: ui/frame.py:52 ui/frame.py:98
 msgid "&Mount"
 msgstr ""
 
-#: ui/frame.py:53 ui/mounts_panel.py:124
+#: ui/frame.py:53
 msgid "&Unmount..."
 msgstr ""
 
@@ -817,7 +816,7 @@ msgstr ""
 msgid "&Force stop..."
 msgstr ""
 
-#: ui/frame.py:59 ui/mounts_panel.py:126
+#: ui/frame.py:59
 msgid "Cancel &start"
 msgstr ""
 
@@ -877,7 +876,7 @@ msgstr ""
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:84 ui/frame.py:162
+#: ui/frame.py:84 ui/frame.py:159
 msgid "Installation &details..."
 msgstr ""
 
@@ -913,41 +912,41 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:144
+#: ui/frame.py:141
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:147
+#: ui/frame.py:144
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:158
+#: ui/frame.py:155
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr ""
 
-#: ui/frame.py:167
+#: ui/frame.py:164
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:182
+#: ui/frame.py:179
 msgid "Recent activity (selectable; newest entries at the end)"
 msgstr ""
 
-#: ui/frame.py:198
+#: ui/frame.py:195
 msgid "&Interface language"
 msgstr ""
 
-#: ui/frame.py:204
+#: ui/frame.py:201
 msgid "System default"
 msgstr ""
 
-#: ui/frame.py:212
+#: ui/frame.py:209
 msgid ""
 "Language changes apply after you close and reopen the application. It "
 "will not restart automatically."
 msgstr ""
 
-#: ui/frame.py:216
+#: ui/frame.py:213
 msgid "&Save preferences"
 msgstr ""
 
@@ -1458,19 +1457,19 @@ msgid ""
 " source, protection and recovery status."
 msgstr ""
 
-#: ui/mount_controller.py:191
+#: ui/mount_controller.py:187
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:193
+#: ui/mount_controller.py:189
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:230
+#: ui/mount_controller.py:226
 msgid "Resume interrupted mount"
 msgstr ""
 
-#: ui/mount_controller.py:232
+#: ui/mount_controller.py:228
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -1481,24 +1480,24 @@ msgid ""
 "launch record is discarded."
 msgstr ""
 
-#: ui/mount_controller.py:253
+#: ui/mount_controller.py:249
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:267
+#: ui/mount_controller.py:263
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:280
+#: ui/mount_controller.py:276
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:282
+#: ui/mount_controller.py:278
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -1506,35 +1505,35 @@ msgid ""
 "unclear, the mount stays active."
 msgstr ""
 
-#: ui/mount_controller.py:313
+#: ui/mount_controller.py:309
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:315
+#: ui/mount_controller.py:311
 msgid ""
 "Force stop this mount? Changes that have not been uploaded may be lost. "
 "Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:360
+#: ui/mount_controller.py:356
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:365
+#: ui/mount_controller.py:361
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:377
+#: ui/mount_controller.py:373
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:383
+#: ui/mount_controller.py:379
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:385
+#: ui/mount_controller.py:381
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -1542,7 +1541,7 @@ msgid ""
 " status is unclear, btClone stays open."
 msgstr ""
 
-#: ui/mount_controller.py:401
+#: ui/mount_controller.py:397
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -1588,11 +1587,11 @@ msgstr ""
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:163
+#: ui/mount_form.py:98 ui/mounts_panel.py:150
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:165
+#: ui/mount_form.py:98 ui/mounts_panel.py:152
 msgid "Network drive"
 msgstr ""
 
@@ -1824,15 +1823,11 @@ msgstr ""
 msgid "Autostart"
 msgstr ""
 
-#: ui/mounts_panel.py:122
-msgid "&Add mount..."
-msgstr ""
-
-#: ui/mounts_panel.py:160
+#: ui/mounts_panel.py:147
 msgid "Unavailable in active configuration"
 msgstr ""
 
-#: ui/mounts_panel.py:168
+#: ui/mounts_panel.py:155
 msgid "Off"
 msgstr ""
 

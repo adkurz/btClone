@@ -192,13 +192,45 @@ def test_context_actions_follow_runtime_availability(
     menu_bar = owner.frame.GetMenuBar()
     assert menu_bar.FindItemById(start_id).GetItemLabel() == start_caption
     assert menu_bar.GetMenuLabel(2) == start_caption
-    assert ui.view.buttons["start"].GetLabel() == start_caption
     if start_id in labels:
         assert labels[start_id] == start_caption
     for key, caption in expected.items():
         identity = actions["mount_" + key]
         assert labels[identity] == caption
         assert owner.frame.GetMenuBar().FindItemById(identity).GetItemLabel() == caption
+    assert wx.Window.FindFocus() == ui.view.table
+
+
+def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
+    ui, owner, _profile, _captured = menu_ui
+    assert not any(isinstance(child, wx.Button) for child in ui.view.GetChildren())
+    menu = owner.frame.GetMenuBar()
+    for key in ("create", "start", "stop", "details", "cancel"):
+        assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
+
+
+@pytest.mark.parametrize("surface", ["main", "context"])
+def test_start_cancellation_remains_reachable_through_menus(
+    menu_ui, monkeypatch, surface
+):
+    ui, owner, _profile, _captured = menu_ui
+    owner.busy = ui.starting = True
+    ui.enable()
+    identity = owner.frame.actions["mount_cancel"]
+    assert owner.frame.GetMenuBar().IsEnabled(identity)
+    assert not ui.service.cancel.is_set()
+    ui.view.table.SetFocus()
+
+    def dispatch(target):
+        event = wx.CommandEvent(wx.EVT_MENU.typeId, identity)
+        assert target.ProcessEvent(event)
+
+    if surface == "context":
+        monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
+        ui.context(wx.ContextMenuEvent())
+    else:
+        dispatch(owner.frame.GetEventHandler())
+    assert ui.service.cancel.is_set()
     assert wx.Window.FindFocus() == ui.view.table
 
 

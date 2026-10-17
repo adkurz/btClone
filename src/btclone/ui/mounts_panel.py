@@ -116,19 +116,6 @@ class MountsPanel(wx.Panel):
         ):
             self.table.InsertColumn(i, caption, width=width)
         layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 12)
-        actions = wx.BoxSizer(wx.HORIZONTAL)
-        self.buttons: dict[str, wx.Button] = {}
-        for key, caption in (
-            ("create", _("&Add mount...")),
-            ("start", _("&Mount")),
-            ("stop", _("&Unmount...")),
-            ("details", _("&Details...")),
-            ("cancel", _("Cancel &start")),
-        ):
-            button = wx.Button(self, label=caption)
-            self.buttons[key] = button
-            actions.Add(button, 0, wx.RIGHT, 8)
-        layout.Add(actions, 0, wx.ALL, 12)
         self.SetSizer(layout)
 
     def selected(self) -> MountProfile | None:
