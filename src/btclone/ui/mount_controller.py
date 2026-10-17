@@ -440,8 +440,12 @@ class MountController:
             self.enable()
             for key, caption in self.owner.frame.mount_captions.items():
                 identity = self.owner.frame.actions["mount_" + key]
+                enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)
+                # Keep profile actions discoverable, but omit inapplicable runtime actions.
+                if not enabled and key not in {"edit", "delete", "details"}:
+                    continue
                 menu.Append(identity, caption)
-                menu.Enable(identity, self.owner.frame.GetMenuBar().IsEnabled(identity))
+                menu.Enable(identity, enabled)
                 menu.Bind(wx.EVT_MENU, self.handlers[key], id=identity)
             table.PopupMenu(menu)
         finally:

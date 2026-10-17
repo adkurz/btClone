@@ -1,0 +1,239 @@
+"""Native mount context menus expose only applicable operations in both languages."""
+
+from threading import Event
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+import wx
+
+from btclone.domain.models import Issue, Language
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.infrastructure.localization import Translation
+from btclone.ui.frame import MainFrame
+from btclone.ui.mount_controller import MountController
+
+pytestmark = pytest.mark.native
+PROFILE_ACTIONS = {"edit", "delete", "details"}
+ACTIVE_ACTIONS = {"create", "stop", "remount", "details", "force"}
+
+
+@pytest.fixture(scope="module")
+def app():
+    application = wx.App(False)
+    application.SetExitOnFrameDelete(False)
+    yield application
+    application.Destroy()
+
+
+@pytest.fixture(params=[Language.ENGLISH, Language.GERMAN])
+def menu_ui(app, request, monkeypatch):
+    frame = MainFrame(Translation(request.param), request.param)
+    profile = MountProfile(*(str(uuid4()) for _ in range(3)), "fixture")
+    owner = SimpleNamespace(
+        frame=frame,
+        _=frame.translation.gettext,
+        busy=False,
+        closing=False,
+        winfsp_ready=True,
+        remotes=SimpleNamespace(ready=True, config_id=profile.config_id),
+    )
+    controller = MountController(owner, SimpleNamespace(cancel=Event()))
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+    controller.render(((profile,), ()))
+    frame.mounts.table.Select(0)
+    frame.mounts.table.Focus(0)
+    captured = []
+
+    def capture(menu):
+        captured.clear()
+        captured.extend(
+            (item.GetId(), item.IsEnabled(), item.GetItemLabel())
+            for item in menu.GetMenuItems()
+        )
+
+    monkeypatch.setattr(frame.mounts.table, "PopupMenu", capture)
+    frame.Show()
+    app.Yield()
+    try:
+        yield controller, owner, profile, captured
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize(
+    "state,pid,ready,rc,issue,busy,starting,enabled",
+    [
+        (
+            None,
+            None,
+            False,
+            False,
+            Issue.NONE,
+            False,
+            False,
+            {"create", "start", *PROFILE_ACTIONS},
+        ),
+        (
+            MountState.STOPPED,
+            None,
+            False,
+            False,
+            Issue.NONE,
+            False,
+            False,
+            {"create", "start", *PROFILE_ACTIONS},
+        ),
+        (MountState.STARTING, 123, False, False, Issue.NONE, True, True, {"cancel"}),
+        (
+            MountState.MOUNTED,
+            123,
+            True,
+            True,
+            Issue.NONE,
+            False,
+            False,
+            {*ACTIVE_ACTIONS, "open", "refresh"},
+        ),
+        (
+            MountState.DEGRADED,
+            123,
+            False,
+            False,
+            Issue.NONE,
+            False,
+            False,
+            ACTIVE_ACTIONS,
+        ),
+        (
+            MountState.DEGRADED,
+            123,
+            True,
+            False,
+            Issue.NONE,
+            False,
+            False,
+            {*ACTIVE_ACTIONS, "open"},
+        ),
+        (
+            MountState.BLOCKED,
+            123,
+            True,
+            True,
+            Issue.MOUNT_WRITES,
+            False,
+            False,
+            {*ACTIVE_ACTIONS, "open", "refresh"},
+        ),
+        (
+            MountState.FAILED,
+            123,
+            False,
+            False,
+            Issue.MOUNT_START,
+            False,
+            False,
+            ACTIVE_ACTIONS,
+        ),
+        (
+            MountState.FAILED,
+            None,
+            False,
+            False,
+            Issue.MOUNT_START,
+            False,
+            False,
+            {"create", "start", *PROFILE_ACTIONS},
+        ),
+        (
+            MountState.BLOCKED,
+            None,
+            False,
+            False,
+            Issue.MOUNT_RECOVERY,
+            False,
+            False,
+            {"create", "start", "details"},
+        ),
+        (MountState.STOPPING, 123, True, True, Issue.NONE, True, False, set()),
+        (MountState.MOUNTED, 123, True, True, Issue.NONE, True, False, set()),
+    ],
+)
+def test_context_actions_follow_runtime_availability(
+    menu_ui, state, pid, ready, rc, issue, busy, starting, enabled
+):
+    ui, owner, profile, captured = menu_ui
+    if state is not None:
+        ui.view.observations[profile.profile_id] = MountObservation(
+            profile.profile_id, state, pid=pid, ready=ready, rc=rc, issue=issue
+        )
+    owner.busy = busy
+    ui.starting = starting
+    ui.context(wx.ContextMenuEvent())
+    actions = owner.frame.actions
+    actual = {identity: available for identity, available, _ in captured}
+    assert actual == {
+        actions["mount_" + key]: key in enabled for key in enabled | PROFILE_ACTIONS
+    }
+    for identity, available in actual.items():
+        assert owner.frame.GetMenuBar().IsEnabled(identity) == available
+    assert all(label for _, _, label in captured)
+    assert wx.Window.FindFocus() == ui.view.table
+
+
+@pytest.mark.parametrize("unavailable", ["configuration", "winfsp", "closing"])
+def test_unavailable_prerequisites_do_not_offer_start(menu_ui, unavailable):
+    ui, owner, _profile, captured = menu_ui
+    if unavailable == "configuration":
+        owner.remotes.ready = False
+    elif unavailable == "winfsp":
+        owner.winfsp_ready = False
+    else:
+        owner.closing = True
+    ui.context(wx.ContextMenuEvent())
+    identities = {identity for identity, _, _ in captured}
+    assert owner.frame.actions["mount_start"] not in identities
+    assert owner.frame.actions["mount_cancel"] not in identities
+    assert owner.frame.actions["mount_stop"] not in identities
+    assert {
+        owner.frame.actions["mount_" + key] for key in PROFILE_ACTIONS
+    } <= identities
+
+
+def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
+    ui, owner, profile, captured = menu_ui
+    second = MountProfile(str(uuid4()), profile.config_id, profile.remote_id, "running")
+    ui.render(
+        (
+            (profile, second),
+            (
+                MountObservation(
+                    second.profile_id, MountState.MOUNTED, pid=123, ready=True, rc=True
+                ),
+            ),
+        )
+    )
+    table = ui.view.table
+    table.Select(0)
+    table.Focus(1)
+    ui.context(wx.ContextMenuEvent())
+    keyboard = list(captured)
+    assert ui.view.selected() == second
+    table.Select(1, False)
+    table.Select(0)
+    table.Focus(0)
+    rectangle = table.GetItemRect(1)
+    position = table.ClientToScreen(wx.Point(rectangle.x + 8, rectangle.y + 8))
+    ui.context(wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId(), position))
+    assert captured == keyboard
+    assert ui.view.selected() == second
+    position = table.ClientToScreen(wx.Point(8, table.GetClientSize().height - 8))
+    ui.context(wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId(), position))
+    assert ui.view.selected() is None
+    assert {identity for identity, enabled, _ in captured if enabled} == {
+        owner.frame.actions["mount_create"]
+    }
+    assert {identity for identity, _, _ in captured} == {
+        owner.frame.actions["mount_" + key] for key in {"create", *PROFILE_ACTIONS}
+    }

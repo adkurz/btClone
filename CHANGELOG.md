@@ -15,6 +15,11 @@
 
 ## Unreleased
 
+- Show only available runtime actions in mount context menus. Keep Edit, Delete
+  and Details visible with their existing enablement rules; omit Cancel start
+  outside startup and stop/remount/Explorer/cache actions when unavailable.
+  Preserve native mouse/keyboard parity and existing English/German captions.
+
 - Simplify English/German unmount, force-stop and exit confirmations with plain
   instructions and clear consequences. Retain native dialogs, default refusal,
   upload/cache safety checks and the explicit forced-stop data-loss warning.

@@ -23,6 +23,11 @@ them against production configurations, cloud accounts or caches. The full uncha
 gate remains required for phase evidence. See [Phase 6 verification](PHASE6_VALIDATION.md).
 The status regressions also exercise actual native cache handles and their release,
 unknown probes, retained upload counters, and English/German table/Details/focus.
+For mount context-menu changes, select `tests/test_mount_menu_native.py` and
+`tests/test_mount_native.py`. The former checks English/German action visibility
+and enabled states across stopped, starting, mounted, degraded, blocked, failed
+and busy operations, missing prerequisites, mouse/keyboard row targeting and
+empty-space invocation. The latter also checks the menu on real fixture mounts.
 For VFS preset changes, also select `tests/test_mount_presets_native.py`. It checks
 every directed preset transition, all visible VFS values, native edit events,
 focus preservation, modal Save, reconstructed SQLite stores and reopened forms

@@ -1,5 +1,31 @@
 # Phase status
 
+## State-aware mount context menus — 2026-10-17
+
+Mount context menus now omit unavailable runtime actions using the existing
+menu/button enablement policy. Cancel start appears only during startup;
+stop/remount/force require an owned process, while Explorer and directory refresh
+retain their readiness/control requirements. Edit, Delete and Details stay
+visible with unchanged restrictions, including disabled editing/deletion of
+active or uncertain profiles. Mouse, Shift+F10 and Menu-key targeting share the
+same native menu. No service, credential, source/protection or cache-safety
+boundary changes; existing English/German captions are reused without new
+catalog entries. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_mount_native.py
+tests/test_mount_status.py tests/test_mount_boundaries.py` passed Ruff lint/format,
+strict Pyright, policy/catalog checks and compilation (518 messages), 787 fast
+tests and 117 selected tests (291.16 seconds), including 32 new native menu cases
+and the twelve real mount/source/protection/language cases. Bandit reported no
+medium/high findings; `git diff --check` passed. The first selected run had
+105 passes and twelve failures because its new test expectation incorrectly
+required directory refresh even when the measured RC flag was false. The final
+run checks that prerequisite without changing production enablement rules.
+Manual keyboard/NVDA/JAWS, scaling/high contrast, packaged-build, full coverage
+and dependency-audit acceptance were not rerun.
+
 ## Plain-language stop confirmations — 2026-10-17
 
 Simplify the English/German unmount, force-stop and exit confirmations. Ask users

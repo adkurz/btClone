@@ -164,9 +164,19 @@ def test_native_mount_profile_worker_and_exit(
             ),
         )
         ui.context(wx.ContextMenuEvent())
-        assert set(context_items) == {
-            frame.actions["mount_" + key] for key in frame.mount_captions
+        expected = {
+            "create",
+            "edit",
+            "delete",
+            "stop",
+            "remount",
+            "open",
+            "details",
+            "force",
         }
+        if frame.mounts.observations[item.profile_id].rc:
+            expected.add("refresh")
+        assert set(context_items) == {frame.actions["mount_" + key] for key in expected}
         assert wx.Window.FindFocus() == frame.mounts.table
         # Deterministic equivalent of a mount refreshing an OAuth token: real
         # rclone rewrites the same file in its original protection mode.

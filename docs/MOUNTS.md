@@ -41,6 +41,14 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
+The context menu shows runtime actions only when they are available: **Mount**
+for a stopped profile, **Cancel start** during startup, and stop/remount actions
+for an active owned process. Explorer and directory refresh also require their
+existing readiness/control checks. **Edit**, **Delete** and **Details** remain
+visible with their usual restrictions; editing/deleting active or uncertain
+profiles stays disabled. Unavailable runtime actions remain disabled in the
+main menu and buttons.
+
 Before **Unmount**, close all applications and files using the mount. Keep them
 closed while stopping. Rclone's APIs cannot atomically freeze external writers;
 confirming that they are closed is part of this operation. Pending, failed or
