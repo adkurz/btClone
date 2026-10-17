@@ -1,5 +1,36 @@
 # Phase status
 
+## Selection-aware context-menu additions — 2026-10-17
+
+Mount context menus place Mount before Edit and Remove whenever mounting is
+available. Both mount and remote context menus omit Add while a profile or
+remote is selected. Empty-space invocation clears selection and retains Add
+under its existing availability rules. Main-menu Add entries and shortcuts
+remain present regardless of selection. Existing native mouse/keyboard targeting,
+focus restoration, action guards and English/German captions are retained;
+no new catalog messages or service/security changes are needed. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_remote_menu_native.py
+tests/test_mount_native.py tests/test_remote_native.py` passed Ruff lint/format,
+strict Pyright, rclone policy, validation/compilation of 513 German messages
+and all 795 fast tests (33.47s). Its native stage produced no observable progress
+and was interrupted; this is not a clean combined quick-gate pass. The verbose
+native rerun, `uv run --locked pytest -vv --no-cov -o faulthandler_timeout=45
+tests/test_mount_menu_native.py tests/test_remote_menu_native.py
+tests/test_mount_native.py tests/test_remote_native.py`, passed all **78 tests
+in 440.49s**, including both languages, mouse/keyboard invocation, main-menu
+retention and real mount/remote workflows across the applicable source and
+protection modes. `uv run --locked bandit -r src -ll` passed with no medium/high
+findings; `git diff --check` passed. Sandbox uv-cache access failed, so these
+checks required host execution. Logs: `target/context-menu-selection-check.log`,
+`target/context-menu-selection-check-host.log`,
+`target/context-menu-selection-native.log` and
+`target/context-menu-selection-bandit-host.log`. Manual keyboard, NVDA/JAWS,
+scaling/high contrast, fresh packaging, full coverage and dependency audit were
+not rerun.
+
 ## Mounts-tab menu actions — 2026-10-17
 
 The Mounts tab no longer contains the redundant Add mount, Mount, Unmount,

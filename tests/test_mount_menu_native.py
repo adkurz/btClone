@@ -174,8 +174,13 @@ def test_context_actions_follow_runtime_availability(
     actions = owner.frame.actions
     actual = {identity: available for identity, available, _ in captured}
     assert actual == {
-        actions["mount_" + key]: key in enabled for key in enabled | PROFILE_ACTIONS
+        actions["mount_" + key]: key in enabled
+        for key in (enabled | PROFILE_ACTIONS) - {"create"}
     }
+    assert owner.frame.GetMenuBar().FindItemById(actions["mount_create"]) is not None
+    assert owner.frame.GetMenuBar().IsEnabled(actions["mount_create"]) == (
+        "create" in enabled
+    )
     for identity, available in actual.items():
         assert owner.frame.GetMenuBar().IsEnabled(identity) == available
     assert all(label for _, _, label in captured)
@@ -194,6 +199,7 @@ def test_context_actions_follow_runtime_availability(
     assert menu_bar.GetMenuLabel(2) == start_caption
     if start_id in labels:
         assert labels[start_id] == start_caption
+        assert captured[0][0] == start_id
     for key, caption in expected.items():
         identity = actions["mount_" + key]
         assert labels[identity] == caption
@@ -207,6 +213,15 @@ def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
     menu = owner.frame.GetMenuBar()
     for key in ("create", "start", "stop", "details", "cancel"):
         assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
+
+
+def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
+    ui, owner, _profile, captured = menu_ui
+    ui.render(((), ()))
+    ui.context(wx.ContextMenuEvent())
+    assert ui.view.selected() is None
+    assert captured[0][0] == owner.frame.actions["mount_create"]
+    assert captured[0][1]
 
 
 @pytest.mark.parametrize("surface", ["main", "context"])

@@ -380,6 +380,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert menus[0] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
+            if item.GetId() != frame.actions["remote_create"]
         )
         refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
@@ -478,6 +479,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert menus[-1] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
+            if item.GetId() != frame.actions["remote_create"]
         )
         owner.busy = True
         remote_controller.enable()

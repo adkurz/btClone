@@ -15,6 +15,10 @@
 
 ## Unreleased
 
+- Place Mount before Edit and Remove in mount context menus. Hide Add in mount
+  and remote context menus while a profile or remote is selected; keep Add in
+  both main menus with the existing availability checks and shortcuts.
+
 - Remove the redundant action-button row from the Mounts tab. Keep adding,
   mounting, unmounting, Details and start cancellation available through the
   main menu and context menu with their existing availability checks.

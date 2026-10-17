@@ -28,6 +28,12 @@ For mount context-menu changes, select `tests/test_mount_menu_native.py` and
 and enabled states across stopped, starting, mounted, degraded, blocked, failed
 and busy operations, missing prerequisites, mouse/keyboard row targeting and
 empty-space invocation. The latter also checks the menu on real fixture mounts.
+Mount must precede Edit and Remove whenever available. Add is omitted for a
+selected mount profile or remote, offered without a selection subject to existing
+availability rules, and always retained in the main menus. Include
+`tests/test_remote_menu_native.py` and `tests/test_remote_native.py` when changing
+this shared selection behavior; both languages and mouse/keyboard invocation
+are covered.
 For VFS preset changes, also select `tests/test_mount_presets_native.py`. It checks
 every directed preset transition, all visible VFS values, native edit events,
 focus preservation, modal Save, reconstructed SQLite stores and reopened forms

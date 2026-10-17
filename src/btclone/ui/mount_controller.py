@@ -434,7 +434,11 @@ class MountController:
         menu = wx.Menu()
         try:
             self.enable()
-            for key, caption in self.owner.frame.mount_captions.items():
+            captions = self.owner.frame.mount_captions
+            for key in ("start", *(key for key in captions if key != "start")):
+                if key == "create" and self.view.selected() is not None:
+                    continue
+                caption = captions[key]
                 identity = self.owner.frame.actions["mount_" + key]
                 enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)
                 # Keep profile actions discoverable, but omit inapplicable runtime actions.
