@@ -244,7 +244,7 @@ class RemoteController:
         menu = wx.Menu()
         try:
             for key, caption in self.owner.frame.remote_captions.items():
-                item = menu.Append(wx.ID_ANY, caption.split("\t")[0])
+                item = menu.Append(wx.ID_ANY, caption)
                 menu.Enable(
                     item.GetId(),
                     self.allowed(key),

@@ -99,9 +99,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             wx.Point(rectangle.x + 8, rectangle.y + 8)
         )
         controller.context(wx.ContextMenuEvent(pos=position))
-        context_items = list(
-            zip([s.split("\t")[0] for s in expected], enabled, strict=True)
-        )
+        context_items = list(zip(expected, enabled, strict=True))
         assert captured == [context_items, context_items]
         assert (
             invoked

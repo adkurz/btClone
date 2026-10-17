@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Display keyboard shortcuts, including F2 for renaming, in remote context menus
+  opened by right-click or keyboard, matching the English/German main menu.
+
 - Allow F2 to rename the selected remote through the existing guarded workflow;
   show the shortcut in the English/German menu and remote help.
 

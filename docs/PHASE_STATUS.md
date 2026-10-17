@@ -1,5 +1,35 @@
 # Phase status
 
+## Remote context-menu shortcut labels — 2026-10-17
+
+Remote context menus now retain the full translated native menu captions,
+including F2 for renaming and the existing Ctrl+N/Ctrl+E shortcuts. Right-click
+and keyboard-opened menus show the same shortcuts as the main menu. The existing
+English/German native menu regression now compares complete captions as well as
+enabled states and action dispatch. No new messages, controls or service/security
+changes are introduced. Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py` passed Ruff lint/format, strict Pyright and
+policy/catalog validation/compilation (514 German messages). The first run stopped
+at an unrelated Hypothesis timing failure in `test_short_pe_rejected` (794 passed,
+one failed); the unchanged repeat passed all 795 fast tests. Its native stage
+passed 19 cases but timed out waiting for the simulated F2 keypress in
+`test_f2_rename_respects_action_and_editor_state[writable-en]`. Repeating
+`uv run --locked pytest -q --no-cov tests/test_remote_menu_native.py` reproduced
+that same timeout (19 passed, one failed); it remains unresolved, and the combined
+quick gate is not a clean pass. The directly affected six English/German menu
+cases passed separately with `uv run --locked pytest -q --no-cov
+tests/test_remote_menu_native.py::test_concise_remote_menus`. Separately,
+`uv run --locked bandit -r src -ll` found no medium/high issues, and
+`git diff --check` passed. Evidence: `target/remote-context-shortcuts-check.log`,
+`target/remote-context-shortcuts-rerun.log`,
+`target/remote-context-shortcuts-native-rerun.log`,
+`target/remote-context-shortcuts-menus.log` and
+`target/remote-context-shortcuts-bandit.log`. Manual NVDA/JAWS, scaling/high
+contrast, fresh packaging, full coverage and dependency audit were not rerun.
+
 ## F2 remote renaming — 2026-10-17
 
 F2 opens the existing prefilled rename dialog for the selected remote. The native
