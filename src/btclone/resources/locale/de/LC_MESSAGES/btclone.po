@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 16:48+0200\n"
+"POT-Creation-Date: 2026-10-17 18:04+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -650,7 +650,7 @@ msgstr ""
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:302 ui/frame.py:119
+#: ui/controller.py:302 ui/frame.py:120
 msgid "Ready"
 msgstr "Bereit"
 
@@ -802,7 +802,7 @@ msgstr "&Details..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:142
+#: ui/dependencies_dialog.py:44 ui/frame.py:148
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -903,7 +903,7 @@ msgstr "Aktivitäten"
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/frame.py:37 ui/remote_controller.py:223
+#: ui/frame.py:37 ui/remote_controller.py:225
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -980,8 +980,8 @@ msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
 #: ui/frame.py:70
-msgid "&Rename..."
-msgstr "&Umbenennen..."
+msgid "&Rename...\tF2"
+msgstr "&Umbenennen...\tF2"
 
 #: ui/frame.py:73
 msgid "Re&load remotes"
@@ -1011,7 +1011,7 @@ msgstr "&Einstellungen\tCtrl+,"
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:84 ui/frame.py:156
+#: ui/frame.py:84 ui/frame.py:162
 msgid "Installation &details..."
 msgstr "Installations&details..."
 
@@ -1047,35 +1047,35 @@ msgstr "E&xtras"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:138
+#: ui/frame.py:144
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:141
+#: ui/frame.py:147
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:152
+#: ui/frame.py:158
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
 
-#: ui/frame.py:161
+#: ui/frame.py:167
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:176
+#: ui/frame.py:182
 msgid "Recent activity (selectable; newest entries at the end)"
 msgstr "Letzte Aktivitäten (Text auswählbar; neueste Einträge am Ende)"
 
-#: ui/frame.py:192
+#: ui/frame.py:198
 msgid "&Interface language"
 msgstr "&Oberflächensprache"
 
-#: ui/frame.py:198
+#: ui/frame.py:204
 msgid "System default"
 msgstr "Systemstandard"
 
-#: ui/frame.py:206
+#: ui/frame.py:212
 msgid ""
 "Language changes apply after you close and reopen the application. It "
 "will not restart automatically."
@@ -1083,7 +1083,7 @@ msgstr ""
 "Sprachänderungen gelten nach dem Schließen und erneuten Öffnen der "
 "Anwendung. Sie startet nicht automatisch neu."
 
-#: ui/frame.py:210
+#: ui/frame.py:216
 msgid "&Save preferences"
 msgstr "Einstellungen &speichern"
 
@@ -2482,10 +2482,11 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:225
+#: ui/remote_controller.py:227
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
+"F2: rename selected remote\n"
 "F5 or Ctrl+R: reload configuration\n"
 "Delete: remove selected definition after confirmation\n"
 "Shift+F10 or Menu key: contextual actions\n"
@@ -2498,6 +2499,7 @@ msgid ""
 msgstr ""
 "Strg+N: Verbindung erstellen\n"
 "Strg+E: ausgewählte Verbindung bearbeiten\n"
+"F2: ausgewählte Verbindung umbenennen\n"
 "F5 oder Strg+R: Konfiguration neu laden\n"
 "Entf: ausgewählte Definition nach Bestätigung entfernen\n"
 "Umschalt+F10 oder Menütaste: Kontextaktionen\n"
@@ -3011,11 +3013,11 @@ msgstr "Verbindung duplizieren"
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:141
+#: ui/remote_workflows.py:142
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:143
+#: ui/remote_workflows.py:144
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -3026,11 +3028,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:153
+#: ui/remote_workflows.py:154
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:155
+#: ui/remote_workflows.py:156
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -3039,7 +3041,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:178
+#: ui/remote_workflows.py:179
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3056,16 +3058,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:187
+#: ui/remote_workflows.py:188
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:197
+#: ui/remote_workflows.py:198
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:206
+#: ui/remote_workflows.py:207
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 

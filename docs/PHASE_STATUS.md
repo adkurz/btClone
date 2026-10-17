@@ -1,5 +1,29 @@
 # Phase status
 
+## F2 remote renaming — 2026-10-17
+
+F2 opens the existing prefilled rename dialog for the selected remote. The native
+menu accelerator and Remotes keyboard handler share the guarded rename workflow;
+read-only/unavailable configurations, missing selection and busy/closing state
+remain blocked. Native text editors retain their keys. English/German menu
+captions and context help include F2, with refreshed Babel catalogs and compiled
+resources. No persistence, credential, dependency-review or transaction policy
+changes are introduced. This is a focused keyboard enhancement; Phase 6 remains
+**Implementation complete — acceptance pending**.
+
+Verification: `uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py tests/test_remote_native.py` passed Ruff
+lint/format, strict Pyright, policy/catalog validation and compilation (514 German
+messages), 795 fast tests and 26 selected native tests. The native tests include
+English/German menu/context parity, a simulated native F2 keypress, action/editor
+guards, cancelled renames without writes and real-rclone F2 renames preserving
+UUID identity in both protection modes. Bandit found no medium/high issues;
+`git diff --check` passed. Evidence: `target/remote-f2-check.log`. The initial
+sandboxed API probe could not persist uv's interpreter cache; the repeated API
+probe and the complete quick check passed outside that sandbox restriction.
+Manual keyboard/NVDA/JAWS, scaling/high contrast, fresh packaging, full coverage
+and dependency audit are not part of this focused run and remain unverified.
+
 ## Prefilled remote rename — 2026-10-17
 
 The native rename dialog now starts with the selected remote's current name in

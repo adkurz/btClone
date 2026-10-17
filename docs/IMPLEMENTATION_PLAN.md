@@ -305,6 +305,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 |---|---|
 | `Ctrl+N` | Create remote |
 | `Ctrl+E` | Edit selected remote |
+| `F2` | Rename selected remote |
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+R` | Refresh selected list / remote metadata (not a destructive full rescan) |
 | `F5` | Refresh status of active view |

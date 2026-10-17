@@ -227,6 +227,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         completed(after_forms)
         assert all(thread != gui_thread for thread in route_threads[first:])
 
+    def rename_with_f2():
+        event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+        event.SetKeyCode(wx.WXK_F2)
+        panel.table.SetFocus()
+        app.Yield()
+        panel.table.GetEventHandler().ProcessEvent(event)
+        completed()
+
     def select(name):
         current = panel.table.GetFirstSelected()
         if current >= 0:
@@ -318,7 +326,10 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                     lambda: Path(service.repository.active().path).read_bytes()
                 )
                 first = len(routes)
-                menu(action)
+                if action == "remote_rename":
+                    rename_with_f2()
+                else:
+                    menu(action)
                 assert len(routes) == first
                 assert (
                     read_on_worker(
@@ -331,7 +342,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.selected().name == "native-copy"
         assert panel.selected().remote_id != initial
         select("native-created")
-        menu("remote_rename")
+        rename_with_f2()
         assert panel.selected().remote_id == initial
         select("native-renamed")
         assert panel.selected().remote_id == initial

@@ -67,7 +67,7 @@ class MainFrame(wx.Frame):
             "remote_authorize": _("Authorize &again..."),
             "remote_dependencies": _("Dependent re&motes..."),
             "remote_duplicate": _("D&uplicate..."),
-            "remote_rename": _("&Rename..."),
+            "remote_rename": _("&Rename...\tF2"),
             "remote_delete": _("&Remove..."),
             "remote_details": _("&Details..."),
             "remote_refresh": _("Re&load remotes"),
@@ -110,6 +110,7 @@ class MainFrame(wx.Frame):
                     (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["help"]),
                     (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
                     (wx.ACCEL_CTRL, ord("E"), self.actions["remote_edit"]),
+                    (wx.ACCEL_NORMAL, wx.WXK_F2, self.actions["remote_rename"]),
                     (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
                 ]
             )
@@ -121,10 +122,12 @@ class MainFrame(wx.Frame):
 
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()
-        if (
-            isinstance(focus, (wx.TextCtrl, wx.ComboBox))
-            and event.ControlDown()
-            and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"), ord("M"))
+        if isinstance(focus, (wx.TextCtrl, wx.ComboBox)) and (
+            event.GetKeyCode() == wx.WXK_F2
+            or (
+                event.ControlDown()
+                and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"), ord("M"))
+            )
         ):
             # Handle the hook before frame accelerators, while allowing the
             # native editor's normal key events to follow.

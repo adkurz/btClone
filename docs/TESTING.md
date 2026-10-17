@@ -91,6 +91,13 @@ passes the changed name to a real committed rename in English/German and both
 protection modes. Cancelling after editing leaves the configuration unchanged;
 duplication retains its initially empty field.
 
+For F2 renaming, select `tests/test_remote_menu_native.py` and
+`tests/test_remote_native.py`. The menu tests cover English/German captions,
+native F2 dispatch, cancellation and blocked actions for read-only/unavailable
+configurations, missing selection, busy/closing state and native text editing.
+The real-rclone workflows rename and cancel through F2 in both languages and
+protection modes, retaining UUID identity and verifying unchanged bytes on cancel.
+
 Choose tests by the behavior affected, not just the edited filename:
 
 | Change | Additional focused verification |

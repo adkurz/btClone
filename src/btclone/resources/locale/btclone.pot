@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 16:48+0200\n"
+"POT-Creation-Date: 2026-10-17 18:04+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -547,7 +547,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:302 ui/frame.py:119
+#: ui/controller.py:302 ui/frame.py:120
 msgid "Ready"
 msgstr ""
 
@@ -680,7 +680,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:142
+#: ui/dependencies_dialog.py:44 ui/frame.py:148
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -769,7 +769,7 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/frame.py:37 ui/remote_controller.py:223
+#: ui/frame.py:37 ui/remote_controller.py:225
 msgid "Remotes"
 msgstr ""
 
@@ -846,7 +846,7 @@ msgid "D&uplicate..."
 msgstr ""
 
 #: ui/frame.py:70
-msgid "&Rename..."
+msgid "&Rename...\tF2"
 msgstr ""
 
 #: ui/frame.py:73
@@ -877,7 +877,7 @@ msgstr ""
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:84 ui/frame.py:156
+#: ui/frame.py:84 ui/frame.py:162
 msgid "Installation &details..."
 msgstr ""
 
@@ -913,41 +913,41 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:138
+#: ui/frame.py:144
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:141
+#: ui/frame.py:147
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:152
+#: ui/frame.py:158
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr ""
 
-#: ui/frame.py:161
+#: ui/frame.py:167
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:176
+#: ui/frame.py:182
 msgid "Recent activity (selectable; newest entries at the end)"
 msgstr ""
 
-#: ui/frame.py:192
+#: ui/frame.py:198
 msgid "&Interface language"
 msgstr ""
 
-#: ui/frame.py:198
+#: ui/frame.py:204
 msgid "System default"
 msgstr ""
 
-#: ui/frame.py:206
+#: ui/frame.py:212
 msgid ""
 "Language changes apply after you close and reopen the application. It "
 "will not restart automatically."
 msgstr ""
 
-#: ui/frame.py:210
+#: ui/frame.py:216
 msgid "&Save preferences"
 msgstr ""
 
@@ -2025,10 +2025,11 @@ msgid ""
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:225
+#: ui/remote_controller.py:227
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
+"F2: rename selected remote\n"
 "F5 or Ctrl+R: reload configuration\n"
 "Delete: remove selected definition after confirmation\n"
 "Shift+F10 or Menu key: contextual actions\n"
@@ -2468,11 +2469,11 @@ msgstr ""
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:141
+#: ui/remote_workflows.py:142
 msgid "Remove remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:143
+#: ui/remote_workflows.py:144
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -2480,17 +2481,17 @@ msgid ""
 "mode backup is retained."
 msgstr ""
 
-#: ui/remote_workflows.py:153
+#: ui/remote_workflows.py:154
 msgid "Duplicate crypt remote"
 msgstr ""
 
-#: ui/remote_workflows.py:155
+#: ui/remote_workflows.py:156
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
 msgstr ""
 
-#: ui/remote_workflows.py:178
+#: ui/remote_workflows.py:179
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -2501,16 +2502,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:187
+#: ui/remote_workflows.py:188
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:197
+#: ui/remote_workflows.py:198
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:206
+#: ui/remote_workflows.py:207
 msgid "Remote details"
 msgstr ""
 

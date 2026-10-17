@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from test_native import pump
 
 from btclone.domain.models import Language
 from btclone.domain.remotes import Remote
@@ -46,7 +47,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "Authorize &again...",
             "Dependent re&motes...",
             "D&uplicate...",
-            "&Rename...",
+            "&Rename...\tF2",
             "&Remove...",
             "&Details...",
             "Re&load remotes",
@@ -59,7 +60,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "Erneut &autorisieren...",
             "Abhängige &Verbindungen...",
             "&Duplizieren...",
-            "&Umbenennen...",
+            "&Umbenennen...\tF2",
             "Ent&fernen...",
             "&Details...",
             "Verbindungen &neu laden",
@@ -111,6 +112,78 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             ]
             * 2
         )
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize(
+    "state",
+    ["writable", "read_only", "unavailable", "unselected", "busy", "closing", "editor"],
+)
+def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, state):
+    frame = MainFrame(Translation(language), language)
+    owner = SimpleNamespace(
+        frame=frame,
+        _=frame.translation.gettext,
+        busy=state == "busy",
+        closing=state == "closing",
+    )
+    controller = RemoteController(owner, SimpleNamespace())
+    controller.ready = state != "unavailable"
+    controller.writable = state != "read_only"
+    frame.remotes.render(
+        (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
+    )
+    if state != "unselected":
+        frame.remotes.table.Select(0)
+    controller.enable()
+    dialogs = []
+    reviews = []
+
+    def cancel(dialog):
+        dialogs.append((dialog.GetTitle(), dialog.GetValue()))
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", cancel)
+    monkeypatch.setattr(
+        controller.workflows.advanced,
+        "review_change",
+        lambda *args: reviews.append(args),
+    )
+    frame.Show()
+    frame.Raise()
+    app.Yield()
+    focus = frame.remotes.table
+    if state == "editor":
+        focus = frame.activity_text
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    focus.SetFocus()
+    app.Yield()
+    try:
+        event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+        event.SetKeyCode(wx.WXK_F2)
+        focus.GetEventHandler().ProcessEvent(event)
+        assert dialogs == (
+            [(frame.translation.gettext("Rename remote"), "fixture")]
+            if state == "writable"
+            else []
+        )
+        assert not reviews, "Cancelling F2 rename must not start dependency review"
+        if state == "writable":
+            dialogs.clear()
+            simulator = wx.UIActionSimulator()
+            assert simulator.Char(wx.WXK_F2)
+            pump(app, lambda: bool(dialogs))
+            assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
+            assert not reviews
+        elif state != "editor":
+            # Direct menu/accelerator dispatch must retain the same action guards.
+            frame.ProcessEvent(
+                wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_rename"])
+            )
+            assert not dialogs
     finally:
         frame.Destroy()
         app.Yield()

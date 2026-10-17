@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- Allow F2 to rename the selected remote through the existing guarded workflow;
+  show the shortcut in the English/German menu and remote help.
+
 - Prefill the rename dialog with the current remote name while keeping it editable.
   Preserve cancellation and the empty name field when duplicating a remote.
 
