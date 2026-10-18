@@ -8,14 +8,17 @@ historical definition/token/executable gates and the missing-history gate for ol
 records. Supported revalidated rclone updates keep the regular recovery flow.
 Previously orphaned files without markers still need investigation.
 The [Activity correction](MOUNT_ACTIVITY_VALIDATION.md) resolves missing durable
-background-failure events (A1). Exceptional-start GUI operation/row state (A2)
-remains open. Log-write failures have a bounded 200-event in-memory retry buffer;
+background-failure events (A1). The
+[start-failure correction](MOUNT_START_FAILURE_VALIDATION.md) resolves stale
+operation/row state (A2), including inactive retained recovery and still-owned
+processes. Log-write failures have a bounded 200-event in-memory retry buffer;
 an unavailable disk cannot provide durability, and exiting loses unpersisted
 events. Saturation reports a storage error and retains the latest unrecorded
 state for retry; it cannot retain unlimited intermediate transitions.
 The user confirmed green NVDA tests before this correction. Fresh packaged-mount/Explorer, JAWS, scaling/high
 contrast and clean-machine evidence remains separate. Phase 6 acceptance is
-pending while the remaining implementation and acceptance gaps remain.
+pending until the current full gate and remaining backend/package/manual evidence
+are complete. The three reproduced audit defects are corrected.
 
 The audit's last full gate returned two failures and one native-link skip. F2 native
 key simulation failed again in isolation; a guarded diagnostic found unmet

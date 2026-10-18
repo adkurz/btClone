@@ -70,6 +70,14 @@ coalescing/recovery, bounded persistence failure handling, actual owned-process
 exit, RC failure injection, English/German focus/selection stability and retained
 cache/run records. See [executed checks](MOUNT_ACTIVITY_VALIDATION.md).
 
+For exceptional mount-start delivery, include
+`tests/test_operation_failure_delivery.py`, `tests/test_mount_start_failure_native.py`,
+`tests/test_mount_launch_failures.py`, `tests/test_mount_configuration_delivery.py`
+and `tests/test_mount_menu_native.py`. These cover deferred worker callbacks,
+configuration-before-error ordering, pre-process exceptions, exited processes with
+retained recovery, live-process ownership, idle row refresh, English/German focus
+and action availability. See [executed checks](MOUNT_START_FAILURE_VALIDATION.md).
+
 Use the quick checks while developing a focused change:
 
 ```powershell

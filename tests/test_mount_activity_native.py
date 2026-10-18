@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 from test_native import pump
 from test_phase5_remotes import ready
 
@@ -85,7 +86,9 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         assert owner.busy
         ui.next_poll = float("inf")
         pump(app, lambda: not owner.busy)
-        assert wx.Window.FindFocus() == frame.activity_text
+        assert wx.Window.FindFocus() == frame.activity_text, focus_state(
+            frame.activity_text
+        )
 
     def activities():
         return tuple(
@@ -104,8 +107,13 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         pump(app, lambda: not owner.busy and mounts.active())
         process = mounts.processes[profile.profile_id]
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+        # SetFocus must target the realized page, not a pending notebook switch.
+        app.Yield()
         frame.activity_text.SetFocus()
         app.Yield()
+        assert wx.Window.FindFocus() == frame.activity_text, focus_state(
+            frame.activity_text
+        )
         poll()
         assert not activities()
         real_call = process.call

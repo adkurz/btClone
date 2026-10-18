@@ -1,5 +1,14 @@
 # Phase 6 accessibility and localization
 
+The [start-failure correction](MOUNT_START_FAILURE_VALIDATION.md) closes A2:
+Cancel start ends on exceptions, existing English/German sanitized error text
+replaces the starting status, and an automatic worker readback updates recovery
+or live-process rows. Actions remain disabled until readback. Native selection
+and focus stay on the Mounts list; the original selectable error dialog remains.
+No new strings, controls or accessible-name overrides are introduced. Automated
+native checks cover both languages/protection modes; the earlier NVDA result is
+not a fresh screen-reader or packaged-build check of this correction.
+
 The [background Activity correction](MOUNT_ACTIVITY_VALIDATION.md) closes A1:
 sanitized mount faults and verified status recovery become persistent, selectable
 Activity entries in English/German. Repeated polls do not repeat entries or
@@ -23,7 +32,7 @@ On 2026-10-18 the user reported green NVDA tests for the current workflow.
 This is user-confirmed acceptance; the exact binary/language/scaling scenarios
 were not supplied. The [current audit](PHASE6_AUDIT_2026-10-18.md) separately
 identified missing durable background-failure events (now corrected) and stale
-start/recovery UI state (A2, still open). The successful NVDA report did not close
+start/recovery UI state (A2, subsequently corrected). The successful NVDA report did not close
 those code defects. The original audit changed documentation only; the later
 Activity correction updates behavior and English/German resources as described above.
 

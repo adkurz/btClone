@@ -66,7 +66,7 @@ class MountController:
             self.view.observations.get(profile.profile_id) if profile else None
         )
         active = bool(observation and observation.pid)
-        available = not self.owner.busy and not self.owner.closing
+        available = self.loaded and not self.owner.busy and not self.owner.closing
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
         recovery = bool(observation and observation.issue == Issue.MOUNT_RECOVERY)
         for key in self.handlers:
@@ -269,7 +269,18 @@ class MountController:
             ),
             self.completed,
             "mount",
+            failed=self.start_failed,
         )
+
+    def start_failed(self, issue: Issue) -> None:
+        """Release start-only actions and force an idle worker readback after errors."""
+        self.starting = False
+        # A failed launch can retain recovery data without any active process.
+        # Invalidate even a loaded list so ordinary polling observes that state.
+        self.loaded = False
+        self.next_poll = 0.0
+        self.view.status.set_text(issue_text(issue, self._))
+        self.enable()
 
     def completed(self, observation: MountObservation) -> None:
         self.starting = False

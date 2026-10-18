@@ -195,9 +195,13 @@ class Controller:
         code: str,
         *,
         background: bool = False,
+        failed: Callable[[Issue], None] | None = None,
     ) -> None:
+        """Queue work; deliver failure cleanup on the GUI thread before its error."""
         if self.busy and self.background and not background and not self.closing:
-            self.after_background = lambda: self.submit(work, complete, code)
+            self.after_background = lambda: self.submit(
+                work, complete, code, failed=failed
+            )
             return
         if self.busy or self.closing:
             return
@@ -260,6 +264,8 @@ class Controller:
                 ) -> None:
                     if event:
                         self.events.append(event)
+                    if failed is not None:
+                        failed(issue)
                     if background and self.mounts:
                         self.mounts.loaded = True
                         self.frame.mounts.status.set_text(issue_text(issue, self._))

@@ -11,6 +11,14 @@ writes and clear the run record while the old dirty payload remains unuploaded.
 The correction below supersedes the original outer-path-only recovery contract.
 No automatic cache migration or deletion is authorized.
 
+Exceptional starts use an optional failure continuation in the existing serialized
+worker-result delivery. The exact pending configuration view still arrives first;
+mount cleanup then clears the start flag and marks rows for the next idle
+worker inspection before the original sanitized error is displayed. Native
+actions remain unavailable until measured rows arrive, even if no process remains.
+No cleanup terminates a process, changes a retained run or clears cache data.
+See [start-failure verification](../MOUNT_START_FAILURE_VALIDATION.md).
+
 Background observation batches now pass through a worker-owned `MountActivity`
 reporter. It logs safe issue codes once per profile/fault transition and records
 verified healthy checks after a fault. Failed log writes retain a bounded

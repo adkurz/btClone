@@ -6,13 +6,17 @@ Follow-up: finding A3 (the first user-facing finding) is addressed by the
 [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). The original
 reproduction below is retained as historical evidence. A1 (the second user-facing
 finding) is addressed by the [background Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
-A2 and the recorded full-gate/manual acceptance gaps remain separate and open.
+A2 (the third user-facing finding) is addressed by the
+[exceptional-start correction](MOUNT_START_FAILURE_VALIDATION.md). All three
+reproduced code defects are corrected; the recorded full-gate/manual acceptance
+gaps remain open. The original findings below remain historical evidence.
 
 The implemented phase at audit time was **Phase 6**. Its main mount workflows
 existed, but three reproduced defects prevented an unconditional implementation
 completion claim. A3 was a data-safety acceptance blocker: retained writes could be orphaned
 after a remote rename while recovery incorrectly reports a clean stop.
-Phase 6 is **Implementation gaps found — acceptance pending**.
+Phase 6 acceptance remains pending until the current full gate and the remaining
+backend/package/manual evidence are complete.
 Phase 7 has not been implemented or authorized by this review.
 
 The user reports that NVDA tests are green. Record that as user-confirmed NVDA
@@ -100,6 +104,9 @@ coverage for process exit, RC degradation, repeated unchanged polls and recovery
 
 ### A2 — Exceptional starts leave stale GUI operation state (P2)
 
+Resolved by the [focused start-failure correction](MOUNT_START_FAILURE_VALIDATION.md).
+The original finding below describes the code at audit time.
+
 `MountController.launch()` sets `starting=True`. Only the success callback,
 `completed()`, resets it and requests a row reload. If `MountService.start()`
 raises, `Controller.submit()` displays the error without calling that callback
@@ -164,16 +171,16 @@ original test payload.
 
 | Phase 6 requirement | Current implementation and evidence | Remaining issue or proof |
 | --- | --- | --- |
-| Native Mounts view and durable profiles | Native lists/forms/menus; independent SQLite profiles bound to config/remote UUIDs | A2 affects exceptional-start delivery |
+| Native Mounts view and durable profiles | Native lists/forms/menus; independent SQLite profiles bound to config/remote UUIDs | A2 corrected by focused exceptional-start delivery regressions |
 | Preflight, reservations and target modes | Unelevated launch, native drive checks, target/cache semaphores, fixed/network letters and fixed-only local NTFS folders | Existing real target/source/protection tests; no missing main implementation found |
-| Owned hidden foreground processes | Suspended creation, Job assignment before resume, immutable executable/config context, bounded output drain | Crash observation is implemented; durable event A1 is missing |
+| Owned hidden foreground processes | Suspended creation, Job assignment before resume, immutable executable/config context, bounded output drain | Crash observation and durable event A1 are implemented; see focused Activity evidence |
 | Mode-correct configuration delivery | Original confirmed absolute path; encrypted helper only; plaintext fixtures fail on keyring access | Covered by source/protection launch and native matrices |
 | VFS settings, cache isolation, limits and presets | Validated settings serialize to real rclone flags; private config/profile cache hierarchy; exact preset reconstruction | Limits are documented soft limits; no offline-sync claim |
 | Remote polling capability | Nonzero polling requires real remote-specific `operations/fsinfo` ChangeNotify support | Capability rejection tests exist; no provider allowlist |
 | Authenticated RC, refresh, status and Explorer | Random credential/private htpasswd, loopback dynamic port, route/response limits, native readiness and real refresh | Fresh packaged mount and actual Explorer interaction remain unrecorded |
 | Conservative stop/cancel/remount/Exit | Measured queue/errors/transfers plus native cache-handle checks and reread; bounded cooperative quit; explicit force consent | External writers must remain closed; no atomic external-writer freeze is claimed |
-| Interrupted-profile persistence | Exact retained outer target/cache, fresh review and explicit manual resume; no cache deletion | A3: remote rename changes the inner VFS namespace and can falsely clear recovery; automatic reconciliation remains Phase 7 |
-| English/German and accessibility | Native controls, persistent labels, catalog checks and native matrices; user reports NVDA green | A1/A2 affect reviewability/recovery; separate JAWS/scaling/high-contrast evidence remains unrecorded |
+| Interrupted-profile persistence | Retained target/cache and actual inner paths, affected-rename guards, fresh review and explicit manual resume; no cache deletion | A3 corrected under the current user-directed recovery policy; automatic reconciliation remains Phase 7 |
+| English/German and accessibility | Native controls, persistent labels, catalog checks and native matrices; user reports NVDA green | A1/A2 corrected with native follow-up evidence; separate fresh screen-reader/JAWS/scaling/high-contrast evidence remains unrecorded |
 | Backend proof | Real local source/protection/target matrix and WebDAV/Crypt mount round trips exist | No dedicated SFTP mount round trip exists in `tests/test_mount*.py`; earlier SFTP connection tests do not prove mounting |
 
 ## Documentation consistency
@@ -294,7 +301,8 @@ to Phase 7 and must not be counted as an unfinished Phase 6 implementation.
 
 A3 is addressed by the [focused correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 A1 is addressed by the [Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
-Correct remaining A2 with its negative-path regressions. Resolve the F2
+A2 is addressed by the [start-failure correction](MOUNT_START_FAILURE_VALIDATION.md).
+Resolve the F2
 test's native-targeting preconditions and investigate the observed SFTP snapshot
 cleanup failure without weakening ownership/cleanup checks. Rerun affected tests
 and the full phase gate, and close remaining relevant backend/package evidence. Keep

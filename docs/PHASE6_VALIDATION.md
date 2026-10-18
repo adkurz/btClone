@@ -1,14 +1,15 @@
 # Phase 6 verification — 2026-10-16
 
-The later A3 recovery-identity correction has separate
-[focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). It does not close
-the remaining A2 or full-gate/manual acceptance gaps from the audit. A1 has separate
-[background Activity verification](MOUNT_ACTIVITY_VALIDATION.md).
+The later audit corrections have separate evidence for
+[A3 recovery identity](MOUNT_RECOVERY_IDENTITY_VALIDATION.md),
+[A1 background Activity](MOUNT_ACTIVITY_VALIDATION.md) and
+[A2 exceptional-start delivery](MOUNT_START_FAILURE_VALIDATION.md). All three
+reproduced defects are corrected. The full-gate/manual acceptance gaps remain.
 
 Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md):
-the user reports green NVDA tests, while three reproduced defects, including an
-orphaned-write/false-clean recovery blocker, leave Phase 6 with implementation
-gaps and acceptance pending. The results below are
+the user reports green NVDA tests, and the three reproduced defects have since
+been corrected by the focused follow-ups above. Phase 6 acceptance remains
+pending. The results below are
 dated historical evidence and are not a fresh full gate on the current source.
 
 **Implementation complete — acceptance pending.** Real mounts, profiles, native

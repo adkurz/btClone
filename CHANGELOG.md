@@ -15,6 +15,13 @@
 
 ## Unreleased
 
+- Reset mount-start actions on exceptions and automatically reload measured rows,
+  including retained recovery with no active process. Keep actions disabled until
+  readback, preserve the original sanitized error, owned processes and cache data,
+  and cover all three launch-failure paths with real English/German native tests.
+  Verify initial native focus after page changes in start-failure/Activity tests
+  and retain strict final focus assertions with sanitized failure diagnostics.
+
 - Persist background mount failures, degraded control/readiness and failed uploads
   in Activity once per profile/fault transition, including verified status recovery.
   Retain bounded log-write retries without hiding measured failures or touching
