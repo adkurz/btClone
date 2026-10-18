@@ -105,9 +105,10 @@ The sandbox could not persist uv interpreter-cache files; execution was repeated
 on the host with the same locked environment.
 
 The focused check is not a new full phase gate, dependency audit, package build or
-manual screen-reader acceptance. The original audit's full-gate failures (native
-F2 targeting and an unreproduced SFTP snapshot-cleanup failure), dedicated SFTP
-mount proof, fresh packaged mount/Explorer workflow, JAWS, scaling/high contrast
-and clean-machine checks remain separate. Earlier user-confirmed NVDA acceptance
-is historical evidence, not a new test of this correction. All three reproduced
-audit defects have focused corrections; Phase 6 acceptance remains pending.
+manual screen-reader acceptance. The [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md)
+records subsequent native F2/mount/setup driver corrections and full verification.
+Dedicated SFTP mount proof, a fresh packaged mount/Explorer workflow, JAWS,
+scaling/high contrast and clean-machine checks remain separate. Earlier
+user-confirmed NVDA acceptance is historical evidence, not a new test of this
+correction. All three reproduced audit defects have focused corrections;
+Phase 6 acceptance remains pending.

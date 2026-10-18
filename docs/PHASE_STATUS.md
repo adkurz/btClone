@@ -1,6 +1,30 @@
 # Phase status
 
-## Exceptional mount-start UI correction — 2026-10-18
+## Full quality gate follow-up passed — 2026-10-18
+
+Native F2 input/modal targeting, mount fixture readbacks and the shared
+setup/reauthorization fixture have been corrected. Production code, dependencies
+and UI strings are unchanged. Strict native focus, source/protection, cancellation,
+external-write and explicit-Save assertions remain enabled. See the
+[current run evidence](FULL_GATE_VALIDATION_2026-10-18.md).
+
+Targeted verification passed 32 mount/F2 cases, 58 shared-fixture cases and the
+final quick gate (858 fast tests, both historical SFTP cleanup cases, Ruff,
+Pyright, policy, 515-message catalogs and Bandit without medium/high findings).
+Counts overlap. The final unchanged full gate passed with exit 0: **1,564 passed,
+one privileged-link skip in 5,801.52s (1:36:41)**. Fresh full-source coverage is
+**7,350/7,764 lines (94.67%)**, every required non-UI module at least 95%. Ruff,
+Pyright, rclone policy, 515-message catalogs, Bandit (zero medium/high; 12 low)
+and dependency audit (no known vulnerabilities) passed. The native-link skip is
+Windows error 1314; its acceptance is not established. Both historical SFTP
+cleanup cases passed; the original native cause remains unproven.
+
+The failed full attempts remain historical evidence, superseded by this complete
+fresh run. Phase 6 acceptance remains pending for dedicated SFTP mount proof,
+fresh current package/Explorer and separately recorded manual/release evidence.
+The user's green NVDA report remains recorded. No Phase 7 work is introduced.
+
+## Historical exceptional mount-start UI correction — 2026-10-18
 
 Audit A2, the third user-facing finding, is corrected: exceptions clear the start
 flag, retain the original sanitized error and force an idle worker readback even
@@ -93,7 +117,7 @@ The user reports that current NVDA tests are green. This supersedes earlier
 pending-NVDA statements for the current workflow; separate JAWS, scaling/high
 contrast, clean-machine and packaged-mount evidence is not inferred.
 
-Phase 6 is **Implementation gaps found — acceptance pending**. The audit
+At audit time, Phase 6 was **Implementation gaps found — acceptance pending**. The audit
 reproduced a data-safety blocker: renaming an interrupted remote can leave retained
 writes in an old inner cache namespace while resume/stop incorrectly clear recovery.
 It also reproduced missing durable Activity events for background mount failures
@@ -103,13 +127,15 @@ The older Phase 6 table row is corrected below; Phase 7 remains unimplemented.
 See [requirement mapping, findings and current verification](PHASE6_AUDIT_2026-10-18.md).
 Production behavior is unchanged by this audit.
 
-The last full gate, recorded by the audit, is **not green**: 1,483 passed, two failed, one skipped
+The historical full gate recorded by the audit was **not green**: 1,483 passed, two failed, one skipped
 (79:51). F2 native-key simulation times out again in isolation; a guarded focus
 probe finds no owned foreground frame and a Button rather than list focus.
 The SFTP snapshot-directory cleanup failure passed its isolated repeat, with
 its original native cause unresolved. The audit's separately validated coverage is
 94.56% overall and at least 95% per required non-UI module. Ruff, Pyright,
 policy/511-message catalogs, Bandit (zero medium/high) and dependency audit passed.
+The [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md) records subsequent
+test-driver corrections and verification; this audit snapshot is retained as history.
 
 ## Remote-list notes removal — 2026-10-17
 
@@ -1094,7 +1120,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 3. Existing configurations, protection, and recovery | Complete — user accepted live tests and NVDA | 464 passed/1 skipped; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 92.51% overall/domain 100%; every non-UI module >=95% | Real rclone 1.75.2 source matrix, explicit Windows vault/pipe/Job/ACLs, direct use and mode-aware transactions/recovery; measured native trust and ownership faults | 246 validated messages; real native workflows and package starts in both languages | NVDA accepted by user on 2026-10-13; JAWS/scaling/high contrast not independently recorded | Fresh Onedir build; four starts each plaintext/encrypted, actual helper access/deletion rejection/cross-UUID delivery, no external dependency payload | Audit A3 resolved; fresh-login/other-account/clean-machine/native link acceptance unrun | [Coverage follow-up](SECURITY_COVERAGE_VALIDATION.md), [validation](PHASE3_VALIDATION.md), [accessibility](PHASE3_ACCESSIBILITY.md), [ADR](adr/0003-configurations-and-recovery.md) |
 | 4. Dynamic remote management | Complete — agreed acceptance; A1 resolved | A1 follow-up: 867 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.15% overall, every non-UI module >=95% | Real 69-provider rclone 1.75.2 CRUD, all source/protection modes, WebDAV/FTP/SFTP/key/TLS/SSH fixtures, continuation and recoverable failures | A1 follow-up: 420 messages validated; native forms both languages | NVDA accepted by user on 2026-10-14; unrecorded JAWS/scaling/high contrast remain separate | Fresh Onedir; language/catalog/config/helper gates and four cold remote/UUID probes passed | A1 resolved; manual release gates unrun; independent writers must stop | [A1 correction](WRAPPER_TRUST_VALIDATION.md), [historical validation](PHASE4_VALIDATION.md), [accessibility](PHASE4_ACCESSIBILITY.md), [ADR](adr/0004-dynamic-remotes.md) |
 | 5. Crypt, OAuth, and dependent remotes | Complete — agreed development-phase acceptance | Final full gate: 1,130 passed/1 privileged-link skip; Ruff/Pyright/policy/catalogs/coverage/Bandit/audit passed; 93.17% overall, every required non-UI module >=95%. Focused: 649 fast and 29 native under coverage passed (overlapping selections) | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP/WebDAV/OAuth fixtures; user confirmed real-account sign-in/cancel/reauthorization/token renewal | 422 messages validated/compiled; English/German native workflows in both protection modes passed | Confirmed green by user on 2026-10-16 | Retained 1,982-file Onedir check passed; this follow-up changes tests/docs only and does not claim a fresh build | Test blocker cleared; exact historical Win32 focus trigger unproven, with failure-only metadata retained; deferred release checks remain separate | [Native follow-up](NATIVE_TEST_STABILITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
-| 6. Real mounting and safe unmounting | Audit corrections complete — acceptance pending | Focused A1/A2/A3 correction evidence linked; last full audit gate: 1,483 passed/two failed/one skip; historical coverage 94.56%, each required non-UI module >=95% | Real local/WebDAV/Crypt mounts, source/protection restart matrices and cache-identity regressions; dedicated SFTP mount proof missing | Native English/German workflows and catalogs implemented; exceptional-start focus/actions checked in both languages/protection modes | Confirmed green by user on 2026-10-18; later corrections not separately screen-reader tested | Historical Onedir smoke/structure passed; fresh current build and packaged mount/Explorer acceptance not established | A3 cache recovery, A1 durable background Activity and A2 exceptional-start UI are corrected. Current full gate, F2 native targeting and observed SFTP snapshot cleanup cause remain open | [Start failure](MOUNT_START_FAILURE_VALIDATION.md), [Activity](MOUNT_ACTIVITY_VALIDATION.md), [current recovery/update](MOUNT_RCLONE_UPDATE_VALIDATION.md), [audit](PHASE6_AUDIT_2026-10-18.md), [original validation](PHASE6_VALIDATION.md), [restart evidence](MOUNT_RESTART_VALIDATION.md), [ADR](adr/0006-real-mounts.md) |
+| 6. Real mounting and safe unmounting | Audit corrections complete — acceptance pending | Current full gate: 1,564 passed/one privileged-link skip; Ruff/Pyright/policy/catalogs/coverage/Bandit/audit passed; 7,350/7,764 lines (94.67%), each required non-UI module >=95% | Real local/WebDAV/Crypt mounts, source/protection restart matrices and cache-identity regressions; dedicated SFTP mount proof missing | Native English/German workflows and 515-message catalogs checked; strict mount/setup/menu focus assertions retained | Confirmed green by user on 2026-10-18; later production corrections not separately screen-reader tested | Historical Onedir smoke/structure passed; fresh current build and packaged mount/Explorer acceptance not established | A3 recovery, A1 Activity and A2 exceptional-start UI corrected. Native test drivers corrected; historical SFTP cleanup did not recur, original native cause unproven. Backend/package/manual evidence remains pending | [Full gate](FULL_GATE_VALIDATION_2026-10-18.md), [Start failure](MOUNT_START_FAILURE_VALIDATION.md), [Activity](MOUNT_ACTIVITY_VALIDATION.md), [current recovery/update](MOUNT_RCLONE_UPDATE_VALIDATION.md), [audit](PHASE6_AUDIT_2026-10-18.md), [original validation](PHASE6_VALIDATION.md), [restart evidence](MOUNT_RESTART_VALIDATION.md), [ADR](adr/0006-real-mounts.md) |
 | 7. Mount resilience and runtime reconciliation | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 6 prerequisite | [Plan](IMPLEMENTATION_PLAN.md#phase-7--mount-resilience-recovery-and-external-dependency-changes) |
 | 8. Desktop integration and 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 7; all blocking 1.0 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-8--desktop-integration-diagnostics-and-accepted-10-release) |
 | 9. Transfers and destructive-operation safety | Not started | Not run | Not run | Not implemented | Not run | Not run | Accepted Phase 8 unless an earlier development branch is explicitly authorized | [Plan](IMPLEMENTATION_PLAN.md#phase-9--real-transfers-previews-and-destructive-operation-safety) |

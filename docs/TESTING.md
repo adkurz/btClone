@@ -61,6 +61,10 @@ the native matrix rewrites a disposable configuration through real rclone while
 mounted, then checks immediate Details, selection/focus and remount revision
 delivery in all source/protection modes and both languages. See
 [executed evidence and limits](MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
+Fixture configuration rewrites and stale-editor readbacks in that native matrix
+run through the same serialized worker while the native event loop stays active.
+Initial focus is verified after page transitions; final focus checks retain
+sanitized failure-only metadata. See the [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md).
 
 For background mount Activity changes, include `tests/test_mount_activity.py`,
 `tests/test_mount_activity_native.py`, `tests/test_activity.py`,
@@ -117,6 +121,21 @@ confirmations, and CRUD across all source/protection modes. Include
 `tests/test_remote_reauthorization_native.py` when changing the shared workflow
 confirmation boundary; they verify that creation/editing/authorization still use
 explicit Save without repeated configuration consent.
+
+Their shared fixture lives in `tests/native_setup_helpers.py` and remains
+re-exported by the setup test module. Provider/editor preparation happens before
+the frame is shown. Rclone/repository readbacks use the existing serialized
+worker; independent fixture snapshots/writes use a bounded observer worker while
+authorization waits. Browser HTTP peers keep the GUI event loop running. Exact
+focus, source/protection, cancellation/conflict and explicit-Save assertions stay
+enabled. The existing `save_when_ready` modal helper remains unchanged.
+
+For native F2/menu dispatch, select `tests/test_remote_menu_native.py`. The
+rename dialog runs its real modal lifecycle and is cancelled automatically.
+The driver verifies focus and posts native key-down/up messages to the test
+control's Windows queue, preserving native accelerator translation without
+global keyboard input or foreground-lock workarounds. Manual physical-key/NVDA
+acceptance remains separate. See the [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md).
 
 For additional provider questions, select
 `tests/test_remote_question_defaults_native.py`, `tests/test_remote_assistant.py`,

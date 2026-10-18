@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 import wx
+from native_focus_helpers import focus_state
+from native_setup_helpers import fixture_io, read_on_worker
 from phase5_servers import oauth_endpoint
 from test_native import app as app
 from test_native import pump
@@ -69,10 +71,10 @@ def start(app, form, setup):
     pump(app, lambda: bool(setup.url) or not setup.busy, timeout=45)
     assert setup.question.option.name == "config_is_local"
     assert setup.busy and setup.url and setup.input is None
-    assert wx.Window.FindFocus() == setup.status
+    assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
 
 
-def complete_browser(url):
+def complete_browser(app, url):
     with ThreadPoolExecutor(max_workers=1) as worker:
 
         def browse():
@@ -81,7 +83,9 @@ def complete_browser(url):
             ) as peer:
                 return peer.get(url).status_code
 
-        assert worker.submit(browse).result(timeout=10) == 200
+        future = worker.submit(browse)
+        pump(app, future.done, timeout=10)
+        assert future.result() == 200
 
 
 @pytest.mark.native
@@ -98,9 +102,11 @@ def test_reauthorization_shared_source_protection_flow(
         service, remotes, form, setup, closed = native_setup(
             mode, source, language, endpoint=endpoint
         )
-        path = Path(service.repository.active().path)
-        before = path.read_bytes()
-        definitions = service.definitions(service.verified_active())
+        path = Path(read_on_worker(app, setup, service.repository.active).path)
+        before = fixture_io(app, path.read_bytes)
+        definitions = read_on_worker(
+            app, setup, lambda: service.definitions(service.verified_active())
+        )
         identity = form.editor.remote.remote_id
         launches, consents, questions = [], [], []
         monkeypatch.setattr(
@@ -123,28 +129,39 @@ def test_reauthorization_shared_source_protection_flow(
         definitions["inline-account"]["client_id"] = "updated-fixture-client-id"
         start(app, form, setup)
         assert questions == ["config_is_local"] and len(launches) == 1
-        assert path.read_bytes() == before and not closed and not consents
-        complete_browser(launches[0])
+        assert (
+            fixture_io(app, path.read_bytes) == before and not closed and not consents
+        )
+        complete_browser(app, launches[0])
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.ready and form.step == 2 and not closed
-        assert path.read_bytes() == before and len(exchanges) == 1
-        assert wx.Window.FindFocus() == form.review
+        assert fixture_io(app, path.read_bytes) == before and len(exchanges) == 1
+        assert wx.Window.FindFocus() == form.review, focus_state(form.review)
         assert "fixture-access-token" not in form.review.GetValue()
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert closed == [wx.ID_OK] and not consents and remotes.setup is None
-        after = service.definitions(service.verified_active())
+        after = read_on_worker(
+            app, setup, lambda: service.definitions(service.verified_active())
+        )
         assert (
             json.loads(after["inline-account"].pop("token"))["access_token"]
             == "fixture-access-token"
         )
         definitions["inline-account"].pop("token")
         assert after == definitions
-        account = next(r for r in remotes.list() if r.name == "inline-account")
+        account = next(
+            r
+            for r in read_on_worker(app, setup, remotes.list)
+            if r.name == "inline-account"
+        )
         assert account.remote_id == identity
-        assert service.repository.active().path == str(path)
-        assert service.repository.active().observation.protection == mode
-        assert not service.repository.pending()
+        assert read_on_worker(app, setup, service.repository.active).path == str(path)
+        assert (
+            read_on_worker(app, setup, service.repository.active).observation.protection
+            == mode
+        )
+        assert not read_on_worker(app, setup, service.repository.pending)
 
 
 @pytest.mark.native
@@ -160,26 +177,26 @@ def test_reauthorization_preserves_original_before_save(
         service, remotes, form, setup, closed = native_setup(
             mode, ConfigSourceMode.EXPLICIT_PATH, Language.GERMAN, endpoint=endpoint
         )
-        path = Path(service.repository.active().path)
-        before = path.read_bytes()
+        path = Path(read_on_worker(app, setup, service.repository.active).path)
+        before = fixture_io(app, path.read_bytes)
         monkeypatch.setattr(wx, "LaunchDefaultBrowser", lambda url: True)
         start(app, form, setup)
         if fault == "cancel_browser":
             click(setup.cancel)
         else:
-            complete_browser(setup.url)
+            complete_browser(app, setup.url)
             pump(app, lambda: not setup.busy, timeout=45)
-            assert setup.ready and path.read_bytes() == before
+            assert setup.ready and fixture_io(app, path.read_bytes) == before
             if fault == "external_write":
                 before += b"\n# independent update must survive\n"
-                path.write_bytes(before)
+                fixture_io(app, lambda: path.write_bytes(before))
                 click(form.next)
             elif fault == "back":
                 click(form.back)
             else:
                 click(setup.cancel)
         pump(app, lambda: not setup.busy, timeout=45)
-        assert path.read_bytes() == before and remotes.setup is None
+        assert fixture_io(app, path.read_bytes) == before and remotes.setup is None
         assert len(exchanges) == (0 if fault == "cancel_browser" else 1)
         if fault == "external_write":
             assert not closed and setup.status.GetValue() == setup.failure_message(
@@ -192,13 +209,15 @@ def test_reauthorization_preserves_original_before_save(
             assert setup.question.option.name == "config_is_local" and setup.busy
             click(setup.cancel)
             pump(app, lambda: not setup.busy, timeout=45)
-            assert path.read_bytes() == before and closed == [wx.ID_CANCEL]
+            assert fixture_io(app, path.read_bytes) == before and closed == [
+                wx.ID_CANCEL
+            ]
         else:
             assert closed == [wx.ID_CANCEL]
-        pending = service.repository.pending()
+        pending = read_on_worker(app, setup, service.repository.pending)
         if fault == "external_write":
             assert pending is not None and pending.phase == "commit_intent"
-            assert Path(pending.candidate).is_file()
+            assert fixture_io(app, Path(pending.candidate).is_file)
             assert pending.after.observation.protection == mode
         else:
             assert pending is None

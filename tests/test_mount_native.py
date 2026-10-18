@@ -1,10 +1,13 @@
 """Real native profiles, background delivery, focus and shutdown consent paths."""
 
+import threading
+from collections.abc import Callable
 from types import SimpleNamespace
 from unittest.mock import create_autospec
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 from test_native import pump
 from test_phase5_remotes import ready
 
@@ -77,6 +80,21 @@ def test_native_mount_profile_worker_and_exit(
     ui.next_poll = float("inf")
     owner.start()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
+    gui_thread = threading.get_ident()
+
+    def read_on_worker[T](work: Callable[[], T]) -> T:
+        """Keep real fixture I/O off the GUI thread while native events run."""
+        found: list[T] = []
+
+        def checked() -> T:
+            assert threading.get_ident() != gui_thread
+            return work()
+
+        owner.submit(checked, found.append, "configuration")
+        pump(app, lambda: not owner.busy)
+        assert len(found) == 1 and not errors
+        return found[0]
+
     form = MountForm(frame, frame.translation, (remote,), selected=remote)
     try:
         body = form.fields["name"].GetParent()
@@ -113,8 +131,15 @@ def test_native_mount_profile_worker_and_exit(
         monkeypatch.setattr(form, "EndModal", modal_result.append)
         form.save(wx.CommandEvent())
         assert modal_result == [wx.ID_OK] and form.result.mode == MountMode.FIXED
+        form.Destroy()
+        form = None
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        app.Yield()
         frame.remotes.table.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
+            frame.remotes.table
+        )
         original_modal = MountForm.ShowModal
 
         def create_modal(dialog):
@@ -132,7 +157,12 @@ def test_native_mount_profile_worker_and_exit(
         item = frame.mounts.rows[0]
         assert frame.notebook.GetCurrentPage() == frame.mounts
         frame.mounts.table.Select(0)
+        app.Yield()
         frame.mounts.table.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         ui.enable()
         ui.start()
         assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
@@ -141,7 +171,9 @@ def test_native_mount_profile_worker_and_exit(
             lambda: not owner.busy and frame.mounts.observations[item.profile_id].ready,
         )
         assert not errors
-        assert wx.Window.FindFocus() == frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         ui.details()
         assert details and item.config_id in details[-1]
         assert "Disposable-config-unlock" not in details[-1]
@@ -177,17 +209,21 @@ def test_native_mount_profile_worker_and_exit(
             expected.add("refresh")
         assert set(context_items) == {frame.actions["mount_" + key] for key in expected}
         assert context_items[0] == frame.actions["mount_stop"]
-        assert wx.Window.FindFocus() == frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         # Deterministic equivalent of a mount refreshing an OAuth token: real
         # rclone rewrites the same file in its original protection mode.
         frame.remotes.table.Select(
             next(i for i, row in enumerate(frame.remotes.rows) if row.name == "disk")
         )
         previous = frame.remotes.selected()
-        command(
-            config.context(config.repository.active()),
-            ("config", "update", "disk", "description", "refreshed fixture"),
-            config.cancel,
+        read_on_worker(
+            lambda: command(
+                config.context(config.repository.active()),
+                ("config", "update", "disk", "description", "refreshed fixture"),
+                config.cancel,
+            )
         )
         ui.stop()
         pump(
@@ -200,33 +236,53 @@ def test_native_mount_profile_worker_and_exit(
         assert (
             current.revision == owner.configuration.current.binding.observation.sha256
         )
-        assert wx.Window.FindFocus() == frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         remote_details = []
         monkeypatch.setattr(
             "btclone.ui.remote_workflows.show_details",
             lambda *args: remote_details.append(args[-1]),
         )
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        app.Yield()
         frame.remotes.table.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
+            frame.remotes.table
+        )
         owner.remotes.workflows.details()
         pump(app, lambda: not owner.busy and bool(remote_details))
         assert current.revision in remote_details[-1]
         assert "refreshed fixture" not in remote_details[-1]
         assert "freshest-unrelated-token" not in remote_details[-1]
-        assert wx.Window.FindFocus() == frame.remotes.table
+        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
+            frame.remotes.table
+        )
+
         # Updating the GUI must never authorize a previously captured editor.
-        with pytest.raises(OperationError) as stale:
-            remotes.editor(previous)
-        assert stale.value.issue == Issue.REMOTE_STALE
+        def reject_stale() -> Issue:
+            with pytest.raises(OperationError) as stale:
+                remotes.editor(previous)
+            return stale.value.issue
+
+        assert read_on_worker(reject_stale) == Issue.REMOTE_STALE
         assert not errors
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        app.Yield()
         frame.mounts.table.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         ui.start()
         pump(app, lambda: not owner.busy and mounts.active())
-        command(
-            config.context(config.repository.active()),
-            ("config", "update", "disk", "description", "second refresh"),
-            config.cancel,
+        read_on_worker(
+            lambda: command(
+                config.context(config.repository.active()),
+                ("config", "update", "disk", "description", "second refresh"),
+                config.cancel,
+            )
         )
         ui.remount()
         pump(app, lambda: not owner.busy and mounts.active())

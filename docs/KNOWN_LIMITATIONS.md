@@ -17,15 +17,18 @@ events. Saturation reports a storage error and retains the latest unrecorded
 state for retry; it cannot retain unlimited intermediate transitions.
 The user confirmed green NVDA tests before this correction. Fresh packaged-mount/Explorer, JAWS, scaling/high
 contrast and clean-machine evidence remains separate. Phase 6 acceptance is
-pending until the current full gate and remaining backend/package/manual evidence
-are complete. The three reproduced audit defects are corrected.
+pending until the remaining backend/package/manual evidence is complete. The
+three reproduced audit defects are corrected. The current full quality gate
+passes: 1,564 passed, one privileged-link skip, 94.67% overall coverage and every
+required non-UI module at least 95%; all static, catalog and security gates passed.
 
-The audit's last full gate returned two failures and one native-link skip. F2 native
-key simulation failed again in isolation; a guarded diagnostic found unmet
-foreground/list-focus preconditions. The SFTP connection snapshot-cleanup case
-passed its repeat, but the original native cleanup cause remains unproven.
-See the audit for exact commands, independent green coverage/security checks
-and the distinction between these test-gate findings and the original three code defects.
+The audit's historical gate returned two failures and one native-link skip.
+The [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md) corrects F2 test
+targeting and native fixture synchronization while preserving exact focus and
+safety assertions. The SFTP connection snapshot-cleanup cases pass their focused
+repeat and the full run; the original native cleanup cause remains unproven.
+No production cleanup or ownership safeguard is weakened. Native symlink creation remains skipped with
+Windows error 1314 in this unelevated environment.
 
 Phase 6 mounts require unelevated Windows, external usable WinFsp and compatible
 rclone. Normal unmount requires applications/files to be closed and measured

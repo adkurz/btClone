@@ -8,15 +8,20 @@ reproduction below is retained as historical evidence. A1 (the second user-facin
 finding) is addressed by the [background Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
 A2 (the third user-facing finding) is addressed by the
 [exceptional-start correction](MOUNT_START_FAILURE_VALIDATION.md). All three
-reproduced code defects are corrected; the recorded full-gate/manual acceptance
-gaps remain open. The original findings below remain historical evidence.
+reproduced code defects are corrected. The subsequent
+[full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md) corrects native test
+drivers and passes the unchanged full gate: **1,564 passed, one privileged-link
+skip**, fresh coverage **94.67%**, every required non-UI module at least 95%,
+and all static/catalog/security checks passed. The original findings and failed
+audit run below remain historical evidence; backend/package/manual acceptance
+gaps remain separate.
 
 The implemented phase at audit time was **Phase 6**. Its main mount workflows
 existed, but three reproduced defects prevented an unconditional implementation
 completion claim. A3 was a data-safety acceptance blocker: retained writes could be orphaned
 after a remote rename while recovery incorrectly reports a clean stop.
-Phase 6 acceptance remains pending until the current full gate and the remaining
-backend/package/manual evidence are complete.
+Phase 6 acceptance remains pending until the remaining backend/package/manual
+evidence is complete; the current automated full gate is green.
 Phase 7 has not been implemented or authorized by this review.
 
 The user reports that NVDA tests are green. Record that as user-confirmed NVDA
@@ -194,14 +199,14 @@ row. The later focused UI decisions already removed those elements. The plan is
 aligned with those recorded changes; their removal is not a new implementation
 defect or an instruction to restore redundant controls.
 
-## Current verification
+## Historical audit verification
 
 Live read-only runtime probes confirmed CPython 3.15.0 x64, wxPython 4.3.2
 (wxWidgets 3.3.4), external rclone 1.75.2 and ready external WinFsp 2.1.25156.0.
 The host is Windows 11 Pro 26H2, kernel 10.0.26300.9711. The output is retained
 in `target/phase6-audit-2026-10-18-runtime.log`.
 
-The full local quality gate was run on the current source:
+The full local quality gate was run on the source at audit time:
 
 ```powershell
 uv run --locked python scripts/check.py
@@ -259,8 +264,8 @@ uv run --locked python scripts/check_coverage.py
 
 It passed (exit 0): **7,195/7,609 lines, 94.56% overall**, with every required
 non-UI module at least 95%. Evidence:
-`target/phase6-audit-2026-10-18-coverage.log`. This is current coverage evidence
-from the failed full run, not acceptance of its two failures or an old report.
+`target/phase6-audit-2026-10-18-coverage.log`. This coverage belongs to the failed
+audit snapshot; it is not acceptance of its two failures or an old report.
 
 The independent security commands completed separately with exit code 0:
 
@@ -302,9 +307,11 @@ to Phase 7 and must not be counted as an unfinished Phase 6 implementation.
 A3 is addressed by the [focused correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 A1 is addressed by the [Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
 A2 is addressed by the [start-failure correction](MOUNT_START_FAILURE_VALIDATION.md).
-Resolve the F2
-test's native-targeting preconditions and investigate the observed SFTP snapshot
-cleanup failure without weakening ownership/cleanup checks. Rerun affected tests
-and the full phase gate, and close remaining relevant backend/package evidence. Keep
-release-only checks and Phase 7 reconciliation distinct. User-confirmed NVDA
-acceptance does not waive reproduced code defects.
+The [full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md) corrects F2 native
+targeting and mount/setup fixture synchronization, preserves exact focus and
+safety checks, and passes both affected matrices and the full gate. Both SFTP
+snapshot-cleanup cases pass; the original native cause remains unproven and no
+production ownership/cleanup safeguard is weakened. Close remaining dedicated
+SFTP mount and fresh package/Explorer evidence. Keep privileged-link, other
+manual/release checks and Phase 7 reconciliation distinct. User-confirmed NVDA
+acceptance remains recorded; this automated follow-up is not a fresh screen-reader test.

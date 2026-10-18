@@ -36,12 +36,15 @@ start/recovery UI state (A2, subsequently corrected). The successful NVDA report
 those code defects. The original audit changed documentation only; the later
 Activity correction updates behavior and English/German resources as described above.
 
-The current full test gate includes a failing F2 native-key simulation. Direct
-event dispatch passes; the isolated simulated keypress times out. A guarded
-probe subsequently found another process in the foreground and a Button with
-wx focus, and refused to inject a key there. The full run's exact foreground
-state was not recorded. Native test targeting needs correction/verification;
-this does not establish a failed user NVDA workflow. See the audit evidence.
+The historical audit gate failed its F2 native-key simulation. A guarded probe
+found another process in the foreground and a Button with wx focus, and refused
+to inject a key there. The [test-driver follow-up](FULL_GATE_VALIDATION_2026-10-18.md)
+now exercises real native modal cancellation/restoration and Windows keyboard
+messages addressed to the verified test control. Exact focus/action checks remain
+enabled, and the 20-case English/German menu matrix passes. Shared setup and mount
+drivers also keep real I/O off the shown GUI thread. Production controls, focus
+behavior and strings are unchanged by these test corrections. This evidence does
+not claim a fresh physical-key, NVDA or packaged-build check.
 
 Native wx controls provide the Mounts list, profile dialog, menus, confirmations
 and selectable Details. Every profile input follows a persistent visible native

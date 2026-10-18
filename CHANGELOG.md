@@ -15,6 +15,18 @@
 
 ## Unreleased
 
+- Exercise F2 rename with a real automatically cancelled native dialog and
+  keyboard messages addressed to the verified test control. Preserve native
+  accelerator, cancellation and action-availability assertions without sending
+  system-wide input to another foreground application. Keep native mount fixture
+  configuration readbacks on the serialized worker, dispose the label-only form
+  before live workflows and retain strict focus checks with safe diagnostics.
+  Prepare shared setup/reauthorization fixtures before showing the GUI, keep
+  configuration/file observations and browser waits responsive, and preserve
+  the existing modal-save helper and all protection/cancellation/Save assertions.
+  Record full-gate evidence
+  in the [verification follow-up](docs/FULL_GATE_VALIDATION_2026-10-18.md).
+
 - Reset mount-start actions on exceptions and automatically reload measured rows,
   including retained recovery with no active process. Keep actions disabled until
   readback, preserve the original sanitized error, owned processes and cache data,

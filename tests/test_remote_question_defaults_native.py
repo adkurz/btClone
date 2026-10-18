@@ -6,6 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 import wx
+from native_setup_helpers import fixture_io, read_on_worker
 from phase5_servers import oauth_endpoint
 from test_native import app as app
 from test_native import pump
@@ -105,9 +106,11 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     service, remotes, form, setup, closed = native_setup(
         mode, source, language, backend="crypt"
     )
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
-    previous = service.definitions(service.verified_active())
+    original = Path(read_on_worker(app, setup, service.repository.active).path)
+    before = fixture_io(app, original.read_bytes)
+    previous = read_on_worker(
+        app, setup, lambda: service.definitions(service.verified_active())
+    )
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     form.name.ChangeValue("question-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
@@ -134,20 +137,25 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
     assert setup.ready and setup.question is None
-    assert not closed and original.read_bytes() == before
+    assert not closed and fixture_io(app, original.read_bytes) == before
     assert "Disposable-question" not in form.review.GetValue()
-    candidate = service.definitions(remotes.candidate(remotes.setup))["question-vault"]
+    candidate = read_on_worker(
+        app, setup, lambda: service.definitions(remotes.candidate(remotes.setup))
+    )["question-vault"]
     assert all(candidate.get(k) == v for k, v in expected.items())
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_OK]
-    active = service.verified_active()
+    active = read_on_worker(app, setup, service.verified_active)
     assert active.path == str(original) and active.observation.protection == mode
-    stored = service.definitions(active)
+    stored = read_on_worker(app, setup, lambda: service.definitions(active))
     assert "config_fs_advanced" not in stored["question-vault"]
     assert {k: v for k, v in stored.items() if k != "question-vault"} == previous
     assert all(stored["question-vault"].get(k) == v for k, v in expected.items())
-    assert not service.repository.pending() and remotes.setup is None
+    assert (
+        not read_on_worker(app, setup, service.repository.pending)
+        and remotes.setup is None
+    )
 
 
 @pytest.mark.integration
@@ -162,8 +170,8 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
         Language.GERMAN if back else Language.ENGLISH,
         backend="crypt",
     )
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
+    original = Path(read_on_worker(app, setup, service.repository.active).path)
+    before = fixture_io(app, original.read_bytes)
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     form.name.ChangeValue("discard-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
@@ -178,7 +186,9 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
         assert setup.ready
         click(form.back)
         pump(app, lambda: not setup.busy, timeout=45)
-        assert form.step == 1 and not service.repository.pending()
+        assert form.step == 1 and not read_on_worker(
+            app, setup, service.repository.pending
+        )
         assert remotes.setup is None and not closed
         # Recollection starts a new draft with the original form values.
         assert form.inputs["no_data_encryption", ""].value() == "false"
@@ -190,8 +200,11 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
     click(form.FindWindowById(wx.ID_CANCEL))
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_CANCEL]
-    assert original.read_bytes() == before
-    assert not service.repository.pending() and remotes.setup is None
+    assert fixture_io(app, original.read_bytes) == before
+    assert (
+        not read_on_worker(app, setup, service.repository.pending)
+        and remotes.setup is None
+    )
 
 
 @pytest.mark.integration
@@ -202,8 +215,8 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
     service, remotes, form, setup, closed = native_setup(
         mode, ConfigSourceMode.EXPLICIT_PATH
     )
-    path = Path(service.repository.active().path)
-    before = path.read_bytes()
+    path = Path(read_on_worker(app, setup, service.repository.active).path)
+    before = fixture_io(app, path.read_bytes)
     launches = []
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
@@ -226,7 +239,7 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
         setup.answer("false")
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_is_local"
-        assert not closed and path.read_bytes() == before
+        assert not closed and fixture_io(app, path.read_bytes) == before
         setup.answer("true")
         pump(app, lambda: bool(launches), timeout=45)
 
@@ -237,9 +250,11 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
                 return peer.get(launches[0]).status_code
 
         with ThreadPoolExecutor(max_workers=1) as workers:
-            assert workers.submit(browser).result(timeout=10) == 200
+            future = workers.submit(browser)
+            pump(app, future.done, timeout=10)
+            assert future.result() == 200
         pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.ready and not closed and path.read_bytes() == before
+        assert setup.ready and not closed and fixture_io(app, path.read_bytes) == before
         assert len(exchanges) == 1
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)

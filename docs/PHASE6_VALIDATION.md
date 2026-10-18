@@ -4,9 +4,14 @@ The later audit corrections have separate evidence for
 [A3 recovery identity](MOUNT_RECOVERY_IDENTITY_VALIDATION.md),
 [A1 background Activity](MOUNT_ACTIVITY_VALIDATION.md) and
 [A2 exceptional-start delivery](MOUNT_START_FAILURE_VALIDATION.md). All three
-reproduced defects are corrected. The full-gate/manual acceptance gaps remain.
+reproduced defects are corrected. The subsequent
+[full-gate follow-up](FULL_GATE_VALIDATION_2026-10-18.md) passes the unchanged
+full gate: 1,564 passed, one privileged-link skip, fresh 94.67% overall coverage,
+every required non-UI module at least 95%, and all static/catalog/security checks.
+Remaining backend/package/manual acceptance gaps are recorded separately.
 
-Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md):
+Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md)
+and the full-gate follow-up above:
 the user reports green NVDA tests, and the three reproduced defects have since
 been corrected by the focused follow-ups above. Phase 6 acceptance remains
 pending. The results below are

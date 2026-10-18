@@ -4,7 +4,11 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+import win32api
+import win32con
+import win32gui
 import wx
+from native_focus_helpers import focus_state
 from test_native import pump
 
 from btclone.domain.models import Language
@@ -155,10 +159,14 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
     controller.enable()
     dialogs = []
     reviews = []
+    show_modal = wx.TextEntryDialog.ShowModal
 
     def cancel(dialog):
         dialogs.append((dialog.GetTitle(), dialog.GetValue()))
-        return wx.ID_CANCEL
+        # Exercise native modal ownership and restoration, not a hidden dialog
+        # whose construction leaves its Button focused when ShowModal is mocked.
+        wx.CallAfter(dialog.EndModal, wx.ID_CANCEL)
+        return show_modal(dialog)
 
     monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", cancel)
     monkeypatch.setattr(
@@ -173,9 +181,11 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
     if state == "editor":
         focus = frame.activity_text
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+        app.Yield()
     focus.SetFocus()
     app.Yield()
     try:
+        assert wx.Window.FindFocus() == focus, focus_state(focus)
         event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
         event.SetKeyCode(wx.WXK_F2)
         focus.GetEventHandler().ProcessEvent(event)
@@ -186,9 +196,22 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         )
         assert not reviews, "Cancelling F2 rename must not start dependency review"
         if state == "writable":
+            # Finish native destruction/focus restoration before system input.
+            app.Yield()
+            assert wx.Window.FindFocus() == focus, focus_state(focus)
             dialogs.clear()
-            simulator = wx.UIActionSimulator()
-            assert simulator.Char(wx.WXK_F2)
+            # Exercise Windows' native key/accelerator dispatch in this window's
+            # queue. Global SendInput can target another foreground application.
+            scan = win32api.MapVirtualKey(win32con.VK_F2, 0) << 16
+            win32gui.PostMessage(
+                focus.GetHandle(), win32con.WM_KEYDOWN, win32con.VK_F2, scan | 1
+            )
+            win32gui.PostMessage(
+                focus.GetHandle(),
+                win32con.WM_KEYUP,
+                win32con.VK_F2,
+                scan | 1 | (1 << 30) | (1 << 31),
+            )
             pump(app, lambda: bool(dialogs))
             assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
             assert not reviews
