@@ -1,5 +1,11 @@
 # Mount-profile restart correction — 2026-10-16
 
+The later [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md)
+supersedes the original schema-v1/current-name recovery contract. Existing profiles
+and uncertain runs are preserved, but old runs without historical identity remain
+blocked for separate manual recovery. Historical results below do not establish
+that legacy replay can be verified safely.
+
 ## Finding and behavior
 
 Read-only inspection of the reported installation found one saved mount profile

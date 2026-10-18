@@ -25,6 +25,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.MOUNT_RECOVERY: _(
             "The previous mount was interrupted or forced to stop. Its profile, cache and launch record are preserved. Select Mount to review the current configuration and explicitly resume retained writes. The original target and cache must be free. Profile changes and removal remain blocked until a clean stop."
         ),
+        Issue.MOUNT_IDENTITY: _(
+            "Retained writes require the original remote definitions, rclone executable and location context. Resume or rename is blocked because the original cache identity cannot be verified or is still needed. Complete recovery before renaming. Restore the original settings before retrying resume. Older launch records require manual recovery. The cache and recovery record are preserved; do not delete them."
+        ),
         Issue.MOUNT_SESSION: _(
             "Mounting requires an unelevated Windows session. Close this elevated application and reopen it normally so drives are visible to your usual Explorer session."
         ),

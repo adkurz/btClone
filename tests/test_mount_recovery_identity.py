@@ -1,0 +1,146 @@
+"""Real retained writes survive manager and external namespace/backend changes."""
+
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from test_mount_restart import reconstructed
+from test_phase5_remotes import ready
+
+from btclone.application.mount_identity import cache_paths
+from btclone.application.mounts import MountService
+from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
+from btclone.domain.models import OperationError
+from btclone.domain.mounts import MountProfile, MountState, VfsSettings
+from btclone.infrastructure.config_runtime import command
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
+    configs, monkeypatch, mode, source
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    backend, elsewhere = root / "backend", root / "elsewhere"
+    backend.mkdir()
+    elsewhere.mkdir()
+    remotes.begin("disk", "local", {})
+    remotes.begin("link", "alias", {"remote": f"disk:{backend}"})
+    remote = next(r for r in remotes.list() if r.name == "link")
+    mounts = MountService(config)
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "Retained identity",
+        "",
+        str(root / "mounted"),
+        vfs=VfsSettings(write_back_s=15),
+    )
+    mounts.save(profile)
+    identity = profile.profile_id
+    payload = "Retained writes must reach exactly the original backend."
+    try:
+        assert mounts.start(identity).ready
+        process = mounts.processes[identity]
+        paths = cache_paths(process.call("vfs/stats"), process.cache)
+        (Path(process.target) / "pending.txt").write_text(payload, encoding="utf-8")
+        deadline = time.monotonic() + 5
+        while not mounts.inspect(identity).writes.queued:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        mounts.stop(identity, force=True)
+        retained = mounts.store.previous(identity)
+        data, metadata = (Path(p) / "pending.txt" for p in paths)
+        before_data, before_meta = data.read_bytes(), metadata.read_bytes()
+        assert before_data.decode("utf-8") == payload
+        assert not (backend / "pending.txt").exists()
+        original_config = Path(config.repository.active().path).read_bytes()
+
+        # Both the mounted wrapper and an underlying renamed remote are affected.
+        for name in ("disk", "link"):
+            selected = next(r for r in remotes.list() if r.name == name)
+            with pytest.raises(OperationError, match="mount_identity"):
+                remotes.basic("rename", selected, "renamed")
+            assert Path(config.repository.active().path).read_bytes() == original_config
+
+        # Unrelated names stay editable. The digest covers the contacted chain.
+        if source != ConfigSourceMode.MANAGED_PRIVATE:
+            unrelated = next(r for r in remotes.list() if r.name == "unrelated")
+            remotes.basic("rename", unrelated, "unrelated-renamed")
+
+        # Model an independent writer with a separate service, no mount guards.
+        external = RemoteService(reconstructed(config))
+        external.basic(
+            "rename", next(r for r in external.list() if r.name == "disk"), "renamed"
+        )
+        assert config.reload().state == ConfigState.READY
+        assert any(
+            r.remote_id == profile.remote_id and r.name == "link"
+            for r in remotes.list()
+        )
+        with pytest.raises(OperationError, match="mount_identity"):
+            mounts.start(identity, recover=True)
+        assert not mounts.active()
+        assert mounts.store.previous(identity) == retained
+        assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
+        assert not (backend / "pending.txt").exists()
+        external.basic(
+            "rename", next(r for r in external.list() if r.name == "renamed"), "disk"
+        )
+
+        # Same top-level name and UUID, different wrapper destination: also unsafe.
+        command(
+            external.service.context(external.service.verified_active()),
+            ("config", "update", "link", "remote", f"disk:{elsewhere}"),
+            config.cancel,
+        )
+        assert config.reload().state == ConfigState.READY
+        with pytest.raises(OperationError, match="mount_identity"):
+            mounts.start(identity, recover=True)
+        assert not mounts.active() and mounts.store.previous(identity) == retained
+        assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
+        assert (
+            not (backend / "pending.txt").exists()
+            and not (elsewhere / "pending.txt").exists()
+        )
+
+        command(
+            config.context(config.repository.active()),
+            ("config", "update", "link", "remote", f"disk:{backend}"),
+            config.cancel,
+        )
+        assert config.reload().state == ConfigState.READY
+        assert mounts.start(identity, recover=True).ready
+        resumed = mounts.processes[identity]
+        assert cache_paths(resumed.call("vfs/stats"), resumed.cache) == paths
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            status = mounts.inspect(identity)
+            if (backend / "pending.txt").exists() and status.writes.clear:
+                break
+            time.sleep(0.1)
+        assert (backend / "pending.txt").read_text(encoding="utf-8") == payload
+        assert status.writes.clear and not (elsewhere / "pending.txt").exists()
+        assert mounts.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert mounts.store.previous(identity) is None
+        with mounts.store.connect() as connection:
+            assert not connection.execute("SELECT * FROM run_identity").fetchall()
+        # A verified clean stop releases the rename guard and keeps UUID binding.
+        current = next(r for r in remotes.list() if r.name == "link")
+        remotes.basic("rename", current, "renamed")
+        assert mounts.profiles() == (profile,)
+        assert (
+            next(r for r in remotes.list() if r.name == "renamed").remote_id
+            == profile.remote_id
+        )
+    finally:
+        if mounts.active():
+            mounts.stop(identity, force=True)

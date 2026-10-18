@@ -1,11 +1,13 @@
 """Independent, bounded profile database; uncertain caches require manual recovery."""
 
 import json
+import re
 import sqlite3
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
+from typing import cast
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountMode, MountProfile, VfsSettings
@@ -50,7 +52,16 @@ class MountStore:
                 )
                 connection.execute("PRAGMA user_version=1")
                 connection.execute("PRAGMA application_id=1112818510")
-            elif (version, app_id) != (1, 1112818510):
+                version, app_id = 1, 1112818510
+            if (version, app_id) == (1, 1112818510):
+                # Old runs remain intact but cannot acquire a guessed identity.
+                if not connection.in_transaction:
+                    connection.execute("BEGIN IMMEDIATE")
+                connection.execute(
+                    "CREATE TABLE run_identity (id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL, paths TEXT NOT NULL)"
+                )
+                connection.execute("PRAGMA user_version=2")
+            elif (version, app_id) != (2, 1112818510):
                 raise OperationError(Issue.STATE_STORAGE)
             if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
@@ -129,7 +140,13 @@ class MountStore:
         return row[0], row[1]
 
     def launch(
-        self, identity: str, target: str, cache: str, *, recover: bool = False
+        self,
+        identity: str,
+        target: str,
+        cache: str,
+        *,
+        fingerprint: str,
+        recover: bool = False,
     ) -> None:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -139,12 +156,70 @@ class MountStore:
             if previous is not None or recover:
                 if not recover or previous != (target, cache):
                     raise OperationError(Issue.MOUNT_RECOVERY)
+                self.require_identity(identity, fingerprint, connection=connection)
                 # Recovery keeps the original durable intent through preflight,
                 # failed launches and another crash. Only a clean stop clears it.
                 return
             connection.execute(
                 "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
             )
+            if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+                raise OperationError(Issue.STATE_STORAGE)
+            connection.execute(
+                "INSERT INTO run_identity VALUES (?,?, '')", (identity, fingerprint)
+            )
+
+    def require_identity(
+        self,
+        identity: str,
+        fingerprint: str,
+        *,
+        connection: sqlite3.Connection | None = None,
+    ) -> tuple[str, str] | None:
+        """Legacy/mismatching inputs never authorize replay, even after review."""
+        if connection is None:
+            with self.connect() as current:
+                return self.require_identity(identity, fingerprint, connection=current)
+        row = connection.execute(
+            "SELECT fingerprint,paths FROM run_identity WHERE id=?", (identity,)
+        ).fetchone()
+        if (
+            not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
+            or row is None
+            or row[0] != fingerprint
+        ):
+            raise OperationError(Issue.MOUNT_IDENTITY)
+        if row[1] == "":
+            return None
+        try:
+            if not isinstance(row[1], str) or len(row[1]) > 65536:
+                raise ValueError
+            raw: object = json.loads(row[1])
+            if not isinstance(raw, list):
+                raise ValueError
+            paths = cast(list[object], raw)
+            if len(paths) != 2 or any(
+                not isinstance(p, str) or not p or len(p) > 4096 for p in paths
+            ):
+                raise ValueError
+            return cast(str, paths[0]), cast(str, paths[1])
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise OperationError(Issue.MOUNT_IDENTITY) from exc
+
+    def verify_cache_paths(self, identity: str, paths: tuple[str, str]) -> None:
+        """Persist the first observed namespace, then refuse any replacement."""
+        value = json.dumps(paths)
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT paths FROM run_identity WHERE id=?", (identity,)
+            ).fetchone()
+            if row is None or row[0] not in ("", value):
+                raise OperationError(Issue.MOUNT_IDENTITY)
+            if not row[0]:
+                connection.execute(
+                    "UPDATE run_identity SET paths=? WHERE id=?", (value, identity)
+                )
 
     def stopped(self, identity: str) -> None:
         with self.connect() as connection:

@@ -50,6 +50,9 @@ class ConfigBindingService:
         self.remote_referenced: Callable[[str, str], bool] = lambda config, remote: (
             False
         )
+        self.remote_recovering: Callable[[str, str], bool] = lambda config, remote: (
+            False
+        )
 
     def require_quiescent(self) -> None:
         """Mounts may refresh tokens: never replace their source or protection."""

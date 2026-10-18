@@ -2,9 +2,14 @@
 
 ## Conclusion and scope
 
-The current implemented phase is **Phase 6**. Its main mount workflows exist,
-but three reproduced defects prevent an unconditional implementation completion
-claim. A3 is a data-safety acceptance blocker: retained writes can be orphaned
+Follow-up: finding A3 (the first user-facing finding) is addressed by the
+[recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). The original
+reproduction below is retained as historical evidence. A1/A2 and the recorded
+full-gate/manual acceptance gaps remain separate and open.
+
+The implemented phase at audit time was **Phase 6**. Its main mount workflows
+existed, but three reproduced defects prevented an unconditional implementation
+completion claim. A3 was a data-safety acceptance blocker: retained writes could be orphaned
 after a remote rename while recovery incorrectly reports a clean stop.
 Phase 6 is **Implementation gaps found — acceptance pending**.
 Phase 7 has not been implemented or authorized by this review.
@@ -283,7 +288,8 @@ to Phase 7 and must not be counted as an unfinished Phase 6 implementation.
 
 ## Next bounded work
 
-Correct A3 first and A1/A2 with their negative-path regressions. Resolve the F2
+A3 is addressed by the [focused correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+Correct remaining A1/A2 with their negative-path regressions. Resolve the F2
 test's native-targeting preconditions and investigate the observed SFTP snapshot
 cleanup failure without weakening ownership/cleanup checks. Rerun affected tests
 and the full phase gate, and close remaining relevant backend/package evidence. Keep

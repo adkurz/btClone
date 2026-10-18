@@ -1,5 +1,9 @@
 # Phase 6 verification — 2026-10-16
 
+The later A3 recovery-identity correction has separate
+[focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). It does not close
+the remaining A1/A2 or full-gate/manual acceptance gaps from the audit.
+
 Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md):
 the user reports green NVDA tests, while three reproduced defects, including an
 orphaned-write/false-clean recovery blocker, leave Phase 6 with implementation

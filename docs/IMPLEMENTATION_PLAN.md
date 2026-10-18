@@ -917,6 +917,11 @@ reserved target/cache and fresh configuration validation. Automatic restart,
 adoption and retry/reboot policy remain Phase 7 work. See
 [restart verification](MOUNT_RESTART_VALIDATION.md).
 
+The 2026-10-18 recovery-identity correction binds retained writes to the original
+launch inputs and rclone-reported inner namespaces. Affected renames, changed
+backend identities and unverifiable legacy runs fail closed with their data
+preserved. See [focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+
 ### Phase 7 — Mount resilience, recovery, and external-dependency changes
 
 **Priority:** P1. **Prerequisite:** Phase 6.

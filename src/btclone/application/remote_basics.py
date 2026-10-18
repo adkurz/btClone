@@ -32,6 +32,14 @@ def basic(
         registry = service.registry(binding)
         graph = RemoteGraph.build(definitions, registry)
         graph.require_safe()
+        if action == "rename":
+            affected = {remote.name, *graph.dependents(remote.name)}
+            if any(
+                service.service.remote_recovering(r.config_id, r.remote_id)
+                for r in remotes
+                if r.name in affected
+            ):
+                raise OperationError(Issue.MOUNT_IDENTITY)
         if action == "delete" and graph.dependents(remote.name):
             raise OperationError(Issue.REMOTE_DEPENDENCY)
         if action != "delete":

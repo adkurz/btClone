@@ -1,28 +1,29 @@
 # Known limitations
 
-The [2026-10-18 Phase 6 audit](PHASE6_AUDIT_2026-10-18.md) records a data-safety
-blocker: renaming an interrupted remote can orphan pending writes in its old inner
-VFS cache namespace while resume/stop incorrectly clear the recovery record.
-Keep affected remote names/settings and retained caches unchanged until a verified
-recovery is available. Two further defects remain: background mount failures lack
+The [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md) addresses
+the audit's orphaned-write/false-clean blocker (A3). Affected renames are blocked;
+changed launch identities and unverifiable schema-v1 runs retain their caches and
+recovery records. Legacy runs and previously orphaned files without markers need
+separate manual recovery. Token/credential changes conservatively block replay;
+generic metadata cannot prove the same account. Two defects remain: background
+mount failures lack
 durable Activity events, and exceptional starts leave stale GUI operation/row state.
-The user confirmed
-green current NVDA tests. Fresh packaged-mount/Explorer, JAWS, scaling/high
+The user confirmed green NVDA tests before this correction. Fresh packaged-mount/Explorer, JAWS, scaling/high
 contrast and clean-machine evidence remains separate. Phase 6 acceptance is
 pending while these implementation gaps remain.
 
-The current full gate returned two failures and one native-link skip. F2 native
+The audit's last full gate returned two failures and one native-link skip. F2 native
 key simulation failed again in isolation; a guarded diagnostic found unmet
 foreground/list-focus preconditions. The SFTP connection snapshot-cleanup case
 passed its repeat, but the original native cleanup cause remains unproven.
 See the audit for exact commands, independent green coverage/security checks
-and the distinction between these test-gate findings and the three code defects.
+and the distinction between these test-gate findings and the original three code defects.
 
 Phase 6 mounts require unelevated Windows, external usable WinFsp and compatible
 rclone. Normal unmount requires applications/files to be closed and measured
 write-back/native-cache-handle checks; no atomic external-writer freeze is claimed.
 Unknown, busy or oversized cache scans block stop. Every cache is preserved.
-Forced/crashed/uncertain launches block profile reuse for recovery review. Recovery/
+Forced/crashed/uncertain launches block profile reuse for recovery review. Automatic recovery/
 retry/reboot reconciliation is Phase 7; login startup/tray is Phase 8. Manual
 packaged Explorer/JAWS/scaling/high-contrast/clean-machine acceptance remains
 separate. See [usage](MOUNTS.md) and [Phase 6 evidence](PHASE6_VALIDATION.md).

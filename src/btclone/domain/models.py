@@ -69,6 +69,7 @@ class Issue(StrEnum):
     MOUNT_START = "mount_start"
     MOUNT_WRITES = "mount_writes"
     MOUNT_RECOVERY = "mount_recovery"
+    MOUNT_IDENTITY = "mount_identity"
     MOUNT_SESSION = "mount_session"
 
 

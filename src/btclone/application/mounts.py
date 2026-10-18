@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import Any, cast
 
 from btclone.application.configurations import ConfigBindingService
+from btclone.application.mount_identity import (
+    cache_paths,
+    fingerprint,
+    require_recovery,
+)
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigState, ConfigView
@@ -57,6 +62,12 @@ class MountService:
         configurations.workloads = self.active
         configurations.remote_referenced = lambda config, remote: any(
             p.config_id == config and p.remote_id == remote
+            for p in self.store.profiles()
+        )
+        configurations.remote_recovering = lambda config, remote: any(
+            p.config_id == config
+            and p.remote_id == remote
+            and p.profile_id in self.store.uncertain()
             for p in self.store.profiles()
         )
 
@@ -142,10 +153,16 @@ class MountService:
         remote_name(remote.name)
         registry = self.remotes.registry(binding)
         providers = {p.name: p for p in registry}
-        for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
+        lineage = RemoteGraph.build(definitions, registry).lineage(remote.name)
+        for name in lineage:
             secure_options(
                 providers[definitions[name]["type"]], definitions[name], connection=True
             )
+        launch_identity = fingerprint(
+            self.configurations.context(binding), profile, definitions, lineage
+        )
+        if previous is not None:
+            require_recovery(self.store, identity, launch_identity, Path(previous[1]))
         # Feature discovery is remote-specific, never a provider-name allowlist.
         if profile.vfs.poll_s:
             with self.remotes.controller(binding).running() as rc:
@@ -189,7 +206,11 @@ class MountService:
             if self.cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
             self.store.launch(
-                identity, target, str(cache), recover=previous is not None
+                identity,
+                target,
+                str(cache),
+                recover=previous is not None,
+                fingerprint=launch_identity,
             )
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
@@ -281,13 +302,18 @@ class MountService:
                 else MountState.DEGRADED
             )
             return self._update(identity, state, writes=writes)
-        except OperationError:
-            return self._update(identity, MountState.DEGRADED, Issue.RC)
+        except OperationError as exc:
+            return self._update(identity, MountState.DEGRADED, exc.issue)
 
     def _write_counters(self, process: MountProcess) -> WriteStatus:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
+        stats = process.call("vfs/stats")
+        if cached:
+            self.store.verify_cache_paths(
+                process.profile.profile_id, cache_paths(stats, process.cache)
+            )
         return write_status(
-            process.call("vfs/stats"),
+            stats,
             process.call("vfs/queue") if cached else {"queue": []},
             process.call("core/stats"),
             cached,

@@ -15,6 +15,13 @@
 
 ## Unreleased
 
+- Prevent orphaned retained writes after remote renames or backend changes.
+  Persist launch fingerprints and rclone-reported inner cache paths, block
+  affected renames until clean recovery, and refuse mismatched or legacy
+  unverified recovery without deleting caches. Add English/German guidance,
+  schema-v1 preservation and real source/protection regression coverage. See
+  [recovery identity verification](docs/MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+
 - Record user-confirmed green NVDA tests and the Phase 6 implementation audit.
   Reconcile the phase table and plan with the implemented UI; document missing
   background-failure Activity events, exceptional-start UI cleanup, a reproduced

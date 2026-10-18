@@ -44,6 +44,13 @@ For interrupted profile reconstruction and confirmed resume, also select
 terminates a disposable child manager while a real VFS write is queued and proves
 that a new service resumes it from the same cache. See
 [restart evidence and limits](MOUNT_RESTART_VALIDATION.md).
+For retained-cache identity or remote-rename changes, also select
+`tests/test_mount_identity.py` and `tests/test_mount_recovery_identity.py`.
+The real source/protection matrix preserves a measured queued payload across
+blocked direct/dependent renames, independent namespace changes, changed wrapper
+destinations and subsequent recovery to the original backend. It also proves
+that a clean stop releases rename guards; unit tests cover schema-v1 preservation,
+corrupt/missing namespaces and false zero-counter observations.
 The final-stop configuration-delivery regressions are in
 `tests/test_mount_configuration_delivery.py` and `tests/test_mount_native.py`:
 the native matrix rewrites a disposable configuration through real rclone while

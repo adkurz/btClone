@@ -3,21 +3,22 @@
 Date: 2026-10-16. Status: Implemented; verification and manual acceptance tracked
 in [Phase 6 evidence](../PHASE6_VALIDATION.md).
 
-Current audit note (2026-10-18): the [Phase 6 audit](../PHASE6_AUDIT_2026-10-18.md)
+Historical audit finding (2026-10-18): the [Phase 6 audit](../PHASE6_AUDIT_2026-10-18.md)
 reproduces a data-safety blocker in both protection modes. Retaining only the
 outer target/cache paths does not preserve rclone's effective VFS cache identity
 after a remote rename. Resume can open a new inner namespace, report no pending
 writes and clear the run record while the old dirty payload remains unuploaded.
-The manual-resume design below is therefore not fully enforced for this case;
-historical VFS identity and affected-rename guards require a verified correction.
-No automatic cache migration, replay or deletion is authorized by this note.
+The correction below supersedes the original outer-path-only recovery contract.
+No automatic cache migration or deletion is authorized.
 
 Profiles have independent UUIDs and configuration/remote UUID references in a
-bounded, private `mounts.sqlite3` database. Names are presentation, never identity.
+bounded, private `mounts.sqlite3` database. UUID references survive renames;
+rclone's name-dependent cache namespaces require the additional guard below.
 Remote rename retains profile references; remote deletion requires removal of
 referencing profiles first. Other configuration bindings never retarget a profile.
-The database is independent of earlier schemas, so existing files are not migrated
-or rewritten. Unknown, foreign and corrupt schemas fail closed.
+The mount database is separate from earlier-phase databases. Its schema-v1
+upgrade preserves existing profiles/runs. Unknown, foreign and corrupt schemas
+fail closed.
 
 Each mount has one hidden, unelevated foreground rclone process with a Job object
 assigned before its initial thread resumes. Launch retains the verified executable,
@@ -132,10 +133,9 @@ source/protection failures and failed launches never clear the retained intent.
 No existing process is adopted or terminated by name. Rclone itself reloads its
 retained VFS cache with the same settings; queued writes may resume only after
 the user's confirmation. This is not proof that partially written data survived
-intact or that cloud conflicts can be merged. Old schema-v1 run records work in
-place without a migration; the user must confirm the current remote/location,
-since those old records contain only target/cache rather than a historical
-snapshot of backend settings.
+intact or that cloud conflicts can be merged. The original schema-v1 implementation
+relied on confirmation for records containing only target/cache. The recovery
+identity correction below supersedes that unsafe assumption.
 
 The last clean stop reloads the current configuration through the normal source,
 protection and credential checks to persist rclone's final token updates. Startup
@@ -147,6 +147,39 @@ the worker-result timer, following existing native modal workflows.
 The scope is this user-requested manual restart correction. Automated adoption,
 backoff, login automount and the remainder of Phase 7 are unimplemented. See
 [executed evidence and limits](../MOUNT_RESTART_VALIDATION.md).
+
+## Retained cache identity — 2026-10-18
+
+Schema 2 adds a separate run-identity table with a foreign key and cascade removal
+on a verified clean stop. Launch intent and its SHA-256 fingerprint commit in one
+transaction before process creation. The fingerprint covers all definitions in
+the verified contacted chain, names, unknown fields and credentials, immutable
+profile settings, executable path/hash, config path/cwd and sanitized environment.
+Only presentation descriptions are excluded. No backend secret values are stored
+in the identity table; its digest and observed paths stay in the private database.
+Protection/password generations do not select a different filesystem and are
+excluded. Tokens are included: generic metadata cannot prove account equivalence
+after a token change, so such interrupted runs require manual review/recovery.
+
+Before replay, compare the historical fingerprint and require recorded inner
+directories to exist beneath the original cache. Rclone's authenticated `vfs/stats`
+supplies `diskCache.path` and `pathMeta`; do not reproduce its platform encoding
+or provider namespace rules. Persist the first observed paths and refuse a later
+different/malformed pair before reporting clear write-back. A crash before the
+first stats observation still has durable immutable inputs; an unchanged launch
+can establish its first paths. Missing/unknown counters or namespaces block stop.
+Affected manager renames include transitive wrapper dependents and are refused
+while any referenced run remains. External edits are independently blocked by
+the launch fingerprint before rclone starts. Unrelated names/descriptions remain
+editable. Nothing relocates, deletes, or silently replays cache data to a new target.
+
+Schema-v1 profiles and runs migrate transactionally without fabricated identity.
+Legacy retained runs stay blocked for separate manual recovery; confirmation
+alone cannot establish their history. Already-orphaned files whose old marker was
+cleared cannot acquire trustworthy history retrospectively. The application does
+not reconcile independent changes to external account/key files or cloud content;
+explicit recovery consent and external-writer coordination remain necessary.
+See [verification](../MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 
 ## Final-stop configuration delivery — 2026-10-17
 

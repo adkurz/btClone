@@ -87,6 +87,8 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
             if late_state == "queued" and route == "vfs/stats":
                 return {
                     "diskCache": {
+                        "path": str(process.cache / "data"),
+                        "pathMeta": str(process.cache / "metadata"),
                         "uploadsQueued": 1,
                         "uploadsInProgress": 0,
                         "erroredFiles": 0,

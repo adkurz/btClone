@@ -107,15 +107,15 @@ def test_store_retains_uncertain_cache_and_rejects_mutation(workspace):
     with store.connect() as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     with pytest.raises(OperationError, match="state_storage"):
-        store.launch(str(uuid4()), "Z:", "unreferenced")
+        store.launch(str(uuid4()), "Z:", "unreferenced", fingerprint="a" * 64)
     item = profile()
     store.save(item)
     assert MountStore(workspace).profiles() == (item,)
-    store.launch(item.profile_id, "Z:", "cache-path")
+    store.launch(item.profile_id, "Z:", "cache-path", fingerprint="a" * 64)
     for operation in (
         lambda: store.save(item),
         lambda: store.delete(item.profile_id),
-        lambda: store.launch(item.profile_id, "Y:", "another"),
+        lambda: store.launch(item.profile_id, "Y:", "another", fingerprint="a" * 64),
     ):
         with pytest.raises(OperationError):
             operation()
@@ -298,6 +298,8 @@ def mount_service(configs):
         return {
             "vfs/stats": {
                 "diskCache": {
+                    "path": str(process.cache / "data"),
+                    "pathMeta": str(process.cache / "metadata"),
                     "uploadsQueued": 0,
                     "uploadsInProgress": 0,
                     "erroredFiles": 0,
@@ -312,7 +314,9 @@ def mount_service(configs):
     process.call.side_effect = call
     service.processes[item.profile_id] = process
     service.reservations[item.profile_id] = ExitStack()
-    service.store.launch(item.profile_id, "Z:", "retained")
+    service.store.launch(
+        item.profile_id, "Z:", str(process.cache), fingerprint="a" * 64
+    )
     return service, item, process
 
 
