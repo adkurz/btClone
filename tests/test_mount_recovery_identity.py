@@ -1,5 +1,7 @@
 """Real retained writes survive manager and external namespace/backend changes."""
 
+import hashlib
+import shutil
 import time
 from pathlib import Path
 from uuid import uuid4
@@ -16,9 +18,14 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import OperationError
+from btclone.domain.installation import Dependency
+from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import MountProfile, MountState, VfsSettings
+from btclone.infrastructure.archives import extract_rclone
 from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.manifest import approved_artifacts
+from btclone.infrastructure.paths import prepare_directory
 
 
 @pytest.mark.integration
@@ -71,7 +78,7 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
                 remotes.basic("rename", selected, "renamed")
             assert Path(config.repository.active().path).read_bytes() == original_config
 
-        # Unrelated names stay editable. The digest covers the contacted chain.
+        # Unrelated names stay editable.
         if source != ConfigSourceMode.MANAGED_PRIVATE:
             unrelated = next(r for r in remotes.list() if r.name == "unrelated")
             remotes.basic("rename", unrelated, "unrelated-renamed")
@@ -86,9 +93,11 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
             r.remote_id == profile.remote_id and r.name == "link"
             for r in remotes.list()
         )
-        with pytest.raises(OperationError, match="mount_identity"):
-            mounts.start(identity, recover=True)
-        assert not mounts.active()
+        # Rclone may start with edited definitions. A genuinely different cache
+        # namespace must not authorize a false clean stop of the retained run.
+        assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
+        assert not mounts.stop(identity, writers_closed=True).writes.clear
+        mounts.stop(identity, force=True)
         assert mounts.store.previous(identity) == retained
         assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
         assert not (backend / "pending.txt").exists()
@@ -103,8 +112,9 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
             config.cancel,
         )
         assert config.reload().state == ConfigState.READY
-        with pytest.raises(OperationError, match="mount_identity"):
-            mounts.start(identity, recover=True)
+        assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
+        assert not mounts.stop(identity, writers_closed=True).writes.clear
+        mounts.stop(identity, force=True)
         assert not mounts.active() and mounts.store.previous(identity) == retained
         assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
         assert (
@@ -115,6 +125,19 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         command(
             config.context(config.repository.active()),
             ("config", "update", "link", "remote", f"disk:{backend}"),
+            config.cancel,
+        )
+        command(
+            config.context(config.repository.active()),
+            (
+                "config",
+                "update",
+                "disk",
+                "token",
+                "refreshed-fixture-token",
+                "future_option",
+                "changed",
+            ),
             config.cancel,
         )
         assert config.reload().state == ConfigState.READY
@@ -141,6 +164,94 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
             next(r for r in remotes.list() if r.name == "renamed").remote_id
             == profile.remote_id
         )
+    finally:
+        if mounts.active():
+            mounts.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("legacy", [False, True], ids=["schema-v2", "schema-v1"])
+def test_real_in_place_rclone_update_resumes_retained_writes(
+    configs, monkeypatch, reviewed_rclone, mode, legacy
+):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    current = config.executable
+    artifact = approved_artifacts()[Dependency.RCLONE]
+    assert artifact.version == "1.75.1"
+    with reviewed_rclone.open("rb") as stream:
+        assert hashlib.file_digest(stream, "sha256").hexdigest() == artifact.sha256
+    selected = root / "selected-rclone"
+    prepare_directory(selected)
+    extract_rclone(artifact, reviewed_rclone, selected, config.cancel)
+    executable = selected / "rclone.exe"
+    old = WindowsDependencies(config.cancel).rclone(str(executable))
+    assert old.state == State.READY and old.version == "1.75.1"
+    assert current.version != old.version and current.sha256 != old.sha256
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    backend = root / "backend"
+    backend.mkdir()
+    config.executable = old
+    mounts = MountService(config)
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "Update fixture",
+        str(backend),
+        str(root / "mounted"),
+        vfs=VfsSettings(write_back_s=15),
+    )
+    mounts.save(profile)
+    identity = profile.profile_id
+    payload = "Retained payload survives a verified in-place rclone update."
+    try:
+        assert mounts.start(identity).ready
+        (Path(mounts.processes[identity].target) / "pending.txt").write_text(
+            payload, encoding="utf-8"
+        )
+        deadline = time.monotonic() + 5
+        while not mounts.inspect(identity).writes.queued:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        mounts.stop(identity, force=True)
+        retained = mounts.store.previous(identity)
+        assert not (backend / "pending.txt").exists()
+        if legacy:
+            with mounts.store.connect() as connection:
+                connection.execute("DROP TABLE run_identity")
+                connection.execute("PRAGMA user_version=1")
+        else:
+            with mounts.store.connect() as connection:
+                connection.execute(
+                    "UPDATE run_identity SET fingerprint='obsolete-previous-build'"
+                )
+        # Replace only our disposable executable, at the exact same path.
+        assert executable.parent == root / "selected-rclone"
+        shutil.copyfile(current.path, executable)
+        updated = WindowsDependencies(config.cancel).rclone(str(executable))
+        assert updated.state == State.READY and updated.sha256 == current.sha256
+        assert updated.path == old.path and updated.version == current.version
+        config.executable = updated
+        mounts = MountService(config)
+        assert mounts.store.previous(identity) == retained
+        if legacy:
+            assert mounts.store.recorded_cache_paths(identity) is None
+        assert config.reload().state == ConfigState.READY
+        assert mounts.start(identity, recover=True).ready
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            status = mounts.inspect(identity)
+            if (backend / "pending.txt").exists() and status.writes.clear:
+                break
+            time.sleep(0.1)
+        assert (backend / "pending.txt").read_text(encoding="utf-8") == payload
+        assert status.writes.clear
+        assert mounts.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert mounts.store.previous(identity) is None
     finally:
         if mounts.active():
             mounts.stop(identity, force=True)

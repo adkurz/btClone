@@ -150,36 +150,40 @@ backoff, login automount and the remainder of Phase 7 are unimplemented. See
 
 ## Retained cache identity — 2026-10-18
 
-Schema 2 adds a separate run-identity table with a foreign key and cascade removal
-on a verified clean stop. Launch intent and its SHA-256 fingerprint commit in one
-transaction before process creation. The fingerprint covers all definitions in
-the verified contacted chain, names, unknown fields and credentials, immutable
-profile settings, executable path/hash, config path/cwd and sanitized environment.
-Only presentation descriptions are excluded. No backend secret values are stored
-in the identity table; its digest and observed paths stay in the private database.
-Protection/password generations do not select a different filesystem and are
-excluded. Tokens are included: generic metadata cannot prove account equivalence
-after a token change, so such interrupted runs require manual review/recovery.
+User-directed revision: remove the original historical launch-fingerprint gate
+and the legacy-run missing-history gate. Rclone processes current backend options,
+credentials and token changes. Neither changed definitions nor a supported,
+revalidated executable update may invalidate recovery solely through a historical
+comparison. Executable leases still verify the currently selected binary for each
+new launch, and running mounts retain their original process/context.
 
-Before replay, compare the historical fingerprint and require recorded inner
-directories to exist beneath the original cache. Rclone's authenticated `vfs/stats`
+Schema 2's table is retained for upgrade compatibility and actual cache-path
+observations. Its obsolete fingerprint column is ignored; new rows leave it empty.
+Schema-v1/v2 profiles and runs keep their recorded target/cache and use the same
+confirmed resume action. Missing optional observation rows or empty paths do not
+block recovery; authenticated rclone stats establish the first observed pair.
+Launch intent remains durable before process creation; clean stop cascades removal
+of the matching optional observations. No backend secrets or new hashes are stored.
+
+Require recorded inner directories to exist beneath the original cache when
+observations are available. Rclone's authenticated `vfs/stats`
 supplies `diskCache.path` and `pathMeta`; do not reproduce its platform encoding
 or provider namespace rules. Persist the first observed paths and refuse a later
 different/malformed pair before reporting clear write-back. A crash before the
-first stats observation still has durable immutable inputs; an unchanged launch
-can establish its first paths. Missing/unknown counters or namespaces block stop.
+first stats observation or an old record can establish its first paths.
+Missing/unknown counters or genuinely different namespaces block clean stop.
 Affected manager renames include transitive wrapper dependents and are refused
-while any referenced run remains. External edits are independently blocked by
-the launch fingerprint before rclone starts. Unrelated names/descriptions remain
-editable. Nothing relocates, deletes, or silently replays cache data to a new target.
+while any referenced run remains. Rclone may start with externally edited
+definitions; a different empty namespace cannot falsely complete older writes.
+Nothing relocates or deletes cache data to obtain a clean result.
 
-Schema-v1 profiles and runs migrate transactionally without fabricated identity.
-Legacy retained runs stay blocked for separate manual recovery; confirmation
-alone cannot establish their history. Already-orphaned files whose old marker was
+Schema-v1 profiles and runs migrate transactionally without fabricated identity
+and are resumable. Already-orphaned files whose old marker was
 cleared cannot acquire trustworthy history retrospectively. The application does
 not reconcile independent changes to external account/key files or cloud content;
 explicit recovery consent and external-writer coordination remain necessary.
-See [verification](../MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+See [current verification](../MOUNT_RCLONE_UPDATE_VALIDATION.md) and the superseded
+[initial correction evidence](../MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 
 ## Final-stop configuration delivery — 2026-10-17
 

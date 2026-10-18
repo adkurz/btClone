@@ -94,26 +94,25 @@ manager reservation and native open-handle checks. Missing, occupied or uncertai
 locations remain blocked; no alternate target/cache is substituted. A failed
 resume retains the original launch record. Only a verified normal stop clears it.
 
-Recovery also requires the original contacted remote definitions (including
-underlying wrappers, unknown fields and credentials), saved profile, selected
-rclone executable, configuration path and location context. Changes to unrelated
-remotes or descriptions do not affect this check. Token changes are conservatively
-treated as unverified account changes. Restore the original reviewed settings
-before retrying; never substitute another account or destination for pending writes.
-The original inner data/metadata directories reported by rclone must still exist.
-Their identity is checked again before zero counters can authorize normal stop.
-Renaming an affected remote or an underlying remote is blocked until recovery
-completes cleanly. An unrelated remote can still be renamed.
+Recovery uses the reviewed current configuration. Rclone handles backend options,
+credentials and token changes; btClone does not compare historical definitions,
+tokens or executable fingerprints. A supported rclone update can be revalidated
+and used with the existing profile and retained cache. A version/path/hash change
+alone is no reason to reject recovery or ask you to rebuild a profile.
 
-Older schema-v1 launch records have no historical identity. Upgrade preserves
-their profile, exact target/cache and recovery marker, but cannot safely certify
-automatic cache replay. These records require a separate manual recovery using
-the preserved files and independently verified original backend/settings. Do not
-edit SQLite, erase the cache, or remove a recovery marker to force a clean state.
-The application does not offer a bypass or move retained files into a new namespace.
-Previously orphaned files whose marker was already cleared by the older bug also
-require manual investigation; this correction cannot reconstruct missing history.
-See [verification and limitations](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+Older schema-v1/v2 launch records use the same confirmed recovery action. Their
+profile, target and cache are preserved; missing optional cache observations are
+learned from rclone on resume. No manual database edits or missing-history
+recovery procedure is required.
+
+Where actual inner cache paths were observed, they must still refer to the
+retained directories. A different namespace with zero counters cannot establish
+that older writes completed. Affected manager renames remain blocked until clean
+recovery. Actual missing/unreadable cache data, upload errors and unknown handle
+state still need attention. No cache is deleted or moved as a shortcut. Previously
+orphaned files whose marker was already cleared by the older bug require separate
+investigation; missing payload cannot be reconstructed from a database record.
+See [current verification](MOUNT_RCLONE_UPDATE_VALIDATION.md).
 
 Preserve `mounts.sqlite3`, the original configuration and the cache. Do not delete
 the database or cache as a repair. This explicitly requested, manual resume is a

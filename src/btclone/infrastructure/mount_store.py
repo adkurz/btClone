@@ -1,7 +1,6 @@
 """Independent, bounded profile database; uncertain caches require manual recovery."""
 
 import json
-import re
 import sqlite3
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -54,7 +53,7 @@ class MountStore:
                 connection.execute("PRAGMA application_id=1112818510")
                 version, app_id = 1, 1112818510
             if (version, app_id) == (1, 1112818510):
-                # Old runs remain intact but cannot acquire a guessed identity.
+                # Keep v2 compatibility; the obsolete fingerprint is never read.
                 if not connection.in_transaction:
                     connection.execute("BEGIN IMMEDIATE")
                 connection.execute(
@@ -145,7 +144,6 @@ class MountStore:
         target: str,
         cache: str,
         *,
-        fingerprint: str,
         recover: bool = False,
     ) -> None:
         with self.connect() as connection:
@@ -156,45 +154,28 @@ class MountStore:
             if previous is not None or recover:
                 if not recover or previous != (target, cache):
                     raise OperationError(Issue.MOUNT_RECOVERY)
-                self.require_identity(identity, fingerprint, connection=connection)
                 # Recovery keeps the original durable intent through preflight,
                 # failed launches and another crash. Only a clean stop clears it.
                 return
             connection.execute(
                 "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
             )
-            if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
-                raise OperationError(Issue.STATE_STORAGE)
             connection.execute(
-                "INSERT INTO run_identity VALUES (?,?, '')", (identity, fingerprint)
+                "INSERT INTO run_identity VALUES (?, '', '')", (identity,)
             )
 
-    def require_identity(
-        self,
-        identity: str,
-        fingerprint: str,
-        *,
-        connection: sqlite3.Connection | None = None,
-    ) -> tuple[str, str] | None:
-        """Legacy/mismatching inputs never authorize replay, even after review."""
-        if connection is None:
-            with self.connect() as current:
-                return self.require_identity(identity, fingerprint, connection=current)
-        row = connection.execute(
-            "SELECT fingerprint,paths FROM run_identity WHERE id=?", (identity,)
-        ).fetchone()
-        if (
-            not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
-            or row is None
-            or row[0] != fingerprint
-        ):
-            raise OperationError(Issue.MOUNT_IDENTITY)
-        if row[1] == "":
+    def recorded_cache_paths(self, identity: str) -> tuple[str, str] | None:
+        """Read optional rclone observations. Older runs need no invented history."""
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT paths FROM run_identity WHERE id=?", (identity,)
+            ).fetchone()
+        if row is None or row[0] == "":
             return None
         try:
-            if not isinstance(row[1], str) or len(row[1]) > 65536:
+            if not isinstance(row[0], str) or len(row[0]) > 65536:
                 raise ValueError
-            raw: object = json.loads(row[1])
+            raw: object = json.loads(row[0])
             if not isinstance(raw, list):
                 raise ValueError
             paths = cast(list[object], raw)
@@ -212,13 +193,15 @@ class MountStore:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             row = connection.execute(
-                "SELECT paths FROM run_identity WHERE id=?", (identity,)
+                "SELECT run_identity.paths FROM runs LEFT JOIN run_identity USING(id) WHERE runs.id=?",
+                (identity,),
             ).fetchone()
-            if row is None or row[0] not in ("", value):
+            if row is None or row[0] not in (None, "", value):
                 raise OperationError(Issue.MOUNT_IDENTITY)
             if not row[0]:
                 connection.execute(
-                    "UPDATE run_identity SET paths=? WHERE id=?", (value, identity)
+                    "INSERT INTO run_identity VALUES (?, '', ?) ON CONFLICT(id) DO UPDATE SET paths=excluded.paths",
+                    (identity, value),
                 )
 
     def stopped(self, identity: str) -> None:

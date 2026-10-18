@@ -1,10 +1,10 @@
 # Mount-profile restart correction — 2026-10-16
 
-The later [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md)
-supersedes the original schema-v1/current-name recovery contract. Existing profiles
-and uncertain runs are preserved, but old runs without historical identity remain
-blocked for separate manual recovery. Historical results below do not establish
-that legacy replay can be verified safely.
+The current [rclone recovery/update policy](MOUNT_RCLONE_UPDATE_VALIDATION.md)
+preserves schema-v1/v2 profiles and runs and permits their ordinary confirmed
+resume without historical definition/token/executable fingerprints. Actual
+rclone-reported cache paths and write-back evidence govern clean completion.
+The results below are dated evidence; current update tests are linked above.
 
 ## Finding and behavior
 

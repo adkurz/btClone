@@ -107,15 +107,15 @@ def test_store_retains_uncertain_cache_and_rejects_mutation(workspace):
     with store.connect() as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     with pytest.raises(OperationError, match="state_storage"):
-        store.launch(str(uuid4()), "Z:", "unreferenced", fingerprint="a" * 64)
+        store.launch(str(uuid4()), "Z:", "unreferenced")
     item = profile()
     store.save(item)
     assert MountStore(workspace).profiles() == (item,)
-    store.launch(item.profile_id, "Z:", "cache-path", fingerprint="a" * 64)
+    store.launch(item.profile_id, "Z:", "cache-path")
     for operation in (
         lambda: store.save(item),
         lambda: store.delete(item.profile_id),
-        lambda: store.launch(item.profile_id, "Y:", "another", fingerprint="a" * 64),
+        lambda: store.launch(item.profile_id, "Y:", "another"),
     ):
         with pytest.raises(OperationError):
             operation()
@@ -314,9 +314,7 @@ def mount_service(configs):
     process.call.side_effect = call
     service.processes[item.profile_id] = process
     service.reservations[item.profile_id] = ExitStack()
-    service.store.launch(
-        item.profile_id, "Z:", str(process.cache), fingerprint="a" * 64
-    )
+    service.store.launch(item.profile_id, "Z:", str(process.cache))
     return service, item, process
 
 

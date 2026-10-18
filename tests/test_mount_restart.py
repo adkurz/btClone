@@ -15,7 +15,6 @@ from test_mount_launch_failures import arranged
 from test_phase5_remotes import ready
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.mount_identity import fingerprint
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import (
     ConfigProtectionMode,
@@ -178,8 +177,7 @@ def test_failed_resume_preserves_original_intent_and_cache(
     prepare_directory(cache.parent)
     prepare_directory(cache)
     original = (item.target, str(cache))
-    launch_identity = fingerprint(service.configurations.context(binding), item, {}, ())
-    service.store.launch(item.profile_id, *original, fingerprint=launch_identity)
+    service.store.launch(item.profile_id, *original)
     marker = cache / "retained"
     marker.write_bytes(b"pending upload must survive")
     child = MagicMock()
@@ -230,15 +228,6 @@ def test_failed_resume_preserves_original_intent_and_cache(
                 "UPDATE profiles SET value=?", (json.dumps(asdict(automatic)),)
             )
             connection.execute(
-                "UPDATE run_identity SET fingerprint=? WHERE id=?",
-                (
-                    fingerprint(
-                        service.configurations.context(binding), automatic, {}, ()
-                    ),
-                    item.profile_id,
-                ),
-            )
-            connection.execute(
                 "UPDATE runs SET target=?",
                 ("auto" if failure == "invalid_target" else item.target,),
             )
@@ -276,14 +265,12 @@ def test_store_resume_requires_exact_retained_locations(workspace):
     store.save(item)
     assert store.previous(item.profile_id) is None
     with pytest.raises(OperationError):
-        store.launch(item.profile_id, "Z:", "cache", recover=True, fingerprint="a" * 64)
-    store.launch(item.profile_id, "Z:", "cache", fingerprint="a" * 64)
+        store.launch(item.profile_id, "Z:", "cache", recover=True)
+    store.launch(item.profile_id, "Z:", "cache")
     for target, cache in (("Y:", "cache"), ("Z:", "other")):
         with pytest.raises(OperationError):
-            store.launch(
-                item.profile_id, target, cache, recover=True, fingerprint="a" * 64
-            )
-    store.launch(item.profile_id, "Z:", "cache", recover=True, fingerprint="a" * 64)
+            store.launch(item.profile_id, target, cache, recover=True)
+    store.launch(item.profile_id, "Z:", "cache", recover=True)
     assert store.previous(item.profile_id) == ("Z:", "cache")
     assert store.uncertain() == (item.profile_id,)
 
@@ -296,7 +283,7 @@ def test_store_rejects_corrupt_retained_locations(workspace, value):
     store = MountStore(workspace)
     item = profile()
     store.save(item)
-    store.launch(item.profile_id, "Z:", "cache", fingerprint="a" * 64)
+    store.launch(item.profile_id, "Z:", "cache")
     with store.connect() as connection:
         connection.execute("UPDATE runs SET target=?", (value,))
     with pytest.raises(OperationError, match="state_storage"):

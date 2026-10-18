@@ -15,12 +15,18 @@
 
 ## Unreleased
 
+- Remove historical definition/token/executable fingerprint gates and the
+  missing-history gate for old mount recovery records. Let rclone process current
+  backend settings, preserve schema-v1/v2 recovery and accept supported revalidated
+  executable updates. Keep actual cache/queue safety checks and affected-rename
+  guards. See [update/recovery verification](docs/MOUNT_RCLONE_UPDATE_VALIDATION.md).
+
 - Prevent orphaned retained writes after remote renames or backend changes.
-  Persist launch fingerprints and rclone-reported inner cache paths, block
-  affected renames until clean recovery, and refuse mismatched or legacy
-  unverified recovery without deleting caches. Add English/German guidance,
-  schema-v1 preservation and real source/protection regression coverage. See
-  [recovery identity verification](docs/MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+  Persist rclone-reported inner cache paths, block affected renames until clean
+  recovery, and preserve retained writes if a different empty namespace opens.
+  Add English/German guidance, schema-v1 preservation and real source/protection
+  regression coverage. The initial historical hash/legacy gates are superseded
+  by the policy above. See [initial verification](docs/MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 
 - Record user-confirmed green NVDA tests and the Phase 6 implementation audit.
   Reconcile the phase table and plan with the implemented UI; document missing

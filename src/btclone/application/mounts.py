@@ -11,7 +11,6 @@ from typing import Any, cast
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.mount_identity import (
     cache_paths,
-    fingerprint,
     require_recovery,
 )
 from btclone.application.remote_safety import secure_options
@@ -158,11 +157,8 @@ class MountService:
             secure_options(
                 providers[definitions[name]["type"]], definitions[name], connection=True
             )
-        launch_identity = fingerprint(
-            self.configurations.context(binding), profile, definitions, lineage
-        )
         if previous is not None:
-            require_recovery(self.store, identity, launch_identity, Path(previous[1]))
+            require_recovery(self.store, identity, Path(previous[1]))
         # Feature discovery is remote-specific, never a provider-name allowlist.
         if profile.vfs.poll_s:
             with self.remotes.controller(binding).running() as rc:
@@ -210,7 +206,6 @@ class MountService:
                 target,
                 str(cache),
                 recover=previous is not None,
-                fingerprint=launch_identity,
             )
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime

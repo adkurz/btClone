@@ -1,11 +1,12 @@
 # Phase 6 accessibility and localization
 
-The recovery-identity correction adds one complete English/German error message
-through the existing selectable native error dialog. It explains blocked
-resume/rename, original settings and preserved legacy caches. No new controls,
+The recovery explanation uses the existing selectable native English/German error
+dialog. Following the user-directed policy revision it describes actual missing,
+changed or unreadable cache locations and the affected-rename guard; it no longer
+requests historical settings or manual legacy recovery. No new controls,
 focus behavior or secret announcements are introduced. Catalog checks and the
 focused native evidence are recorded in
-[recovery verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md); the user's earlier
+[current recovery verification](MOUNT_RCLONE_UPDATE_VALIDATION.md); the user's earlier
 NVDA result is not a fresh screen-reader check of the new text.
 
 On 2026-10-18 the user reported green NVDA tests for the current workflow.

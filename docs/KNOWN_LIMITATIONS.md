@@ -2,11 +2,12 @@
 
 The [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md) addresses
 the audit's orphaned-write/false-clean blocker (A3). Affected renames are blocked;
-changed launch identities and unverifiable schema-v1 runs retain their caches and
-recovery records. Legacy runs and previously orphaned files without markers need
-separate manual recovery. Token/credential changes conservatively block replay;
-generic metadata cannot prove the same account. Two defects remain: background
-mount failures lack
+actual cache-path mismatches preserve their caches and recovery records. The
+[user-directed policy revision](MOUNT_RCLONE_UPDATE_VALIDATION.md) removes
+historical definition/token/executable gates and the missing-history gate for old
+records. Supported revalidated rclone updates keep the regular recovery flow.
+Previously orphaned files without markers still need investigation. Two defects
+remain: background mount failures lack
 durable Activity events, and exceptional starts leave stale GUI operation/row state.
 The user confirmed green NVDA tests before this correction. Fresh packaged-mount/Explorer, JAWS, scaling/high
 contrast and clean-machine evidence remains separate. Phase 6 acceptance is

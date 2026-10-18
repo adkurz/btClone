@@ -917,10 +917,17 @@ reserved target/cache and fresh configuration validation. Automatic restart,
 adoption and retry/reboot policy remain Phase 7 work. See
 [restart verification](MOUNT_RESTART_VALIDATION.md).
 
-The 2026-10-18 recovery-identity correction binds retained writes to the original
-launch inputs and rclone-reported inner namespaces. Affected renames, changed
-backend identities and unverifiable legacy runs fail closed with their data
-preserved. See [focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+User-directed recovery policy revision on 2026-10-18: backend definitions,
+tokens and their compatibility are handled by rclone using the reviewed current
+configuration. Do not gate resume on historical definition/token/executable
+fingerprints, and do not require missing historical identity for schema-v1 runs.
+Preserve their profiles, recorded target and cache; learn optional actual cache
+paths from rclone. A supported, revalidated rclone update must remain usable for
+pending-write recovery without a new profile, cache deletion or database edits.
+Retain affected-rename guards and checks against actual cache/queue/handle
+evidence so a different empty namespace cannot falsely complete a run with
+recorded prior cache paths. Old runs without those observations rely on rclone's
+cache reload. See [current update/recovery verification](MOUNT_RCLONE_UPDATE_VALIDATION.md).
 
 ### Phase 7 — Mount resilience, recovery, and external-dependency changes
 
@@ -933,11 +940,19 @@ preserved. See [focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, manual retry/reset, and authentication/config failures that require user intervention.
 - App/rclone crash and restart reconciliation, PID reuse/ownership checks, stale target handling, suspended/offline sessions, full cache disk, and preserved VFS write-back state. Reconcile live manager-owned processes conservatively; never kill arbitrary rclone instances by name.
 - Safe external executable-change detection before new launches, invalidated capability/provider caches, compatibility re-probing, and explicit behavior when a configured binary disappears or becomes unsupported. Running mounts retain their current process identity; do not force a global restart.
+  A supported update, after executable validation and fresh capability probes,
+  must not block retained-write recovery merely because the executable path,
+  SHA-256 or version changed. Existing schema-v1/v2 profiles/runs continue through
+  the regular recovery flow; no historical launch fingerprint is required.
 - Re-run rclone-led discovery after executable/context changes for a default binding; pause new starts when its file identity/path is unresolved or different. Handle external config edits, removal, replacement, password changes, and stale controllers without silently changing the active source or overwriting newer data. Existing mounts retain their original operation context and need deliberate reconciliation, not name-based retargeting.
 - Coordinate active-profile edits and configuration/protection/password changes with mounted workloads. Safely quiesce config writers and obtain consent for any required graceful stop/restart before a protection change; defer if pending writes or other writers make this unsafe. Preserve backup credential generations. Never silently apply a new cache path, remote, key, mode, or binary to a running process; after conversion, rebuild launches from verified mode instead of reusing stale helper arguments.
 - Structured diagnostics and practical recovery actions for the above cases, without automatic cache deletion or optimistic zero-pending-write claims.
 
 **Prove:** in both protection modes, kill an owned mount process, interrupt network access, invalidate backend credentials, crash/restart the manager, fill a test cache volume, remove/replace the external binary, and interrupt write-back on disposable data. Exercise protection changes with active mounts, blocked quiescence, and post-change restart; plaintext recovery must not require an old unlock credential. Confirm bounded retries, ownership, cache retention, accurate stale/unknown status, and verified recovery where possible.
+Also prove a real supported rclone version update at the same selected path with
+queued writes, for both protection modes and schema-v1/v2 retained runs: revalidate
+the new executable, resume using the preserved cache, read the exact uploaded
+payload at the backend and clear recovery only after a verified normal stop.
 
 **Boundary:** no autonomous dependency updater, scheduled transfers, or promise of conflict-free offline files. Login startup and complete tray behavior follow in Phase 8.
 

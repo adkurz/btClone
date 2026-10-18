@@ -1,5 +1,11 @@
 # Retained mount cache identity — 2026-10-18
 
+Historical evidence: the later user-directed
+[rclone recovery/update policy](MOUNT_RCLONE_UPDATE_VALIDATION.md) supersedes the
+historical launch-fingerprint and legacy-run gates described below. Current
+recovery requires neither a matching definition/token/executable fingerprint nor
+historical metadata missing from old records. Actual cache-path safety remains.
+
 This focused correction addresses A3, the first user-facing finding in the
 [Phase 6 audit](PHASE6_AUDIT_2026-10-18.md). A1/A2 remain outside this change.
 
