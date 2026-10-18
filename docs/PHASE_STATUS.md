@@ -1,6 +1,28 @@
 # Phase status
 
-## User-directed rclone recovery/update policy — 2026-10-18
+## Background mount Activity correction — 2026-10-18
+
+Audit A1, the second user-facing finding, is corrected: background process exit,
+RC/readiness degradation and failed-upload observations persist sanitized Activity
+entries once per profile/fault transition. Verified healthy checks after a fault
+are recorded; unchanged polls preserve Activity selection without new entries.
+Log-write failures retain measured rows and bounded retries, including after the
+last process exits. Cache/run recovery data is preserved. See
+[focused verification and limits](MOUNT_ACTIVITY_VALIDATION.md).
+
+Verification passed: 852 fast tests and 66 selected Activity/menu/configuration
+delivery tests in the final quick gate; 16 dedicated fault/coalescing regressions,
+including eight real native mount cases across protection modes/languages and
+log-write failures. Counts overlap. Ruff lint/format, strict Pyright, rclone policy,
+515-message German catalogs and Bandit (zero medium/high) passed. The initial
+eight new recovery-test failures were diagnosed and corrected; their logs and
+the 110 other passing selected tests are retained in the focused evidence.
+
+Phase 6 remains **Implementation gaps found — acceptance pending** for A2
+(exceptional-start GUI state) and the separately recorded full-gate/package/manual
+gaps. This correction does not implement Phase 7.
+
+## Historical user-directed rclone recovery/update policy — 2026-10-18
 
 Remove the historical definition/token/executable fingerprint gate and the
 missing-history gate for old launch records. Schema-v1/v2 profiles and runs use

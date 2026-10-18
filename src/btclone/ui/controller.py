@@ -507,17 +507,17 @@ class Controller:
         )
 
     def render_activity(self) -> None:
-        self.frame.activity_text.ChangeValue(
-            "\n\n".join(
-                f"{self.frame.translation.time(item.timestamp)}  {activity_text(item.code, self._)}"
-                + (
-                    "\n" + issue_text(item.issue, self._)
-                    if item.issue != Issue.NONE
-                    else ""
-                )
-                for item in self.events
+        text = "\n\n".join(
+            f"{self.frame.translation.time(item.timestamp)}  {activity_text(item.code, self._)}"
+            + (
+                "\n" + issue_text(item.issue, self._)
+                if item.issue != Issue.NONE
+                else ""
             )
+            for item in self.events
         )
+        if self.frame.activity_text.GetValue() != text:
+            self.frame.activity_text.ChangeValue(text)
 
     def error(self, issue: Issue) -> None:
         if self.mounts:

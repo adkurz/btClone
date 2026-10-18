@@ -11,8 +11,10 @@ from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.domain.remotes import Remote
+from btclone.infrastructure.mount_activity import MountActivity, MountActivityResult
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
+from btclone.ui.messages import issue_text
 from btclone.ui.mount_form import MountForm
 from btclone.ui.mounts_panel import detail_text, help_text, state_text, write_text
 
@@ -33,6 +35,7 @@ class MountController:
         self.loaded = False
         self.next_poll = 0.0
         self.starting = False
+        self.activity = MountActivity(owner.logger)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -98,14 +101,25 @@ class MountController:
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
             return
-        if not self.loaded or self.service.active():
+        if not self.loaded or self.service.active() or self.activity.pending:
             self.next_poll = time.monotonic() + 2
-            self.owner.submit(
-                lambda: (self.service.profiles(), self.service.inspect_all()),
-                self.render,
-                "mount",
-                background=True,
-            )
+            self.owner.submit(self.observe, self.observed, "mount", background=True)
+
+    def observe(self) -> tuple[MountRows, MountActivityResult]:
+        """Persist sanitized transitions on the worker, including ordinary failure results."""
+        rows = (self.service.profiles(), self.service.inspect_all())
+        return rows, self.activity.observe(rows[1])
+
+    def observed(self, result: tuple[MountRows, MountActivityResult]) -> None:
+        rows, activity = result
+        self.owner.events.extend(activity.events)
+        self.render(rows)
+        if activity.issue != Issue.NONE:
+            message = issue_text(activity.issue, self._)
+            if self.view.status.text != message:
+                self.view.status.set_text(message)
+        elif self.view.status.text == issue_text(Issue.ACTIVITY_STORAGE, self._):
+            self.view.status.set_text("")
 
     def render(self, result: MountRows) -> None:
         profiles, observations = result

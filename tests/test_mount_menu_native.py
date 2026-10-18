@@ -1,5 +1,6 @@
 """Native mount context menus expose only applicable operations in both languages."""
 
+from logging import Logger
 from threading import Event
 from types import SimpleNamespace
 from uuid import uuid4
@@ -32,6 +33,7 @@ def menu_ui(app, request, monkeypatch):
     profile = MountProfile(*(str(uuid4()) for _ in range(3)), "fixture")
     owner = SimpleNamespace(
         frame=frame,
+        logger=Logger("mount-menu-test"),
         _=frame.translation.gettext,
         busy=False,
         closing=False,

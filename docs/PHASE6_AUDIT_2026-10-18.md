@@ -4,8 +4,9 @@
 
 Follow-up: finding A3 (the first user-facing finding) is addressed by the
 [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). The original
-reproduction below is retained as historical evidence. A1/A2 and the recorded
-full-gate/manual acceptance gaps remain separate and open.
+reproduction below is retained as historical evidence. A1 (the second user-facing
+finding) is addressed by the [background Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
+A2 and the recorded full-gate/manual acceptance gaps remain separate and open.
 
 The implemented phase at audit time was **Phase 6**. Its main mount workflows
 existed, but three reproduced defects prevented an unconditional implementation
@@ -71,6 +72,9 @@ and require an explicit verified recovery path; do not silently move or replay i
 against a changed backend. Add real regressions in both protection modes.
 
 ### A1 — Background mount failures are absent from durable Activity (P2)
+
+Resolved by the [focused Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
+The original finding below describes the code at audit time.
 
 When an owned rclone process exits, `MountService.inspect()` calls `_finish()`
 and returns a failed observation with `Issue.MOUNT_RECOVERY`. This is an ordinary
@@ -289,7 +293,8 @@ to Phase 7 and must not be counted as an unfinished Phase 6 implementation.
 ## Next bounded work
 
 A3 is addressed by the [focused correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
-Correct remaining A1/A2 with their negative-path regressions. Resolve the F2
+A1 is addressed by the [Activity correction](MOUNT_ACTIVITY_VALIDATION.md).
+Correct remaining A2 with its negative-path regressions. Resolve the F2
 test's native-targeting preconditions and investigate the observed SFTP snapshot
 cleanup failure without weakening ownership/cleanup checks. Rerun affected tests
 and the full phase gate, and close remaining relevant backend/package evidence. Keep

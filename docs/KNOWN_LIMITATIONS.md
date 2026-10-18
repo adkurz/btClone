@@ -6,12 +6,16 @@ actual cache-path mismatches preserve their caches and recovery records. The
 [user-directed policy revision](MOUNT_RCLONE_UPDATE_VALIDATION.md) removes
 historical definition/token/executable gates and the missing-history gate for old
 records. Supported revalidated rclone updates keep the regular recovery flow.
-Previously orphaned files without markers still need investigation. Two defects
-remain: background mount failures lack
-durable Activity events, and exceptional starts leave stale GUI operation/row state.
+Previously orphaned files without markers still need investigation.
+The [Activity correction](MOUNT_ACTIVITY_VALIDATION.md) resolves missing durable
+background-failure events (A1). Exceptional-start GUI operation/row state (A2)
+remains open. Log-write failures have a bounded 200-event in-memory retry buffer;
+an unavailable disk cannot provide durability, and exiting loses unpersisted
+events. Saturation reports a storage error and retains the latest unrecorded
+state for retry; it cannot retain unlimited intermediate transitions.
 The user confirmed green NVDA tests before this correction. Fresh packaged-mount/Explorer, JAWS, scaling/high
 contrast and clean-machine evidence remains separate. Phase 6 acceptance is
-pending while these implementation gaps remain.
+pending while the remaining implementation and acceptance gaps remain.
 
 The audit's last full gate returned two failures and one native-link skip. F2 native
 key simulation failed again in isolation; a guarded diagnostic found unmet

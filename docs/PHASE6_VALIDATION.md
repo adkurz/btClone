@@ -2,7 +2,8 @@
 
 The later A3 recovery-identity correction has separate
 [focused verification](MOUNT_RECOVERY_IDENTITY_VALIDATION.md). It does not close
-the remaining A1/A2 or full-gate/manual acceptance gaps from the audit.
+the remaining A2 or full-gate/manual acceptance gaps from the audit. A1 has separate
+[background Activity verification](MOUNT_ACTIVITY_VALIDATION.md).
 
 Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md):
 the user reports green NVDA tests, while three reproduced defects, including an

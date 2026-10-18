@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.ACTIVITY_STORAGE: _(
+            "Activity could not be saved. Mount observations and recovery data remain available. Check free disk space and permissions for the application settings directory. Logging will be retried."
+        ),
         Issue.MOUNT_INPUT: _(
             "The mount profile or target is invalid. Choose a free drive letter from D: to Z: or a nonexistent folder on local NTFS. Folder mounts require fixed disk mode. Review the numeric VFS settings."
         ),
@@ -177,6 +180,12 @@ def activity_text(code: str, _: Callable[[str], str]) -> str:
         "startup": _("Application started."),
         "mount": _(
             "A mount operation completed. Review Mounts for measured state and write-back status."
+        ),
+        "mount_attention": _(
+            "A mount needs attention. Review Mounts and mount details for its measured state and recovery options."
+        ),
+        "mount_restored": _(
+            "A mount's status checks succeeded again. Review Mounts for current write-back status."
         ),
         "discovery": _("Dependency check completed."),
         "selection": _("The verified rclone selection was saved."),

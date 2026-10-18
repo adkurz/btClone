@@ -15,6 +15,12 @@
 
 ## Unreleased
 
+- Persist background mount failures, degraded control/readiness and failed uploads
+  in Activity once per profile/fault transition, including verified status recovery.
+  Retain bounded log-write retries without hiding measured failures or touching
+  recovery records/caches. Keep unchanged Activity text and keyboard selection
+  stable; add English/German messages and real owned-process failure regressions.
+
 - Remove historical definition/token/executable fingerprint gates and the
   missing-history gate for old mount recovery records. Let rclone process current
   backend settings, preserve schema-v1/v2 recovery and accept supported revalidated

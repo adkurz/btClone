@@ -31,6 +31,7 @@ class Issue(StrEnum):
     CHANGED = "changed"
     CHECK_FAILED = "check_failed"
     STATE_STORAGE = "state_storage"
+    ACTIVITY_STORAGE = "activity_storage"
     UNEXPECTED = "unexpected"
     ACTIVATION = "activation"
     DOWNLOAD = "download"

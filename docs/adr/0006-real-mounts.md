@@ -11,6 +11,20 @@ writes and clear the run record while the old dirty payload remains unuploaded.
 The correction below supersedes the original outer-path-only recovery contract.
 No automatic cache migration or deletion is authorized.
 
+Background observation batches now pass through a worker-owned `MountActivity`
+reporter. It logs safe issue codes once per profile/fault transition and records
+verified healthy checks after a fault. Failed log writes retain a bounded
+200-event retry queue and a truthful storage error; they never suppress the
+measured mount result or alter recovery intent/cache data. GUI delivery uses the
+existing serialized result queue, without modal errors or repeated announcements.
+See [Activity verification](../MOUNT_ACTIVITY_VALIDATION.md).
+
+The existing `Controller` and `MountController` UI coordination modules have
+a narrow size exception for this focused correction: splitting native
+menu/operation lifecycle ownership would expand its behavioral scope. New fault
+classification, coalescing and persistence retry logic lives in the separate,
+small `mount_activity` infrastructure module rather than enlarging those duties.
+
 Profiles have independent UUIDs and configuration/remote UUID references in a
 bounded, private `mounts.sqlite3` database. UUID references survive renames;
 rclone's name-dependent cache namespaces require the additional guard below.

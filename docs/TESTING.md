@@ -62,6 +62,14 @@ mounted, then checks immediate Details, selection/focus and remount revision
 delivery in all source/protection modes and both languages. See
 [executed evidence and limits](MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
 
+For background mount Activity changes, include `tests/test_mount_activity.py`,
+`tests/test_mount_activity_native.py`, `tests/test_activity.py`,
+`tests/test_mount_configuration_delivery.py`, `tests/test_mount_native.py`,
+`tests/test_mount_status.py` and `tests/test_mount_boundaries.py`. These cover
+coalescing/recovery, bounded persistence failure handling, actual owned-process
+exit, RC failure injection, English/German focus/selection stability and retained
+cache/run records. See [executed checks](MOUNT_ACTIVITY_VALIDATION.md).
+
 Use the quick checks while developing a focused change:
 
 ```powershell

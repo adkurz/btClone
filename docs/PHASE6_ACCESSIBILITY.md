@@ -1,5 +1,15 @@
 # Phase 6 accessibility and localization
 
+The [background Activity correction](MOUNT_ACTIVITY_VALIDATION.md) closes A1:
+sanitized mount faults and verified status recovery become persistent, selectable
+Activity entries in English/German. Repeated polls do not repeat entries or
+rewrite unchanged Activity text, preserving its selection/caret. The worker
+performs logging; native delivery adds no modal dialog, notification, focus change
+or automatic recovery. A log-write error remains visible in native status without
+repeating the same status update on each retry. No secret values are announced.
+The earlier user-confirmed NVDA result remains historical evidence; this follow-up
+has automated native checks and still needs its own screen-reader/package check.
+
 The recovery explanation uses the existing selectable native English/German error
 dialog. Following the user-directed policy revision it describes actual missing,
 changed or unreadable cache locations and the affected-rename guard; it no longer
@@ -12,10 +22,10 @@ NVDA result is not a fresh screen-reader check of the new text.
 On 2026-10-18 the user reported green NVDA tests for the current workflow.
 This is user-confirmed acceptance; the exact binary/language/scaling scenarios
 were not supplied. The [current audit](PHASE6_AUDIT_2026-10-18.md) separately
-identifies missing durable background-failure events and stale start/recovery
-UI state. Those defects remain open despite the successful NVDA report. This
-audit changes documentation only; native controls and English/German resources
-are unchanged.
+identified missing durable background-failure events (now corrected) and stale
+start/recovery UI state (A2, still open). The successful NVDA report did not close
+those code defects. The original audit changed documentation only; the later
+Activity correction updates behavior and English/German resources as described above.
 
 The current full test gate includes a failing F2 native-key simulation. Direct
 event dispatch passes; the isolated simulated keypress times out. A guarded
