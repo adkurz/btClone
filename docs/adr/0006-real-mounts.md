@@ -3,6 +3,15 @@
 Date: 2026-10-16. Status: Implemented; verification and manual acceptance tracked
 in [Phase 6 evidence](../PHASE6_VALIDATION.md).
 
+Current audit note (2026-10-18): the [Phase 6 audit](../PHASE6_AUDIT_2026-10-18.md)
+reproduces a data-safety blocker in both protection modes. Retaining only the
+outer target/cache paths does not preserve rclone's effective VFS cache identity
+after a remote rename. Resume can open a new inner namespace, report no pending
+writes and clear the run record while the old dirty payload remains unuploaded.
+The manual-resume design below is therefore not fully enforced for this case;
+historical VFS identity and affected-rename guards require a verified correction.
+No automatic cache migration, replay or deletion is authorized by this note.
+
 Profiles have independent UUIDs and configuration/remote UUID references in a
 bounded, private `mounts.sqlite3` database. Names are presentation, never identity.
 Remote rename retains profile references; remote deletion requires removal of

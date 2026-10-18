@@ -1,5 +1,11 @@
 # Phase 6 verification — 2026-10-16
 
+Current status is superseded by the [2026-10-18 audit](PHASE6_AUDIT_2026-10-18.md):
+the user reports green NVDA tests, while three reproduced defects, including an
+orphaned-write/false-clean recovery blocker, leave Phase 6 with implementation
+gaps and acceptance pending. The results below are
+dated historical evidence and are not a fresh full gate on the current source.
+
 **Implementation complete — acceptance pending.** Real mounts, profiles, native
 UI, VFS settings, authenticated control, ownership, write-back checks and explicit
 shutdown are implemented. The unchanged full quality gate and the final package

@@ -1,5 +1,20 @@
 # Phase 6 accessibility and localization
 
+On 2026-10-18 the user reported green NVDA tests for the current workflow.
+This is user-confirmed acceptance; the exact binary/language/scaling scenarios
+were not supplied. The [current audit](PHASE6_AUDIT_2026-10-18.md) separately
+identifies missing durable background-failure events and stale start/recovery
+UI state. Those defects remain open despite the successful NVDA report. This
+audit changes documentation only; native controls and English/German resources
+are unchanged.
+
+The current full test gate includes a failing F2 native-key simulation. Direct
+event dispatch passes; the isolated simulated keypress times out. A guarded
+probe subsequently found another process in the foreground and a Button with
+wx focus, and refused to inject a key there. The full run's exact foreground
+state was not recorded. Native test targeting needs correction/verification;
+this does not establish a failed user NVDA workflow. See the audit evidence.
+
 Native wx controls provide the Mounts list, profile dialog, menus, confirmations
 and selectable Details. Every profile input follows a persistent visible native
 label in child/layout order; checkboxes label themselves. No redundant accessible
@@ -21,8 +36,9 @@ states, pending/unknown writes, session/dependency errors and explicit stop/forc
 Exit warnings. Numeric serialization is locale-independent. See
 [Phase 6 evidence](PHASE6_VALIDATION.md) for actual native cases and catalog counts.
 
-Physical keyboard, NVDA/JAWS, translated layout at 100/150/200 percent scaling,
-high contrast, long profile/path names and packaged Explorer interactions still
-need manual acceptance. Earlier phase acceptance does not establish these new
-workflows. Include cancellation and blocked Exit, delayed write-back, unknown RC,
-and a force-stop warning with preserved cache in that manual review.
+Separate physical-keyboard scenario details, JAWS, translated layout at
+100/150/200 percent scaling, high contrast, long profile/path names and packaged
+Explorer interactions remain unrecorded. Do not infer these individual results
+from the general NVDA confirmation. The detailed procedure includes cancellation
+and blocked Exit, delayed write-back, unknown RC, and a force-stop warning with
+preserved cache.

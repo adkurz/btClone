@@ -1,12 +1,30 @@
 # Known limitations
 
+The [2026-10-18 Phase 6 audit](PHASE6_AUDIT_2026-10-18.md) records a data-safety
+blocker: renaming an interrupted remote can orphan pending writes in its old inner
+VFS cache namespace while resume/stop incorrectly clear the recovery record.
+Keep affected remote names/settings and retained caches unchanged until a verified
+recovery is available. Two further defects remain: background mount failures lack
+durable Activity events, and exceptional starts leave stale GUI operation/row state.
+The user confirmed
+green current NVDA tests. Fresh packaged-mount/Explorer, JAWS, scaling/high
+contrast and clean-machine evidence remains separate. Phase 6 acceptance is
+pending while these implementation gaps remain.
+
+The current full gate returned two failures and one native-link skip. F2 native
+key simulation failed again in isolation; a guarded diagnostic found unmet
+foreground/list-focus preconditions. The SFTP connection snapshot-cleanup case
+passed its repeat, but the original native cleanup cause remains unproven.
+See the audit for exact commands, independent green coverage/security checks
+and the distinction between these test-gate findings and the three code defects.
+
 Phase 6 mounts require unelevated Windows, external usable WinFsp and compatible
 rclone. Normal unmount requires applications/files to be closed and measured
 write-back/native-cache-handle checks; no atomic external-writer freeze is claimed.
 Unknown, busy or oversized cache scans block stop. Every cache is preserved.
 Forced/crashed/uncertain launches block profile reuse for recovery review. Recovery/
 retry/reboot reconciliation is Phase 7; login startup/tray is Phase 8. Manual
-packaged Explorer/NVDA/JAWS/scaling/high-contrast/clean-machine acceptance remains
+packaged Explorer/JAWS/scaling/high-contrast/clean-machine acceptance remains
 separate. See [usage](MOUNTS.md) and [Phase 6 evidence](PHASE6_VALIDATION.md).
 
 Remote-operation performance optimizations retain short-lived controllers and
@@ -45,7 +63,9 @@ settings now require warning/consent rather than a blanket ban. See
 [current verification](RCLONE_OPTION_AUTHORITY_VALIDATION.md). A successful RC
 config update does not prove that all stored backend options will work; rclone
 may reject malformed values only when the backend is opened.
-Phase 5 is implementation complete with manual/live-account acceptance pending.
+Phase 5 subsequently reached agreed development-phase acceptance, including
+user-confirmed live-account and NVDA results on 2026-10-16; see
+[current phase status](PHASE_STATUS.md). Unrecorded release checks remain separate.
 The audit's Phase 3 backend-name display defect (A3) is corrected: valid names
 containing spaces, such as `google cloud storage`, are retained in Configuration
 details. Invalid values remain hidden. See [verification](BACKEND_METADATA_VALIDATION.md).
@@ -55,9 +75,9 @@ The catalog-recovery defect is fixed. Accessibility was accepted by the user;
 deeper testing and disposable Windows integration were explicitly deferred.
 
 The compact installation layout and Phase 3 live tests/NVDA were accepted by
-the user on 2026-10-13. Phase 4 NVDA was confirmed on 2026-10-14. New Phase 5
-Crypt/OAuth/dependency workflows have separate pending manual and live-account
-checks in [Phase 5 evidence](PHASE5_VALIDATION.md).
+the user on 2026-10-13. Phase 4 NVDA was confirmed on 2026-10-14; Phase 5
+live-account/NVDA acceptance followed on 2026-10-16. Earlier pending statements in
+[Phase 5 evidence](PHASE5_VALIDATION.md) retain their historical context.
 
 - User accessibility acceptance is recorded separately from agent verification.
   Detailed screen-reader/scaling/high-contrast results were not supplied; deeper

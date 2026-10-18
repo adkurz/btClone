@@ -15,6 +15,14 @@
 
 ## Unreleased
 
+- Record user-confirmed green NVDA tests and the Phase 6 implementation audit.
+  Reconcile the phase table and plan with the implemented UI; document missing
+  background-failure Activity events, exceptional-start UI cleanup, a reproduced
+  orphaned-write/false-clean recovery blocker after remote rename, and remaining
+  backend/package evidence. Record the two full-gate failures, reproduced F2
+  focus-precondition failure and unresolved snapshot-cleanup cause in the
+  [audit report](docs/PHASE6_AUDIT_2026-10-18.md). Production behavior is unchanged.
+
 - Remove the repetitive Notes column from the native remote list in English
   and German.
 
