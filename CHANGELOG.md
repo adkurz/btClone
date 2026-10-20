@@ -1,5 +1,12 @@
 # Changelog
 
+## Mount status wording — 2026-10-20
+
+- Explain that upload status is checked when mounting an inactive profile,
+  including retained profiles after restarting btClone. Use plain English/German
+  wording when safe unmount cannot yet be confirmed; preserve measured counters,
+  stop safeguards and keyboard focus in the table and Details.
+
 ## Phase 7 — 2026-10-18–19
 
 - Add desired/actual mount supervision with durable bounded retry budgets,

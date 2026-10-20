@@ -6,7 +6,12 @@ from datetime import UTC, datetime
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
@@ -29,6 +34,13 @@ def state_text(state: MountState, _: Callable[[str], str]) -> str:
 def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
     """Keep measured uploads visible independently of native handle lifetime."""
     writes = observation.writes
+    # An inactive profile has no live check, rather than a failed handle probe.
+    if (
+        observation.pid is None
+        and (observation.state == MountState.STOPPED or observation.retained)
+        and writes == WriteStatus()
+    ):
+        return _("Upload status will be checked when mounting.")
     if any(
         v is None
         for v in (
@@ -51,11 +63,7 @@ def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
     if writes.cache_open is True:
         return status + " — " + _("Cache still in use; waiting for handles to close.")
     if writes.cache_open is None:
-        return (
-            status
-            + " — "
-            + _("Cache handle check unavailable; normal stop is blocked.")
-        )
+        return status + " — " + _("Safe unmount cannot be confirmed yet.")
     return status
 
 

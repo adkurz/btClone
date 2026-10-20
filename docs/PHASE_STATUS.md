@@ -1,5 +1,20 @@
 # Phase status
 
+## Mount status wording corrected — 2026-10-20
+
+Inactive profiles without live counters, including retained profiles after a
+manager restart, now explain that upload status is checked when mounting. Live
+uncertainty uses plain English/German safe-unmount wording. Measured counters,
+stop/recovery safeguards, retained data and native focus remain unchanged.
+
+`uv run --locked python scripts/check.py --quick --tests tests/test_mount_status.py`
+passed: 948 fast tests and 35 focused cases (overlapping counts), including real
+native cache-handle checks and English/German table/Details/focus verification.
+Ruff, Pyright, rclone policy, 531-message catalog validation/compilation and Bandit
+(zero medium/high) passed. Catalog extract/update/check/compile also ran explicitly.
+The full gate, package and manual NVDA/JAWS checks were not rerun for this focused
+change. Phase 7 acceptance remains pending as recorded below; Phase 8 is not started.
+
 ## Phase 7 implementation complete; acceptance pending — 2026-10-19
 
 The user reports that acceptance tests passed and authorizes the next phase.

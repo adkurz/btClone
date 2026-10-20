@@ -24,7 +24,9 @@ from btclone.ui.mounts_panel import MountsPanel, detail_text, write_text
 def test_handle_status_never_hides_upload_counters(language, cache_open, counts):
     _ = Translation(language).gettext
     writes = WriteStatus(*counts, cache_open)
-    observation = MountObservation(str(uuid4()), writes=writes)
+    observation = MountObservation(
+        str(uuid4()), MountState.MOUNTED, pid=123, writes=writes
+    )
     counters = write_text(
         replace(observation, writes=replace(writes, cache_open=False)), _
     )
@@ -32,12 +34,40 @@ def test_handle_status_never_hides_upload_counters(language, cache_open, counts)
     assert text.startswith(counters)
     if cache_open is True:
         assert _("Cache still in use; waiting for handles to close.") in text
-        assert _("Cache handle check unavailable; normal stop is blocked.") not in text
+        assert _("Safe unmount cannot be confirmed yet.") not in text
     elif cache_open is None:
-        assert _("Cache handle check unavailable; normal stop is blocked.") in text
+        assert _("Safe unmount cannot be confirmed yet.") in text
     else:
         assert text == counters
     assert writes.clear == (counts == (0, 0, 0, 0) and cache_open is False)
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize(
+    "state,retained",
+    [
+        (MountState.STOPPED, False),
+        (MountState.BLOCKED, True),
+        (MountState.NEEDS_ACTION, True),
+        (MountState.FAILED, True),
+        (MountState.RECOVERING, True),
+    ],
+)
+def test_inactive_profile_explains_when_upload_status_will_be_checked(
+    language, state, retained
+):
+    _ = Translation(language).gettext
+    item = profile()
+    observation = MountObservation(item.profile_id, state, retained=retained)
+    text = write_text(observation, _)
+    assert text == _("Upload status will be checked when mounting.")
+    assert text in detail_text(item, observation, "disposable-cache", _)
+    assert not observation.writes.clear
+    # Live uncertainty and any measured counters must still remain visible.
+    live = replace(observation, pid=123)
+    assert _("Safe unmount cannot be confirmed yet.") in write_text(live, _)
+    measured = replace(observation, writes=WriteStatus(2, 3, 4, 5))
+    assert write_text(measured, _) == write_text(replace(measured, pid=123), _)
 
 
 @pytest.mark.integration
@@ -161,6 +191,18 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
             )
             assert view.selected() == item
             assert wx.Window.FindFocus() == view.table
+        inactive = MountObservation(
+            item.profile_id, MountState.NEEDS_ACTION, retained=True
+        )
+        view.render((item,), (inactive,), {})
+        app.Yield()
+        text = view.table.GetItemText(0, 5)
+        assert text == translation.gettext(
+            "Upload status will be checked when mounting."
+        )
+        assert text in detail_text(item, inactive, str(workspace), translation.gettext)
+        assert view.selected() == item
+        assert wx.Window.FindFocus() == view.table
     finally:
         if handle is not None:
             handle.Close()

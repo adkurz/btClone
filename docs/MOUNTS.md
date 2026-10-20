@@ -104,8 +104,11 @@ Upload counters remain visible while handles are in use. **Cache still in use**
 means a sharing probe detected an open handle, which can belong to rclone or
 Windows after the application closed its file; it does not establish that the
 user still has a document open. The status automatically clears when subsequent
-checks observe released handles. **Cache handle check unavailable** means the
-scan could not determine the state. Neither message is evidence of an upload
+checks observe released handles. **Safe unmount cannot be confirmed yet** means
+the scan could not determine the state. Inactive profiles without live counters,
+including retained profiles after restarting btClone, instead show **Upload
+status will be checked when mounting**. This does not mark retained writes as
+complete or permit an unsafe stop. Neither message is evidence of an upload
 failure. Review the separate failed-upload counter and Details. Do not force-stop
 or delete a cache merely to dismiss a temporary waiting status.
 After an apparently clear native probe, btClone rereads the upload counters so
