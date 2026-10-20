@@ -1,5 +1,30 @@
 # Phase status
 
+## Saved automatic recovery preference — 2026-10-20
+
+The user's approved revision makes automatic recovery a durable per-profile
+setting, editable while unmounted and applied to regular mounts or confirmed
+resumes. Current-run authority remains distinct; saving a preference never starts
+a stopped mount or permits unreviewed replay after manager restart. Five-attempt
+accounting, cache/process ownership and maintenance safeguards remain in place.
+Native English/German controls and status explain both saved and effective state.
+The final quick gate passed 989 fast cases and 234 selected cases (overlapping
+counts), including all six real reviewed-restart cases, native partial-save
+readback and checkbox save/reopen/cancel. Static, 535-message catalog and Bandit
+checks passed. The unchanged full gate returned **1,757 passed, one SFTP cleanup
+failure, one native-link skip in 6,601.69s**. All changed mount/recovery cases
+passed. The SFTP case passes unchanged in isolation with and without coverage;
+its native directory-cleanup trigger remains unproven and is not concealed by
+weakened checks. Separate coverage validation passed (94.94% overall, every
+required non-UI module >=95%) and dependency audit found no known vulnerabilities.
+Implementation is complete; acceptance remains pending a clean full gate and
+the separate new manual/package checks. No unconditional Phase 8 readiness is
+claimed.
+Current verification is recorded in the
+[preference evidence](MOUNT_RECOVERY_PREFERENCE_VALIDATION.md). The user's earlier
+green NVDA/acceptance report remains historical; new manual/package acceptance of
+this UI revision is separate. Phase 8 is not started.
+
 ## Phase 7 readiness recovery correction — 2026-10-20
 
 The user reports green Phase 7 NVDA and acceptance tests. A subsequent code audit

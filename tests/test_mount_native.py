@@ -151,6 +151,9 @@ def test_native_mount_profile_worker_and_exit(
             dialog.fields["target"].ChangeValue(str(root / "mounted"))
             dialog.target_type.SetSelection(2)
             dialog.target_changed()
+            assert not dialog.automatic_recovery.GetValue()
+            assert dialog.automatic_recovery.GetLabel()
+            dialog.automatic_recovery.SetValue(True)
             wx.CallAfter(dialog.save, wx.CommandEvent())
             return original_modal(dialog)
 
@@ -158,6 +161,8 @@ def test_native_mount_profile_worker_and_exit(
         ui.create()
         pump(app, lambda: not owner.busy and len(frame.mounts.rows) == 1)
         item = frame.mounts.rows[0]
+        assert item.automatic_recovery
+        assert read_on_worker(mounts.profiles) == (item,)
         assert frame.notebook.GetCurrentPage() == frame.mounts
         frame.mounts.table.Select(0)
         app.Yield()
@@ -174,6 +179,7 @@ def test_native_mount_profile_worker_and_exit(
             lambda: not owner.busy and frame.mounts.observations[item.profile_id].ready,
         )
         assert not errors
+        assert frame.mounts.observations[item.profile_id].automatic
         assert wx.Window.FindFocus() == frame.mounts.table, pformat(
             focus_state(frame.mounts.table)
         )
@@ -208,7 +214,7 @@ def test_native_mount_profile_worker_and_exit(
             "details",
             "force",
             "retry",
-            "automatic",
+            "disable",
         }
         if frame.mounts.observations[item.profile_id].rc:
             expected.add("refresh")
@@ -282,6 +288,7 @@ def test_native_mount_profile_worker_and_exit(
         )
         ui.start()
         pump(app, lambda: not owner.busy and mounts.active())
+        assert frame.mounts.observations[item.profile_id].automatic
         read_on_worker(
             lambda: command(
                 config.context(config.repository.active()),

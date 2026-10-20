@@ -58,7 +58,12 @@ def choose(form, control, selection, event_type):
 def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
-        str(uuid4()), remote.config_id, remote.remote_id, "fixture", vfs=initial
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "fixture",
+        vfs=initial,
+        automatic_recovery=True,
     )
     translation = Translation(language)
     with ThreadPoolExecutor(max_workers=1) as worker:
@@ -71,6 +76,7 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
             form = MountForm(None, translation, (remote,), profile)
             try:
                 assert_settings(form, profile.vfs)
+                assert form.automatic_recovery.GetValue()
                 expected = next(
                     (i for i, v in enumerate(PRESETS.values()) if v == profile.vfs), 3
                 )
@@ -98,6 +104,7 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
             try:
                 assert reopened.preset.GetSelection() == index
                 assert_settings(reopened, settings)
+                assert reopened.automatic_recovery.GetValue()
             finally:
                 reopened.Destroy()
                 app.Yield()
@@ -183,6 +190,56 @@ def test_custom_profile_save_and_invalid_edit_cancel(
             wx.CallAfter(form.EndModal, wx.ID_CANCEL)
             assert form.ShowModal() == wx.ID_CANCEL
             assert worker.submit(store.profiles).result() == (profile,)
+        finally:
+            form.Destroy()
+            app.Yield()
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_recovery_checkbox_cancel_save_and_reopen(app, workspace, language, enabled):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "fixture",
+        automatic_recovery=enabled,
+    )
+    translation = Translation(language)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        store = worker.submit(MountStore, workspace).result()
+        worker.submit(store.save, profile).result()
+        for save in (False, True):
+            form = MountForm(None, translation, (remote,), profile)
+            try:
+                assert form.automatic_recovery.GetValue() == enabled
+                assert form.automatic_recovery.GetLabel() == translation.gettext(
+                    "Automatic &recovery"
+                )
+                form.automatic_recovery.SetValue(not enabled)
+                if save:
+                    wx.CallAfter(form.save, wx.CommandEvent())
+                    assert form.ShowModal() == wx.ID_OK
+                    assert form.result == replace(
+                        profile, automatic_recovery=not enabled
+                    )
+                    worker.submit(store.save, form.result).result()
+                else:
+                    wx.CallAfter(form.EndModal, wx.ID_CANCEL)
+                    assert form.ShowModal() == wx.ID_CANCEL
+                    assert form.result is None
+            finally:
+                form.Destroy()
+                app.Yield()
+            reopened = worker.submit(MountStore, workspace).result()
+            expected = (
+                replace(profile, automatic_recovery=not enabled) if save else profile
+            )
+            assert worker.submit(reopened.profiles).result() == (expected,)
+        form = MountForm(None, translation, (remote,), expected)
+        try:
+            assert form.automatic_recovery.GetValue() != enabled
         finally:
             form.Destroy()
             app.Yield()

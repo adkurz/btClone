@@ -7,9 +7,17 @@ Phase 7 evidence and the subsequent focused readiness correction are recorded
 in [its validation report](PHASE7_VALIDATION.md) and
 [readiness evidence](MOUNT_READINESS_VALIDATION.md). Fresh manual/package
 verification of that correction remains separate from the earlier acceptance.
-Automatic recovery is explicitly enabled, limited to five attempts in the current
-manager session and never adopts an unknown process. A manager restart requires
-reviewed resume. Backend write failures conservatively need user action because
+Automatic recovery is an explicit saved per-profile choice, editable while
+unmounted. It applies to regular mounts/confirmed resumes, with five attempts per
+run, and never adopts an unknown process. Saving it does not mount a profile.
+A manager restart preserves the choice but requires reviewed resume for interrupted
+writes. The [preference revision](MOUNT_RECOVERY_PREFERENCE_VALIDATION.md) records
+its current automated evidence separately from unrun package/manual checks.
+Its full run returned one existing SFTP temporary-test-directory cleanup failure
+(`Issue.CLEANUP`), despite both isolated counterchecks passing. The exact native
+trigger remains unproven; the full gate is not green and no unconditional
+next-phase acceptance is claimed. Protected deletion checks remain intact.
+Backend write failures conservatively need user action because
 safe RC counters do not distinguish every authentication/network failure. VFS
 cache limits remain soft; free-space checks cannot prevent a concurrent external
 writer from exhausting a volume. No cache is deleted or offline conflict-free

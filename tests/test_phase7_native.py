@@ -2,7 +2,7 @@
 
 import time
 from pathlib import Path
-from unittest.mock import create_autospec
+from unittest.mock import MagicMock, create_autospec
 
 import pytest
 import wx
@@ -78,7 +78,6 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
     owner.start()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
     try:
-        assert worker(lambda: service.start(profile.profile_id)).ready
         ui.reload(select=profile.profile_id)
         pump(app, lambda: not owner.busy)
         frame.mounts.table.SetFocus()
@@ -88,23 +87,58 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         accepted[0] = True
         ui.automatic()
         pump(app, lambda: not owner.busy)
-        assert worker(lambda: service.supervisor.pending())
+        assert not worker(service.active)
+        assert worker(service.profiles)[0].automatic_recovery
+        assert not worker(service.supervisor.pending)
+        assert not frame.mounts.observations[profile.profile_id].automatic
+        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
+        assert (
+            frame.translation.gettext(
+                "Automatic recovery is saved as enabled for this profile."
+            )
+            in frame.mounts.status.text
+        )
+        ui.start()
+        pump(app, lambda: not owner.busy)
+        assert worker(service.supervisor.pending)
         assert frame.mounts.observations[profile.profile_id].automatic
         enabled_text = frame.translation.gettext(
-            "Automatic recovery is enabled for this session."
+            "Automatic recovery is active for this mount."
         )
         assert enabled_text in frame.mounts.status.text
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_pause"])
+        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
         assert wx.Window.FindFocus() == frame.mounts.table
-        ui.pause()
+        ui.disable()
         pump(app, lambda: not owner.busy)
         assert not worker(lambda: service.supervisor.pending())
         assert not frame.mounts.observations[profile.profile_id].automatic
         assert (
-            frame.translation.gettext("Automatic recovery is paused.")
+            frame.translation.gettext("Automatic recovery is inactive for this mount.")
             in frame.mounts.status.text
         )
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_pause"])
+        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
+        assert not worker(service.profiles)[0].automatic_recovery
+
+        # A partial save must invalidate even a loaded list instead of leaving
+        # the old saved/active state actionable after the worker reports failure.
+        ui.automatic()
+        pump(app, lambda: not owner.busy)
+        assert worker(service.supervisor.pending)
+        with monkeypatch.context() as failure:
+            failure.setattr(
+                service.supervisor.store,
+                "write",
+                MagicMock(side_effect=OperationError(Issue.STATE_STORAGE)),
+            )
+            ui.disable()
+            pump(app, lambda: not owner.busy and bool(errors))
+        assert errors == [Issue.STATE_STORAGE]
+        errors.clear()
+        pump(app, lambda: not owner.busy and ui.loaded)
+        assert not frame.mounts.rows[0].automatic_recovery
+        assert not frame.mounts.observations[profile.profile_id].automatic
+        assert not worker(service.supervisor.pending)
+        assert wx.Window.FindFocus() == frame.mounts.table
 
         def crash():
             process = service.processes[profile.profile_id]
@@ -120,8 +154,11 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         ui.reload()
         pump(app, lambda: not owner.busy)
         accepted[0] = False
+        previous_confirmations = len(confirmations)
         ui.retry()
-        pump(app, lambda: not owner.busy and len(confirmations) >= 3)
+        pump(
+            app, lambda: not owner.busy and len(confirmations) > previous_confirmations
+        )
         assert not worker(service.active)
         accepted[0] = True
         ui.retry()

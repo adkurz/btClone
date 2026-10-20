@@ -4,7 +4,7 @@ import json
 import sqlite3
 from collections.abc import Generator
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import cast
 
@@ -23,7 +23,7 @@ def decode(value: str) -> MountProfile:
         settings["cache_mode"] = CacheMode(settings["cache_mode"])
         raw["mode"] = MountMode(raw["mode"])
         return MountProfile(**raw, vfs=VfsSettings(**settings))
-    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+    except (ValueError, TypeError, KeyError, AttributeError, OperationError) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
 
 
@@ -115,6 +115,32 @@ class MountStore:
             connection.execute(
                 "INSERT OR REPLACE INTO profiles VALUES (?,?)",
                 (profile.profile_id, value),
+            )
+
+    def set_automatic_recovery(self, identity: str, enabled: bool) -> None:
+        """Change only the preference, including while a launch/cache is retained.
+
+        Read under the write transaction: a stale GUI profile cannot overwrite
+        newer VFS/target settings. UPDATE preserves all run and policy records.
+        Legacy JSON without this optional field remains disabled until consent.
+        """
+        if type(enabled) is not bool:
+            raise OperationError(Issue.MOUNT_INPUT)
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT value FROM profiles WHERE id=?", (identity,)
+            ).fetchone()
+            if row is None:
+                raise OperationError(Issue.MOUNT_INPUT)
+            profile = decode(row[0])
+            if profile.profile_id != identity:
+                raise OperationError(Issue.STATE_STORAGE)
+            value = json.dumps(asdict(replace(profile, automatic_recovery=enabled)))
+            if len(value) > 32768:
+                raise OperationError(Issue.MOUNT_INPUT)
+            connection.execute(
+                "UPDATE profiles SET value=? WHERE id=?", (value, identity)
             )
 
     def delete(self, identity: str) -> None:

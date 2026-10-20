@@ -1,16 +1,26 @@
 # Mount profiles
 
-Phase 7 adds **Enable automatic recovery**, **Pause automatic recovery** and
-**Review and retry** to the Mount menu and the same native context menu.
-Enable recovery only after reviewing its retained-write warning. It allows five
-automatic attempts during the current application session, with increasing delays
-and jitter. Successful health checks do not reset the budget. Details shows desired
-state, attempts used and the next UTC retry. Pause cancels automatic retries and
-preserves the running mount and cache. Unmount also cancels automatic recovery.
-The operation result and Details explicitly show whether recovery is enabled for
-this session or paused. Pause is available only while that authority is enabled;
-a desired mounted state alone does not enable recovery. A previous session's
-saved flag never appears as a current authorization.
+Automatic recovery is saved **per profile**. Select **Automatic recovery** when
+adding/editing a stopped profile, or select a profile in **Mounts** and use
+**Mount > Enable automatic recovery**. The same action is available through
+right-click, Shift+F10 or the Menu key, including while unmounted or awaiting
+interrupted-write review. Review the retained-write warning before enabling it.
+The setting survives unmounting and application restarts. Existing profiles
+remain disabled until explicitly enabled; old session flags are not migrated.
+
+Each regular mount or confirmed resume applies the saved choice without another
+activation dialog. Recovery allows up to five attempts for that run, with
+increasing delays and jitter. Automatic restarts and healthy samples do not
+reset the budget. Details shows the saved preference separately from whether
+recovery is active for the current mount, plus desired state, attempts used and
+the next UTC retry. **Disable automatic recovery** saves the disabled choice and
+cancels retries while preserving the running process and cache; it is also
+available while stopped or paused after a fault. Normal unmount cancels current
+retries while preserving the saved preference for the next regular mount.
+Saving the setting never mounts a profile. Startup/login mounting remains
+outside Phase 7. After an application restart, interrupted mounts still require
+explicit reviewed resume before cached writes can be replayed.
+
 Review and retry on a live process resets its health budget and reads its current
 state without restarting it or enabling automatic replay. An exited process still
 requires the full interrupted-write review.
@@ -29,7 +39,9 @@ restart after successful conversion. First save and close all mounted files. If
 any mount cannot stop safely, the change is deferred and already stopped mounts
 remain stopped. Failed/interrupted changes leave profiles stopped for review.
 Successful restarts use the newly verified protection mode; automatic recovery
-remains paused. Active profile/source changes still require stopped workloads.
+applies each profile's saved choice. Failed/interrupted maintenance leaves
+current recovery paused without changing that preference. Active profile/source
+changes still require stopped workloads, except for the recovery preference.
 
 Use **Mount > Add mount** (`Ctrl+M`) from a selected remote, or the Mounts page.
 Choose a name, remote, optional remote directory, and target. Automatic letters

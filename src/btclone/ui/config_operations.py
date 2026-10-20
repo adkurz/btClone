@@ -188,7 +188,7 @@ class ConfigurationOperations:
                 self.view,
                 self._("Restart mounts after configuration change"),
                 self._(
-                    "After a successful change, restart the stopped profiles using the newly verified protection mode? Failed or interrupted changes leave them stopped. Automatic recovery remains paused until you enable it again."
+                    "After a successful change, restart the stopped profiles using the newly verified protection mode? Failed or interrupted changes leave them stopped. Successful restarts apply each profile's saved automatic recovery setting."
                 ),
             )
         else:

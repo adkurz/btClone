@@ -70,9 +70,9 @@ def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
 def recovery_text(o: MountObservation, _: Callable[[str], str]) -> str:
     """Report current-session authority, never a persisted previous-session flag."""
     return (
-        _("Automatic recovery is enabled for this session.")
+        _("Automatic recovery is active for this mount.")
         if o.automatic
-        else _("Automatic recovery is paused.")
+        else _("Automatic recovery is inactive for this mount.")
     )
 
 
@@ -97,6 +97,11 @@ def detail_text(
         "bytes": o.suppressed_bytes,
     }
     message += "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
+    message += "\n" + (
+        _("Automatic recovery is saved as enabled for this profile.")
+        if profile.automatic_recovery
+        else _("Automatic recovery is saved as disabled for this profile.")
+    )
     message += "\n" + recovery_text(o, _)
     if o.issue != Issue.NONE:
         message += "\n" + issue_text(o.issue, _)

@@ -938,6 +938,15 @@ cache reload. See [current update/recovery verification](MOUNT_RCLONE_UPDATE_VAL
 **Implement as one phase:**
 
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, manual retry/reset, and authentication/config failures that require user intervention.
+- Automatic recovery is an explicitly chosen, durable per-profile preference,
+  editable while mounted, stopped or awaiting retained-write review. Apply it to
+  each regular mount or confirmed resume without repeated activation. Each new
+  run has at most five attempts; automatic relaunches retain consumed attempts.
+  Saving the preference never starts a mount, adopts a process or authorizes
+  replay after a manager restart. Interrupted writes still require explicit
+  reviewed resume. Existing profiles default to disabled without rewriting or
+  migrating previous session flags. This user-directed revision (2026-10-20)
+  does not introduce Phase 8 startup/automount behavior.
 - App/rclone crash and restart reconciliation, PID reuse/ownership checks, stale target handling, suspended/offline sessions, full cache disk, and preserved VFS write-back state. Reconcile live manager-owned processes conservatively; never kill arbitrary rclone instances by name.
 - Safe external executable-change detection before new launches, invalidated capability/provider caches, compatibility re-probing, and explicit behavior when a configured binary disappears or becomes unsupported. Running mounts retain their current process identity; do not force a global restart.
   A supported update, after executable validation and fresh capability probes,

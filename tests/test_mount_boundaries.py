@@ -404,7 +404,7 @@ def test_profile_source_ids_and_referenced_deletion(configs, monkeypatch):
     with pytest.raises(OperationError, match="mount_busy"):
         service.save(item)
     with pytest.raises(OperationError, match="mount_input"):
-        service._profile("missing")
+        service.profile("missing")
 
 
 def test_mount_exit_policy_preserves_nonmount_cancellation():

@@ -1,5 +1,15 @@
 # Verification
 
+For saved automatic recovery, include `tests/test_mount_recovery_preference.py`,
+`tests/test_mount_recovery_details.py`, `tests/test_mount_menu_native.py`,
+`tests/test_mount_presets_native.py`, `tests/test_mount_native.py`,
+`tests/test_phase7_mounts.py` and `tests/test_phase7_native.py`. Verify stopped
+enable/disable, save/reopen, legacy defaults, five-attempt accounting, failed
+persistence, cancelled/accepted interrupted-write review after rebuilding the
+manager, exact retained payloads, maintenance and both languages. Keep the
+readiness, live-only retry and foreground Exit regressions in the selection.
+See [saved preference evidence](MOUNT_RECOVERY_PREFERENCE_VALIDATION.md).
+
 Use the exact uv lock on Windows x64. Run the documented quality, integration
 and packaging commands locally by hand. No hosted workflow is required.
 

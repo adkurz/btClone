@@ -1,4 +1,4 @@
-"""Serialized supervision: retry only an explicitly authorized same-session run."""
+"""Durable preferences authorize recovery only after a reviewed, owned launch."""
 
 import secrets
 import shutil
@@ -36,20 +36,45 @@ class MountSupervisor:
         return bool(self.authorized)
 
     def enable(self, identity: str) -> None:
-        """Explicit consent resets this run's budget, never another profile."""
+        """Save consent even when stopped; never launch or adopt a retained run."""
+        self.pause(identity)
+        self.service.store.set_automatic_recovery(identity, True)
         process = self.service.processes.get(identity)
-        if process is None or not process.alive():
-            raise OperationError(Issue.MOUNT_BUSY)
-        self.store.write(identity, RecoveryPolicy(True, True))
-        self.authorized[identity] = process.context
+        if process is not None and process.alive():
+            self.launched(identity)
+
+    def disable(self, identity: str) -> None:
+        """Revoke current authority even if persisting the preference fails."""
+        self.authorized.pop(identity, None)
         self.monotonic_due.pop(identity, None)
+        self.service.store.set_automatic_recovery(identity, False)
+        self.pause(identity)
 
     def launched(self, identity: str) -> None:
+        """Apply saved consent only to an actual new manager-owned launch.
+
+        Automatic relaunches retain their charged budget. A regular start (or
+        explicitly reviewed resume) opens a fresh run; reading a saved profile
+        after manager restart never calls this method and cannot replay writes.
+        """
         policy = self.store.read(identity)
+        process = self.service.processes.get(identity)
+        enabled = self.service.profile(identity).automatic_recovery
+        if enabled:
+            # Even an immediately exited child has this run's owned Popen handle.
+            if process is None or process.process is None:
+                raise OperationError(Issue.MOUNT_BUSY)
+            if identity not in self.authorized:
+                policy = RecoveryPolicy(True, True)
         self.store.write(identity, replace(policy, desired=True, issue=Issue.NONE))
+        if enabled and process is not None:
+            self.authorized[identity] = process.context
 
     def pause(self, identity: str, *, stopped: bool = False) -> None:
         """Persist before any stop, so a failed/forced stop cannot trigger replay."""
+        # Also revoke authority when the policy cannot be read or persisted.
+        self.authorized.pop(identity, None)
+        self.monotonic_due.pop(identity, None)
         policy = self.store.read(identity)
         self.store.write(
             identity,
@@ -60,8 +85,6 @@ class MountSupervisor:
                 due=0,
             ),
         )
-        self.authorized.pop(identity, None)
-        self.monotonic_due.pop(identity, None)
 
     def retry(
         self,
@@ -89,12 +112,15 @@ class MountSupervisor:
         if recover is not None and recover != retained:
             raise OperationError(Issue.MOUNT_RECOVERY)
         try:
-            return self.service.start(
+            result = self.service.start(
                 identity,
                 reset_cancel=reset_cancel,
                 recover=retained,
             )
+            return replace(result, automatic=identity in self.authorized)
         except Exception as exc:
+            self.authorized.pop(identity, None)
+            self.monotonic_due.pop(identity, None)
             issue = (
                 Issue.MOUNT_RECOVERY
                 if self.service.store.previous(identity)

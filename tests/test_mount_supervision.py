@@ -24,6 +24,9 @@ def supervised(workspace, monkeypatch):
     service = MagicMock()
     service.store = store
     service.profiles.return_value = (item,)
+    service.profile.side_effect = lambda identity: next(
+        p for p in store.profiles() if p.profile_id == identity
+    )
     context = SimpleNamespace(
         binding=SimpleNamespace(path=str(workspace / "config"), observation="same")
     )
@@ -357,10 +360,11 @@ def test_live_rc_backoff_and_manual_budget_reset(supervised):
     assert supervisor.retry(identity).pid == 123
     service.start.assert_not_called()
     process.alive.return_value = False
-    with pytest.raises(OperationError, match="mount_busy"):
-        supervisor.enable(identity)
+    supervisor.enable(identity)
+    assert not supervisor.pending()
     service.processes.clear()
-    with pytest.raises(OperationError, match="mount_busy"):
-        supervisor.enable(identity)
+    supervisor.enable(identity)
+    assert service.store.profiles()[0].automatic_recovery
+    assert not supervisor.pending()
     service.start.return_value = MountObservation(identity, MountState.MOUNTED)
     assert supervisor.retry(identity).state == MountState.MOUNTED

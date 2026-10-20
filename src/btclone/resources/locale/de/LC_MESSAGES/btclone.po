@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-20 09:56+0200\n"
+"POT-Creation-Date: 2026-10-20 13:14+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -400,7 +400,7 @@ msgstr "Konfigurations&aktionen..."
 msgid "Existing &remotes (names and backend types only)"
 msgstr "Vorhandene &Verbindungen (nur Namen und Verbindungstypen)"
 
-#: ui/config_dialog.py:108 ui/mounts_panel.py:154
+#: ui/config_dialog.py:108 ui/mounts_panel.py:159
 msgid "Remote"
 msgstr "Verbindung"
 
@@ -615,12 +615,14 @@ msgstr "Einhängungen nach Konfigurationsänderung neu starten"
 msgid ""
 "After a successful change, restart the stopped profiles using the newly "
 "verified protection mode? Failed or interrupted changes leave them "
-"stopped. Automatic recovery remains paused until you enable it again."
+"stopped. Successful restarts apply each profile's saved automatic "
+"recovery setting."
 msgstr ""
 "Nach erfolgreicher Änderung die beendeten Profile mit dem neu geprüften "
 "Schutzmodus wieder einhängen? Bei fehlgeschlagener oder unterbrochener "
-"Änderung bleiben sie beendet. Die automatische Wiederherstellung bleibt "
-"angehalten, bis Sie sie erneut aktivieren."
+"Änderung bleiben sie beendet. Erfolgreiche Neustarts übernehmen die "
+"gespeicherte Einstellung zur automatischen Wiederherstellung des "
+"jeweiligen Profils."
 
 #: ui/config_operations.py:197
 msgid "Rotate configuration password"
@@ -903,7 +905,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:364 ui/mounts_panel.py:91 ui/mounts_panel.py:110
+#: ui/mount_controller.py:388 ui/mounts_panel.py:91 ui/mounts_panel.py:115
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -998,8 +1000,8 @@ msgid "Enable automatic &recovery..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
 #: ui/frame.py:62
-msgid "&Pause automatic recovery"
-msgstr "Automatische Wiederherstellung &anhalten"
+msgid "&Disable automatic recovery"
+msgstr "Automatische Wiederherstellung &deaktivieren"
 
 #: ui/frame.py:67
 msgid "&Add...\tCtrl+N"
@@ -1902,46 +1904,60 @@ msgstr ""
 "Konfiguration den aktuellen Quellen-, Schutz- und "
 "Wiederherstellungsstatus."
 
-#: ui/mount_controller.py:224
+#: ui/mount_controller.py:231
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:226
+#: ui/mount_controller.py:233
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:265
+#: ui/mount_controller.py:272
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:267
+#: ui/mount_controller.py:274
 msgid ""
-"Allow up to five automatic restarts of this mount during this application"
-" session? Retained cached writes may be uploaded again and overwrite "
-"newer cloud changes; interrupted writes may be incomplete. Retries use "
-"the original target, cache and reviewed configuration, with increasing "
-"delays and jitter. Changed configuration, write errors, low disk space or"
-" an uncertain target require your review. A manager restart requires "
-"explicit resume. This resets the retry budget."
+"Save automatic recovery for this profile? It applies to the running mount"
+" and future regular mounts or confirmed resumes, with up to five attempts"
+" and increasing delays per run. Retained cached writes may overwrite "
+"newer cloud changes; interrupted writes may be incomplete. Changed "
+"configuration, write errors, low disk space or an uncertain target "
+"require review. After an application restart, interrupted mounts still "
+"require explicit resume. Enabling this setting never starts a stopped "
+"mount. This resets the running mount's retry budget."
 msgstr ""
-"Bis zu fünf automatische Neustarts dieser Einhängung während dieser "
-"Anwendungssitzung erlauben? Aufbewahrte Schreibvorgänge im Cache können "
-"erneut hochgeladen werden und neuere Änderungen in der Cloud "
-"überschreiben; unterbrochene Schreibvorgänge können unvollständig sein. "
-"Wiederholungen verwenden das ursprüngliche Ziel, den ursprünglichen Cache"
-" und die geprüfte Konfiguration mit zunehmenden, zufällig variierten "
-"Wartezeiten. Geänderte Konfigurationen, Schreibfehler, "
-"Speicherplatzmangel oder ein unklarer Zielzustand erfordern Ihre Prüfung."
-" Nach einem Neustart der Anwendung ist eine ausdrückliche Fortsetzung "
-"erforderlich. Das Wiederholungsbudget wird hiermit zurückgesetzt."
+"Automatische Wiederherstellung für dieses Profil speichern? Sie gilt für "
+"die laufende Einbindung sowie für künftiges reguläres Einhängen oder "
+"bestätigtes Fortsetzen. Pro Lauf sind bis zu fünf Versuche mit "
+"zunehmenden Wartezeiten erlaubt. Aufbewahrte Schreibvorgänge können "
+"neuere Änderungen in der Cloud überschreiben. Unterbrochene "
+"Schreibvorgänge können unvollständig sein. Bei geänderter Konfiguration, "
+"Schreibfehlern, wenig Speicherplatz oder einem unklaren Ziel ist eine "
+"Prüfung erforderlich. Nach einem Neustart der Anwendung müssen "
+"unterbrochene Einbindungen weiterhin ausdrücklich fortgesetzt werden. Das"
+" Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
+"Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:314
+#: ui/mount_controller.py:306 ui/mounts_panel.py:101
+msgid "Automatic recovery is saved as enabled for this profile."
+msgstr ""
+"Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
+"aktiviert."
+
+#: ui/mount_controller.py:308 ui/mounts_panel.py:103
+msgid "Automatic recovery is saved as disabled for this profile."
+msgstr ""
+"Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
+"deaktiviert."
+
+#: ui/mount_controller.py:333
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:316
+#: ui/mount_controller.py:335
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -1960,7 +1976,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:337
+#: ui/mount_controller.py:356
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -1968,7 +1984,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:362
+#: ui/mount_controller.py:386
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -1977,11 +1993,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:377
+#: ui/mount_controller.py:401
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:379
+#: ui/mount_controller.py:403
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -1994,11 +2010,11 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:406
+#: ui/mount_controller.py:430
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:408
+#: ui/mount_controller.py:432
 msgid ""
 "Force stop this mount? Changes that have not been uploaded may be lost. "
 "Locally cached files are kept for recovery."
@@ -2007,15 +2023,15 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:453
+#: ui/mount_controller.py:477
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:458
+#: ui/mount_controller.py:482
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:473
+#: ui/mount_controller.py:497
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2023,11 +2039,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:479
+#: ui/mount_controller.py:503
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:481
+#: ui/mount_controller.py:505
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2041,7 +2057,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:497
+#: ui/mount_controller.py:521
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2089,83 +2105,103 @@ msgstr "Übergeordneten &Ordner wählen..."
 msgid "Mount &mode"
 msgstr "Einbindungs&modus"
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:195
+#: ui/mount_form.py:98 ui/mounts_panel.py:200
 msgid "Fixed disk"
 msgstr "Festplatte"
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:197
+#: ui/mount_form.py:98 ui/mounts_panel.py:202
 msgid "Network drive"
 msgstr "Netzlaufwerk"
 
 #: ui/mount_form.py:101
+msgid "Automatic &recovery"
+msgstr "&Automatische Wiederherstellung"
+
+#: ui/mount_form.py:110
+msgid ""
+"Save automatic recovery for this profile. Each regular mount or confirmed"
+" resume allows up to five recovery attempts with increasing delays. "
+"Retained writes may overwrite newer cloud changes. After an application "
+"restart, interrupted mounts still require review; this setting does not "
+"mount profiles at startup."
+msgstr ""
+"Automatische Wiederherstellung für dieses Profil speichern. Jedes "
+"reguläre Einhängen oder bestätigte Fortsetzen erlaubt bis zu fünf "
+"Wiederherstellungsversuche mit zunehmenden Wartezeiten. Aufbewahrte "
+"Schreibvorgänge können neuere Änderungen in der Cloud überschreiben. Nach"
+" einem Neustart der Anwendung müssen unterbrochene Einbindungen weiterhin"
+" geprüft werden. Diese Einstellung hängt Profile beim Programmstart nicht"
+" automatisch ein."
+
+#: ui/mount_form.py:117
 msgid "VFS &preset"
 msgstr "VFS-&Voreinstellung"
 
-#: ui/mount_form.py:105
+#: ui/mount_form.py:121
 msgid "Conservative"
 msgstr "Konservativ"
 
-#: ui/mount_form.py:106
+#: ui/mount_form.py:122
 msgid "General purpose"
 msgstr "Allgemeine Verwendung"
 
-#: ui/mount_form.py:107
+#: ui/mount_form.py:123
 msgid "Read-only"
 msgstr "Schreibgeschützt"
 
-#: ui/mount_form.py:108
+#: ui/mount_form.py:124
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: ui/mount_form.py:112
+#: ui/mount_form.py:128
 msgid "VFS &cache mode"
 msgstr "VFS-&Cachemodus"
 
-#: ui/mount_form.py:115
+#: ui/mount_form.py:131
 msgid "Read-&only filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
-#: ui/mount_form.py:119
+#: ui/mount_form.py:135
 msgid "Private cache &directory (empty for application default)"
 msgstr "Privates Cache&verzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:123
+#: ui/mount_form.py:139
 msgid "Cache maximum size (MiB)"
 msgstr "Maximale Cachegröße (MiB)"
 
-#: ui/mount_form.py:124
+#: ui/mount_form.py:140
 msgid "Cache maximum age (seconds)"
 msgstr "Maximales Cachealter (Sekunden)"
 
-#: ui/mount_form.py:125
+#: ui/mount_form.py:141
 msgid "Minimum free disk space (MiB)"
 msgstr "Minimaler freier Speicherplatz (MiB)"
 
-#: ui/mount_form.py:126
+#: ui/mount_form.py:142
 msgid "Cache cleanup interval (seconds)"
 msgstr "Cachebereinigungsintervall (Sekunden)"
 
-#: ui/mount_form.py:127
+#: ui/mount_form.py:143
 msgid "Write-back delay (seconds)"
 msgstr "Verzögerung vor dem Hochladen (Sekunden)"
 
-#: ui/mount_form.py:128
+#: ui/mount_form.py:144
 msgid "Directory cache duration (seconds)"
 msgstr "Verzeichniscachedauer (Sekunden)"
 
-#: ui/mount_form.py:129
+#: ui/mount_form.py:145
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr "Pollingintervall der Verbindung (Sekunden; 0 deaktiviert)"
 
-#: ui/mount_form.py:130
+#: ui/mount_form.py:146
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr "Puffer je geöffneter Datei (MiB; maximal 1024)"
 
-#: ui/mount_form.py:131
+#: ui/mount_form.py:147
 msgid "Read ahead (MiB; full cache only)"
 msgstr "Vorauslesen (MiB; nur vollständiger Cache)"
 
-#: ui/mount_form.py:149
+#: ui/mount_form.py:165
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
@@ -2176,13 +2212,13 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:179
+#: ui/mount_form.py:195
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 "Wählen Sie den vorhandenen übergeordneten Ordner und ergänzen Sie im "
 "Zielpfad einen neuen Ordnernamen."
 
-#: ui/mount_form.py:250
+#: ui/mount_form.py:267
 msgid ""
 "Review the profile, target and numeric VFS settings. Folder targets "
 "require fixed disk mode. Values must be nonnegative integers; cache "
@@ -2193,7 +2229,7 @@ msgstr ""
 "sein; das Cachebereinigungsintervall muss mindestens eine Sekunde "
 "betragen."
 
-#: ui/mount_form.py:252
+#: ui/mount_form.py:269
 msgid "Invalid mount profile"
 msgstr "Ungültiges Einbindungsprofil"
 
@@ -2259,12 +2295,12 @@ msgid "Safe unmount cannot be confirmed yet."
 msgstr "Sicheres Aushängen kann noch nicht bestätigt werden."
 
 #: ui/mounts_panel.py:73
-msgid "Automatic recovery is enabled for this session."
-msgstr "Die automatische Wiederherstellung ist für diese Sitzung aktiviert."
+msgid "Automatic recovery is active for this mount."
+msgstr "Die automatische Wiederherstellung ist für diese Einbindung aktiv."
 
 #: ui/mounts_panel.py:75
-msgid "Automatic recovery is paused."
-msgstr "Die automatische Wiederherstellung ist angehalten."
+msgid "Automatic recovery is inactive for this mount."
+msgstr "Die automatische Wiederherstellung ist für diese Einbindung inaktiv."
 
 #: ui/mounts_panel.py:84
 #, python-format
@@ -2295,7 +2331,7 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:92 ui/mounts_panel.py:120 ui/remote_form.py:326
+#: ui/mounts_panel.py:92 ui/mounts_panel.py:125 ui/remote_form.py:326
 msgid "None"
 msgstr "Keine"
 
@@ -2320,7 +2356,7 @@ msgstr "Nicht unterstützt oder unbekannt"
 msgid "VFS cache directory: %(path)s"
 msgstr "VFS-Cacheverzeichnis: %(path)s"
 
-#: ui/mounts_panel.py:107
+#: ui/mounts_panel.py:112
 #, python-format
 msgid ""
 "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; "
@@ -2330,15 +2366,15 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:112 ui/option_input.py:67
+#: ui/mounts_panel.py:117 ui/option_input.py:67
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:114 ui/option_input.py:69
+#: ui/mounts_panel.py:119 ui/option_input.py:69
 msgid "No"
 msgstr "Nein"
 
-#: ui/mounts_panel.py:128
+#: ui/mounts_panel.py:133
 msgid ""
 "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent"
 " folder; folders require fixed disk mode. VFS presets fill the actual "
@@ -2368,7 +2404,7 @@ msgstr ""
 "erfordern gestoppte Einbindungen. Beim Beenden wird vor dem Stoppen "
 "aktiver Einbindungen nachgefragt."
 
-#: ui/mounts_panel.py:143
+#: ui/mounts_panel.py:148
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
@@ -2377,39 +2413,39 @@ msgstr ""
 "WinFsp wird nur zum Einhängen benötigt. Stoppen Sie aktive Einbindungen "
 "vor Konfigurationswechseln."
 
-#: ui/mounts_panel.py:148
+#: ui/mounts_panel.py:153
 msgid "&Mount profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:153 ui/remote_form.py:209 ui/remotes_panel.py:35
+#: ui/mounts_panel.py:158 ui/remote_form.py:209 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/mounts_panel.py:155
+#: ui/mounts_panel.py:160
 msgid "Mountpoint"
 msgstr "Einbindungspunkt"
 
-#: ui/mounts_panel.py:156
+#: ui/mounts_panel.py:161
 msgid "Mode"
 msgstr "Modus"
 
-#: ui/mounts_panel.py:157
+#: ui/mounts_panel.py:162
 msgid "Status"
 msgstr "Status"
 
-#: ui/mounts_panel.py:158
+#: ui/mounts_panel.py:163
 msgid "Write-back"
 msgstr "Schreibvorgänge"
 
-#: ui/mounts_panel.py:159
+#: ui/mounts_panel.py:164
 msgid "Autostart"
 msgstr "Autostart"
 
-#: ui/mounts_panel.py:192
+#: ui/mounts_panel.py:197
 msgid "Unavailable in active configuration"
 msgstr "In aktiver Konfiguration nicht verfügbar"
 
-#: ui/mounts_panel.py:200
+#: ui/mounts_panel.py:205
 msgid "Off"
 msgstr "Aus"
 
@@ -3553,3 +3589,42 @@ msgstr "Keine / beim Anbieter unbekannt"
 #~ "erfordern eine manuelle Wiederherstellung. "
 #~ "Cache und Wiederherstellungsdatensatz bleiben "
 #~ "erhalten; löschen Sie sie nicht."
+
+#~ msgid "&Pause automatic recovery"
+#~ msgstr "Automatische Wiederherstellung &anhalten"
+
+#~ msgid ""
+#~ "Allow up to five automatic restarts "
+#~ "of this mount during this application"
+#~ " session? Retained cached writes may "
+#~ "be uploaded again and overwrite newer"
+#~ " cloud changes; interrupted writes may "
+#~ "be incomplete. Retries use the original"
+#~ " target, cache and reviewed configuration,"
+#~ " with increasing delays and jitter. "
+#~ "Changed configuration, write errors, low "
+#~ "disk space or an uncertain target "
+#~ "require your review. A manager restart"
+#~ " requires explicit resume. This resets "
+#~ "the retry budget."
+#~ msgstr ""
+#~ "Bis zu fünf automatische Neustarts "
+#~ "dieser Einhängung während dieser "
+#~ "Anwendungssitzung erlauben? Aufbewahrte "
+#~ "Schreibvorgänge im Cache können erneut "
+#~ "hochgeladen werden und neuere Änderungen "
+#~ "in der Cloud überschreiben; unterbrochene "
+#~ "Schreibvorgänge können unvollständig sein. "
+#~ "Wiederholungen verwenden das ursprüngliche "
+#~ "Ziel, den ursprünglichen Cache und die"
+#~ " geprüfte Konfiguration mit zunehmenden, "
+#~ "zufällig variierten Wartezeiten. Geänderte "
+#~ "Konfigurationen, Schreibfehler, Speicherplatzmangel "
+#~ "oder ein unklarer Zielzustand erfordern "
+#~ "Ihre Prüfung. Nach einem Neustart der"
+#~ " Anwendung ist eine ausdrückliche "
+#~ "Fortsetzung erforderlich. Das Wiederholungsbudget"
+#~ " wird hiermit zurückgesetzt."
+
+#~ msgid "Automatic recovery is paused."
+#~ msgstr "Die automatische Wiederherstellung ist angehalten."

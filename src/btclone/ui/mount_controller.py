@@ -56,7 +56,7 @@ class MountController:
             "cancel": lambda event: service.cancel.set(),
             "retry": self.retry,
             "automatic": self.automatic,
-            "pause": self.pause,
+            "disable": self.disable,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(
@@ -109,9 +109,16 @@ class MountController:
             if key == "retry":
                 enabled = enabled and (active or (ready and self.owner.winfsp_ready))
             if key == "automatic":
-                enabled = enabled and active
-            if key == "pause":
-                enabled = enabled and bool(observation and observation.automatic)
+                # Also offer reactivation after a fault or manual health reset.
+                enabled = enabled and bool(
+                    profile
+                    and (
+                        not profile.automatic_recovery
+                        or (active and not observation.automatic)
+                    )
+                )
+            if key == "disable":
+                enabled = enabled and bool(profile and profile.automatic_recovery)
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["mount_" + key], enabled
             )
@@ -264,7 +271,7 @@ class MountController:
             self.owner.frame,
             self._("Enable automatic recovery"),
             self._(
-                "Allow up to five automatic restarts of this mount during this application session? Retained cached writes may be uploaded again and overwrite newer cloud changes; interrupted writes may be incomplete. Retries use the original target, cache and reviewed configuration, with increasing delays and jitter. Changed configuration, write errors, low disk space or an uncertain target require your review. A manager restart requires explicit resume. This resets the retry budget."
+                "Save automatic recovery for this profile? It applies to the running mount and future regular mounts or confirmed resumes, with up to five attempts and increasing delays per run. Retained cached writes may overwrite newer cloud changes; interrupted writes may be incomplete. Changed configuration, write errors, low disk space or an uncertain target require review. After an application restart, interrupted mounts still require explicit resume. Enabling this setting never starts a stopped mount. This resets the running mount's retry budget."
             ),
         ):
 
@@ -274,22 +281,34 @@ class MountController:
 
             self.owner.submit(
                 work,
-                self.completed,
+                lambda result: self.recovery_changed(result, enabled=True),
                 "mount",
+                failed=self.operation_failed,
             )
 
-    def pause(self, event: wx.Event | None = None) -> None:
+    def disable(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():
 
             def work() -> MountObservation:
-                self.service.supervisor.pause(profile.profile_id)
+                self.service.supervisor.disable(profile.profile_id)
                 return self.service.supervisor.inspect(profile.profile_id)
 
             self.owner.submit(
                 work,
-                self.completed,
+                lambda result: self.recovery_changed(result, enabled=False),
                 "mount",
+                failed=self.operation_failed,
             )
+
+    def recovery_changed(self, observation: MountObservation, *, enabled: bool) -> None:
+        """Report durable preference and effective authority as separate facts."""
+        message = (
+            self._("Automatic recovery is saved as enabled for this profile.")
+            if enabled
+            else self._("Automatic recovery is saved as disabled for this profile.")
+        )
+        self.view.status.set_text(message + "\n" + recovery_text(observation, self._))
+        self.reload()
 
     def resume(self, profile: MountProfile) -> None:
         """Review a fresh same-source configuration before explicit cache replay."""
@@ -349,8 +368,13 @@ class MountController:
     def start_failed(self, issue: Issue) -> None:
         """Release start-only actions and force an idle worker readback after errors."""
         self.starting = False
+        self.operation_failed(issue)
+
+    def operation_failed(self, issue: Issue) -> None:
+        """Reconcile retained launches and partially saved settings after failure."""
         # A failed launch can retain recovery data without any active process.
-        # Invalidate even a loaded list so ordinary polling observes that state.
+        # A preference can also be saved before a subsequent policy write fails.
+        # Invalidate the list so idle polling observes the actual durable state.
         self.loaded = False
         self.next_poll = 0.0
         self.view.status.set_text(issue_text(issue, self._))

@@ -10,12 +10,20 @@ native target/cache reservations and explicit interrupted-write review.
 ## Desired state and recovery authority
 
 A supplementary `recovery` table in the private mount database stores desired
-state, automatic policy, attempts consumed, next UTC deadline and a safe issue
+state, current run's automatic policy, attempts consumed, next UTC deadline and a safe issue
 code. It references profile UUIDs with foreign keys. Existing v1/v2 profile/run
 and optional cache observations retain their format and authority. The additive
 table requires no rewriting of profiles, settings or retained launch history.
 Malformed values fail closed. No password, RC token, PID or configuration dump
 is stored here.
+
+User-directed revision (2026-10-20): `MountProfile.automatic_recovery` stores the
+durable opt-in separately from current-run policy/authority. Missing JSON fields
+default to false without rewriting legacy profiles or promoting old session
+flags into durable consent. A dedicated write transaction reads the current
+validated profile and updates only this field with SQL UPDATE, preserving all
+other settings and launch/policy rows. It is permitted for active and retained
+profiles; general profile edits/deletion remain blocked by retained launches.
 
 An unreadable/full/corrupt policy store revokes in-memory automatic authority and
 publishes Needs user action with unknown write-back/readiness, retaining the owned
@@ -23,12 +31,14 @@ process handle. It never leaves previously sampled zero counters actionable or
 writes a replacement database to repair missing policy. Desired state is displayed
 as unknown when its persisted value cannot be read.
 
-Each explicitly enabled automatic-recovery session receives at most five retry
+Each regular mount or confirmed resume with the saved preference enabled receives at most five retry
 attempts. Delays are 5, 10, 20, 40 and 80 seconds plus 0–25 percent independent
 positive jitter. A monotonic deadline controls execution, while its UTC deadline
 is persisted for review. Clock changes, resume from sleep and missed polls never
 cause a catch-up batch. The attempt is committed before launch. Healthy samples
-do not replenish the budget. Reset is explicit and profile-specific.
+do not replenish the budget. Automatic relaunches retain consumed attempts;
+regular starts, confirmed resumes and explicit live reactivation reset only that
+profile's run budget. Saving the preference while stopped never starts a run.
 
 Only the current manager's in-memory authorization permits automatic replay.
 After a manager crash/restart, persisted intent is presented as Needs user action;
@@ -37,6 +47,12 @@ owned Popen handles and the Windows Job establish process ownership. No process
 is adopted, enumerated for termination or reopened by a persisted PID. The
 existing kill-on-close Job also covers manager crashes. A surviving/busy target
 or cache is refused by the real reservations and handle checks, never removed.
+The durable preference survives normal stop and manager restart, but authority
+is created only after a new owned process launch. Enabling a retained, exited
+profile saves consent for future reviewed launches without granting replay of
+its old run. Disabling revokes in-memory authority before persistence, so a
+failed database write cannot leave retries running against the user's request.
+The UI reports any failure; it does not claim the preference was saved.
 
 Retries can relaunch only an exited owned process. They preserve its exact
 retained target/cache and reviewed configuration binding. Supported executable
@@ -86,12 +102,16 @@ its independent-writer conflict checks, same-mode backups and credential
 generations. Failed/interrupted transactions never restart workloads. Successful
 changes rebuild launches from the verified new binding/protection mode. Plaintext
 launches have no old helper or unlock credential. Restart failures stay visible
-and manually recoverable; automatic recovery requires new explicit activation.
+and manually recoverable. Successful, explicitly requested restarts apply each
+profile's saved recovery preference using the new verified context. Stops and
+failed/interrupted maintenance revoke current authority while preserving that
+preference; no failed transaction restarts a workload.
 
 Active profile edits and source/remote mutations continue to defer while writers
-exist; settings are never silently applied to a live process. The GUI's existing
+exist; the sole exception is the independent recovery preference, which changes
+no mount arguments or target/cache identity. The GUI's existing
 serialized result delivery publishes exact configuration views before operation
-continuations, including failures. Native menus provide enable, pause and reviewed
+continuations, including failures. Native menus provide enable, disable and reviewed
 retry in both languages without focus theft or repeated modal fault reports.
 Remount uses the same launch/failure continuation as initial Mount. Protection
 maintenance also invalidates mount rows after an exception, ensuring a worker
@@ -119,9 +139,13 @@ maintenance scope does not block its own already-quiescent protection transactio
 This is an ownership signal, not a fabricated mounted state.
 
 Observations expose effective current-session recovery authority separately from
-desired mount intent. Enable/pause return a worker-backed readback, with localized
-enabled/paused feedback in operation status and Details. Pause availability uses
-that authority. Persisted enablement alone cannot appear active after a restart;
+desired mount intent and the profile's durable preference. Enable/disable return
+a worker-backed readback, with localized saved-preference and active/inactive
+feedback in operation status and Details. Disable is available whenever the
+saved preference is enabled, including stopped or fault-paused mounts. Enable
+also permits explicit reactivation after a fault/reset. The native profile
+checkbox exposes the same setting with a persistent label and retained-write
+warning. Persisted enablement alone cannot appear active after a restart;
 storage/source faults revoke the displayed authorization along with execution.
 
 The existing MountController retains its documented module-size exception: it

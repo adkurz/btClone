@@ -51,16 +51,23 @@ def test_background_fault_details_include_recovery_instructions(
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("automatic", [False, True])
+@pytest.mark.parametrize("saved", [False, True])
 def test_details_distinguish_desired_mount_from_automatic_authority(
-    language, automatic
+    language, automatic, saved
 ):
-    item = profile()
+    item = profile(automatic_recovery=saved)
     observation = MountObservation(
         item.profile_id, MountState.MOUNTED, desired=True, automatic=automatic
     )
     _ = Translation(language).gettext
     text = detail_text(item, observation, "C:/isolated-cache", _)
-    enabled = _("Automatic recovery is enabled for this session.")
-    paused = _("Automatic recovery is paused.")
+    enabled = _("Automatic recovery is active for this mount.")
+    paused = _("Automatic recovery is inactive for this mount.")
     assert (enabled in text) == automatic
     assert (paused in text) != automatic
+    assert (
+        _("Automatic recovery is saved as enabled for this profile.") in text
+    ) == saved
+    assert (
+        _("Automatic recovery is saved as disabled for this profile.") in text
+    ) != saved

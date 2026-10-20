@@ -62,10 +62,14 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
         configs, monkeypatch, mode, source, delay=10
     )
     identity = profile.profile_id
+    rebuilt = None
     try:
+        service.supervisor.enable(identity)
+        assert service.profiles()[0].automatic_recovery and not service.active()
+        assert not service.supervisor.pending()
         assert service.start(identity).ready
         process = service.processes[identity]
-        service.supervisor.enable(identity)
+        assert service.supervisor.pending()
         payload = b"Phase 7 retained write - exact content\x00\xff"
         (Path(process.target) / "pending.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
@@ -103,7 +107,83 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
         assert service.store.previous(identity) is None
         assert service.supervisor.store.read(identity).attempts == 1
         assert not service.supervisor.store.read(identity).desired
+        # A clean new manager keeps the preference without starting a mount.
+        rebuilt = MountService(config)
+        assert rebuilt.profiles()[0].automatic_recovery
+        assert not rebuilt.supervisor.inspect(identity).automatic
+        assert not rebuilt.active() and not rebuilt.supervisor.pending()
+        assert rebuilt.supervisor.retry(identity, recover=False).automatic
+        idle(rebuilt, identity)
+        assert rebuilt.supervisor.store.read(identity).attempts == 0
+        assert rebuilt.stop(identity, writers_closed=True).state == MountState.STOPPED
     finally:
+        if rebuilt is not None and rebuilt.active():
+            rebuilt.stop(identity, force=True)
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_saved_recovery_after_manager_restart_requires_review_before_replay(
+    configs, monkeypatch, mode, source
+):
+    config, service, profile, backend = fixture(
+        configs, monkeypatch, mode, source, delay=10
+    )
+    identity = profile.profile_id
+    rebuilt = None
+    try:
+        service.supervisor.enable(identity)
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        payload = b"Saved preference must not replay writes without review\x00\xff"
+        (Path(process.target) / "review.bin").write_bytes(payload)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if service.inspect(identity).writes.queued == 1:
+                break
+            time.sleep(0.1)
+        assert service.inspect(identity).writes.queued == 1
+        retained = service.store.previous(identity)
+        process.process.kill()
+        process.process.wait(timeout=5)
+        service.inspect(identity)
+        rebuilt = MountService(config)
+        for _ in range(3):
+            observation = rebuilt.supervisor.inspect(identity)
+            assert observation.state == MountState.NEEDS_ACTION
+            assert observation.retained and not observation.automatic
+            assert not rebuilt.active() and not rebuilt.supervisor.pending()
+            assert not (backend / "review.bin").exists()
+        rebuilt.supervisor.enable(identity)  # A saved toggle is never resume consent.
+        assert not rebuilt.supervisor.pending() and not rebuilt.active()
+        with pytest.raises(OperationError, match="mount_recovery"):
+            rebuilt.supervisor.retry(identity, recover=False)
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                target_free(retained[0])
+                if cache_open_files(Path(retained[1])) is not False:
+                    raise OperationError(observation.issue)
+                break
+            except OperationError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.1)
+        # The native tests cover cancelled/accepted review; this is its reviewed
+        # worker operation, using current configuration and exact retained paths.
+        result = rebuilt.supervisor.retry(identity, recover=True)
+        assert result.ready and result.automatic
+        assert rebuilt.store.previous(identity) == retained
+        idle(rebuilt, identity)
+        assert (backend / "review.bin").read_bytes() == payload
+        assert rebuilt.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert rebuilt.profiles()[0].automatic_recovery
+    finally:
+        if rebuilt is not None and rebuilt.active():
+            rebuilt.stop(identity, force=True)
         if service.active():
             service.stop(identity, force=True)
 
@@ -157,6 +237,7 @@ def test_protection_change_blocks_open_writes_then_rebuilds_launch(
         )
         assert view.state == ConfigState.READY
         assert len(results) == 1 and results[0].ready
+        assert service.supervisor.pending()
         process = service.processes[identity]
         assert process.context.binding.observation.protection == target_mode
         assert ("--password-command" in process.process.args) == (

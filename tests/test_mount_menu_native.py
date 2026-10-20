@@ -1,5 +1,6 @@
 """Native mount context menus expose only applicable operations in both languages."""
 
+from dataclasses import replace
 from logging import Logger
 from threading import Event
 from types import SimpleNamespace
@@ -169,6 +170,8 @@ def test_context_actions_follow_runtime_availability(
     enabled = set(enabled)
     if not pid and not busy:
         enabled.add("retry")
+    if not busy:
+        enabled.add("automatic")
     if state is not None:
         ui.view.observations[profile.profile_id] = MountObservation(
             profile.profile_id, state, pid=pid, ready=ready, rc=rc, issue=issue
@@ -217,8 +220,13 @@ def test_context_actions_follow_runtime_availability(
 
 @pytest.mark.parametrize("state", [MountState.RECOVERING, MountState.NEEDS_ACTION])
 @pytest.mark.parametrize("automatic", [False, True])
-def test_pending_recovery_can_be_paused_and_requires_review(menu_ui, state, automatic):
+def test_pending_recovery_can_be_disabled_and_requires_review(
+    menu_ui, state, automatic
+):
     ui, owner, profile, captured = menu_ui
+    ui.render(((replace(profile, automatic_recovery=automatic),), ()))
+    ui.view.table.Select(0)
+    ui.view.table.Focus(0)
     ui.view.observations[profile.profile_id] = MountObservation(
         profile.profile_id,
         state,
@@ -229,10 +237,24 @@ def test_pending_recovery_can_be_paused_and_requires_review(menu_ui, state, auto
     )
     ui.context(wx.ContextMenuEvent())
     actual = {identity for identity, available, _ in captured if available}
-    assert (owner.frame.actions["mount_pause"] in actual) == automatic
+    assert (owner.frame.actions["mount_disable"] in actual) == automatic
     assert owner.frame.actions["mount_retry"] in actual
     assert owner.frame.actions["mount_edit"] not in actual
     assert owner.frame.actions["mount_delete"] not in actual
+
+
+@pytest.mark.parametrize("pid", [None, 123])
+def test_saved_preference_can_be_disabled_while_stopped_or_paused(menu_ui, pid):
+    ui, owner, profile, captured = menu_ui
+    item = replace(profile, automatic_recovery=True)
+    observation = MountObservation(item.profile_id, pid=pid)
+    ui.render(((item,), (observation,)))
+    ui.view.table.Select(0)
+    ui.view.table.Focus(0)
+    ui.context(wx.ContextMenuEvent())
+    enabled = {identity for identity, available, _ in captured if available}
+    assert owner.frame.actions["mount_disable"] in enabled
+    assert (owner.frame.actions["mount_automatic"] in enabled) == bool(pid)
 
 
 def test_mount_tab_uses_menus_without_action_buttons(menu_ui):

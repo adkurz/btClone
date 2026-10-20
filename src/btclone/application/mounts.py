@@ -127,7 +127,8 @@ class MountService:
             raise OperationError(Issue.MOUNT_BUSY)
         self.store.save(profile)
 
-    def _profile(self, identity: str) -> MountProfile:
+    def profile(self, identity: str) -> MountProfile:
+        """Read one validated durable profile on the serialized worker."""
         result = next((p for p in self.profiles() if p.profile_id == identity), None)
         if result is None:
             raise OperationError(Issue.MOUNT_INPUT)
@@ -180,7 +181,7 @@ class MountService:
         if WindowsDependencies(self.cancel).winfsp().state != State.READY:
             raise OperationError(Issue.MOUNT_DEPENDENCY)
         self.revalidate_executable()
-        profile = self._profile(identity)
+        profile = self.profile(identity)
         binding, definitions, remotes = self.remotes.snapshot()
         if binding.config_id != profile.config_id:
             raise OperationError(Issue.CONFIG_CONTEXT)
@@ -262,6 +263,8 @@ class MountService:
                     return self.inspect(identity)
                 if self.cancel.wait(0.1):
                     # A live launch may already accept writes: keep it owned.
+                    # Cancellation must not leave saved recovery armed for it.
+                    self.supervisor.pause(identity)
                     return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
             if process.alive():
                 return self._update(identity, MountState.DEGRADED, Issue.TIMEOUT)

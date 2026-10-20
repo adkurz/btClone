@@ -106,10 +106,12 @@ def test_preflight_blocks_before_process_creation(configs, monkeypatch, failure)
         "changed_before_launch",
     ],
 )
+@pytest.mark.parametrize("automatic", [False, True])
 def test_partial_launch_owns_uncertainty_and_never_silently_retries(
-    configs, monkeypatch, failure
+    configs, monkeypatch, failure, automatic
 ):
     service, item, binding = arranged(configs, monkeypatch)
+    service.store.set_automatic_recovery(item.profile_id, automatic)
     child = MagicMock()
     child.process = (
         None
@@ -118,6 +120,7 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
     )
     child.alive.return_value = failure in {"live_error", "timeout", "cancel"}
     child.target = item.target
+    child.context = SimpleNamespace(binding=binding)
     child.suppressed = 0
     child.rc_verified = False
     child.filesystem_ready.return_value = False
@@ -157,6 +160,15 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
         assert service.active()
         child.dispose.assert_not_called()
         service.reservations.pop(item.profile_id).close()
+    if failure == "cancel":
+        assert service.profile(item.profile_id).automatic_recovery == automatic
+        assert not service.supervisor.pending()
+        assert not service.supervisor.store.read(item.profile_id).automatic
+    if failure == "early_exit":
+        # Popen really launched in this run; a fast child exit is recoverable,
+        # unlike merely toggling a retained profile after manager restart.
+        assert service.supervisor.pending() == automatic
+        assert service.supervisor.store.read(item.profile_id).attempts == 0
 
 
 def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(

@@ -1,5 +1,20 @@
 # Changelog
 
+## Saved automatic recovery — 2026-10-20
+
+- Save automatic recovery per mount profile, including while unmounted or awaiting
+  interrupted-write review. Expose the choice in the native profile dialog and
+  English/German main/context menus; distinguish saved choice from active recovery.
+- Apply it on each regular mount or confirmed resume without repeated activation.
+  Preserve it through clean stops and application restarts, retain the five-attempt
+  budget across automatic restarts, and keep explicit review before replay after
+  a manager restart. Disabling persists the choice and revokes current retries.
+- Preserve existing profile settings and all retained launch/cache records. Legacy
+  profiles stay disabled until opted in. Startup/automount remains outside Phase 7.
+- Revoke current recovery on start cancellation or policy-storage failure without
+  forgetting the saved choice. Read back partial preference saves after errors
+  so the native UI cannot leave stale activation state actionable.
+
 ## Mount readiness recovery — 2026-10-20
 
 - Treat a missing mount filesystem as an actionable verification fault even when

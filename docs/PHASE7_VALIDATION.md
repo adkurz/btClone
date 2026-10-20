@@ -1,5 +1,19 @@
 # Phase 7 verification
 
+## Saved recovery preference revision — 2026-10-20
+
+The user approved durable per-profile recovery, including unmounted editing and
+automatic application to regular mounts/confirmed resumes. Saving alone cannot
+launch or replay interrupted writes; manager restart still requires review.
+See [current revision evidence](MOUNT_RECOVERY_PREFERENCE_VALIDATION.md) for actual
+checks and remaining manual/package acceptance. The final quick gate passed
+989 fast and 234 focused cases. The full run returned 1,757 passed, one existing
+SFTP temporary-directory cleanup failure and one native-link skip; both isolated
+counterchecks of the SFTP case pass, but its original native trigger remains
+unproven. Coverage thresholds and the separately invoked dependency audit pass.
+This revision has no unconditional full-gate/next-phase acceptance. Earlier dated
+evidence below retains its original source and UI scope. Phase 8 is not started.
+
 ## Readiness correction and user acceptance — 2026-10-20
 
 The user reports green Phase 7 NVDA and acceptance tests, superseding the
