@@ -1,5 +1,21 @@
 # Phase 7 verification
 
+## Readiness correction and user acceptance — 2026-10-20
+
+The user reports green Phase 7 NVDA and acceptance tests, superseding the
+historical pending statements for that reported scope. The subsequent code audit
+found an issue-free Degraded path for responsive RC with a missing filesystem.
+The focused correction and its actual verification are tracked in
+[readiness recovery evidence](MOUNT_READINESS_VALIDATION.md). Verification of the
+correction passed: all 15 new cases and the unchanged full quality gate with
+**1,712 passed, one native-link skip in 6,197.69s**, **94.92%** whole-source coverage
+and every required non-UI module >=95%. Static/catalog/security checks and the
+dependency audit passed. Phase 7 implementation is complete; the audit's readiness
+blocker is corrected. Phase 8 is not started. Specific unreported manual scenarios
+and fresh package/manual acceptance of the correction are not inferred.
+
+## Historical final Phase 7 baseline — 2026-10-19
+
 Status: **Implementation complete — acceptance pending**. The final focused
 checks, fresh package and unchanged full quality gate passed on 2026-10-19.
 The remaining new manual/disposable-environment acceptance is listed below.
@@ -9,7 +25,7 @@ Current local versions: CPython 3.15.0 x64, wxPython 4.3.2, external rclone
 1.75.2 and WinFsp runtime 2.1.25156.0. The lockfile is unchanged. Work started
 on 2026-10-18 and continued on 2026-10-19 (Europe/Berlin).
 
-## Current automated evidence
+## Historical automated evidence — 2026-10-19 baseline
 
 | Check | Actual result / evidence |
 |---|---|
@@ -35,7 +51,7 @@ for `btclone.application.mount_supervision`, `btclone.application.mount_maintena
 `btclone.domain.mount_recovery` and `btclone.infrastructure.mount_recovery_store`.
 The complete gate independently measures the entire production inventory.
 
-## Current final-source package
+## Historical final-source package — 2026-10-19 baseline
 
 ```powershell
 uv run --locked python scripts/package.py --smoke --output-dir dist/phase7-policy-state-2026-10-19

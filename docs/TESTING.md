@@ -24,7 +24,13 @@ and both protection modes. Native recovery tests cover English/German consent,
 pause/retry and focus. Keep the unchanged full gate and package smoke as separate
 phase evidence. See [recorded checks and physical/manual limits](PHASE7_VALIDATION.md).
 Add `tests/test_phase7_outages.py` for real HTTP 401/503 upload failures and
-recovery in both protection modes. Add `tests/test_mount_live_retry.py`,
+recovery in both protection modes. Add `tests/test_mount_readiness.py` for a
+responsive RC endpoint with a missing filesystem: bounded health checks,
+monotonic timing, fault retention, explicit reset and real retained-payload
+verification across all configuration sources and both protection modes. Its
+real-mount matrix injects only a readiness-probe failure; it does not establish
+physical WinFsp volume loss or suspend/reboot acceptance.
+Add `tests/test_mount_live_retry.py`,
 `tests/test_mount_maintenance_consent.py`, `tests/test_mount_exit_safety.py` and
 `tests/test_mount_workload_native.py` for queued-action consent and launch-lifetime
 boundaries, including actual retained-payload readback. Run native suites and package smoke serially

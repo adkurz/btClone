@@ -225,7 +225,13 @@ class MountSupervisor:
                     retry_attempts=attempts,
                     retry_at=policy.due,
                 )
-            if policy.due or policy.issue != Issue.NONE:
+            # Only a verified healthy mount may clear a previous health fault;
+            # a responsive RC endpoint must not erase an unresolved timeout.
+            if (
+                result.ready
+                and issue == Issue.NONE
+                and (policy.due or policy.issue != Issue.NONE)
+            ):
                 self.store.write(identity, replace(policy, due=0, issue=Issue.NONE))
                 self.monotonic_due.pop(identity, None)
             return replace(

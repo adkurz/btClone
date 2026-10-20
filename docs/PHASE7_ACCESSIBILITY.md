@@ -37,7 +37,10 @@ languages, cancelled/accepted recovery, pause, preserved row focus, menu parity
 and blocked editing/removal for retained runs. Those tests establish native event
 delivery, not manual screen-reader acceptance.
 
-New manual acceptance remains to be recorded for physical keyboard navigation,
-NVDA/JAWS reading of retry/space/stale states and maintenance confirmations,
-German text expansion, scaling/high contrast and the packaged application. The
-user's Phase 6 acceptance is retained separately. See [current verification](PHASE7_VALIDATION.md).
+The user reported green Phase 7 NVDA and acceptance tests on 2026-10-20. Specific
+unreported JAWS, scaling/high-contrast or disposable-environment scenarios are
+not inferred. The subsequent readiness correction reuses the existing translated
+verification error, textual states, retry counts, Details and review action;
+it introduces no controls, strings, focus changes or new announcements. Fresh
+manual/package acceptance of that correction is separate from the user's earlier
+report. See [current verification](PHASE7_VALIDATION.md).

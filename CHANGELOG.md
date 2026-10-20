@@ -1,5 +1,14 @@
 # Changelog
 
+## Mount readiness recovery — 2026-10-20
+
+- Treat a missing mount filesystem as an actionable verification fault even when
+  authenticated RC remains responsive. Apply the existing five-attempt health
+  budget and backoff without restarting a live process or discarding its cache.
+- Clear previous health faults only after verified filesystem recovery. Add
+  regression coverage for exhausted retries, clock changes, explicit reset and
+  retained writes across all configuration sources and both protection modes.
+
 ## Mount status wording — 2026-10-20
 
 - Explain that upload status is checked when mounting an inactive profile,

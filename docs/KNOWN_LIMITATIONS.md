@@ -1,8 +1,12 @@
 # Known limitations
 
 Phase 6 acceptance was confirmed by the user on 2026-10-18, superseding the
-historical pending statements below. Phase 7 evidence and outstanding manual
-scenarios are recorded in [its validation report](PHASE7_VALIDATION.md).
+historical pending statements below. The user reported green Phase 7 NVDA and
+acceptance tests on 2026-10-20; unreported scenario details are not inferred.
+Phase 7 evidence and the subsequent focused readiness correction are recorded
+in [its validation report](PHASE7_VALIDATION.md) and
+[readiness evidence](MOUNT_READINESS_VALIDATION.md). Fresh manual/package
+verification of that correction remains separate from the earlier acceptance.
 Automatic recovery is explicitly enabled, limited to five attempts in the current
 manager session and never adopts an unknown process. A manager restart requires
 reviewed resume. Backend write failures conservatively need user action because

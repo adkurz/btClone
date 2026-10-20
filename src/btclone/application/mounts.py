@@ -336,7 +336,14 @@ class MountService:
                 if process.filesystem_ready()
                 else MountState.DEGRADED
             )
-            return self._update(identity, state, writes=writes)
+            # RC health alone does not establish an available filesystem. Keep
+            # this fault actionable and eligible for bounded live health retries.
+            return self._update(
+                identity,
+                state,
+                Issue.NONE if state == MountState.MOUNTED else Issue.MOUNT_START,
+                writes,
+            )
         except OperationError as exc:
             return self._update(identity, MountState.DEGRADED, exc.issue)
 

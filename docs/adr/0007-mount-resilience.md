@@ -49,6 +49,15 @@ v1/v2 runs, without a historical definition/token fingerprint requirement.
 Live RC/readiness faults receive bounded health retries when automatic recovery
 is enabled. Failed observations clear readiness/control/write-back claims while
 waiting. The existing process is never killed to repair network/RC trouble.
+Readiness correction (2026-10-20): successful RC reads with an unverified
+filesystem report the existing `MOUNT_START` issue, rather than an issue-free
+degraded state. They therefore enter the same bounded live-health policy. Stored
+health faults/deadlines are cleared only when both filesystem readiness and the
+current health result are verified, preserving consumed attempts. Exhaustion
+requires explicit health retry/reset; neither a recovered probe alone nor a new
+manager session silently replenishes or authorizes recovery. Real-mount tests
+inject only the readiness probe fault while preserving the owned process, real
+RC/VFS counters, retained launch and exact backend payload.
 Unknown backend failures cannot be reliably classified as authentication versus
 network errors from the safe RC counters. Failed writes therefore require user
 action instead of a speculative restart. Local cache free space is measured;

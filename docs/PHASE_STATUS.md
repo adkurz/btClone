@@ -1,5 +1,25 @@
 # Phase status
 
+## Phase 7 readiness recovery correction — 2026-10-20
+
+The user reports green Phase 7 NVDA and acceptance tests. A subsequent code audit
+found missing bounded health checks when RC responded but the filesystem was not
+ready. The correction now reports the existing verification fault and clears
+stored health faults only after verified readiness. It preserves the owned live
+process, cache and retained launch; no automatic live restart is introduced.
+All 15 new readiness cases passed, including six real source/protection cases
+with exact retained-payload verification. The final quick gate passed 957 fast
+cases and 70 focused recovery/workload cases (overlapping counts), plus static,
+531-message catalog and security checks. The unchanged full gate passed with
+**1,712 passed, one native-link skip in 6,197.69s (1:43:17)**; whole-source coverage
+is **7,680/8,091 (94.92%)**, with every required non-UI module >=95%. Static,
+catalog, Bandit (zero medium/high) and dependency-audit checks passed. See
+[readiness evidence](MOUNT_READINESS_VALIDATION.md). Phase 7 implementation is
+complete and the audit's readiness blocker is corrected. The user's earlier
+manual acceptance is retained; new package/manual checks of this correction were
+not run. Historical dated acceptance statements below retain their original
+scope. Phase 8 is not started.
+
 ## Mount status wording corrected — 2026-10-20
 
 Inactive profiles without live counters, including retained profiles after a
@@ -1157,7 +1177,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 4. Dynamic remote management | Complete — agreed acceptance; A1 resolved | A1 follow-up: 867 passed/1 privileged-link skip; Ruff/Pyright/Babel/policy/coverage/Bandit/audit passed; 93.15% overall, every non-UI module >=95% | Real 69-provider rclone 1.75.2 CRUD, all source/protection modes, WebDAV/FTP/SFTP/key/TLS/SSH fixtures, continuation and recoverable failures | A1 follow-up: 420 messages validated; native forms both languages | NVDA accepted by user on 2026-10-14; unrecorded JAWS/scaling/high contrast remain separate | Fresh Onedir; language/catalog/config/helper gates and four cold remote/UUID probes passed | A1 resolved; manual release gates unrun; independent writers must stop | [A1 correction](WRAPPER_TRUST_VALIDATION.md), [historical validation](PHASE4_VALIDATION.md), [accessibility](PHASE4_ACCESSIBILITY.md), [ADR](adr/0004-dynamic-remotes.md) |
 | 5. Crypt, OAuth, and dependent remotes | Complete — agreed development-phase acceptance | Final full gate: 1,130 passed/1 privileged-link skip; Ruff/Pyright/policy/catalogs/coverage/Bandit/audit passed; 93.17% overall, every required non-UI module >=95%. Focused: 649 fast and 29 native under coverage passed (overlapping selections) | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP/WebDAV/OAuth fixtures; user confirmed real-account sign-in/cancel/reauthorization/token renewal | 422 messages validated/compiled; English/German native workflows in both protection modes passed | Confirmed green by user on 2026-10-16 | Retained 1,982-file Onedir check passed; this follow-up changes tests/docs only and does not claim a fresh build | Test blocker cleared; exact historical Win32 focus trigger unproven, with failure-only metadata retained; deferred release checks remain separate | [Native follow-up](NATIVE_TEST_STABILITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
 | 6. Real mounting and safe unmounting | Accepted by user on 2026-10-18 | Historical full gate: 1,564 passed, one privileged-link skip; 94.67% overall, each required module >=95%; static/catalog/security gates passed | Historical real local/WebDAV/Crypt, restart and supported-update evidence retained | Native English/German and previous catalogs verified | User-confirmed acceptance | Historical package evidence retained; fresh Phase 7 package tracked separately | User reports acceptance tests passed; unrecorded scenario details are not invented | [Historical full gate](FULL_GATE_VALIDATION_2026-10-18.md), [validation](PHASE6_VALIDATION.md), [ADR](adr/0006-real-mounts.md) |
-| 7. Mount resilience and runtime reconciliation | Implementation complete — acceptance pending | Full gate: 1,687 passed, one privileged-link skip; 94.92% overall, each required module >=95%; four new core modules 238/238 statements | Real crash/exact-payload, workload/Exit, maintenance and 401/503 recovery passed; restart/update regressions retained | 530 German messages; native EN/DE focus/input/recovery checks passed | New manual Phase 7 scenarios pending | Final-source onedir smoke passed: 1,982 files, two normal and three catalog-recovery starts, real helper/config probes | New manual/disposable-volume/suspend/reboot/package acceptance; privileged-link success path | [Validation](PHASE7_VALIDATION.md), [accessibility](PHASE7_ACCESSIBILITY.md), [ADR](adr/0007-mount-resilience.md) |
+| 7. Mount resilience and runtime reconciliation | Implementation complete; user acceptance reported; readiness audit blocker corrected | Current full gate: 1,712 passed, one native-link skip; 94.92% overall, each required module >=95%; static/catalog/security/audit gates passed | Real crash/exact-payload, workload/Exit, maintenance, 401/503 and six new readiness source/protection cases passed; restart/update regressions retained | 531 German messages; native EN/DE focus/input/recovery checks passed | User reports green NVDA and acceptance on 2026-10-20; no new manual correction run claimed | Historical onedir smoke/helper evidence retained; artifact predates the readiness correction | Fresh package/manual correction checks not rerun; native-link success path unverified | [Validation](PHASE7_VALIDATION.md), [readiness correction](MOUNT_READINESS_VALIDATION.md), [accessibility](PHASE7_ACCESSIBILITY.md), [ADR](adr/0007-mount-resilience.md) |
 | 8. Desktop integration and 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 7; all blocking 1.0 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-8--desktop-integration-diagnostics-and-accepted-10-release) |
 | 9. Transfers and destructive-operation safety | Not started | Not run | Not run | Not implemented | Not run | Not run | Accepted Phase 8 unless an earlier development branch is explicitly authorized | [Plan](IMPLEMENTATION_PLAN.md#phase-9--real-transfers-previews-and-destructive-operation-safety) |
 | 10. Scheduling, maintenance, and 1.5 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 9; signing and blocking 1.5 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-10--scheduling-controlled-maintenance-and-accepted-15-release) |
