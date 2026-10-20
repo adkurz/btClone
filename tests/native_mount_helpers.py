@@ -1,0 +1,139 @@
+"""Isolated real mount UI setup and serialized fixture I/O for native tests."""
+
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from unittest.mock import create_autospec
+
+import pytest
+import wx
+from test_live_configuration import token as oauth_token
+from test_native import pump
+from test_phase5_remotes import ready
+
+from btclone.application.configurations import ConfigBindingService
+from btclone.application.mounts import MountService
+from btclone.application.remotes import RemoteService
+from btclone.application.services import PreferencesService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, Language
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.config_dialog import confirmation
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+
+# All source/protection pairs, with both languages for each source and protection.
+# Pure form checks exercise each language separately without launching rclone.
+MOUNT_CASES = (
+    (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
+    (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.ENCRYPTED, Language.GERMAN),
+    (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
+    (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED, Language.GERMAN),
+    (ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT, Language.GERMAN),
+    (
+        ConfigSourceMode.MANAGED_PRIVATE,
+        ConfigProtectionMode.ENCRYPTED,
+        Language.ENGLISH,
+    ),
+)
+
+
+@dataclass
+class NativeMount:
+    """Own one test's configuration, real processes, frame and result capture."""
+
+    app: wx.App
+    config: ConfigBindingService
+    remotes: RemoteService
+    mounts: MountService
+    owner: Controller
+    backend: Path
+    root: Path
+    errors: list[Issue]
+    details: list[str]
+    confirmed: list[str]
+
+    def read_on_worker[T](self, work: Callable[[], T]) -> T:
+        """Run fixture I/O through the real worker while native events run."""
+        gui_thread = threading.get_ident()
+        found: list[T] = []
+
+        def checked() -> T:
+            assert threading.get_ident() != gui_thread
+            return work()
+
+        self.owner.submit(checked, found.append, "configuration")
+        pump(self.app, lambda: not self.owner.busy)
+        assert len(found) == 1 and not self.errors
+        return found[0]
+
+
+@pytest.fixture
+def native_mount(configs, monkeypatch, language, mode, source):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    command(
+        config.context(config.repository.active()),
+        ("config", "update", "disk", "token", oauth_token()),
+        config.cancel,
+    )
+    config.reload()
+    backend = root / "content"
+    backend.mkdir()
+    mounts = MountService(config)
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(config.cancel)
+    )
+    preferences.select(config.executable.path)
+    logger = activity_logger(root / "state")
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(
+        frame,
+        preferences,
+        logger,
+        config.cancel,
+        (),
+        configurations=config,
+        mounts=mounts,
+    )
+    state = NativeMount(app, config, remotes, mounts, owner, backend, root, [], [], [])
+    owner.error = state.errors.append
+    monkeypatch.setattr(
+        "btclone.ui.mount_controller.show_details",
+        lambda *args: state.details.append(args[-1]),
+    )
+
+    def consent(parent, title, message):
+        state.confirmed.append(title)
+        return True
+
+    monkeypatch.setattr(
+        "btclone.ui.mount_controller.confirmation",
+        create_autospec(confirmation, side_effect=consent),
+    )
+    try:
+        frame.Show()
+        app.Yield()
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        owner.mounts.next_poll = float("inf")
+        owner.start()
+        pump(app, lambda: not owner.busy and owner.remotes.ready)
+        yield state
+    finally:
+        try:
+            if mounts.active():
+                mounts.stop(next(iter(mounts.processes)), force=True)
+        finally:
+            if not owner.closing:
+                owner._dispose()
+            app.Yield()
+            app.Destroy()
+            for handler in logger.handlers:
+                handler.close()

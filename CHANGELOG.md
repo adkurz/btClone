@@ -1,5 +1,15 @@
 # Changelog
 
+## Focused native mount tests — 2026-10-20
+
+- Separate source-independent English/German form, label, target, preset and
+  modal Save checks from real mount controller workflows.
+- Run the real lifecycle once per source/protection pair, assigning languages
+  to retain every source/language and protection/language pair. Preserve worker,
+  refresh/conflict, safe-stop, stale-editor, redaction, remount and Exit assertions;
+  enforce the selection contract with a fast regression. Production behavior,
+  security rules, catalogs and phase acceptance are unchanged.
+
 ## Automatic mount configuration refresh — 2026-10-20
 
 - Resolve safe live configuration changes through fresh rclone validation and

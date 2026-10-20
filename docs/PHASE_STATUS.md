@@ -1,5 +1,19 @@
 # Phase status
 
+## Focused native mount matrix — 2026-10-20
+
+The user-directed test-only change separates English/German form checks from
+real mount lifecycles. All six source/protection pairs remain; the assigned
+languages also cover every source/language and protection/language pair.
+The quick gate passed **1,154 fast and nine selected cases** (one overlapping
+selection-contract test); the selected layer took **183.16s**. All 49 lifecycle
+assertions remain, including the focus check that failed once in the unchanged
+twelve-case baseline and passed in the new selection. Its historical trigger
+is unestablished. See [selection and measured evidence](TESTING.md#focused-native-mount-matrix).
+No production, security, accessibility or catalog behavior changed. Full coverage,
+dependency audit, package and physical keyboard/NVDA/JAWS acceptance were not
+rerun; existing phase acceptance limits remain and Phase 8 is not started.
+
 ## Automatic safe configuration refresh — 2026-10-20
 
 The user-directed follow-up automatically attempts read-only reconciliation

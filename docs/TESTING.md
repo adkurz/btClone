@@ -1,5 +1,69 @@
 # Verification
 
+## Focused native mount matrix
+
+For the mount form and real controller lifecycle, select both files:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mount_form_native.py tests/test_mount_native.py
+```
+
+`test_mount_form_native.py` checks native labels, initial focus, target/mode
+constraints, presets and a real modal Save separately in English and German,
+without external processes. These controls consume remote identity and locale;
+they do not consume configuration source or protection mode.
+
+`test_mount_native.py` retains real profile creation, worker delivery, token
+refresh, conflicting edits, safe problem-action stop, stale-editor rejection,
+Details redaction, remount and graceful Exit for every source/protection pair.
+The language assignment covers every source/language and protection/language
+pair without repeating the entire lifecycle in both languages for each pair:
+
+| Configuration source | Plaintext | Encrypted |
+|---|---|---|
+| Rclone default | English | German |
+| Explicit path | English | German |
+| Managed private | German | English |
+
+A fast selection-contract test rejects missing pairs or duplicate lifecycle
+cases. Focus checks and real worker/process/credential behavior remain enabled.
+Source/protection-specific integration suites and the full quality gate remain
+unchanged. Run native tests serially; this selection is development evidence,
+not fresh package or physical NVDA/JAWS acceptance. Historical full Cartesian
+source/protection/language results below retain their original scope and date.
+
+### Verification — 2026-10-20
+
+Before extraction, the unchanged twelve-case file was measured with:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_mount_native.py --durations=0 --junitxml=target/native-mount-split-before.xml
+```
+
+Result: **11 passed, one failed in 360.12s**. The managed-private/plaintext/German
+case failed the post-refresh mount-table focus assertion; its trigger remains
+unestablished. This is not a clean successful baseline or a measured full-suite
+speedup. Evidence: `target/native-mount-split-before.log` and its JUnit file.
+
+The documented quick command above then passed **1,154 fast tests in 45.06s**
+and **nine selected tests in 183.16s**: two native form cases, six real native
+mount cases and the fast selection-contract test (also present in the fast run).
+`PYTEST_ADDOPTS` added `--durations=0` and
+`--junitxml=target/native-mount-split-after.xml` in the measurement shell. Ruff,
+strict Pyright, compatibility policy, 558-message catalog validation/compilation
+and Bandit passed; Bandit retained twelve low findings and zero medium/high
+findings. Evidence: `target/native-mount-split-check.log` and the after JUnit file.
+
+The previously failing case is included and passed with the same focus assertion.
+An AST comparison against the original lifecycle confirmed all its statements,
+including 49 assertions, are unchanged beyond formatting and extraction.
+The twelve expensive workflows become six; language-only form checks take about
+0.4s combined. No percentage reduction for the entire suite is claimed.
+Full coverage/dependency-audit, package, physical keyboard and NVDA/JAWS checks
+were not rerun. Production code, catalog messages and phase acceptance are unchanged.
+
+## Workflow selections
+
 For automatic configuration refresh, include `tests/test_live_configuration.py`,
 `tests/test_mount_configuration_unit.py`, `tests/test_mount_configuration_refresh.py`,
 `tests/test_mount_supervision.py`, `tests/test_mount_process.py`,
@@ -23,7 +87,7 @@ For actionable mount diagnostics, include `tests/test_mount_guidance.py`,
 `tests/test_mount_recovery_details.py` and `tests/test_mount_status.py`.
 Cover localized instructions for safe issue codes, live-versus-inactive
 configuration review, modal labels/focus/close, guarded action dispatch and
-background hint updates. The real native source/protection/language matrix
+background hint updates. The real native pair-covering matrix described above
 rewrites a disposable config, observes the live conflict, checks its instructions,
 then uses the problem action's safe-stop route and verifies fresh remount.
 See [problem-action evidence and diagnosis](MOUNT_ACTIONS_VALIDATION.md).
@@ -135,7 +199,7 @@ The final-stop configuration-delivery regressions are in
 `tests/test_mount_configuration_delivery.py` and `tests/test_mount_native.py`:
 the native matrix rewrites a disposable configuration through real rclone while
 mounted, then checks immediate Details, selection/focus and remount revision
-delivery in all source/protection modes and both languages. See
+delivery for every source/protection pair with both languages as mapped above. See
 [executed evidence and limits](MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
 Fixture configuration rewrites and stale-editor readbacks in that native matrix
 run through the same serialized worker while the native event loop stays active.
