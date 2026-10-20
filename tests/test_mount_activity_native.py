@@ -157,7 +157,10 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
             monkeypatch.setattr(logger, "info", unavailable)
         poll()
         assert not mounts.active()
-        assert frame.mounts.observations[profile.profile_id].state == MountState.FAILED
+        assert (
+            frame.mounts.observations[profile.profile_id].state
+            == MountState.NEEDS_ACTION
+        )
         assert mounts.store.previous(profile.profile_id) == previous
         assert process.cache.is_dir()
         if log_failure:
@@ -177,7 +180,10 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         ui.loaded = False
         poll()
         assert len(activities()) == 3
-        assert frame.mounts.observations[profile.profile_id].state == MountState.BLOCKED
+        assert (
+            frame.mounts.observations[profile.profile_id].state
+            == MountState.NEEDS_ACTION
+        )
         assert mounts.store.previous(profile.profile_id) == previous
         assert tuple(owner.events) == history(root / "state")
         content = (root / "state" / "activity.jsonl").read_text(encoding="utf-8")

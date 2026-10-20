@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 from test_mount_restart import reconstructed
 from test_native import pump
 from test_phase5_remotes import ready
@@ -106,6 +107,7 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         )
         frame.mounts.table.Select(0)
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        app.Yield()
         frame.mounts.table.SetFocus()
         owner.start()
         pump(
@@ -115,13 +117,23 @@ def test_native_saved_profile_startup_and_interrupted_resume(
                 and owner.configuration.current.state == ConfigState.CHANGED
             ),
         )
+        # Establish the action's initial focus after startup has delivered all
+        # native page/selection messages. Final assertions never reassign it.
+        app.Yield()
+        frame.mounts.table.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         assert frame.GetMenuBar().IsEnabled(frame.actions["mount_start"])
         assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
         retained = mounts.store.previous(profile.profile_id)
         ui.start()
         pump(app, lambda: not owner.busy and bool(confirmations))
         assert frame.mounts.table.GetItemText(0, 1) == "disk"
-        assert wx.Window.FindFocus() == frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
         assert (
             not mounts.active()
             and mounts.store.previous(profile.profile_id) == retained
@@ -139,8 +151,17 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         )
         assert len(confirmations) == 2 and not errors
         assert frame.mounts.table.GetItemText(0, 1) == "disk"
-        assert wx.Window.FindFocus() == frame.mounts.table
-        mounts.stop(profile.profile_id, writers_closed=True)
+        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
+            frame.mounts.table
+        )
+        stopped = []
+        owner.submit(
+            lambda: mounts.stop(profile.profile_id, writers_closed=True),
+            stopped.append,
+            "mount",
+        )
+        pump(app, lambda: not owner.busy)
+        assert len(stopped) == 1 and not errors
         assert mounts.store.uncertain() == ()
         # A configuration result delivered before the first mount poll must
         # not suppress loading profiles from disk.

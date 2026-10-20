@@ -1,5 +1,7 @@
 """Native settings-page focus for checkbox-only providers, including real Dropbox metadata."""
 
+from collections.abc import Iterator
+from pprint import pformat
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -7,7 +9,9 @@ import pytest
 import win32con
 import win32gui
 import wx
-from test_remote_assistant import click, editor
+from native_focus_helpers import focus_state
+from native_keyboard_helpers import after_native_messages
+from test_remote_assistant import editor
 from test_remote_name_native import app as app
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -27,57 +31,100 @@ def inspect_settings(app, remote_editor, language, *, checkbox_only):
     # Construct the actual browser preference without starting any provider work.
     setup = RemoteSetup(form, SimpleNamespace(service=None, owner=None, _=translation))
     failures = []
+    closed = False
+    pending: wx.CallLater | None = None
 
-    def inspect():
-        try:
-            if remote_editor.remote is None:
-                form.name.ChangeValue("new-account")
-            assert wx.Window.FindFocus() == form.name
-            for _ in range(2):
-                form.next.SetFocus()
-                win32gui.SendMessage(form.next.GetHandle(), win32con.BM_CLICK, 0, 0)
-                app.Yield()
-                assert form.step == 1
-                assert form.heading.GetLabel() == translation(
-                    "Step %(number)s of 3: %(title)s"
-                ) % {"number": 2, "title": translation("Remote settings")}
-                assert [page.IsShownOnScreen() for page in form.pages] == [
-                    False,
-                    True,
-                    False,
-                    False,
-                ]
-                assert (
-                    form.advanced.IsShownOnScreen() and setup.browser.IsShownOnScreen()
+    def steps() -> Iterator[None]:
+        if remote_editor.remote is None:
+            form.name.ChangeValue("new-account")
+        assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
+        for _ in range(2):
+            form.next.SetFocus()
+            win32gui.SendMessage(form.next.GetHandle(), win32con.BM_CLICK, 0, 0)
+            yield
+            assert form.step == 1
+            assert form.heading.GetLabel() == translation(
+                "Step %(number)s of 3: %(title)s"
+            ) % {"number": 2, "title": translation("Remote settings")}
+            assert [page.IsShownOnScreen() for page in form.pages] == [
+                False,
+                True,
+                False,
+                False,
+            ]
+            assert form.advanced.IsShownOnScreen() and setup.browser.IsShownOnScreen()
+            if checkbox_only:
+                assert not any(
+                    field.control.IsShownOnScreen() for field in form.inputs.values()
                 )
-                if checkbox_only:
-                    assert not any(
-                        field.control.IsShownOnScreen()
-                        for field in form.inputs.values()
-                    )
-                    assert wx.Window.FindFocus() == form.advanced
-                    assert form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
-                    assert wx.Window.FindFocus() == setup.browser
-                    assert setup.browser.Navigate(wx.NavigationKeyEvent.IsBackward)
-                    assert wx.Window.FindFocus() == form.advanced
-                else:
-                    assert wx.Window.FindFocus() == form.inputs["url", ""].control
-                click(form.back)
-                app.Yield()
-                assert form.step == 0 and wx.Window.FindFocus() == form.name
-            assert form.parameters == {} and form.removed == ()
-            assert not setup.started
+                assert wx.Window.FindFocus() == form.advanced, pformat(
+                    focus_state(form.advanced)
+                )
+                assert form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
+                yield
+                assert wx.Window.FindFocus() == setup.browser, pformat(
+                    focus_state(setup.browser)
+                )
+                assert setup.browser.Navigate(wx.NavigationKeyEvent.IsBackward)
+                yield
+                assert wx.Window.FindFocus() == form.advanced, pformat(
+                    focus_state(form.advanced)
+                )
+            else:
+                assert wx.Window.FindFocus() == form.inputs["url", ""].control, pformat(
+                    focus_state(form.inputs["url", ""].control)
+                )
+            # Model the actual native Back action, including its initial button
+            # focus. Do not hide a focused page via a direct command event.
+            form.back.SetFocus()
+            win32gui.SendMessage(form.back.GetHandle(), win32con.BM_CLICK, 0, 0)
+            yield
+            assert form.step == 0
+            assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
+        assert form.parameters == {} and form.removed == ()
+        assert not setup.started
+
+    scenario = steps()
+
+    def finish() -> None:
+        nonlocal closed
+        if not closed:
+            closed = True
+            wx.CallAfter(form.EndModal, wx.ID_CANCEL)
+
+    def advance() -> None:
+        nonlocal pending
+        if closed:
+            return
+        try:
+            next(scenario)
+        except StopIteration:
+            finish()
         except BaseException as error:
             failures.append(error)
-        finally:
-            form.EndModal(wx.ID_CANCEL)
+            finish()
+        else:
+            # A native timer runs after pending Windows focus/activation input;
+            # CallAfter alone can run before those native messages are removed.
+            pending = after_native_messages(advance)
 
+    def timed_out() -> None:
+        if not closed:
+            failures.append(AssertionError("Native settings navigation timed out"))
+            finish()
+
+    deadline = wx.CallLater(8000, timed_out)
     try:
-        wx.CallAfter(inspect)
+        pending = after_native_messages(advance)
         assert form.ShowModal() == wx.ID_CANCEL
         if failures:
             raise failures[0]
     finally:
+        closed = True
+        deadline.Stop()
+        if pending is not None:
+            pending.Stop()
+        scenario.close()
         setup.dispose()
         form.dispose()
         parent.Destroy()

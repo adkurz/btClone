@@ -1,0 +1,180 @@
+"""Real owned-process crashes, retained payloads and live protection coordination."""
+
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from test_phase5_remotes import ready
+
+from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.mount_maintenance import change_configuration
+from btclone.application.mounts import MountService
+from btclone.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
+from btclone.domain.models import OperationError
+from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
+from btclone.infrastructure.credentials import backend as credential_backend
+from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_targets import target_free
+
+
+def fixture(configs, monkeypatch, mode, source, *, delay=0):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    remote = next(r for r in remotes.list() if r.name == "disk")
+    backend = root / "backend"
+    backend.mkdir()
+    service = MountService(config)
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "Phase 7 fixture",
+        str(backend),
+        str(root / "mounted"),
+        vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=delay),
+    )
+    service.save(profile)
+    return config, service, profile, backend
+
+
+def idle(service, identity):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        result = service.inspect(identity)
+        if result.writes.clear:
+            return result
+        time.sleep(0.1)
+    pytest.fail(f"fixture did not drain: {result}")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_owned_crash_automatic_recovery_uploads_exact_payload(
+    configs, monkeypatch, mode, source
+):
+    config, service, profile, backend = fixture(
+        configs, monkeypatch, mode, source, delay=10
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        service.supervisor.enable(identity)
+        payload = b"Phase 7 retained write - exact content\x00\xff"
+        (Path(process.target) / "pending.bin").write_bytes(payload)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if service.inspect(identity).writes.queued == 1:
+                break
+            time.sleep(0.1)
+        assert service.inspect(identity).writes.queued == 1
+        retained = service.store.previous(identity)
+        process.process.kill()  # The fixture's owned Popen handle, never a PID lookup.
+        process.process.wait(timeout=5)
+        result = service.supervisor.inspect(identity)
+        assert result.state == MountState.RECOVERING and result.retained
+        assert not (backend / "pending.bin").exists()
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                target_free(retained[0])
+                if cache_open_files(Path(retained[1])) is not False:
+                    raise OperationError(result.issue)
+                break
+            except OperationError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.1)
+        # Deterministic policy tests prove clock/jitter bounds. Here advance only
+        # this fixture's deadline to exercise its real production relaunch.
+        service.supervisor.monotonic_due[identity] = 0
+        resumed = service.supervisor.inspect(identity)
+        assert resumed.ready and resumed.retry_attempts == 1
+        assert service.store.previous(identity) == retained
+        idle(service, identity)
+        assert (backend / "pending.bin").read_bytes() == payload
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert service.store.previous(identity) is None
+        assert service.supervisor.store.read(identity).attempts == 1
+        assert not service.supervisor.store.read(identity).desired
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_protection_change_blocks_open_writes_then_rebuilds_launch(
+    configs, monkeypatch, mode, source
+):
+    config, service, profile, backend = fixture(configs, monkeypatch, mode, source)
+    identity = profile.profile_id
+    target_mode = (
+        ConfigProtectionMode.ENCRYPTED
+        if mode == ConfigProtectionMode.PLAINTEXT
+        else ConfigProtectionMode.PLAINTEXT
+    )
+    transactions = ConfigTransactions(config)
+    changes = []
+
+    def change():
+        changes.append(True)
+        # Creating encryption is the explicit boundary where keyring becomes
+        # required. The preceding plaintext mount retains its fail-on-access guard.
+        if target_mode == ConfigProtectionMode.ENCRYPTED:
+            monkeypatch.setattr(
+                "btclone.infrastructure.credentials.backend", credential_backend
+            )
+        return transactions.change_protection(
+            target_mode,
+            "New isolated test password!"
+            if target_mode == ConfigProtectionMode.ENCRYPTED
+            else None,
+        )
+
+    try:
+        assert service.start(identity).ready
+        before = Path(config.repository.active().path).read_bytes()
+        service.supervisor.enable(identity)
+        with (Path(profile.target) / "open.txt").open("wb") as stream:
+            stream.write(b"Retain open write across blocked protection change")
+            stream.flush()
+            with pytest.raises(OperationError, match="mount_writes"):
+                change_configuration(service, change, restart=True, quiesce=True)
+            assert service.active() and not changes
+            assert Path(config.repository.active().path).read_bytes() == before
+            assert not service.supervisor.pending()
+        idle(service, identity)
+        view, results = change_configuration(
+            service, change, restart=True, quiesce=True
+        )
+        assert view.state == ConfigState.READY
+        assert len(results) == 1 and results[0].ready
+        process = service.processes[identity]
+        assert process.context.binding.observation.protection == target_mode
+        assert ("--password-command" in process.process.args) == (
+            target_mode == ConfigProtectionMode.ENCRYPTED
+        )
+        if target_mode == ConfigProtectionMode.PLAINTEXT:
+            assert process.context.binding.credential is None
+            monkeypatch.setattr(
+                config.secrets,
+                "retrieve",
+                lambda ref: pytest.fail("plaintext recovery accessed keyring"),
+            )
+        assert (Path(profile.target) / "open.txt").read_bytes() == (
+            backend / "open.txt"
+        ).read_bytes()
+        idle(service, identity)
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert not service.supervisor.pending()
+    finally:
+        if service.active():
+            service.stop(identity, force=True)

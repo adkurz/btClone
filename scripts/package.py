@@ -215,7 +215,7 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "btClone",
-        "phase": 5,
+        "phase": 7,
         "packager": {
             "name": "PyInstaller",
             "version": importlib.metadata.version("PyInstaller"),

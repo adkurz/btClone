@@ -172,6 +172,27 @@ class ConfigurationOperations:
             )
 
     def change(self, mode: ConfigProtectionMode, *, rotation: bool = False) -> None:
+        mounts = self.owner.mounts
+        stop_consent = False
+        if mounts and mounts.service.active():
+            if not confirmation(
+                self.view,
+                self._("Stop mounts for configuration change"),
+                self._(
+                    "Save your changes and close every file and application using the mounts. Stop all mounts safely before changing protection or the password? Pending, failed or unknown writes block the change. Automatic recovery will be paused. If only some mounts stop, they remain stopped for manual review."
+                ),
+            ):
+                return
+            stop_consent = True
+            restart = confirmation(
+                self.view,
+                self._("Restart mounts after configuration change"),
+                self._(
+                    "After a successful change, restart the stopped profiles using the newly verified protection mode? Failed or interrupted changes leave them stopped. Automatic recovery remains paused until you enable it again."
+                ),
+            )
+        else:
+            restart = False
         if not self.parent.shared_confirmation(
             self._("Rotate configuration password")
             if rotation
@@ -190,10 +211,31 @@ class ConfigurationOperations:
         )
         if mode == ConfigProtectionMode.ENCRYPTED and password is None:
             return
+
+        def work() -> ConfigView:
+            if mounts:
+                from btclone.application.mount_maintenance import change_configuration
+
+                view, _observations = change_configuration(
+                    mounts.service,
+                    lambda: self.transactions.change_protection(mode, password),
+                    restart=restart,
+                    quiesce=stop_consent,
+                )
+                return view
+            return self.transactions.change_protection(mode, password)
+
+        def completed(view: ConfigView) -> None:
+            self.parent.render(view)
+            if mounts:
+                mounts.loaded = False
+                mounts.next_poll = 0
+
         self.owner.submit(
-            lambda: self.transactions.change_protection(mode, password),
-            self.parent.render,
+            work,
+            completed,
             "configuration",
+            failed=mounts.start_failed if mounts else None,
         )
 
     def encrypt(self) -> None:

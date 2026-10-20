@@ -1,5 +1,21 @@
 # Known limitations
 
+Phase 6 acceptance was confirmed by the user on 2026-10-18, superseding the
+historical pending statements below. Phase 7 evidence and outstanding manual
+scenarios are recorded in [its validation report](PHASE7_VALIDATION.md).
+Automatic recovery is explicitly enabled, limited to five attempts in the current
+manager session and never adopts an unknown process. A manager restart requires
+reviewed resume. Backend write failures conservatively need user action because
+safe RC counters do not distinguish every authentication/network failure. VFS
+cache limits remain soft; free-space checks cannot prevent a concurrent external
+writer from exhausting a volume. No cache is deleted or offline conflict-free
+synchronization promised. Phase 8 desktop startup/tray remains outside this work.
+
+## Historical Phase 6 evidence
+
+The following dated evidence retains its original scope and pending statements;
+the user-confirmed Phase 6 acceptance above supersedes those status statements.
+
 The [recovery-identity correction](MOUNT_RECOVERY_IDENTITY_VALIDATION.md) addresses
 the audit's orphaned-write/false-clean blocker (A3). Affected renames are blocked;
 actual cache-path mismatches preserve their caches and recovery records. The

@@ -1,11 +1,14 @@
 """Native mount table with stable selections and reviewable measured status."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 import wx
 
+from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.infrastructure.localization import Translation
+from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 
 
@@ -18,6 +21,8 @@ def state_text(state: MountState, _: Callable[[str], str]) -> str:
         MountState.STOPPING: _("Stopping"),
         MountState.BLOCKED: _("Stop blocked / action required"),
         MountState.FAILED: _("Failed"),
+        MountState.RECOVERING: _("Recovering / retry scheduled"),
+        MountState.NEEDS_ACTION: _("Needs user action"),
     }[state]
 
 
@@ -54,6 +59,15 @@ def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
     return status
 
 
+def recovery_text(o: MountObservation, _: Callable[[str], str]) -> str:
+    """Report current-session authority, never a persisted previous-session flag."""
+    return (
+        _("Automatic recovery is enabled for this session.")
+        if o.automatic
+        else _("Automatic recovery is paused.")
+    )
+
+
 def detail_text(
     profile: MountProfile, o: MountObservation, cache: str, _: Callable[[str], str]
 ) -> str:
@@ -74,7 +88,30 @@ def detail_text(
         "issue": o.issue.value,
         "bytes": o.suppressed_bytes,
     }
-    return message + "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
+    message += "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
+    message += "\n" + recovery_text(o, _)
+    if o.issue != Issue.NONE:
+        message += "\n" + issue_text(o.issue, _)
+    return (
+        message
+        + "\n"
+        + _(
+            "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; next retry (UTC): %(retry)s. A manager restart requires explicit review."
+        )
+        % {
+            "desired": _("Unknown")
+            if o.issue == Issue.STATE_STORAGE
+            else _("Yes")
+            if o.desired
+            else _("No"),
+            "attempts": o.retry_attempts,
+            "retry": datetime.fromtimestamp(o.retry_at, UTC).isoformat(
+                timespec="seconds"
+            )
+            if o.retry_at
+            else _("None"),
+        }
+    )
 
 
 def help_text(_: Callable[[str], str]) -> str:

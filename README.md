@@ -26,8 +26,11 @@ browser authorization and guarded dependency changes; later user acceptance is
 recorded in the current phase status. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
 Phase 6 adds real mount profiles and independent fixed/network drive and fixed-folder
 mounts with WinFsp, VFS settings and guarded stop/Exit. See [mount usage](docs/MOUNTS.md)
-and [current verification](docs/PHASE6_VALIDATION.md). Recovery/retry and desktop
-startup/tray integration remain in their subsequent phases.
+and [Phase 6 verification](docs/PHASE6_VALIDATION.md). The user confirmed Phase 6
+acceptance on 2026-10-18. Phase 7 adds bounded mount recovery, durable retry
+budgets, explicit recovery controls and coordinated protection/password changes;
+see [current verification and pending manual checks](docs/PHASE7_VALIDATION.md).
+Desktop startup/tray integration remains Phase 8 work.
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.

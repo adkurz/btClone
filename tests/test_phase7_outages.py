@@ -1,0 +1,90 @@
+"""Real WebDAV service/auth failures preserve the live mount and retained data."""
+
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from phase5_servers import writable_webdav
+from test_phase5_remotes import ready
+from test_phase7_mounts import idle
+
+from btclone.application.mounts import MountService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue
+from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize(
+    "failure_status", [401, 503], ids=["credentials_revoked", "service_offline"]
+)
+def test_live_backend_outage_never_restarts_or_discards_writes(
+    configs, monkeypatch, mode, failure_status
+):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    backend = root / "webdav"
+    backend.mkdir()
+    fault = [0]
+    with writable_webdav(backend, response_status=lambda: fault[0]) as options:
+        remotes.begin("dav", "webdav", options)
+        remote = next(r for r in remotes.list() if r.name == "dav")
+        service = MountService(config)
+        profile = MountProfile(
+            str(uuid4()),
+            remote.config_id,
+            remote.remote_id,
+            "Outage fixture",
+            target=str(root / "mount"),
+            vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=10),
+        )
+        service.save(profile)
+        identity = profile.profile_id
+        try:
+            assert service.start(identity).ready
+            process = service.processes[identity]
+            service.supervisor.enable(identity)
+            payload = b"Real failed upload preserved through service/auth outage"
+            (Path(profile.target) / "pending.bin").write_bytes(payload)
+            # Fail only after a real local write exists; otherwise a failed
+            # directory lookup prevents creation and exercises no retained upload.
+            fault[0] = failure_status
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                result = service.supervisor.inspect(identity)
+                if result.issue == Issue.MOUNT_WRITES:
+                    break
+                time.sleep(0.1)
+            assert (
+                result.state == MountState.NEEDS_ACTION
+                and result.issue == Issue.MOUNT_WRITES
+            )
+            assert service.processes[identity] is process and process.alive()
+            assert not service.supervisor.pending()
+            assert service.store.previous(identity) and process.cache.is_dir()
+            assert not (backend / "pending.bin").exists()
+            fault[0] = 0
+            deadline = time.monotonic() + 45
+            while time.monotonic() < deadline:
+                if (backend / "pending.bin").exists():
+                    break
+                time.sleep(0.1)
+            assert (backend / "pending.bin").read_bytes() == payload
+            # Rclone retains cumulative error counters. Success at the backend
+            # does not authorize inventing an empty error history or clean stop.
+            assert not service.inspect(identity).writes.clear
+            service.stop(identity, force=True)
+            assert service.store.previous(identity)
+            assert service.start(identity, recover=True).ready
+            idle(service, identity)
+            assert (backend / "pending.bin").read_bytes() == payload
+            assert (
+                service.stop(identity, writers_closed=True).state == MountState.STOPPED
+            )
+            assert service.store.previous(identity) is None
+        finally:
+            if service.active():
+                service.stop(identity, force=True)

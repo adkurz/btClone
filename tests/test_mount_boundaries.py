@@ -410,8 +410,13 @@ def test_profile_source_ids_and_referenced_deletion(configs, monkeypatch):
 def test_mount_exit_policy_preserves_nonmount_cancellation():
     from btclone.ui.mount_controller import MountController
 
-    service = SimpleNamespace(active=lambda: False, cancel=threading.Event())
-    owner = SimpleNamespace(busy=True, frame=MagicMock())
+    service = SimpleNamespace(
+        active=lambda: False,
+        launch_pending=lambda: False,
+        supervisor=SimpleNamespace(pending=lambda: False),
+        cancel=threading.Event(),
+    )
+    owner = SimpleNamespace(busy=True, background=False, frame=MagicMock())
     ui = SimpleNamespace(
         service=service, owner=owner, starting=False, _=lambda text: text
     )

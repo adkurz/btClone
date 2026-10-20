@@ -68,7 +68,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
     ui = owner.mounts
     ui.next_poll = float("inf")
     errors, children, inspections = [], [], []
-    real_start, real_inspect = MountProcess.start, mounts.inspect_all
+    real_start, real_inspect = MountProcess.start, mounts.supervisor.inspect_all
     expected_issue = (
         Issue.MOUNT_START if failure == "before_launch" else Issue.UNEXPECTED
     )
@@ -101,7 +101,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
     gui_thread = threading.get_ident()
     owner.error = error
     monkeypatch.setattr(MountProcess, "start", start)
-    monkeypatch.setattr(mounts, "inspect_all", inspected)
+    monkeypatch.setattr(mounts.supervisor, "inspect_all", inspected)
     frame.Show()
     app.Yield()
     try:
@@ -132,7 +132,9 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         menu = frame.GetMenuBar()
         if failure == "before_launch":
             assert not mounts.active() and previous is None
-            assert observation.state == MountState.FAILED and observation.pid is None
+            assert (
+                observation.state == MountState.NEEDS_ACTION and observation.pid is None
+            )
             assert menu.IsEnabled(frame.actions["mount_edit"])
         else:
             assert previous and children[0].cache.is_dir()

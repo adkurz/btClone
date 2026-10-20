@@ -1,14 +1,15 @@
 """Concise native remote captions retain plural actions and menu parity."""
 
+from pprint import pformat
 from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 import win32api
 import win32con
-import win32gui
 import wx
 from native_focus_helpers import focus_state
+from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import pump
 
 from btclone.domain.models import Language
@@ -202,17 +203,20 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
             dialogs.clear()
             # Exercise Windows' native key/accelerator dispatch in this window's
             # queue. Global SendInput can target another foreground application.
-            scan = win32api.MapVirtualKey(win32con.VK_F2, 0) << 16
-            win32gui.PostMessage(
-                focus.GetHandle(), win32con.WM_KEYDOWN, win32con.VK_F2, scan | 1
-            )
-            win32gui.PostMessage(
-                focus.GetHandle(),
-                win32con.WM_KEYUP,
-                win32con.VK_F2,
-                scan | 1 | (1 << 30) | (1 << 31),
-            )
-            pump(app, lambda: bool(dialogs))
+            with keyboard_modifiers():
+                assert not any(
+                    win32api.GetKeyState(key) < 0
+                    for key in (
+                        win32con.VK_CONTROL,
+                        win32con.VK_SHIFT,
+                        win32con.VK_MENU,
+                    )
+                )
+                post_key(focus, win32con.VK_F2)
+                try:
+                    pump(app, lambda: bool(dialogs))
+                except AssertionError as exc:
+                    raise AssertionError(pformat(focus_state(focus))) from exc
             assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
             assert not reviews
         elif state != "editor":
@@ -221,6 +225,61 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
                 wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_rename"])
             )
             assert not dialogs
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize(
+    "modifiers",
+    [
+        (win32con.VK_CONTROL, win32con.VK_LCONTROL),
+        (win32con.VK_SHIFT, win32con.VK_LSHIFT),
+    ],
+    ids=["ctrl-f2", "shift-f2"],
+)
+def test_native_modified_f2_does_not_rename(app, monkeypatch, language, modifiers):
+    frame = MainFrame(Translation(language), language)
+    owner = SimpleNamespace(
+        frame=frame, _=frame.translation.gettext, busy=False, closing=False
+    )
+    controller = RemoteController(owner, SimpleNamespace())
+    controller.ready = controller.writable = True
+    frame.remotes.render(
+        (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
+    )
+    frame.remotes.table.Select(0)
+    controller.enable()
+    actions, observed = [], []
+    monkeypatch.setattr(controller.workflows, "basic", actions.append)
+
+    def observe(event):
+        if event.GetKeyCode() == wx.WXK_F2:
+            observed.append(
+                (event.GetEventType(), event.ControlDown(), event.ShiftDown())
+            )
+        event.Skip()
+
+    frame.remotes.table.Bind(wx.EVT_KEY_UP, observe)
+    frame.Bind(wx.EVT_CHAR_HOOK, observe)
+    frame.Show()
+    app.Yield()
+    frame.remotes.table.SetFocus()
+    app.Yield()
+    try:
+        assert wx.Window.FindFocus() == frame.remotes.table, pformat(
+            focus_state(frame.remotes.table)
+        )
+        with keyboard_modifiers(modifiers):
+            post_key(frame.remotes.table, win32con.VK_F2)
+            pump(app, lambda: any(row[0] == wx.EVT_KEY_UP.typeId for row in observed))
+        assert all(
+            row[1:]
+            == (win32con.VK_CONTROL in modifiers, win32con.VK_SHIFT in modifiers)
+            for row in observed
+        )
+        assert not actions
     finally:
         frame.Destroy()
         app.Yield()

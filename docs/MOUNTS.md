@@ -1,5 +1,36 @@
 # Mount profiles
 
+Phase 7 adds **Enable automatic recovery**, **Pause automatic recovery** and
+**Review and retry** to the Mount menu and the same native context menu.
+Enable recovery only after reviewing its retained-write warning. It allows five
+automatic attempts during the current application session, with increasing delays
+and jitter. Successful health checks do not reset the budget. Details shows desired
+state, attempts used and the next UTC retry. Pause cancels automatic retries and
+preserves the running mount and cache. Unmount also cancels automatic recovery.
+The operation result and Details explicitly show whether recovery is enabled for
+this session or paused. Pause is available only while that authority is enabled;
+a desired mounted state alone does not enable recovery. A previous session's
+saved flag never appears as a current authorization.
+Review and retry on a live process resets its health budget and reads its current
+state without restarting it or enabling automatic replay. An exited process still
+requires the full interrupted-write review.
+
+An owned process crash can be retried with its exact retained target/cache. A
+manager restart always requires explicit review before resuming writes. Configuration
+changes, unknown cache/target ownership, credential problems, failed writes or low
+cache free space require user action. A live degraded mount is retained for safe
+stopping; health retries never terminate it. Check Details, free disk space without
+deleting retained cache files, repair the source/credentials through Configuration,
+then retry or explicitly enable recovery again. A supported rclone replacement is
+validated before new launches; running mounts keep their existing context.
+
+Protection/password changes offer safe stopping of all mounts and an optional
+restart after successful conversion. First save and close all mounted files. If
+any mount cannot stop safely, the change is deferred and already stopped mounts
+remain stopped. Failed/interrupted changes leave profiles stopped for review.
+Successful restarts use the newly verified protection mode; automatic recovery
+remains paused. Active profile/source changes still require stopped workloads.
+
 Use **Mount > Add mount** (`Ctrl+M`) from a selected remote, or the Mounts page.
 Choose a name, remote, optional remote directory, and target. Automatic letters
 are reserved from Z: down to D:. Explicit letters must be free. A folder target
@@ -115,9 +146,8 @@ investigation; missing payload cannot be reconstructed from a database record.
 See [current verification](MOUNT_RCLONE_UPDATE_VALIDATION.md).
 
 Preserve `mounts.sqlite3`, the original configuration and the cache. Do not delete
-the database or cache as a repair. This explicitly requested, manual resume is a
-focused follow-up to Phase 6; automatic restart, process adoption, retry policy
-and broader reboot reconciliation remain Phase 7 work. See
+the database or cache as a repair. Automatic recovery uses the bounded, explicitly
+enabled policy described above; unknown processes are never adopted. See
 [restart verification](MOUNT_RESTART_VALIDATION.md).
 
 Exit asks before stopping active mounts. Cancelling keeps them running; blocked
@@ -125,5 +155,5 @@ write-back keeps btClone open. Configuration changes require stopping mounts fir
 since they may update tokens. After the last clean stop, btClone reloads and
 validates the final configuration, preserving refreshed tokens and stable UUIDs
 for the next startup. Source/protection changes and missing credentials retain
-their existing recovery requirements. Login startup, automount, tray and automatic
-retry/reboot reconciliation belong to later phases and are not enabled here.
+their existing recovery requirements. Login startup, automount and tray integration
+remain Phase 8 work.

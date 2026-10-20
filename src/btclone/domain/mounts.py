@@ -29,6 +29,8 @@ class MountState(StrEnum):
     STOPPING = "stopping"
     BLOCKED = "blocked"
     FAILED = "failed"
+    RECOVERING = "recovering"
+    NEEDS_ACTION = "needs_action"
 
 
 @dataclass(frozen=True)
@@ -171,3 +173,8 @@ class MountObservation:
     issue: Issue = Issue.NONE
     checked_at: str = ""
     suppressed_bytes: int = 0
+    desired: bool = False
+    retry_attempts: int = 0
+    retry_at: float = 0
+    retained: bool = False
+    automatic: bool = False

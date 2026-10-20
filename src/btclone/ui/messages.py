@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.MOUNT_SPACE: _(
+            "The VFS cache has insufficient free space. Free space on its volume without deleting retained cache files, then inspect the mount again. Pending writes and the running process are preserved."
+        ),
         Issue.ACTIVITY_STORAGE: _(
             "Activity could not be saved. Mount observations and recovery data remain available. Check free disk space and permissions for the application settings directory. Logging will be retried."
         ),

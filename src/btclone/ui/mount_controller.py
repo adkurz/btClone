@@ -16,7 +16,13 @@ from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.mount_form import MountForm
-from btclone.ui.mounts_panel import detail_text, help_text, state_text, write_text
+from btclone.ui.mounts_panel import (
+    detail_text,
+    help_text,
+    recovery_text,
+    state_text,
+    write_text,
+)
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -48,6 +54,9 @@ class MountController:
             "details": self.details,
             "force": self.force,
             "cancel": lambda event: service.cancel.set(),
+            "retry": self.retry,
+            "automatic": self.automatic,
+            "pause": self.pause,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(
@@ -68,7 +77,10 @@ class MountController:
         active = bool(observation and observation.pid)
         available = self.loaded and not self.owner.busy and not self.owner.closing
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
-        recovery = bool(observation and observation.issue == Issue.MOUNT_RECOVERY)
+        recovery = bool(
+            observation
+            and (observation.retained or observation.issue == Issue.MOUNT_RECOVERY)
+        )
         for key in self.handlers:
             enabled = available and (ready if key == "create" else bool(profile))
             if key in {"start", "edit", "delete"}:
@@ -94,6 +106,12 @@ class MountController:
                 enabled = enabled and bool(observation and observation.rc)
             if key == "cancel":
                 enabled = self.owner.busy and self.starting
+            if key == "retry":
+                enabled = enabled and (active or (ready and self.owner.winfsp_ready))
+            if key == "automatic":
+                enabled = enabled and active
+            if key == "pause":
+                enabled = enabled and bool(observation and observation.automatic)
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["mount_" + key], enabled
             )
@@ -101,13 +119,18 @@ class MountController:
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
             return
-        if not self.loaded or self.service.active() or self.activity.pending:
+        if (
+            not self.loaded
+            or self.service.active()
+            or self.service.supervisor.pending()
+            or self.activity.pending
+        ):
             self.next_poll = time.monotonic() + 2
             self.owner.submit(self.observe, self.observed, "mount", background=True)
 
     def observe(self) -> tuple[MountRows, MountActivityResult]:
         """Persist sanitized transitions on the worker, including ordinary failure results."""
-        rows = (self.service.profiles(), self.service.inspect_all())
+        rows = (self.service.profiles(), self.service.supervisor.inspect_all())
         return rows, self.activity.observe(rows[1])
 
     def observed(self, result: tuple[MountRows, MountActivityResult]) -> None:
@@ -150,7 +173,7 @@ class MountController:
                 self.enable()
 
         self.owner.submit(
-            lambda: (self.service.profiles(), self.service.inspect_all()),
+            lambda: (self.service.profiles(), self.service.supervisor.inspect_all()),
             loaded,
             "mount",
         )
@@ -212,10 +235,61 @@ class MountController:
     def start(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():
             observation = self.view.observations.get(profile.profile_id)
-            if observation and observation.issue == Issue.MOUNT_RECOVERY:
+            if observation and (
+                observation.retained or observation.issue == Issue.MOUNT_RECOVERY
+            ):
                 self.resume(profile)
                 return
             self.launch(profile)
+
+    def retry(self, event: wx.Event | None = None) -> None:
+        """Live retries measure health; exited mounts require full cache review."""
+        profile = self.view.selected()
+        observation = (
+            self.view.observations.get(profile.profile_id) if profile else None
+        )
+        if profile and observation and observation.pid:
+            self.owner.submit(
+                lambda: self.service.supervisor.retry(
+                    profile.profile_id, live_only=True
+                ),
+                self.completed,
+                "mount",
+            )
+            return
+        self.start(event)
+
+    def automatic(self, event: wx.Event | None = None) -> None:
+        if (profile := self.view.selected()) and confirmation(
+            self.owner.frame,
+            self._("Enable automatic recovery"),
+            self._(
+                "Allow up to five automatic restarts of this mount during this application session? Retained cached writes may be uploaded again and overwrite newer cloud changes; interrupted writes may be incomplete. Retries use the original target, cache and reviewed configuration, with increasing delays and jitter. Changed configuration, write errors, low disk space or an uncertain target require your review. A manager restart requires explicit resume. This resets the retry budget."
+            ),
+        ):
+
+            def work() -> MountObservation:
+                self.service.supervisor.enable(profile.profile_id)
+                return self.service.supervisor.inspect(profile.profile_id)
+
+            self.owner.submit(
+                work,
+                self.completed,
+                "mount",
+            )
+
+    def pause(self, event: wx.Event | None = None) -> None:
+        if profile := self.view.selected():
+
+            def work() -> MountObservation:
+                self.service.supervisor.pause(profile.profile_id)
+                return self.service.supervisor.inspect(profile.profile_id)
+
+            self.owner.submit(
+                work,
+                self.completed,
+                "mount",
+            )
 
     def resume(self, profile: MountProfile) -> None:
         """Review a fresh same-source configuration before explicit cache replay."""
@@ -264,7 +338,7 @@ class MountController:
             )
         )
         self.owner.submit(
-            lambda: self.service.start(
+            lambda: self.service.supervisor.retry(
                 profile.profile_id, reset_cancel=False, recover=recover
             ),
             self.completed,
@@ -291,6 +365,8 @@ class MountController:
                 "state": state_text(observation.state, self._),
                 "writes": write_text(observation, self._),
             }
+            + "\n"
+            + recovery_text(observation, self._)
         )
         self.reload()
 
@@ -311,11 +387,7 @@ class MountController:
                 and result.state == MountState.STOPPED
                 and result.issue == Issue.NONE
             ):
-                self.owner.submit(
-                    lambda: self.service.start(profile.profile_id),
-                    self.completed,
-                    "mount",
-                )
+                self.launch(profile)
             else:
                 self.completed(result)
 
@@ -388,9 +460,12 @@ class MountController:
         )
 
     def request_exit(self) -> bool:
-        if not self.service.active() and not (self.owner.busy and self.starting):
+        launching = self.service.launch_pending() or (
+            self.owner.busy and (self.starting or self.service.supervisor.pending())
+        )
+        if not self.service.active() and not launching:
             return True
-        if self.owner.busy:
+        if self.owner.busy or launching:
             if self.starting:
                 self.service.cancel.set()
             self.owner.frame.SetStatusText(

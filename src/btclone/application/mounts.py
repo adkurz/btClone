@@ -2,7 +2,8 @@
 
 import threading
 import time
-from contextlib import ExitStack
+from collections.abc import Generator
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from btclone.application.mount_identity import (
     cache_paths,
     require_recovery,
 )
+from btclone.application.mount_supervision import MountSupervisor
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigState, ConfigView
@@ -58,6 +60,8 @@ class MountService:
         self.observations: dict[str, MountObservation] = {}
         self.polling: dict[str, bool | None] = {}
         self._configuration_view: ConfigView | None = None
+        self._launches = 0
+        self.supervisor = MountSupervisor(self)
         configurations.workloads = self.active
         configurations.remote_referenced = lambda config, remote: any(
             p.config_id == config and p.remote_id == remote
@@ -74,6 +78,24 @@ class MountService:
         # Thread-safe dictionary access is not used to publish widget state.
         return bool(self.processes)
 
+    def launch_pending(self) -> bool:
+        """GUI Exit must also wait for preflight and maintenance restart work."""
+        return self._launches > 0
+
+    @contextmanager
+    def launch_scope(self) -> Generator[None]:
+        """Worker-owned nesting; GUI reads only, including before a PID exists.
+
+        Keep actual-process quiescence separate: a maintenance operation must be
+        able to change protection after its own verified stops while holding this
+        Exit guard until all optional restarts finish or fail.
+        """
+        self._launches += 1
+        try:
+            yield
+        finally:
+            self._launches -= 1
+
     def take_configuration_view(self) -> ConfigView | None:
         """Consume the last stop's public view on the serialized worker.
 
@@ -83,6 +105,14 @@ class MountService:
         """
         view, self._configuration_view = self._configuration_view, None
         return view
+
+    def publish_configuration(self, view: ConfigView) -> None:
+        """Queue an exact worker result for configuration-before-operation delivery."""
+        self._configuration_view = view
+
+    def failed_operation(self, identity: str, issue: Issue) -> MountObservation:
+        """Keep an actionable, sanitized failure after a compound operation."""
+        return self._update(identity, MountState.NEEDS_ACTION, issue)
 
     def profiles(self) -> tuple[MountProfile, ...]:
         return self.store.profiles()
@@ -130,6 +160,13 @@ class MountService:
     def start(
         self, identity: str, *, reset_cancel: bool = True, recover: bool = False
     ) -> MountObservation:
+        """Keep ownership intent visible through every preflight/launch outcome."""
+        with self.launch_scope():
+            return self._start(identity, reset_cancel=reset_cancel, recover=recover)
+
+    def _start(
+        self, identity: str, *, reset_cancel: bool, recover: bool
+    ) -> MountObservation:
         if reset_cancel:
             self.cancel.clear()
         unelevated()
@@ -142,6 +179,7 @@ class MountService:
             raise OperationError(Issue.MOUNT_RECOVERY)
         if WindowsDependencies(self.cancel).winfsp().state != State.READY:
             raise OperationError(Issue.MOUNT_DEPENDENCY)
+        self.revalidate_executable()
         profile = self._profile(identity)
         binding, definitions, remotes = self.remotes.snapshot()
         if binding.config_id != profile.config_id:
@@ -217,6 +255,7 @@ class MountService:
             if observe(Path(binding.path)) != binding.observation:
                 raise OperationError(Issue.CONFIG_CONFLICT)
             process.start(self.cancel)
+            self.supervisor.launched(identity)
             deadline = time.monotonic() + 30
             while process.alive() and time.monotonic() < deadline:
                 if process.filesystem_ready():
@@ -263,6 +302,7 @@ class MountService:
                 rc=False,
                 writes=WriteStatus(),
                 issue=Issue.MOUNT_RECOVERY,
+                retained=True,
             )
         if not process.alive():
             return self._finish(
@@ -317,6 +357,12 @@ class MountService:
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
 
+    def revalidate_executable(self) -> None:
+        """Re-probe the selected path before launches; never replace a live context."""
+        from btclone.application.mount_maintenance import revalidate_executable
+
+        revalidate_executable(self)
+
     def refresh(self, identity: str) -> MountObservation:
         process = self.processes.get(identity)
         if process is None:
@@ -333,6 +379,7 @@ class MountService:
     def stop(
         self, identity: str, *, writers_closed: bool = False, force: bool = False
     ) -> MountObservation:
+        self.supervisor.pause(identity, stopped=True)
         process = self.processes.get(identity)
         if process is None:
             return self.inspect(identity)
@@ -389,6 +436,7 @@ class MountService:
             issue=issue,
             writes=previous.writes if clean else WriteStatus(),
             checked_at=datetime.now(UTC).isoformat(),
+            retained=not clean,
         )
         self.observations[identity] = result
         if clean and not self.processes:

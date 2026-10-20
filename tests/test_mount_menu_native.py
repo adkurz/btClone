@@ -16,7 +16,7 @@ from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
 PROFILE_ACTIONS = {"edit", "delete", "details"}
-ACTIVE_ACTIONS = {"create", "stop", "remount", "details", "force"}
+ACTIVE_ACTIONS = {"create", "stop", "remount", "details", "force", "automatic", "retry"}
 
 
 @pytest.fixture(scope="module")
@@ -166,6 +166,9 @@ def test_context_actions_follow_runtime_availability(
     menu_ui, state, pid, ready, rc, issue, busy, starting, enabled
 ):
     ui, owner, profile, captured = menu_ui
+    enabled = set(enabled)
+    if not pid and not busy:
+        enabled.add("retry")
     if state is not None:
         ui.view.observations[profile.profile_id] = MountObservation(
             profile.profile_id, state, pid=pid, ready=ready, rc=rc, issue=issue
@@ -210,6 +213,26 @@ def test_context_actions_follow_runtime_availability(
         assert labels[identity] == caption
         assert owner.frame.GetMenuBar().FindItemById(identity).GetItemLabel() == caption
     assert wx.Window.FindFocus() == ui.view.table
+
+
+@pytest.mark.parametrize("state", [MountState.RECOVERING, MountState.NEEDS_ACTION])
+@pytest.mark.parametrize("automatic", [False, True])
+def test_pending_recovery_can_be_paused_and_requires_review(menu_ui, state, automatic):
+    ui, owner, profile, captured = menu_ui
+    ui.view.observations[profile.profile_id] = MountObservation(
+        profile.profile_id,
+        state,
+        issue=Issue.CONFIG_CONFLICT,
+        desired=True,
+        retained=True,
+        automatic=automatic,
+    )
+    ui.context(wx.ContextMenuEvent())
+    actual = {identity for identity, available, _ in captured if available}
+    assert (owner.frame.actions["mount_pause"] in actual) == automatic
+    assert owner.frame.actions["mount_retry"] in actual
+    assert owner.frame.actions["mount_edit"] not in actual
+    assert owner.frame.actions["mount_delete"] not in actual
 
 
 def test_mount_tab_uses_menus_without_action_buttons(menu_ui):

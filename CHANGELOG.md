@@ -1,5 +1,28 @@
 # Changelog
 
+## Phase 7 — 2026-10-18–19
+
+- Add desired/actual mount supervision with durable bounded retry budgets,
+  exponential delay/jitter, explicit enable/pause/reset, conservative manager
+  restart reconciliation and English/German recovery actions and diagnostics.
+- Show the actual session recovery authority in operation results and Details;
+  offer Pause only when recovery is enabled, separately from desired mount state.
+- Preserve owned processes and pending caches through live health, configuration
+  and disk-space faults. Revalidate external executables/capabilities before
+  launches without historical executable fingerprint gates for retained writes.
+- Coordinate protection/password changes with confirmed graceful stops and
+  optional fresh-mode restarts; defer mutation when any writer cannot quiesce.
+- Add policy/corruption, real crash/payload, source/protection, native recovery
+  and maintenance regression coverage. Record Phase 6 user acceptance separately
+  from fresh Phase 7 verification and pending manual acceptance.
+- Define thread-local modifiers in native F2 tests, preserve real modal and action
+  guards, and verify Ctrl/Shift rejection and input-state restoration after errors.
+- Drive native settings navigation across Windows message turns, retaining exact
+  focus checks and verifying queued input is delivered before deferred assertions.
+- Complete the unchanged full gate (1,687 passed, one privileged-link skip,
+  94.92% overall coverage) and fresh final-source package smoke/helper checks;
+  record new manual Phase 7 acceptance separately.
+
 ## Phase 6 — 2026-10-16
 
 - Add real independent WinFsp mounts, persistent configuration/remote UUID-bound

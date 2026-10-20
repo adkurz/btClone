@@ -1,0 +1,298 @@
+"""Serialized supervision: retry only an explicitly authorized same-session run."""
+
+import secrets
+import shutil
+import time
+from dataclasses import replace
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.mount_recovery import MAX_ATTEMPTS, RecoveryPolicy, retry_delay
+from btclone.domain.mounts import CacheMode, MountObservation, MountState, WriteStatus
+from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.mount_recovery_store import RecoveryStore
+
+if TYPE_CHECKING:
+    from btclone.application.mounts import MountService
+    from btclone.domain.configuration import LaunchContext
+
+
+class MountSupervisor:
+    """No process adoption or termination. Popen's retained handle owns identity.
+
+    Job close kills manager-owned children after a manager crash. Another session
+    never replays its writes automatically, even if its persisted budget remains.
+    Target/cache reservations and handle checks arbitrate stale/live mounts.
+    """
+
+    def __init__(self, service: MountService) -> None:
+        self.service = service
+        self.store = RecoveryStore(service.store)
+        self.authorized: dict[str, LaunchContext] = {}
+        self.monotonic_due: dict[str, float] = {}
+
+    def pending(self) -> bool:
+        return bool(self.authorized)
+
+    def enable(self, identity: str) -> None:
+        """Explicit consent resets this run's budget, never another profile."""
+        process = self.service.processes.get(identity)
+        if process is None or not process.alive():
+            raise OperationError(Issue.MOUNT_BUSY)
+        self.store.write(identity, RecoveryPolicy(True, True))
+        self.authorized[identity] = process.context
+        self.monotonic_due.pop(identity, None)
+
+    def launched(self, identity: str) -> None:
+        policy = self.store.read(identity)
+        self.store.write(identity, replace(policy, desired=True, issue=Issue.NONE))
+
+    def pause(self, identity: str, *, stopped: bool = False) -> None:
+        """Persist before any stop, so a failed/forced stop cannot trigger replay."""
+        policy = self.store.read(identity)
+        self.store.write(
+            identity,
+            replace(
+                policy,
+                desired=False if stopped else policy.desired,
+                automatic=False,
+                due=0,
+            ),
+        )
+        self.authorized.pop(identity, None)
+        self.monotonic_due.pop(identity, None)
+
+    def retry(
+        self,
+        identity: str,
+        *,
+        reset_cancel: bool = True,
+        recover: bool | None = None,
+        live_only: bool = False,
+    ) -> MountObservation:
+        """Manual reset requires the same reviewed resume consent as Mount."""
+        self.pause(identity)
+        if live_only:
+            # GUI state can become stale while this action waits behind a worker.
+            # A health read must never turn into replay or a fresh mount launch.
+            policy = self.store.read(identity)
+            self.store.write(
+                identity,
+                replace(policy, automatic=False, attempts=0, due=0, issue=Issue.NONE),
+            )
+            return self.service.inspect(identity)
+        self.store.write(identity, RecoveryPolicy(True))
+        if identity in self.service.processes:
+            return self.service.inspect(identity)
+        retained = self.service.store.previous(identity) is not None
+        if recover is not None and recover != retained:
+            raise OperationError(Issue.MOUNT_RECOVERY)
+        try:
+            return self.service.start(
+                identity,
+                reset_cancel=reset_cancel,
+                recover=retained,
+            )
+        except Exception as exc:
+            issue = (
+                Issue.MOUNT_RECOVERY
+                if self.service.store.previous(identity)
+                else exc.issue
+                if isinstance(exc, OperationError)
+                else Issue.UNEXPECTED
+            )
+            self.store.write(identity, RecoveryPolicy(True, issue=issue))
+            self.service.failed_operation(identity, issue)
+            raise
+
+    def inspect_all(self) -> tuple[MountObservation, ...]:
+        return tuple(self.inspect(p.profile_id) for p in self.service.profiles())
+
+    def inspect(self, identity: str) -> MountObservation:
+        """Storage faults revoke replay and invalidate stale measurement claims."""
+        try:
+            result = self._inspect(identity)
+            return replace(result, automatic=identity in self.authorized)
+        except OperationError as exc:
+            if exc.issue != Issue.STATE_STORAGE:
+                raise
+            self.authorized.pop(identity, None)
+            self.monotonic_due.pop(identity, None)
+            previous = self.service.observations.get(
+                identity, MountObservation(identity)
+            )
+            process = self.service.processes.get(identity)
+            alive = process is not None and process.alive()
+            return replace(
+                previous,
+                state=MountState.NEEDS_ACTION,
+                target=process.target if process else previous.target,
+                pid=process.process.pid
+                if alive and process and process.process
+                else None,
+                ready=False,
+                rc=False,
+                writes=WriteStatus(),
+                issue=Issue.STATE_STORAGE,
+                retained=not alive,
+                retry_at=0,
+                automatic=False,
+            )
+
+    def _inspect(self, identity: str) -> MountObservation:
+        policy = self.store.read(identity)
+        context = self.authorized.get(identity)
+        process = self.service.processes.get(identity)
+        if (
+            process is not None
+            and process.alive()
+            and context is not None
+            and policy.issue in {Issue.RC, Issue.TIMEOUT, Issue.MOUNT_START}
+        ):
+            previous = self.service.observations.get(
+                identity, MountObservation(identity)
+            )
+            if (
+                policy.attempts >= MAX_ATTEMPTS
+                or time.monotonic() < self.monotonic_due.get(identity, 0)
+            ):
+                return replace(
+                    previous,
+                    state=MountState.NEEDS_ACTION
+                    if policy.attempts >= MAX_ATTEMPTS
+                    else MountState.DEGRADED,
+                    ready=False,
+                    rc=False,
+                    writes=WriteStatus(),
+                    issue=policy.issue,
+                    desired=policy.desired,
+                    retry_attempts=policy.attempts,
+                    retry_at=policy.due,
+                )
+        result = self.service.inspect(identity)
+        if result.pid:
+            process = self.service.processes[identity]
+            issue = result.issue
+            try:
+                if (
+                    observe(Path(process.context.binding.path))
+                    != process.context.binding.observation
+                ):
+                    issue = Issue.CONFIG_CONFLICT
+                if process.profile.vfs.cache_mode != CacheMode.OFF:
+                    free = shutil.disk_usage(process.cache).free
+                    if free < max(1, process.profile.vfs.min_free_mib * 1024 * 1024):
+                        issue = Issue.MOUNT_SPACE
+            except OperationError, OSError:
+                issue = Issue.CONFIG_ACCESS
+            if result.writes.failed:
+                # RC cannot reliably distinguish authentication from provider or
+                # storage errors. Never retry by killing/recreating a live mount.
+                issue = Issue.MOUNT_WRITES
+            if issue in {
+                Issue.CONFIG_CONFLICT,
+                Issue.CONFIG_ACCESS,
+                Issue.MOUNT_SPACE,
+                Issue.MOUNT_WRITES,
+            }:
+                self.authorized.pop(identity, None)
+                self.monotonic_due.pop(identity, None)
+                self.store.write(identity, replace(policy, due=0, issue=issue))
+                return replace(
+                    result,
+                    state=MountState.NEEDS_ACTION,
+                    issue=issue,
+                    desired=policy.desired,
+                    retry_attempts=policy.attempts,
+                )
+            if context is not None and issue in {
+                Issue.RC,
+                Issue.TIMEOUT,
+                Issue.MOUNT_START,
+            }:
+                attempts = min(MAX_ATTEMPTS, policy.attempts + 1)
+                delay = retry_delay(attempts, secrets.randbelow(1001) / 1000)
+                policy = replace(
+                    policy, attempts=attempts, due=time.time() + delay, issue=issue
+                )
+                self.store.write(identity, policy)
+                self.monotonic_due[identity] = time.monotonic() + delay
+                return replace(
+                    result,
+                    state=MountState.DEGRADED,
+                    desired=policy.desired,
+                    retry_attempts=attempts,
+                    retry_at=policy.due,
+                )
+            if policy.due or policy.issue != Issue.NONE:
+                self.store.write(identity, replace(policy, due=0, issue=Issue.NONE))
+                self.monotonic_due.pop(identity, None)
+            return replace(
+                result, desired=policy.desired, retry_attempts=policy.attempts
+            )
+        if not policy.desired:
+            return result
+        if not policy.automatic or context is None or policy.attempts >= MAX_ATTEMPTS:
+            return replace(
+                result,
+                state=MountState.NEEDS_ACTION,
+                desired=True,
+                retry_attempts=policy.attempts,
+                issue=policy.issue
+                if policy.issue != Issue.NONE
+                else Issue.MOUNT_RECOVERY,
+            )
+        # Only the original reviewed binding may be replayed automatically.
+        # Token/config changes require review; no definition fingerprint gate.
+        try:
+            self.service.revalidate_executable()
+            if self.service.configurations.verified_active() != context.binding:
+                raise OperationError(Issue.CONFIG_CONFLICT)
+        except OperationError as exc:
+            return self._blocked(result, policy, exc.issue)
+        except Exception:
+            self._blocked(result, policy, Issue.UNEXPECTED)
+            raise
+        if identity not in self.monotonic_due:
+            delay = retry_delay(policy.attempts + 1, secrets.randbelow(1001) / 1000)
+            policy = replace(
+                policy, due=time.time() + delay, issue=Issue.MOUNT_RECOVERY
+            )
+            self.store.write(identity, policy)
+            self.monotonic_due[identity] = time.monotonic() + delay
+        if time.monotonic() < self.monotonic_due[identity]:
+            return replace(
+                result,
+                state=MountState.RECOVERING,
+                desired=True,
+                retry_attempts=policy.attempts,
+                retry_at=policy.due,
+            )
+        # Persist the attempt before touching any process. A crash cannot erase it.
+        policy = replace(policy, attempts=policy.attempts + 1, due=0)
+        self.store.write(identity, policy)
+        self.monotonic_due.pop(identity)
+        try:
+            result = self.service.start(identity, recover=True)
+        except OperationError as exc:
+            # Uncertain target/cache, credentials and input errors need action.
+            return self._blocked(result, policy, exc.issue)
+        except Exception:
+            self._blocked(result, policy, Issue.UNEXPECTED)
+            raise
+        return replace(result, desired=True, retry_attempts=policy.attempts)
+
+    def _blocked(
+        self, result: MountObservation, policy: RecoveryPolicy, issue: Issue
+    ) -> MountObservation:
+        self.authorized.pop(result.profile_id, None)
+        self.monotonic_due.pop(result.profile_id, None)
+        self.store.write(result.profile_id, replace(policy, due=0, issue=issue))
+        return replace(
+            result,
+            state=MountState.NEEDS_ACTION,
+            issue=issue,
+            desired=True,
+            retry_attempts=policy.attempts,
+        )

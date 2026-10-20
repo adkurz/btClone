@@ -57,6 +57,9 @@ class MainFrame(wx.Frame):
             "details": _("Mount &details..."),
             "force": _("&Force stop..."),
             "cancel": _("Cancel &start"),
+            "retry": _("Review and &retry..."),
+            "automatic": _("Enable automatic &recovery..."),
+            "pause": _("&Pause automatic recovery"),
         }
         for key, caption in self.mount_captions.items():
             self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()

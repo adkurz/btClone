@@ -2,6 +2,7 @@
 
 import threading
 from collections.abc import Callable
+from pprint import pformat
 from types import SimpleNamespace
 from unittest.mock import create_autospec
 
@@ -127,18 +128,20 @@ def test_native_mount_profile_worker_and_exit(
         form.fields["target"].ChangeValue(str(root / "mounted"))
         form.target_type.SetSelection(2)
         form.target_changed()
-        modal_result = []
-        monkeypatch.setattr(form, "EndModal", modal_result.append)
-        form.save(wx.CommandEvent())
-        assert modal_result == [wx.ID_OK] and form.result.mode == MountMode.FIXED
+        # Exercise the actual modal lifetime. Destroying a never-shown dialog
+        # after a fake EndModal leaves native focus ownership unverified.
+        wx.CallAfter(form.save, wx.CommandEvent())
+        assert form.ShowModal() == wx.ID_OK
+        assert form.result.mode == MountMode.FIXED
         form.Destroy()
         form = None
+        app.Yield()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
         app.Yield()
         frame.remotes.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
-            frame.remotes.table
+        assert wx.Window.FindFocus() == frame.remotes.table, pformat(
+            focus_state(frame.remotes.table)
         )
         original_modal = MountForm.ShowModal
 
@@ -160,8 +163,8 @@ def test_native_mount_profile_worker_and_exit(
         app.Yield()
         frame.mounts.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, pformat(
+            focus_state(frame.mounts.table)
         )
         ui.enable()
         ui.start()
@@ -171,8 +174,8 @@ def test_native_mount_profile_worker_and_exit(
             lambda: not owner.busy and frame.mounts.observations[item.profile_id].ready,
         )
         assert not errors
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, pformat(
+            focus_state(frame.mounts.table)
         )
         ui.details()
         assert details and item.config_id in details[-1]
@@ -204,13 +207,15 @@ def test_native_mount_profile_worker_and_exit(
             "open",
             "details",
             "force",
+            "retry",
+            "automatic",
         }
         if frame.mounts.observations[item.profile_id].rc:
             expected.add("refresh")
         assert set(context_items) == {frame.actions["mount_" + key] for key in expected}
         assert context_items[0] == frame.actions["mount_stop"]
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, pformat(
+            focus_state(frame.mounts.table)
         )
         # Deterministic equivalent of a mount refreshing an OAuth token: real
         # rclone rewrites the same file in its original protection mode.
@@ -236,8 +241,8 @@ def test_native_mount_profile_worker_and_exit(
         assert (
             current.revision == owner.configuration.current.binding.observation.sha256
         )
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, pformat(
+            focus_state(frame.mounts.table)
         )
         remote_details = []
         monkeypatch.setattr(
@@ -248,16 +253,16 @@ def test_native_mount_profile_worker_and_exit(
         app.Yield()
         frame.remotes.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
-            frame.remotes.table
+        assert wx.Window.FindFocus() == frame.remotes.table, pformat(
+            focus_state(frame.remotes.table)
         )
         owner.remotes.workflows.details()
         pump(app, lambda: not owner.busy and bool(remote_details))
         assert current.revision in remote_details[-1]
         assert "refreshed fixture" not in remote_details[-1]
         assert "freshest-unrelated-token" not in remote_details[-1]
-        assert wx.Window.FindFocus() == frame.remotes.table, focus_state(
-            frame.remotes.table
+        assert wx.Window.FindFocus() == frame.remotes.table, pformat(
+            focus_state(frame.remotes.table)
         )
 
         # Updating the GUI must never authorize a previously captured editor.
@@ -272,8 +277,8 @@ def test_native_mount_profile_worker_and_exit(
         app.Yield()
         frame.mounts.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
+        assert wx.Window.FindFocus() == frame.mounts.table, pformat(
+            focus_state(frame.mounts.table)
         )
         ui.start()
         pump(app, lambda: not owner.busy and mounts.active())

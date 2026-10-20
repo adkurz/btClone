@@ -72,6 +72,7 @@ class Issue(StrEnum):
     MOUNT_RECOVERY = "mount_recovery"
     MOUNT_IDENTITY = "mount_identity"
     MOUNT_SESSION = "mount_session"
+    MOUNT_SPACE = "mount_space"
 
 
 @dataclass(frozen=True)

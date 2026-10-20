@@ -10,6 +10,38 @@ for current evidence; earlier dated results below retain their original runtime.
 
 ## Development feedback
 
+Phase 7 focused matrix:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mount_supervision.py tests/test_mount_maintenance.py tests/test_phase7_mounts.py tests/test_phase7_native.py tests/test_mount_menu_native.py tests/test_mount_restart.py tests/test_mount_recovery_identity.py
+```
+
+Policy/store tests cover corrupted state, persistent attempt limits, monotonic
+backoff, live RC faults, low cache space and manual reset. Real isolated mounts
+cover killed owned processes with exact retained payload readback and protection
+conversion with blocked open writers and fresh helper modes, across all sources
+and both protection modes. Native recovery tests cover English/German consent,
+pause/retry and focus. Keep the unchanged full gate and package smoke as separate
+phase evidence. See [recorded checks and physical/manual limits](PHASE7_VALIDATION.md).
+Add `tests/test_phase7_outages.py` for real HTTP 401/503 upload failures and
+recovery in both protection modes. Add `tests/test_mount_live_retry.py`,
+`tests/test_mount_maintenance_consent.py`, `tests/test_mount_exit_safety.py` and
+`tests/test_mount_workload_native.py` for queued-action consent and launch-lifetime
+boundaries, including actual retained-payload readback. Run native suites and package smoke serially
+to keep native focus and smoke deadlines isolated.
+
+Native posted-key tests use `native_keyboard_helpers.py`: the intended modifier
+state is scoped to the test thread and restored even on failure. Native key-up
+delivery is required by the Ctrl+F2/Shift+F2 negative cases. Do not replace this
+with global keyboard injection, foreground activation or focus retries. Run
+`tests/test_native_keyboard.py` and `tests/test_remote_menu_native.py` together
+when changing the driver.
+Settings navigation also uses a native one-shot timer as an event boundary:
+CallAfter alone can precede already-posted Windows input. The ordering regression
+requires native key-up before the check. Never replace strict focus checks with
+repeated SetFocus, polling for focus, or an arbitrary sleep. Native Next and Back
+are exercised across separate message turns with bounded modal cleanup.
+
 Phase 6 focused selection (real WinFsp mounts use disposable local/WebDAV/Crypt
 backends, all source/protection modes and fixed/network/folder targets):
 
