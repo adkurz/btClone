@@ -1,5 +1,33 @@
 # 0007: Bounded mount recovery and coordinated configuration maintenance
 
+User-directed refresh revision (2026-10-20): before reporting a live configuration
+conflict, attempt a bounded read-only reconciliation. A fresh rclone controller
+validates the same approved source; the owned mount's authenticated `config/dump`
+must return the same complete configuration, including unrelated fields that a
+later token save must preserve. Matching rclone reads and
+unchanged mounted settings permit token renewal without remounting. Unknown or
+unsafe changes remain actionable. The previous UI-only correction below is
+historical; its instructions now describe failures that remain after this attempt.
+
+An in-memory, randomly keyed MAC covers only the currently mounted dependency
+chain, allowing standard OAuth JSON access-token/expiry changes while preserving
+the refresh grant, token type, client/account options and all other fields. No
+raw definitions, MACs or keys enter persistence, diagnostics or UI. Opaque tokens,
+changed refresh grants (including rotation), mounted options/Crypt keys and source,
+context, protection or permission changes require review. This session evidence
+is discarded with the process and is never a retained-cache/restart/executable
+compatibility gate. Rclone remains authoritative for reviewed retained recovery.
+
+Attempt once per failed observed revision; explicit live retry can request a new
+read. A successful read updates public configuration metadata and existing
+current-run recovery authority without changing launch arguments, granting new
+authority, replenishing retry accounting or stopping the mount. Re-read actual
+health/write counters afterward. Unexpected failures revoke replay immediately
+and retain the original safe exception path. Ordinary starts can refresh once
+before retrying, only when no process or retained launch exists. Cancellation,
+configuration transactions and reviewed retained-write resumes are not replayed.
+See [implementation and verification](../MOUNT_CONFIG_REFRESH_VALIDATION.md).
+
 Focused UI correction (2026-10-20): Mount > Resolve problem exposes native,
 selectable English/German instructions and routes to the existing guarded
 workflows. A live configuration conflict can follow an ordinary OAuth token
@@ -67,7 +95,7 @@ The UI reports any failure; it does not claim the preference was saved.
 Retries can relaunch only an exited owned process. They preserve its exact
 retained target/cache and reviewed configuration binding. Supported executable
 updates are validated and probed afresh; historical executable hashes are not
-recovery gates. Changed source/location inputs/file observations, credentials,
+recovery gates. Unreconciled source/location inputs/file observations, credentials,
 uncertain target/cache and other preflight failures revoke automatic authority.
 Manual recovery uses the current reviewed rclone definitions, including legacy
 v1/v2 runs, without a historical definition/token fingerprint requirement.

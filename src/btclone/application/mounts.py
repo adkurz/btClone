@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from btclone.application.configurations import ConfigBindingService
+from btclone.application.mount_configuration import failed_configuration, refresh
 from btclone.application.mount_identity import (
     cache_paths,
     require_recovery,
@@ -18,6 +19,7 @@ from btclone.application.mount_supervision import MountSupervisor
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigState, ConfigView
+from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import (
     CacheMode,
@@ -163,7 +165,41 @@ class MountService:
     ) -> MountObservation:
         """Keep ownership intent visible through every preflight/launch outcome."""
         with self.launch_scope():
-            return self._start(identity, reset_cancel=reset_cancel, recover=recover)
+            expected = self.configurations.repository.active()
+            try:
+                return self._start(identity, reset_cancel=reset_cancel, recover=recover)
+            except OperationError as exc:
+                if (
+                    exc.issue != Issue.CONFIG_CONFLICT
+                    or recover
+                    or expected is None
+                    or identity in self.processes
+                    or self.store.previous(identity) is not None
+                ):
+                    raise
+                if self.cancel.is_set():
+                    raise OperationError(Issue.CANCELLED) from None
+                refreshed = refresh(self, expected)
+                # A single read-only refresh, never a retry of an existing mount
+                # or a retained-write resume. Preserve cancellation on retry.
+                try:
+                    return self._start(identity, reset_cancel=False, recover=False)
+                except OperationError as remaining:
+                    if remaining.issue in {
+                        Issue.CONFIG_CONFLICT,
+                        Issue.CONFIG_CONTEXT,
+                        Issue.CONFIG_MISSING,
+                        Issue.CONFIG_ACCESS,
+                        Issue.CONFIG_INVALID,
+                        Issue.CONFIG_LOCKED,
+                        Issue.CONFIG_RECOVERY,
+                        Issue.CREDENTIAL,
+                        Issue.STATE_STORAGE,
+                    }:
+                        self.publish_configuration(
+                            failed_configuration(refreshed.binding, remaining.issue)
+                        )
+                    raise
 
     def _start(
         self, identity: str, *, reset_cancel: bool, recover: bool
@@ -248,6 +284,9 @@ class MountService:
             )
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
+            )
+            process.live_configuration = LiveConfiguration.capture(
+                binding, definitions, lineage
             )
             process.remote = remote.name + ":" + profile.subpath
             self.processes[identity] = process

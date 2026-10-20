@@ -120,7 +120,7 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
     )
     child.alive.return_value = failure in {"live_error", "timeout", "cancel"}
     child.target = item.target
-    child.context = SimpleNamespace(binding=binding)
+    child.context = service.configurations.context(binding)
     child.suppressed = 0
     child.rc_verified = False
     child.filesystem_ready.return_value = False

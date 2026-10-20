@@ -31,6 +31,7 @@ def supervised(workspace, monkeypatch):
         binding=SimpleNamespace(path=str(workspace / "config"), observation="same")
     )
     process = MagicMock()
+    process.live_configuration = None
     process.process = SimpleNamespace(pid=123)
     process.context = context
     process.profile = item
@@ -179,6 +180,23 @@ def test_nonstorage_policy_failure_is_not_hidden(supervised, monkeypatch):
     )
     with pytest.raises(OperationError, match="config_context"):
         supervisor.inspect(item.profile_id)
+
+
+def test_unexpected_live_configuration_read_revokes_replay_before_reporting(
+    supervised, monkeypatch
+):
+    supervisor, service, item, process = supervised
+    supervisor.enable(item.profile_id)
+    monkeypatch.setattr(
+        "btclone.application.mount_supervision.observe",
+        MagicMock(side_effect=RuntimeError("private-read-canary")),
+    )
+    with pytest.raises(RuntimeError):
+        supervisor.inspect(item.profile_id)
+    assert not supervisor.pending()
+    assert supervisor.store.read(item.profile_id).issue == Issue.UNEXPECTED
+    process.dispose.assert_not_called()
+    service.start.assert_not_called()
 
 
 def test_persistent_budget_restart_and_pause(supervised):

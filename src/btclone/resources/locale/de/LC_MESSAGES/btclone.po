@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-20 16:55+0200\n"
+"POT-Creation-Date: 2026-10-20 19:52+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -939,7 +939,7 @@ msgstr "Aktivitäten"
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/frame.py:37 ui/remote_controller.py:225
+#: ui/frame.py:37 ui/remote_controller.py:242
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -2263,26 +2263,32 @@ msgstr "Ungültiges Einbindungsprofil"
 
 #: ui/mount_guidance.py:15
 msgid ""
-"The configuration file changed after this mount started. Rclone may have "
-"refreshed an access token; another program may also have changed the "
-"file. The running mount keeps its original configuration and remains "
-"owned by btClone. Automatic recovery is paused. Save and close files, "
-"then choose Unmount. If uploads block unmounting, resolve them first. "
-"After a clean stop, open Tools > Configuration, choose Reload and review "
-"the file and remote. Use Actions > Use reviewed configuration if the "
-"source or protection changed. Then mount again. Checking status or "
-"reloading alone does not apply changed settings to a running mount."
+"Automatic configuration refresh could not safely resolve this change. "
+"Normal access token renewal is handled automatically when the "
+"authorization and mounted settings stay unchanged. The source, "
+"authorization, target, keys or other settings may have changed, or rclone"
+" could not confirm loading the current file. The running mount keeps its "
+"original configuration and remains owned by btClone. Automatic recovery "
+"is paused. Save and close files, then choose Unmount. If uploads block "
+"unmounting, resolve them first. After a clean stop, open Tools > "
+"Configuration, choose Reload and review the file and remote. Use Actions "
+"> Use reviewed configuration if the source or protection changed. Then "
+"mount again. Checking status or reloading alone does not apply changed "
+"settings to a running mount."
 msgstr ""
-"Die Konfigurationsdatei hat sich nach dem Start dieser Einbindung "
-"geändert. Rclone hat möglicherweise ein Zugriffstoken erneuert; auch ein "
-"anderes Programm kann die Datei geändert haben. Die laufende Einbindung "
-"behält ihre ursprüngliche Konfiguration und bleibt unter der Kontrolle "
-"von btClone. Die automatische Wiederherstellung ist pausiert. Speichern "
-"und schließen Sie Dateien und wählen Sie dann Aushängen. Falls Uploads "
-"das Aushängen verhindern, beheben Sie diese zuerst. Nach einem sauberen "
-"Stopp öffnen Sie Extras > Konfiguration, wählen Neu laden und prüfen "
-"Datei und Verbindung. Wählen Sie Aktionen > Geprüfte Konfiguration "
-"verwenden, falls sich Quelle oder Schutz geändert haben. Hängen Sie "
+"Die automatische Aktualisierung der Konfiguration konnte diese Änderung "
+"nicht sicher auflösen. Normale Erneuerungen von Zugriffstoken werden "
+"automatisch übernommen, wenn Autorisierung und Einstellungen der "
+"Einbindung unverändert bleiben. Quelle, Autorisierung, Ziel, Schlüssel "
+"oder andere Einstellungen können sich geändert haben, oder rclone konnte "
+"das Einlesen der aktuellen Datei nicht bestätigen. Die laufende "
+"Einbindung behält ihre ursprüngliche Konfiguration und bleibt unter der "
+"Kontrolle von btClone. Die automatische Wiederherstellung ist pausiert. "
+"Speichern und schließen Sie Dateien und wählen Sie dann Aushängen. Falls "
+"Uploads das Aushängen verhindern, beheben Sie diese zuerst. Nach einem "
+"sauberen Stopp öffnen Sie Extras > Konfiguration, wählen Neu laden und "
+"prüfen Datei und Verbindung. Wählen Sie Aktionen > Geprüfte Konfiguration"
+" verwenden, falls sich Quelle oder Schutz geändert haben. Hängen Sie "
 "anschließend erneut ein. Statusprüfung oder Neuladen allein übernimmt "
 "keine geänderten Einstellungen in eine laufende Einbindung."
 
@@ -2881,7 +2887,7 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_controller.py:99
+#: ui/remote_controller.py:107
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -2892,7 +2898,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:114
+#: ui/remote_controller.py:122
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
@@ -2901,7 +2907,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:120 ui/remotes_panel.py:22
+#: ui/remote_controller.py:128 ui/remotes_panel.py:22
 msgid ""
 "Select a ready configuration through Tools > Configuration, then reload "
 "remotes."
@@ -2909,7 +2915,7 @@ msgstr ""
 "Wählen Sie eine bereite Konfiguration über Extras > Konfiguration und "
 "laden Sie dann die Verbindungen neu."
 
-#: ui/remote_controller.py:150
+#: ui/remote_controller.py:167
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -2918,15 +2924,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:152
+#: ui/remote_controller.py:169
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:162
+#: ui/remote_controller.py:179
 msgid "FTP transport"
 msgstr "FTP-Transport"
 
-#: ui/remote_controller.py:164
+#: ui/remote_controller.py:181
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
@@ -2936,11 +2942,11 @@ msgstr ""
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
 " dieser Verbindung fortfahren?"
 
-#: ui/remote_controller.py:179
+#: ui/remote_controller.py:196
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:180
+#: ui/remote_controller.py:197
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -2949,7 +2955,7 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:227
+#: ui/remote_controller.py:244
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"

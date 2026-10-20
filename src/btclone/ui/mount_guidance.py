@@ -12,7 +12,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
     match o.issue:
         case Issue.CONFIG_CONFLICT if o.pid:
             return _(
-                "The configuration file changed after this mount started. Rclone may have refreshed an access token; another program may also have changed the file. The running mount keeps its original configuration and remains owned by btClone. Automatic recovery is paused. Save and close files, then choose Unmount. If uploads block unmounting, resolve them first. After a clean stop, open Tools > Configuration, choose Reload and review the file and remote. Use Actions > Use reviewed configuration if the source or protection changed. Then mount again. Checking status or reloading alone does not apply changed settings to a running mount."
+                "Automatic configuration refresh could not safely resolve this change. Normal access token renewal is handled automatically when the authorization and mounted settings stay unchanged. The source, authorization, target, keys or other settings may have changed, or rclone could not confirm loading the current file. The running mount keeps its original configuration and remains owned by btClone. Automatic recovery is paused. Save and close files, then choose Unmount. If uploads block unmounting, resolve them first. After a clean stop, open Tools > Configuration, choose Reload and review the file and remote. Use Actions > Use reviewed configuration if the source or protection changed. Then mount again. Checking status or reloading alone does not apply changed settings to a running mount."
             )
         case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
             return _(

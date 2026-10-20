@@ -1,5 +1,22 @@
 # Verification
 
+For automatic configuration refresh, include `tests/test_live_configuration.py`,
+`tests/test_mount_configuration_unit.py`, `tests/test_mount_configuration_refresh.py`,
+`tests/test_mount_supervision.py`, `tests/test_mount_process.py`,
+`tests/test_mount_launch_failures.py`, `tests/test_mount_exit_safety.py`,
+`tests/test_mount_readiness.py` and the real/native Phase 7 selections. The new
+real matrix covers every source/protection combination, same-PID/cache writes,
+retained payload readback, unchanged retry accounting and rejected mounted-option
+changes. `tests/test_mount_native.py` additionally covers background refresh,
+configuration-before-result delivery and stable focus in English/German.
+Include `tests/test_remote_selection_native.py` and
+`tests/test_remote_menu_native.py` for temporary-unavailability selection recovery,
+stale-action disabling, source changes and removed/recreated remote IDs.
+The real refresh suite also restores a configuration in place after a blocked
+refresh, including its original observation, and requires fresh ready metadata
+without silently regranting automatic-recovery authority.
+See [refresh verification](MOUNT_CONFIG_REFRESH_VALIDATION.md).
+
 For actionable mount diagnostics, include `tests/test_mount_guidance.py`,
 `tests/test_mount_actions_native.py`, `tests/test_mount_menu_native.py`,
 `tests/test_mount_native.py`, `tests/test_phase7_native.py`,

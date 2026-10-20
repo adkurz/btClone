@@ -1,5 +1,23 @@
 # Changelog
 
+## Automatic mount configuration refresh — 2026-10-20
+
+- Resolve safe live configuration changes through fresh rclone validation and
+  authenticated readback from the owned mount before reporting a conflict.
+  Ordinary access-token/expiry renewal under the same authorization and mounted
+  settings, formatting changes and unrelated remote edits no longer demand an
+  unmount. Preserve the process, target, cache and existing retry accounting.
+- Retry an ordinary new mount once after a safe same-source preflight refresh.
+  Never replay a configuration write, existing process or retained-write resume.
+- Keep source/protection/permission changes, different authorization grants,
+  mounted options/Crypt keys, stale reads and remaining write/health errors
+  actionable. Publish fresh public configuration state before operation results;
+  retain English/German instructions for problems that remain after refresh.
+- Restore the selected remote by stable IDs after temporary same-source
+  unavailability, without preserving stale actionable rows or stealing focus.
+  Revalidate exact in-place configuration reversions after a failed refresh
+  without silently regranting automatic-recovery authority.
+
 ## Actionable mount problems — 2026-10-20
 
 - Add Mount > Resolve problem to the main and mouse/keyboard context menus.

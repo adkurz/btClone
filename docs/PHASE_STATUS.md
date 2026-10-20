@@ -1,5 +1,27 @@
 # Phase status
 
+## Automatic safe configuration refresh — 2026-10-20
+
+The user-directed follow-up automatically attempts read-only reconciliation
+before presenting mount configuration conflicts. Safe token renewal and unchanged
+mounted semantics are validated through fresh rclone readback and the owned
+process's authenticated config read. The launch context, cache, target and retry
+budget are preserved. Ordinary starts have one same-source preflight retry;
+retained-write review and configuration transactions are never replayed.
+Changed authorization grants, mounted options/keys, source/context/protection,
+permissions, unverified reads and actual health/write faults remain actionable.
+The final-source quick gate passed **1,153 fast and 98 selected cases**
+(overlapping counts), including real in-place restoration after a rejected
+change without regranting automatic authority. The preceding broader quick gate
+passed **1,151 fast and 177 selected cases**, including the full real native
+source/protection/language matrix. Two earlier native focus failures passed
+unchanged individually and in that repeated matrix; their cause remains
+unestablished. Static, 558-message catalog and Bandit checks passed. See
+[refresh evidence](MOUNT_CONFIG_REFRESH_VALIDATION.md). Implementation is complete;
+full-gate, package, live Dropbox and physical accessibility acceptance remain
+separate and unrun for this focused change. Phase 7 acceptance limits remain;
+Phase 8 is not started.
+
 ## Actionable mount problems — 2026-10-20
 
 The focused correction adds Mount > Resolve problem, a persistent selected-profile

@@ -55,6 +55,9 @@ def test_nested_launch_ownership_releases_after_failure():
 @pytest.mark.parametrize("failure", [False, True])
 def test_start_holds_exit_guard_before_backend_preflight(monkeypatch, failure):
     service = MountService.__new__(MountService)
+    service.configurations = SimpleNamespace(
+        repository=SimpleNamespace(active=lambda: None)
+    )
     service._launches = 0
     service.processes = {}
     result = MountObservation("fixture")

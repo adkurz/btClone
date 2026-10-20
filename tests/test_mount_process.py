@@ -103,7 +103,7 @@ def test_rc_failures_never_escape_as_backend_text(workspace, monkeypatch, failur
         assert str(error.value) in {"rc", "output_limit"}
         assert not item.rc_verified
         with pytest.raises(OperationError, match="rc"):
-            item.call("config/dump")
+            item.call("config/update")
     finally:
         item.client.close()
 

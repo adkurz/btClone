@@ -9,6 +9,7 @@ from unittest.mock import create_autospec
 import pytest
 import wx
 from native_focus_helpers import focus_state
+from test_live_configuration import token as oauth_token
 from test_native import pump
 from test_phase5_remotes import ready
 
@@ -39,6 +40,12 @@ def test_native_mount_profile_worker_and_exit(
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
+    command(
+        config.context(config.repository.active()),
+        ("config", "update", "disk", "token", oauth_token()),
+        config.cancel,
+    )
+    config.reload()
     remote = next(r for r in remotes.list() if r.name == "disk")
     backend = root / "content"
     backend.mkdir()
@@ -182,6 +189,32 @@ def test_native_mount_profile_worker_and_exit(
         )
         assert not errors
         assert frame.mounts.observations[item.profile_id].automatic
+        process = mounts.processes[item.profile_id]
+        original_context, pid = process.context, process.process.pid
+        read_on_worker(
+            lambda: command(
+                config.context(config.repository.active()),
+                (
+                    "config",
+                    "update",
+                    "disk",
+                    "token",
+                    oauth_token(access_token="renewed-native-canary"),
+                ),
+                config.cancel,
+            )
+        )
+        owner.submit(ui.observe, ui.observed, "mount", background=True)
+        pump(app, lambda: not owner.busy)
+        current_observation = frame.mounts.observations[item.profile_id]
+        assert current_observation.issue == Issue.NONE and current_observation.automatic
+        assert current_observation.pid == pid and current_observation.ready
+        assert process.context is original_context
+        assert not frame.mounts.attention.text
+        assert owner.configuration.current.binding == read_on_worker(
+            config.repository.active
+        )
+        assert not errors
         assert wx.Window.FindFocus() == frame.mounts.table, pformat(
             focus_state(frame.mounts.table)
         )

@@ -19,6 +19,7 @@ import pywintypes
 import win32pipe
 
 from btclone.domain.configuration import LaunchContext
+from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile, WriteStatus
 from btclone.infrastructure.config_environment import (
@@ -107,6 +108,7 @@ class MountProcess:
         self.drain_issue = Issue.NONE
         self.drainer: threading.Thread | None = None
         self.rc_verified = False
+        self.live_configuration: LiveConfiguration | None = None
 
     def start(self, cancel: threading.Event) -> None:
         hashed = base64.b64encode(
@@ -237,6 +239,7 @@ class MountProcess:
                 "vfs/queue",
                 "vfs/refresh",
                 "vfs/poll-interval",
+                "config/dump",
             }
             or not self.url
             or self.client is None
@@ -289,6 +292,7 @@ class MountProcess:
             self.client.close()
             self.client = None
         self.password = ""
+        self.live_configuration = None
         self.url = ""
         self.rc_verified = False
         self.buffer.clear()

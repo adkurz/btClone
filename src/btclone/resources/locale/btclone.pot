@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-20 16:55+0200\n"
+"POT-Creation-Date: 2026-10-20 19:52+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -793,7 +793,7 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/frame.py:37 ui/remote_controller.py:225
+#: ui/frame.py:37 ui/remote_controller.py:242
 msgid "Remotes"
 msgstr ""
 
@@ -1823,15 +1823,18 @@ msgstr ""
 
 #: ui/mount_guidance.py:15
 msgid ""
-"The configuration file changed after this mount started. Rclone may have "
-"refreshed an access token; another program may also have changed the "
-"file. The running mount keeps its original configuration and remains "
-"owned by btClone. Automatic recovery is paused. Save and close files, "
-"then choose Unmount. If uploads block unmounting, resolve them first. "
-"After a clean stop, open Tools > Configuration, choose Reload and review "
-"the file and remote. Use Actions > Use reviewed configuration if the "
-"source or protection changed. Then mount again. Checking status or "
-"reloading alone does not apply changed settings to a running mount."
+"Automatic configuration refresh could not safely resolve this change. "
+"Normal access token renewal is handled automatically when the "
+"authorization and mounted settings stay unchanged. The source, "
+"authorization, target, keys or other settings may have changed, or rclone"
+" could not confirm loading the current file. The running mount keeps its "
+"original configuration and remains owned by btClone. Automatic recovery "
+"is paused. Save and close files, then choose Unmount. If uploads block "
+"unmounting, resolve them first. After a clean stop, open Tools > "
+"Configuration, choose Reload and review the file and remote. Use Actions "
+"> Use reviewed configuration if the source or protection changed. Then "
+"mount again. Checking status or reloading alone does not apply changed "
+"settings to a running mount."
 msgstr ""
 
 #: ui/mount_guidance.py:19
@@ -2276,7 +2279,7 @@ msgid ""
 "and encryption keys are preserved. Continue?"
 msgstr ""
 
-#: ui/remote_controller.py:99
+#: ui/remote_controller.py:107
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -2284,51 +2287,51 @@ msgid ""
 "Configuration protection: %(protection)s"
 msgstr ""
 
-#: ui/remote_controller.py:114
+#: ui/remote_controller.py:122
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
 msgstr ""
 
-#: ui/remote_controller.py:120 ui/remotes_panel.py:22
+#: ui/remote_controller.py:128 ui/remotes_panel.py:22
 msgid ""
 "Select a ready configuration through Tools > Configuration, then reload "
 "remotes."
 msgstr ""
 
-#: ui/remote_controller.py:150
+#: ui/remote_controller.py:167
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
 msgstr ""
 
-#: ui/remote_controller.py:152
+#: ui/remote_controller.py:169
 msgid "Read-only remote test"
 msgstr ""
 
-#: ui/remote_controller.py:162
+#: ui/remote_controller.py:179
 msgid "FTP transport"
 msgstr ""
 
-#: ui/remote_controller.py:164
+#: ui/remote_controller.py:181
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
 "transport?"
 msgstr ""
 
-#: ui/remote_controller.py:179
+#: ui/remote_controller.py:196
 msgid "Remote test result"
 msgstr ""
 
-#: ui/remote_controller.py:180
+#: ui/remote_controller.py:197
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:227
+#: ui/remote_controller.py:244
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"

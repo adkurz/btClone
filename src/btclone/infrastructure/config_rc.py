@@ -264,23 +264,27 @@ class ConfigController:
             client.cookies.clear()
 
     def definitions(self) -> dict[str, dict[str, str]]:
-        raw = self.call("config/dump", {})
-        if len(raw) > 4096:
+        return parse_definitions(self.call("config/dump", {}))
+
+
+def parse_definitions(raw: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Validate bounded secret-bearing rclone JSON before internal comparison."""
+    if len(raw) > 4096:
+        raise OperationError(Issue.CONFIG_INVALID)
+    for name, fields in raw.items():
+        if (
+            not name
+            or len(name) > 256
+            or any(ord(c) < 32 for c in name)
+            or not isinstance(fields, dict)
+        ):
             raise OperationError(Issue.CONFIG_INVALID)
-        for name, fields in raw.items():
-            if (
-                not name
-                or len(name) > 256
-                or any(ord(c) < 32 for c in name)
-                or not isinstance(fields, dict)
-            ):
-                raise OperationError(Issue.CONFIG_INVALID)
-            typed_fields = cast(dict[str, Any], fields)
-            if len(typed_fields) > 4096 or any(
-                not isinstance(value, str) for value in typed_fields.values()
-            ):
-                raise OperationError(Issue.CONFIG_INVALID)
-        return raw
+        typed_fields = cast(dict[str, Any], fields)
+        if len(typed_fields) > 4096 or any(
+            not isinstance(value, str) for value in typed_fields.values()
+        ):
+            raise OperationError(Issue.CONFIG_INVALID)
+    return raw
 
 
 def metadata(definitions: dict[str, dict[str, str]]) -> tuple[RemoteMetadata, ...]:

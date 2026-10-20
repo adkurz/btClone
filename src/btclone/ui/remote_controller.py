@@ -29,6 +29,7 @@ class RemoteController:
         self.ready = False
         self.writable = False
         self.config_id = ""
+        self.unavailable_selection: tuple[str, str] | None = None
         for key, handler in (
             ("create", self.workflows.create),
             ("details", self.workflows.details),
@@ -91,6 +92,13 @@ class RemoteController:
         self.writable = bool(view.binding and view.binding.observation.writable)
         identity = view.binding.config_id if view.binding else ""
         if not self.ready or identity != self.config_id:
+            previous = self.view.selected()
+            if identity != self.config_id:
+                self.unavailable_selection = None
+            elif previous is not None:
+                # Hide stale rows while retaining only their nonsecret identity.
+                # A fresh same-source read may restore it without stealing focus.
+                self.unavailable_selection = (identity, previous.remote_id)
             self.view.render(())
         self.config_id = identity
         if view.binding:
@@ -128,6 +136,15 @@ class RemoteController:
 
     def listed(self, remotes: tuple[Remote, ...]) -> None:
         self.view.render(remotes)
+        if self.unavailable_selection is not None:
+            config_id, remote_id = self.unavailable_selection
+            self.unavailable_selection = None
+            if config_id == self.config_id and self.view.selected() is None:
+                for index, remote in enumerate(remotes):
+                    if remote.remote_id == remote_id:
+                        self.view.table.Select(index)
+                        self.view.table.Focus(index)
+                        break
         self.enable()
         if self.owner.mounts:
             self.owner.mounts.render_current()

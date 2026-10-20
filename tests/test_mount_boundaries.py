@@ -283,6 +283,7 @@ def mount_service(configs):
     item = profile()
     service.store.save(item)
     process = MagicMock()
+    process.live_configuration = None
     process.profile = item
     process.target, process.label, process.suppressed = "Z:", "label", 0
     process.cache = service.store.path.parent / "cache"

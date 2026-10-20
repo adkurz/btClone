@@ -957,6 +957,17 @@ cache reload. See [current update/recovery verification](MOUNT_RCLONE_UPDATE_VAL
 - Coordinate active-profile edits and configuration/protection/password changes with mounted workloads. Safely quiesce config writers and obtain consent for any required graceful stop/restart before a protection change; defer if pending writes or other writers make this unsafe. Preserve backup credential generations. Never silently apply a new cache path, remote, key, mode, or binary to a running process; after conversion, rebuild launches from verified mode instead of reusing stale helper arguments.
 - Structured diagnostics and practical recovery actions for the above cases, without automatic cache deletion or optimistic zero-pending-write claims.
 
+User-directed focused revision (2026-10-20): before presenting a mount config
+conflict, attempt bounded read-only validation of the same approved source through
+rclone. Normal OAuth access-token/expiry renewal under an unchanged authorization
+grant and unchanged mounted settings may be reconciled without restarting the
+process. Verify the owned process's actual config readback as well as a fresh
+controller; do not assume an RC response proves a successful file reload.
+Source/context/protection changes, changed grants/keys/options, unresolved reads
+and remaining health/write failures still require action. Keep launch contexts
+immutable, retry budgets unchanged and retained-write consent explicit. No
+persistent compatibility fingerprint or automatic transaction replay is added.
+
 **Prove:** in both protection modes, kill an owned mount process, interrupt network access, invalidate backend credentials, crash/restart the manager, fill a test cache volume, remove/replace the external binary, and interrupt write-back on disposable data. Exercise protection changes with active mounts, blocked quiescence, and post-change restart; plaintext recovery must not require an old unlock credential. Confirm bounded retries, ownership, cache retention, accurate stale/unknown status, and verified recovery where possible.
 Also prove a real supported rclone version update at the same selected path with
 queued writes, for both protection modes and schema-v1/v2 retained runs: revalidate

@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from btclone.application.mount_configuration import reconcile
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mount_recovery import MAX_ATTEMPTS, RecoveryPolicy, retry_delay
 from btclone.domain.mounts import CacheMode, MountObservation, MountState, WriteStatus
@@ -68,7 +69,11 @@ class MountSupervisor:
                 policy = RecoveryPolicy(True, True)
         self.store.write(identity, replace(policy, desired=True, issue=Issue.NONE))
         if enabled and process is not None:
-            self.authorized[identity] = process.context
+            self.authorized[identity] = (
+                replace(process.context, binding=process.live_configuration.binding)
+                if process.live_configuration is not None
+                else process.context
+            )
 
     def pause(self, identity: str, *, stopped: bool = False) -> None:
         """Persist before any stop, so a failed/forced stop cannot trigger replay."""
@@ -104,6 +109,10 @@ class MountSupervisor:
                 identity,
                 replace(policy, automatic=False, attempts=0, due=0, issue=Issue.NONE),
             )
+            process = self.service.processes.get(identity)
+            if process is not None and process.live_configuration is not None:
+                process.live_configuration.attempted = None
+                return self.inspect(identity)
             return self.service.inspect(identity)
         self.store.write(identity, RecoveryPolicy(True))
         if identity in self.service.processes:
@@ -199,24 +208,46 @@ class MountSupervisor:
         result = self.service.inspect(identity)
         if result.pid:
             process = self.service.processes[identity]
+            live = process.live_configuration
             issue = result.issue
+            configuration_failed = False
             try:
-                if (
-                    observe(Path(process.context.binding.path))
-                    != process.context.binding.observation
+                if (live is not None and live.issue != Issue.NONE) or observe(
+                    Path(process.context.binding.path)
+                ) != (
+                    live.binding.observation
+                    if live is not None
+                    else process.context.binding.observation
                 ):
-                    issue = Issue.CONFIG_CONFLICT
+                    binding = reconcile(self.service, process)
+                    if context is not None:
+                        self.authorized[identity] = replace(context, binding=binding)
+                    result = self.service.inspect(identity)
+                    issue = result.issue
                 if process.profile.vfs.cache_mode != CacheMode.OFF:
                     free = shutil.disk_usage(process.cache).free
                     if free < max(1, process.profile.vfs.min_free_mib * 1024 * 1024):
                         issue = Issue.MOUNT_SPACE
-            except OperationError, OSError:
+            except OperationError as exc:
+                issue = exc.issue
+                configuration_failed = True
+            except OSError:
                 issue = Issue.CONFIG_ACCESS
+                configuration_failed = True
+            except Exception:
+                # Unexpected refresh failures must revoke replay immediately;
+                # retain the original exception for the normal safe presenter.
+                self.authorized.pop(identity, None)
+                self.monotonic_due.pop(identity, None)
+                self.store.write(
+                    identity, replace(policy, due=0, issue=Issue.UNEXPECTED)
+                )
+                raise
             if result.writes.failed:
                 # RC cannot reliably distinguish authentication from provider or
                 # storage errors. Never retry by killing/recreating a live mount.
                 issue = Issue.MOUNT_WRITES
-            if issue in {
+            if configuration_failed or issue in {
                 Issue.CONFIG_CONFLICT,
                 Issue.CONFIG_ACCESS,
                 Issue.MOUNT_SPACE,
@@ -275,8 +306,8 @@ class MountSupervisor:
                 if policy.issue != Issue.NONE
                 else Issue.MOUNT_RECOVERY,
             )
-        # Only the original reviewed binding may be replayed automatically.
-        # Token/config changes require review; no definition fingerprint gate.
+        # Replay only this run's reviewed or safely reconciled binding. Changes
+        # not validated while live require review; no historical definition gate.
         try:
             self.service.revalidate_executable()
             if self.service.configurations.verified_active() != context.binding:

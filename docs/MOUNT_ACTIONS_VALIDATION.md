@@ -1,5 +1,9 @@
 # Actionable mount diagnostics — 2026-10-20
 
+The subsequent [automatic configuration refresh](MOUNT_CONFIG_REFRESH_VALIDATION.md)
+supersedes the generic unmount requirement for safely reconciled live changes.
+The diagnosis and checks below remain evidence for the earlier UI correction.
+
 ## Read-only diagnosis
 
 The user's local activity history records a successful mount operation at
