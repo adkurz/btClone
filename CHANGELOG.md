@@ -1,5 +1,18 @@
 # Changelog
 
+## Actionable mount problems — 2026-10-20
+
+- Add Mount > Resolve problem to the main and mouse/keyboard context menus.
+  Show a persistent selected-profile error hint and put concrete recovery
+  instructions before technical Details in English and German.
+- Route the native problem dialog to status checks, safe unmount, reviewed
+  retries, profile editing, Configuration, Remotes and Installations through
+  existing guarded workflows. Explain external Windows actions when needed.
+- Explain live configuration changes, including possible rclone token refresh,
+  without treating them as an authentication failure. A live mount keeps its
+  launch context; applying changed settings requires safe unmount and review.
+  Keep write-back, force-stop and retained-cache consent boundaries intact.
+
 ## Saved automatic recovery — 2026-10-20
 
 - Save automatic recovery per mount profile, including while unmounted or awaiting

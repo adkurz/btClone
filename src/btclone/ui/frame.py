@@ -55,6 +55,7 @@ class MainFrame(wx.Frame):
             "refresh": _("&Refresh root directory"),
             "open": _("Open in &Explorer"),
             "details": _("Mount &details..."),
+            "resolve": _("Resolve &problem..."),
             "force": _("&Force stop..."),
             "cancel": _("Cancel &start"),
             "retry": _("Review and &retry..."),

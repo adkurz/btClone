@@ -16,8 +16,17 @@ from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
-PROFILE_ACTIONS = {"edit", "delete", "details"}
-ACTIVE_ACTIONS = {"create", "stop", "remount", "details", "force", "automatic", "retry"}
+PROFILE_ACTIONS = {"edit", "delete", "details", "resolve"}
+ACTIVE_ACTIONS = {
+    "create",
+    "stop",
+    "remount",
+    "details",
+    "resolve",
+    "force",
+    "automatic",
+    "retry",
+}
 
 
 @pytest.fixture(scope="module")
@@ -157,7 +166,7 @@ def menu_ui(app, request, monkeypatch):
             Issue.MOUNT_RECOVERY,
             False,
             False,
-            {"create", "start", "details"},
+            {"create", "start", "details", "resolve"},
         ),
         (MountState.STOPPING, 123, True, True, Issue.NONE, True, False, set()),
         (MountState.MOUNTED, 123, True, True, Issue.NONE, True, False, set()),

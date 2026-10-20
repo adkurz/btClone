@@ -1,5 +1,16 @@
 # Verification
 
+For actionable mount diagnostics, include `tests/test_mount_guidance.py`,
+`tests/test_mount_actions_native.py`, `tests/test_mount_menu_native.py`,
+`tests/test_mount_native.py`, `tests/test_phase7_native.py`,
+`tests/test_mount_recovery_details.py` and `tests/test_mount_status.py`.
+Cover localized instructions for safe issue codes, live-versus-inactive
+configuration review, modal labels/focus/close, guarded action dispatch and
+background hint updates. The real native source/protection/language matrix
+rewrites a disposable config, observes the live conflict, checks its instructions,
+then uses the problem action's safe-stop route and verifies fresh remount.
+See [problem-action evidence and diagnosis](MOUNT_ACTIONS_VALIDATION.md).
+
 For saved automatic recovery, include `tests/test_mount_recovery_preference.py`,
 `tests/test_mount_recovery_details.py`, `tests/test_mount_menu_native.py`,
 `tests/test_mount_presets_native.py`, `tests/test_mount_native.py`,

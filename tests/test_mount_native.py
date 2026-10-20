@@ -25,7 +25,9 @@ from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
+from btclone.ui.mount_guidance import action_text
 
 
 @pytest.mark.native
@@ -212,6 +214,7 @@ def test_native_mount_profile_worker_and_exit(
             "remount",
             "open",
             "details",
+            "resolve",
             "force",
             "retry",
             "disable",
@@ -236,7 +239,18 @@ def test_native_mount_profile_worker_and_exit(
                 config.cancel,
             )
         )
-        ui.stop()
+        # The new problem workflow must explain a real rewritten configuration
+        # and stop through the existing consent and measured-write safeguards.
+        ui.render(
+            read_on_worker(lambda: (mounts.profiles(), mounts.supervisor.inspect_all()))
+        )
+        fault = frame.mounts.observations[item.profile_id]
+        assert fault.issue == Issue.CONFIG_CONFLICT
+        assert fault.pid and fault.ready
+        assert frame.mounts.attention.text
+        ui.details()
+        assert details[-1].startswith(action_text(fault, owner._))
+        MountActions(ui).run("stop")
         pump(
             app,
             lambda: not owner.busy and not mounts.active(),

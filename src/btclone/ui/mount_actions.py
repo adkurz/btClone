@@ -1,0 +1,143 @@
+"""Native problem review routes to existing guarded mount/configuration workflows."""
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import wx
+
+from btclone.domain.mounts import MountObservation
+from btclone.ui.mounts_panel import detail_text
+
+if TYPE_CHECKING:
+    from btclone.ui.mount_controller import MountController
+
+
+class MountActions:
+    """No worker I/O or consent shortcuts: dispatch only after the modal closes."""
+
+    def __init__(self, parent: MountController) -> None:
+        self.parent = parent
+
+    def show(self, event: wx.Event | None = None) -> None:
+        parent = self.parent
+        profile = parent.view.selected()
+        if profile is None or parent.owner.busy or parent.owner.closing:
+            return
+        observation = parent.view.observations.get(
+            profile.profile_id, MountObservation(profile.profile_id)
+        )
+        _ = parent._
+        focus = wx.Window.FindFocus()
+        dialog = wx.Dialog(
+            parent.owner.frame,
+            title=_("Resolve mount problem"),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
+        chosen = ""
+        try:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(
+                wx.StaticText(dialog, label=_("Problem and required actions")),
+                0,
+                wx.ALL,
+                12,
+            )
+            root = (
+                Path(profile.cache_root)
+                if profile.cache_root
+                else parent.service.store.path.parent / "mount-cache"
+            )
+            details = detail_text(
+                profile,
+                observation,
+                str(root / profile.config_id / profile.profile_id),
+                _,
+            )
+            text = wx.TextCtrl(
+                dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
+            )
+            layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+            actions = [("check", _("Check &status"))]
+            if observation.pid:
+                actions.append(("stop", _("&Unmount safely...")))
+            else:
+                if parent.owner.frame.GetMenuBar().IsEnabled(
+                    parent.owner.frame.actions["mount_retry"]
+                ):
+                    actions.append(("retry", _("Review and &retry...")))
+                if parent.owner.frame.GetMenuBar().IsEnabled(
+                    parent.owner.frame.actions["mount_edit"]
+                ):
+                    actions.append(("edit", _("&Edit profile...")))
+            actions.extend(
+                [
+                    ("configuration", _("&Configuration...")),
+                    ("remotes", _("&Remotes")),
+                    ("installations", _("&Installations...")),
+                ]
+            )
+            buttons = wx.WrapSizer(wx.HORIZONTAL)
+            for key, label in actions:
+                button = wx.Button(dialog, label=label)
+
+                def choose(event: wx.Event, key: str = key) -> None:
+                    nonlocal chosen
+                    chosen = key
+                    dialog.EndModal(wx.ID_OK)
+
+                button.Bind(wx.EVT_BUTTON, choose)
+                buttons.Add(button, 0, wx.ALL, 4)
+            layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+            layout.Add(
+                dialog.CreateButtonSizer(wx.CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 12
+            )
+            dialog.SetSizer(layout)
+            dialog.SetMinSize(dialog.FromDIP((540, 360)))
+            dialog.SetSize(dialog.FromDIP((740, 540)))
+            dialog.CentreOnParent()
+            text.SetFocus()
+            dialog.ShowModal()
+        finally:
+            dialog.Destroy()
+            if focus and not focus.IsBeingDeleted():
+                focus.SetFocus()
+        if chosen:
+            # Let the context menu finish restoring its focus before navigating
+            # elsewhere. The deferred callback rechecks selection and authority.
+            wx.CallAfter(self.run, chosen, profile_id=profile.profile_id)
+
+    def run(self, action: str, *, profile_id: str = "") -> None:
+        """Recheck current availability before invoking an existing workflow."""
+        parent = self.parent
+        if parent.owner.busy or parent.owner.closing:
+            return
+        current = parent.view.selected()
+        if profile_id and (current is None or current.profile_id != profile_id):
+            return
+        parent.enable()
+        if action in {"stop", "retry", "edit"}:
+            identity = parent.owner.frame.actions["mount_" + action]
+            if parent.owner.frame.GetMenuBar().IsEnabled(identity):
+                parent.handlers[action](None)
+        elif action == "check":
+            parent.reload()
+        elif action == "configuration":
+            if parent.owner.configuration:
+                parent.owner.configuration.open()
+                parent.owner.configuration.reload()
+        elif action == "installations":
+            parent.owner.open_installations()
+        elif action == "remotes":
+            frame = parent.owner.frame
+            profile = parent.view.selected()
+            if profile is None:
+                return
+            frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+            for index, remote in enumerate(frame.remotes.rows):
+                frame.remotes.table.Select(index, False)
+                if remote.remote_id == profile.remote_id:
+                    frame.remotes.table.Select(index)
+                    frame.remotes.table.Focus(index)
+            frame.remotes.table.SetFocus()
+            if parent.owner.remotes:
+                parent.owner.remotes.enable()

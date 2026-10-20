@@ -1,5 +1,15 @@
 # 0007: Bounded mount recovery and coordinated configuration maintenance
 
+Focused UI correction (2026-10-20): Mount > Resolve problem exposes native,
+selectable English/German instructions and routes to the existing guarded
+workflows. A live configuration conflict can follow an ordinary OAuth token
+refresh; the safe diagnostic does not identify the writer or imply expired
+authorization. Status/reload does not replace the immutable live launch context.
+The instructions describe safe unmount, configuration review and a fresh mount,
+and explain the explicit force-stop/retained-write path when failed uploads
+prevent quiescence needed for reauthorization. No automatic token-change
+acceptance, process termination, source rebinding or cache cleanup is added.
+
 Date: 2026-10-18. Status: Implemented; verification is recorded in
 [Phase 7 evidence](../PHASE7_VALIDATION.md).
 

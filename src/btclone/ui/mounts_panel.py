@@ -14,6 +14,7 @@ from btclone.domain.mounts import (
 )
 from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
+from btclone.ui.mount_guidance import action_text
 from btclone.ui.summary import Summary
 
 
@@ -80,22 +81,29 @@ def detail_text(
     profile: MountProfile, o: MountObservation, cache: str, _: Callable[[str], str]
 ) -> str:
     """Format nonsecret observations and the profile's isolated cache location."""
-    message = _(
-        "Profile: %(name)s\nConfiguration UUID: %(config)s\nRemote UUID: %(remote)s\nMountpoint: %(target)s\nState: %(state)s\nObserved: %(time)s\nOwned process: %(pid)s\nAuthenticated control: %(rc)s\nPolling support: %(poll)s\n%(writes)s\nSafe diagnostic code: %(issue)s\nSuppressed diagnostic bytes: %(bytes)s"
-    ) % {
-        "name": profile.name,
-        "config": profile.config_id,
-        "remote": profile.remote_id,
-        "target": o.target or profile.target,
-        "state": state_text(o.state, _),
-        "time": o.checked_at or _("Unknown"),
-        "pid": o.pid or _("None"),
-        "rc": _("Available") if o.rc else _("Unavailable"),
-        "poll": _("Supported") if o.polling is True else _("Unsupported or unknown"),
-        "writes": write_text(o, _),
-        "issue": o.issue.value,
-        "bytes": o.suppressed_bytes,
-    }
+    message = (
+        action_text(o, _)
+        + "\n\n"
+        + _(
+            "Profile: %(name)s\nConfiguration UUID: %(config)s\nRemote UUID: %(remote)s\nMountpoint: %(target)s\nState: %(state)s\nObserved: %(time)s\nOwned process: %(pid)s\nAuthenticated control: %(rc)s\nPolling support: %(poll)s\n%(writes)s\nSafe diagnostic code: %(issue)s\nSuppressed diagnostic bytes: %(bytes)s"
+        )
+        % {
+            "name": profile.name,
+            "config": profile.config_id,
+            "remote": profile.remote_id,
+            "target": o.target or profile.target,
+            "state": state_text(o.state, _),
+            "time": o.checked_at or _("Unknown"),
+            "pid": o.pid or _("None"),
+            "rc": _("Available") if o.rc else _("Unavailable"),
+            "poll": _("Supported")
+            if o.polling is True
+            else _("Unsupported or unknown"),
+            "writes": write_text(o, _),
+            "issue": o.issue.value,
+            "bytes": o.suppressed_bytes,
+        }
+    )
     message += "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
     message += "\n" + (
         _("Automatic recovery is saved as enabled for this profile.")
@@ -149,6 +157,8 @@ class MountsPanel(wx.Panel):
             ),
         )
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
+        self.attention = Summary(self)
+        layout.Add(self.attention, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         layout.Add(
             wx.StaticText(self, label=_("&Mount profiles")), 0, wx.LEFT | wx.RIGHT, 12
         )
@@ -167,6 +177,22 @@ class MountsPanel(wx.Panel):
             self.table.InsertColumn(i, caption, width=width)
         layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(layout)
+
+    def render_attention(self) -> None:
+        """Make background faults discoverable without stealing focus or dialogs."""
+        profile = self.selected()
+        observation = self.observations.get(profile.profile_id) if profile else None
+        message = (
+            issue_text(observation.issue, self._)
+            + "\n"
+            + self._(
+                "Use Mount > Resolve problem for instructions and recovery actions."
+            )
+            if observation and observation.issue != Issue.NONE
+            else ""
+        )
+        if self.attention.text != message:
+            self.attention.set_text(message)
 
     def selected(self) -> MountProfile | None:
         row = self.table.GetFirstSelected()
@@ -211,3 +237,4 @@ class MountsPanel(wx.Panel):
             if not same and previous and previous.profile_id == profile.profile_id:
                 self.table.Select(i)
                 self.table.Focus(i)
+        self.render_attention()

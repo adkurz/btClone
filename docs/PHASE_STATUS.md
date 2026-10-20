@@ -1,5 +1,23 @@
 # Phase status
 
+## Actionable mount problems — 2026-10-20
+
+The focused correction adds Mount > Resolve problem, a persistent selected-profile
+fault hint and native English/German instructions with routes to existing guarded
+workflows. Live configuration changes now explain the safe-stop/review/remount
+sequence, including possible ordinary OAuth token refresh. Upload failures explain
+the separately confirmed force-stop/cache-retention path when authorization must
+change but safe unmount is blocked. No recovery authority, cache safety or source
+identity rule is changed. See [diagnosis and checks](MOUNT_ACTIONS_VALIDATION.md).
+The final-source quick gate passed **1,097 fast and 141 selected cases**
+(overlapping counts), with static, 558-message catalog and Bandit checks green.
+The prior broader selection also passed all 141 cases, including the real native
+source/protection/language matrix and Phase 7 consent. The final follow-up covers
+main/context focus routing, stale selection and two repeated real mount cases.
+Full-gate, package/manual and physical screen-reader checks are separate and
+unrun for this correction. Phase 7 retains its existing acceptance limits;
+Phase 8 is not started.
+
 ## Saved automatic recovery preference — 2026-10-20
 
 The user's approved revision makes automatic recovery a durable per-profile

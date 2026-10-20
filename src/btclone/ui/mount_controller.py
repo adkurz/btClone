@@ -15,6 +15,7 @@ from btclone.infrastructure.mount_activity import MountActivity, MountActivityRe
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
+from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
 from btclone.ui.mounts_panel import (
     detail_text,
@@ -52,6 +53,7 @@ class MountController:
             "refresh": self.refresh,
             "open": self.open,
             "details": self.details,
+            "resolve": MountActions(self).show,
             "force": self.force,
             "cancel": lambda event: service.cancel.set(),
             "retry": self.retry,
@@ -62,12 +64,16 @@ class MountController:
             owner.frame.Bind(
                 wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
             )
-        self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda event: self.enable())
-        self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda event: self.enable())
+        self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, self.selection_changed)
+        self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
         self.view.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.enable()
+
+    def selection_changed(self, event: wx.ListEvent) -> None:
+        self.enable()
+        self.view.render_attention()
 
     def enable(self) -> None:
         profile = self.view.selected()
@@ -570,7 +576,7 @@ class MountController:
                 identity = self.owner.frame.actions["mount_" + key]
                 enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)
                 # Keep profile actions discoverable, but omit inapplicable runtime actions.
-                if not enabled and key not in {"edit", "delete", "details"}:
+                if not enabled and key not in {"edit", "delete", "details", "resolve"}:
                     continue
                 menu.Append(identity, caption)
                 menu.Enable(identity, enabled)

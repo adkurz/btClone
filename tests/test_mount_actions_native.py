@@ -1,0 +1,213 @@
+"""Real native problem dialogs preserve focus and route to guarded workflows."""
+
+from dataclasses import replace
+from logging import Logger
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+import wx
+
+from btclone.domain.models import Issue, Language
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.infrastructure.localization import Translation
+from btclone.ui.frame import MainFrame
+from btclone.ui.mount_actions import MountActions
+from btclone.ui.mount_controller import MountController
+from btclone.ui.mount_guidance import action_text
+
+pytestmark = pytest.mark.native
+
+
+@pytest.fixture(params=[Language.ENGLISH, Language.GERMAN])
+def problem_ui(request):
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    frame = MainFrame(Translation(request.param), request.param)
+    profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Dropbox fixture")
+    owner = SimpleNamespace(
+        frame=frame,
+        logger=Logger("problem-test"),
+        _=frame.translation.gettext,
+        busy=False,
+        closing=False,
+        winfsp_ready=True,
+        remotes=SimpleNamespace(
+            ready=True, config_id=profile.config_id, enable=MagicMock()
+        ),
+        configuration=SimpleNamespace(open=MagicMock(), reload=MagicMock()),
+        open_installations=MagicMock(),
+    )
+    controller = MountController(
+        owner,
+        SimpleNamespace(
+            cancel=Event(),
+            store=SimpleNamespace(path=Path("C:/fixture/mounts.sqlite3")),
+        ),
+    )
+    observation = MountObservation(
+        profile.profile_id,
+        MountState.NEEDS_ACTION,
+        pid=123,
+        issue=Issue.CONFIG_CONFLICT,
+        ready=True,
+        rc=True,
+    )
+    controller.render(((profile,), (observation,)))
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+    frame.Show()
+    app.Yield()
+    controller.view.table.Select(0)
+    controller.view.table.Focus(0)
+    controller.view.table.SetFocus()
+    app.Yield()
+    try:
+        yield app, controller, owner, profile, observation
+    finally:
+        frame.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "close",
+        "configuration",
+        "stop",
+        "check",
+        "installations",
+        "remotes",
+        "retry",
+        "edit",
+    ],
+)
+@pytest.mark.parametrize("surface", ["main", "context"])
+def test_native_problem_review_routes_after_close_and_restores_focus(
+    problem_ui, monkeypatch, action, surface
+):
+    app, ui, owner, profile, observation = problem_ui
+    if action in {"retry", "edit"}:
+        observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
+        ui.render(((profile,), (observation,)))
+        ui.enable()
+    calls, failures = [], []
+    ui.reload = lambda: calls.append("check")
+    ui.handlers["stop"] = lambda event: calls.append("stop")
+    ui.handlers["retry"] = lambda event: calls.append("retry")
+    ui.handlers["edit"] = lambda event: calls.append("edit")
+    _ = owner._
+    labels = {
+        "close": wx.ID_CLOSE,
+        "configuration": _("&Configuration..."),
+        "stop": _("&Unmount safely..."),
+        "check": _("Check &status"),
+        "installations": _("&Installations..."),
+        "remotes": _("&Remotes"),
+        "retry": _("Review and &retry..."),
+        "edit": _("&Edit profile..."),
+    }
+
+    def interact():
+        dialog = next(
+            w
+            for w in wx.GetTopLevelWindows()
+            if isinstance(w, wx.Dialog) and w.IsModal()
+        )
+        try:
+            text = next(w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl))
+            assert wx.Window.FindFocus() == text
+            assert not text.IsEditable()
+            children = dialog.GetChildren()
+            assert isinstance(children[children.index(text) - 1], wx.StaticText)
+            assert text.GetValue().startswith(action_text(observation, _))
+            assert not calls and not owner.configuration.open.called
+            button = (
+                dialog.FindWindowById(wx.ID_CLOSE)
+                if action == "close"
+                else next(
+                    w
+                    for w in children
+                    if isinstance(w, wx.Button) and w.GetLabel() == labels[action]
+                )
+            )
+            button.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            )
+        except Exception as exc:
+            failures.append(exc)
+            dialog.EndModal(wx.ID_CANCEL)
+
+    timeout = wx.CallLater(
+        5000,
+        lambda: [
+            w.EndModal(wx.ID_CANCEL)
+            for w in wx.GetTopLevelWindows()
+            if isinstance(w, wx.Dialog) and w.IsModal()
+        ],
+    )
+    wx.CallAfter(interact)
+    try:
+        if surface == "main":
+            ui.handlers["resolve"](None)
+        else:
+
+            def dispatch(menu):
+                menu.ProcessEvent(
+                    wx.CommandEvent(
+                        wx.EVT_MENU.typeId, owner.frame.actions["mount_resolve"]
+                    )
+                )
+
+            monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
+            ui.context(wx.ContextMenuEvent())
+    finally:
+        timeout.Stop()
+    app.Yield()
+    assert not failures
+    assert calls == ([action] if action in {"check", "stop", "retry", "edit"} else [])
+    assert owner.configuration.open.call_count == (action == "configuration")
+    assert owner.configuration.reload.call_count == (action == "configuration")
+    assert owner.open_installations.call_count == (action == "installations")
+    if action != "remotes":
+        assert wx.Window.FindFocus() == ui.view.table
+    else:
+        assert wx.Window.FindFocus() == owner.frame.remotes.table
+    assert ui.view.selected() == profile
+
+
+def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):
+    app, ui, owner, profile, observation = problem_ui
+    assert (
+        owner._("Use Mount > Resolve problem for instructions and recovery actions.")
+        in ui.view.attention.text
+    )
+    ui.render(((profile,), (MountObservation(profile.profile_id, MountState.MOUNTED),)))
+    app.Yield()
+    assert not ui.view.attention.text
+    assert wx.Window.FindFocus() == ui.view.table
+    assert ui.view.selected() == profile
+
+
+def test_problem_actions_revalidate_menu_and_busy_state(problem_ui):
+    _, ui, owner, _, _ = problem_ui
+    calls = []
+    ui.handlers["stop"] = lambda event: calls.append(event)
+    owner.busy = True
+    ui.enable()
+    MountActions(ui).run("stop")
+    ui.handlers["resolve"](None)
+    assert not calls
+    assert not owner.configuration.open.called
+
+
+def test_deferred_problem_action_rejects_changed_selection(problem_ui):
+    app, ui, owner, profile, _ = problem_ui
+    wx.CallAfter(MountActions(ui).run, "configuration", profile_id=profile.profile_id)
+    ui.view.table.Select(0, False)
+    app.Yield()
+    assert not owner.configuration.open.called
+    assert not owner.configuration.reload.called
