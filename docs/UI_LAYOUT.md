@@ -1,5 +1,32 @@
 # Compact installation UI
 
+## Separate preferences dialog (2026-10-21)
+
+The current main notebook contains Remotes, Mounts, Overview and Activity.
+Preferences now opens through Tools > Preferences... / Ctrl+, or the notification
+area, in a separate resizable native dialog inspired by btText. This supersedes
+the older Preferences-tab descriptions below. The three existing settings stay
+together: interface language, Windows login startup and close to notification
+area. No new settings or storage migration are introduced.
+
+OK saves on the serialized worker and closes after success. Apply saves and
+keeps the dialog open; Cancel, Escape and the window close button discard changes
+since the last successful save. Reopening reads authoritative saved values. A
+failed save leaves the draft editable and displays a localized error owned by
+the dialog. Save/dismissal controls prevent overlapping saves or closing while
+one is pending. Background mount observation can finish before the queued save;
+foreground work temporarily disables saving. Existing registration compensation
+and explicit mismatch repair remain in effect.
+
+A fresh native dialog is used on each opening. The native language label precedes
+its choice in child/layout order; checkboxes label themselves. Focus starts on
+the language choice and returns to the invoking control. OK/Cancel/Apply use a
+standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
+Scrollable content and DPI-aware minimum sizing retain access on small windows.
+No configuration, credential, remote or mount-cache policy changes are involved.
+Manual NVDA/JAWS, scaling/high contrast and packaged acceptance remain separate
+from the automated native regression documented in TESTING.md.
+
 ## Remote list without repetitive notes (2026-10-17)
 
 Remove the Notes column and its repeated definition-only explanation from the

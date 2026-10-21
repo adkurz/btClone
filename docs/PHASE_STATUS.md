@@ -1,5 +1,40 @@
 # Phase status
 
+## Separate preferences dialog — 2026-10-21
+
+Move the existing interface-language, login-startup and close-to-tray settings
+into a resizable native dialog inspired by btText. Tools > Preferences... / Ctrl+,
+and the notification-area command open it; the main notebook now has Remotes,
+Mounts, Overview and Activity. OK saves and closes after worker success; Apply
+saves without closing; Cancel/Escape/window close discard changes since the last
+successful save. A fresh dialog opens from authoritative saved values, focuses
+the language choice and returns focus to the invoking control on dismissal.
+
+Failed saves keep the draft editable and report a dialog-owned localized error.
+Pending saves block dismissal and duplicate submission. Background observations
+finish before a queued save; foreground work temporarily disables saving.
+Explicit startup-registration mismatch repair and the existing compensating
+service remain available. No settings/schema/configuration/credential/cache
+migration or security-policy change is introduced. Visible native labels,
+standard buttons, scrollable DPI-aware content and unique English/German
+mnemonics preserve native access.
+
+The documented command in `docs/TESTING.md` passed **1,168 fast tests** (43.39s)
+and **57 selected native/integration tests** (25.37s), Ruff lint/format, strict
+Pyright, rclone compatibility policy, validation/compilation of **583 German
+messages**, and Bandit (13 low, zero medium/high). The new dialog cases cover
+actual SQLite reopening and an isolated UUID-scoped Windows Run value, posted
+Ctrl+,/Enter/Escape, modal focus, Apply/Cancel/OK, delayed saves and failure/retry.
+Existing installation/startup/tray/menu regressions also passed. `git diff
+--check` passed. Evidence: `target/preferences-check.log`.
+
+The initial sandbox uv-cache permission error was resolved by executing the
+locked commands on the authorized local host. Babel extraction/update/check/
+compile completed; fuzzy carry-over was corrected. Full regression/coverage,
+dependency audit, package builds and physical keyboard/NVDA/JAWS, scaling/high
+contrast and real logout/login acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Unique menu and dialog mnemonics — 2026-10-21
 
 Existing English/German `&` mnemonics are unique per native window/menu, including

@@ -1,0 +1,358 @@
+"""Real modal preferences, worker persistence and native keyboard dispatch."""
+
+import threading
+import time
+from uuid import uuid4
+
+import pytest
+import win32con
+import wx
+from native_keyboard_helpers import keyboard_modifiers, post_key
+from test_native import app as app
+from test_native import pump
+
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Issue, Language, OperationError
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.startup import WindowsLoginStartup
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+
+pytestmark = pytest.mark.native
+
+
+@pytest.fixture
+def owner(app, workspace, language):
+    cancel = threading.Event()
+    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    registration = WindowsLoginStartup(workspace)
+    registration.name = "btClone-test-" + uuid4().hex
+    frame = MainFrame(Translation(language), language)
+    logger = activity_logger(workspace)
+    controller = Controller(
+        frame, service, logger, cancel, (), registration=registration
+    )
+    frame.Show()
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    frame.activity_text.SetFocus()
+    app.Yield()
+    try:
+        yield controller
+    finally:
+        controller.timer.Stop()
+        controller.executor.shutdown(wait=True)
+        registration.set_enabled(False)
+        controller.desktop.tray.dispose()
+        frame.Destroy()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
+
+
+def click(button):
+    button.GetEventHandler().ProcessEvent(
+        wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+    )
+
+
+def change(control, value):
+    if isinstance(control, wx.Choice):
+        control.SetSelection(value)
+        kind = wx.EVT_CHOICE
+    else:
+        control.SetValue(value)
+        kind = wx.EVT_CHECKBOX
+    control.GetEventHandler().ProcessEvent(
+        wx.CommandEvent(kind.typeId, control.GetId())
+    )
+
+
+def modal(owner, steps, open_dialog=None):
+    """Run assertions inside the modal event loop, surfacing failures to pytest."""
+    view = owner.frame.preferences_window
+    iterator = iter(steps)
+    waiting = None
+    failures = []
+    finished = []
+    timer = None
+    deadline = time.monotonic() + 10
+
+    def advance():
+        nonlocal waiting, timer, view
+        view = owner.frame.preferences_window
+        try:
+            assert time.monotonic() < deadline, "Preferences driver timed out"
+            if waiting is None or waiting():
+                waiting = next(iterator)
+        except StopIteration:
+            finished.append(True)
+            return
+        except BaseException as error:
+            failures.append(error)
+            if view.IsModal():
+                view.EndModal(wx.ID_CANCEL)
+            return
+        timer = wx.CallLater(10, advance)
+
+    timer = wx.CallLater(20, advance)
+    returned = []
+
+    def open_in_loop():
+        (open_dialog or owner.desktop.open_preferences)()
+        returned.append(True)
+
+    wx.CallAfter(open_in_loop)
+    pump(wx.GetApp(), lambda: bool(returned))
+    if timer:
+        timer.Stop()
+    if not finished and not failures:
+        advance()
+        if timer:
+            timer.Stop()
+    if failures:
+        raise failures[0]
+    assert finished, (
+        view.pending,
+        view.IsModal(),
+        view.GetReturnCode(),
+        owner.busy,
+        waiting,
+    )
+    assert not view.IsShown() and not owner.closing
+    assert owner.frame.notebook.GetCurrentPage() == owner.frame.activity
+    assert wx.Window.FindFocus() == owner.frame.activity_text
+
+
+def persisted(owner, app):
+    results = []
+    owner.submit(
+        lambda: (
+            SqliteSettings(owner.service.store.path.parent).load(),
+            owner.desktop.registration.enabled(),
+        ),
+        results.append,
+        "preferences",
+    )
+    pump(app, lambda: bool(results))
+    app.Yield()
+    return results[0]
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
+    view = owner.frame.preferences_window
+    initial = owner.service.settings
+    assert owner.frame.notebook.GetPageCount() == 4
+    assert owner.frame.notebook.FindPage(view) == wx.NOT_FOUND
+    tools = owner.frame.GetMenuBar().GetMenu(4)
+    item = tools.FindItemById(owner.frame.actions["preferences"])
+    assert item.GetItemLabel().endswith("...\tCtrl+,")
+
+    def edit():
+        assert view.IsModal() and wx.Window.FindFocus() == view.language
+        children = list(view.panel.GetChildren())
+        assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
+        assert view.language.GetSelection() == list(Language).index(initial.language)
+        assert view.login_startup.IsEnabled() and not view.apply.IsEnabled()
+        change(view.language, list(Language).index(Language.GERMAN))
+        change(view.login_startup, True)
+        change(view.close_to_tray, True)
+        assert view.apply.IsEnabled()
+        click(view.apply)
+        assert view.pending and not view.cancel.IsEnabled()
+        yield lambda: not view.pending
+        assert view.IsModal() and not view.apply.IsEnabled()
+        assert owner.service.settings.language == Language.GERMAN
+        assert owner.service.settings.login_startup
+        assert owner.service.settings.close_to_tray
+        # Cancel only discards changes made after the last successful Apply.
+        change(view.language, list(Language).index(Language.ENGLISH))
+        click(view.cancel)
+
+    def menu():
+        owner.frame.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, owner.frame.actions["preferences"])
+        )
+
+    modal(owner, edit(), menu)
+    saved, registered = persisted(owner, app)
+    assert saved == owner.service.settings and registered
+    assert saved.language == Language.GERMAN and saved.close_to_tray
+
+    def reopen():
+        view = owner.frame.preferences_window
+        assert view.language.GetSelection() == list(Language).index(saved.language)
+        assert view.login_startup.GetValue() and view.close_to_tray.GetValue()
+        change(view.login_startup, False)
+        change(view.close_to_tray, False)
+        click(view.ok)
+        yield lambda: not view.pending
+        assert not view.IsModal()
+
+    modal(owner, reopen())
+    saved, registered = persisted(owner, app)
+    assert not registered and not saved.login_startup and not saved.close_to_tray
+    assert saved.language == Language.GERMAN
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("dismiss", ["escape", "close", "cancel", "enter"])
+def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
+    view = owner.frame.preferences_window
+    initial = owner.service.settings
+    opened = []
+
+    def edit():
+        assert view.IsModal() and wx.Window.FindFocus() == view.language
+        opened.append(True)
+        with keyboard_modifiers():
+            if dismiss != "enter":
+                change(view.language, list(Language).index(Language.GERMAN))
+                change(view.close_to_tray, True)
+            if dismiss == "escape":
+                post_key(view.language, win32con.VK_ESCAPE)
+            elif dismiss == "enter":
+                post_key(view.language, win32con.VK_RETURN)
+            elif dismiss == "close":
+                view.Close()
+            else:
+                click(view.cancel)
+            yield lambda: not view.IsModal()
+
+    def shortcut():
+        with keyboard_modifiers((win32con.VK_CONTROL,)):
+            post_key(owner.frame.activity_text, 0xBC)
+            pump(app, lambda: opened and not view.IsShown())
+
+    modal(owner, edit(), shortcut)
+    assert persisted(owner, app)[0] == initial
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
+    view = owner.frame.preferences_window
+    store = owner.service.store
+    original_save = store.save
+    errors, threads = [], []
+
+    def fail(settings):
+        threads.append(threading.get_ident())
+        raise OperationError(Issue.CONFIG_ACCESS)
+
+    monkeypatch.setattr(store, "save", fail)
+    monkeypatch.setattr(
+        "btclone.ui.controller.show_error", lambda *args: errors.append(args)
+    )
+
+    def edit():
+        change(view.language, list(Language).index(Language.GERMAN))
+        change(view.close_to_tray, True)
+        click(view.ok)
+        yield lambda: not view.pending
+        assert view.IsModal() and view.apply.IsEnabled()
+        assert view.language.GetSelection() == list(Language).index(Language.GERMAN)
+        assert (
+            view.close_to_tray.GetValue() and not owner.service.settings.close_to_tray
+        )
+        assert errors and errors[0][0] == view
+        assert threads and all(t != threading.get_ident() for t in threads)
+        monkeypatch.setattr(store, "save", original_save)
+        click(view.ok)
+        yield lambda: not view.pending
+
+    modal(owner, edit())
+    saved, _ = persisted(owner, app)
+    assert saved.close_to_tray and saved.language == Language.GERMAN
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
+    view = owner.frame.preferences_window
+    original_save = owner.service.store.save
+    entered, release = threading.Event(), threading.Event()
+
+    def held_save(settings):
+        entered.set()
+        assert release.wait(5)
+        return original_save(settings)
+
+    monkeypatch.setattr(owner.service.store, "save", held_save)
+
+    def edit():
+        change(view.close_to_tray, True)
+        click(view.ok)
+        yield entered.is_set
+        assert view.pending and not view.Close()
+        assert not view.ok.IsEnabled() and not view.apply.IsEnabled()
+        assert not view.language.IsEnabled()
+        with keyboard_modifiers():
+            post_key(view, win32con.VK_ESCAPE)
+            yield lambda: True
+        assert view.IsModal() and view.pending
+        release.set()
+        yield lambda: not view.pending
+
+    try:
+        modal(owner, edit())
+    finally:
+        release.set()
+    assert persisted(owner, app)[0].close_to_tray
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("background", [False, True])
+def test_save_waits_for_existing_worker(app, owner, background):
+    entered, release = threading.Event(), threading.Event()
+
+    def held_work():
+        entered.set()
+        assert release.wait(5)
+
+    owner.submit(held_work, lambda result: None, "preferences", background=background)
+    view = owner.frame.preferences_window
+
+    def edit():
+        assert entered.is_set()
+        change(view.close_to_tray, True)
+        assert view.ok.IsEnabled() == background
+        click(view.ok)
+        assert view.pending == background
+        assert not owner.service.settings.close_to_tray
+        release.set()
+        if not background:
+            yield lambda: not owner.busy
+            assert view.ok.IsEnabled()
+            click(view.ok)
+        yield lambda: not view.pending
+
+    try:
+        modal(owner, edit())
+    finally:
+        release.set()
+    assert persisted(owner, app)[0].close_to_tray
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_registration_mismatch_can_be_repaired_without_changing_values(app, owner):
+    def change_registration():
+        owner.desktop.registration.set_enabled(True)
+        owner.desktop.check_registration()
+
+    owner.submit(change_registration, lambda result: None, "preferences")
+    pump(app, lambda: not owner.busy)
+    view = owner.frame.preferences_window
+
+    def repair():
+        assert view.repair and view.values() == view.baseline
+        assert view.apply.IsEnabled()
+        click(view.apply)
+        yield lambda: not view.pending
+        assert not view.repair and not view.apply.IsEnabled()
+        click(view.cancel)
+
+    modal(owner, repair())
+    saved, registered = persisted(owner, app)
+    assert not registered and not saved.login_startup

@@ -53,11 +53,17 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             if language == Language.GERMAN
             else "E&xit application\tCtrl+Q"
         )
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
-        frame.language.SetFocus()
-        frame.close_to_tray.SetValue(True)
-        owner.save(wx.CommandEvent())
-        pump(app, lambda: not owner.busy)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        frame.summary_details.SetFocus()
+
+        def save_preferences():
+            view = frame.preferences_window
+            view.close_to_tray.SetValue(True)
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, wx.ID_OK)
+            view.ok.GetEventHandler().ProcessEvent(event)
+
+        wx.CallLater(10, save_preferences)
+        owner.desktop.open_preferences()
         assert service.store.load().close_to_tray
         frame.installation_window.Show()
         frame.Close()
@@ -83,7 +89,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         )
         assert "RCLONE_CONFIG" in captured[-1][1]
         assert "\n\n{" not in captured[-1][1]
-        assert wx.Window.FindFocus() == frame.language
+        assert wx.Window.FindFocus() == frame.summary_details
         frame.Close()
         app.Yield()
         assert not frame.IsShown() and not owner.closing
@@ -101,8 +107,8 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             assert tray.ProcessEvent(wx.adv.TaskBarIconEvent(event_type, tray))
             app.Yield()
             assert frame.IsShown() and not frame.IsIconized() and not owner.closing
-            assert frame.notebook.GetCurrentPage() == frame.preferences
-            assert wx.Window.FindFocus() == frame.language
+            assert frame.notebook.GetCurrentPage() == frame.overview
+            assert wx.Window.FindFocus() == frame.summary_details
         owner.closing = True
         try:
             assert owner.desktop.hide()

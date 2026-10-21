@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 20:05+0200\n"
+"POT-Creation-Date: 2026-10-21 20:25+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:184 ui/controller.py:570
+#: main.py:184 ui/controller.py:566
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:189 ui/controller.py:573
+#: main.py:189 ui/controller.py:569
 msgid "Details"
 msgstr "Details"
 
@@ -697,48 +697,48 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:220
+#: ui/controller.py:214 ui/desktop.py:234
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:324 ui/frame.py:128
+#: ui/controller.py:318 ui/frame.py:126
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:424
+#: ui/controller.py:419
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:458
+#: ui/controller.py:453
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:481
+#: ui/controller.py:476
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:482
+#: ui/controller.py:477
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:501
+#: ui/controller.py:496
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:502
+#: ui/controller.py:497
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:572
+#: ui/controller.py:568
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:587
+#: ui/controller.py:583
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:589
+#: ui/controller.py:585
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -750,7 +750,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:592
+#: ui/controller.py:588
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -766,11 +766,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:594
+#: ui/controller.py:590
 msgid "Keyboard shortcuts"
 msgstr "Tastenkombinationen"
 
-#: ui/controller.py:619
+#: ui/controller.py:615
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -838,7 +838,7 @@ msgstr "S&uchen..."
 msgid "Check &again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:77 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:35 ui/frame.py:75 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr "Detai&ls..."
 
@@ -846,7 +846,7 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:153
+#: ui/dependencies_dialog.py:44 ui/frame.py:151
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -931,7 +931,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed (mounting not tested)"
 msgstr "Installiert (Einbindung nicht getestet)"
 
-#: ui/desktop.py:66 ui/frame.py:232
+#: ui/desktop.py:71
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
@@ -942,7 +942,7 @@ msgstr ""
 "öffnet im Infobereich, sofern verfügbar. Wählen Sie automatisches "
 "Einhängen gesondert in jedem Profil."
 
-#: ui/desktop.py:165 ui/messages.py:191
+#: ui/desktop.py:177 ui/messages.py:191
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -951,7 +951,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:184
+#: ui/desktop.py:249
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
@@ -959,7 +959,7 @@ msgstr ""
 "Einstellungen gespeichert. Wählen Sie Anwendung beenden und öffnen Sie "
 "sie erneut, um die Sprache anzuwenden."
 
-#: ui/desktop.py:198
+#: ui/desktop.py:269
 msgid ""
 "Hide keeps this supervisor and its mounts running. Use Show btClone in "
 "the notification area or open btClone again to restore it. Exit "
@@ -1005,7 +1005,7 @@ msgstr ""
 "möglicherweise aktualisiert werden. Der VFS-Cache ist keine Offline-"
 "Synchronisierung."
 
-#: ui/desktop.py:200
+#: ui/desktop.py:271
 msgid "Desktop and recovery guidance"
 msgstr "Hinweise zu Desktop und Wiederherstellung"
 
@@ -1013,234 +1013,201 @@ msgstr "Hinweise zu Desktop und Wiederherstellung"
 msgid "btClone"
 msgstr "btClone"
 
-#: ui/frame.py:28
+#: ui/frame.py:27
 msgid "Overview"
 msgstr "Übersicht"
 
-#: ui/frame.py:29
+#: ui/frame.py:28
 msgid "Activity"
 msgstr "Aktivitäten"
 
-#: ui/frame.py:30
-msgid "Preferences"
-msgstr "Einstellungen"
-
-#: ui/frame.py:38 ui/remote_controller.py:242
+#: ui/frame.py:36 ui/remote_controller.py:242
 msgid "Remotes"
 msgstr "Verbindungen"
 
-#: ui/frame.py:40
+#: ui/frame.py:38
 msgid "Mounts"
 msgstr "Einbindungen"
 
-#: ui/frame.py:50
+#: ui/frame.py:48
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:51
+#: ui/frame.py:49
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:52 ui/frame.py:76
+#: ui/frame.py:50 ui/frame.py:74
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
-#: ui/frame.py:53 ui/frame.py:105
+#: ui/frame.py:51 ui/frame.py:103
 msgid "&Mount"
 msgstr "&Einhängen"
 
-#: ui/frame.py:54
+#: ui/frame.py:52
 msgid "&Unmount..."
 msgstr "&Aushängen..."
 
-#: ui/frame.py:55
+#: ui/frame.py:53
 msgid "Mount a&gain..."
 msgstr "Erneut einb&inden..."
 
-#: ui/frame.py:56
+#: ui/frame.py:54
 msgid "Refresh root dire&ctory"
 msgstr "Stammverzeichnis a&ktualisieren"
 
-#: ui/frame.py:57
+#: ui/frame.py:55
 msgid "Open in E&xplorer"
 msgstr "Im E&xplorer öffnen"
 
-#: ui/frame.py:58
+#: ui/frame.py:56
 msgid "Mount &details..."
 msgstr "Einbindungs&details..."
 
-#: ui/frame.py:59
+#: ui/frame.py:57
 msgid "Resolve &problem..."
 msgstr "&Problem beheben..."
 
-#: ui/frame.py:60
+#: ui/frame.py:58
 msgid "&Force stop..."
 msgstr "Stoppen er&zwingen..."
 
-#: ui/frame.py:61
+#: ui/frame.py:59
 msgid "Cancel &start"
 msgstr "Start abbre&chen"
 
-#: ui/frame.py:62 ui/mount_actions.py:67
+#: ui/frame.py:60 ui/mount_actions.py:67
 msgid "Review and retr&y..."
 msgstr "P&rüfen und erneut versuchen..."
 
-#: ui/frame.py:63
+#: ui/frame.py:61
 msgid "Enable automatic rec&overy..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
-#: ui/frame.py:64
+#: ui/frame.py:62
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/frame.py:69
+#: ui/frame.py:67
 msgid "&Add...\tCtrl+N"
 msgstr "&Hinzufügen...\tCtrl+N"
 
-#: ui/frame.py:70
+#: ui/frame.py:68
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/frame.py:71
+#: ui/frame.py:69
 msgid "&Test..."
 msgstr "&Testen..."
 
-#: ui/frame.py:72
+#: ui/frame.py:70
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:73
+#: ui/frame.py:71
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:74
+#: ui/frame.py:72
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:75
+#: ui/frame.py:73
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:78
+#: ui/frame.py:76
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:83
+#: ui/frame.py:81
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:84
+#: ui/frame.py:82
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:85
+#: ui/frame.py:83
 msgid "Desktop and &recovery guidance..."
 msgstr "Hinweise zu Desktop und &Wiederherstellung..."
 
-#: ui/frame.py:86 ui/mount_actions.py:76
+#: ui/frame.py:84 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:87 ui/mount_actions.py:74
+#: ui/frame.py:85 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:88
+#: ui/frame.py:86
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:89
-msgid "&Preferences\tCtrl+,"
-msgstr "&Einstellungen\tCtrl+,"
+#: ui/frame.py:87
+msgid "&Preferences...\tCtrl+,"
+msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:90
+#: ui/frame.py:88
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:91 ui/frame.py:167
+#: ui/frame.py:89 ui/frame.py:165
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:96
+#: ui/frame.py:94
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:97
+#: ui/frame.py:95
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:101
+#: ui/frame.py:99
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:103
+#: ui/frame.py:101
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:104 ui/mount_form.py:58
+#: ui/frame.py:102 ui/mount_form.py:58
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:106
+#: ui/frame.py:104
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:107
+#: ui/frame.py:105
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:108
+#: ui/frame.py:106
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:149
+#: ui/frame.py:147
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:152
+#: ui/frame.py:150
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:163
+#: ui/frame.py:161
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
 
-#: ui/frame.py:172
+#: ui/frame.py:170
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:187
+#: ui/frame.py:185
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
-
-#: ui/frame.py:203
-msgid "&Interface language"
-msgstr "&Oberflächensprache"
-
-#: ui/frame.py:209
-msgid "System default"
-msgstr "Systemstandard"
-
-#: ui/frame.py:217
-msgid ""
-"Language changes apply after you exit and restart the application. Hiding"
-" the window does not restart it. It will not restart automatically."
-msgstr ""
-"Sprachänderungen gelten, nachdem Sie die Anwendung beenden und erneut "
-"starten. Ausblenden startet sie nicht neu. Die Anwendung startet nicht "
-"automatisch neu."
-
-#: ui/frame.py:222
-msgid "Start btClone at Windows &login"
-msgstr "btClone bei der Windows-Anmeldung s&tarten"
-
-#: ui/frame.py:226
-msgid "&Close window to notification area"
-msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
-
-#: ui/frame.py:236
-msgid "&Save preferences"
-msgstr "Einstellungen &speichern"
 
 #: ui/installation_controller.py:68
 msgid "Checking installation evidence..."
@@ -2917,7 +2884,7 @@ msgstr ""
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/remote_form.py:136
+#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:65 ui/remote_form.py:136
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -3014,6 +2981,43 @@ msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 #: ui/option_input.py:213
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
+
+#: ui/preferences_dialog.py:20
+msgid "Preferences"
+msgstr "Einstellungen"
+
+#: ui/preferences_dialog.py:32
+msgid "&Interface language"
+msgstr "Oberflächen&sprache"
+
+#: ui/preferences_dialog.py:38
+msgid "System default"
+msgstr "Systemstandard"
+
+#: ui/preferences_dialog.py:46
+msgid ""
+"Language changes apply after you exit and restart the application. Hiding"
+" the window does not restart it. It will not restart automatically."
+msgstr ""
+"Sprachänderungen gelten, nachdem Sie die Anwendung beenden und erneut "
+"starten. Ausblenden startet sie nicht neu. Die Anwendung startet nicht "
+"automatisch neu."
+
+#: ui/preferences_dialog.py:51
+msgid "Start btClone at Windows &login"
+msgstr "btClone bei der Windows-Anmeldung s&tarten"
+
+#: ui/preferences_dialog.py:55
+msgid "Close window to &notification area"
+msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
+
+#: ui/preferences_dialog.py:64
+msgid "&OK"
+msgstr "&OK"
+
+#: ui/preferences_dialog.py:66
+msgid "&Apply"
+msgstr "Ü&bernehmen"
 
 #: ui/remote_advanced.py:55
 msgid "Dependent remotes"
@@ -3744,8 +3748,8 @@ msgid "&Activity"
 msgstr "&Aktivitäten"
 
 #: ui/tray.py:52
-msgid "&Preferences"
-msgstr "&Einstellungen"
+msgid "&Preferences..."
+msgstr "&Einstellungen..."
 
 #: ui/tray.py:89
 msgid "E&xit application"
@@ -4097,3 +4101,6 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "E&xit\tAlt+F4"
 #~ msgstr "&Beenden\tAlt+F4"
+
+#~ msgid "&Save preferences"
+#~ msgstr "Einstellungen &speichern"

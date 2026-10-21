@@ -3,12 +3,12 @@
 from collections.abc import Callable
 
 import wx
-import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.mounts_panel import MountsPanel
+from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
 from btclone.ui.summary import Summary
 
@@ -23,17 +23,15 @@ class MainFrame(wx.Frame):
         self.notebook = wx.Notebook(self)
         self.overview = wx.Panel(self.notebook)
         self.activity = wx.Panel(self.notebook)
-        self.preferences = scrolled.ScrolledPanel(self.notebook)
         for panel, caption in (
             (self.overview, _("Overview")),
             (self.activity, _("Activity")),
-            (self.preferences, _("Preferences")),
         ):
             self.notebook.AddPage(panel, caption)
         self._overview(_)
         self.installation_window = DependenciesDialog(self, translation)
         self._activity(_)
-        self._preferences(_, language)
+        self.preferences_window = PreferencesDialog(self, translation, language)
         self.remotes = RemotesPanel(self.notebook, translation)
         self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
         self.mounts = MountsPanel(self.notebook, translation)
@@ -86,7 +84,7 @@ class MainFrame(wx.Frame):
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("Con&figuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
-            (tools_menu, "preferences", _("&Preferences\tCtrl+,")),
+            (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
             (view_menu, "activity", _("&Activity\tCtrl+L")),
             (view_menu, "details", _("Installation &details...")),
         ):
@@ -195,48 +193,6 @@ class MainFrame(wx.Frame):
         )
         layout.Add(self.activity_text, 1, wx.EXPAND | wx.ALL, 8)
         self.activity.SetSizer(layout)
-
-    def _preferences(self, _: Callable[[str], str], language: Language) -> None:
-        layout = wx.BoxSizer(wx.VERTICAL)
-        margin = self.FromDIP(16)
-        layout.Add(
-            wx.StaticText(self.preferences, label=_("&Interface language")),
-            0,
-            wx.ALL,
-            margin,
-        )
-        self.language = wx.Choice(
-            self.preferences, choices=[_("System default"), "English", "Deutsch"]
-        )
-        self.language.SetSelection(list(Language).index(language))
-        self.language.SetMinSize(self.FromDIP((220, -1)))
-        layout.Add(self.language, 0, wx.LEFT | wx.RIGHT, margin)
-        notice = Summary(
-            self.preferences,
-            _(
-                "Language changes apply after you exit and restart the application. Hiding the window does not restart it. It will not restart automatically."
-            ),
-        )
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
-        self.login_startup = wx.CheckBox(
-            self.preferences, label=_("Start btClone at Windows &login")
-        )
-        layout.Add(self.login_startup, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.close_to_tray = wx.CheckBox(
-            self.preferences, label=_("&Close window to notification area")
-        )
-        layout.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.desktop_status = Summary(
-            self.preferences,
-            _(
-                "Hiding keeps mounts and supervision running. Exit application stops mounts safely or lets you cancel. Login startup opens in the notification area when available; choose automount separately in each profile."
-            ),
-        )
-        layout.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
-        self.save = wx.Button(self.preferences, label=_("&Save preferences"))
-        layout.Add(self.save, 0, wx.ALL, margin)
-        self.preferences.SetSizer(layout)
-        self.preferences.SetupScrolling(scroll_x=False)
 
     def activate(self) -> None:
         if self.IsIconized():

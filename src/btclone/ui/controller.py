@@ -110,7 +110,7 @@ class Controller:
         )
         frame.Bind(
             wx.EVT_MENU,
-            lambda event: self._page(frame.preferences),
+            lambda event: self.desktop.open_preferences(),
             id=frame.actions["preferences"],
         )
         frame.Bind(
@@ -127,7 +127,6 @@ class Controller:
             lambda event: wx.LaunchDefaultBrowser("https://winfsp.dev/rel/"),
             id=frame.actions["winfsp_help"],
         )
-        frame.save.Bind(wx.EVT_BUTTON, self.save)
         self.render_activity()
         self.installations = (
             InstallationController(
@@ -179,21 +178,16 @@ class Controller:
             self.help(event)
         elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
             self.view.Close()
-            self._page(
-                self.frame.activity
-                if event.GetKeyCode() == ord("L")
-                else self.frame.preferences
-            )
+            if event.GetKeyCode() == ord("L"):
+                self._page(self.frame.activity)
+            else:
+                self.desktop.open_preferences()
         else:
             event.Skip()
 
     def _page(self, page: wx.Window) -> None:
         self.frame.notebook.SetSelection(self.frame.notebook.FindPage(page))
-        (
-            self.frame.activity_text
-            if page == self.frame.activity
-            else self.frame.language
-        ).SetFocus()
+        self.frame.activity_text.SetFocus()
         if page == self.frame.activity:
             self.desktop.reload_activity()
 
@@ -333,7 +327,8 @@ class Controller:
         for key in ("browse", "refresh"):
             self.view.buttons[key].Enable(enabled)
         self.frame.GetMenuBar().Enable(self.frame.actions["refresh"], enabled)
-        self.frame.save.Enable(enabled)
+        self.frame.preferences_window.available = enabled
+        self.frame.preferences_window.update_buttons()
         self._row(None)
         if self.installations:
             self.installations.enable()
@@ -528,9 +523,6 @@ class Controller:
         if self.configuration:
             self.configuration.dependency_changed()
 
-    def save(self, event: wx.Event) -> None:
-        self.desktop.save()
-
     def render_activity(self) -> None:
         text = "\n\n".join(
             f"{self.frame.translation.time(item.timestamp)}  {activity_text(item.code, self._)}"
@@ -566,7 +558,11 @@ class Controller:
             return
         focus = wx.Window.FindFocus()
         show_error(
-            self.view if self.view.IsShown() else self.frame,
+            self.frame.preferences_window
+            if self.frame.preferences_window.IsModal()
+            else self.view
+            if self.view.IsShown()
+            else self.frame,
             self._("Error"),
             issue_text(issue, self._),
             self._("Safe diagnostic code: %(code)s") % {"code": issue.value},

@@ -56,27 +56,18 @@ def test_real_views_preferences_background_discovery(
     frame.Show()
     app.Yield()
     try:
-        assert frame.notebook.GetPageCount() == 5
-        assert frame.notebook.GetPageText(
-            frame.notebook.FindPage(frame.preferences)
-        ) == ("Einstellungen" if language == Language.GERMAN else "Preferences")
+        assert frame.notebook.GetPageCount() == 4
         # Inputs have a native StaticText immediately before them in child order.
         for panel, control in (
             (frame.installation_window, frame.installation_window.rclone_list),
             (frame.activity, frame.activity_text),
-            (frame.preferences, frame.language),
         ):
             children = list(panel.GetChildren())
             label = children[children.index(control) - 1]
             assert isinstance(label, wx.StaticText) and label.GetLabel()
-        focus = frame.language
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
+        focus = frame.summary_details
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         focus.SetFocus()
-        frame.language.SetSelection(2)
-        controller.save(wx.CommandEvent())
-        pump(app, lambda: not controller.busy)
-        assert store.load().language == Language.GERMAN
-        assert frame.notebook.GetCurrentPage() == frame.preferences
         controller.submit(
             lambda: service.select(external_rclone),
             controller.selected_result,
@@ -94,7 +85,7 @@ def test_real_views_preferences_background_discovery(
             isinstance(child, wx.TextCtrl) for child in frame.overview.GetChildren()
         )
         assert frame.activity_text.GetValue()
-        assert frame.notebook.GetCurrentPage() == frame.preferences
+        assert frame.notebook.GetCurrentPage() == frame.overview
         assert wx.Window.FindFocus() == focus, focus_state(focus)
     finally:
         frame.Close()

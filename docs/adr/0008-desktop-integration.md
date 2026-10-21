@@ -11,6 +11,14 @@ old registration at startup. A moved deployment requires a new explicit Save.
 Windows Startup Apps can independently suppress Run entries; observed registration
 does not prove an actual login launch. See [Microsoft's Run contract](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
 
+On 2026-10-21 the user moved preferences out of the main notebook into a
+resizable native dialog, reachable through Tools > Preferences... / Ctrl+, and
+the tray menu. OK/Cancel/Apply follow btText's interaction pattern. Only explicit
+OK/Apply persists through the existing worker/service; failed saves retain the
+draft. Cancel discards changes since the last successful Apply. Prevent dismissal
+while saving and restore the invoking control afterward. Reopen from saved
+values; language still applies only after a user-controlled restart.
+
 Settings schema v2 adds login-startup and close-to-tray booleans, default false.
 For v1, validate the database and retain a restricted SQLite backup before a
 transactional additive migration. SQLite backups preserve logical database state,

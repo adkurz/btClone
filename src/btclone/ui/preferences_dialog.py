@@ -1,0 +1,133 @@
+"""Native preferences draft; only explicit OK/Apply may persist changes."""
+
+import wx
+import wx.lib.scrolledpanel as scrolled
+
+from btclone.domain.models import Language, Settings
+from btclone.infrastructure.localization import Translation
+from btclone.ui.summary import Summary
+
+
+class PreferencesDialog(wx.Dialog):
+    """Keep unsaved values local and prevent dismissal during a worker save."""
+
+    def __init__(
+        self, parent: wx.Frame, translation: Translation, language: Language
+    ) -> None:
+        _ = translation.gettext
+        super().__init__(
+            parent,
+            title=_("Preferences"),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
+        self.pending = False
+        self.available = True
+        self.startup_available = False
+        self.repair = False
+        self.baseline = (language, False, False)
+        self.panel = scrolled.ScrolledPanel(self)
+        content = wx.BoxSizer(wx.VERTICAL)
+        margin = self.FromDIP(12)
+        content.Add(
+            wx.StaticText(self.panel, label=_("&Interface language")),
+            0,
+            wx.ALL,
+            margin,
+        )
+        self.language = wx.Choice(
+            self.panel, choices=[_("System default"), "English", "Deutsch"]
+        )
+        self.language.SetSelection(list(Language).index(language))
+        self.language.SetMinSize(self.FromDIP((220, -1)))
+        content.Add(self.language, 0, wx.LEFT | wx.RIGHT, margin)
+        notice = Summary(
+            self.panel,
+            _(
+                "Language changes apply after you exit and restart the application. Hiding the window does not restart it. It will not restart automatically."
+            ),
+        )
+        content.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        self.login_startup = wx.CheckBox(
+            self.panel, label=_("Start btClone at Windows &login")
+        )
+        content.Add(self.login_startup, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.close_to_tray = wx.CheckBox(
+            self.panel, label=_("Close window to &notification area")
+        )
+        content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.desktop_status = Summary(self.panel)
+        content.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
+        self.status = Summary(self.panel)
+        content.Add(self.status, 0, wx.EXPAND | wx.ALL, margin)
+        self.panel.SetSizer(content)
+        self.panel.SetupScrolling(scroll_x=False)
+        self.ok = wx.Button(self, wx.ID_OK, _("&OK"))
+        self.cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
+        self.apply = wx.Button(self, wx.ID_APPLY, _("&Apply"))
+        buttons = wx.StdDialogButtonSizer()
+        for button in (self.ok, self.cancel, self.apply):
+            buttons.AddButton(button)
+        buttons.Realize()
+        self.SetAffirmativeId(wx.ID_OK)
+        self.SetEscapeId(wx.ID_CANCEL)
+        self.ok.SetDefault()
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(self.panel, 1, wx.EXPAND)
+        layout.Add(buttons, 0, wx.EXPAND | wx.ALL, margin)
+        self.SetSizer(layout)
+        self.SetSize(self.FromDIP((620, 440)))
+        self.SetMinSize(self.FromDIP((480, 340)))
+        self.language.Bind(wx.EVT_CHOICE, self._changed)
+        for control in (self.login_startup, self.close_to_tray):
+            control.Bind(wx.EVT_CHECKBOX, self._changed)
+        self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
+        self.Bind(wx.EVT_CLOSE, self._close)
+        self.Bind(wx.EVT_CHAR_HOOK, self._key)
+        self.update_buttons()
+
+    def values(self) -> tuple[Language, bool, bool]:
+        """Capture a draft on the GUI thread before queuing any I/O."""
+        return (
+            list(Language)[self.language.GetSelection()],
+            self.login_startup.GetValue(),
+            self.close_to_tray.GetValue(),
+        )
+
+    def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
+        """Reopen from authoritative saved values, discarding any cancelled draft."""
+        self.language.SetSelection(list(Language).index(settings.language))
+        self.login_startup.SetValue(settings.login_startup)
+        self.close_to_tray.SetValue(settings.close_to_tray)
+        self.baseline = self.values()
+        self.startup_available, self.repair = startup_available, repair
+        self.pending = False
+        self.status.set_text("")
+        self.update_buttons()
+
+    def update_buttons(self) -> None:
+        enabled = self.available and not self.pending
+        self.ok.Enable(enabled)
+        self.apply.Enable(enabled and (self.values() != self.baseline or self.repair))
+        self.cancel.Enable(not self.pending)
+        self.language.Enable(not self.pending)
+        self.close_to_tray.Enable(not self.pending)
+        self.login_startup.Enable(not self.pending and self.startup_available)
+
+    def _changed(self, event: wx.CommandEvent) -> None:
+        self.update_buttons()
+
+    def _cancel(self, event: wx.CommandEvent) -> None:
+        if not self.pending:
+            self.EndModal(wx.ID_CANCEL)
+
+    def _close(self, event: wx.CloseEvent) -> None:
+        if self.pending and event.CanVeto():
+            event.Veto()
+        elif self.IsModal():
+            self.EndModal(wx.ID_CANCEL)
+        else:
+            event.Skip()
+
+    def _key(self, event: wx.KeyEvent) -> None:
+        if not (self.pending and event.GetKeyCode() == wx.WXK_ESCAPE):
+            event.Skip()

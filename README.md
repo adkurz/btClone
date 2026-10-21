@@ -76,8 +76,10 @@ installer/restarting Windows, use Check again; no installation is repeated
 automatically. Preserve the installation journal and retained staging when an
 outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
 
-Preferences saves System default / English / Deutsch; use Exit application and reopen to apply
-the language. The application does not restart automatically. F5 or Ctrl+R checks
+Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
+Windows login startup and closing to the notification area. OK saves and closes;
+Apply saves without closing; Cancel discards changes since the last save.
+Use Exit application and reopen to apply the language. The application does not restart automatically. F5 or Ctrl+R checks
 dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
 Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews
 details. Overview uses native status text; full installation evidence is selectable

@@ -49,7 +49,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
         for label, handler in (
             (_("&Show btClone"), desktop.restore),
             (_("&Activity"), lambda: desktop.show_page(owner.frame.activity)),
-            (_("&Preferences"), lambda: desktop.show_page(owner.frame.preferences)),
+            (_("&Preferences..."), lambda: desktop.open_preferences()),
         ):
             item = menu.Append(wx.ID_ANY, label)
             menu.Bind(

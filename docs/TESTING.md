@@ -1,5 +1,25 @@
 # Verification
 
+## Separate preferences dialog
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preferences_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_desktop_services.py
+```
+
+The native English/German cases open Tools > Preferences and post Ctrl+, to the
+native Activity text control. They cover initial focus, native labels, unique
+mnemonics, Enter/Escape/window-close/Cancel, OK versus Apply, saved-value reopening,
+failed-save correction, dismissal guards while saving, foreground/background
+worker coordination and explicit startup-registration mismatch repair. Actual
+SQLite rereads and a UUID-scoped Windows Run value verify persistence; save
+failure and delayed workers are injected only in tests. No production Run value,
+configuration, credentials or cloud data are touched. Existing startup/installation
+and tray tests retain their former focus/worker/lifetime assertions on the
+remaining main-window pages. The preferences workflow does not consume source
+or config-protection mode; the existing service/storage policy is reused.
+Manual physical keyboard, NVDA/JAWS, scaling/high contrast and package checks
+remain required separately.
+
 ## Mnemonic collisions
 
 ```powershell

@@ -1,5 +1,14 @@
 # Changelog
 
+## Separate preferences dialog — 2026-10-21
+
+- Move interface language, Windows login startup and close-to-tray settings from
+  the main notebook into a resizable native dialog through Tools > Preferences...
+  (Ctrl+,), also available from the notification-area menu.
+- Follow btText's OK/Cancel/Apply pattern with worker-based saving, saved-value
+  reopening, focus restoration, failure correction and pending-save guards.
+  Preserve explicit startup consent and English/German native accessibility.
+
 ## Unique menu and dialog mnemonics — 2026-10-21
 
 - Give existing English/German ampersand mnemonics unique keys within each

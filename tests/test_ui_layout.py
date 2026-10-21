@@ -71,19 +71,30 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         menu("refresh")
         pump(app, lambda: not owner.busy)
         assert not view.IsShown()
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
-        frame.language.SetFocus()
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        frame.summary_details.SetFocus()
         menu("installations")
         assert frame.installation_window is view and view.IsShown()
         view.Close()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.language
+        assert wx.Window.FindFocus() == frame.summary_details
         menu("activity")
         assert frame.notebook.GetCurrentPage() == frame.activity
         assert wx.Window.FindFocus() == frame.activity_text
+        view_preferences = frame.preferences_window
+        inspected_preferences = []
+
+        def inspect_preferences():
+            assert view_preferences.IsModal()
+            assert wx.Window.FindFocus() == view_preferences.language
+            inspected_preferences.append(True)
+            view_preferences.EndModal(wx.ID_CANCEL)
+
+        wx.CallLater(10, inspect_preferences)
         menu("preferences")
-        assert frame.notebook.GetCurrentPage() == frame.preferences
-        assert wx.Window.FindFocus() == frame.language
+        assert inspected_preferences
+        assert frame.notebook.GetCurrentPage() == frame.activity
+        assert wx.Window.FindFocus() == frame.activity_text
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
         inspected = []
