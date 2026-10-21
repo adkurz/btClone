@@ -1,5 +1,10 @@
 # Changelog
 
+## Activity label wording — 2026-10-21
+
+- Remove the redundant selectable-text hint from the English/German Activity
+  field label; retain the explanation of entry order and the native text control.
+
 ## Independent mount profile editing — 2026-10-21
 
 - Keep Edit available for stopped profiles while another mount's background status

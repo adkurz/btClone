@@ -184,7 +184,7 @@ class MainFrame(wx.Frame):
         layout.Add(
             wx.StaticText(
                 self.activity,
-                label=_("Recent activity (selectable; newest entries at the end)"),
+                label=_("Recent activity (newest entries at the end)"),
             ),
             0,
             wx.ALL,

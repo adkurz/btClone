@@ -1,5 +1,20 @@
 # Phase status
 
+## Activity label wording — 2026-10-21
+
+The English/German Activity field label now names recent activity and its entry
+order without repeating that the native text control supports selection. The
+persistent native label, read-only control and keyboard behavior are preserved;
+no security, configuration or mount behavior changes.
+
+`uv run --locked python scripts/check.py --quick --tests tests/test_ui_layout.py`
+passed 1,172 fast tests and ten native cases, including English/German Activity
+navigation and focus. Ruff, Pyright, 585-message catalog validation/compilation,
+compatibility policy and Bandit passed (13 low findings, zero medium/high).
+Evidence: `target/activity-label-check.log`. Full regression, dependency audit,
+package and manual NVDA/JAWS checks were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Independent mount profile editing — 2026-10-21
 
 The focused correction keeps Edit enabled for a stopped profile during background
