@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 19:20+0200\n"
+"POT-Creation-Date: 2026-10-21 19:37+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -486,13 +486,13 @@ msgstr "Passwort &bestätigen"
 msgid "Generate a strong &password"
 msgstr "Starkes &Passwort erzeugen"
 
-#: ui/config_dialog.py:232
+#: ui/config_dialog.py:233
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:234
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
@@ -655,13 +655,11 @@ msgstr "Wiederherstellungspasswort anzeigen"
 
 #: ui/config_operations.py:283
 msgid ""
-"Reveal this configuration's unlock password in a selectable field? It can"
-" be spoken by a screen reader or seen by another person. Store it "
-"securely for recovery; ordinary diagnostics exclude it."
+"Reveal this configuration's unlock password in a selectable field? Store "
+"it securely for recovery; ordinary diagnostics exclude it."
 msgstr ""
 "Das Entsperrpasswort dieser Konfiguration in einem auswählbaren Feld "
-"anzeigen? Ein Screenreader kann es sprechen oder eine andere Person kann "
-"es sehen. Bewahren Sie es sicher für die Wiederherstellung auf; "
+"anzeigen? Bewahren Sie es sicher für die Wiederherstellung auf; "
 "gewöhnliche Diagnosen schließen es aus."
 
 #: ui/config_operations.py:289

@@ -1,5 +1,11 @@
 # Changelog
 
+## Recovery-password wording — 2026-10-21
+
+- Remove the sentence about screen readers and other people from the
+  English/German recovery-password confirmation. Keep explicit confirmation,
+  secure-storage guidance and the selectable native password display.
+
 ## Configuration password validation — 2026-10-21
 
 - Validate empty or mismatched configuration passwords before closing the native

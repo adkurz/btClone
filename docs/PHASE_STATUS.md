@@ -1,5 +1,23 @@
 # Phase status
 
+## Recovery-password wording — 2026-10-21
+
+Remove the sentence about screen readers and other people from the recovery
+password confirmation in English and German. Explicit confirmation, secure
+storage guidance, native selectable display and worker-based credential retrieval
+remain unchanged. No source, protection, mount or credential policy changes.
+The catalogs were extracted, updated, checked and compiled with 579 messages;
+the fuzzy carry-over was corrected before validation.
+
+`uv run --locked python scripts/check.py --quick --tests tests/test_config_native.py`
+passed 1,168 fast tests and four native English/German cases, Ruff, strict
+Pyright, compatibility policy, catalog validation/compilation and Bandit
+(13 low, zero medium/high). `git diff --check` passed. Evidence:
+`target/recovery-password-wording-check.log`. After the sandbox uv-cache denial,
+catalog update/validation and the quick gate ran on the authorized local host.
+Full regression, dependency audit, package and manual NVDA/JAWS checks were not
+rerun. Phase 8 remains **Implementation complete — acceptance pending**.
+
 ## Configuration password validation — 2026-10-21
 
 The password dialog now validates OK while still modal. Empty passwords or a

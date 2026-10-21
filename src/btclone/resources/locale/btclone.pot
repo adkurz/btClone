@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 19:20+0200\n"
+"POT-Creation-Date: 2026-10-21 19:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -402,11 +402,11 @@ msgstr ""
 msgid "Generate a strong &password"
 msgstr ""
 
-#: ui/config_dialog.py:232
+#: ui/config_dialog.py:233
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:234
 msgid "Password required"
 msgstr ""
 
@@ -548,9 +548,8 @@ msgstr ""
 
 #: ui/config_operations.py:283
 msgid ""
-"Reveal this configuration's unlock password in a selectable field? It can"
-" be spoken by a screen reader or seen by another person. Store it "
-"securely for recovery; ordinary diagnostics exclude it."
+"Reveal this configuration's unlock password in a selectable field? Store "
+"it securely for recovery; ordinary diagnostics exclude it."
 msgstr ""
 
 #: ui/config_operations.py:289

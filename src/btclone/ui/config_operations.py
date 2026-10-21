@@ -280,7 +280,7 @@ class ConfigurationOperations:
             self.view,
             self._("Reveal recovery password"),
             self._(
-                "Reveal this configuration's unlock password in a selectable field? It can be spoken by a screen reader or seen by another person. Store it securely for recovery; ordinary diagnostics exclude it."
+                "Reveal this configuration's unlock password in a selectable field? Store it securely for recovery; ordinary diagnostics exclude it."
             ),
         ):
             self.owner.submit(
