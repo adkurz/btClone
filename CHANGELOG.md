@@ -1,5 +1,11 @@
 # Changelog
 
+## Shortcut recording focus — 2026-10-21
+
+- Return focus to Record shortcut after capturing a combination, including the
+  currently registered global shortcut. Tab then reaches Use default shortcut.
+  Add English/German native focus regressions; reuse existing localized text.
+
 ## Global window shortcut — 2026-10-21
 
 - Show/hide btClone globally with Ctrl+Alt+Shift+C by default. Follow btText's

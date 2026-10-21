@@ -1,5 +1,25 @@
 # Phase status
 
+## Shortcut recording focus — 2026-10-21
+
+Successful shortcut capture returns focus to Record shortcut rather than the
+editable field, including capture of the active registration through WM_HOTKEY.
+Tab then reaches Use default shortcut. The native English/German regression
+checks both focus paths and navigation, retaining Escape/Tab cancellation.
+It failed against the original field-focus behavior in both languages before
+the correction. Existing translated messages and native labels are reused;
+registration, persistence, source/protection and mount safety are unchanged.
+
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_hotkeys_native.py tests/test_preferences_native.py` passed **1,198 fast
+tests** (45.52s) and **28 native tests** (14.63s), Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of **591 German messages** and Bandit
+(13 low, zero medium/high). `git diff --check` passed. Evidence:
+`target/hotkey-record-focus-host-check.log`. The initial sandbox uv-cache denial
+required the authorized host-side run. Full regression/coverage, dependency
+audit, packaging, physical keyboard and NVDA/JAWS checks were not rerun.
+Phase 8 remains **Implementation complete — acceptance pending**.
+
 ## Global window shortcut — 2026-10-21
 
 Implement the user-requested configurable global shortcut, default

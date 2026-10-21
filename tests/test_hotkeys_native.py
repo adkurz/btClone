@@ -168,10 +168,15 @@ def test_record_shortcut_and_cancel_recording(app, owner):
             yield lambda: not view.hotkey.recording
         assert view.hotkey.text.GetValue() == "CTRL+SHIFT+J"
         assert not view.hotkey.recording and view.apply.IsEnabled()
+        assert wx.Window.FindFocus() == view.hotkey.record
+        with keyboard_modifiers():
+            post_key(view.hotkey.record, win32con.VK_TAB)
+            yield lambda: wx.Window.FindFocus() == view.hotkey.default
         click(view.hotkey.record)
         post_hotkey(owner)
         yield lambda: not view.hotkey.recording
         assert view.hotkey.text.GetValue() == str(binding.active[1])
+        assert wx.Window.FindFocus() == view.hotkey.record
         click(view.hotkey.record)
         with keyboard_modifiers():
             post_key(view.hotkey.text, win32con.VK_TAB)

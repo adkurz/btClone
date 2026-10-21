@@ -2,6 +2,16 @@
 
 ## Global window shortcut
 
+For the bounded recording-focus correction:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_hotkeys_native.py tests/test_preferences_native.py
+```
+
+The English/German recording regression asserts focus on Record shortcut after
+native key capture and WM_HOTKEY capture, then posts Tab to verify navigation to
+Use default shortcut. Escape/Tab recording cancellation retains its checks.
+
 ```powershell
 uv run --locked python scripts/check.py --quick --tests tests/test_hotkeys.py tests/test_hotkeys_native.py tests/test_settings.py tests/test_desktop_services.py tests/test_preferences_native.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py
 ```

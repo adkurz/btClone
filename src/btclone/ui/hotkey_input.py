@@ -69,7 +69,7 @@ class HotkeyInput:
         self.recording = False
         self.text.SetValue(str(hotkey))
         self.status.set_text(self._("Choose Apply or OK to activate the shortcut."))
-        self.text.SetFocus()
+        self.record.SetFocus()
 
     def key(self, event: wx.KeyEvent) -> bool:
         if not self.recording:

@@ -42,8 +42,10 @@ the editable shortcut field, and English/German mnemonics remain unique.
 Capture key-down on the recording field and native scroll-panel navigation as
 well as dialog/scroll-panel char-hook events: posted native keys can reach the
 control without a char hook, while Tab can arrive as navigation instead of a
-key-down. Recording focuses the labeled field; ordinary editing/navigation
-retains native behavior when recording is inactive.
+key-down. Recording focuses the labeled field; successful capture returns focus
+to Record shortcut, including capture through WM_HOTKEY. Tab then reaches Use
+default shortcut. Ordinary editing/navigation retains native behavior when
+recording is inactive.
 
 Restore the last available child focus and request foreground activation only
 on explicit restore commands; respect a Windows denial with the existing
