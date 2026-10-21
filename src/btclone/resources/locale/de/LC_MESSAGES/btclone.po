@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 19:37+0200\n"
+"POT-Creation-Date: 2026-10-21 19:43+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -483,18 +483,34 @@ msgid "&Confirm password"
 msgstr "Passwort &bestätigen"
 
 #: ui/config_dialog.py:211
-msgid "Generate a strong &password"
-msgstr "Starkes &Passwort erzeugen"
+msgid "Generate and show a strong &password"
+msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:234
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:234
+#: ui/config_dialog.py:235
 msgid "Password required"
 msgstr "Passwort erforderlich"
+
+#: ui/config_dialog.py:261
+msgid "Generated configuration password"
+msgstr "Erzeugtes Konfigurationspasswort"
+
+#: ui/config_dialog.py:268
+msgid ""
+"Save this password securely for recovery. This generated password is "
+"shown only once."
+msgstr ""
+"Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
+"erzeugte Passwort wird nur einmal angezeigt."
+
+#: ui/config_dialog.py:273
+msgid "&Generated password"
+msgstr "&Erzeugtes Passwort"
 
 #: ui/config_operations.py:43
 msgid "Use reviewed configuration..."

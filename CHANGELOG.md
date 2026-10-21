@@ -1,5 +1,13 @@
 # Changelog
 
+## Generated configuration password display — 2026-10-21
+
+- Show each newly generated configuration password once in a labeled, selectable
+  native field, with secure-storage guidance in English and German. Clear the
+  display before closing and return focus to the masked password form.
+- Keep confirmation and cancellation available; generating another password
+  shows the new value once. Validation and submission do not reopen the display.
+
 ## Recovery-password wording — 2026-10-21
 
 - Remove the sentence about screen readers and other people from the

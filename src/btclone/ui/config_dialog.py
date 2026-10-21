@@ -208,13 +208,14 @@ def password_dialog(
     else:
         repeated = None
     if new:
-        generate = wx.Button(dialog, label=_("Generate a strong &password"))
+        generate = wx.Button(dialog, label=_("Generate and show a strong &password"))
 
         def generated(event: wx.Event) -> None:
             value = secrets.token_urlsafe(32)
             password.ChangeValue(value)
             if repeated:
                 repeated.ChangeValue(value)
+            _show_generated_password(dialog, _, value)
             password.SetFocus()
 
         generate.Bind(wx.EVT_BUTTON, generated)
@@ -248,4 +249,38 @@ def password_dialog(
         password.ChangeValue("")
         if repeated:
             repeated.ChangeValue("")
+        dialog.Destroy()
+
+
+def _show_generated_password(
+    parent: wx.Window, _: Callable[[str], str], value: str
+) -> None:
+    """Show each new value once; clear its native control before destroying it."""
+    dialog = wx.Dialog(
+        parent,
+        title=_("Generated configuration password"),
+        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+    )
+    layout = wx.BoxSizer(wx.VERTICAL)
+    guidance = wx.StaticText(
+        dialog,
+        label=_(
+            "Save this password securely for recovery. This generated password is shown only once."
+        ),
+    )
+    guidance.Wrap(dialog.FromDIP(520))
+    layout.Add(guidance, 0, wx.EXPAND | wx.ALL, 12)
+    layout.Add(wx.StaticText(dialog, label=_("&Generated password")), 0, wx.ALL, 12)
+    text = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY)
+    layout.Add(text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+    layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALIGN_RIGHT | wx.ALL, 12)
+    dialog.SetSizerAndFit(layout)
+    dialog.SetMinSize(dialog.FromDIP((560, -1)))
+    dialog.CentreOnParent()
+    text.SetFocus()
+    text.SelectAll()
+    try:
+        dialog.ShowModal()
+    finally:
+        text.ChangeValue("")
         dialog.Destroy()

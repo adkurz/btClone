@@ -1,5 +1,32 @@
 # Phase status
 
+## Generated configuration password display — 2026-10-21
+
+The explicit Generate and show command fills both masked new-password fields and
+opens a native, labeled, selectable read-only preview once per generation.
+Secure-storage guidance is localized in English/German. Closing with OK/Escape
+clears the preview before destruction and restores focus to the masked form.
+Another generation shows its new value once; validation/submission never reopen
+the preview. The shared dialog covers creation, encryption, rotation and encrypted
+export. Configuration/credential persistence, existing-password entry and manual
+recovery-password reveal retain their existing behavior. No clipboard writes,
+new secret files or credential retrieval are introduced by the preview.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_config_password_native.py tests/test_config_native.py tests/test_configurations.py
+```
+
+Passed 1,168 fast tests in 43.34s and 25 selected native/integration cases in
+67.61s, Ruff, strict Pyright, compatibility policy, validation/compilation of
+582 German messages and Bandit (13 low, zero medium/high). Native cases cover
+OK/Escape, two distinct generations, no repeated preview on validation/submission,
+form cancellation, labels, selection, masking, focus and control clearing.
+`git diff --check` passed. Evidence: `target/generated-password-check.log`.
+The initial sandbox attempt was blocked by uv-cache permissions; completed
+checks ran on the authorized local host. Full regression/coverage, dependency
+audit, packaging and physical keyboard/NVDA/JAWS checks were not rerun.
+Phase 8 remains **Implementation complete — acceptance pending**.
+
 ## Recovery-password wording — 2026-10-21
 
 Remove the sentence about screen readers and other people from the recovery

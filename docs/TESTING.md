@@ -9,8 +9,13 @@ uv run --locked python scripts/check.py --quick --tests tests/test_config_passwo
 The password tests drive real native modal dialogs and button/key dispatch in
 English/German. Invalid/empty submissions must retain the same editable dialog,
 focus the appropriate masked field and support correction or cancellation.
-They also cover generated passwords, existing-password entry, native labels and
-clearing controls before destruction. Only the error MessageBox acknowledgment
+They also cover existing-password entry, native labels and clearing controls
+before destruction. Generated passwords open a real native preview once per
+generation in English/German; its read-only value is selected and labeled.
+OK/Escape return focus to the masked form. A second generation must show a new
+value once; invalid submissions and correction must not reopen the preview.
+Submission/cancellation and clearing both preview/form controls are asserted.
+Only the error MessageBox acknowledgment
 is injected; manual screen-reader announcement/focus and packaged checks remain
 separate. Existing config tests exercise actual rclone/Windows credential-store
 conversion, rotation, restore and plaintext operation with disposable fixtures.

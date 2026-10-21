@@ -124,7 +124,11 @@ transaction exhaustion requires evidence-led maintenance, not automatic deletion
 
 All source/protection/recovery dialogs use native labeled controls, selectable
 paths, keyboard menus, masked ordinary password fields and English/German catalogs.
-Secret reveal is a separate warned action. Background work never changes focus.
+Explicit password generation shows the new value once in a labeled, selectable
+native dialog with secure-storage guidance. Its field is cleared before
+destruction; focus returns to the masked form, and validation/submission do not
+reopen the display. Existing-secret reveal remains a separate warned action.
+Background work never changes focus.
 The existing `ui/controller.py` retains the single queue/worker and established
 Phase 1–2 bindings. Its size above 400 logical lines is a deliberate exception:
 moving resource owners during this phase would add unrelated concurrency risk;
