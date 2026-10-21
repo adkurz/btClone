@@ -12,6 +12,7 @@ import wx
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.installations import InstallationService
+from btclone.application.login_mounts import LoginResult
 from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
 from btclone.application.services import PreferencesService
@@ -20,13 +21,13 @@ from btclone.domain.models import (
     Assessment,
     Discovery,
     Issue,
-    Language,
     OperationError,
     State,
 )
 from btclone.domain.mounts import MountObservation
 from btclone.domain.remotes import ConnectionResult, ConnectionState
 from btclone.infrastructure.activity import Activity, record
+from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.config_controller import ConfigurationController
 from btclone.ui.dependency_text import (
     rclone_details,
@@ -34,6 +35,7 @@ from btclone.ui.dependency_text import (
     winfsp_details,
     winfsp_summary,
 )
+from btclone.ui.desktop import DesktopIntegration
 from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.frame import MainFrame
 from btclone.ui.installation_controller import InstallationController
@@ -56,6 +58,8 @@ class Controller:
         install_cancel: threading.Event | None = None,
         configurations: ConfigBindingService | None = None,
         mounts: MountService | None = None,
+        registration: LoginRegistration | None = None,
+        login: bool = False,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
@@ -109,7 +113,9 @@ class Controller:
             lambda event: self._page(frame.preferences),
             id=frame.actions["preferences"],
         )
-        frame.Bind(wx.EVT_MENU, lambda event: frame.Close(), id=frame.actions["exit"])
+        frame.Bind(
+            wx.EVT_MENU, lambda event: self.desktop.exit(), id=frame.actions["exit"]
+        )
         frame.Bind(wx.EVT_MENU, self.help, id=frame.actions["help"])
         frame.Bind(
             wx.EVT_MENU,
@@ -147,6 +153,7 @@ class Controller:
         if not self.mounts:
             for key in frame.mount_captions:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
+        self.desktop = DesktopIntegration(self, registration, login)
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""
@@ -154,7 +161,7 @@ class Controller:
             return
         self.started = True
         self.startup_discovery = True
-        if self.selected is None:
+        if self.selected is None and not self.desktop.login:
             self.open_installations()
         self._discover()
 
@@ -187,6 +194,8 @@ class Controller:
             if page == self.frame.activity
             else self.frame.language
         ).SetFocus()
+        if page == self.frame.activity:
+            self.desktop.reload_activity()
 
     def submit(
         self,
@@ -243,6 +252,13 @@ class Controller:
                     issue = value
                 elif isinstance(value, MountObservation):
                     issue = value.issue
+                elif isinstance(value, LoginResult):
+                    issue = next(
+                        (o.issue for o in value.observations if o.issue != Issue.NONE),
+                        Issue.NONE,
+                    )
+                    if value.configuration.state != ConfigState.READY:
+                        issue = Issue.CONFIG_CONFLICT
                 event = None if background else record(self.logger, code, issue)
 
                 def deliver() -> None:
@@ -289,6 +305,8 @@ class Controller:
         self.executor.submit(run)
 
     def _drain(self, event: wx.TimerEvent) -> None:
+        if not self.closing:
+            self.desktop.poll()
         if self.installations and not self.closing:
             self.installations.poll()
         if self.mounts and not self.closing:
@@ -344,6 +362,7 @@ class Controller:
         """Check dependencies even when startup leaves the selector hidden."""
 
         def work() -> Discovery:
+            self.desktop.check_registration()
             if self.installations:
                 self.installations.service.check(self.installations.publish)
             return self.service.discover()
@@ -351,6 +370,8 @@ class Controller:
         self.submit(work, self.discovered, "discovery")
 
     def discovered(self, discovery: Discovery) -> None:
+        self.desktop.winfsp = discovery.winfsp
+        self.desktop.render_registration()
         self.candidates = discovery.candidates
         self.selected = discovery.selected
         if self.installations:
@@ -381,8 +402,14 @@ class Controller:
 
         if self.startup_discovery:
             self.startup_discovery = False
-            if self.selected is not None and self.selected.state != State.READY:
+            if (
+                self.selected is not None
+                and self.selected.state != State.READY
+                and not self.desktop.login
+            ):
                 self.open_installations()
+            if self.selected is None or self.selected.state != State.READY:
+                self.desktop.login_pending = False
 
         if self.configuration:
             self.configuration.dependency_changed()
@@ -503,14 +530,7 @@ class Controller:
             self.configuration.dependency_changed()
 
     def save(self, event: wx.Event) -> None:
-        language = list(Language)[self.frame.language.GetSelection()]
-        self.submit(
-            lambda: self.service.language(language),
-            lambda settings: self.frame.SetStatusText(
-                self._("Preferences saved. Close and reopen to apply the language.")
-            ),
-            "preferences",
-        )
+        self.desktop.save()
 
     def render_activity(self) -> None:
         text = "\n\n".join(
@@ -526,6 +546,7 @@ class Controller:
             self.frame.activity_text.ChangeValue(text)
 
     def error(self, issue: Issue) -> None:
+        self.desktop.login_pending = False
         if self.mounts:
             self.mounts.starting = False
         if self.remotes and issue in {
@@ -541,6 +562,9 @@ class Controller:
             self.configuration.render(
                 ConfigView(self.configuration.current.binding, ConfigState.UNAVAILABLE)
             )
+        if not self.frame.IsShown():
+            self.frame.SetStatusText(issue_text(issue, self._))
+            return
         focus = wx.Window.FindFocus()
         show_error(
             self.view if self.view.IsShown() else self.frame,
@@ -572,6 +596,16 @@ class Controller:
         )
 
     def _close(self, event: wx.CloseEvent) -> None:
+        explicit = self.desktop.exit_requested
+        self.desktop.exit_requested = False
+        if (
+            event.CanVeto()
+            and not explicit
+            and self.service.settings.close_to_tray
+            and self.desktop.hide()
+        ):
+            event.Veto()
+            return
         if self.mounts and not self.mounts.request_exit():
             if event.CanVeto():
                 event.Veto()
@@ -590,5 +624,6 @@ class Controller:
 
     def _dispose(self) -> None:
         self.timer.Stop()
+        self.desktop.tray.dispose()
         self.executor.shutdown(wait=False, cancel_futures=True)
         self.frame.Destroy()

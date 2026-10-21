@@ -15,6 +15,11 @@
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English/German starts.
   Includes a validated compatibility-policy snapshot and its build-manifest hash.
+  Phase 8 also seals all payload files, verifies a portable candidate ZIP and
+  runs `verify_desktop_package.py` for hidden login, second-instance restoration,
+  real both-mode mount read/write and native safe Exit on disposable data.
+- `portable.py`: exclusive release manifest/ZIP creation and complete SHA-256
+  member validation; not a signature or a replacement for release acceptance.
 - `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
   HTTPS downloads/hash/native trust checks into a fresh private test cache;
   never executes an installer or modifies existing dependencies.

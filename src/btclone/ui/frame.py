@@ -3,6 +3,7 @@
 from collections.abc import Callable
 
 import wx
+import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
@@ -22,7 +23,7 @@ class MainFrame(wx.Frame):
         self.notebook = wx.Notebook(self)
         self.overview = wx.Panel(self.notebook)
         self.activity = wx.Panel(self.notebook)
-        self.preferences = wx.Panel(self.notebook)
+        self.preferences = scrolled.ScrolledPanel(self.notebook)
         for panel, caption in (
             (self.overview, _("Overview")),
             (self.activity, _("Activity")),
@@ -79,7 +80,10 @@ class MainFrame(wx.Frame):
         for key, caption in self.remote_captions.items():
             self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
         for menu, key, caption in (
-            (file_menu, "exit", _("E&xit\tAlt+F4")),
+            (file_menu, "exit", _("E&xit application")),
+            (view_menu, "hide", _("Hide to notification &area")),
+            (tools_menu, "diagnostics", _("Export &support bundle...")),
+            (help_menu, "desktop_help", _("Desktop and &recovery guidance...")),
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("&Configuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
@@ -210,13 +214,29 @@ class MainFrame(wx.Frame):
         notice = Summary(
             self.preferences,
             _(
-                "Language changes apply after you close and reopen the application. It will not restart automatically."
+                "Language changes apply after you exit and restart the application. Hiding the window does not restart it. It will not restart automatically."
             ),
         )
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        self.login_startup = wx.CheckBox(
+            self.preferences, label=_("Start btClone at Windows &login")
+        )
+        layout.Add(self.login_startup, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.close_to_tray = wx.CheckBox(
+            self.preferences, label=_("&Close window to notification area")
+        )
+        layout.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.desktop_status = Summary(
+            self.preferences,
+            _(
+                "Hiding keeps mounts and supervision running. Exit application stops mounts safely or lets you cancel. Login startup opens in the notification area when available; choose automount separately in each profile."
+            ),
+        )
+        layout.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
         self.save = wx.Button(self.preferences, label=_("&Save preferences"))
         layout.Add(self.save, 0, wx.ALL, margin)
         self.preferences.SetSizer(layout)
+        self.preferences.SetupScrolling(scroll_x=False)
 
     def activate(self) -> None:
         if self.IsIconized():

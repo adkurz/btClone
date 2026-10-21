@@ -73,6 +73,9 @@ class Issue(StrEnum):
     MOUNT_IDENTITY = "mount_identity"
     MOUNT_SESSION = "mount_session"
     MOUNT_SPACE = "mount_space"
+    LOGIN_STARTUP = "login_startup"
+    DIAGNOSTICS = "diagnostics"
+    TRAY = "tray"
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,8 @@ class Settings:
     language: Language = Language.SYSTEM
     selected: Assessment | None = None
     revision: int = 0
+    login_startup: bool = False
+    close_to_tray: bool = False
 
 
 @dataclass(frozen=True)

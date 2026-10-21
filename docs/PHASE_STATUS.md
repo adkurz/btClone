@@ -1,5 +1,30 @@
 # Phase status
 
+## Phase 8 implementation — 2026-10-21
+
+The user authorized the next complete phase. Desktop/login integration, selected
+automount, native tray/main menu parity, safe explicit Exit, persisted close
+behavior, restricted support export and portable candidate assembly are implemented.
+Preferences migration keeps a restricted v1 backup; old mount profiles remain
+non-automounting. Interrupted launches always require review. Plaintext retains
+its no-keyring/helper contract; sources never redirect at login.
+The final quick gate passed 1,172 fast and 113 selected cases; 585 German messages
+and static/security checks passed. The full regression returned 2,004 passed,
+one SFTP temporary-directory cleanup failure and one native-link skip in 6,925.15s.
+Its isolated counterchecks pass with and without coverage; the native cleanup
+trigger remains unproven. Coverage validation passed at 95.09%, every required
+non-UI module at least 95%. No deletion guard or assertion was relaxed.
+The separate audit identified a newly published certifi advisory. A targeted
+2026.10.19 lock update, real trust-store regression and HTTPS checks passed;
+the corrected environment has no known audited vulnerabilities. The full run
+predates that dependency correction; the final quick/package checks include it.
+The fresh 1,985-file corrected candidate passed language/catalog/helper probes,
+actual both-mode packaged login mounts, restoration, exact payload readback and
+safe Exit. Its ZIP and shipped trust store were verified. A clean full gate and
+the required packaged manual/real-login/clean-machine release gates remain open.
+Status: **Implementation complete — acceptance pending**. No 1.0 acceptance or
+Phase 9 start is claimed. See [Phase 8 evidence and checklist](PHASE8_VALIDATION.md).
+
 ## Focused native mount matrix — 2026-10-20
 
 The user-directed test-only change separates English/German form checks from
@@ -1257,7 +1282,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 5. Crypt, OAuth, and dependent remotes | Complete — agreed development-phase acceptance | Final full gate: 1,130 passed/1 privileged-link skip; Ruff/Pyright/policy/catalogs/coverage/Bandit/audit passed; 93.17% overall, every required non-UI module >=95%. Focused: 649 fast and 29 native under coverage passed (overlapping selections) | Real Crypt source/protection matrix, candidate consent, provider continuation, malformed-value/FTP/WebDAV/OAuth fixtures; user confirmed real-account sign-in/cancel/reauthorization/token renewal | 422 messages validated/compiled; English/German native workflows in both protection modes passed | Confirmed green by user on 2026-10-16 | Retained 1,982-file Onedir check passed; this follow-up changes tests/docs only and does not claim a fresh build | Test blocker cleared; exact historical Win32 focus trigger unproven, with failure-only metadata retained; deferred release checks remain separate | [Native follow-up](NATIVE_TEST_STABILITY_VALIDATION.md), [historical validation](PHASE5_VALIDATION.md), [ADR](adr/0005-crypt-oauth-and-dependencies.md) |
 | 6. Real mounting and safe unmounting | Accepted by user on 2026-10-18 | Historical full gate: 1,564 passed, one privileged-link skip; 94.67% overall, each required module >=95%; static/catalog/security gates passed | Historical real local/WebDAV/Crypt, restart and supported-update evidence retained | Native English/German and previous catalogs verified | User-confirmed acceptance | Historical package evidence retained; fresh Phase 7 package tracked separately | User reports acceptance tests passed; unrecorded scenario details are not invented | [Historical full gate](FULL_GATE_VALIDATION_2026-10-18.md), [validation](PHASE6_VALIDATION.md), [ADR](adr/0006-real-mounts.md) |
 | 7. Mount resilience and runtime reconciliation | Implementation complete; user acceptance reported; readiness audit blocker corrected | Current full gate: 1,712 passed, one native-link skip; 94.92% overall, each required module >=95%; static/catalog/security/audit gates passed | Real crash/exact-payload, workload/Exit, maintenance, 401/503 and six new readiness source/protection cases passed; restart/update regressions retained | 531 German messages; native EN/DE focus/input/recovery checks passed | User reports green NVDA and acceptance on 2026-10-20; no new manual correction run claimed | Historical onedir smoke/helper evidence retained; artifact predates the readiness correction | Fresh package/manual correction checks not rerun; native-link success path unverified | [Validation](PHASE7_VALIDATION.md), [readiness correction](MOUNT_READINESS_VALIDATION.md), [accessibility](PHASE7_ACCESSIBILITY.md), [ADR](adr/0007-mount-resilience.md) |
-| 8. Desktop integration and 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 7; all blocking 1.0 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-8--desktop-integration-diagnostics-and-accepted-10-release) |
+| 8. Desktop integration and 1.0 release | Implementation complete — acceptance pending | Final quick: 1,172 fast + 113 selected; full: 2,004 passed/one cleanup failure/one link skip; 95.09% coverage; corrected dependency audit passed | All source/protection login pairs, native pending-write Exit, both-mode packaged mounts/readback and corrected TLS trust passed | 585 German messages; native/package language probes passed | Fresh Phase 8 packaged manual acceptance pending | Fresh 1,985-file corrected candidate and verified portable ZIP passed controlled probes | Clean full gate; unresolved native cleanup trigger; blocking manual/real-login/clean-machine release gates | [Validation](PHASE8_VALIDATION.md), [ADR](adr/0008-desktop-integration.md) |
 | 9. Transfers and destructive-operation safety | Not started | Not run | Not run | Not implemented | Not run | Not run | Accepted Phase 8 unless an earlier development branch is explicitly authorized | [Plan](IMPLEMENTATION_PLAN.md#phase-9--real-transfers-previews-and-destructive-operation-safety) |
 | 10. Scheduling, maintenance, and 1.5 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 9; signing and blocking 1.5 release gates | [Plan](IMPLEMENTATION_PLAN.md#phase-10--scheduling-controlled-maintenance-and-accepted-15-release) |
 

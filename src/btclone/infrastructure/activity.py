@@ -25,6 +25,27 @@ class Activity:
     issue: Issue = Issue.NONE
 
 
+CODES = frozenset(
+    {
+        "startup",
+        "discovery",
+        "selection",
+        "preferences",
+        "error",
+        "catalog",
+        "installation_review",
+        "installation",
+        "configuration",
+        "mount",
+        "mount_attention",
+        "mount_restored",
+        "login",
+        "diagnostics",
+        "desktop",
+    }
+)
+
+
 def activity_logger(directory: Path) -> Logger:
     for name in ("activity.jsonl", "activity.jsonl.1", "activity.jsonl.2"):
         verify_leaf(directory / name)
@@ -40,20 +61,7 @@ def activity_logger(directory: Path) -> Logger:
 
 
 def record(logger: Logger, code: str, issue: Issue = Issue.NONE) -> Activity:
-    if code not in {
-        "startup",
-        "discovery",
-        "selection",
-        "preferences",
-        "error",
-        "catalog",
-        "installation_review",
-        "installation",
-        "configuration",
-        "mount",
-        "mount_attention",
-        "mount_restored",
-    }:
+    if code not in CODES:
         raise ValueError("Unknown activity code")
     event = Activity(datetime.now(UTC), code, issue)
     logger.info(
@@ -69,36 +77,22 @@ def history(directory: Path) -> tuple[Activity, ...]:
     from collections import deque
 
     events: deque[Activity] = deque(maxlen=200)
-    path = directory / "activity.jsonl"
-    if not path.exists():
-        return ()
-    with path.open("rb") as stream:
-        data = stream.read(256 * 1024)
-    for line in data.splitlines()[-200:]:
-        try:
-            item = json.loads(line)
-            if item["code"] not in {
-                "startup",
-                "discovery",
-                "selection",
-                "preferences",
-                "error",
-                "catalog",
-                "installation_review",
-                "installation",
-                "configuration",
-                "mount",
-                "mount_attention",
-                "mount_restored",
-            }:
-                continue
-            events.append(
-                Activity(
-                    datetime.fromisoformat(item["time"]),
-                    item["code"],
-                    Issue(item["issue"]),
-                )
-            )
-        except ValueError, KeyError, TypeError:
+    for suffix in (".2", ".1", ""):
+        path = directory / ("activity.jsonl" + suffix)
+        verify_leaf(path)
+        if not path.exists():
             continue
+        with path.open("rb") as stream:
+            data = stream.read(256 * 1024)
+        for line in data.splitlines()[-200:]:
+            try:
+                item = json.loads(line)
+                if item["code"] not in CODES:
+                    continue
+                timestamp = datetime.fromisoformat(item["time"])
+                if timestamp.tzinfo is None:
+                    continue
+                events.append(Activity(timestamp, item["code"], Issue(item["issue"])))
+            except ValueError, KeyError, TypeError:
+                continue
     return tuple(events)

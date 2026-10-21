@@ -1,0 +1,169 @@
+"""Native tray/main-window dispatch, persistence, restoration and safe lifetime."""
+
+import threading
+import zipfile
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+import wx
+from test_native import app as app
+from test_native import pump
+
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Issue, Language
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.remotes import Remote
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+from btclone.ui.mount_form import MountForm
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_tray_and_main_window_lifetime_preferences_and_profile_save(
+    app, workspace, language, monkeypatch
+):
+    cancel = threading.Event()
+    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    frame = MainFrame(Translation(language), language)
+    logger = activity_logger(workspace)
+    owner = Controller(frame, service, logger, cancel, ())
+    frame.Show()
+    app.Yield()
+    tray = owner.desktop.tray
+    try:
+        assert tray.installed, "A real Windows notification area is required"
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
+        frame.language.SetFocus()
+        frame.close_to_tray.SetValue(True)
+        owner.save(wx.CommandEvent())
+        pump(app, lambda: not owner.busy)
+        assert service.store.load().close_to_tray
+        frame.installation_window.Show()
+        frame.Close()
+        app.Yield()
+        assert not frame.IsShown() and not frame.installation_window.IsShown()
+        assert not owner.closing
+        errors = []
+        monkeypatch.setattr(
+            "btclone.ui.controller.show_error", lambda *args: errors.append(args)
+        )
+        owner.error(Issue.CHECK_FAILED)
+        assert not errors and not frame.IsShown()
+        assert frame.GetStatusBar().GetStatusText()
+        owner.desktop.restore()
+        captured = []
+        destination = workspace / "native-support.zip"
+        picker = SimpleNamespace(
+            ShowModal=lambda: wx.ID_OK,
+            GetPath=lambda: str(destination),
+            Destroy=lambda: None,
+        )
+        monkeypatch.setattr(
+            "btclone.ui.desktop.wx.FileDialog", lambda *args, **kwargs: picker
+        )
+        monkeypatch.setattr(
+            "btclone.ui.desktop.show_details",
+            lambda parent, title, message: captured.append((title, message)),
+        )
+        owner.desktop.export()
+        pump(app, lambda: not owner.busy)
+        assert captured[0][0] == frame.translation.gettext("Support bundle exported")
+        with zipfile.ZipFile(destination) as archive:
+            assert set(archive.namelist()) == {"support.json", "activity.json"}
+        owner.desktop.guidance()
+        assert captured[-1][0] == frame.translation.gettext(
+            "Desktop and recovery guidance"
+        )
+        assert wx.Window.FindFocus() == frame.language
+        frame.Close()
+        app.Yield()
+        assert not frame.IsShown() and not owner.closing
+        owner.desktop.restore()
+        app.Yield()
+        assert frame.IsShown() and not owner.closing
+        # A lost tray icon must make close behave as safe Exit, never hide.
+        tray.installed = False
+        assert not owner.desktop.hide() and frame.IsShown()
+        tray.installed = True
+
+        profile = MountProfile(
+            *(str(uuid4()) for _ in range(3)), "native & profile", automount=True
+        )
+        frame.mounts.render(
+            (profile,),
+            (
+                MountObservation(
+                    profile.profile_id, MountState.MOUNTED, pid=123, ready=True
+                ),
+            ),
+            {},
+        )
+        assert frame.mounts.table.GetItemText(0, 6) == frame.translation.gettext("On")
+        dispatched = []
+        owner.mounts = SimpleNamespace(
+            loaded=True,
+            enable=lambda: None,
+            availability=lambda profile: {
+                "start": False,
+                "stop": True,
+                "remount": True,
+                "details": True,
+            },
+            handlers={
+                key: lambda event, key=key: dispatched.append(key)
+                for key in ("start", "stop", "remount", "details")
+            },
+        )
+        owner.winfsp_ready = True
+        owner.remotes = SimpleNamespace(ready=True, config_id=profile.config_id)
+        for action in owner.mounts.handlers:
+            frame.GetMenuBar().Enable(frame.actions["mount_" + action], True)
+        menu = tray.CreatePopupMenu()
+        try:
+            submenu = next(
+                item.GetSubMenu() for item in menu.GetMenuItems() if item.GetSubMenu()
+            )
+            assert not submenu.GetMenuItems()[0].IsEnabled()
+            assert all(item.IsEnabled() for item in list(submenu.GetMenuItems())[1:])
+        finally:
+            menu.Destroy()
+        owner.desktop.mount_action(profile.profile_id, "stop")
+        assert dispatched == ["stop"]
+        assert frame.mounts.selected() == profile
+        frame.GetMenuBar().Enable(frame.actions["mount_stop"], False)
+        owner.desktop.mount_action(profile.profile_id, "stop")
+        owner.desktop.mount_action(str(uuid4()), "stop")
+        assert dispatched == ["stop"]
+        owner.busy = True
+        owner.desktop.mount_action(profile.profile_id, "remount")
+        owner.busy = False
+        assert dispatched == ["stop"]
+        owner.mounts = None
+        owner.remotes = None
+        remote = Remote(profile.config_id, profile.remote_id, "a" * 64, "disk", "local")
+        form = MountForm(frame, frame.translation, (remote,), profile)
+        try:
+            assert form.automount.GetValue()
+            assert form.automount.GetLabel() == frame.translation.gettext(
+                "Mount automatically at Windows &login"
+            )
+            form.automount.SetValue(False)
+            wx.CallAfter(form.save, wx.CommandEvent())
+            assert form.ShowModal() == wx.ID_OK
+            assert not form.result.automount
+        finally:
+            form.Destroy()
+    finally:
+        owner.mounts = None
+        owner.remotes = None
+        owner.desktop.exit()
+        app.Yield()
+        assert owner.closing
+        for handler in logger.handlers:
+            handler.close()

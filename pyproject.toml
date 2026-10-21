@@ -70,4 +70,6 @@ source = ["src/btclone"]
 patch = ["subprocess"]
 
 [tool.uv]
+# GHSA-6q48-6c7w-9gw2: do not resolve the compromised emSign trust anchor.
+constraint-dependencies = ["certifi>=2026.10.19"]
 required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]

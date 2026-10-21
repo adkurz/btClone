@@ -6,12 +6,14 @@ from btclone.domain.models import (
     Assessment,
     DependencyProbe,
     Discovery,
+    Issue,
     Language,
     OperationError,
     Settings,
     SettingsRepository,
     State,
 )
+from btclone.infrastructure.startup import LoginRegistration
 
 
 class PreferencesService:
@@ -45,3 +47,42 @@ class PreferencesService:
     def language(self, language: Language) -> Settings:
         self.settings = self.store.save(replace(self.settings, language=language))
         return self.settings
+
+    def desktop(
+        self,
+        language: Language,
+        login: bool,
+        close_to_tray: bool,
+        registration: LoginRegistration | None,
+    ) -> Settings:
+        """Save explicit consent and compensate failed OS/database updates.
+
+        Registration is never repaired silently at startup. A partial failure is
+        reported even if compensation succeeds; the GUI must refresh readback.
+        """
+        if registration is None and login:
+            raise OperationError(Issue.LOGIN_STARTUP)
+        original = self.settings
+        registered = registration.enabled() if registration else False
+        saved = self.store.save(
+            replace(
+                original,
+                language=language,
+                login_startup=login,
+                close_to_tray=close_to_tray,
+            )
+        )
+        self.settings = saved
+        try:
+            if registration:
+                registration.set_enabled(login)
+        except OperationError:
+            try:
+                if registration:
+                    registration.set_enabled(registered)
+            finally:
+                self.settings = self.store.save(
+                    replace(original, revision=saved.revision)
+                )
+            raise
+        return saved

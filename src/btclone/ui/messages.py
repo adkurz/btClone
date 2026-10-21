@@ -7,6 +7,15 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.LOGIN_STARTUP: _(
+            "Windows login startup could not be saved or verified. Review Preferences and the application location. If you moved the portable folder, save startup again from its new location. Check Windows Startup Apps if login launch is disabled there."
+        ),
+        Issue.DIAGNOSTICS: _(
+            "The support bundle could not be created safely. Choose a new local ZIP filename in an accessible folder. Existing files are never overwritten. Configurations, credentials and cache contents are excluded."
+        ),
+        Issue.TRAY: _(
+            "The notification icon is unavailable. The window remains accessible; closing it uses the normal safe Exit workflow."
+        ),
         Issue.MOUNT_SPACE: _(
             "The VFS cache has insufficient free space. Free space on its volume without deleting retained cache files, then inspect the mount again. Pending writes and the running process are preserved."
         ),
@@ -181,6 +190,13 @@ def state_text(state: State, _: Callable[[str], str]) -> str:
 def activity_text(code: str, _: Callable[[str], str]) -> str:
     return {
         "startup": _("Application started."),
+        "login": _(
+            "Login automount finished. Review Mounts and Configuration for blocked profiles or recovery."
+        ),
+        "diagnostics": _("A redacted support bundle was exported."),
+        "desktop": _(
+            "Desktop integration needs attention. Review Preferences and Activity."
+        ),
         "mount": _(
             "A mount operation completed. Review Mounts for measured state and write-back status."
         ),
@@ -195,7 +211,7 @@ def activity_text(code: str, _: Callable[[str], str]) -> str:
         "installation_review": _("The dependency installation offer was reviewed."),
         "installation": _("Dependency installation completed and was verified."),
         "preferences": _(
-            "Preferences saved. Language changes apply after you close and reopen the application."
+            "Preferences saved. Language changes apply after you exit and restart the application."
         ),
         "error": _("An operation failed."),
         "catalog": _(

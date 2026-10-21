@@ -13,6 +13,9 @@ import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from portable import create as create_portable
+from portable import seal
+from portable import verify as verify_portable
 from rclone_policy import load_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +120,8 @@ def check_artifact(
             "sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
         }:
             raise ValueError("Compatibility policy does not match the build manifest")
+        if recorded.get("phase", 0) >= 8:
+            verify_portable(directory)
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
         for member in archive.infolist():
@@ -215,7 +220,9 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "btClone",
-        "phase": 7,
+        "phase": 8,
+        "release_target": "1.0",
+        "release_acceptance": "pending",
         "packager": {
             "name": "PyInstaller",
             "version": importlib.metadata.version("PyInstaller"),
@@ -253,20 +260,14 @@ def main() -> int:
         cwd=ROOT,
         timeout=120,
     )
-    notices = []
-    for name in (
-        "PyInstaller",
-        "wxPython",
-        "Babel",
-        "keyring",
-        "pywin32",
-        "pywin32-ctypes",
-        "httpx",
-        "cryptography",
-        "cffi",
-        "pycparser",
+    notices = [
+        "Build-environment notices include development tools as well as runtime dependencies. See the SBOM for package identities."
+    ]
+    for distribution in sorted(
+        importlib.metadata.distributions(),
+        key=lambda item: item.metadata["Name"].casefold(),
     ):
-        distribution = importlib.metadata.distribution(name)
+        name = distribution.metadata["Name"]
         notices.append(
             f"{name} {distribution.version}: {distribution.metadata.get('License-Expression') or distribution.metadata.get('License') or 'See SBOM and upstream distribution'}"
         )
@@ -278,6 +279,13 @@ def main() -> int:
     (directory / "THIRD_PARTY_NOTICES.txt").write_text(
         "\n\n".join(notices), encoding="utf-8"
     )
+    shutil.copyfile(
+        Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
+    )
+    shutil.copyfile(
+        ROOT / "docs/PORTABLE_README.txt", directory / "PORTABLE_README.txt"
+    )
+    seal(directory)
     evidence = check_artifact(directory, require_manifest=True)
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
@@ -312,6 +320,12 @@ def main() -> int:
 
         config_evidence = verify(directory)
         evidence["config_smoke_evidence"] = str(config_evidence)
+        from verify_desktop_package import verify as verify_desktop
+
+        evidence["desktop_smoke_evidence"] = str(verify_desktop(directory))
+    evidence["portable_zip"] = str(
+        create_portable(directory, output / "btClone-1.0-candidate-windows-x64.zip")
+    )
     (output / "package-evidence.json").write_text(
         json.dumps(evidence, indent=2), encoding="utf-8"
     )

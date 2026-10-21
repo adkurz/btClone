@@ -30,7 +30,11 @@ and [Phase 6 verification](docs/PHASE6_VALIDATION.md). The user confirmed Phase 
 acceptance on 2026-10-18. Phase 7 adds bounded mount recovery, durable retry
 budgets, explicit recovery controls and coordinated protection/password changes;
 see [current verification and pending manual checks](docs/PHASE7_VALIDATION.md).
-Desktop startup/tray integration remains Phase 8 work.
+Phase 8 adds explicit login startup, selected-profile automount, native tray
+restoration, safe Exit, support export and portable candidate packaging. See
+[usage and recovery](docs/PORTABLE_README.txt),
+[verification and open release gates](docs/PHASE8_VALIDATION.md).
+Version 1.0 release acceptance remains pending; Phase 9 is not started.
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
@@ -72,7 +76,7 @@ installer/restarting Windows, use Check again; no installation is repeated
 automatically. Preserve the installation journal and retained staging when an
 outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
 
-Preferences saves System default / English / Deutsch; close and reopen to apply
+Preferences saves System default / English / Deutsch; use Exit application and reopen to apply
 the language. The application does not restart automatically. F5 or Ctrl+R checks
 dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
 Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews

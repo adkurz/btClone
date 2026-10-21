@@ -1,5 +1,17 @@
 # Known limitations
 
+Phase 8 now implements desktop/login/tray integration. Version 1.0 release
+acceptance is pending the [current verification and manual gates](PHASE8_VALIDATION.md).
+The full run has one unresolved native SFTP temporary-directory cleanup failure;
+isolated counterchecks pass but do not establish a green full gate. The corrected
+portable candidate includes certifi 2026.10.19; earlier Phase 8 builds predate the
+TLS trust-store fix and are superseded.
+Windows may delay or disable startup independently. Moving the deployment requires
+explicit re-registration. Login environment changes pause mounts; retained caches
+require review. Hiding keeps this supervisor running; full Exit does not leave
+mounts running. Portable deployment does not transfer Windows credentials.
+Historical phase notes below retain their original dates and scope.
+
 Phase 6 acceptance was confirmed by the user on 2026-10-18, superseding the
 historical pending statements below. The user reported green Phase 7 NVDA and
 acceptance tests on 2026-10-20; unreported scenario details are not inferred.

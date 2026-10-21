@@ -103,6 +103,8 @@ class ConfigurationController:
         if self.owner.remotes:
             self.owner.remotes.configuration_changed(view)
         self.enable()
+        if hasattr(self.owner, "desktop"):
+            self.owner.desktop.configuration_loaded(view)
 
     def reload(self, event: wx.Event | None = None) -> None:
         self.owner.submit(self.service.reload, self.render, "configuration")

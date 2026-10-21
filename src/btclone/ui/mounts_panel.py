@@ -111,6 +111,11 @@ def detail_text(
         else _("Automatic recovery is saved as disabled for this profile.")
     )
     message += "\n" + recovery_text(o, _)
+    message += "\n" + (
+        _("Mount automatically at Windows login: enabled.")
+        if profile.automount
+        else _("Mount automatically at Windows login: disabled.")
+    )
     if o.issue != Issue.NONE:
         message += "\n" + issue_text(o.issue, _)
     return (
@@ -228,7 +233,7 @@ class MountsPanel(wx.Panel):
                     else self._("Network drive"),
                     state_text(observation.state, self._),
                     write_text(observation, self._),
-                    self._("Off"),
+                    self._("On") if profile.automount else self._("Off"),
                 ),
                 1,
             ):

@@ -1,5 +1,28 @@
 # Changelog
 
+## TLS trust-store security correction — 2026-10-21
+
+- Constrain and lock certifi to the security-fixed 2026.10.19 release for
+  GHSA-6q48-6c7w-9gw2 / PYSEC-2026-4320. Remove the affected emSign ECC Root CA - G3
+  from the HTTP client's real trusted certificates while retaining certificate
+  and hostname validation. Rebuild the portable candidate with the corrected
+  bundle; earlier Phase 8 candidates are superseded.
+
+## Phase 8 desktop integration — 2026-10-20
+
+- Add explicit per-user Windows login startup and selective per-profile automount
+  through the existing source/config UUID, credential and mount safety services.
+  Retained launches still require review; plaintext never needs an unlock store.
+- Add native notification-area restoration, mount menu parity and observed status,
+  saved close-to-tray behavior and a separate safe Exit application command.
+- Consolidate rotated sanitized Activity and add an exclusive, restricted,
+  allowlisted support ZIP export without configurations, credentials or cache data.
+- Back up and transactionally migrate preferences; preserve old profiles with
+  automount disabled. Add German text and native keyboard/focus regressions.
+- Produce a verified portable candidate ZIP, release inventory, SBOM, notices and
+  bilingual recovery guidance. Version 1.0 acceptance remains gated by actual
+  verification and manual packaged acceptance; Phase 9 is not started.
+
 ## Focused native mount tests — 2026-10-20
 
 - Separate source-independent English/German form, label, target, preset and

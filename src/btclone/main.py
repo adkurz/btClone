@@ -30,6 +30,7 @@ from btclone.infrastructure.paths import (
     state_directory,
 )
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.ui.controller import Controller
 from btclone.ui.dialogs import show_error
 from btclone.ui.frame import MainFrame
@@ -40,6 +41,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Native btClone")
     parser.add_argument(
         "--state-dir", type=Path, help="Isolated absolute directory for verification"
+    )
+    parser.add_argument(
+        "--login",
+        action="store_true",
+        help="Apply saved login automount preferences once",
     )
     parser.add_argument("--verify-installer", help=argparse.SUPPRESS)
     parser.add_argument("--launch-installer", nargs=2, help=argparse.SUPPRESS)
@@ -96,6 +102,8 @@ def main() -> int:
         prepare_directory(directory)
         instance = SingleInstance(directory)
         if not instance.primary:
+            if args.login:
+                return 0
             if not instance.activate():
                 raise OperationError(Issue.ACTIVATION)
             return 0
@@ -123,7 +131,7 @@ def main() -> int:
             WindowsCredentialStore(),
             cancel,
             directory / "private-configurations"
-            if args.state_dir
+            if args.state_dir and directory != state_directory()
             else private_config_directory(),
         )
         mounts = MountService(configurations)
@@ -144,11 +152,14 @@ def main() -> int:
             install_cancel,
             configurations,
             mounts,
+            WindowsLoginStartup(directory),
+            args.login,
         )
         instance.listen(
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None
         )
-        frame.Show()
+        if not (args.login and controller.desktop.tray.installed):
+            frame.Show()
         controller.start()
         if args.smoke_seconds:
 
@@ -156,7 +167,7 @@ def main() -> int:
                 if controller.busy:
                     wx.CallLater(100, close_smoke)
                 else:
-                    frame.Close()
+                    controller.desktop.exit()
 
             wx.CallLater(max(args.smoke_seconds, 1) * 1000, close_smoke)
         app.MainLoop()

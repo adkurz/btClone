@@ -110,6 +110,7 @@ class MountProfile:
     cache_root: str = ""
     vfs: VfsSettings = field(default_factory=VfsSettings)
     automatic_recovery: bool = False
+    automount: bool = False
 
     def __post_init__(self) -> None:
         for identity in (self.profile_id, self.config_id, self.remote_id):
@@ -128,6 +129,7 @@ class MountProfile:
             or type(self.mode) is not MountMode
             or type(self.vfs) is not VfsSettings
             or type(self.automatic_recovery) is not bool
+            or type(self.automount) is not bool
             or (self.cache_root and not Path(self.cache_root).is_absolute())
         ):
             raise OperationError(Issue.MOUNT_INPUT)

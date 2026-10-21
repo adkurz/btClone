@@ -98,6 +98,22 @@ class MountForm(wx.Dialog):
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
         layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
+        self.automount = wx.CheckBox(
+            body, label=_("Mount automatically at Windows &login")
+        )
+        self.automount.SetValue(profile.automount if profile else False)
+        layout.Add(self.automount, 0, wx.ALL, 10)
+        layout.Add(
+            wx.StaticText(
+                body,
+                label=_(
+                    "Enable login startup in Preferences as well. Only this configuration's selected profiles start; interrupted mounts require review."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
         self.automatic_recovery = wx.CheckBox(body, label=_("Automatic &recovery"))
         self.automatic_recovery.SetValue(
             profile.automatic_recovery if profile else False
@@ -260,6 +276,7 @@ class MountForm(wx.Dialog):
                 self.fields["cache_root"].GetValue(),
                 settings,
                 automatic_recovery=self.automatic_recovery.GetValue(),
+                automount=self.automount.GetValue(),
             )
         except ValueError, IndexError, OperationError:
             wx.MessageBox(

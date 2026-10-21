@@ -15,6 +15,7 @@ from btclone.domain.models import (
     State,
 )
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.settings_migration import migrate
 
 APPLICATION_ID = 0x52434D31
 
@@ -54,18 +55,22 @@ class SqliteSettings:
                     connection.execute("BEGIN IMMEDIATE")
                     connection.execute(
                         "CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), "
-                        "language TEXT NOT NULL, selected TEXT, revision INTEGER NOT NULL)"
+                        "language TEXT NOT NULL, selected TEXT, revision INTEGER NOT NULL, "
+                        "login_startup INTEGER NOT NULL DEFAULT 0 CHECK(login_startup IN (0,1)), "
+                        "close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1)))"
                     )
                     connection.execute(
-                        "INSERT INTO settings VALUES(1, 'system', NULL, 0)"
+                        "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
-                    connection.execute("PRAGMA user_version=1")
-                elif app_id != APPLICATION_ID or version != 1:
+                    connection.execute("PRAGMA user_version=2")
+                elif app_id != APPLICATION_ID or version not in {1, 2}:
                     raise OperationError(Issue.STATE_STORAGE)
                 if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise OperationError(Issue.STATE_STORAGE)
-        except sqlite3.Error as exc:
+                if app_id == APPLICATION_ID and version == 1:
+                    migrate(connection, self.path)
+        except (sqlite3.Error, OperationError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
         finally:
             if connection is not None:
@@ -76,7 +81,7 @@ class SqliteSettings:
         try:
             with self._connect() as connection:
                 row = connection.execute(
-                    "SELECT language, selected, revision FROM settings WHERE id=1"
+                    "SELECT language, selected, revision, login_startup, close_to_tray FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -92,7 +97,11 @@ class SqliteSettings:
                     )
                     if not Path(selected.path).is_absolute():
                         raise OperationError(Issue.STATE_STORAGE)
-                return Settings(Language(row[0]), selected, int(row[2]))
+                if any(type(v) is not int or v not in {0, 1} for v in row[3:]):
+                    raise OperationError(Issue.STATE_STORAGE)
+                return Settings(
+                    Language(row[0]), selected, int(row[2]), bool(row[3]), bool(row[4])
+                )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
         finally:
@@ -102,14 +111,25 @@ class SqliteSettings:
     def save(self, settings: Settings) -> Settings:
         connection: sqlite3.Connection | None = None
         try:
+            if (
+                type(settings.login_startup) is not bool
+                or type(settings.close_to_tray) is not bool
+            ):
+                raise OperationError(Issue.STATE_STORAGE)
             selected = (
                 json.dumps(asdict(settings.selected)) if settings.selected else None
             )
             with self._connect() as connection:
                 cursor = connection.execute(
-                    "UPDATE settings SET language=?, selected=?, revision=revision+1 "
+                    "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
-                    (settings.language.value, selected, settings.revision),
+                    (
+                        settings.language.value,
+                        selected,
+                        settings.login_startup,
+                        settings.close_to_tray,
+                        settings.revision,
+                    ),
                 )
                 if cursor.rowcount != 1:
                     raise OperationError(Issue.STATE_STORAGE)

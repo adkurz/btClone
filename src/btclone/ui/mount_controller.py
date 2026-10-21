@@ -76,7 +76,13 @@ class MountController:
         self.view.render_attention()
 
     def enable(self) -> None:
-        profile = self.view.selected()
+        for key, enabled in self.availability(self.view.selected()).items():
+            self.owner.frame.GetMenuBar().Enable(
+                self.owner.frame.actions["mount_" + key], enabled
+            )
+
+    def availability(self, profile: MountProfile | None) -> dict[str, bool]:
+        """One permission snapshot for native main, context and tray menus."""
         observation = (
             self.view.observations.get(profile.profile_id) if profile else None
         )
@@ -87,6 +93,7 @@ class MountController:
             observation
             and (observation.retained or observation.issue == Issue.MOUNT_RECOVERY)
         )
+        result: dict[str, bool] = {}
         for key in self.handlers:
             enabled = available and (ready if key == "create" else bool(profile))
             if key in {"start", "edit", "delete"}:
@@ -125,9 +132,8 @@ class MountController:
                 )
             if key == "disable":
                 enabled = enabled and bool(profile and profile.automatic_recovery)
-            self.owner.frame.GetMenuBar().Enable(
-                self.owner.frame.actions["mount_" + key], enabled
-            )
+            result[key] = enabled
+        return result
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
@@ -520,7 +526,7 @@ class MountController:
 
         def complete(stopped: bool) -> None:
             if stopped:
-                self.owner.frame.Close()
+                self.owner.desktop.exit()
             else:
                 self.view.status.set_text(
                     self._(

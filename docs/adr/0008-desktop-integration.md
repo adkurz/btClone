@@ -1,0 +1,84 @@
+# 0008: Desktop lifetime, explicit login mounting and allowlisted diagnostics
+
+Status: Implemented; release acceptance pending. Date: 2026-10-20. Phase: 8.
+
+Use the current user's Windows Run key with one value derived from the exact
+state root. Save is explicit consent. Quote an absolute windowed executable and
+state path with Windows argument rules; source runs retain their exact Python
+environment. Reject remote/relative paths and commands over the documented 260
+characters. Do not elevate, write machine-wide keys, change PATH, or repair an
+old registration at startup. A moved deployment requires a new explicit Save.
+Windows Startup Apps can independently suppress Run entries; observed registration
+does not prove an actual login launch. See [Microsoft's Run contract](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
+
+Settings schema v2 adds login-startup and close-to-tray booleans, default false.
+For v1, validate the database and retain a restricted SQLite backup before a
+transactional additive migration. SQLite backups preserve logical database state,
+not identical file-header bytes. Bound backup waiting to three seconds and retain
+failed backup/migration evidence. Revision compare-and-swap remains enforced.
+Explicit Save compensates registry failures with the prior registration state and
+prior settings; partial failures remain errors, never a success announcement.
+The database and registry cannot form one atomic transaction. A crash between
+writes can leave intent and registration different; read-only startup comparison
+reports that mismatch and requires explicit Save. Never silently repair it.
+
+Automount is an independent optional MountProfile JSON field, default false for
+old profiles. It runs once only for a login launch with saved startup consent.
+Revalidate the selected executable and reload the approved source in the actual
+inherited login environment before selecting profiles by config UUID. The usual
+services recheck remote identity, target/cache, mode and credentials at launch.
+Keep the existing default binding's approved working directory for relative path
+semantics; never replay saved environment variables to conceal a login mismatch.
+Changed/missing defaults or protection require review, never a new empty file.
+Retained launches are rejected even when automount and automatic recovery are
+both selected. Only a regular clean start grants the existing bounded, session
+scoped recovery policy. No arbitrary processes are adopted or stopped.
+Hold the launch-lifetime scope across login validation and the complete batch,
+including before a PID exists. One failed profile does not start a retry storm or
+prevent independent clean profiles from being considered. Cancellation is checked
+between profiles and remains set through launch. No scheduling feature is added.
+
+Hide leaves the same GUI, serialized worker and mount supervisor alive. A real
+native wx notification icon exposes Show, Activity, Preferences and per-profile
+Mount/Unmount/Remount/Details, plus explicit Exit. MountController supplies one
+availability function to the main/context/tray menus. UUID dispatch rechecks the
+current selection and permissions after popup presentation. Restore occurs only
+on a user action or explicit second launch; background observations do not raise
+the window or post balloons. Duplicate login launches stay quiet. Initial login
+errors remain in reviewable Activity/config/mount status without surprise dialogs.
+The same rule applies after a normal launch is hidden: operation failures retain
+status and Activity without opening a modal dialog over another application.
+When the icon cannot be installed, show the window and retain normal safe close.
+Hide modeless configuration/installation windows together with their main window,
+preserving their state for the existing Tools actions; do not leave floating child
+windows or reinterpret close-to-tray as application Exit when a child is open.
+
+Alt+F4 uses the saved close preference. File > Exit application and tray Exit
+always use the existing confirmation and measured safe-stop workflow. Declining
+Exit does not change the next ordinary close. Pending, failed, open or unknown
+writes block normal Exit. OS shutdown/crashes may interrupt writes and retain
+recovery records; no claim is made that mounts survive full manager exit.
+Keyboard restoration uses Windows' native notification-area menu or launching
+the same application again, which uses the existing authenticated activation pipe.
+
+Activity reads the bounded validated current log and two rotations. Support ZIPs
+contain only reconstructed allowlisted metadata/codes, with generated mount aliases.
+Never traverse or copy configuration, backup, transaction, RC-auth, key or cache
+files. Omit profile/remote/file names, paths, identities, raw process output and
+exception messages. Config source/protection/state are safe enum metadata; unknown
+counters remain unknown. New ZIPs use exclusive creation and restrictive ACLs.
+Existing destinations, links and non-ZIP names are refused. Support export is not
+a configuration backup or restore mechanism.
+
+The portable candidate keeps the existing locked onedir/helper/catalog policy,
+adds bilingual recovery instructions and a hash inventory, and verifies every ZIP
+member after compression. Include the build-environment SBOM and notices. Exclude
+external rclone/WinFsp and user data. Integrity hashes are not publisher signatures.
+Keep incomplete outputs and mark release acceptance pending. Physical packaged
+NVDA/JAWS, scaling/high contrast, actual logout/login and clean-machine driver/
+installer acceptance remain separate gates. Portable deployment does not migrate
+Windows credentials. Phase 9/10 transfers and schedules remain outside this ADR.
+
+The existing controller/module-size exceptions remain: lifecycle ownership and
+native continuation delivery stay together. New desktop, startup, login,
+diagnostic and migration modules remain small; no additional executor is added.
