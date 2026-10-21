@@ -370,7 +370,6 @@ class Controller:
         self.submit(work, self.discovered, "discovery")
 
     def discovered(self, discovery: Discovery) -> None:
-        self.desktop.winfsp = discovery.winfsp
         self.desktop.render_registration()
         self.candidates = discovery.candidates
         self.selected = discovery.selected

@@ -1,4 +1,4 @@
-# 0008: Desktop lifetime, explicit login mounting and allowlisted diagnostics
+# 0008: Desktop lifetime, explicit login mounting and reviewable Activity
 
 Status: Implemented; release acceptance pending. Date: 2026-10-20. Phase: 8.
 
@@ -66,14 +66,12 @@ restore path as double-click and the localized menu command; a double-click is
 not required. Native regressions cover hidden-window restoration, selected page,
 focus and refusal to reopen during shutdown in English and German.
 
-Activity reads the bounded validated current log and two rotations. Support ZIPs
-contain only reconstructed allowlisted metadata/codes, with generated mount aliases.
-Never traverse or copy configuration, backup, transaction, RC-auth, key or cache
-files. Omit profile/remote/file names, paths, identities, raw process output and
-exception messages. Config source/protection/state are safe enum metadata; unknown
-counters remain unknown. New ZIPs use exclusive creation and restrictive ACLs.
-Existing destinations, links and non-ZIP names are refused. Support export is not
-a configuration backup or restore mechanism.
+Activity reads the bounded validated current log and two rotations. It accepts
+only safe codes, never raw process output or exception messages. Configuration,
+backup, transaction, RC-auth, key and cache files are not read for Activity.
+On 2026-10-21 the user removed support export from the product scope. Its ZIP
+writer and the technical report appended to desktop guidance are removed;
+Activity, installation details and localized recovery guidance remain available.
 
 The portable candidate keeps the existing locked onedir/helper/catalog policy,
 adds bilingual recovery instructions and a hash inventory, and verifies every ZIP
@@ -86,4 +84,4 @@ Windows credentials. Phase 9/10 transfers and schedules remain outside this ADR.
 
 The existing controller/module-size exceptions remain: lifecycle ownership and
 native continuation delivery stay together. New desktop, startup, login,
-diagnostic and migration modules remain small; no additional executor is added.
+Activity and migration modules remain small; no additional executor is added.

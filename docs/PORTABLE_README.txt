@@ -29,9 +29,6 @@ Relative backend key paths and login environment may need review. Changed defaul
 configurations never silently replace an approved source. Explicit file selection
 can pin configurations whose RCLONE_CONFIG exists only in a terminal session.
 
-Tools > Export support bundle writes only allowlisted status metadata and sanitized
-activity. It excludes configs, backups, credentials, RC authentication, file names,
-profile names and cache contents. Review any bundle before sharing.
 The build-environment SBOM includes development tools; it is not a shipped-module
 inventory. release-manifest.json hashes every shipped file except itself. The ZIP
 checksum detects corruption; it is not a publisher signature.
@@ -70,9 +67,6 @@ Schlüsselpfade und die Umgebung bei der Anmeldung müssen eventuell geprüft we
 Geänderte Standardquellen werden niemals stillschweigend übernommen. Eine explizite
 Dateiauswahl kann eine nur in der Terminalumgebung festgelegte Datei fest zuordnen.
 
-Extras > Supportpaket exportieren speichert nur freigegebene Statusdaten und
-bereinigte Aktivitäten. Konfigurationen, Sicherungen, Zugangsdaten, RC-Anmeldung,
-Datei- und Profilnamen sowie Cacheinhalte sind ausgeschlossen. Vor Weitergabe prüfen.
 Die SBOM beschreibt auch Entwicklungswerkzeuge. release-manifest.json enthält
 Prüfsummen der ausgelieferten Dateien außer sich selbst. Die ZIP-Prüfsumme erkennt
 Beschädigungen, ist aber keine Herausgebersignatur. Dieser Kandidat ist erst nach

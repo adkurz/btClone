@@ -9,7 +9,7 @@
 - [0005: Crypt, OAuth and transactional dependency graphs](0005-crypt-oauth-and-dependencies.md)
 - [0006: Real mounts and conservative stopping](0006-real-mounts.md)
 - [0007: Bounded mount recovery and coordinated configuration maintenance](0007-mount-resilience.md)
-- [0008: Desktop lifetime, login mounts and allowlisted support export](0008-desktop-integration.md)
+- [0008: Desktop lifetime, login mounts and reviewable Activity](0008-desktop-integration.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

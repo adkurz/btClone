@@ -33,7 +33,7 @@ the packaged build. Those manual/package checks and the full gate were not rerun
 ## Phase 8 desktop integration
 
 ```powershell
-uv run --locked python scripts/check.py --quick --tests tests/test_desktop_services.py tests/test_diagnostics.py tests/test_login_mounts.py tests/test_desktop_native.py tests/test_login_native.py tests/test_login_entrypoint.py tests/test_mount_exit_safety.py tests/test_mount_menu_native.py tests/test_portable.py tests/test_tls_bundle.py tests/test_install_downloads.py tests/test_remote_connections.py::test_real_untrusted_https_certificate_is_rejected
+uv run --locked python scripts/check.py --quick --tests tests/test_desktop_services.py tests/test_activity.py tests/test_login_mounts.py tests/test_desktop_native.py tests/test_login_native.py tests/test_login_entrypoint.py tests/test_mount_exit_safety.py tests/test_mount_menu_native.py tests/test_portable.py tests/test_tls_bundle.py tests/test_install_downloads.py tests/test_remote_connections.py::test_real_untrusted_https_certificate_is_rejected
 uv run --locked python scripts/check.py
 uv run --locked python scripts/package.py --smoke --output-dir dist/phase8-candidate
 ```
@@ -43,8 +43,8 @@ to isolate focus and deadlines. New real tests cover all source/protection pairs
 exact backend payloads, changed/missing defaults, no plaintext keyring access,
 retained-run rejection, hidden GUI startup, restoration and blocked pending-write
 Exit. Registry tests create/remove UUID-scoped test values only. Migration tests
-verify the retained logical v1 database and preservation on failure. Support export
-canaries exclude arbitrary log fields and secret-bearing artifacts in both modes.
+verify the retained logical v1 database and preservation on failure. Activity tests
+retain rotated-history validation and exclusion of arbitrary log fields.
 Portable tests detect changed payloads and refuse overwriting existing outputs.
 The HTTP trust test checks the actual CA fingerprints and required hostname/
 certificate validation; it must run after a trust-store dependency update.

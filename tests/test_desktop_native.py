@@ -1,7 +1,6 @@
 """Native tray/main-window dispatch, persistence, restoration and safe lifetime."""
 
 import threading
-import zipfile
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -41,6 +40,12 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     tray = owner.desktop.tray
     try:
         assert tray.installed, "A real Windows notification area is required"
+        assert "diagnostics" not in frame.actions
+        tools = frame.GetMenuBar().GetMenu(4)
+        assert [item.GetId() for item in tools.GetMenuItems()] == [
+            frame.actions[key]
+            for key in ("installations", "configuration", "refresh", "preferences")
+        ]
         assert frame.GetMenuBar().FindItemById(
             frame.actions["exit"]
         ).GetItemLabel() == (
@@ -68,28 +73,16 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert frame.GetStatusBar().GetStatusText()
         owner.desktop.restore()
         captured = []
-        destination = workspace / "native-support.zip"
-        picker = SimpleNamespace(
-            ShowModal=lambda: wx.ID_OK,
-            GetPath=lambda: str(destination),
-            Destroy=lambda: None,
-        )
-        monkeypatch.setattr(
-            "btclone.ui.desktop.wx.FileDialog", lambda *args, **kwargs: picker
-        )
         monkeypatch.setattr(
             "btclone.ui.desktop.show_details",
             lambda parent, title, message: captured.append((title, message)),
         )
-        owner.desktop.export()
-        pump(app, lambda: not owner.busy)
-        assert captured[0][0] == frame.translation.gettext("Support bundle exported")
-        with zipfile.ZipFile(destination) as archive:
-            assert set(archive.namelist()) == {"support.json", "activity.json"}
         owner.desktop.guidance()
         assert captured[-1][0] == frame.translation.gettext(
             "Desktop and recovery guidance"
         )
+        assert "RCLONE_CONFIG" in captured[-1][1]
+        assert "\n\n{" not in captured[-1][1]
         assert wx.Window.FindFocus() == frame.language
         frame.Close()
         app.Yield()

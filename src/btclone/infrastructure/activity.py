@@ -40,7 +40,6 @@ CODES = frozenset(
         "mount_attention",
         "mount_restored",
         "login",
-        "diagnostics",
         "desktop",
     }
 )

@@ -31,7 +31,7 @@ acceptance on 2026-10-18. Phase 7 adds bounded mount recovery, durable retry
 budgets, explicit recovery controls and coordinated protection/password changes;
 see [current verification and pending manual checks](docs/PHASE7_VALIDATION.md).
 Phase 8 adds explicit login startup, selected-profile automount, native tray
-restoration, safe Exit, support export and portable candidate packaging. See
+restoration, safe Exit, rotated Activity and portable candidate packaging. See
 [usage and recovery](docs/PORTABLE_README.txt),
 [verification and open release gates](docs/PHASE8_VALIDATION.md).
 Version 1.0 release acceptance remains pending; Phase 9 is not started.

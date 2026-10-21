@@ -1,10 +1,16 @@
 # Phase 8 validation and release gate
 
 Implementation covers per-user login startup, selective automount, native tray and
-main-window parity, explicit safe Exit, persisted close behavior, rotated Activity,
-allowlisted support export and portable candidate packaging. See
+main-window parity, explicit safe Exit, persisted close behavior, rotated Activity
+and portable candidate packaging. See
 [the decision](adr/0008-desktop-integration.md) and
 [bilingual deployment/recovery instructions](PORTABLE_README.txt).
+
+The user removed support-package export from the scope on 2026-10-21. Its backend,
+Tools command, messages, dedicated tests and technical guidance appendix are
+removed. Historical results and commands below describe the code at their stated
+date, including the former export tests; they do not validate this removal.
+Current focused evidence is recorded in [phase status](PHASE_STATUS.md).
 
 ## Verification in this change
 

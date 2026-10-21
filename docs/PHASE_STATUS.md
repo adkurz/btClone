@@ -1,5 +1,33 @@
 # Phase status
 
+## Support-package removal — 2026-10-21
+
+The user removed support-package export from the product scope. The Tools command,
+ZIP exporter, dedicated issue/activity messages and technical report appended to
+desktop guidance are removed. The implementation plan, ADR, usage instructions
+and current test selection follow the revised scope. English/German catalogs no
+longer contain the export messages. Native Activity, installation details and
+recovery guidance remain available; no configuration, credential, mount or cache
+operation is added or changed.
+
+Rotated-history validation and arbitrary-field rejection remain covered in
+`tests/test_activity.py`. English/German native regressions verify the remaining
+Tools actions, recovery guidance and focus restoration.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_activity.py tests/test_desktop_native.py tests/test_ui_layout.py
+```
+
+Passed **1,168 fast tests** in 43.25s and **16 selected cases** in 11.08s
+(overlapping selections), Ruff, strict Pyright, compatibility policy, validation/
+compilation of **579 German messages** and Bandit (13 low, zero medium/high).
+`git diff --check` passed. Evidence: `target/remove-support-package-host-check.log`.
+The initial sandbox attempt failed on uv cache permissions; the completed checks
+ran on the authorized local host. Full regression/coverage, dependency audit,
+fresh packaging and manual keyboard/NVDA/JAWS checks were not rerun. Phase 8
+remains **Implementation complete — acceptance pending**; earlier package/full
+results retain their historical scope.
+
 ## Exit shortcut — 2026-10-21
 
 Ctrl+Q is registered in the native accelerator table and shown in the
@@ -83,7 +111,7 @@ not rerun. Phase 8 remains **Implementation complete — acceptance pending**.
 
 The user authorized the next complete phase. Desktop/login integration, selected
 automount, native tray/main menu parity, safe explicit Exit, persisted close
-behavior, restricted support export and portable candidate assembly are implemented.
+behavior, rotated Activity and portable candidate assembly are implemented.
 Preferences migration keeps a restricted v1 backup; old mount profiles remain
 non-automounting. Interrupted launches always require review. Plaintext retains
 its no-keyring/helper contract; sources never redirect at login.

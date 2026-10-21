@@ -33,6 +33,43 @@ def test_invalid_log_records_and_retention(workspace):
     assert len(history(workspace)) == 200
 
 
+def test_rotated_history_validates_records_and_excludes_arbitrary_fields(workspace):
+    prepare_directory(workspace)
+    canary = "private-activity-field"
+    (workspace / "activity.jsonl.2").write_text(
+        json.dumps(
+            {
+                "time": "2026-10-20T08:00:00Z",
+                "code": "login",
+                "issue": "none",
+                "secret": canary,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (workspace / "activity.jsonl.1").write_text(
+        json.dumps({"time": "2026-10-20T08:00:00Z", "code": canary, "issue": "none"}),
+        encoding="utf-8",
+    )
+    (workspace / "activity.jsonl").write_text(
+        "\n".join(
+            json.dumps(item)
+            for item in [
+                [],
+                {},
+                {"time": "2026-10-20T00:00:00", "code": "startup", "issue": "none"},
+                {"time": "2026-10-20T00:00:00Z", "code": "startup", "issue": "bad"},
+                {"time": "2026-10-20T09:00:00Z", "code": "startup", "issue": "none"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    events = history(workspace)
+    assert [event.code for event in events] == ["login", "startup"]
+    assert events[0].timestamp < events[1].timestamp
+    assert canary not in repr(events)
+
+
 def test_log_write_failure_is_not_silently_reported_as_success(workspace, monkeypatch):
     prepare_directory(workspace)
     logger = activity_logger(workspace)

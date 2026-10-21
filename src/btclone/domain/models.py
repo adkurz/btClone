@@ -74,7 +74,6 @@ class Issue(StrEnum):
     MOUNT_SESSION = "mount_session"
     MOUNT_SPACE = "mount_space"
     LOGIN_STARTUP = "login_startup"
-    DIAGNOSTICS = "diagnostics"
     TRAY = "tray"
 
 

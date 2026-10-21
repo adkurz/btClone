@@ -1,5 +1,13 @@
 # Changelog
 
+## Support-package removal — 2026-10-21
+
+- Remove the support ZIP export, its Tools command, export messages and technical
+  report appended to desktop guidance. Keep Activity, installation details and
+  recovery guidance available in English and German.
+- Remove the requirement from the implementation plan and update usage, release
+  instructions and verification selections.
+
 ## Exit shortcut — 2026-10-21
 
 - Add Ctrl+Q to the native accelerator table and English/German Exit menu item.
@@ -43,8 +51,8 @@
   Retained launches still require review; plaintext never needs an unlock store.
 - Add native notification-area restoration, mount menu parity and observed status,
   saved close-to-tray behavior and a separate safe Exit application command.
-- Consolidate rotated sanitized Activity and add an exclusive, restricted,
-  allowlisted support ZIP export without configurations, credentials or cache data.
+- Consolidate rotated sanitized Activity. The support export originally added
+  here was removed at the user's request on 2026-10-21.
 - Back up and transactionally migrate preferences; preserve old profiles with
   automount disabled. Add German text and native keyboard/focus regressions.
 - Produce a verified portable candidate ZIP, release inventory, SBOM, notices and
