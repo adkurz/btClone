@@ -315,6 +315,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+L` | Open sanitized logs/activity |
 | `Ctrl+,` | Preferences |
 | `F1` | Context-sensitive Help |
+| `Ctrl+Q` | Exit application through the safe-stop workflow |
 | `Alt+F4` | Standard close-window behavior (respect chosen close-to-tray setting) |
 
 - Show accelerators in menus. Allow normal Alt-letter menu access. If an accelerator conflicts with a native text control, let normal text editing win.

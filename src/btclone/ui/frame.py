@@ -80,7 +80,7 @@ class MainFrame(wx.Frame):
         for key, caption in self.remote_captions.items():
             self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
         for menu, key, caption in (
-            (file_menu, "exit", _("E&xit application")),
+            (file_menu, "exit", _("E&xit application\tCtrl+Q")),
             (view_menu, "hide", _("Hide to notification &area")),
             (tools_menu, "diagnostics", _("Export &support bundle...")),
             (help_menu, "desktop_help", _("Desktop and &recovery guidance...")),
@@ -111,6 +111,7 @@ class MainFrame(wx.Frame):
         self.SetAcceleratorTable(
             wx.AcceleratorTable(
                 [
+                    (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
                     (wx.ACCEL_CTRL, ord("R"), self.actions["refresh"]),
                     (wx.ACCEL_NORMAL, wx.WXK_F5, self.actions["refresh"]),
                     (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),

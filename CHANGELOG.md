@@ -1,5 +1,10 @@
 # Changelog
 
+## Exit shortcut — 2026-10-21
+
+- Add Ctrl+Q to the native accelerator table and English/German Exit menu item.
+  Use the existing safe Exit workflow, including when close-to-tray is enabled.
+
 ## Activity label wording — 2026-10-21
 
 - Remove the redundant selectable-text hint from the English/German Activity

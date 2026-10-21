@@ -1,5 +1,21 @@
 # Phase status
 
+## Exit shortcut — 2026-10-21
+
+Ctrl+Q is registered in the native accelerator table and shown in the
+English/German File > Exit application item. It dispatches the existing safe Exit
+workflow; close-to-tray does not turn this explicit command into Hide. No mount,
+configuration or credential safety checks change. Native controls are retained.
+
+`uv run --locked python scripts/check.py --quick --tests tests/test_desktop_native.py`
+passed 1,172 fast tests and both native language cases, including keyboard
+dispatch from a text input with close-to-tray enabled. Ruff, Pyright,
+586-message catalog validation/compilation, compatibility policy and Bandit passed
+(13 low findings, zero medium/high); `git diff --check` passed. Evidence:
+`target/exit-shortcut-check-final.log`. Full regression, dependency audit, package
+and manual physical-key/NVDA/JAWS checks were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Activity label wording — 2026-10-21
 
 The English/German Activity field label now names recent activity and its entry

@@ -6,8 +6,10 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+import win32con
 import wx
 import wx.adv
+from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import app as app
 from test_native import pump
 
@@ -39,6 +41,13 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     tray = owner.desktop.tray
     try:
         assert tray.installed, "A real Windows notification area is required"
+        assert frame.GetMenuBar().FindItemById(
+            frame.actions["exit"]
+        ).GetItemLabel() == (
+            "Anwendung &beenden\tCtrl+Q"
+            if language == Language.GERMAN
+            else "E&xit application\tCtrl+Q"
+        )
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.preferences))
         frame.language.SetFocus()
         frame.close_to_tray.SetValue(True)
@@ -184,6 +193,14 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             assert not form.result.automount
         finally:
             form.Destroy()
+        # Explicit Exit must bypass close-to-tray even from a native text input.
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+        frame.activity_text.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == frame.activity_text
+        with keyboard_modifiers((win32con.VK_CONTROL,)):
+            post_key(frame.activity_text, ord("Q"))
+            pump(app, lambda: owner.closing)
     finally:
         owner.mounts = None
         owner.remotes = None

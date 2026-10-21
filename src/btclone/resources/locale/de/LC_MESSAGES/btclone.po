@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 18:55+0200\n"
+"POT-Creation-Date: 2026-10-21 19:04+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -687,7 +687,7 @@ msgstr ""
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:324 ui/frame.py:128
+#: ui/controller.py:324 ui/frame.py:129
 msgid "Ready"
 msgstr "Bereit"
 
@@ -832,7 +832,7 @@ msgstr "&Details..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:153
+#: ui/dependencies_dialog.py:44 ui/frame.py:154
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -917,7 +917,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed (mounting not tested)"
 msgstr "Installiert (Einbindung nicht getestet)"
 
-#: ui/desktop.py:72 ui/frame.py:232
+#: ui/desktop.py:72 ui/frame.py:233
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
@@ -1132,9 +1132,9 @@ msgstr "&Umbenennen...\tF2"
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:83 ui/tray.py:89
-msgid "E&xit application"
-msgstr "Anwendung &beenden"
+#: ui/frame.py:83
+msgid "E&xit application\tCtrl+Q"
+msgstr "Anwendung &beenden\tCtrl+Q"
 
 #: ui/frame.py:84
 msgid "Hide to notification &area"
@@ -1168,7 +1168,7 @@ msgstr "&Einstellungen\tCtrl+,"
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:92 ui/frame.py:167
+#: ui/frame.py:92 ui/frame.py:168
 msgid "Installation &details..."
 msgstr "Installations&details..."
 
@@ -1204,35 +1204,35 @@ msgstr "E&xtras"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:149
+#: ui/frame.py:150
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:152
+#: ui/frame.py:153
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:163
+#: ui/frame.py:164
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
 
-#: ui/frame.py:172
+#: ui/frame.py:173
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:187
+#: ui/frame.py:188
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
-#: ui/frame.py:203
+#: ui/frame.py:204
 msgid "&Interface language"
 msgstr "&Oberflächensprache"
 
-#: ui/frame.py:209
+#: ui/frame.py:210
 msgid "System default"
 msgstr "Systemstandard"
 
-#: ui/frame.py:217
+#: ui/frame.py:218
 msgid ""
 "Language changes apply after you exit and restart the application. Hiding"
 " the window does not restart it. It will not restart automatically."
@@ -1241,15 +1241,15 @@ msgstr ""
 "starten. Ausblenden startet sie nicht neu. Die Anwendung startet nicht "
 "automatisch neu."
 
-#: ui/frame.py:222
+#: ui/frame.py:223
 msgid "Start btClone at Windows &login"
 msgstr "btClone bei der Windows-&Anmeldung starten"
 
-#: ui/frame.py:226
+#: ui/frame.py:227
 msgid "&Close window to notification area"
 msgstr "Fenster beim &Schließen in den Infobereich ausblenden"
 
-#: ui/frame.py:236
+#: ui/frame.py:237
 msgid "&Save preferences"
 msgstr "Einstellungen &speichern"
 
@@ -3772,6 +3772,10 @@ msgstr "&Aktivitäten"
 #: ui/tray.py:52
 msgid "&Preferences"
 msgstr "&Einstellungen"
+
+#: ui/tray.py:89
+msgid "E&xit application"
+msgstr "Anwendung &beenden"
 
 #~ msgid "The check was cancelled."
 #~ msgstr "Die Prüfung wurde abgebrochen."

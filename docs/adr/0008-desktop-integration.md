@@ -53,9 +53,10 @@ Hide modeless configuration/installation windows together with their main window
 preserving their state for the existing Tools actions; do not leave floating child
 windows or reinterpret close-to-tray as application Exit when a child is open.
 
-Alt+F4 uses the saved close preference. File > Exit application and tray Exit
-always use the existing confirmation and measured safe-stop workflow. Declining
-Exit does not change the next ordinary close. Pending, failed, open or unknown
+Alt+F4 uses the saved close preference. File > Exit application, its Ctrl+Q
+accelerator and tray Exit always use the existing confirmation and measured
+safe-stop workflow. Declining Exit does not change the next ordinary close.
+Pending, failed, open or unknown
 writes block normal Exit. OS shutdown/crashes may interrupt writes and retain
 recovery records; no claim is made that mounts survive full manager exit.
 Keyboard restoration uses Windows' native notification-area menu or launching
