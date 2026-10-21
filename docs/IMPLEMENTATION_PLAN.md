@@ -293,8 +293,9 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   recording/default actions and shortcut status on a dedicated native
   `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language, login
   startup and close behavior on `General`. Preserve drafts across page changes
-  and shared OK/Cancel/Apply semantics. Ctrl+Tab changes pages with first-input
-  focus; leaving the shortcut page cancels recording. Validation errors reveal
+  and shared OK/Cancel/Apply semantics. Use native notebook focus/navigation:
+  Left/Right changes tabs while focus stays on the headers; Tab enters page
+  controls. Leaving the shortcut page cancels recording. Validation errors reveal
   the shortcut page and field; save status stays visible on either page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented. Phase 1 initially has functional dependency/status and Activity views, with working preferences. `Transfers` is absent until Phase 9, not a demo or empty future-feature screen.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved language/startup/close preferences authoritative, block dismissal during a pending save and preserve explicit registration-repair consent.

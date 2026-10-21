@@ -1,5 +1,28 @@
 # Phase status
 
+## Native preferences tab focus — 2026-10-21
+
+Remove the forced first-input focus from page-change notifications. As in
+btText, the native notebook owns focus during ordinary page changes: Left/Right
+retains tab-header focus, Tab enters the page and Shift+Tab returns to headers.
+Dialog-opening language focus, explicit shortcut-error focus, recording-button
+focus after capture and recording cancellation on page changes remain intact.
+No persistence, security, source/protection, credential or mount-policy change;
+existing English/German text and labels are reused. This supersedes the forced
+page-change focus described in the prior tab-delivery entry below.
+
+The new native arrow-navigation regression failed against the original handler
+in both languages, then 32 preferences/hotkey native tests passed (14.52s).
+The bounded native tab-focus command in `docs/TESTING.md` passed **1,198 fast
+tests** (45.05s) and **42 selected native tests** (15.33s), Ruff lint/format,
+strict Pyright, rclone policy, validation/compilation of **592 German messages**
+and Bandit (13 low, zero medium/high). `git diff --check` passed. Evidence:
+`target/preferences-tab-focus-check.log`. The sandbox uv-cache access failure
+required authorized host-side locked commands. Full regression/coverage,
+dependency audit, packaging and physical keyboard/NVDA/JAWS/scaling/high-contrast
+acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Keyboard shortcuts preferences tab — 2026-10-21
 
 Preferences now has native General and Keyboard shortcuts pages (German:

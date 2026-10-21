@@ -9,9 +9,10 @@ the older Preferences-tab descriptions below. The three existing settings stay
 together on General: interface language, Windows login startup and close to
 notification area. The global shortcut field, Record shortcut, Use default
 shortcut and shortcut status have their own Keyboard shortcuts tab (German:
-Tastenkürzel). Ctrl+Tab switches native notebook pages and focuses the first
-input. Leaving a page cancels recording; drafts survive page switches. Validation
-and registration errors reveal the shortcut page and focus the field.
+Tastenkürzel). Left/Right changes pages with focus on the native tab headers;
+Tab enters page controls and Shift+Tab returns to the headers. Ctrl+Tab retains
+native behavior. Leaving a page cancels recording; drafts survive page switches.
+Validation and registration errors reveal the shortcut page and focus the field.
 No new settings or storage migration are introduced.
 
 OK saves on the serialized worker and closes after success. Apply saves and

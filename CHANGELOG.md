@@ -1,5 +1,12 @@
 # Changelog
 
+## Native preferences tab focus — 2026-10-21
+
+- Keep focus on the tab headers when changing preferences pages with Left/Right.
+  Let native Tab/Shift+Tab enter or leave page controls, as in btText. Preserve
+  recording cancellation on page changes and explicit validation-error focus.
+  Add English/German native arrow-navigation regressions.
+
 ## Keyboard shortcuts preferences tab — 2026-10-21
 
 - Move shortcut editing and recording to the native Keyboard shortcuts tab in

@@ -39,6 +39,17 @@ acceptance remains separate from focused development checks.
 
 ## Separate preferences dialog
 
+For the bounded native tab-focus correction:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_mnemonics_native.py
+```
+
+Native English/German tests post Right/Left to the focused notebook, assert
+header focus through repeated page changes, then verify Tab enters the selected
+page and Shift+Tab returns to the headers. Explicit error-field focus, initial
+dialog focus, recording cancellation and existing Ctrl+Tab behavior stay covered.
+
 ```powershell
 uv run --locked python scripts/check.py --quick --tests tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_desktop_services.py
 ```

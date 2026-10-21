@@ -21,10 +21,12 @@ values; language still applies only after a user-controlled restart.
 
 The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
 field, recording/default actions and shortcut status. General contains language,
-login startup and close behavior. Both are native scrollable notebook pages;
-Ctrl+Tab changes pages and focuses the first input. Switching pages cancels
-recording without discarding drafts. Shared OK/Cancel/Apply keep their existing
-transaction semantics; save status remains visible below the notebook.
+login startup and close behavior. Both are native scrollable notebook pages.
+Native Left/Right switches pages while retaining tab-header focus; Tab enters
+page controls and Shift+Tab returns to the headers. Do not assign focus from
+page-change notifications. Ctrl+Tab retains native behavior. Switching pages
+cancels recording without discarding drafts. Shared OK/Cancel/Apply keep their
+existing transaction semantics; save status remains visible below the notebook.
 Shortcut validation/registration errors select their page and focus its field.
 
 Settings schema v2 adds login-startup and close-to-tray booleans, default false.

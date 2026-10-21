@@ -145,6 +145,38 @@ def persisted(owner, app):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_notebook_arrow_navigation_keeps_tab_header_focus(app, owner):
+    def edit():
+        view = owner.frame.preferences_window
+        view.notebook.SetFocus()
+        yield lambda: wx.Window.FindFocus() == view.notebook
+        with keyboard_modifiers():
+            post_key(view.notebook, win32con.VK_RIGHT)
+            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
+            assert wx.Window.FindFocus() == view.notebook
+            post_key(view.notebook, win32con.VK_LEFT)
+            yield lambda: view.notebook.GetCurrentPage() == view.panel
+            assert wx.Window.FindFocus() == view.notebook
+            post_key(view.notebook, win32con.VK_RIGHT)
+            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
+            assert wx.Window.FindFocus() == view.notebook
+            post_key(view.notebook, win32con.VK_TAB)
+            yield lambda: wx.Window.FindFocus() == view.hotkey.text
+        with keyboard_modifiers((win32con.VK_SHIFT,)):
+            post_key(view.hotkey.text, win32con.VK_TAB)
+            yield lambda: wx.Window.FindFocus() == view.notebook
+        with keyboard_modifiers():
+            post_key(view.notebook, win32con.VK_LEFT)
+            yield lambda: view.notebook.GetCurrentPage() == view.panel
+            assert wx.Window.FindFocus() == view.notebook
+            post_key(view.notebook, win32con.VK_TAB)
+            yield lambda: wx.Window.FindFocus() == view.language
+        click(view.cancel)
+
+    modal(owner, edit())
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     saved_hotkey = "CTRL+SHIFT+ALT+F21"
     initial = owner.service.settings

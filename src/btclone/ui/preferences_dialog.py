@@ -104,12 +104,7 @@ class PreferencesDialog(wx.Dialog):
     def _page_changed(self, event: wx.BookCtrlEvent) -> None:
         # A hidden page must never keep capturing keys intended for another page.
         self.hotkey.cancel_recording()
-        target = (
-            self.language
-            if self.notebook.GetCurrentPage() == self.panel
-            else self.hotkey.text
-        )
-        target.SetFocus()
+        # Let the native notebook retain header focus during arrow navigation.
         event.Skip()
 
     def values(self) -> tuple[Language, bool, bool, str]:
