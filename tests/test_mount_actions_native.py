@@ -33,6 +33,7 @@ def problem_ui(request):
         logger=Logger("problem-test"),
         _=frame.translation.gettext,
         busy=False,
+        background=False,
         closing=False,
         winfsp_ready=True,
         remotes=SimpleNamespace(

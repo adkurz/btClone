@@ -1,5 +1,20 @@
 # Verification
 
+## Independent mount profile editing
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mount_menu_native.py tests/test_mount_edit_native.py tests/test_mount_actions_native.py
+```
+
+The menu regression covers English/German main and context menus with stopped,
+running and retained profiles during background or foreground work and shutdown.
+The real native test uses all six source/protection pairs and both languages.
+It holds a background observation on the serialized worker, dispatches Edit from
+the context menu, then saves and rereads the stopped profile. The other mount's
+PID, readiness, run record and configuration bytes must remain unchanged; direct
+edits to that running profile must still fail. Safe stop completes the fixture.
+Manual keyboard/NVDA/JAWS and packaged checks remain separate acceptance gates.
+
 ## Tray default activation
 
 ```powershell

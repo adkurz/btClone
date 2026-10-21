@@ -46,6 +46,7 @@ def menu_ui(app, request, monkeypatch):
         logger=Logger("mount-menu-test"),
         _=frame.translation.gettext,
         busy=False,
+        background=False,
         closing=False,
         winfsp_ready=True,
         remotes=SimpleNamespace(ready=True, config_id=profile.config_id),
@@ -272,6 +273,43 @@ def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
     menu = owner.frame.GetMenuBar()
     for key in ("create", "start", "stop", "details", "cancel"):
         assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
+
+
+@pytest.mark.parametrize("background", [False, True])
+@pytest.mark.parametrize("closing", [False, True])
+def test_edit_stopped_profile_during_other_mount_observation(
+    menu_ui, background, closing
+):
+    ui, owner, profile, captured = menu_ui
+    running = replace(profile, profile_id=str(uuid4()), name="running")
+    retained = replace(profile, profile_id=str(uuid4()), name="retained")
+    ui.render(
+        (
+            (profile, running, retained),
+            (
+                MountObservation(running.profile_id, MountState.MOUNTED, pid=123),
+                MountObservation(
+                    retained.profile_id, MountState.NEEDS_ACTION, retained=True
+                ),
+            ),
+        )
+    )
+    owner.busy = True
+    owner.background = background
+    owner.closing = closing
+    for index, editable in ((0, background and not closing), (1, False), (2, False)):
+        table = ui.view.table
+        previous = table.GetFirstSelected()
+        if previous >= 0:
+            table.Select(previous, False)
+        table.Select(index)
+        table.Focus(index)
+        ui.context(wx.ContextMenuEvent())
+        identity = owner.frame.actions["mount_edit"]
+        assert owner.frame.GetMenuBar().IsEnabled(identity) == editable
+        assert (
+            dict((item, enabled) for item, enabled, _ in captured)[identity] == editable
+        )
 
 
 def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):

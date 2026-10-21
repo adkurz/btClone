@@ -42,6 +42,14 @@ The mount database is separate from earlier-phase databases. Its schema-v1
 upgrade preserves existing profiles/runs. Unknown, foreign and corrupt schemas
 fail closed.
 
+Stopped profile editing remains available during background mount observations.
+The editor's remote read queues behind the current worker operation, and Save
+rechecks that profile's process and retained launch at the worker/store boundary.
+Another profile's live process does not block this independent SQLite update.
+Active/retained profiles, foreground work and shutdown keep their edit guards.
+No configuration mutation, process stop or cache change is needed to edit an
+unrelated stopped profile.
+
 Each mount has one hidden, unelevated foreground rclone process with a Job object
 assigned before its initial thread resumes. Launch retains the verified executable,
 original absolute configuration path, source context and protection-specific helper

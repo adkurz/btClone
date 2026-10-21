@@ -96,6 +96,10 @@ class MountController:
         result: dict[str, bool] = {}
         for key in self.handlers:
             enabled = available and (ready if key == "create" else bool(profile))
+            if key == "edit" and self.owner.busy and self.owner.background:
+                # submit() queues the editor read behind status work. Saving still
+                # checks this profile's process and retained launch on the worker.
+                enabled = self.loaded and not self.owner.closing and bool(profile)
             if key in {"start", "edit", "delete"}:
                 enabled = enabled and not active
                 if recovery and key != "start":

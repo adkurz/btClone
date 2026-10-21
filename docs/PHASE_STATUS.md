@@ -1,5 +1,29 @@
 # Phase status
 
+## Independent mount profile editing — 2026-10-21
+
+The focused correction keeps Edit enabled for a stopped profile during background
+mount observation. Its remote read queues behind the current worker; Save retains
+the per-profile live-process and retained-run checks. Active/retained profiles,
+foreground work and shutdown remain guarded. Another live mount keeps its PID,
+filesystem readiness, launch record and configuration bytes while the stopped
+profile's edited fields are saved and reread.
+
+Before the fix, the new native menu regression reproduced the disabled Edit item
+in both English and German (two failures, six passing negative cases). The final
+documented quick command with `tests/test_mount_menu_native.py`,
+`tests/test_mount_edit_native.py` and `tests/test_mount_actions_native.py` passed
+1,172 fast tests and 104 selected native/integration cases. The real edit matrix
+covers all six source/protection pairs and both languages. Ruff, strict Pyright,
+585-message catalog validation/compilation, compatibility policy and Bandit passed
+(13 low findings, zero medium/high); `git diff --check` passed. Evidence:
+`target/mount-independent-edit-check.log`.
+
+No UI strings, controls or source/protection rules changed. Keyboard/context menu
+parity and focus are covered automatically; physical keyboard/NVDA/JAWS, package,
+full regression and dependency audit were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Automount wording — 2026-10-21
 
 The English/German profile checkbox and Details now say automatic mounting applies

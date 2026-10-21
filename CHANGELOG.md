@@ -1,5 +1,11 @@
 # Changelog
 
+## Independent mount profile editing — 2026-10-21
+
+- Keep Edit available for stopped profiles while another mount's background status
+  check is running. Queue the editor read behind that check; active profiles,
+  retained launches, foreground operations and shutdown retain their edit guards.
+
 ## Automount wording — 2026-10-21
 
 - Clarify in the English/German mount profile editor and Details that automatic
