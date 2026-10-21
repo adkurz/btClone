@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import cast
 
+from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import (
     Assessment,
     Issue,
@@ -57,18 +58,19 @@ class SqliteSettings:
                         "CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), "
                         "language TEXT NOT NULL, selected TEXT, revision INTEGER NOT NULL, "
                         "login_startup INTEGER NOT NULL DEFAULT 0 CHECK(login_startup IN (0,1)), "
-                        "close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1)))"
+                        "close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1)), "
+                        "toggle_window_hotkey TEXT NOT NULL DEFAULT 'CTRL+SHIFT+ALT+C')"
                     )
                     connection.execute(
                         "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
-                    connection.execute("PRAGMA user_version=2")
-                elif app_id != APPLICATION_ID or version not in {1, 2}:
+                    connection.execute("PRAGMA user_version=3")
+                elif app_id != APPLICATION_ID or version not in {1, 2, 3}:
                     raise OperationError(Issue.STATE_STORAGE)
                 if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise OperationError(Issue.STATE_STORAGE)
-                if app_id == APPLICATION_ID and version == 1:
+                if app_id == APPLICATION_ID and version in {1, 2}:
                     migrate(connection, self.path)
         except (sqlite3.Error, OperationError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -81,7 +83,7 @@ class SqliteSettings:
         try:
             with self._connect() as connection:
                 row = connection.execute(
-                    "SELECT language, selected, revision, login_startup, close_to_tray FROM settings WHERE id=1"
+                    "SELECT language, selected, revision, login_startup, close_to_tray, toggle_window_hotkey FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -97,10 +99,15 @@ class SqliteSettings:
                     )
                     if not Path(selected.path).is_absolute():
                         raise OperationError(Issue.STATE_STORAGE)
-                if any(type(v) is not int or v not in {0, 1} for v in row[3:]):
+                if any(type(v) is not int or v not in {0, 1} for v in row[3:5]):
                     raise OperationError(Issue.STATE_STORAGE)
                 return Settings(
-                    Language(row[0]), selected, int(row[2]), bool(row[3]), bool(row[4])
+                    Language(row[0]),
+                    selected,
+                    int(row[2]),
+                    bool(row[3]),
+                    bool(row[4]),
+                    str(Hotkey.parse(row[5])),
                 )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -111,6 +118,7 @@ class SqliteSettings:
     def save(self, settings: Settings) -> Settings:
         connection: sqlite3.Connection | None = None
         try:
+            hotkey = str(Hotkey.parse(settings.toggle_window_hotkey))
             if (
                 type(settings.login_startup) is not bool
                 or type(settings.close_to_tray) is not bool
@@ -121,20 +129,23 @@ class SqliteSettings:
             )
             with self._connect() as connection:
                 cursor = connection.execute(
-                    "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, revision=revision+1 "
+                    "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, toggle_window_hotkey=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
                         settings.language.value,
                         selected,
                         settings.login_startup,
                         settings.close_to_tray,
+                        hotkey,
                         settings.revision,
                     ),
                 )
                 if cursor.rowcount != 1:
                     raise OperationError(Issue.STATE_STORAGE)
-            return replace(settings, revision=settings.revision + 1)
-        except sqlite3.Error as exc:
+            return replace(
+                settings, revision=settings.revision + 1, toggle_window_hotkey=hotkey
+            )
+        except (sqlite3.Error, ValueError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
         finally:
             if connection is not None:

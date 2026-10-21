@@ -172,18 +172,20 @@ def test_preferences_compensate_registry_failure_and_conflict(workspace):
 def test_migration_deadline_preserves_source(workspace, monkeypatch):
     from btclone.infrastructure.settings_migration import migrate
 
-    store = SqliteSettings(workspace)
-    before = store.path.read_bytes()
+    test_v1_migration_keeps_original_backup_and_settings(workspace)
+    path = workspace / "settings.sqlite3"
+    before = next(workspace.glob("settings-v1-*.sqlite3")).read_bytes()
+    path.write_bytes(before)
     times = iter((0, 4))
     monkeypatch.setattr(
         "btclone.infrastructure.settings_migration.time.monotonic", lambda: next(times)
     )
     with (
-        closing(sqlite3.connect(store.path)) as connection,
+        closing(sqlite3.connect(path)) as connection,
         pytest.raises(OperationError),
     ):
-        migrate(connection, store.path)
-    assert store.path.read_bytes() == before
+        migrate(connection, path)
+    assert path.read_bytes() == before
     assert list(workspace.glob("settings-v1-*.sqlite3"))
 
 

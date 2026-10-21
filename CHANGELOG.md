@@ -1,5 +1,17 @@
 # Changelog
 
+## Global window shortcut — 2026-10-21
+
+- Show/hide btClone globally with Ctrl+Alt+Shift+C by default. Follow btText's
+  shortcut model and native recording workflow in Preferences; OK/Apply changes
+  the binding immediately, while Cancel discards the draft.
+- Preserve the old shortcut on conflicts or failed saves; expose startup
+  registration failures with explicit retry. Back up v1/v2 preferences before
+  adding the durable shortcut field. Keep mounts running while hidden, protect
+  modal dialogs and shutdown, restore focus, and prevent key auto-repeat toggles.
+- Deliver English/German native labels, instructions and errors without adding
+  keyboard hooks, elevated operations or configuration/credential access.
+
 ## Separate preferences dialog — 2026-10-21
 
 - Move interface language, Windows login startup and close-to-tray settings from

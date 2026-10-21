@@ -980,6 +980,12 @@ payload at the backend and clear recovery only after a verified normal stop.
 
 ### Phase 8 — Desktop integration, diagnostics, and accepted 1.0 release
 
+User-directed desktop addition (2026-10-21): a configurable global window-toggle
+shortcut, default Ctrl+Alt+Shift+C, follows btText's parsing/recording/apply
+pattern. Save through native Preferences, retain the previous binding across
+conflicts or failed saves, report unavailable registration, and preserve modal,
+shutdown, tray and pending-write safety. No later-phase work is included.
+
 **Priority:** P1. **Prerequisite:** Phase 7. **Release checkpoint:** 1.0.
 
 **Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the portable packaged build.

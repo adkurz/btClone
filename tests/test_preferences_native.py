@@ -105,7 +105,10 @@ def modal(owner, steps, open_dialog=None):
         returned.append(True)
 
     wx.CallAfter(open_in_loop)
-    pump(wx.GetApp(), lambda: bool(returned))
+    # Let the modal driver's deadline close its nested loop before the outer
+    # pump times out, so a missed native event reports a failure instead of
+    # stranding ShowModal after ExitMainLoop.
+    pump(wx.GetApp(), lambda: bool(returned), timeout=12)
     if timer:
         timer.Stop()
     if not finished and not failures:

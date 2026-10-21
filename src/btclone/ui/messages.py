@@ -7,6 +7,12 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.HOTKEY_INVALID: _(
+            "Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C. F12 is reserved. You can also record a shortcut."
+        ),
+        Issue.HOTKEY_UNAVAILABLE: _(
+            "The global shortcut could not be registered. It may be reserved or used by another application. Choose another shortcut in Preferences, or close the other application and apply again."
+        ),
         Issue.LOGIN_STARTUP: _(
             "Windows login startup could not be saved or verified. Review Preferences and the application location. If you moved the portable folder, save startup again from its new location. Check Windows Startup Apps if login launch is disabled there."
         ),

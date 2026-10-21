@@ -9,6 +9,7 @@ from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, OperationError, Settings
 from btclone.infrastructure.activity import history
 from btclone.infrastructure.startup import LoginRegistration
+from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.preferences_dialog import PreferencesDialog
@@ -30,10 +31,12 @@ class DesktopIntegration:
         self.registration_issue = Issue.NONE
         self.registered = False
         self.preferences_used = False
+        self.last_focus = None
         self.login_mounts = LoginMounts(owner.mounts.service) if owner.mounts else None
         self.tray = TrayIcon(self)
         frame = owner.frame
         self._bind_preferences()
+        self.hotkey = DesktopHotkey(self)
         frame.Bind(wx.EVT_MENU, lambda event: self.hide(), id=frame.actions["hide"])
         frame.Bind(wx.EVT_MENU, self.guidance, id=frame.actions["desktop_help"])
         if not self.tray.installed:
@@ -71,11 +74,16 @@ class DesktopIntegration:
                     "Hiding keeps mounts and supervision running. Exit application stops mounts safely or lets you cancel. Login startup opens in the notification area when available; choose automount separately in each profile."
                 )
             )
+        self.hotkey.render()
         view.update_buttons()
 
     def restore(self) -> None:
         if not self.owner.closing:
             self.owner.frame.activate()
+            self.hotkey.binding.foreground()
+            target = self.last_focus
+            if target and not target.IsBeingDeleted() and target.IsShownOnScreen():
+                target.SetFocus()
 
     def show_page(self, page: wx.Window) -> None:
         if self.owner.closing:
@@ -85,10 +93,14 @@ class DesktopIntegration:
 
     def hide(self) -> bool:
         frame = self.owner.frame
-        if frame.preferences_window.IsModal():
-            frame.preferences_window.Raise()
-            return False
+        for window in wx.GetTopLevelWindows():
+            if isinstance(window, wx.Dialog) and window.IsModal():
+                window.Raise()
+                return False
         if self.tray.installed:
+            focus = wx.Window.FindFocus()
+            if focus and frame.IsDescendant(focus):
+                self.last_focus = focus
             # Keep modeless state without leaving a floating child behind or
             # turning the user's close-to-tray preference into application Exit.
             frame.installation_window.Hide()
@@ -229,7 +241,10 @@ class DesktopIntegration:
             if close:
                 view.EndModal(wx.ID_OK)
             return
-        language, login, close_to_tray = view.values()
+        language, login, close_to_tray, hotkey = view.values()
+        if not self.hotkey.prepare(hotkey):
+            self.render_registration()
+            return
         view.pending = True
         view.status.set_text(owner._("Working..."))
         view.update_buttons()
@@ -237,12 +252,13 @@ class DesktopIntegration:
         def work() -> Settings:
             try:
                 return owner.service.desktop(
-                    language, login, close_to_tray, self.registration
+                    language, login, close_to_tray, self.registration, hotkey
                 )
             finally:
                 self.check_registration()
 
         def complete(settings: Settings) -> None:
+            self.hotkey.commit()
             view.load(settings, self.registration is not None, False)
             self.render_registration()
             message = owner._(
@@ -256,6 +272,7 @@ class DesktopIntegration:
                 view.ok.SetFocus()
 
         def failed(issue: Issue) -> None:
+            self.hotkey.rollback()
             view.pending = False
             view.status.set_text(issue_text(issue, owner._))
             view.update_buttons()

@@ -77,7 +77,16 @@ automatically. Preserve the installation journal and retained staging when an
 outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
 
 Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
-Windows login startup and closing to the notification area. OK saves and closes;
+Windows login startup, closing to the notification area and the global window
+shortcut. Ctrl+Alt+Shift+C shows or hides btClone, including while another
+application has focus. Type a different combination or choose Record shortcut;
+Use default shortcut restores the proposed default. OK/Apply activates a valid,
+available combination immediately; Cancel discards the draft. A reserved or
+occupied shortcut leaves the previous binding unchanged. If registration fails
+at startup, Preferences and Activity report it; Apply retries the saved binding.
+Hiding requires the notification icon and keeps mounts running. Open modal
+dialogs prevent hiding; minimized windows are restored. The selected page and
+last available input regain focus. OK saves and closes;
 Apply saves without closing; Cancel discards changes since the last save.
 Use Exit application and reopen to apply the language. The application does not restart automatically. F5 or Ctrl+R checks
 dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and

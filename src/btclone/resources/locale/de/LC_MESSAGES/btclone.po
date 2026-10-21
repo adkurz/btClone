@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 20:25+0200\n"
+"POT-Creation-Date: 2026-10-21 20:51+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -697,7 +697,7 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:214 ui/desktop.py:234
+#: ui/controller.py:214 ui/desktop.py:249
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -931,7 +931,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed (mounting not tested)"
 msgstr "Installiert (Einbindung nicht getestet)"
 
-#: ui/desktop.py:71
+#: ui/desktop.py:74
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
@@ -942,7 +942,7 @@ msgstr ""
 "öffnet im Infobereich, sofern verfügbar. Wählen Sie automatisches "
 "Einhängen gesondert in jedem Profil."
 
-#: ui/desktop.py:177 ui/messages.py:191
+#: ui/desktop.py:189 ui/messages.py:197
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -951,7 +951,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:249
+#: ui/desktop.py:265
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
@@ -959,7 +959,7 @@ msgstr ""
 "Einstellungen gespeichert. Wählen Sie Anwendung beenden und öffnen Sie "
 "sie erneut, um die Sprache anzuwenden."
 
-#: ui/desktop.py:269
+#: ui/desktop.py:286
 msgid ""
 "Hide keeps this supervisor and its mounts running. Use Show btClone in "
 "the notification area or open btClone again to restore it. Exit "
@@ -1005,7 +1005,7 @@ msgstr ""
 "möglicherweise aktualisiert werden. Der VFS-Cache ist keine Offline-"
 "Synchronisierung."
 
-#: ui/desktop.py:271
+#: ui/desktop.py:288
 msgid "Desktop and recovery guidance"
 msgstr "Hinweise zu Desktop und Wiederherstellung"
 
@@ -1209,6 +1209,35 @@ msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfigurati
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
+#: ui/hotkey_input.py:29
+msgid "&Global shortcut to show or hide btClone"
+msgstr "&Globale Tastenkombination zum Ein- und Ausblenden von btClone"
+
+#: ui/hotkey_input.py:37
+msgid "&Record shortcut"
+msgstr "Tastenkombination auf&zeichnen"
+
+#: ui/hotkey_input.py:38
+msgid "Use &default shortcut"
+msgstr "Standard&kombination verwenden"
+
+#: ui/hotkey_input.py:58
+msgid ""
+"Press a shortcut. Escape cancels recording; Tab leaves recording and "
+"moves focus. Choose Apply or OK to activate it."
+msgstr ""
+"Drücken Sie eine Tastenkombination. Escape bricht die Aufzeichnung ab; "
+"Tab beendet sie und bewegt den Fokus weiter. Mit Übernehmen oder OK "
+"aktivieren Sie die Kombination."
+
+#: ui/hotkey_input.py:66 ui/hotkey_input.py:71
+msgid "Choose Apply or OK to activate the shortcut."
+msgstr "Mit Übernehmen oder OK aktivieren Sie die Tastenkombination."
+
+#: ui/hotkey_input.py:82 ui/hotkey_input.py:119
+msgid "Shortcut recording cancelled."
+msgstr "Aufzeichnung der Tastenkombination abgebrochen."
+
 #: ui/installation_controller.py:68
 msgid "Checking installation evidence..."
 msgstr "Installationsnachweise werden geprüft..."
@@ -1357,6 +1386,26 @@ msgstr "Jetzt nicht"
 
 #: ui/messages.py:11
 msgid ""
+"Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C."
+" F12 is reserved. You can also record a shortcut."
+msgstr ""
+"Geben Sie eine Taste mit Strg, Alt, Umschalt oder Win ein, zum Beispiel "
+"STRG+UMSCHALT+ALT+C. F12 ist reserviert. Sie können eine "
+"Tastenkombination auch aufzeichnen."
+
+#: ui/messages.py:14
+msgid ""
+"The global shortcut could not be registered. It may be reserved or used "
+"by another application. Choose another shortcut in Preferences, or close "
+"the other application and apply again."
+msgstr ""
+"Die globale Tastenkombination konnte nicht registriert werden. Sie ist "
+"möglicherweise reserviert oder wird von einer anderen Anwendung "
+"verwendet. Wählen Sie in den Einstellungen eine andere Kombination oder "
+"schließen Sie die andere Anwendung und klicken Sie erneut auf Übernehmen."
+
+#: ui/messages.py:17
+msgid ""
 "Windows login startup could not be saved or verified. Review Preferences "
 "and the application location. If you moved the portable folder, save "
 "startup again from its new location. Check Windows Startup Apps if login "
@@ -1368,7 +1417,7 @@ msgstr ""
 "Prüfen Sie auch, ob Windows die Anwendung in den Autostart-Einstellungen "
 "deaktiviert hat."
 
-#: ui/messages.py:14
+#: ui/messages.py:20
 msgid ""
 "The notification icon is unavailable. The window remains accessible; "
 "closing it uses the normal safe Exit workflow."
@@ -1377,7 +1426,7 @@ msgstr ""
 "zugänglich. Beim Schließen wird der gewöhnliche sichere Ablauf zum "
 "Beenden verwendet."
 
-#: ui/messages.py:17
+#: ui/messages.py:23
 msgid ""
 "The VFS cache has insufficient free space. Free space on its volume "
 "without deleting retained cache files, then inspect the mount again. "
@@ -1388,7 +1437,7 @@ msgstr ""
 " löschen, und prüfen Sie die Einhängung erneut. Ausstehende "
 "Schreibvorgänge und der laufende Prozess bleiben erhalten."
 
-#: ui/messages.py:20
+#: ui/messages.py:26
 msgid ""
 "Activity could not be saved. Mount observations and recovery data remain "
 "available. Check free disk space and permissions for the application "
@@ -1399,7 +1448,7 @@ msgstr ""
 "Speicherplatz und die Berechtigungen des Einstellungsverzeichnisses der "
 "Anwendung. Die Protokollierung wird erneut versucht."
 
-#: ui/messages.py:23
+#: ui/messages.py:29
 msgid ""
 "The mount profile or target is invalid. Choose a free drive letter from "
 "D: to Z: or a nonexistent folder on local NTFS. Folder mounts require "
@@ -1410,7 +1459,7 @@ msgstr ""
 "Ordner auf einem lokalen NTFS-Laufwerk. Ordnereinbindungen erfordern den "
 "Festplattenmodus. Prüfen Sie die numerischen VFS-Einstellungen."
 
-#: ui/messages.py:26
+#: ui/messages.py:32
 msgid ""
 "An active mount, reserved target or referenced profile blocks this "
 "operation. Stop mounts before changing the configuration; remove "
@@ -1423,7 +1472,7 @@ msgstr ""
 " Entfernen einer Verbindung. Es wurden keine Prozesse oder "
 "Zwischenspeicher entfernt."
 
-#: ui/messages.py:29
+#: ui/messages.py:35
 msgid ""
 "WinFsp is unavailable. Use Tools > Installations to review or install it,"
 " then retry mounting. Configuration management remains available."
@@ -1432,7 +1481,7 @@ msgstr ""
 "> Installationen und versuchen Sie die Einbindung erneut. Die "
 "Konfigurationsverwaltung bleibt verfügbar."
 
-#: ui/messages.py:32
+#: ui/messages.py:38
 msgid ""
 "The mount could not be verified. Review mount details and the selected "
 "executable, configuration and target. A live process remains owned for "
@@ -1443,7 +1492,7 @@ msgstr ""
 "Ziel. Ein laufender eigener Prozess bleibt für kontrolliertes Stoppen "
 "erhalten; Zwischenspeicher bleiben erhalten."
 
-#: ui/messages.py:35
+#: ui/messages.py:41
 msgid ""
 "Unmount is blocked by pending, failed or unknown write-back. Close files "
 "and applications, wait for uploads and check again. Force stop is a "
@@ -1454,7 +1503,7 @@ msgstr ""
 "Hochladen und prüfen Sie erneut. Erzwungenes Stoppen ist eine separate "
 "Aktion mit einer Warnung vor Datenverlust."
 
-#: ui/messages.py:38
+#: ui/messages.py:44
 msgid ""
 "The previous mount was interrupted or forced to stop. Its profile, cache "
 "and launch record are preserved. Select Mount to review the current "
@@ -1469,7 +1518,7 @@ msgstr ""
 "und Cache müssen frei sein. Profiländerungen und Entfernen bleiben bis "
 "zum ordnungsgemäßen Aushängen gesperrt."
 
-#: ui/messages.py:41
+#: ui/messages.py:47
 msgid ""
 "A retained mount still needs its original rclone cache. Complete recovery"
 " before renaming its remote. If cache locations are missing, changed or "
@@ -1483,7 +1532,7 @@ msgstr ""
 "erhaltenen Cache vor einem erneuten Versuch wieder bereit. Cache-Dateien "
 "und Startdatensatz bleiben erhalten."
 
-#: ui/messages.py:44
+#: ui/messages.py:50
 msgid ""
 "Mounting requires an unelevated Windows session. Close this elevated "
 "application and reopen it normally so drives are visible to your usual "
@@ -1494,7 +1543,7 @@ msgstr ""
 " sie normal, damit Laufwerke in Ihrer üblichen Explorer-Sitzung sichtbar "
 "sind."
 
-#: ui/messages.py:47
+#: ui/messages.py:53
 msgid ""
 "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review"
 " relative configuration references before testing. The original "
@@ -1504,7 +1553,7 @@ msgstr ""
 "ändern. Prüfen Sie vor dem Test relative Konfigurationsverweise. Die "
 "Originalkonfiguration wurde erhalten."
 
-#: ui/messages.py:50
+#: ui/messages.py:56
 msgid ""
 "The read-only remote test failed. Review its result, timestamp and "
 "configuration revision in Remotes. Provider errors and credentials are "
@@ -1515,7 +1564,7 @@ msgstr ""
 "Anbietermeldungen und Zugangsdaten werden aus der Diagnose "
 "ausgeschlossen."
 
-#: ui/messages.py:53
+#: ui/messages.py:59
 msgid ""
 "A remote name or option is invalid. Review required values, secure "
 "transport, choices, ports and SSH host verification. No unsafe fallback "
@@ -1525,7 +1574,7 @@ msgstr ""
 "Pflichtwerte, sicheren Transport, Auswahlwerte, Ports und die SSH-"
 "Hostprüfung. Es wurde keine unsichere Ersatzlösung verwendet."
 
-#: ui/messages.py:56
+#: ui/messages.py:62
 msgid ""
 "The selected rclone returned unsupported provider metadata. Reload or "
 "select a compatible executable; no provider list was invented."
@@ -1534,7 +1583,7 @@ msgstr ""
 " Sie neu oder wählen Sie eine kompatible Programmdatei; es wurde keine "
 "Anbieterliste erfunden."
 
-#: ui/messages.py:59
+#: ui/messages.py:65
 msgid ""
 "This operation is blocked by dependent remotes, a cycle, a missing target"
 " or unknown wrapper semantics. Remote tests require verified underlying "
@@ -1547,7 +1596,7 @@ msgstr ""
 " Entfernen Sie Abhängigkeiten vor dem Entfernen. Beim unterstützten "
 "Umbenennen werden die Verweise gemeinsam aktualisiert."
 
-#: ui/messages.py:62
+#: ui/messages.py:68
 msgid ""
 "Crypt creation or changes to keys, paths, filename settings or "
 "content/integrity protection require confirmation. Review the Crypt "
@@ -1558,7 +1607,7 @@ msgstr ""
 " erfordern eine Bestätigung. Lesen Sie vor dem Fortfahren den Warnhinweis"
 " zur Crypt-Konfiguration."
 
-#: ui/messages.py:65
+#: ui/messages.py:71
 msgid ""
 "The selected backend or rclone API does not support this operation "
 "safely. External-command setup and unknown dependency semantics remain "
@@ -1569,7 +1618,7 @@ msgstr ""
 "Abhängigkeiten bleiben gesperrt. Die ursprüngliche Konfiguration wurde "
 "beibehalten."
 
-#: ui/messages.py:68
+#: ui/messages.py:74
 msgid ""
 "Backend setup could not be validated. The original configuration is "
 "preserved; reconcile any retained transaction before retrying."
@@ -1578,7 +1627,7 @@ msgstr ""
 "Originalkonfiguration bleibt erhalten; gleichen Sie eine aufbewahrte "
 "Transaktion vor einem neuen Versuch ab."
 
-#: ui/messages.py:71
+#: ui/messages.py:77
 msgid ""
 "The selected remote belongs to another configuration or an earlier file "
 "revision. Reload remotes and review the current selection before changing"
@@ -1588,7 +1637,7 @@ msgstr ""
 "früheren Dateistand. Laden Sie die Verbindungen neu und prüfen Sie die "
 "aktuelle Auswahl vor einer Änderung."
 
-#: ui/messages.py:74
+#: ui/messages.py:80
 msgid ""
 "This private copy would change configuration-directory references. Use "
 "the original in place, or review and explicitly adjust those references "
@@ -1599,7 +1648,7 @@ msgstr ""
 "diese Verweise ausdrücklich in rclone vor dem Import. Die Quelle bleibt "
 "erhalten."
 
-#: ui/messages.py:77
+#: ui/messages.py:83
 msgid ""
 "The configuration file is missing. Preserve its binding and backups; "
 "choose another existing file or restore a verified backup. No empty "
@@ -1609,7 +1658,7 @@ msgstr ""
 "wählen Sie eine andere vorhandene Datei oder stellen Sie eine geprüfte "
 "Sicherung wieder her. Es wurde keine leere Ersatzdatei erstellt."
 
-#: ui/messages.py:80
+#: ui/messages.py:86
 msgid ""
 "The configuration format or rclone validation failed. A failed unlock "
 "does not prove plaintext. Preserve the file, check the existing password "
@@ -1620,7 +1669,7 @@ msgstr ""
 "die Datei auf, prüfen Sie das bestehende Passwort und das ausgewählte "
 "rclone oder stellen Sie eine geprüfte Sicherung wieder her."
 
-#: ui/messages.py:83
+#: ui/messages.py:89
 msgid ""
 "The encrypted configuration could not be unlocked. Recover or register "
 "its existing password; the file and protection have been preserved."
@@ -1629,7 +1678,7 @@ msgstr ""
 "Sie das vorhandene Passwort wieder her oder registrieren Sie es; Datei "
 "und Schutz bleiben erhalten."
 
-#: ui/messages.py:86
+#: ui/messages.py:92
 msgid ""
 "The configuration, source path or transaction candidate changed. Reload "
 "and review it before retrying. Newer bytes have not been rolled back."
@@ -1638,7 +1687,7 @@ msgstr ""
 "prüfen Sie vor einem erneuten Versuch. Neuere Dateiinhalte wurden nicht "
 "zurückgesetzt."
 
-#: ui/messages.py:89
+#: ui/messages.py:95
 msgid ""
 "Configuration access failed or its path is unsafe. Check local file and "
 "directory permissions, close independent writers, or choose an optional "
@@ -1649,7 +1698,7 @@ msgstr ""
 "Schreiber oder wählen Sie optional eine private Kopie. Bestehende "
 "Berechtigungen wurden nicht geändert."
 
-#: ui/messages.py:92
+#: ui/messages.py:98
 msgid ""
 "Rclone reported a memory-only or unsupported configuration location. "
 "Choose a persistent existing local file explicitly; shell profiles are "
@@ -1659,7 +1708,7 @@ msgstr ""
 "Konfigurationsspeicherort. Wählen Sie ausdrücklich eine vorhandene lokale"
 " Datei; Shell-Profile werden für die Suche nicht ausgeführt."
 
-#: ui/messages.py:95
+#: ui/messages.py:101
 msgid ""
 "Configuration recovery is required. Preserve configurations.sqlite3, "
 "config-backups and config-transactions. Reconcile the transaction or "
@@ -1672,7 +1721,7 @@ msgstr ""
 "geprüfte Manager-Sicherung wieder her; Schreibvorgänge werden nicht "
 "automatisch wiederholt."
 
-#: ui/messages.py:98
+#: ui/messages.py:104
 msgid ""
 "Windows Credential Manager could not complete the requested operation. "
 "Repair same-user access and retry or register the existing password. No "
@@ -1685,7 +1734,7 @@ msgstr ""
 " wird kein alternatives Backend und keine Passwortdatei verwendet; "
 "Klartextbetrieb bleibt verfügbar."
 
-#: ui/messages.py:101
+#: ui/messages.py:107
 msgid ""
 "The authenticated local rclone controller failed. Check the selected "
 "compatible executable and configuration, then retry. No unauthenticated "
@@ -1695,11 +1744,11 @@ msgstr ""
 "Sie die ausgewählte kompatible Programmdatei und Konfiguration; versuchen"
 " Sie es dann erneut. Es wurde kein unauthentifizierter Ersatz gestartet."
 
-#: ui/messages.py:103
+#: ui/messages.py:109
 msgid "No error."
 msgstr "Kein Fehler."
 
-#: ui/messages.py:105
+#: ui/messages.py:111
 msgid ""
 "The dependency is missing. Browse for rclone or open the official "
 "instructions, then check again."
@@ -1707,7 +1756,7 @@ msgstr ""
 "Die Abhängigkeit fehlt. Suchen Sie rclone oder öffnen Sie die offizielle "
 "Anleitung und prüfen Sie anschließend erneut."
 
-#: ui/messages.py:108
+#: ui/messages.py:114
 msgid ""
 "Choose an absolute local path to an existing executable. Network paths "
 "are not supported."
@@ -1715,13 +1764,13 @@ msgstr ""
 "Wählen Sie einen absoluten lokalen Pfad zu einer vorhandenen "
 "Programmdatei. Netzwerkpfade werden nicht unterstützt."
 
-#: ui/messages.py:111
+#: ui/messages.py:117
 msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
 msgstr ""
 "Die Datei ist kein Windows-x64-Programm. Wählen Sie die "
 "Windows-x64-Version."
 
-#: ui/messages.py:114
+#: ui/messages.py:120
 msgid ""
 "The program did not report a valid Windows x64 rclone version. Choose "
 "another executable."
@@ -1729,13 +1778,13 @@ msgstr ""
 "Das Programm hat keine gültige Windows-x64-rclone-Version gemeldet. "
 "Wählen Sie eine andere Programmdatei."
 
-#: ui/messages.py:117
+#: ui/messages.py:123
 msgid "The dependency check timed out. Check the executable and try again."
 msgstr ""
 "Die Abhängigkeitsprüfung hat das Zeitlimit überschritten. Prüfen Sie die "
 "Programmdatei und versuchen Sie es erneut."
 
-#: ui/messages.py:120
+#: ui/messages.py:126
 msgid ""
 "The operation was cancelled. Existing installations and preferences were "
 "preserved."
@@ -1743,19 +1792,19 @@ msgstr ""
 "Der Vorgang wurde abgebrochen. Vorhandene Installationen und "
 "Einstellungen wurden beibehalten."
 
-#: ui/messages.py:123
+#: ui/messages.py:129
 msgid "The program produced too much output. Choose a valid rclone executable."
 msgstr ""
 "Das Programm hat zu viele Ausgaben erzeugt. Wählen Sie eine gültige "
 "rclone-Programmdatei."
 
-#: ui/messages.py:126
+#: ui/messages.py:132
 msgid "The executable changed during verification. Check again before using it."
 msgstr ""
 "Die Programmdatei wurde während der Prüfung verändert. Prüfen Sie sie vor"
 " der Verwendung erneut."
 
-#: ui/messages.py:129
+#: ui/messages.py:135
 msgid ""
 "The dependency could not be checked. Verify file access and installation,"
 " then try again."
@@ -1763,7 +1812,7 @@ msgstr ""
 "Die Abhängigkeit konnte nicht geprüft werden. Prüfen Sie Dateizugriff und"
 " Installation und versuchen Sie es erneut."
 
-#: ui/messages.py:132
+#: ui/messages.py:138
 msgid ""
 "Settings could not be read or saved safely. Preserve the settings "
 "directory and backups; check permissions or restore a known-good copy "
@@ -1774,13 +1823,13 @@ msgstr ""
 "die Berechtigungen oder stellen Sie bei geschlossener Anwendung eine "
 "intakte Kopie wieder her."
 
-#: ui/messages.py:135
+#: ui/messages.py:141
 msgid "The operation failed unexpectedly. Review Activity and try again."
 msgstr ""
 "Der Vorgang ist unerwartet fehlgeschlagen. Prüfen Sie Aktivitäten und "
 "versuchen Sie es erneut."
 
-#: ui/messages.py:138
+#: ui/messages.py:144
 msgid ""
 "The running application could not be activated. Check its window or wait "
 "for it to finish starting, then try again. A second instance has not been"
@@ -1790,7 +1839,7 @@ msgstr ""
 "Fenster oder warten Sie, bis sie gestartet ist, und versuchen Sie es "
 "erneut. Es wurde keine zweite Instanz geöffnet."
 
-#: ui/messages.py:141
+#: ui/messages.py:147
 msgid ""
 "The verified download could not complete. Check your connection or use an"
 " existing installation. No installer was started; retry when ready."
@@ -1799,7 +1848,7 @@ msgstr ""
 "Verbindung oder verwenden Sie eine vorhandene Installation. Es wurde kein"
 " Installationsprogramm gestartet; versuchen Sie es später erneut."
 
-#: ui/messages.py:144
+#: ui/messages.py:150
 msgid ""
 "The artifact or source manifest failed verification. No installer was "
 "started. Preserve the safe error code and obtain a reviewed application "
@@ -1810,7 +1859,7 @@ msgstr ""
 "Fehlercode auf und beziehen Sie ein geprüftes Anwendungsupdate; umgehen "
 "Sie die Prüfung nicht."
 
-#: ui/messages.py:147
+#: ui/messages.py:153
 msgid ""
 "The archive contains an invalid or unsafe layout. No executable was "
 "installed. Use an existing verified installation or a reviewed "
@@ -1820,7 +1869,7 @@ msgstr ""
 " ausführbare Datei installiert. Verwenden Sie eine vorhandene geprüfte "
 "Installation oder ein geprüftes Anwendungsupdate."
 
-#: ui/messages.py:150
+#: ui/messages.py:156
 msgid ""
 "The installer signature or publisher failed verification. The installer "
 "was not started. Use only the reviewed official release."
@@ -1829,7 +1878,7 @@ msgstr ""
 "Prüfung nicht bestanden. Das Installationsprogramm wurde nicht gestartet."
 " Verwenden Sie ausschließlich die geprüfte offizielle Veröffentlichung."
 
-#: ui/messages.py:153
+#: ui/messages.py:159
 msgid ""
 "Windows could not establish installer trust or revocation status. The "
 "installer was not started. Check network access and Windows certificate "
@@ -1840,7 +1889,7 @@ msgstr ""
 "Prüfen Sie den Netzwerkzugriff und die Windows-Zertifikatsdienste und "
 "versuchen Sie es erneut."
 
-#: ui/messages.py:156
+#: ui/messages.py:162
 msgid ""
 "The installation destination already exists or could not be used safely. "
 "It was not overwritten. Browse for an existing executable or check "
@@ -1851,7 +1900,7 @@ msgstr ""
 "vorhandene ausführbare Datei oder prüfen Sie die "
 "Verzeichnisberechtigungen."
 
-#: ui/messages.py:159
+#: ui/messages.py:165
 msgid ""
 "An existing installation or uncertain dependency state prevents assisted "
 "installation. Select the existing executable or use its original "
@@ -1862,7 +1911,7 @@ msgstr ""
 "ausführbare Datei oder verwenden Sie das ursprüngliche "
 "Installationsprogramm beziehungsweise den Paketmanager zur Reparatur."
 
-#: ui/messages.py:162
+#: ui/messages.py:168
 msgid ""
 "Windows elevation was declined. The installer was not started. Try again "
 "only when you want to authorize the official installer."
@@ -1872,7 +1921,7 @@ msgstr ""
 "erneut, wenn Sie das offizielle Installationsprogramm autorisieren "
 "möchten."
 
-#: ui/messages.py:165
+#: ui/messages.py:171
 msgid ""
 "Windows Installer did not complete successfully. Review its own message "
 "and check dependencies again. Existing installations and preferences were"
@@ -1882,7 +1931,7 @@ msgstr ""
 " Meldung und anschließend die Abhängigkeiten erneut. Der Manager hat "
 "vorhandene Installationen und Einstellungen nicht überschrieben."
 
-#: ui/messages.py:168
+#: ui/messages.py:174
 msgid ""
 "The installation outcome is unknown. Evidence was retained and automatic "
 "installation is blocked. Finish the original Windows installer and "
@@ -1895,7 +1944,7 @@ msgstr ""
 "bei Bedarf neu. Prüfen Sie anschließend erneut. Bewahren Sie "
 "Arbeitsdateien und das Installationsjournal zur Wiederherstellung auf."
 
-#: ui/messages.py:171
+#: ui/messages.py:177
 msgid ""
 "Owned staging could not be cleaned safely. It was retained. Close other "
 "programs using it, preserve the installation journal, and check again; do"
@@ -1906,37 +1955,37 @@ msgstr ""
 " bewahren Sie das Installationsjournal auf und prüfen Sie erneut; löschen"
 " Sie keine fremden Dateien."
 
-#: ui/messages.py:179
+#: ui/messages.py:185
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: ui/messages.py:180
+#: ui/messages.py:186
 msgid "Missing"
 msgstr "Fehlt"
 
-#: ui/messages.py:181
+#: ui/messages.py:187
 msgid "Verified for dependency discovery"
 msgstr "Für Abhängigkeitserkennung geprüft"
 
-#: ui/messages.py:182
+#: ui/messages.py:188
 msgid "Invalid"
 msgstr "Ungültig"
 
-#: ui/messages.py:183
+#: ui/messages.py:189
 msgid "Check failed"
 msgstr "Prüfung fehlgeschlagen"
 
-#: ui/messages.py:189
+#: ui/messages.py:195
 msgid "Application started."
 msgstr "Anwendung gestartet."
 
-#: ui/messages.py:194
+#: ui/messages.py:200
 msgid "Desktop integration needs attention. Review Preferences and Activity."
 msgstr ""
 "Die Desktop-Integration erfordert eine Prüfung. Prüfen Sie Einstellungen "
 "und Aktivitäten."
 
-#: ui/messages.py:197
+#: ui/messages.py:203
 msgid ""
 "A mount operation completed. Review Mounts for measured state and write-"
 "back status."
@@ -1944,7 +1993,7 @@ msgstr ""
 "Ein Einbindungsvorgang wurde abgeschlossen. Prüfen Sie unter Einbindungen"
 " den ermittelten Zustand und Schreibstatus."
 
-#: ui/messages.py:200
+#: ui/messages.py:206
 msgid ""
 "A mount needs attention. Review Mounts and mount details for its measured"
 " state and recovery options."
@@ -1953,7 +2002,7 @@ msgstr ""
 "Einbindungen und in den Einbindungsdetails den ermittelten Zustand und "
 "die Wiederherstellungsoptionen."
 
-#: ui/messages.py:203
+#: ui/messages.py:209
 msgid ""
 "A mount's status checks succeeded again. Review Mounts for current write-"
 "back status."
@@ -1961,23 +2010,23 @@ msgstr ""
 "Die Statusprüfungen einer Einbindung waren wieder erfolgreich. Prüfen Sie"
 " unter Einbindungen den aktuellen Schreibstatus."
 
-#: ui/messages.py:205
+#: ui/messages.py:211
 msgid "Dependency check completed."
 msgstr "Abhängigkeitsprüfung abgeschlossen."
 
-#: ui/messages.py:206
+#: ui/messages.py:212
 msgid "The verified rclone selection was saved."
 msgstr "Die geprüfte rclone-Auswahl wurde gespeichert."
 
-#: ui/messages.py:207
+#: ui/messages.py:213
 msgid "The dependency installation offer was reviewed."
 msgstr "Das Installationsangebot für die Abhängigkeit wurde geprüft."
 
-#: ui/messages.py:208
+#: ui/messages.py:214
 msgid "Dependency installation completed and was verified."
 msgstr "Die Installation der Abhängigkeit wurde abgeschlossen und geprüft."
 
-#: ui/messages.py:210
+#: ui/messages.py:216
 msgid ""
 "Preferences saved. Language changes apply after you exit and restart the "
 "application."
@@ -1985,11 +2034,11 @@ msgstr ""
 "Einstellungen gespeichert. Sprachänderungen gelten, nachdem Sie die "
 "Anwendung beenden und erneut starten."
 
-#: ui/messages.py:212
+#: ui/messages.py:218
 msgid "An operation failed."
 msgstr "Ein Vorgang ist fehlgeschlagen."
 
-#: ui/messages.py:214
+#: ui/messages.py:220
 msgid ""
 "The German catalog is missing or damaged. English is being used. Repair "
 "the application resources."
@@ -1997,7 +2046,7 @@ msgstr ""
 "Der deutsche Katalog fehlt oder ist beschädigt. Englisch wird verwendet. "
 "Reparieren Sie die Anwendungsressourcen."
 
-#: ui/messages.py:217
+#: ui/messages.py:223
 msgid ""
 "A configuration operation completed. Review Configuration for its current"
 " source, protection and recovery status."
@@ -2884,7 +2933,7 @@ msgstr ""
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:65 ui/remote_form.py:136
+#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:68 ui/remote_form.py:136
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -2982,19 +3031,19 @@ msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
-#: ui/preferences_dialog.py:20
+#: ui/preferences_dialog.py:22
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/preferences_dialog.py:32
+#: ui/preferences_dialog.py:34
 msgid "&Interface language"
 msgstr "Oberflächen&sprache"
 
-#: ui/preferences_dialog.py:38
+#: ui/preferences_dialog.py:40
 msgid "System default"
 msgstr "Systemstandard"
 
-#: ui/preferences_dialog.py:46
+#: ui/preferences_dialog.py:48
 msgid ""
 "Language changes apply after you exit and restart the application. Hiding"
 " the window does not restart it. It will not restart automatically."
@@ -3003,19 +3052,19 @@ msgstr ""
 "starten. Ausblenden startet sie nicht neu. Die Anwendung startet nicht "
 "automatisch neu."
 
-#: ui/preferences_dialog.py:51
+#: ui/preferences_dialog.py:53
 msgid "Start btClone at Windows &login"
 msgstr "btClone bei der Windows-Anmeldung s&tarten"
 
-#: ui/preferences_dialog.py:55
+#: ui/preferences_dialog.py:57
 msgid "Close window to &notification area"
 msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
-#: ui/preferences_dialog.py:64
+#: ui/preferences_dialog.py:67
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:66
+#: ui/preferences_dialog.py:69
 msgid "&Apply"
 msgstr "Ü&bernehmen"
 

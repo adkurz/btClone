@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
+
 
 class Language(StrEnum):
     SYSTEM = "system"
@@ -20,6 +22,8 @@ class State(StrEnum):
 
 
 class Issue(StrEnum):
+    HOTKEY_INVALID = "hotkey_invalid"
+    HOTKEY_UNAVAILABLE = "hotkey_unavailable"
     NONE = "none"
     MISSING = "missing"
     PATH = "path"
@@ -97,6 +101,7 @@ class Settings:
     revision: int = 0
     login_startup: bool = False
     close_to_tray: bool = False
+    toggle_window_hotkey: str = DEFAULT_TOGGLE_HOTKEY
 
 
 @dataclass(frozen=True)

@@ -20,6 +20,40 @@ while saving and restore the invoking control afterward. Reopen from saved
 values; language still applies only after a user-controlled restart.
 
 Settings schema v2 adds login-startup and close-to-tray booleans, default false.
+The user-directed 2026-10-21 global shortcut adds schema v3 with a nonsecret,
+locale-independent `toggle_window_hotkey` value, default `CTRL+SHIFT+ALT+C`.
+Upgrades from v1/v2 retain one protected backup of the original database before
+the additive transaction; existing preferences, revisions and executable
+selection remain authoritative. Accept btText-style names, function/special/OEM
+virtual keys and German modifier aliases; reject malformed/duplicate modifiers,
+unmodified keys, modifier-only keys and debugger-reserved F12.
+
+Use Windows RegisterHotKey on the GUI thread, not a keyboard hook. Reserve two
+window-local IDs below 0xC000 to keep the old registration until the serialized
+settings/Run-value save succeeds. Release only the candidate on failure. Handle
+WM_HOTKEY through wx.EVT_HOTKEY; MOD_NOREPEAT prevents held keys from repeatedly
+toggling visibility. Register once at startup and release at frame destruction;
+startup failure is a reviewable Preferences/Activity state, with explicit Apply
+retry. Recording also recognizes the currently registered combination through
+its hotkey event; no temporary unregistration or layout polling is required for
+native virtual-key registration. Escape cancels recording, Tab exits recording
+and navigates, and drafts never persist before OK/Apply. Native labels precede
+the editable shortcut field, and English/German mnemonics remain unique.
+Capture key-down on the recording field and native scroll-panel navigation as
+well as dialog/scroll-panel char-hook events: posted native keys can reach the
+control without a char hook, while Tab can arrive as navigation instead of a
+key-down. Recording focuses the labeled field; ordinary editing/navigation
+retains native behavior when recording is inactive.
+
+Restore the last available child focus and request foreground activation only
+on explicit restore commands; respect a Windows denial with the existing
+attention indicator. Do not attach foreign input threads. A minimized frame is
+restored by the hotkey. Any open modal dialog prevents hiding; no shutdown,
+mount-stop or cache policy changes are authorized by a toggle.
+API contracts: [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey),
+[SetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow)
+and [wx hotkey events](https://docs.wxpython.org/wx.Window.html#wx.Window.RegisterHotKey).
+
 For v1, validate the database and retain a restricted SQLite backup before a
 transactional additive migration. SQLite backups preserve logical database state,
 not identical file-header bytes. Bound backup waiting to three seconds and retain

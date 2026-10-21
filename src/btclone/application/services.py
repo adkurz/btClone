@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import (
     Assessment,
     DependencyProbe,
@@ -54,6 +55,7 @@ class PreferencesService:
         login: bool,
         close_to_tray: bool,
         registration: LoginRegistration | None,
+        toggle_window_hotkey: str | None = None,
     ) -> Settings:
         """Save explicit consent and compensate failed OS/database updates.
 
@@ -63,6 +65,16 @@ class PreferencesService:
         if registration is None and login:
             raise OperationError(Issue.LOGIN_STARTUP)
         original = self.settings
+        try:
+            hotkey = str(
+                Hotkey.parse(
+                    toggle_window_hotkey
+                    if toggle_window_hotkey is not None
+                    else original.toggle_window_hotkey
+                )
+            )
+        except ValueError as exc:
+            raise OperationError(Issue.HOTKEY_INVALID) from exc
         registered = registration.enabled() if registration else False
         saved = self.store.save(
             replace(
@@ -70,6 +82,7 @@ class PreferencesService:
                 language=language,
                 login_startup=login,
                 close_to_tray=close_to_tray,
+                toggle_window_hotkey=hotkey,
             )
         )
         self.settings = saved

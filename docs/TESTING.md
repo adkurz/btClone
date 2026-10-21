@@ -1,5 +1,32 @@
 # Verification
 
+## Global window shortcut
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_hotkeys.py tests/test_hotkeys_native.py tests/test_settings.py tests/test_desktop_services.py tests/test_preferences_native.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py
+```
+
+Use real Windows registrations against separate owned test windows for conflicts,
+replacement, rollback and release. Native English/German cases route WM_HOTKEY
+to the owned frame, test hide/show/minimize restoration, selected page/focus,
+modal/shutdown guards, editable-field labels, native recording keys, recording
+cancellation/navigation, Apply/Cancel/reopen, failed SQLite saves and retry of an
+unavailable saved binding. Parser tests cover stable serialization and invalid
+input; SQLite tests preserve and reread original v1/v2 backups and settings.
+The fast registration test injects only the Win32 calls to inspect transaction
+ownership and MOD_NOREPEAT. Posted key/hotkey messages do not prove physical
+system-wide delivery, held-key behavior or foreground activation from another
+application. No global keyboard injection is used by the driver.
+
+The shortcut does not consume source/config-protection modes and must not probe
+configuration files, credentials or cloud accounts. Existing settings/desktop
+tests retain worker, registry and persistence checks. Manually verify the default
+and an edited shortcut from another application, holding/releasing the key,
+German/English layouts (including an OEM key), recording, tray restoration,
+modal dialogs and safe Exit with active mounts. Check NVDA/JAWS, scaling/high
+contrast and packaged behavior separately. The full gate/audit/package/manual
+acceptance remains separate from focused development checks.
+
 ## Separate preferences dialog
 
 ```powershell

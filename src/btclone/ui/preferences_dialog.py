@@ -3,8 +3,10 @@
 import wx
 import wx.lib.scrolledpanel as scrolled
 
+from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
 from btclone.domain.models import Language, Settings
 from btclone.infrastructure.localization import Translation
+from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
 
 
@@ -24,7 +26,7 @@ class PreferencesDialog(wx.Dialog):
         self.available = True
         self.startup_available = False
         self.repair = False
-        self.baseline = (language, False, False)
+        self.baseline = (language, False, False, DEFAULT_TOGGLE_HOTKEY)
         self.panel = scrolled.ScrolledPanel(self)
         content = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
@@ -55,6 +57,7 @@ class PreferencesDialog(wx.Dialog):
             self.panel, label=_("Close window to &notification area")
         )
         content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.hotkey = HotkeyInput(self, self.panel, content, _, margin)
         self.desktop_status = Summary(self.panel)
         content.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
         self.status = Summary(self.panel)
@@ -75,7 +78,7 @@ class PreferencesDialog(wx.Dialog):
         layout.Add(self.panel, 1, wx.EXPAND)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, margin)
         self.SetSizer(layout)
-        self.SetSize(self.FromDIP((620, 440)))
+        self.SetSize(self.FromDIP((680, 580)))
         self.SetMinSize(self.FromDIP((480, 340)))
         self.language.Bind(wx.EVT_CHOICE, self._changed)
         for control in (self.login_startup, self.close_to_tray):
@@ -85,12 +88,13 @@ class PreferencesDialog(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.update_buttons()
 
-    def values(self) -> tuple[Language, bool, bool]:
+    def values(self) -> tuple[Language, bool, bool, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
             list(Language)[self.language.GetSelection()],
             self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
+            self.hotkey.text.GetValue(),
         )
 
     def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
@@ -98,6 +102,9 @@ class PreferencesDialog(wx.Dialog):
         self.language.SetSelection(list(Language).index(settings.language))
         self.login_startup.SetValue(settings.login_startup)
         self.close_to_tray.SetValue(settings.close_to_tray)
+        self.hotkey.text.ChangeValue(settings.toggle_window_hotkey)
+        self.hotkey.recording = False
+        self.hotkey.status.set_text("")
         self.baseline = self.values()
         self.startup_available, self.repair = startup_available, repair
         self.pending = False
@@ -112,6 +119,7 @@ class PreferencesDialog(wx.Dialog):
         self.language.Enable(not self.pending)
         self.close_to_tray.Enable(not self.pending)
         self.login_startup.Enable(not self.pending and self.startup_available)
+        self.hotkey.enable(not self.pending)
 
     def _changed(self, event: wx.CommandEvent) -> None:
         self.update_buttons()
@@ -129,5 +137,7 @@ class PreferencesDialog(wx.Dialog):
             event.Skip()
 
     def _key(self, event: wx.KeyEvent) -> None:
+        if self.hotkey.key(event):
+            return
         if not (self.pending and event.GetKeyCode() == wx.WXK_ESCAPE):
             event.Skip()

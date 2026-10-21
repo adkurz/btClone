@@ -1,5 +1,54 @@
 # Phase status
 
+## Global window shortcut — 2026-10-21
+
+Implement the user-requested configurable global shortcut, default
+Ctrl+Alt+Shift+C, using btText's portable key model and native recording/apply
+pattern. Preferences offers a labeled editable field, Record shortcut and
+Use default shortcut. OK/Apply activates a validated available combination;
+Cancel discards the draft. English/German labels, help, errors and unique
+mnemonics are delivered and the MO catalog is compiled.
+
+The GUI-thread Win32 adapter reserves a replacement alongside the current
+binding until the serialized settings/Run-value save succeeds. Conflicts and
+failed saves retain the old binding. Startup failure stays reviewable in
+Preferences and in-memory Activity; Apply retries the saved value. MOD_NOREPEAT
+prevents repeated toggling while a key is held. Frame destruction releases
+registrations. The native recording field also handles key-down events and
+scroll-panel navigation, preserving Tab and Escape behavior without hooks.
+
+Reuse the existing tray-backed hide/restore path, preserve selected page and
+available child focus, restore minimized frames and refuse toggles during
+shutdown. Open modal dialogs prevent hiding. Source bindings, credentials,
+mount ownership, pending-write stop restrictions and recovery caches are not
+consumed or modified by this feature. Schema v3 adds only the nonsecret shortcut
+field; additive v1/v2 migration retains a protected original backup and preserves
+saved language/startup/close preferences, executable selection and revisions.
+
+The final focused selection in `docs/TESTING.md` passed **97 tests** (35.85s),
+including actual Windows registrations/conflicts/release, native WM_HOTKEY and
+recording/navigation delivery, modal/shutdown/focus guards, Apply/Cancel/reopen,
+save failure/retry and original v1/v2 database preservation. The native modal
+test driver now lets its own ten-second deadline close the dialog before the
+outer twelve-second pump deadline; an absent event surfaces an assertion instead
+of leaving a nested modal loop running. No assertions or native coverage were
+removed. Evidence: `target/global-hotkey-focused-final.log`.
+
+The final `uv run --locked python scripts/check.py --quick` passed **1,198 fast
+tests** (45.31s), Ruff lint/format, strict Pyright, rclone policy,
+validation/compilation of **591 German messages**, and Bandit (13 low,
+zero medium/high). `git diff --check` passed. Evidence:
+`target/global-hotkey-quick-final.log`. Earlier attempts exposed a legacy
+migration-test fixture assumption and missing native key-down/navigation
+delivery in recording; both were corrected before the successful focused run.
+Sandbox uv-cache permission failures were resolved through authorized host-side
+locked commands. These are development checks, not release acceptance.
+
+Full regression/coverage, dependency audit, package builds, physical global-key
+delivery/held-key/layout/foreground checks, NVDA/JAWS, scaling/high contrast and
+real login acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**; no later phase was started.
+
 ## Separate preferences dialog — 2026-10-21
 
 Move the existing interface-language, login-startup and close-to-tray settings
