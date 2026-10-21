@@ -223,18 +223,27 @@ def password_dialog(
     dialog.SetSizerAndFit(layout)
     dialog.SetMinSize(dialog.FromDIP((560, -1)))
     password.SetFocus()
-    try:
-        while dialog.ShowModal() == wx.ID_OK:
-            value = password.GetValue()
-            if value and (repeated is None or repeated.GetValue() == value):
-                return value
+
+    def accept(event: wx.CommandEvent) -> None:
+        # Validate before EndModal: reopening an ended native dialog can retain
+        # its OK result and repeatedly report the error without allowing edits.
+        value = password.GetValue()
+        if not value or (repeated is not None and repeated.GetValue() != value):
             wx.MessageBox(
                 _("Enter a nonempty password and matching confirmation."),
                 _("Password required"),
                 wx.OK | wx.ICON_ERROR,
                 parent=dialog,
             )
-        return None
+            target = password if not value or repeated is None else repeated
+            target.SetFocus()
+            target.SelectAll()
+            return
+        dialog.EndModal(wx.ID_OK)
+
+    dialog.Bind(wx.EVT_BUTTON, accept, id=wx.ID_OK)
+    try:
+        return password.GetValue() if dialog.ShowModal() == wx.ID_OK else None
     finally:
         password.ChangeValue("")
         if repeated:

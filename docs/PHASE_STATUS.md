@@ -1,5 +1,37 @@
 # Phase status
 
+## Configuration password validation — 2026-10-21
+
+The password dialog now validates OK while still modal. Empty passwords or a
+mismatched confirmation report the existing localized error, then focus/select
+the field needing correction. The dialog remains editable and supports another
+submission or cancellation. Valid input alone closes it successfully; password
+controls are still cleared before destruction. The shared dialog also covers
+new configuration creation, password rotation/export and existing-password entry.
+No credential, configuration transaction, source or mount policy changes.
+
+The new native regression failed against the original close/reopen loop, then
+all **16 English/German cases** passed with the correction. Cases exercise native
+labels/masking, initial/error focus, repeated invalid submissions, correction,
+cancel, generated passwords, Enter/Escape and control clearing. Error-box
+acknowledgment is injected; the password dialog and native dispatch remain real.
+No messages changed; existing English/German translations are reused.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_config_password_native.py tests/test_config_native.py tests/test_configurations.py
+```
+
+The final run passed **1,168 fast tests** in 43.48s and **23 selected cases** in
+65.88s, Ruff, strict Pyright, compatibility policy, validation/compilation of
+**579 German messages** and Bandit (13 low, zero medium/high). `git diff --check`
+passed. Evidence: `target/config-password-validation-host-check-final.log`.
+The first sandbox gate was blocked by uv cache permissions. The first host run
+exposed premature Cancel in the new test driver; it now waits for the requested
+native close or fails its deadline, preserving all focus/result assertions.
+The final checks ran on the authorized local host. Full regression/coverage,
+dependency audit, packaging and physical keyboard/NVDA/JAWS acceptance were not
+rerun. Phase 8 remains **Implementation complete — acceptance pending**.
+
 ## Support-package removal — 2026-10-21
 
 The user removed support-package export from the product scope. The Tools command,

@@ -1,5 +1,13 @@
 # Changelog
 
+## Configuration password validation — 2026-10-21
+
+- Validate empty or mismatched configuration passwords before closing the native
+  dialog. Keep it editable after the error and focus/select the field needing
+  correction; allow another submission or cancellation without reopening a loop.
+- Cover English/German labels, masked fields, correction, cancellation, generated
+  passwords, Enter/Escape and clearing the controls before destruction.
+
 ## Support-package removal — 2026-10-21
 
 - Remove the support ZIP export, its Tools command, export messages and technical

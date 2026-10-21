@@ -1,5 +1,20 @@
 # Verification
 
+## Configuration password validation
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_config_password_native.py tests/test_config_native.py tests/test_configurations.py
+```
+
+The password tests drive real native modal dialogs and button/key dispatch in
+English/German. Invalid/empty submissions must retain the same editable dialog,
+focus the appropriate masked field and support correction or cancellation.
+They also cover generated passwords, existing-password entry, native labels and
+clearing controls before destruction. Only the error MessageBox acknowledgment
+is injected; manual screen-reader announcement/focus and packaged checks remain
+separate. Existing config tests exercise actual rclone/Windows credential-store
+conversion, rotation, restore and plaintext operation with disposable fixtures.
+
 ## Independent mount profile editing
 
 ```powershell
