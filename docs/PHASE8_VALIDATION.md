@@ -1,4 +1,17 @@
-# Phase 8 validation and release gate
+# Phase 8 validation and retained release checks
+
+## User acceptance and revised release checkpoint — 2026-10-21
+
+The user explicitly accepted Phase 8. This supersedes historical pending phase
+acceptance statements below; no unreported manual scenario or test result is
+inferred. The first release is version 1.0 only after completion and release
+acceptance of Phase 10, including all ten phases. Phase 8 packages remain
+development artifacts. The historical failed full run, clean current full gate,
+fresh final packages and unrecorded manual release checks remain obligations
+for the Phase 10 release close-out, not a revocation of the user's phase
+acceptance. See the [current plan](IMPLEMENTATION_PLAN.md) and
+[phase status](PHASE_STATUS.md). Historical evidence below keeps its original
+scope and does not establish a first-release acceptance.
 
 Implementation covers per-user login startup, selective automount, native tray and
 main-window parity, explicit safe Exit, persisted close behavior, rotated Activity

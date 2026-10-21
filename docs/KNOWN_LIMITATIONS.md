@@ -1,7 +1,10 @@
 # Known limitations
 
-Phase 8 now implements desktop/login/tray integration. Version 1.0 release
-acceptance is pending the [current verification and manual gates](PHASE8_VALIDATION.md).
+The user accepted Phase 8 desktop/login/tray integration on 2026-10-21.
+The first release is version 1.0 only after completion and release acceptance
+of Phase 10, including all ten phases. Earlier portable packages are development
+artifacts. Retain the [recorded verification and manual release gates](PHASE8_VALIDATION.md)
+for that final close-out; user phase acceptance does not invent unreported results.
 The full run has one unresolved native SFTP temporary-directory cleanup failure;
 isolated counterchecks pass but do not establish a green full gate. The corrected
 portable candidate includes certifi 2026.10.19; earlier Phase 8 builds predate the

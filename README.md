@@ -34,7 +34,10 @@ Phase 8 adds explicit login startup, selected-profile automount, native tray
 restoration, safe Exit, rotated Activity and portable candidate packaging. See
 [usage and recovery](docs/PORTABLE_README.txt),
 [verification and open release gates](docs/PHASE8_VALIDATION.md).
-Version 1.0 release acceptance remains pending; Phase 9 is not started.
+The user accepted Phase 8 on 2026-10-21. The first release is version 1.0 only
+after completion and release acceptance of Phase 10, including all ten phases;
+earlier packages are development artifacts. Recorded release checks remain
+open separately. Phase 9 is not started.
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.

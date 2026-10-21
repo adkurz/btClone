@@ -6,18 +6,27 @@ gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
 **Document status:** implementation specification / authoritative project roadmap  
-**Revised:** 2026-10-21 (support-package requirement removed at the user's request; 2026-10-15 runtime baseline retained)
+**Revised:** 2026-10-21 (first release moved to completion of Phase 10 as version 1.0; Phase 8 accepted by the user; support-package removal and runtime baseline retained)
 **Basis:** the user-supplied implementation plan dated 2026-10-08 and its 2026-10-13 revisions: ten complete phases, Windows Credential Manager through `keyring`, optional configuration encryption, and now direct use of existing configurations with default-path discovery delegated to rclone  
 **Primary platform:** Windows 11 x64 (Windows 11 24H2 is the initial test baseline)  
 **GUI:** Python + wxPython, using native controls  
 **Primary assistive-technology test target:** NVDA; JAWS compatibility is required, but NVDA is the release gate for the initial iteration  
-**Priority codes:** P1 = required for 1.0; P2 = planned for 1.5; P3 = optional/advanced 2.0+.
+**Priority codes:** P1 = remote/mount foundations for 1.0; P2 = transfers, automation and release completion for 1.0; P3 = optional/advanced work after the first release. Both P1 and P2 are required for the first release.
 
 > **Instructions to Codex:** Treat this document as the project's functional and nonfunctional specification. Implement **one complete phase at a time**, in the order in Section 12. Each phase includes its real backend behavior, native UI, persistence where needed, failure handling, English/German localization, tests, and documentation. **Never sacrifice security, accessibility, reliability, or truthful behavior to finish a phase.** Verify unfamiliar APIs against the actual selected dependency versions. Never substitute a mock implementation or pretend progress for missing functionality. Leave the repository runnable, report actual checks, and stop at the phase boundary. Do not create Git commits; provide a meaningful English commit message for the user instead.
 
 **What this revision changes:** existing unencrypted or encrypted rclone configurations can now be **used directly at their original location**, without mandatory import, copying, relocation, password rotation, or protection conversion. The default source is resolved by the selected installed rclone itself using `rclone config file`; the manager does not recreate rclone's search order. A manually selected file and an optional separate private configuration remain available. The source/ownership model, safe shared-file handling, credential binding, subprocesses, startup, phases, tests, and Codex instructions are updated consistently. The ten phases, real workflows/no invented progress, Babel English/German, external rclone/WinFsp installations, both protection modes, and the explicit Windows `keyring` backend are retained. This is a specification revision, not a claim that application code or Windows acceptance tests have been executed.
 
 ### Phase overview
+
+**Release and acceptance decision (2026-10-21):** the user accepted Phase 8.
+The first release is **version 1.0 after completion and release acceptance of
+Phase 10**, including Phases 1–10. Phase 8 and Phase 9 are development milestones;
+portable builds before Phase 10 are development artifacts, not releases. There
+is no separate 1.5 release checkpoint in this plan. User-confirmed phase acceptance
+does not turn unrun checks or historical failures into passed release evidence.
+Outstanding full-gate, package, accessibility, real-login and clean-machine
+release checks remain recorded and must be resolved before the first release.
 
 **Phase 1–2 close-out decision (2026-10-13):** the user accepted accessibility
 and requested completion of both phases after fixing remaining code defects.
@@ -36,11 +45,11 @@ decision does not waive security checks or establish mount/release acceptance.
 | 5. Crypt, OAuth, and dependent remotes | P1 | Completed advanced remote setup, guarded crypt configuration, and dependency-aware mutations |
 | 6. Real mounting and safe unmounting | P1 | Independent real drive-letter/folder mounts, authentic status, cache settings, and safe stop |
 | 7. Mount resilience and runtime reconciliation | P1 | Tested retry, recovery, external-binary change handling, and preservation of pending writes |
-| 8. Desktop integration and 1.0 release | P1 | Login startup, tray/main-window parity, diagnostics, and accepted English/German portable build |
+| 8. Desktop integration and diagnostics | P1 | Login startup, tray/main-window parity, diagnostics, and English/German portable development build; accepted by the user on 2026-10-21 |
 | 9. Transfers and destructive-operation safety | P2 | Real copy/move/one-way sync jobs, previews, measured progress, cancellation, and history |
-| 10. Scheduling, maintenance, and 1.5 release | P2 | Persistent automation, expanded diagnostics, controlled dependency maintenance, and signed installer |
+| 10. Scheduling, maintenance, and first 1.0 release | P2 | Persistent automation, expanded diagnostics, controlled dependency maintenance, final portable build, signed installer, and release acceptance for all ten phases |
 
-Phases 1–8 together deliver 1.0. Phases 9–10 are separate post-1.0 work. P3 features require their own approved designs and phases; they are not hidden extra work in Phase 10.
+Phases 1–10 together deliver the first release, version 1.0. Phase acceptance and release acceptance are separate decisions. P3 features require their own approved designs and phases; they are not hidden extra work in Phase 10.
 
 ## 1. Product definition and hard requirements
 
@@ -106,7 +115,7 @@ A smaller working application is acceptable between phases. An application that 
 | Testing | `pytest`, `pytest-cov`, `pytest-mock`, `hypothesis` for parsers/validation, isolated rclone integration tests |
 | Quality | Ruff (lint/format), Pyright (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
-| Packaging | PyInstaller **onedir directory** plus x64 portable ZIP in 1.0; neither rclone nor WinFsp is included. A conventional signed application installer follows in Phase 10 |
+| Packaging | PyInstaller **onedir directory** plus x64 portable ZIP and a conventional signed application installer for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
 
 **Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The installed CPython is 3.15.0; [PyPI](https://pypi.org/project/wxPython/4.3.2/) lists the corresponding CPython 3.15 Windows x64 wheel, verified on that date. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update.
 
@@ -215,7 +224,7 @@ Every phase's completion evidence includes English and German UI behavior, catal
 
 ## 3. Functional feature matrix
 
-### P1 — Version 1.0: usable and safe remote/mount manager
+### P1 — Version 1.0 foundations: usable and safe remote/mount manager
 
 **Remote management**
 
@@ -262,7 +271,7 @@ Every phase's completion evidence includes English and German UI behavior, catal
 - Single-instance UI behavior; opening a second instance activates the existing UI rather than independently writing the same configuration.
 - Native keyboard navigation, complete English/German application-owned UI text via Babel/gettext, and a full NVDA manual acceptance pass in both languages.
 
-### P2 — Version 1.5: transfer and automation management
+### P2 — Version 1.0 completion: transfer and automation management
 
 - Rclone `copy`, `move`, and **one-way `sync`** with source/destination selection, local-to-remote, remote-to-local, and remote-to-remote operations.
 - Per-job progress, throughput, ETA where actually available, cancel, result, retry, history and errors.
@@ -366,7 +375,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - Change UI scaling (100%, 150%, 200%) and high contrast; all important text remains available.
 - Record NVDA speech/behavior in a checked-in accessibility test log. Document exceptions as **release blockers**, not cosmetic issues.
 
-Automated unit tests alone do **not** satisfy this section. Apply the relevant checks to the current phase; future unimplemented workflows are not pretend-tested. The complete script is mandatory for Phase 8. Add keyboard/NVDA checks for dependency selection, installation consent/cancellation, failed installation, both UI languages, locale restart, and missing/corrupt catalog recovery. Accessibility is verified on the **packaged binary**, not only the Python development environment. A packaging smoke path starts in Phase 1 and is extended with the password helper in Phase 3.
+Automated unit tests alone do **not** satisfy this section. Apply the relevant checks to the current phase; future unimplemented workflows are not pretend-tested. Phase 8 covers its implemented desktop workflows; the complete release script, extended for transfers and scheduling, is mandatory for Phase 10. Add keyboard/NVDA checks for dependency selection, installation consent/cancellation, failed installation, both UI languages, locale restart, and missing/corrupt catalog recovery. Accessibility is verified on the **packaged binary**, not only the Python development environment. A packaging smoke path starts in Phase 1 and is extended with the password helper in Phase 3.
 
 ## 6. Secure configuration and Windows Credential Manager design
 
@@ -780,6 +789,12 @@ For every phase, deliver the actual workflow, relevant persistence, user-facing 
 
 **Gate policy:** fix failures before declaring the phase accepted or starting dependent work. If the environment lacks Windows, WinFsp, a real test account, or NVDA/JAWS, complete the implementable phase scope and available tests, then mark it `Implementation complete — acceptance pending` with precise unrun checks. This is not `Accepted`. Do not fabricate evidence or ask the user to approve every internal step. The user may explicitly authorize subsequent development with recorded outstanding manual checks, but release gates and known safety blockers remain mandatory.
 
+Record explicit user acceptance as a dated phase decision without inventing test
+scenarios or results. The user accepted Phase 8 on 2026-10-21; its historical
+pending status is superseded for phase acceptance. Preserve unresolved evidence
+and release gates separately. No phase acceptance permits a release before
+completion and release acceptance of Phase 10.
+
 `docs/PHASE_STATUS.md` must have one row per phase: scope status, automated result, real integration result, English/German result, NVDA result, packaging result where relevant, blockers, and evidence locations. No runtime app screen should display this development checklist as if it were actual transfer or installation progress.
 
 ### Phase 1 — Functional application, localization, and dependency discovery
@@ -986,7 +1001,7 @@ payload at the backend and clear recovery only after a verified normal stop.
 
 **Boundary:** no autonomous dependency updater, scheduled transfers, or promise of conflict-free offline files. Login startup and complete tray behavior follow in Phase 8.
 
-### Phase 8 — Desktop integration, diagnostics, and accepted 1.0 release
+### Phase 8 — Desktop integration and diagnostics
 
 User-directed desktop addition (2026-10-21): a configurable global window-toggle
 shortcut, default Ctrl+Alt+Shift+C, follows btText's parsing/recording/apply
@@ -994,7 +1009,7 @@ pattern. Save through native Preferences, retain the previous binding across
 conflicts or failed saves, report unavailable registration, and preserve modal,
 shutdown, tray and pending-write safety. No later-phase work is included.
 
-**Priority:** P1. **Prerequisite:** Phase 7. **Release checkpoint:** 1.0.
+**Priority:** P1. **Prerequisite:** Phase 7. **Status:** accepted by the user on 2026-10-21. **Release checkpoint:** none; first release follows Phase 10.
 
 **Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the portable packaged build.
 
@@ -1003,16 +1018,16 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 - Per-user login startup and selective automount use the persisted source choice and config UUID. Resolve default bindings through rclone in the actual login environment; revalidate explicit/private paths. Changed/missing sources must not auto-switch or recreate a file; offer explicit pinning for shell-only location settings. In both config protection modes: plaintext uses no unlock prompt, helper, or credential-store prerequisite; encrypted uses the verified keyring/helper path. Integrate existing single-instance activation with hidden/tray state, keyboard-accessible tray/menu parity, close-to-tray preference, explicit Exit/restoration, and no focus stealing.
 - Define 1.0 lifetime precisely: hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested. No such service is in 1.0 scope.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
-- Final PyInstaller onedir/portable packaging, migration/recovery validation, release manifest/SBOM/licenses, and clean-machine setup. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
+- PyInstaller onedir/portable development packaging, migration/recovery validation, release manifest/SBOM/licenses, and clean-machine setup preparation. Final release packaging and the complete clean-machine release gate belong to Phase 10. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
 - Full regression/quality matrix and NVDA acceptance on the packaged app in English and German; JAWS smoke where available; scaling/high-contrast checks; upstream dependency-install accessibility; documented known limitations and rollback/recovery guidance.
 
 **Prove:** clean Windows with neither dependency, existing-dependency machines, installation/decline, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable. All P1 paths work end-to-end; no fake/demo substitutes.
 
-**Boundary:** release only when blocking gates pass. Do not start P2 features to compensate for unfinished P1 requirements. The application itself does not need its future conventional installer to deliver the 1.0 portable release.
+**Boundary:** no release in this phase. Phase 8 acceptance completes the desktop development milestone; it does not certify the first release. Continue with Phase 9 only when assigned. Preserve outstanding release checks for the Phase 10 close-out; the first 1.0 release includes both the final portable build and signed installer.
 
 ### Phase 9 — Real transfers, previews, and destructive-operation safety
 
-**Priority:** P2. **Prerequisite:** accepted Phase 8, unless the user explicitly chooses a development branch before release.
+**Priority:** P2. **Prerequisite:** accepted Phase 8 (confirmed by the user on 2026-10-21). This is required development before the first release, not post-release work.
 
 **Working outcome:** real copy, move, and one-way sync jobs can be prepared, reviewed, executed, monitored, cancelled, and inspected afterward.
 
@@ -1027,9 +1042,9 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 
 **Boundary:** no scheduler or bidirectional sync in this phase. No simulated job progression when a backend cannot report a total.
 
-### Phase 10 — Scheduling, controlled maintenance, and accepted 1.5 release
+### Phase 10 — Scheduling, controlled maintenance, and first accepted 1.0 release
 
-**Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** 1.5.
+**Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** first release, version 1.0, only after this phase is complete and all blocking release gates pass.
 
 **Working outcome:** saved jobs run under defined scheduling rules without unintended overlap or unapproved destructive behavior, and dependency/application maintenance respects ownership and accessibility.
 
@@ -1039,8 +1054,9 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 - Richer real VFS queue/cache and capability diagnostics, notification preferences/quiet mode, and safe supported cache actions. Never synthesize an empty queue when the API cannot supply it.
 - Manager-profile import/export without secrets by default. Controlled user-initiated maintenance of app-assisted rclone copies with version compatibility testing and rollback of only app-owned artifacts; package-manager/user-owned installations are not overwritten. WinFsp repair/update actions preserve external ownership and driver safety.
 - A conventional signed, keyboard/NVDA-tested application installer with prerequisite discovery/offer rather than dependency bundling, packaged-language resources, recovery/uninstall rules, and updated SBOM/test evidence. Application upgrades preserve source bindings, external configs, profiles, credential references, and existing entries; they do not force a private copy or redirect an old private installation to a new default. Uninstall must not silently remove passwords still needed by retained configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries. Missing signing credentials are reported as a release blocker, not replaced with a claim that an unsigned installer is signed.
+- Final portable onedir/ZIP and signed installer release candidates covering all ten phases. Run the full regression/quality/security matrix, source/protection and migration/recovery checks, English/German packaged NVDA acceptance, JAWS smoke where available, scaling/high contrast, actual login, and clean-machine dependency/installer acceptance. Resolve recorded earlier failures and deferred release checks; historical phase acceptance and isolated counterchecks do not replace current successful release evidence. Refresh manifests, SBOM/licenses, compatibility evidence, known limitations and rollback guidance for the final artifacts.
 
-**Prove:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections, failed-maintenance recovery, and English/German/NVDA regression on the signed 1.5 build.
+**Prove:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections, failed-maintenance recovery, and the complete English/German/NVDA regression on the final portable and signed installer 1.0 builds. The first release requires accepted outcomes for all ten phases and successful blocking release gates.
 
 **Boundary:** P3 features are not included. Prepare separately approved designs/phases for bisync, an actual offline sync engine, the Rust Explorer COM extension, extended file management, and other operating systems.
 
@@ -1070,7 +1086,7 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 | Tray | Optional convenience, never the only way to perform an action |
 | Offline files | Not claimed for VFS cache; real offline sync needs new design |
 | Explorer dynamic menu | P3 native Rust DLL + IPC; not Python in Explorer |
-| Shipping | Portable standalone ZIP at Phase 8 / 1.0; signed installer at Phase 10 / 1.5; neither includes rclone/WinFsp |
+| Shipping | First release is 1.0 only after Phase 10: final portable standalone ZIP and signed installer; earlier builds are development artifacts; neither includes rclone/WinFsp |
 | Missing rclone | Offer real verified separate installation, executable selection, retry, or decline |
 | Missing WinFsp | Offer verified external installation; only mounting is blocked |
 | Localization | Babel catalogs and Python gettext; English source plus German per completed phase |

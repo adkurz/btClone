@@ -1,5 +1,16 @@
 # Changelog
 
+## First release after Phase 10; Phase 8 accepted — 2026-10-21
+
+- Move the first release to version 1.0 after completion and release acceptance
+  of all ten phases. Keep Phase 8/9 as development milestones; remove the
+  former Phase 10 1.5 release checkpoint. Final delivery includes the portable
+  build and signed installer, with the complete release verification matrix.
+- Record the user's acceptance of Phase 8. Preserve historical failures and
+  unrecorded manual/package release checks without claiming they passed.
+  Update the plan, status, decision and current project guidance; no runtime,
+  security, accessibility or localization behavior changes.
+
 ## Localized shortcut key names — 2026-10-21
 
 - Display shortcut key names in the running interface language, including

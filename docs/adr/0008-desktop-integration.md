@@ -1,6 +1,14 @@
 # 0008: Desktop lifetime, explicit login mounting and reviewable Activity
 
-Status: Implemented; release acceptance pending. Date: 2026-10-20. Phase: 8.
+Status: Accepted by the user on 2026-10-21; first-release acceptance belongs to
+Phase 10. Original decision date: 2026-10-20. Phase: 8.
+
+Release revision (2026-10-21): the user accepted the current Phase 8 and moved
+the first release to completion and release acceptance of Phase 10 as version
+1.0. Phase 8 portable packages are development artifacts. Retain historical
+test failures and unrecorded manual release checks for the final release gate;
+phase acceptance does not imply that those checks ran or passed. No separate
+1.5 release checkpoint remains in the implementation plan.
 
 Use the current user's Windows Run key with one value derived from the exact
 state root. Save is explicit consent. Quote an absolute windowed executable and
