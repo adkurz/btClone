@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 21:02+0200\n"
+"POT-Creation-Date: 2026-10-21 21:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1031,30 +1031,122 @@ msgstr ""
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
-#: ui/hotkey_input.py:29
+#: ui/hotkey_input.py:31
 msgid "&Global shortcut to show or hide btClone"
 msgstr ""
 
-#: ui/hotkey_input.py:37
+#: ui/hotkey_input.py:41
 msgid "&Record shortcut"
 msgstr ""
 
-#: ui/hotkey_input.py:38
+#: ui/hotkey_input.py:42
 msgid "Use &default shortcut"
 msgstr ""
 
-#: ui/hotkey_input.py:58
+#: ui/hotkey_input.py:62
 msgid ""
 "Press a shortcut. Escape cancels recording; Tab leaves recording and "
 "moves focus. Choose Apply or OK to activate it."
 msgstr ""
 
-#: ui/hotkey_input.py:66 ui/hotkey_input.py:71
+#: ui/hotkey_input.py:70 ui/hotkey_input.py:75
 msgid "Choose Apply or OK to activate the shortcut."
 msgstr ""
 
-#: ui/hotkey_input.py:119
+#: ui/hotkey_input.py:135
 msgid "Shortcut recording cancelled."
+msgstr ""
+
+#: ui/hotkey_text.py:13
+msgid "Ctrl"
+msgstr ""
+
+#: ui/hotkey_text.py:14
+msgid "Shift"
+msgstr ""
+
+#: ui/hotkey_text.py:15
+msgid "Alt"
+msgstr ""
+
+#: ui/hotkey_text.py:16
+msgid "Win"
+msgstr ""
+
+#: ui/hotkey_text.py:17
+msgid "Backspace"
+msgstr ""
+
+#: ui/hotkey_text.py:18
+msgid "Enter"
+msgstr ""
+
+#: ui/hotkey_text.py:19
+msgid "Pause"
+msgstr ""
+
+#: ui/hotkey_text.py:20
+msgid "Caps Lock"
+msgstr ""
+
+#: ui/hotkey_text.py:21
+msgid "Escape"
+msgstr ""
+
+#: ui/hotkey_text.py:22
+msgid "Space"
+msgstr ""
+
+#: ui/hotkey_text.py:23
+msgid "Page Up"
+msgstr ""
+
+#: ui/hotkey_text.py:24
+msgid "Page Down"
+msgstr ""
+
+#: ui/hotkey_text.py:25
+msgid "End"
+msgstr ""
+
+#: ui/hotkey_text.py:26
+msgid "Home"
+msgstr ""
+
+#: ui/hotkey_text.py:27
+msgid "Left"
+msgstr ""
+
+#: ui/hotkey_text.py:28
+msgid "Up"
+msgstr ""
+
+#: ui/hotkey_text.py:29
+msgid "Right"
+msgstr ""
+
+#: ui/hotkey_text.py:30
+msgid "Down"
+msgstr ""
+
+#: ui/hotkey_text.py:31
+msgid "Print Screen"
+msgstr ""
+
+#: ui/hotkey_text.py:32
+msgid "Insert"
+msgstr ""
+
+#: ui/hotkey_text.py:33
+msgid "Delete"
+msgstr ""
+
+#: ui/hotkey_text.py:34
+msgid "Num Lock"
+msgstr ""
+
+#: ui/hotkey_text.py:35
+msgid "Scroll Lock"
 msgstr ""
 
 #: ui/installation_controller.py:68

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 21:02+0200\n"
+"POT-Creation-Date: 2026-10-21 21:14+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1209,19 +1209,19 @@ msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfigurati
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
-#: ui/hotkey_input.py:29
+#: ui/hotkey_input.py:31
 msgid "&Global shortcut to show or hide btClone"
 msgstr "&Globale Tastenkombination zum Ein- und Ausblenden von btClone"
 
-#: ui/hotkey_input.py:37
+#: ui/hotkey_input.py:41
 msgid "&Record shortcut"
 msgstr "Tastenkombination auf&zeichnen"
 
-#: ui/hotkey_input.py:38
+#: ui/hotkey_input.py:42
 msgid "Use &default shortcut"
 msgstr "Standard&kombination verwenden"
 
-#: ui/hotkey_input.py:58
+#: ui/hotkey_input.py:62
 msgid ""
 "Press a shortcut. Escape cancels recording; Tab leaves recording and "
 "moves focus. Choose Apply or OK to activate it."
@@ -1230,13 +1230,105 @@ msgstr ""
 "Tab beendet sie und bewegt den Fokus weiter. Mit Übernehmen oder OK "
 "aktivieren Sie die Kombination."
 
-#: ui/hotkey_input.py:66 ui/hotkey_input.py:71
+#: ui/hotkey_input.py:70 ui/hotkey_input.py:75
 msgid "Choose Apply or OK to activate the shortcut."
 msgstr "Mit Übernehmen oder OK aktivieren Sie die Tastenkombination."
 
-#: ui/hotkey_input.py:119
+#: ui/hotkey_input.py:135
 msgid "Shortcut recording cancelled."
 msgstr "Aufzeichnung der Tastenkombination abgebrochen."
+
+#: ui/hotkey_text.py:13
+msgid "Ctrl"
+msgstr "Strg"
+
+#: ui/hotkey_text.py:14
+msgid "Shift"
+msgstr "Umschalt"
+
+#: ui/hotkey_text.py:15
+msgid "Alt"
+msgstr "Alt"
+
+#: ui/hotkey_text.py:16
+msgid "Win"
+msgstr "Win"
+
+#: ui/hotkey_text.py:17
+msgid "Backspace"
+msgstr "Rücktaste"
+
+#: ui/hotkey_text.py:18
+msgid "Enter"
+msgstr "Eingabe"
+
+#: ui/hotkey_text.py:19
+msgid "Pause"
+msgstr "Pause"
+
+#: ui/hotkey_text.py:20
+msgid "Caps Lock"
+msgstr "Feststelltaste"
+
+#: ui/hotkey_text.py:21
+msgid "Escape"
+msgstr "Esc"
+
+#: ui/hotkey_text.py:22
+msgid "Space"
+msgstr "Leertaste"
+
+#: ui/hotkey_text.py:23
+msgid "Page Up"
+msgstr "Bild auf"
+
+#: ui/hotkey_text.py:24
+msgid "Page Down"
+msgstr "Bild ab"
+
+#: ui/hotkey_text.py:25
+msgid "End"
+msgstr "Ende"
+
+#: ui/hotkey_text.py:26
+msgid "Home"
+msgstr "Pos1"
+
+#: ui/hotkey_text.py:27
+msgid "Left"
+msgstr "Links"
+
+#: ui/hotkey_text.py:28
+msgid "Up"
+msgstr "Oben"
+
+#: ui/hotkey_text.py:29
+msgid "Right"
+msgstr "Rechts"
+
+#: ui/hotkey_text.py:30
+msgid "Down"
+msgstr "Unten"
+
+#: ui/hotkey_text.py:31
+msgid "Print Screen"
+msgstr "Druck"
+
+#: ui/hotkey_text.py:32
+msgid "Insert"
+msgstr "Einfg"
+
+#: ui/hotkey_text.py:33
+msgid "Delete"
+msgstr "Entf"
+
+#: ui/hotkey_text.py:34
+msgid "Num Lock"
+msgstr "Num"
+
+#: ui/hotkey_text.py:35
+msgid "Scroll Lock"
+msgstr "Rollen"
 
 #: ui/installation_controller.py:68
 msgid "Checking installation evidence..."

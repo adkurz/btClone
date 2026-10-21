@@ -1,5 +1,30 @@
 # Phase status
 
+## Localized shortcut key names — 2026-10-21
+
+Preferences displays shortcut modifiers and supported special-key names using
+the running English/German interface translation, including Strg/Umschalt,
+Bild auf/Bild ab and Entf. Opening saved settings, recording and resetting share
+the formatter. The editable field accepts displayed and portable names and
+normalizes valid input before validation/registration/persistence. Stored
+identities remain locale-independent. Formatting alone does not enable Apply;
+language changes still apply after a user-controlled restart. Existing native
+labels/focus, ownership, registration transactions and source/protection/cache
+safeguards are preserved. Deliver Babel POT/PO/MO resources and regressions.
+
+The focused formatter/preferences/hotkey command passed **93 tests** (20.83s),
+including real native English/German recording, localized special-key input,
+registration and SQLite save/reopen. Evidence:
+`target/hotkey-localization-focused-host.log`. The documented final quick command
+in `docs/TESTING.md` passed **1,257 fast tests** (47.40s) and **129 selected tests**
+(21.42s), Ruff lint/format, strict Pyright, rclone policy, validation/compilation
+of **615 German messages**, and Bandit (13 low, zero medium/high).
+`git diff --check` passed. Evidence: `target/hotkey-localization-check.log`.
+The initial uv sandbox cache denial required authorized host-side locked runs.
+Full regression/coverage, dependency audit, packaging, physical keyboard,
+NVDA/JAWS and scaling/high-contrast acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Native preferences tab focus — 2026-10-21
 
 Remove the forced first-input focus from page-change notifications. As in

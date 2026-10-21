@@ -12,6 +12,7 @@ from test_native import app as app
 from test_native import pump
 
 from btclone.application.services import PreferencesService
+from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -20,6 +21,7 @@ from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.hotkey_text import HotkeyText
 
 pytestmark = pytest.mark.native
 
@@ -229,7 +231,9 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         assert view.notebook.GetCurrentPage() == view.panel
         assert wx.Window.FindFocus() == view.language
         view.show_shortcuts()
-        assert view.hotkey.text.GetValue() == saved_hotkey
+        assert view.hotkey.text.GetValue() == HotkeyText(
+            owner.frame.translation.gettext
+        ).format(Hotkey.parse(saved_hotkey))
         assert view.close_to_tray.GetValue()
         # Apply must keep the selected page and make save status visible there.
         click(view.hotkey.default)
@@ -256,6 +260,7 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
 
     def edit():
         assert view.IsModal() and wx.Window.FindFocus() == view.language
+        original_shortcut_display = view.hotkey.text.GetValue()
         children = list(view.panel.GetChildren())
         assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
         assert view.language.GetSelection() == list(Language).index(initial.language)
@@ -268,6 +273,8 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         assert view.pending and not view.cancel.IsEnabled()
         yield lambda: not view.pending
         assert view.IsModal() and not view.apply.IsEnabled()
+        # A saved language choice applies on restart, including key names.
+        assert view.hotkey.text.GetValue() == original_shortcut_display
         assert owner.service.settings.language == Language.GERMAN
         assert owner.service.settings.login_startup
         assert owner.service.settings.close_to_tray

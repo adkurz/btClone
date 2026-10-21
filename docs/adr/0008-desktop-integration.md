@@ -38,6 +38,13 @@ selection remain authoritative. Accept btText-style names, function/special/OEM
 virtual keys and German modifier aliases; reject malformed/duplicate modifiers,
 unmodified keys, modifier-only keys and debugger-reserved F12.
 
+Shortcut presentation uses Babel key-name translations for the running interface
+language, including modifiers and supported special keys. The editable field
+accepts these names and existing portable syntax, then returns the canonical
+value before registration or persistence. Opening, recording and resetting use
+the same formatter. Language changes still require a user-controlled restart;
+formatting alone must not mark an unchanged shortcut as a settings change.
+
 Use Windows RegisterHotKey on the GUI thread, not a keyboard hook. Reserve two
 window-local IDs below 0xC000 to keep the old registration until the serialized
 settings/Run-value save succeeds. Release only the candidate on failure. Handle

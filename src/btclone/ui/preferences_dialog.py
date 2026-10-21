@@ -113,7 +113,7 @@ class PreferencesDialog(wx.Dialog):
             list(Language)[self.language.GetSelection()],
             self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
-            self.hotkey.text.GetValue(),
+            self.hotkey.value(),
         )
 
     def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
@@ -121,7 +121,7 @@ class PreferencesDialog(wx.Dialog):
         self.language.SetSelection(list(Language).index(settings.language))
         self.login_startup.SetValue(settings.login_startup)
         self.close_to_tray.SetValue(settings.close_to_tray)
-        self.hotkey.text.ChangeValue(settings.toggle_window_hotkey)
+        self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")
         self.baseline = self.values()

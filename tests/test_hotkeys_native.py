@@ -13,6 +13,7 @@ from test_preferences_native import owner as owner
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY, Hotkey
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.hotkeys import WindowHotkey
+from btclone.ui.hotkey_text import HotkeyText
 
 pytestmark = [
     pytest.mark.native,
@@ -144,7 +145,9 @@ def test_conflict_failed_save_retry_reopen_and_cancel(app, owner, monkeypatch):
 
         def reopen():
             view = owner.frame.preferences_window
-            assert view.hotkey.text.GetValue() == candidate
+            assert view.hotkey.text.GetValue() == HotkeyText(
+                owner.frame.translation.gettext
+            ).format(Hotkey.parse(candidate))
             click(view.cancel)
             yield lambda: True
 
@@ -158,6 +161,7 @@ def test_conflict_failed_save_retry_reopen_and_cancel(app, owner, monkeypatch):
 
 def test_record_shortcut_and_cancel_recording(app, owner):
     binding = activate(owner)
+    labels = HotkeyText(owner.frame.translation.gettext)
 
     def edit():
         view = owner.frame.preferences_window
@@ -174,7 +178,9 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_SHIFT)):
             post_key(view.hotkey.text, ord("J"))
             yield lambda: not view.hotkey.recording
-        assert view.hotkey.text.GetValue() == "CTRL+SHIFT+J"
+        assert view.hotkey.text.GetValue() == labels.format(
+            Hotkey.parse("CTRL+SHIFT+J")
+        )
         assert not view.hotkey.recording and view.apply.IsEnabled()
         assert wx.Window.FindFocus() == view.hotkey.record
         with keyboard_modifiers():
@@ -183,19 +189,65 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         click(view.hotkey.record)
         post_hotkey(owner)
         yield lambda: not view.hotkey.recording
-        assert view.hotkey.text.GetValue() == str(binding.active[1])
+        assert view.hotkey.text.GetValue() == labels.format(binding.active[1])
         assert wx.Window.FindFocus() == view.hotkey.record
         click(view.hotkey.record)
         with keyboard_modifiers():
             post_key(view.hotkey.text, win32con.VK_TAB)
             yield lambda: not view.hotkey.recording
-        assert view.IsModal() and view.hotkey.text.GetValue() == str(binding.active[1])
+        assert view.IsModal()
+        assert view.hotkey.text.GetValue() == labels.format(binding.active[1])
         click(view.hotkey.default)
-        assert view.hotkey.text.GetValue() == DEFAULT_TOGGLE_HOTKEY
+        assert view.hotkey.text.GetValue() == labels.format(
+            Hotkey.parse(DEFAULT_TOGGLE_HOTKEY)
+        )
         click(view.cancel)
         yield lambda: True
 
     modal(owner, edit())
+
+
+def test_localized_input_apply_registration_and_reopen(app, owner, language):
+    candidate = "CTRL+SHIFT+ALT+PAGEDOWN"
+    displayed = (
+        "Strg+Umschalt+Alt+Bild ab"
+        if language == Language.GERMAN
+        else "Ctrl+Shift+Alt+Page Down"
+    )
+    default = (
+        "Strg+Umschalt+Alt+C" if language == Language.GERMAN else "Ctrl+Shift+Alt+C"
+    )
+
+    def edit():
+        view = owner.frame.preferences_window
+        view.show_shortcuts()
+        assert view.hotkey.text.GetValue() == default
+        assert not view.apply.IsEnabled()
+        view.hotkey.text.SetValue(displayed.lower())
+        assert view.values()[-1] == candidate
+        click(view.apply)
+        yield lambda: not view.pending
+        assert not view.apply.IsEnabled()
+        assert view.hotkey.text.GetValue() == displayed
+        assert str(owner.desktop.hotkey.binding.active[1]) == candidate
+        assert owner.service.store.load().toggle_window_hotkey == candidate
+        click(view.cancel)
+
+    modal(owner, edit())
+
+    def reopen():
+        view = owner.frame.preferences_window
+        assert view.hotkey.text.GetValue() == displayed
+        assert not view.apply.IsEnabled()
+        view.show_shortcuts()
+        click(view.hotkey.default)
+        assert view.hotkey.text.GetValue() == default
+        assert view.values()[-1] == DEFAULT_TOGGLE_HOTKEY
+        click(view.cancel)
+        yield lambda: True
+
+    modal(owner, reopen())
+    assert owner.service.store.load().toggle_window_hotkey == candidate
 
 
 def test_unavailable_saved_shortcut_can_be_retried_without_edit(app, owner):

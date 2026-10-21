@@ -7,6 +7,7 @@ import wx
 
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY, MODIFIER_KEYS, Hotkey
 from btclone.domain.models import Issue
+from btclone.ui.hotkey_text import HotkeyText
 from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 
@@ -24,6 +25,7 @@ class HotkeyInput:
         margin: int,
     ) -> None:
         self.dialog, self._ = dialog, _
+        self.labels = HotkeyText(_)
         self.recording = False
         content.Add(
             wx.StaticText(parent, label=_("&Global shortcut to show or hide btClone")),
@@ -31,7 +33,9 @@ class HotkeyInput:
             wx.LEFT | wx.RIGHT,
             margin,
         )
-        self.text = wx.TextCtrl(parent, value=DEFAULT_TOGGLE_HOTKEY)
+        self.text = wx.TextCtrl(
+            parent, value=self.labels.format(Hotkey.parse(DEFAULT_TOGGLE_HOTKEY))
+        )
         self.text.SetMaxLength(100)
         content.Add(self.text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         self.record = wx.Button(parent, label=_("&Record shortcut"))
@@ -62,14 +66,26 @@ class HotkeyInput:
 
     def reset(self, event: wx.CommandEvent | None = None) -> None:
         self.recording = False
-        self.text.SetValue(DEFAULT_TOGGLE_HOTKEY)
+        self.text.SetValue(self.labels.format(Hotkey.parse(DEFAULT_TOGGLE_HOTKEY)))
         self.status.set_text(self._("Choose Apply or OK to activate the shortcut."))
 
     def captured(self, hotkey: Hotkey) -> None:
         self.recording = False
-        self.text.SetValue(str(hotkey))
+        self.text.SetValue(self.labels.format(hotkey))
         self.status.set_text(self._("Choose Apply or OK to activate the shortcut."))
         self.record.SetFocus()
+
+    def value(self) -> str:
+        """Return canonical input; retain invalid drafts for explicit validation."""
+        value = self.text.GetValue()
+        try:
+            return str(self.labels.parse(value))
+        except ValueError:
+            return value
+
+    def load(self, value: str) -> None:
+        """Display a saved portable shortcut without marking the draft changed."""
+        self.text.ChangeValue(self.labels.format(Hotkey.parse(value)))
 
     def key(self, event: wx.KeyEvent) -> bool:
         if not self.recording:

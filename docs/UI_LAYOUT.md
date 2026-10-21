@@ -13,6 +13,9 @@ Tastenkürzel). Left/Right changes pages with focus on the native tab headers;
 Tab enters page controls and Shift+Tab returns to the headers. Ctrl+Tab retains
 native behavior. Leaving a page cancels recording; drafts survive page switches.
 Validation and registration errors reveal the shortcut page and focus the field.
+The editable shortcut uses translated key names in the running interface
+language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and
+resetting use the same names; manual input accepts these and portable names.
 No new settings or storage migration are introduced.
 
 OK saves on the serialized worker and closes after success. Apply saves and

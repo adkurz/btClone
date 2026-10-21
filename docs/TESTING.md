@@ -2,6 +2,22 @@
 
 ## Global window shortcut
 
+For localized shortcut key names:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_hotkey_text.py tests/test_hotkeys.py tests/test_hotkeys_native.py tests/test_preferences_native.py tests/test_mnemonics_native.py
+```
+
+English/German cases round-trip every supported special key, letters, digits,
+function and opaque VK tokens through display/input without changing their
+portable identity. Negative cases retain duplicate/ambiguous/reserved-key
+rejection; missing catalogs retain parseable English fallback. Native cases
+verify translated opening/recording/default values, lowercase localized input,
+actual registration, canonical SQLite storage, Apply/Cancel/reopen, unchanged
+Apply state and restart-only language changes. Existing field labels, focus,
+conflict handling and failed-save assertions stay covered. Physical keyboard,
+NVDA/JAWS and packaged-language checks remain separate.
+
 For the bounded recording-focus correction:
 
 ```powershell

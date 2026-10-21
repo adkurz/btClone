@@ -1,5 +1,13 @@
 # Changelog
 
+## Localized shortcut key names — 2026-10-21
+
+- Display shortcut key names in the running interface language, including
+  Strg/Umschalt and German special-key names, when opening Preferences,
+  recording a combination or restoring the default.
+- Accept the displayed names in the editable field while preserving portable
+  shortcut values in settings and the existing registration/validation rules.
+
 ## Native preferences tab focus — 2026-10-21
 
 - Keep focus on the tab headers when changing preferences pages with Left/Right.
