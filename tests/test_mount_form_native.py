@@ -39,7 +39,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
             assert isinstance(label, wx.StaticText) and label.GetLabel()
         assert not form.automatic_recovery.GetValue()
         assert form.automatic_recovery.GetLabel() == translation.gettext(
-            "Automatic &recovery"
+            "Automatic reco&very"
         )
         form.target_type.SetSelection(2)
         form.target_changed()

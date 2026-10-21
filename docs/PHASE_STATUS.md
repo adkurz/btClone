@@ -1,5 +1,26 @@
 # Phase status
 
+## Unique menu and dialog mnemonics — 2026-10-21
+
+Existing English/German `&` mnemonics are unique per native window/menu, including
+stock dialog buttons and main-window menu-bar/page combinations. Configuration
+actions keep German Alt+A; choosing a configuration file uses Alt+D. Remote and
+mount menus continue to supply the same captions to their context menus; tray
+submenus retain those captions as well. Command dispatch, fixed shortcuts,
+focus order, configuration/credential persistence and mount safety are unchanged.
+Only mnemonic placement changes; translated visible wording is preserved.
+
+The focused command in `docs/TESTING.md` passed 1,168 fast tests and 198 selected
+native/integration cases, Ruff lint/format, strict Pyright, rclone compatibility
+policy, validation/compilation of 582 German messages and Bandit (13 low,
+zero medium/high). Native collision tests use the entry point's wx locale for
+stock English/German buttons. `git diff --check` passed. Evidence:
+`target/mnemonics-check.log`. The uv-cache permission failure in the initial
+sandbox attempt required running the gate on the authorized local host.
+Full regression/coverage, dependency audit, packaging and physical keyboard/
+NVDA/JAWS acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Generated configuration password display — 2026-10-21
 
 The explicit Generate and show command fills both masked new-password fields and

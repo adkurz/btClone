@@ -49,10 +49,10 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "&Add...\tCtrl+N",
             "&Edit...\tCtrl+E",
             "&Test...",
-            "Authorize &again...",
+            "Authori&ze again...",
             "Dependent re&motes...",
             "D&uplicate...",
-            "&Rename...\tF2",
+            "Re&name...\tF2",
             "&Remove...",
             "&Details...",
             "Re&load remotes",
@@ -67,7 +67,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             "&Duplizieren...",
             "&Umbenennen...\tF2",
             "Ent&fernen...",
-            "&Details...",
+            "Detai&ls...",
             "Verbindungen &neu laden",
         ]
     )

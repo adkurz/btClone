@@ -66,7 +66,7 @@ class ConfigurationDialog(wx.Dialog):
         self.SetMinSize(self.FromDIP((700, 550)))
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(
-            wx.StaticText(self, label=_("&Configuration source, path and protection")),
+            wx.StaticText(self, label=_("Configuration &source, path and protection")),
             0,
             wx.ALL,
             12,
@@ -80,13 +80,13 @@ class ConfigurationDialog(wx.Dialog):
         for row in (
             (
                 ("default", _("Use &rclone configuration")),
-                ("choose", _("&Choose configuration file...")),
-                ("reload", _("&Reload configuration")),
+                ("choose", _("Choose configuration &file...")),
+                ("reload", _("Re&load configuration")),
             ),
             (
-                ("create", _("Create &configuration...")),
+                ("create", _("Cr&eate configuration...")),
                 ("import", _("Import a &private copy...")),
-                ("actions", _("&Configuration actions...")),
+                ("actions", _("Configuration &actions...")),
             ),
         ):
             controls = wx.BoxSizer(wx.HORIZONTAL)
@@ -98,7 +98,7 @@ class ConfigurationDialog(wx.Dialog):
         self.buttons["default"].SetDefault()
         layout.Add(
             wx.StaticText(
-                self, label=_("Existing &remotes (names and backend types only)")
+                self, label=_("Existing re&motes (names and backend types only)")
             ),
             0,
             wx.LEFT | wx.RIGHT,
@@ -202,7 +202,7 @@ def password_dialog(
     password = wx.TextCtrl(dialog, style=wx.TE_PASSWORD)
     layout.Add(password, 0, wx.EXPAND | wx.ALL, 12)
     if new:
-        layout.Add(wx.StaticText(dialog, label=_("&Confirm password")), 0, wx.ALL, 12)
+        layout.Add(wx.StaticText(dialog, label=_("Con&firm password")), 0, wx.ALL, 12)
         repeated = wx.TextCtrl(dialog, style=wx.TE_PASSWORD)
         layout.Add(repeated, 0, wx.EXPAND | wx.ALL, 12)
     else:

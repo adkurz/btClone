@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 19:43+0200\n"
+"POT-Creation-Date: 2026-10-21 20:05+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -369,7 +369,7 @@ msgid "Configuration"
 msgstr "Konfiguration"
 
 #: ui/config_dialog.py:69
-msgid "&Configuration source, path and protection"
+msgid "Configuration &source, path and protection"
 msgstr "&Konfigurationsquelle, Pfad und Schutz"
 
 #: ui/config_dialog.py:82
@@ -377,15 +377,15 @@ msgid "Use &rclone configuration"
 msgstr "&Rclone-Konfiguration verwenden"
 
 #: ui/config_dialog.py:83
-msgid "&Choose configuration file..."
-msgstr "Konfigurationsdatei &auswählen..."
+msgid "Choose configuration &file..."
+msgstr "Konfigurations&datei auswählen..."
 
 #: ui/config_dialog.py:84
-msgid "&Reload configuration"
+msgid "Re&load configuration"
 msgstr "Konfiguration &neu laden"
 
 #: ui/config_dialog.py:87
-msgid "Create &configuration..."
+msgid "Cr&eate configuration..."
 msgstr "Konfiguration &erstellen..."
 
 #: ui/config_dialog.py:88
@@ -393,11 +393,11 @@ msgid "Import a &private copy..."
 msgstr "&Private Kopie importieren..."
 
 #: ui/config_dialog.py:89
-msgid "&Configuration actions..."
+msgid "Configuration &actions..."
 msgstr "Konfigurations&aktionen..."
 
 #: ui/config_dialog.py:101
-msgid "Existing &remotes (names and backend types only)"
+msgid "Existing re&motes (names and backend types only)"
 msgstr "Vorhandene &Verbindungen (nur Namen und Verbindungstypen)"
 
 #: ui/config_dialog.py:108 ui/mounts_panel.py:174
@@ -479,7 +479,7 @@ msgstr ""
 "gespeichert)"
 
 #: ui/config_dialog.py:205
-msgid "&Confirm password"
+msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
 #: ui/config_dialog.py:211
@@ -776,7 +776,7 @@ msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
 #: ui/crypt_target.py:20
 msgid "&Underlying remote"
-msgstr "&Zugrunde liegende Verbindung"
+msgstr "Z&ugrunde liegende Verbindung"
 
 #: ui/crypt_target.py:24
 msgid "Keep existing target"
@@ -832,15 +832,15 @@ msgstr "Ausgewähltes rclone &verwenden"
 
 #: ui/dependencies_dialog.py:33
 msgid "&Browse..."
-msgstr "&Suchen..."
+msgstr "S&uchen..."
 
 #: ui/dependencies_dialog.py:34
-msgid "&Check again"
+msgid "Check &again"
 msgstr "Erneut &prüfen"
 
 #: ui/dependencies_dialog.py:35 ui/frame.py:77 ui/remotes_panel.py:47
 msgid "&Details..."
-msgstr "&Details..."
+msgstr "Detai&ls..."
 
 #: ui/dependencies_dialog.py:41 ui/dependency_text.py:31
 msgid "No rclone selected."
@@ -1054,16 +1054,16 @@ msgid "&Unmount..."
 msgstr "&Aushängen..."
 
 #: ui/frame.py:55
-msgid "Mount &again..."
-msgstr "Erneut ein&binden..."
+msgid "Mount a&gain..."
+msgstr "Erneut einb&inden..."
 
 #: ui/frame.py:56
-msgid "&Refresh root directory"
+msgid "Refresh root dire&ctory"
 msgstr "Stammverzeichnis a&ktualisieren"
 
 #: ui/frame.py:57
-msgid "Open in &Explorer"
-msgstr "Im &Explorer öffnen"
+msgid "Open in E&xplorer"
+msgstr "Im E&xplorer öffnen"
 
 #: ui/frame.py:58
 msgid "Mount &details..."
@@ -1079,19 +1079,19 @@ msgstr "Stoppen er&zwingen..."
 
 #: ui/frame.py:61
 msgid "Cancel &start"
-msgstr "Start ab&brechen"
+msgstr "Start abbre&chen"
 
 #: ui/frame.py:62 ui/mount_actions.py:67
-msgid "Review and &retry..."
-msgstr "Prüfen und erneut &versuchen..."
+msgid "Review and retr&y..."
+msgstr "P&rüfen und erneut versuchen..."
 
 #: ui/frame.py:63
-msgid "Enable automatic &recovery..."
+msgid "Enable automatic rec&overy..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
 #: ui/frame.py:64
-msgid "&Disable automatic recovery"
-msgstr "Automatische Wiederherstellung &deaktivieren"
+msgid "Disable au&tomatic recovery"
+msgstr "Automatische Wiederherstellung deak&tivieren"
 
 #: ui/frame.py:69
 msgid "&Add...\tCtrl+N"
@@ -1106,7 +1106,7 @@ msgid "&Test..."
 msgstr "&Testen..."
 
 #: ui/frame.py:72
-msgid "Authorize &again..."
+msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
 #: ui/frame.py:73
@@ -1118,7 +1118,7 @@ msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
 #: ui/frame.py:75
-msgid "&Rename...\tF2"
+msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
 #: ui/frame.py:78
@@ -1130,7 +1130,7 @@ msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
 #: ui/frame.py:84
-msgid "Hide to notification &area"
+msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
 #: ui/frame.py:85
@@ -1142,7 +1142,7 @@ msgid "&Installations..."
 msgstr "&Installationen..."
 
 #: ui/frame.py:87 ui/mount_actions.py:74
-msgid "&Configuration..."
+msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
 #: ui/frame.py:88
@@ -1159,7 +1159,7 @@ msgstr "&Aktivitäten\tCtrl+L"
 
 #: ui/frame.py:91 ui/frame.py:167
 msgid "Installation &details..."
-msgstr "Installations&details..."
+msgstr "Installationsde&tails..."
 
 #: ui/frame.py:96
 msgid "Rclone instructions"
@@ -1232,11 +1232,11 @@ msgstr ""
 
 #: ui/frame.py:222
 msgid "Start btClone at Windows &login"
-msgstr "btClone bei der Windows-&Anmeldung starten"
+msgstr "btClone bei der Windows-Anmeldung s&tarten"
 
 #: ui/frame.py:226
 msgid "&Close window to notification area"
-msgstr "Fenster beim &Schließen in den Infobereich ausblenden"
+msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
 #: ui/frame.py:236
 msgid "&Save preferences"
@@ -2049,7 +2049,7 @@ msgstr "Problem und erforderliche Schritte"
 
 #: ui/mount_actions.py:60
 msgid "Check &status"
-msgstr "&Status prüfen"
+msgstr "Status &prüfen"
 
 #: ui/mount_actions.py:62
 msgid "&Unmount safely..."
@@ -2057,7 +2057,7 @@ msgstr "Sicher &aushängen..."
 
 #: ui/mount_actions.py:71
 msgid "&Edit profile..."
-msgstr "Profil &bearbeiten..."
+msgstr "Profil b&earbeiten..."
 
 #: ui/mount_actions.py:75
 msgid "&Remotes"
@@ -2234,7 +2234,7 @@ msgstr "Profil&name"
 
 #: ui/mount_form.py:69
 msgid "Remote &directory (empty for root)"
-msgstr "Verbindungs&verzeichnis (leer für Stammverzeichnis)"
+msgstr "Verbindungsve&rzeichnis (leer für Stammverzeichnis)"
 
 #: ui/mount_form.py:72
 msgid "Mount &target type"
@@ -2257,8 +2257,8 @@ msgid "Target &path or drive letter (D: to Z:)"
 msgstr "Ziel&pfad oder Laufwerksbuchstabe (D: bis Z:)"
 
 #: ui/mount_form.py:94
-msgid "Choose &parent folder..."
-msgstr "Übergeordneten &Ordner wählen..."
+msgid "Choose parent &folder..."
+msgstr "Übergeordneten Ordner wäh&len..."
 
 #: ui/mount_form.py:97
 msgid "Mount &mode"
@@ -2274,7 +2274,7 @@ msgstr "Netzlaufwerk"
 
 #: ui/mount_form.py:102
 msgid "Mount &automatically when btClone starts with Windows"
-msgstr "&Automatisch einhängen, wenn btClone mit Windows startet"
+msgstr "Automatisch einhängen, wenn &btClone mit Windows startet"
 
 #: ui/mount_form.py:110
 msgid ""
@@ -2286,8 +2286,8 @@ msgstr ""
 "Einhängungen müssen geprüft werden."
 
 #: ui/mount_form.py:117
-msgid "Automatic &recovery"
-msgstr "&Automatische Wiederherstellung"
+msgid "Automatic reco&very"
+msgstr "Automatische &Wiederherstellung"
 
 #: ui/mount_form.py:126
 msgid ""
@@ -2306,8 +2306,8 @@ msgstr ""
 " automatisch ein."
 
 #: ui/mount_form.py:133
-msgid "VFS &preset"
-msgstr "VFS-&Voreinstellung"
+msgid "VFS pre&set"
+msgstr "VFS-Vor&einstellung"
 
 #: ui/mount_form.py:137
 msgid "Conservative"
@@ -2326,16 +2326,16 @@ msgid "Custom"
 msgstr "Benutzerdefiniert"
 
 #: ui/mount_form.py:144
-msgid "VFS &cache mode"
+msgid "VFS cac&he mode"
 msgstr "VFS-&Cachemodus"
 
 #: ui/mount_form.py:147
-msgid "Read-&only filesystem"
+msgid "Read-onl&y filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
 #: ui/mount_form.py:151
-msgid "Private cache &directory (empty for application default)"
-msgstr "Privates Cache&verzeichnis (leer für Anwendungsvorgabe)"
+msgid "Private cache d&irectory (empty for application default)"
+msgstr "Privates Cac&heverzeichnis (leer für Anwendungsvorgabe)"
 
 #: ui/mount_form.py:155
 msgid "Cache maximum size (MiB)"
@@ -2847,7 +2847,7 @@ msgstr ""
 "vor Konfigurationswechseln."
 
 #: ui/mounts_panel.py:168
-msgid "&Mount profiles"
+msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
 #: ui/mounts_panel.py:173 ui/remote_form.py:209 ui/remotes_panel.py:35
@@ -3701,8 +3701,8 @@ msgid "Remote details"
 msgstr "Verbindungsdetails"
 
 #: ui/remotes_panel.py:27
-msgid "&Remotes in the active configuration"
-msgstr "&Verbindungen der aktiven Konfiguration"
+msgid "Remotes in the active &configuration"
+msgstr "Verbindungen der aktiven &Konfiguration"
 
 #: ui/remotes_panel.py:37
 msgid "Validation"
@@ -3714,7 +3714,7 @@ msgstr "Inhaltsverschlüsselung"
 
 #: ui/remotes_panel.py:46
 msgid "&Add remote..."
-msgstr "Verbindung &hinzufügen..."
+msgstr "Verbindung hin&zufügen..."
 
 #: ui/remotes_panel.py:77
 msgid "Not tested for this configuration revision"
@@ -3737,7 +3737,7 @@ msgstr ""
 
 #: ui/tray.py:50
 msgid "&Show btClone"
-msgstr "btClone &anzeigen"
+msgstr "btClone an&zeigen"
 
 #: ui/tray.py:51
 msgid "&Activity"

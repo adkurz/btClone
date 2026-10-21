@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from mnemonic_helpers import assert_unique_mnemonics, control_labels
 
 from btclone.domain.models import Issue, Language
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
@@ -26,6 +27,10 @@ pytestmark = pytest.mark.native
 def problem_ui(request):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
+    locale = wx.Locale(
+        wx.LANGUAGE_GERMAN if request.param == Language.GERMAN else wx.LANGUAGE_ENGLISH
+    )
+    assert locale.IsOk()
     frame = MainFrame(Translation(request.param), request.param)
     profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Dropbox fixture")
     owner = SimpleNamespace(
@@ -70,6 +75,7 @@ def problem_ui(request):
     finally:
         frame.Destroy()
         app.Yield()
+        del locale
         app.Destroy()
 
 
@@ -103,12 +109,12 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     _ = owner._
     labels = {
         "close": wx.ID_CLOSE,
-        "configuration": _("&Configuration..."),
+        "configuration": _("Con&figuration..."),
         "stop": _("&Unmount safely..."),
         "check": _("Check &status"),
         "installations": _("&Installations..."),
         "remotes": _("&Remotes"),
-        "retry": _("Review and &retry..."),
+        "retry": _("Review and retr&y..."),
         "edit": _("&Edit profile..."),
     }
 
@@ -119,6 +125,7 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
             if isinstance(w, wx.Dialog) and w.IsModal()
         )
         try:
+            assert_unique_mnemonics(control_labels(dialog))
             text = next(w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl))
             assert wx.Window.FindFocus() == text
             assert not text.IsEditable()

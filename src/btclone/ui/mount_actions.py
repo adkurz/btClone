@@ -64,14 +64,14 @@ class MountActions:
                 if parent.owner.frame.GetMenuBar().IsEnabled(
                     parent.owner.frame.actions["mount_retry"]
                 ):
-                    actions.append(("retry", _("Review and &retry...")))
+                    actions.append(("retry", _("Review and retr&y...")))
                 if parent.owner.frame.GetMenuBar().IsEnabled(
                     parent.owner.frame.actions["mount_edit"]
                 ):
                     actions.append(("edit", _("&Edit profile...")))
             actions.extend(
                 [
-                    ("configuration", _("&Configuration...")),
+                    ("configuration", _("Con&figuration...")),
                     ("remotes", _("&Remotes")),
                     ("installations", _("&Installations...")),
                 ]

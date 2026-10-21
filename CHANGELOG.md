@@ -1,5 +1,14 @@
 # Changelog
 
+## Unique menu and dialog mnemonics — 2026-10-21
+
+- Give existing English/German ampersand mnemonics unique keys within each
+  window or menu, including labels, stock buttons, menu-bar/page interactions,
+  remote/mount context menus and the notification-area menu. In German,
+  configuration actions retain Alt+A; choosing a configuration file uses Alt+D.
+- Preserve native controls, command handlers and fixed shortcuts such as F2,
+  Ctrl+E and Ctrl+Q. Add native collision checks for both shipped languages.
+
 ## Generated configuration password display — 2026-10-21
 
 - Show each newly generated configuration password once in a labeled, selectable

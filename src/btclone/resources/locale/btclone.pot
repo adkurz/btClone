@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 19:43+0200\n"
+"POT-Creation-Date: 2026-10-21 20:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -298,7 +298,7 @@ msgid "Configuration"
 msgstr ""
 
 #: ui/config_dialog.py:69
-msgid "&Configuration source, path and protection"
+msgid "Configuration &source, path and protection"
 msgstr ""
 
 #: ui/config_dialog.py:82
@@ -306,15 +306,15 @@ msgid "Use &rclone configuration"
 msgstr ""
 
 #: ui/config_dialog.py:83
-msgid "&Choose configuration file..."
+msgid "Choose configuration &file..."
 msgstr ""
 
 #: ui/config_dialog.py:84
-msgid "&Reload configuration"
+msgid "Re&load configuration"
 msgstr ""
 
 #: ui/config_dialog.py:87
-msgid "Create &configuration..."
+msgid "Cr&eate configuration..."
 msgstr ""
 
 #: ui/config_dialog.py:88
@@ -322,11 +322,11 @@ msgid "Import a &private copy..."
 msgstr ""
 
 #: ui/config_dialog.py:89
-msgid "&Configuration actions..."
+msgid "Configuration &actions..."
 msgstr ""
 
 #: ui/config_dialog.py:101
-msgid "Existing &remotes (names and backend types only)"
+msgid "Existing re&motes (names and backend types only)"
 msgstr ""
 
 #: ui/config_dialog.py:108 ui/mounts_panel.py:174
@@ -395,7 +395,7 @@ msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 
 #: ui/config_dialog.py:205
-msgid "&Confirm password"
+msgid "Con&firm password"
 msgstr ""
 
 #: ui/config_dialog.py:211
@@ -702,7 +702,7 @@ msgid "&Browse..."
 msgstr ""
 
 #: ui/dependencies_dialog.py:34
-msgid "&Check again"
+msgid "Check &again"
 msgstr ""
 
 #: ui/dependencies_dialog.py:35 ui/frame.py:77 ui/remotes_panel.py:47
@@ -876,15 +876,15 @@ msgid "&Unmount..."
 msgstr ""
 
 #: ui/frame.py:55
-msgid "Mount &again..."
+msgid "Mount a&gain..."
 msgstr ""
 
 #: ui/frame.py:56
-msgid "&Refresh root directory"
+msgid "Refresh root dire&ctory"
 msgstr ""
 
 #: ui/frame.py:57
-msgid "Open in &Explorer"
+msgid "Open in E&xplorer"
 msgstr ""
 
 #: ui/frame.py:58
@@ -904,15 +904,15 @@ msgid "Cancel &start"
 msgstr ""
 
 #: ui/frame.py:62 ui/mount_actions.py:67
-msgid "Review and &retry..."
+msgid "Review and retr&y..."
 msgstr ""
 
 #: ui/frame.py:63
-msgid "Enable automatic &recovery..."
+msgid "Enable automatic rec&overy..."
 msgstr ""
 
 #: ui/frame.py:64
-msgid "&Disable automatic recovery"
+msgid "Disable au&tomatic recovery"
 msgstr ""
 
 #: ui/frame.py:69
@@ -928,7 +928,7 @@ msgid "&Test..."
 msgstr ""
 
 #: ui/frame.py:72
-msgid "Authorize &again..."
+msgid "Authori&ze again..."
 msgstr ""
 
 #: ui/frame.py:73
@@ -940,7 +940,7 @@ msgid "D&uplicate..."
 msgstr ""
 
 #: ui/frame.py:75
-msgid "&Rename...\tF2"
+msgid "Re&name...\tF2"
 msgstr ""
 
 #: ui/frame.py:78
@@ -952,7 +952,7 @@ msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
 #: ui/frame.py:84
-msgid "Hide to notification &area"
+msgid "Hide to notification a&rea"
 msgstr ""
 
 #: ui/frame.py:85
@@ -964,7 +964,7 @@ msgid "&Installations..."
 msgstr ""
 
 #: ui/frame.py:87 ui/mount_actions.py:74
-msgid "&Configuration..."
+msgid "Con&figuration..."
 msgstr ""
 
 #: ui/frame.py:88
@@ -1791,7 +1791,7 @@ msgid "Target &path or drive letter (D: to Z:)"
 msgstr ""
 
 #: ui/mount_form.py:94
-msgid "Choose &parent folder..."
+msgid "Choose parent &folder..."
 msgstr ""
 
 #: ui/mount_form.py:97
@@ -1817,7 +1817,7 @@ msgid ""
 msgstr ""
 
 #: ui/mount_form.py:117
-msgid "Automatic &recovery"
+msgid "Automatic reco&very"
 msgstr ""
 
 #: ui/mount_form.py:126
@@ -1830,7 +1830,7 @@ msgid ""
 msgstr ""
 
 #: ui/mount_form.py:133
-msgid "VFS &preset"
+msgid "VFS pre&set"
 msgstr ""
 
 #: ui/mount_form.py:137
@@ -1850,15 +1850,15 @@ msgid "Custom"
 msgstr ""
 
 #: ui/mount_form.py:144
-msgid "VFS &cache mode"
+msgid "VFS cac&he mode"
 msgstr ""
 
 #: ui/mount_form.py:147
-msgid "Read-&only filesystem"
+msgid "Read-onl&y filesystem"
 msgstr ""
 
 #: ui/mount_form.py:151
-msgid "Private cache &directory (empty for application default)"
+msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
 #: ui/mount_form.py:155
@@ -2217,7 +2217,7 @@ msgid ""
 msgstr ""
 
 #: ui/mounts_panel.py:168
-msgid "&Mount profiles"
+msgid "Mount &profiles"
 msgstr ""
 
 #: ui/mounts_panel.py:173 ui/remote_form.py:209 ui/remotes_panel.py:35
@@ -2932,7 +2932,7 @@ msgid "Remote details"
 msgstr ""
 
 #: ui/remotes_panel.py:27
-msgid "&Remotes in the active configuration"
+msgid "Remotes in the active &configuration"
 msgstr ""
 
 #: ui/remotes_panel.py:37

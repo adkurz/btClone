@@ -165,7 +165,7 @@ class MountsPanel(wx.Panel):
         self.attention = Summary(self)
         layout.Add(self.attention, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         layout.Add(
-            wx.StaticText(self, label=_("&Mount profiles")), 0, wx.LEFT | wx.RIGHT, 12
+            wx.StaticText(self, label=_("Mount &profiles")), 0, wx.LEFT | wx.RIGHT, 12
         )
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for i, (caption, width) in enumerate(

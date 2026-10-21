@@ -31,7 +31,7 @@ class DependenciesDialog(wx.Dialog):
         for key, label in (
             ("select", _("&Use selected rclone")),
             ("browse", _("&Browse...")),
-            ("refresh", _("&Check again")),
+            ("refresh", _("Check &again")),
             ("details", _("&Details...")),
         ):
             button = wx.Button(self, label=label)

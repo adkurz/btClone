@@ -24,7 +24,7 @@ class RemotesPanel(wx.Panel):
         )
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
         layout.Add(
-            wx.StaticText(self, label=_("&Remotes in the active configuration")),
+            wx.StaticText(self, label=_("Remotes in the active &configuration")),
             0,
             wx.LEFT | wx.RIGHT,
             12,

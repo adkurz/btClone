@@ -215,7 +215,7 @@ def test_recovery_checkbox_cancel_save_and_reopen(app, workspace, language, enab
             try:
                 assert form.automatic_recovery.GetValue() == enabled
                 assert form.automatic_recovery.GetLabel() == translation.gettext(
-                    "Automatic &recovery"
+                    "Automatic reco&very"
                 )
                 form.automatic_recovery.SetValue(not enabled)
                 if save:

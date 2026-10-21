@@ -1,5 +1,19 @@
 # Verification
 
+## Mnemonic collisions
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mnemonics_native.py tests/test_config_native.py tests/test_config_password_native.py tests/test_mount_form_native.py tests/test_mount_presets_native.py tests/test_mount_actions_native.py tests/test_mount_menu_native.py tests/test_remote_menu_native.py tests/test_desktop_native.py
+```
+
+The mnemonic regression reads real native English/German captions, checks
+case-insensitive uniqueness per window/menu and includes native stock buttons,
+the menu bar with each main-window page, all remote-assistant steps (including
+Crypt), and notification-area menus. Literal `&&` is display text. Problem-dialog
+workflow tests check both active and interrupted mounts. Fixed Ctrl/function-key
+bindings retain their existing tests. These checks do not establish physical
+Alt-key or NVDA/JAWS/package acceptance.
+
 ## Configuration password validation
 
 ```powershell

@@ -91,7 +91,7 @@ class MountForm(wx.Dialog):
             _("Target &path or drive letter (D: to Z:)"),
             "" if not profile or profile.target == "auto" else profile.target,
         )
-        browse = wx.Button(body, label=_("Choose &parent folder..."))
+        browse = wx.Button(body, label=_("Choose parent &folder..."))
         layout.Add(browse, 0, wx.ALL, 10)
         browse.Bind(wx.EVT_BUTTON, self.browse)
         layout.Add(wx.StaticText(body, label=_("Mount &mode")), 0, wx.ALL, 10)
@@ -114,7 +114,7 @@ class MountForm(wx.Dialog):
             wx.EXPAND | wx.ALL,
             10,
         )
-        self.automatic_recovery = wx.CheckBox(body, label=_("Automatic &recovery"))
+        self.automatic_recovery = wx.CheckBox(body, label=_("Automatic reco&very"))
         self.automatic_recovery.SetValue(
             profile.automatic_recovery if profile else False
         )
@@ -130,7 +130,7 @@ class MountForm(wx.Dialog):
             wx.EXPAND | wx.ALL,
             10,
         )
-        layout.Add(wx.StaticText(body, label=_("VFS &preset")), 0, wx.ALL, 10)
+        layout.Add(wx.StaticText(body, label=_("VFS pre&set")), 0, wx.ALL, 10)
         self.preset = wx.Choice(
             body,
             choices=[
@@ -141,14 +141,14 @@ class MountForm(wx.Dialog):
             ],
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
-        layout.Add(wx.StaticText(body, label=_("VFS &cache mode")), 0, wx.ALL, 10)
+        layout.Add(wx.StaticText(body, label=_("VFS cac&he mode")), 0, wx.ALL, 10)
         self.cache_mode = wx.Choice(body, choices=[m.value for m in CacheMode])
         layout.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
-        self.read_only = wx.CheckBox(body, label=_("Read-&only filesystem"))
+        self.read_only = wx.CheckBox(body, label=_("Read-onl&y filesystem"))
         layout.Add(self.read_only, 0, wx.ALL, 10)
         text(
             "cache_root",
-            _("Private cache &directory (empty for application default)"),
+            _("Private cache d&irectory (empty for application default)"),
             profile.cache_root if profile else "",
         )
         for key, caption in (
