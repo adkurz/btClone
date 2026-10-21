@@ -1,5 +1,17 @@
 # Phase status
 
+## Automount wording — 2026-10-21
+
+The English/German profile checkbox and Details now say automatic mounting applies
+when btClone starts with Windows. The implementation still requires a login launch
+and saved startup consent; manually starting btClone does not trigger automount.
+The quick gate with `--tests tests/test_desktop_native.py` passed 1,172 fast tests,
+both native language cases, Ruff, Pyright, 585-message catalog validation/compilation
+and Bandit (13 low findings, zero medium/high). Native controls and German keyboard
+mnemonic remain; no settings, mount or security behavior changed. Full regression,
+dependency audit, package and manual NVDA/JAWS checks were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**.
+
 ## Tray default activation — 2026-10-21
 
 The focused correction routes notification-icon default activation to Show

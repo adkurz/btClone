@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-20 21:47+0200\n"
+"POT-Creation-Date: 2026-10-21 18:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -953,7 +953,7 @@ msgstr ""
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:83 ui/tray.py:86
+#: ui/frame.py:83 ui/tray.py:89
 msgid "E&xit application"
 msgstr ""
 
@@ -1828,7 +1828,7 @@ msgid "Network drive"
 msgstr ""
 
 #: ui/mount_form.py:102
-msgid "Mount automatically at Windows &login"
+msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
 #: ui/mount_form.py:110
@@ -2194,11 +2194,11 @@ msgid "VFS cache directory: %(path)s"
 msgstr ""
 
 #: ui/mounts_panel.py:115
-msgid "Mount automatically at Windows login: enabled."
+msgid "Mount automatically when btClone starts with Windows: enabled."
 msgstr ""
 
 #: ui/mounts_panel.py:117
-msgid "Mount automatically at Windows login: disabled."
+msgid "Mount automatically when btClone starts with Windows: disabled."
 msgstr ""
 
 #: ui/mounts_panel.py:125
@@ -2980,20 +2980,20 @@ msgstr ""
 msgid "None / upstream unknown"
 msgstr ""
 
-#: ui/tray.py:30
+#: ui/tray.py:33
 #, python-format
 msgid "btClone — verified mounts: %(ready)s; need attention: %(attention)s"
 msgstr ""
 
-#: ui/tray.py:47
+#: ui/tray.py:50
 msgid "&Show btClone"
 msgstr ""
 
-#: ui/tray.py:48
+#: ui/tray.py:51
 msgid "&Activity"
 msgstr ""
 
-#: ui/tray.py:49
+#: ui/tray.py:52
 msgid "&Preferences"
 msgstr ""
 

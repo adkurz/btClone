@@ -1,5 +1,11 @@
 # Changelog
 
+## Automount wording — 2026-10-21
+
+- Clarify in the English/German mount profile editor and Details that automatic
+  mounting requires btClone to start with Windows. Manual application launches
+  continue to leave profiles unmounted; startup consent remains separate.
+
 ## Tray default activation — 2026-10-21
 
 - Make Show btClone the notification icon's default activation action, in

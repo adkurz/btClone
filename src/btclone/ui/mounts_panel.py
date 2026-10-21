@@ -112,9 +112,9 @@ def detail_text(
     )
     message += "\n" + recovery_text(o, _)
     message += "\n" + (
-        _("Mount automatically at Windows login: enabled.")
+        _("Mount automatically when btClone starts with Windows: enabled.")
         if profile.automount
-        else _("Mount automatically at Windows login: disabled.")
+        else _("Mount automatically when btClone starts with Windows: disabled.")
     )
     if o.issue != Issue.NONE:
         message += "\n" + issue_text(o.issue, _)

@@ -176,7 +176,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         try:
             assert form.automount.GetValue()
             assert form.automount.GetLabel() == frame.translation.gettext(
-                "Mount automatically at Windows &login"
+                "Mount &automatically when btClone starts with Windows"
             )
             form.automount.SetValue(False)
             wx.CallAfter(form.save, wx.CommandEvent())

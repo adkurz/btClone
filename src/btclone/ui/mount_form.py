@@ -99,7 +99,7 @@ class MountForm(wx.Dialog):
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
         layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
         self.automount = wx.CheckBox(
-            body, label=_("Mount automatically at Windows &login")
+            body, label=_("Mount &automatically when btClone starts with Windows")
         )
         self.automount.SetValue(profile.automount if profile else False)
         layout.Add(self.automount, 0, wx.ALL, 10)

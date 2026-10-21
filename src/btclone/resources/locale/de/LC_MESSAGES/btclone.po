@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-20 21:47+0200\n"
+"POT-Creation-Date: 2026-10-21 18:43+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1132,7 +1132,7 @@ msgstr "&Umbenennen...\tF2"
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:83 ui/tray.py:86
+#: ui/frame.py:83 ui/tray.py:89
 msgid "E&xit application"
 msgstr "Anwendung &beenden"
 
@@ -2299,8 +2299,8 @@ msgid "Network drive"
 msgstr "Netzlaufwerk"
 
 #: ui/mount_form.py:102
-msgid "Mount automatically at Windows &login"
-msgstr "Bei der Windows-&Anmeldung automatisch einhängen"
+msgid "Mount &automatically when btClone starts with Windows"
+msgstr "&Automatisch einhängen, wenn btClone mit Windows startet"
 
 #: ui/mount_form.py:110
 msgid ""
@@ -2808,12 +2808,12 @@ msgid "VFS cache directory: %(path)s"
 msgstr "VFS-Cacheverzeichnis: %(path)s"
 
 #: ui/mounts_panel.py:115
-msgid "Mount automatically at Windows login: enabled."
-msgstr "Automatisches Einhängen bei der Windows-Anmeldung: aktiviert."
+msgid "Mount automatically when btClone starts with Windows: enabled."
+msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: aktiviert."
 
 #: ui/mounts_panel.py:117
-msgid "Mount automatically at Windows login: disabled."
-msgstr "Automatisches Einhängen bei der Windows-Anmeldung: deaktiviert."
+msgid "Mount automatically when btClone starts with Windows: disabled."
+msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: deaktiviert."
 
 #: ui/mounts_panel.py:125
 #, python-format
@@ -3754,22 +3754,22 @@ msgstr "Crypt (siehe Einstellungen)"
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
 
-#: ui/tray.py:30
+#: ui/tray.py:33
 #, python-format
 msgid "btClone — verified mounts: %(ready)s; need attention: %(attention)s"
 msgstr ""
 "btClone — geprüfte Einhängungen: %(ready)s; Prüfung erforderlich: "
 "%(attention)s"
 
-#: ui/tray.py:47
+#: ui/tray.py:50
 msgid "&Show btClone"
 msgstr "btClone &anzeigen"
 
-#: ui/tray.py:48
+#: ui/tray.py:51
 msgid "&Activity"
 msgstr "&Aktivitäten"
 
-#: ui/tray.py:49
+#: ui/tray.py:52
 msgid "&Preferences"
 msgstr "&Einstellungen"
 
