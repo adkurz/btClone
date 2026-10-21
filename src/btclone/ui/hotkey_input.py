@@ -78,8 +78,7 @@ class HotkeyInput:
         if code in (wx.WXK_ESCAPE, wx.WXK_TAB) or (
             event.AltDown() and code == wx.WXK_F4
         ):
-            self.recording = False
-            self.status.set_text(self._("Shortcut recording cancelled."))
+            self.cancel_recording()
             if code != wx.WXK_ESCAPE:
                 event.Skip()
             return True
@@ -113,10 +112,14 @@ class HotkeyInput:
             self.status.set_text(issue_text(Issue.HOTKEY_INVALID, self._))
         return True
 
-    def navigate(self, event: wx.NavigationKeyEvent) -> None:
+    def cancel_recording(self) -> None:
+        """End capture when navigation leaves its field or preferences page."""
         if self.recording:
             self.recording = False
             self.status.set_text(self._("Shortcut recording cancelled."))
+
+    def navigate(self, event: wx.NavigationKeyEvent) -> None:
+        self.cancel_recording()
         event.Skip()
 
     def enable(self, enabled: bool) -> None:

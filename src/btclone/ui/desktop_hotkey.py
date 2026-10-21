@@ -49,12 +49,17 @@ class DesktopHotkey:
             hotkey = Hotkey.parse(value)
         except ValueError:
             self.report(Issue.HOTKEY_INVALID)
-            self.owner.frame.preferences_window.hotkey.text.SetFocus()
+            view = self.owner.frame.preferences_window
+            if view.IsModal():
+                view.show_shortcuts()
             return False
         try:
             self.binding.prepare(hotkey)
         except OperationError as exc:
             self.report(exc.issue)
+            view = self.owner.frame.preferences_window
+            if view.IsModal():
+                view.show_shortcuts()
             return False
         self.report(Issue.NONE)
         return True

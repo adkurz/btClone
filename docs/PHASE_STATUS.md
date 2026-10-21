@@ -1,5 +1,34 @@
 # Phase status
 
+## Keyboard shortcuts preferences tab — 2026-10-21
+
+Preferences now has native General and Keyboard shortcuts pages (German:
+Allgemein and Tastenkürzel). Shortcut editing, recording/default actions and
+shortcut status belong to the dedicated page. General retains language, login
+startup and close behavior. Both pages scroll and share OK/Cancel/Apply;
+save status stays visible below the notebook. Ctrl+Tab focuses the destination
+page's first input. Changing pages cancels recording without losing drafts;
+successful capture still returns focus to Record shortcut. Shortcut validation
+or registration errors reveal the page and focus its field.
+
+No settings migration, source/protection, credential, process-ownership or cache
+policy changes. German labels are delivered, reusing Tastenkürzel for the
+existing keyboard-help heading too. Babel extraction/update/check/compile ran;
+the fuzzy General carry-over was corrected. Native tests cover page captions,
+keyboard navigation, hidden recording cancellation, shared drafts, actual SQLite
+Apply/Cancel/reopen, page-independent save status, error-page selection and
+both pages' mnemonics. The initial focused native run passed 40 tests (14.80s).
+
+The documented Separate preferences dialog command in `docs/TESTING.md` passed
+**1,198 fast tests** (45.39s) and **67 selected native/service tests** (33.90s),
+Ruff lint/format, strict Pyright, rclone policy, validation/compilation of
+**592 German messages** and Bandit (13 low, zero medium/high).
+`git diff --check` passed. Evidence: `target/preferences-tabs-check.log`.
+The sandbox uv-cache access failure required authorized host-side locked runs.
+Full regression/coverage, dependency audit, packaging, physical keyboard,
+NVDA/JAWS, scaling and high-contrast acceptance were not rerun. Phase 8 remains
+**Implementation complete — acceptance pending**; no later phase was started.
+
 ## Shortcut recording focus — 2026-10-21
 
 Successful shortcut capture returns focus to Record shortcut rather than the

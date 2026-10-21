@@ -19,6 +19,14 @@ draft. Cancel discards changes since the last successful Apply. Prevent dismissa
 while saving and restore the invoking control afterward. Reopen from saved
 values; language still applies only after a user-controlled restart.
 
+The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
+field, recording/default actions and shortcut status. General contains language,
+login startup and close behavior. Both are native scrollable notebook pages;
+Ctrl+Tab changes pages and focuses the first input. Switching pages cancels
+recording without discarding drafts. Shared OK/Cancel/Apply keep their existing
+transaction semantics; save status remains visible below the notebook.
+Shortcut validation/registration errors select their page and focus its field.
+
 Settings schema v2 adds login-startup and close-to-tray booleans, default false.
 The user-directed 2026-10-21 global shortcut adds schema v3 with a nonsecret,
 locale-independent `toggle_window_hotkey` value, default `CTRL+SHIFT+ALT+C`.

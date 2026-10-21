@@ -77,8 +77,9 @@ automatically. Preserve the installation journal and retained staging when an
 outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
 
 Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
-Windows login startup, closing to the notification area and the global window
-shortcut. Ctrl+Alt+Shift+C shows or hides btClone, including while another
+Windows login startup and closing to the notification area on General. The
+Keyboard shortcuts tab contains the global window shortcut.
+Ctrl+Alt+Shift+C shows or hides btClone, including while another
 application has focus. Type a different combination or choose Record shortcut;
 Use default shortcut restores the proposed default. OK/Apply activates a valid,
 available combination immediately; Cancel discards the draft. A reserved or

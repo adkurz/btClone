@@ -289,6 +289,13 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 
 ### Main window
 
+- **Preferences pages (2026-10-21 refinement):** place the global shortcut field,
+  recording/default actions and shortcut status on a dedicated native
+  `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language, login
+  startup and close behavior on `General`. Preserve drafts across page changes
+  and shared OK/Cancel/Apply semantics. Ctrl+Tab changes pages with first-input
+  focus; leaving the shortcut page cancels recording. Validation errors reveal
+  the shortcut page and field; save status stays visible on either page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented. Phase 1 initially has functional dependency/status and Activity views, with working preferences. `Transfers` is absent until Phase 9, not a demo or empty future-feature screen.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved language/startup/close preferences authoritative, block dismissal during a pending save and preserve explicit registration-repair consent.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and installation reconciliation must not reopen it. Display ordinary status as native static text; expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Show installation actions for missing dependencies and cancellation during an active installation; retain explicit consent and real asynchronous services.

@@ -46,7 +46,10 @@ def test_native_window_and_menu_mnemonics(app, language):
     try:
         assert_unique_mnemonics(control_labels(configuration))
         assert_unique_mnemonics(control_labels(frame.installation_window))
-        assert_unique_mnemonics(control_labels(frame.preferences_window))
+        preferences = frame.preferences_window
+        for i in range(preferences.notebook.GetPageCount()):
+            preferences.notebook.SetSelection(i)
+            assert_unique_mnemonics(control_labels(preferences))
         assert_unique_mnemonics(control_labels(mount))
         menu_bar = frame.GetMenuBar()
         headings = [menu_bar.GetMenuLabel(i) for i in range(menu_bar.GetMenuCount())]

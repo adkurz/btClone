@@ -107,16 +107,23 @@ def test_conflict_failed_save_retry_reopen_and_cancel(app, owner, monkeypatch):
 
     def edit():
         view = owner.frame.preferences_window
-        children = list(view.panel.GetChildren())
+        view.show_shortcuts()
+        children = list(view.shortcuts.GetChildren())
         assert isinstance(children[children.index(view.hotkey.text) - 1], wx.StaticText)
         view.hotkey.text.SetValue("C")
+        view.notebook.SetSelection(0)
         click(view.apply)
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_INVALID
+        assert view.notebook.GetCurrentPage() == view.shortcuts
+        assert wx.Window.FindFocus() == view.hotkey.text
         view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F22")
+        view.notebook.SetSelection(0)
         click(view.apply)
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_UNAVAILABLE
+        assert view.notebook.GetCurrentPage() == view.shortcuts
+        assert wx.Window.FindFocus() == view.hotkey.text
         view.hotkey.text.SetValue(candidate)
         monkeypatch.setattr(store, "save", fail)
         monkeypatch.setattr("btclone.ui.controller.show_error", lambda *args: None)
@@ -154,6 +161,7 @@ def test_record_shortcut_and_cancel_recording(app, owner):
 
     def edit():
         view = owner.frame.preferences_window
+        view.show_shortcuts()
         original = view.hotkey.text.GetValue()
         click(view.hotkey.record)
         event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)

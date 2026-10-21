@@ -40,14 +40,19 @@ acceptance remains separate from focused development checks.
 ## Separate preferences dialog
 
 ```powershell
-uv run --locked python scripts/check.py --quick --tests tests/test_preferences_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_desktop_services.py
+uv run --locked python scripts/check.py --quick --tests tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_ui_layout.py tests/test_native.py tests/test_installation_ui.py tests/test_desktop_native.py tests/test_mnemonics_native.py tests/test_desktop_services.py
 ```
 
 The native English/German cases open Tools > Preferences and post Ctrl+, to the
 native Activity text control. They cover initial focus, native labels, unique
 mnemonics, Enter/Escape/window-close/Cancel, OK versus Apply, saved-value reopening,
 failed-save correction, dismissal guards while saving, foreground/background
-worker coordination and explicit startup-registration mismatch repair. Actual
+worker coordination and explicit startup-registration mismatch repair. Notebook
+cases verify General/Keyboard shortcuts (Allgemein/Tastenkürzel), native Ctrl+Tab,
+first-input focus, drafts shared across pages, cancellation of hidden recording,
+visible save status on both pages and Apply/Cancel/reopen persistence. Shortcut
+validation/conflict cases switch from General to the visible editable field;
+mnemonic checks inspect both pages with shared dialog buttons. Actual
 SQLite rereads and a UUID-scoped Windows Run value verify persistence; save
 failure and delayed workers are injected only in tests. No production Run value,
 configuration, credentials or cloud data are touched. Existing startup/installation

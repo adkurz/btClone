@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 20:51+0200\n"
+"POT-Creation-Date: 2026-10-21 21:02+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -640,7 +640,7 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:590
+#: ui/controller.py:590 ui/preferences_dialog.py:34
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -1053,7 +1053,7 @@ msgstr ""
 msgid "Choose Apply or OK to activate the shortcut."
 msgstr ""
 
-#: ui/hotkey_input.py:82 ui/hotkey_input.py:119
+#: ui/hotkey_input.py:119
 msgid "Shortcut recording cancelled."
 msgstr ""
 
@@ -2289,7 +2289,7 @@ msgstr ""
 msgid "&Open authorization in browser"
 msgstr ""
 
-#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:68 ui/remote_form.py:136
+#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:74 ui/remote_form.py:136
 msgid "&Cancel"
 msgstr ""
 
@@ -2380,33 +2380,37 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/preferences_dialog.py:34
+#: ui/preferences_dialog.py:33
+msgid "General"
+msgstr ""
+
+#: ui/preferences_dialog.py:38
 msgid "&Interface language"
 msgstr ""
 
-#: ui/preferences_dialog.py:40
+#: ui/preferences_dialog.py:44
 msgid "System default"
 msgstr ""
 
-#: ui/preferences_dialog.py:48
+#: ui/preferences_dialog.py:52
 msgid ""
 "Language changes apply after you exit and restart the application. Hiding"
 " the window does not restart it. It will not restart automatically."
 msgstr ""
 
-#: ui/preferences_dialog.py:53
+#: ui/preferences_dialog.py:57
 msgid "Start btClone at Windows &login"
 msgstr ""
 
-#: ui/preferences_dialog.py:57
+#: ui/preferences_dialog.py:61
 msgid "Close window to &notification area"
 msgstr ""
 
-#: ui/preferences_dialog.py:67
+#: ui/preferences_dialog.py:73
 msgid "&OK"
 msgstr ""
 
-#: ui/preferences_dialog.py:69
+#: ui/preferences_dialog.py:75
 msgid "&Apply"
 msgstr ""
 

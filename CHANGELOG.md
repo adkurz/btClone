@@ -1,5 +1,13 @@
 # Changelog
 
+## Keyboard shortcuts preferences tab — 2026-10-21
+
+- Move shortcut editing and recording to the native Keyboard shortcuts tab in
+  Preferences. Keep language, login startup and close behavior on General.
+- Preserve drafts and shared OK/Cancel/Apply across pages, show save status on
+  both pages, open the shortcut page on validation errors and stop recording
+  when changing pages. Deliver German tab labels and native keyboard regressions.
+
 ## Shortcut recording focus — 2026-10-21
 
 - Return focus to Record shortcut after capturing a combination, including the

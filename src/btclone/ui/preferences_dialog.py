@@ -27,7 +27,11 @@ class PreferencesDialog(wx.Dialog):
         self.startup_available = False
         self.repair = False
         self.baseline = (language, False, False, DEFAULT_TOGGLE_HOTKEY)
-        self.panel = scrolled.ScrolledPanel(self)
+        self.notebook = wx.Notebook(self)
+        self.panel = scrolled.ScrolledPanel(self.notebook)
+        self.shortcuts = scrolled.ScrolledPanel(self.notebook)
+        self.notebook.AddPage(self.panel, _("General"))
+        self.notebook.AddPage(self.shortcuts, _("Keyboard shortcuts"))
         content = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
         content.Add(
@@ -57,13 +61,15 @@ class PreferencesDialog(wx.Dialog):
             self.panel, label=_("Close window to &notification area")
         )
         content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.hotkey = HotkeyInput(self, self.panel, content, _, margin)
         self.desktop_status = Summary(self.panel)
         content.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
-        self.status = Summary(self.panel)
-        content.Add(self.status, 0, wx.EXPAND | wx.ALL, margin)
         self.panel.SetSizer(content)
         self.panel.SetupScrolling(scroll_x=False)
+        shortcuts_content = wx.BoxSizer(wx.VERTICAL)
+        self.hotkey = HotkeyInput(self, self.shortcuts, shortcuts_content, _, margin)
+        self.shortcuts.SetSizer(shortcuts_content)
+        self.shortcuts.SetupScrolling(scroll_x=False)
+        self.status = Summary(self)
         self.ok = wx.Button(self, wx.ID_OK, _("&OK"))
         self.cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
         self.apply = wx.Button(self, wx.ID_APPLY, _("&Apply"))
@@ -75,7 +81,8 @@ class PreferencesDialog(wx.Dialog):
         self.SetEscapeId(wx.ID_CANCEL)
         self.ok.SetDefault()
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(self.panel, 1, wx.EXPAND)
+        layout.Add(self.notebook, 1, wx.EXPAND)
+        layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, margin)
         self.SetSizer(layout)
         self.SetSize(self.FromDIP((680, 580)))
@@ -86,7 +93,24 @@ class PreferencesDialog(wx.Dialog):
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
         self.Bind(wx.EVT_CLOSE, self._close)
         self.Bind(wx.EVT_CHAR_HOOK, self._key)
+        self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._page_changed)
         self.update_buttons()
+
+    def show_shortcuts(self) -> None:
+        """Make shortcut validation errors and their editable field visible."""
+        self.notebook.SetSelection(self.notebook.FindPage(self.shortcuts))
+        self.hotkey.text.SetFocus()
+
+    def _page_changed(self, event: wx.BookCtrlEvent) -> None:
+        # A hidden page must never keep capturing keys intended for another page.
+        self.hotkey.cancel_recording()
+        target = (
+            self.language
+            if self.notebook.GetCurrentPage() == self.panel
+            else self.hotkey.text
+        )
+        target.SetFocus()
+        event.Skip()
 
     def values(self) -> tuple[Language, bool, bool, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""

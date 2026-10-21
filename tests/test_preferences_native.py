@@ -145,6 +145,74 @@ def persisted(owner, app):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
+    saved_hotkey = "CTRL+SHIFT+ALT+F21"
+    initial = owner.service.settings
+
+    def edit():
+        view = owner.frame.preferences_window
+        assert view.notebook.GetPageCount() == 2
+        expected = (
+            ["General", "Keyboard shortcuts"]
+            if language == Language.ENGLISH
+            else ["Allgemein", "Tastenkürzel"]
+        )
+        assert [view.notebook.GetPageText(i) for i in range(2)] == expected
+        assert view.notebook.GetCurrentPage() == view.panel
+        assert not view.hotkey.text.IsShownOnScreen()
+        change(view.close_to_tray, True)
+        with keyboard_modifiers((win32con.VK_CONTROL,)):
+            post_key(view.language, win32con.VK_TAB)
+            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
+        assert wx.Window.FindFocus() == view.hotkey.text
+        assert view.hotkey.text.IsShownOnScreen()
+        children = list(view.shortcuts.GetChildren())
+        assert isinstance(children[children.index(view.hotkey.text) - 1], wx.StaticText)
+        view.hotkey.text.SetValue(saved_hotkey)
+        click(view.hotkey.record)
+        assert view.hotkey.recording
+        # Pointer or programmatic tab selection must also end hidden capture.
+        view.notebook.SetSelection(0)
+        assert not view.hotkey.recording
+        assert view.hotkey.text.GetValue() == saved_hotkey
+        assert wx.Window.FindFocus() == view.language
+        assert view.close_to_tray.GetValue()
+        click(view.apply)
+        yield lambda: not view.pending
+        assert view.IsModal() and not view.apply.IsEnabled()
+        assert view.notebook.GetCurrentPage() == view.panel
+        assert view.status.IsShownOnScreen()
+        view.show_shortcuts()
+        view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
+        change(view.close_to_tray, False)
+        click(view.cancel)
+
+    modal(owner, edit())
+    saved, _ = persisted(owner, app)
+    assert saved.toggle_window_hotkey == saved_hotkey and saved.close_to_tray
+    assert saved.language == initial.language
+
+    def reopen():
+        view = owner.frame.preferences_window
+        assert view.notebook.GetCurrentPage() == view.panel
+        assert wx.Window.FindFocus() == view.language
+        view.show_shortcuts()
+        assert view.hotkey.text.GetValue() == saved_hotkey
+        assert view.close_to_tray.GetValue()
+        # Apply must keep the selected page and make save status visible there.
+        click(view.hotkey.default)
+        click(view.apply)
+        yield lambda: not view.pending
+        assert view.notebook.GetCurrentPage() == view.shortcuts
+        assert view.status.IsShownOnScreen()
+        assert not view.apply.IsEnabled()
+        click(view.cancel)
+
+    modal(owner, reopen())
+    assert persisted(owner, app)[0].toggle_window_hotkey == initial.toggle_window_hotkey
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings

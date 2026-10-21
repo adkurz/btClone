@@ -6,15 +6,21 @@ The current main notebook contains Remotes, Mounts, Overview and Activity.
 Preferences now opens through Tools > Preferences... / Ctrl+, or the notification
 area, in a separate resizable native dialog inspired by btText. This supersedes
 the older Preferences-tab descriptions below. The three existing settings stay
-together: interface language, Windows login startup and close to notification
-area. No new settings or storage migration are introduced.
+together on General: interface language, Windows login startup and close to
+notification area. The global shortcut field, Record shortcut, Use default
+shortcut and shortcut status have their own Keyboard shortcuts tab (German:
+Tastenkürzel). Ctrl+Tab switches native notebook pages and focuses the first
+input. Leaving a page cancels recording; drafts survive page switches. Validation
+and registration errors reveal the shortcut page and focus the field.
+No new settings or storage migration are introduced.
 
 OK saves on the serialized worker and closes after success. Apply saves and
 keeps the dialog open; Cancel, Escape and the window close button discard changes
 since the last successful save. Reopening reads authoritative saved values. A
 failed save leaves the draft editable and displays a localized error owned by
 the dialog. Save/dismissal controls prevent overlapping saves or closing while
-one is pending. Background mount observation can finish before the queued save;
+one is pending. Save status is visible below either selected page. Background
+mount observation can finish before the queued save;
 foreground work temporarily disables saving. Existing registration compensation
 and explicit mismatch repair remain in effect.
 
