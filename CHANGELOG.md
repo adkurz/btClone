@@ -1,5 +1,11 @@
 # Changelog
 
+## Tray default activation — 2026-10-21
+
+- Make Show btClone the notification icon's default activation action, in
+  addition to double-click and the existing localized menu command. Restore the
+  current page and focus through the existing guarded window activation path.
+
 ## TLS trust-store security correction — 2026-10-21
 
 - Constrain and lock certifi to the security-fixed 2026.10.19 release for

@@ -1,5 +1,17 @@
 # Phase status
 
+## Tray default activation — 2026-10-21
+
+The focused correction routes notification-icon default activation to Show
+btClone, alongside the existing double-click and localized menu command.
+The documented quick gate with `--tests tests/test_desktop_native.py` passed
+1,172 fast tests and both English/German native cases, including hidden-window
+restoration, page/focus preservation and shutdown rejection. Ruff, Pyright,
+585-message catalog validation/compilation and Bandit passed (13 low findings,
+zero medium/high). No strings, source/protection or mount safety behavior changed.
+Physical notification-area Enter, NVDA/JAWS, package and full-gate checks were
+not rerun. Phase 8 remains **Implementation complete — acceptance pending**.
+
 ## Phase 8 implementation — 2026-10-21
 
 The user authorized the next complete phase. Desktop/login integration, selected

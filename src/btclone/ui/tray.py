@@ -19,6 +19,9 @@ class TrayIcon(wx.adv.TaskBarIcon):
         self.tooltip = ""
         self.icon = wx.ArtProvider.GetIcon(wx.ART_HARDDISK, wx.ART_OTHER, (16, 16))
         self.installed = bool(self.IsAvailable() and self.SetIcon(self.icon, "btClone"))
+        # Default activation (including keyboard activation) must not require a
+        # mouse double-click. Keep both paths on the same guarded restore action.
+        self.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda event: desktop.restore())
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda event: desktop.restore())
 
     def update(self) -> None:

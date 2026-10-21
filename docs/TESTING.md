@@ -1,5 +1,20 @@
 # Verification
 
+## Tray default activation
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_desktop_native.py
+```
+
+On 2026-10-21 this passed 1,172 fast tests and two native cases (English/German).
+The native cases dispatch wx taskbar activation events and verify restoration
+of a hidden window, selected page and focus, plus shutdown rejection. Static,
+585-message catalog and security checks passed. These event-dispatch checks do
+not establish physical Enter delivery through Explorer's notification area.
+Manually focus the btClone notification icon and press Enter, then verify Show
+btClone from its context menu and mouse double-click, including NVDA/JAWS and
+the packaged build. Those manual/package checks and the full gate were not rerun.
+
 ## Phase 8 desktop integration
 
 ```powershell

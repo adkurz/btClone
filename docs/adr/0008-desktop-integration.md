@@ -60,6 +60,10 @@ writes block normal Exit. OS shutdown/crashes may interrupt writes and retain
 recovery records; no claim is made that mounts survive full manager exit.
 Keyboard restoration uses Windows' native notification-area menu or launching
 the same application again, which uses the existing authenticated activation pipe.
+The icon's default activation invokes Show btClone through the same guarded
+restore path as double-click and the localized menu command; a double-click is
+not required. Native regressions cover hidden-window restoration, selected page,
+focus and refusal to reopen during shutdown in English and German.
 
 Activity reads the bounded validated current log and two rotations. Support ZIPs
 contain only reconstructed allowlisted metadata/codes, with generated mount aliases.

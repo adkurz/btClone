@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+import wx.adv
 from test_native import app as app
 from test_native import pump
 
@@ -87,6 +88,30 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         owner.desktop.restore()
         app.Yield()
         assert frame.IsShown() and not owner.closing
+        # Default icon activation and the existing double-click both restore
+        # the hidden window without changing the selected page or its focus.
+        for event_type in (
+            wx.adv.wxEVT_TASKBAR_LEFT_UP,
+            wx.adv.wxEVT_TASKBAR_LEFT_DCLICK,
+        ):
+            assert owner.desktop.hide()
+            assert not frame.IsShown()
+            assert tray.ProcessEvent(wx.adv.TaskBarIconEvent(event_type, tray))
+            app.Yield()
+            assert frame.IsShown() and not frame.IsIconized() and not owner.closing
+            assert frame.notebook.GetCurrentPage() == frame.preferences
+            assert wx.Window.FindFocus() == frame.language
+        owner.closing = True
+        try:
+            assert owner.desktop.hide()
+            tray.ProcessEvent(
+                wx.adv.TaskBarIconEvent(wx.adv.wxEVT_TASKBAR_LEFT_UP, tray)
+            )
+            app.Yield()
+            assert not frame.IsShown()
+        finally:
+            owner.closing = False
+            owner.desktop.restore()
         # A lost tray icon must make close behave as safe Exit, never hide.
         tray.installed = False
         assert not owner.desktop.hide() and frame.IsShown()
