@@ -7,6 +7,18 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.TRANSFER_INPUT: _(
+            "The transfer directories or options are unsafe or overlap. Use separate directories, avoid links and application/configuration storage, and review the limits."
+        ),
+        Issue.TRANSFER_BUSY: _(
+            "Another transfer or mount reserves this configuration. Wait for the transfer to finish or stop mounts before retrying. No competing job was started."
+        ),
+        Issue.TRANSFER_REVIEW: _(
+            "A new transfer preview is required. The settings, configuration or executable changed, the preview expired, or its deletion limit was exceeded. Review the profile and preview again."
+        ),
+        Issue.TRANSFER_FAILED: _(
+            "The transfer failed; some changes may already be complete. Review the measured result and destination. Correct network access, permissions or limits, then explicitly preview again before retrying. Raw provider errors are withheld to protect credentials."
+        ),
         Issue.HOTKEY_INVALID: _(
             "Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C. F12 is reserved. You can also record a shortcut."
         ),
@@ -29,7 +41,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The mount profile or target is invalid. Choose a free drive letter from D: to Z: or a nonexistent folder on local NTFS. Folder mounts require fixed disk mode. Review the numeric VFS settings."
         ),
         Issue.MOUNT_BUSY: _(
-            "An active mount, reserved target or referenced profile blocks this operation. Stop mounts before changing the configuration; remove referencing profiles before removing a remote. No process or cache was removed."
+            "An active mount or transfer, reserved target or referenced profile blocks this operation. Stop workloads before changing the configuration; remove referencing profiles before removing a remote. No process or cache was removed."
         ),
         Issue.MOUNT_DEPENDENCY: _(
             "WinFsp is unavailable. Use Tools > Installations to review or install it, then retry mounting. Configuration management remains available."
@@ -193,6 +205,9 @@ def state_text(state: State, _: Callable[[str], str]) -> str:
 def activity_text(code: str, _: Callable[[str], str]) -> str:
     return {
         "startup": _("Application started."),
+        "transfer": _(
+            "A transfer operation was recorded. Review Transfers for its measured progress, result and history."
+        ),
         "login": _(
             "Login automount finished. Review Mounts and Configuration for blocked profiles or recovery."
         ),

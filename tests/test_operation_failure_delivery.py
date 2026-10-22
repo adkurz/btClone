@@ -19,6 +19,7 @@ def test_operation_callbacks_wait_for_configuration_and_preserve_errors(
     delivered = []
     view = ConfigView(None, ConfigState.UNAVAILABLE)
     owner = Controller.__new__(Controller)
+    owner.transfers = None
     owner.busy = owner.background = deferred
     owner.closing = False
     owner.after_background = None

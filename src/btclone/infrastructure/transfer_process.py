@@ -1,0 +1,278 @@
+"""One owned rclone CLI job, bounded report parsing and private JSON statistics."""
+
+import json
+import math
+import subprocess
+import threading
+import time
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+from btclone.domain.configuration import LaunchContext
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import (
+    TransferKind,
+    TransferMetrics,
+    TransferRun,
+    TransferState,
+)
+from btclone.infrastructure.config_environment import (
+    config_arguments,
+    operation_environment,
+)
+from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_runtime import verified_executable
+from btclone.infrastructure.process_tree import ProcessTree
+
+
+def metrics(raw: dict[str, Any]) -> TransferMetrics:
+    """Absent or hostile counters remain unknown; names and error strings disappear."""
+
+    def number(key: str, integer: bool = True) -> Any:
+        value = raw.get(key)
+        if (
+            not isinstance(value, (int, float))
+            or type(value) not in ((int,) if integer else (int, float))
+            or not 0 <= value <= 2**63 - 1
+            or not math.isfinite(value)
+        ):
+            return None
+        return value
+
+    return TransferMetrics(
+        bytes=number("bytes"),
+        total=number("totalBytes"),
+        speed=number("speed", False),
+        eta=number("eta", False),
+        errors=number("errors"),
+        transfers=number("transfers"),
+        checks=number("checks"),
+        deletes=number("deletes"),
+        retries=number("retryError"),
+    )
+
+
+def arguments(
+    run: TransferRun, source: str, destination: str, backup: str
+) -> list[str]:
+    """Only typed options; never accept a user-supplied command or backend override."""
+    p = run.profile
+    result = [
+        p.kind.value,
+        source,
+        destination,
+        "--combined",
+        "-",
+        "--use-json-log",
+        "--stats",
+        "1s",
+        "--stats-log-level",
+        "NOTICE",
+        "--log-level",
+        "NOTICE",
+        "--retries",
+        "1",
+        "--low-level-retries",
+        "1",
+        "--contimeout",
+        "5s",
+        "--timeout",
+        "30s",
+        "--transfers",
+        str(p.transfers),
+        "--checkers",
+        str(p.checkers),
+        "--max-backlog",
+        "1000",
+    ]
+    if p.kind == TransferKind.MOVE:
+        # Whole-directory server moves bypass per-file combined reports. Keep
+        # both preview and execution on rclone's observable per-file path.
+        result += ["--disable", "DirMove"]
+    if run.preview:
+        result.append("--dry-run")
+    if p.kind == TransferKind.SYNC:
+        result += [
+            "--delete-after",
+            "--max-delete",
+            "-1" if run.preview else str(p.max_delete),
+        ]
+    if p.bandwidth:
+        result += ["--bwlimit", str(p.bandwidth) + "B"]
+    if p.checksum:
+        result.append("--checksum")
+    if backup:
+        # A distinct directory for every actual run retains previous versions.
+        result += ["--backup-dir", backup.rstrip("/\\") + "/" + run.run_id]
+    for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
+        for pattern in patterns:
+            result += [flag, pattern]
+    return result
+
+
+class TransferProcess:
+    """The worker owns lifecycle; two bounded drainers publish only typed counters.
+
+    Cancellation closes only this child's Windows Job, then awaits observed exit.
+    It cannot undo already committed remote writes. No raw diagnostics survive.
+    """
+
+    def __init__(self, context: LaunchContext, run: TransferRun) -> None:
+        self.context, self.run = context, run
+        self.process: subprocess.Popen[bytes] | None = None
+        self.tree: ProcessTree | None = None
+        self.lock = threading.Lock()
+        self.readers: list[threading.Thread] = []
+        self.issue = Issue.NONE
+        self.cancelled = False
+        self.started = time.monotonic()
+
+    def start(
+        self, source: str, destination: str, backup: str, cancel: threading.Event
+    ) -> None:
+        with verified_executable(self.context, cancel) as executable:
+            if cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
+            if (
+                observe(Path(self.context.binding.path))
+                != self.context.binding.observation
+            ):
+                raise OperationError(Issue.CONFIG_CONFLICT)
+            self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
+                [
+                    str(executable),
+                    *arguments(self.run, source, destination, backup),
+                    *config_arguments(
+                        Path(self.context.binding.path),
+                        self.context.binding.credential,
+                        directory=self.context.state_directory,
+                    ),
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                shell=False,
+                cwd=self.context.binding.cwd,
+                env=operation_environment(self.context.binding.location_context),
+                creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
+            )
+            try:
+                self.tree = ProcessTree(self.process.pid)
+            except Exception:
+                self.process.kill()
+                self.process.wait(timeout=3)
+                for stream in (self.process.stdout, self.process.stderr):
+                    if stream:
+                        stream.close()
+                raise
+        for stream, report in (
+            (self.process.stdout, True),
+            (self.process.stderr, False),
+        ):
+            if stream is None:
+                raise OperationError(Issue.TRANSFER_FAILED)
+            thread = threading.Thread(
+                target=self._read,
+                args=(stream, report),
+                name="transfer-report" if report else "transfer-stats",
+                daemon=True,
+            )
+            self.readers.append(thread)
+            thread.start()
+
+    def _read(self, stream: Any, report: bool) -> None:
+        try:
+            while line := stream.readline(65538):
+                if len(line) > 65536:
+                    self.issue = Issue.OUTPUT_LIMIT
+                    # Continue draining while the worker stops the owned child.
+                    continue
+                with self.lock:
+                    if report:
+                        key = {
+                            b"+ ": "added",
+                            b"* ": "changed",
+                            b"- ": "removed",
+                            b"= ": "matched",
+                            b"! ": "report_errors",
+                        }.get(line[:2])
+                        if key is None:
+                            self.issue = Issue.TRANSFER_FAILED
+                        else:
+                            self.run = replace(
+                                self.run,
+                                **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
+                            )
+                    else:
+                        try:
+                            raw = json.loads(line)
+                            if isinstance(raw, dict) and isinstance(
+                                cast(dict[str, Any], raw).get("stats"), dict
+                            ):
+                                self.run = replace(
+                                    self.run,
+                                    metrics=metrics(cast(dict[str, Any], raw)["stats"]),
+                                )
+                        except ValueError, TypeError, OverflowError, RecursionError:
+                            # Provider diagnostics may be non-JSON: discard them.
+                            pass
+        except OSError:
+            self.issue = Issue.TRANSFER_FAILED
+
+    def request_cancel(self) -> None:
+        if self.process is not None and self.process.poll() is None:
+            self.cancelled = True
+            with self.lock:
+                self.run = replace(self.run, state=TransferState.CANCELLING)
+            if self.tree:
+                self.tree.close()
+
+    def inspect(self) -> TransferRun:
+        process = self.process
+        if process is None:
+            raise OperationError(Issue.TRANSFER_FAILED)
+        if self.issue != Issue.NONE or time.monotonic() - self.started > 86400:
+            if self.issue == Issue.NONE:
+                self.issue = Issue.TIMEOUT
+            if self.tree:
+                self.tree.close()
+        code = process.poll()
+        if code is not None and self.tree:
+            self.tree.close()
+            self.tree = None
+        if code is None or any(t.is_alive() for t in self.readers):
+            with self.lock:
+                return self.run
+        for stream in (process.stdout, process.stderr):
+            if stream:
+                stream.close()
+        with self.lock:
+            issue = self.issue
+            if self.cancelled:
+                state, issue = TransferState.CANCELLED, Issue.CANCELLED
+            elif (
+                code != 0
+                or issue != Issue.NONE
+                or self.run.report_errors
+                or (self.run.metrics.errors or 0) > 0
+            ):
+                state, issue = (
+                    TransferState.FAILED,
+                    issue if issue != Issue.NONE else Issue.TRANSFER_FAILED,
+                )
+            else:
+                state = (
+                    TransferState.REVIEW
+                    if self.run.preview
+                    else TransferState.SUCCEEDED
+                )
+            self.run = replace(
+                self.run,
+                state=state,
+                exit_code=code,
+                issue=issue,
+                finished_at=datetime.now(UTC).isoformat(),
+            )
+            return self.run

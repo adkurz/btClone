@@ -1,0 +1,326 @@
+"""Real native EN/DE transfer workflows on the serialized application worker."""
+
+from dataclasses import replace
+from pprint import pformat
+
+import pytest
+import wx
+from native_focus_helpers import focus_state
+from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import native_mount as native_mount
+from test_native import pump
+
+from btclone.application.transfers import TransferService
+from btclone.domain.models import Language
+from btclone.domain.transfers import TransferState
+from btclone.infrastructure.localization import Translation
+from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfers_panel import detail_text, review_text
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
+    native_mount, monkeypatch
+):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    state.mounts.transfer_workloads = service.active
+    owner.transfers = ui = TransferController(owner, service)
+    state.read_on_worker(
+        lambda: (state.backend / "payload.txt").write_bytes(b"native transfer content")
+    )
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    ui.next_poll = float("inf")
+    ui.reload()
+    pump(app, lambda: not owner.busy and ui.loaded)
+    original_modal = TransferForm.ShowModal
+
+    def edited(dialog):
+        dialog.fields["name"].ChangeValue("native transfer")
+        dialog.fields["source"].ChangeValue(str(state.backend))
+        dialog.fields["destination"].ChangeValue(str(state.root / "transfer-output"))
+        dialog.fields["excludes"].ChangeValue("*.tmp")
+        focused = []
+
+        def save_focused():
+            focused.append((wx.Window.FindFocus(), focus_state(dialog.fields["name"])))
+            dialog.save()
+
+        wx.CallAfter(save_focused)
+        result = original_modal(dialog)
+        assert focused[0][0] == dialog.fields["name"], pformat(focused[0][1])
+        return result
+
+    monkeypatch.setattr(TransferForm, "ShowModal", edited)
+    ui.create()
+    pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
+    p = frame.transfers.rows[0]
+    assert state.read_on_worker(service.profiles) == (p,)
+    frame.transfers.table.Select(0)
+    frame.transfers.table.SetFocus()
+    app.Yield()
+    ui.preview()
+    pump(app, lambda: not owner.busy and ui.current is not None)
+    ui.next_poll = 0
+    pump(app, lambda: not owner.busy and ui.current.state == TransferState.REVIEW)
+    assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
+    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    reviews = []
+    monkeypatch.setattr(
+        "btclone.ui.transfer_controller.confirm_transfer",
+        lambda *args: reviews.append(args[2]) or False,
+    )
+    ui.start()
+    app.Yield()
+    assert reviews and ui.review_id
+    assert not service.active()
+    monkeypatch.setattr(
+        "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
+    )
+    ui.start()
+    pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
+    assert (
+        state.read_on_worker(
+            lambda: (state.root / "transfer-output" / "payload.txt").read_bytes()
+        )
+        == b"native transfer content"
+    )
+    assert not state.errors
+    assert wx.Window.FindFocus() == frame.transfers.table, pformat(
+        focus_state(frame.transfers.table)
+    )
+    assert len(frame.transfers.runs) == 2
+    captured = []
+    monkeypatch.setattr(
+        "btclone.ui.transfer_controller.show_details",
+        lambda *args: captured.append(args[-1]),
+    )
+    frame.transfers.history.Select(1)
+    frame.transfers.history.SetFocus()
+    ui.details()
+    assert captured and frame.transfers.runs[1].run_id in captured[-1]
+    # A real second read preserves complete profile settings; retry is a new
+    # preview and never silently replays the historical destructive operation.
+    assert state.read_on_worker(lambda: TransferService(state.config).profiles()) == (
+        p,
+    )
+    ui.next_poll = float("inf")
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_transfer_form_labels_saved_values_and_review(language):
+    from mnemonic_helpers import assert_unique_mnemonics, control_labels
+    from test_transfers import profile, run
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    parent.Show()
+    p = replace(
+        profile(),
+        includes=("*.txt",),
+        excludes=("secret/**",),
+        bandwidth=12345,
+        transfers=3,
+        checkers=5,
+        max_delete=7,
+        checksum=True,
+    )
+    dialog = TransferForm(parent, Translation(language), p.config_id, (), p)
+    try:
+        dialog.Show()
+        app.Yield()
+        assert dialog.collect() == p
+        assert_unique_mnemonics(control_labels(dialog))
+        for control in (
+            *dialog.fields.values(),
+            *dialog.locations.values(),
+            dialog.kind,
+            dialog.error,
+        ):
+            previous = control.GetPrevSibling()
+            assert isinstance(previous, wx.StaticText) and previous.GetLabel()
+        assert dialog.checksum.GetLabel()
+        r = run(profile=p, state=TransferState.REVIEW)
+        message = review_text(r, Translation(language).gettext)
+        assert "%(" not in message and r.run_id in message
+        assert Translation(language).gettext("Unknown") in detail_text(
+            r, Translation(language).gettext
+        )
+        dialog.fields["transfers"].ChangeValue("invalid")
+        dialog.save()
+        assert dialog.error.GetValue()
+    finally:
+        dialog.Destroy()
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("accept", [False, True])
+def test_native_selectable_review_has_cancel_default_and_restores_focus(
+    language, accept, monkeypatch
+):
+    from btclone.ui.transfer_review import confirm_transfer
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    focus = wx.Button(parent, label="fixture")
+    parent.Show()
+    focus.SetFocus()
+    app.Yield()
+    _ = Translation(language).gettext
+
+    def inspect(dialog):
+        fields = [
+            child for child in dialog.GetChildren() if isinstance(child, wx.TextCtrl)
+        ]
+        assert len(fields) == 1 and fields[0].GetValue() == "fixture review"
+        assert not fields[0].IsEditable()
+        assert isinstance(fields[0].GetPrevSibling(), wx.StaticText)
+        cancel = dialog.FindWindowById(wx.ID_CANCEL, dialog)
+        assert dialog.GetDefaultItem() == cancel
+        return wx.ID_YES if accept else wx.ID_CANCEL
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
+    try:
+        assert (
+            confirm_transfer(
+                parent, _("Review and start transfer"), "fixture review", _
+            )
+            is accept
+        )
+        assert wx.Window.FindFocus() == focus
+    finally:
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
+    from types import SimpleNamespace
+
+    from test_transfers import profile, run
+
+    from btclone.ui.frame import MainFrame
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    translation = Translation(language)
+    frame = MainFrame(translation, language)
+    p = profile()
+    owner = SimpleNamespace(
+        frame=frame,
+        _=translation.gettext,
+        busy=False,
+        closing=False,
+        remotes=SimpleNamespace(ready=True, config_id=p.config_id),
+    )
+    ui = TransferController(owner, SimpleNamespace(active=lambda: False))
+    ui.loaded = True
+    frame.transfers.render((p,), (run(profile=p),))
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    frame.Show()
+    app.Yield()
+    table = frame.transfers.table
+    table.Select(0)
+    table.Focus(0)
+    menus = []
+    monkeypatch.setattr(
+        table,
+        "PopupMenu",
+        lambda menu: menus.append(
+            [(item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()]
+        ),
+    )
+
+    def context(position):
+        event = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId(), position)
+        event.SetEventObject(table)
+        ui.context(event)
+
+    try:
+        context(wx.DefaultPosition)
+        context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
+        assert menus[0] == menus[1]
+        assert len(menus[0]) == len(frame.transfer_captions)
+        context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
+        assert menus[-1] == [(frame.transfer_captions["create"], True)]
+        assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
+    finally:
+        frame.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", [MOUNT_CASES[0]])
+def test_native_start_failure_refreshes_durable_history_without_f5(
+    native_mount, monkeypatch
+):
+    from btclone.domain.models import Issue, OperationError
+    from btclone.domain.transfers import Endpoint, TransferProfile
+
+    state, owner = native_mount, native_mount.owner
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    state.mounts.transfer_workloads = service.active
+    owner.transfers = ui = TransferController(owner, service)
+    state.read_on_worker(
+        lambda: (state.backend / "payload").write_bytes(b"start failure fixture")
+    )
+    p = TransferProfile.new(
+        state.read_on_worker(lambda: state.config.repository.active().config_id),
+        "failed start",
+        Endpoint(str(state.backend)),
+        Endpoint(str(state.root / "failed-output")),
+    )
+    state.read_on_worker(lambda: service.save(p))
+    ui.reload()
+    pump(state.app, lambda: ui.loaded and not owner.busy)
+    owner.frame.transfers.table.Select(0)
+    ui.preview()
+    pump(
+        state.app,
+        lambda: (
+            ui.current and ui.current.state == TransferState.REVIEW and not owner.busy
+        ),
+    )
+    monkeypatch.setattr(
+        "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
+    )
+
+    def failed_start(*args):
+        raise OperationError(Issue.CHECK_FAILED)
+
+    monkeypatch.setattr(
+        "btclone.infrastructure.transfer_process.TransferProcess.start", failed_start
+    )
+    ui.start()
+    pump(state.app, lambda: state.errors and not owner.busy)
+    assert state.errors == [Issue.CHECK_FAILED]
+    state.errors.clear()
+    pump(
+        state.app,
+        lambda: (
+            owner.frame.transfers.runs
+            and owner.frame.transfers.runs[0].state == TransferState.FAILED
+            and not owner.busy
+        ),
+    )
+    assert not service.active() and not ui.preparing and not ui.review_id
+    assert owner.frame.transfers.table.GetItemText(0, 2) == owner._(
+        "Failed / partial results possible"
+    )
+    assert not state.read_on_worker(lambda: (state.root / "failed-output").exists())
+    ui.next_poll = float("inf")

@@ -1,5 +1,22 @@
 # Changelog
 
+## Phase 9 transfers — 2026-10-22
+
+- Add real rclone copy, move and one-way sync with config/remote UUID profiles,
+  filters, bandwidth/concurrency limits, optional version backups and backend-aware
+  integrity comparisons in both configuration protection modes.
+- Require a real dry-run and explicit, expiring review before every execution.
+  Enforce conservative deletion limits, disjoint endpoints, owned-process
+  cancellation, workload locks, fresh retry and interrupted-run recovery.
+- Add native English/German Transfers menus, measured progress, selectable
+  review/details and bounded history. Keep external dependencies unbundled,
+  plaintext free of credential-store access and secrets out of diagnostics.
+- Record validation and remaining manual/release acceptance separately in
+  `docs/PHASE9_VALIDATION.md`. Scheduling and the first release remain Phase 10.
+- Require and lock virtualenv 21.14.9 for development tooling after the full
+  gate's dependency audit identified CVE-2026-113722 in 21.14.7. Record the
+  corrected audit and focused regression separately from that original exit.
+
 ## First release after Phase 10; Phase 8 accepted — 2026-10-21
 
 - Move the first release to version 1.0 after completion and release acceptance

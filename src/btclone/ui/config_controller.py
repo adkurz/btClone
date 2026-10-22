@@ -102,6 +102,8 @@ class ConfigurationController:
         self.owner.frame.config_status.set_text(self.view.status.text)
         if self.owner.remotes:
             self.owner.remotes.configuration_changed(view)
+        if hasattr(self.owner, "transfers") and self.owner.transfers:
+            self.owner.transfers.selection_changed()
         self.enable()
         if hasattr(self.owner, "desktop"):
             self.owner.desktop.configuration_loaded(view)

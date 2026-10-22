@@ -1,0 +1,547 @@
+"""Negative paths for transfer inputs, state retention, parsing and ownership."""
+
+import io
+import json
+import threading
+from contextlib import contextmanager
+from dataclasses import asdict, replace
+from datetime import UTC, datetime
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+
+from btclone.application import transfer_safety
+from btclone.application.transfers import TransferService
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferMetrics,
+    TransferProfile,
+    TransferRun,
+    TransferState,
+)
+from btclone.infrastructure import transfer_process
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.transfer_process import TransferProcess, arguments, metrics
+from btclone.infrastructure.transfer_store import TransferStore, decode
+
+
+def profile():
+    return TransferProfile.new(
+        str(uuid4()), "fixture", Endpoint("C:\\source"), Endpoint("C:\\destination")
+    )
+
+
+def run(**values):
+    return replace(
+        TransferRun(
+            str(uuid4()),
+            profile(),
+            TransferState.PREVIEWING,
+            datetime.now(UTC).isoformat(),
+        ),
+        **values,
+    )
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"name": ""},
+        {"name": "x\nprivate"},
+        {"profile_id": "invalid"},
+        {"profile_id": str(uuid4()).upper()},
+        {"kind": "sync"},
+        {"transfers": 0},
+        {"checkers": 33},
+        {"bandwidth": -1},
+        {"max_delete": True},
+        {"checksum": 1},
+        {"includes": ("x",) * 101},
+        {"excludes": ["x"]},
+        {"includes": ("x\n",)},
+        {"excludes": ("x" * 1025,)},
+        {"backup": Endpoint("versions", str(uuid4()))},
+    ],
+)
+def test_invalid_profile(values):
+    with pytest.raises((ValueError, TypeError)):
+        replace(profile(), **values)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "",
+        "relative",
+        "C:\\",
+        "C:\\x\\..\\y",
+        "C:\\x:secret",
+        "\\\\server\\share\\x",
+        "C:\\x\nprivate",
+    ],
+)
+def test_invalid_local_endpoint(path):
+    with pytest.raises(ValueError):
+        Endpoint(path)
+
+
+@pytest.mark.parametrize("path", ["/root", "../x", "x/../y", "a:b", "a\\b", "x\0y"])
+def test_invalid_remote_endpoint(path):
+    with pytest.raises(ValueError):
+        Endpoint(path, str(uuid4()))
+
+
+def test_equal_endpoints_and_malformed_counters():
+    p = profile()
+    with pytest.raises(ValueError):
+        replace(p, destination=p.source)
+    for kwargs in (
+        {"bytes": -1},
+        {"errors": True},
+        {"total": 2**64},
+        {"speed": float("nan")},
+        {"eta": "private"},
+    ):
+        with pytest.raises(ValueError):
+            TransferMetrics(**kwargs)
+    for kwargs in (
+        {"state": "running"},
+        {"preview": 1},
+        {"started_at": ""},
+        {"started_at": "2026-01-01"},
+        {"finished_at": "2026-01-01"},
+        {"exit_code": "secret"},
+        {"added": -1},
+    ):
+        with pytest.raises(ValueError):
+            run(**kwargs)
+
+
+def test_report_review_deletion_limit_and_no_snapshot_claim():
+    r = run(
+        profile=replace(profile(), kind=TransferKind.MOVE),
+        added=2,
+        changed=1,
+        matched=3,
+    )
+    assert r.source_removals == 6
+    assert run().source_removals == 0
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        r.require_review()
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        run(state=TransferState.REVIEW, report_errors=1).require_review()
+    r = run(
+        state=TransferState.REVIEW,
+        profile=replace(profile(), kind=TransferKind.SYNC),
+        removed=1,
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        r.require_review()
+    replace(r, profile=replace(r.profile, max_delete=1)).require_review()
+
+
+def test_scoped_typed_arguments_and_unknown_metrics():
+    r = run(
+        profile=replace(
+            profile(),
+            kind=TransferKind.SYNC,
+            bandwidth=1024,
+            checksum=True,
+            includes=("*.txt",),
+            excludes=("private/**",),
+        )
+    )
+    args = arguments(r, "source", "destination", "backup")
+    assert args[args.index("--max-delete") + 1] == "-1"
+    assert "--dry-run" in args and "--checksum" in args
+    assert args[args.index("--bwlimit") + 1] == "1024B"
+    assert args[args.index("--backup-dir") + 1] == "backup/" + r.run_id
+    assert "--include" in args and "--exclude" in args
+    actual = arguments(replace(r, preview=False), "s", "d", "")
+    assert "--dry-run" not in actual
+    assert actual[actual.index("--max-delete") + 1] == "0"
+    assert metrics({}) == TransferMetrics()
+    for invalid in (None, True, -1, "private", float("inf"), 2**1000):
+        assert metrics({"bytes": invalid, "speed": invalid}).bytes is None
+        assert metrics({"bytes": invalid, "speed": invalid}).speed is None
+    assert metrics({"bytes": 42, "speed": 1.5}).bytes == 42
+    move_args = arguments(
+        replace(r, profile=replace(r.profile, kind=TransferKind.MOVE)), "s", "d", ""
+    )
+    assert move_args[move_args.index("--disable") + 1] == "DirMove"
+
+
+def test_store_roundtrip_retention_and_restart_no_replay(workspace):
+    prepare_directory(workspace)
+    store = TransferStore(workspace)
+    p = profile()
+    store.save(p)
+    assert TransferStore(workspace).profiles() == (p,)
+    for _ in range(202):
+        store.record(run(profile=p))
+    assert len(store.history()) == 200
+    store.recover()
+    assert all(
+        r.state == TransferState.INTERRUPTED and r.issue == Issue.OUTCOME_UNKNOWN
+        for r in store.history()
+    )
+    complete = run(state=TransferState.SUCCEEDED, preview=False)
+    store.record(complete)
+    store.recover()
+    assert store.history()[0] == complete
+    review = run(state=TransferState.REVIEW)
+    store.record(review)
+    store.recover()
+    assert store.history()[0].state == TransferState.INTERRUPTED
+    store.delete(p.profile_id)
+    assert not store.profiles() and store.history()
+
+
+def test_storage_limits_reject_before_writing_and_preserve_unicode(workspace):
+    prepare_directory(workspace)
+    store = TransferStore(workspace)
+    p = replace(profile(), name="Übertragung 日本語", includes=("ä/*.txt",))
+    store.save(p)
+    r = run(profile=p)
+    store.record(r)
+    huge = replace(
+        p, includes=("日本語" * 340,) * 100, excludes=("日本語" * 340,) * 100
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        store.save(huge)
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        store.record(replace(r, profile=huge))
+    assert store.profiles() == (p,) and store.history() == (r,)
+    with pytest.raises(ValueError):
+        replace(p, name="\ud800")
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["invalid", "{}", "[]", "x" * 262145],
+    ids=["json", "object", "list", "oversize"],
+)
+def test_corrupt_transfer_metadata_fails_closed(value):
+    for is_run in (True, False):
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            decode(value, run=is_run)
+
+
+def test_store_corruption_schema_limits_and_id_mismatch(workspace):
+    prepare_directory(workspace)
+    store = TransferStore(workspace)
+    p = profile()
+    with store.connect() as db:
+        db.execute("PRAGMA user_version=2")
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        TransferStore(workspace)
+    with store.connect() as db:
+        db.execute("PRAGMA user_version=1")
+        db.execute(
+            "INSERT INTO profiles VALUES (?,?)", ("wrong", json.dumps(asdict(p)))
+        )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        store.profiles()
+    with store.connect() as db:
+        db.execute("DELETE FROM profiles")
+        for _i in range(128):
+            item = replace(p, profile_id=str(uuid4()))
+            db.execute(
+                "INSERT INTO profiles VALUES (?,?)",
+                (item.profile_id, json.dumps(asdict(item))),
+            )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+        store.save(p)
+    with store.connect() as db:
+        db.execute(
+            "INSERT INTO profiles VALUES (?,?)", (p.profile_id, json.dumps(asdict(p)))
+        )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        store.profiles()
+    with store.connect() as db:
+        db.execute(
+            "INSERT INTO history VALUES (?,?)", ("wrong", json.dumps(asdict(run())))
+        )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        store.history()
+    with (
+        pytest.raises(OperationError, match=Issue.STATE_STORAGE),
+        store.connect() as db,
+    ):
+        db.execute("invalid sql")
+
+
+def test_streams_discard_secret_diagnostics_and_bound_lines():
+    process = TransferProcess(SimpleNamespace(), run())
+    process._read(
+        io.BytesIO(b"+ private-file\n* changed\n- gone\n= matched\n! private error\n"),
+        True,
+    )
+    assert (
+        process.run.added,
+        process.run.changed,
+        process.run.removed,
+        process.run.matched,
+        process.run.report_errors,
+    ) == (1, 1, 1, 1, 1)
+    process._read(
+        io.BytesIO(b'not json\n[]\n{"stats":{"bytes":7},"password":"canary-secret"}\n'),
+        False,
+    )
+    assert process.run.metrics.bytes == 7
+    process._read(
+        io.BytesIO(b'{"provider":' + b"[" * 1100 + b"0" + b"]" * 1100 + b"}\n"), False
+    )
+    assert process.run.metrics.bytes == 7
+    assert "private" not in repr(process.run) and "canary-secret" not in repr(
+        process.run
+    )
+    process._read(io.BytesIO(b"x" * 70000 + b"\n"), False)
+    assert process.issue == Issue.OUTPUT_LIMIT
+    process._read(io.BytesIO(b"unrecognized\n"), True)
+    assert process.issue == Issue.TRANSFER_FAILED
+    stream = MagicMock()
+    stream.readline.side_effect = OSError("private")
+    process._read(stream, False)
+    assert process.issue == Issue.TRANSFER_FAILED
+
+
+@pytest.mark.parametrize(
+    "case,expected",
+    [
+        ("success", TransferState.SUCCEEDED),
+        ("preview", TransferState.REVIEW),
+        ("failure", TransferState.FAILED),
+        ("cancel", TransferState.CANCELLED),
+        ("timeout", TransferState.FAILED),
+        ("reports", TransferState.FAILED),
+        ("counters", TransferState.FAILED),
+    ],
+)
+def test_process_observed_terminal_states(case, expected):
+    process = TransferProcess(SimpleNamespace(), run(preview=case == "preview"))
+    process.process = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
+    process.process.poll.return_value = 2 if case == "failure" else 0
+    process.tree = MagicMock()
+    if case == "cancel":
+        process.process.poll.return_value = None
+        process.request_cancel()
+        assert process.run.state == TransferState.CANCELLING
+        process.process.poll.return_value = 0
+    if case == "timeout":
+        process.started -= 86401
+    if case == "reports":
+        process.run = replace(process.run, report_errors=1)
+    if case == "counters":
+        process.run = replace(process.run, metrics=TransferMetrics(errors=1))
+    assert process.inspect().state == expected
+    assert process.tree is None
+
+
+def test_process_running_and_start_failure_ownership(monkeypatch):
+    process = TransferProcess(SimpleNamespace(), run())
+    with pytest.raises(OperationError):
+        process.inspect()
+    process.request_cancel()
+    child = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
+    child.poll.return_value = None
+    process.process = child
+    assert process.inspect().state == TransferState.PREVIEWING
+    process.readers = [SimpleNamespace(is_alive=lambda: True)]
+    child.poll.return_value = 0
+    assert process.inspect().state == TransferState.PREVIEWING
+
+    @contextmanager
+    def executable(context, cancel):
+        yield Path("C:/rclone.exe")
+
+    monkeypatch.setattr(transfer_process, "verified_executable", executable)
+    monkeypatch.setattr(transfer_process, "config_arguments", lambda *a, **k: ())
+    monkeypatch.setattr(transfer_process, "observe", lambda path: "observed")
+    monkeypatch.setattr(transfer_process, "operation_environment", lambda c: {})
+    monkeypatch.setattr(transfer_process.subprocess, "Popen", lambda *a, **k: child)
+    monkeypatch.setattr(
+        transfer_process,
+        "ProcessTree",
+        MagicMock(side_effect=OperationError(Issue.CHECK_FAILED)),
+    )
+    process = TransferProcess(
+        SimpleNamespace(
+            binding=SimpleNamespace(
+                path="C:/config",
+                credential=None,
+                cwd="C:/",
+                location_context=(),
+                observation="observed",
+            ),
+            state_directory="C:/state",
+        ),
+        run(),
+    )
+    with pytest.raises(OperationError):
+        process.start("s", "d", "", threading.Event())
+    child.kill.assert_called_once()
+    child.wait.assert_called_once()
+    assert child.stdout.closed and child.stderr.closed
+
+
+def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypatch):
+    prepare_directory(workspace)
+    config = SimpleNamespace(
+        repository=SimpleNamespace(directory=workspace),
+        workloads=lambda: False,
+        remote_referenced=lambda c, r: False,
+        cancel=threading.Event(),
+    )
+    monkeypatch.setattr(
+        "btclone.application.transfers.RemoteService", lambda c: SimpleNamespace()
+    )
+    service = TransferService(config)
+    assert service.poll() is None and service.take_configuration_view() is None
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        service.profile("missing")
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        service.execute("missing", confirmed=True)
+    prepared = SimpleNamespace(context=SimpleNamespace())
+    monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
+    p = profile()
+    service.save(p)
+    assert config.remote_referenced(p.config_id, "unrelated") is False
+    remote = Endpoint("", str(uuid4()))
+    service.save(replace(p, destination=remote))
+    assert config.remote_referenced(p.config_id, remote.remote_id)
+    service.save(p)
+    service.review = run(profile=p, state=TransferState.REVIEW), prepared, -1000000
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        service.execute(service.review[0].run_id, confirmed=True)
+    service.launching = True
+    assert config.workloads()
+    for operation in (
+        lambda: service.save(p),
+        lambda: service.delete(p.profile_id),
+        lambda: service.preview(p.profile_id),
+    ):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+            operation()
+    service.launching = False
+    service.cancel.set()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        service.preview(p.profile_id, reset_cancel=False)
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        service._launch(p, prepared, preview=True)
+    service.cancel.clear()
+    config.cancel.set()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        service._launch(p, prepared, preview=True)
+    config.cancel.clear()
+    prepared.context = SimpleNamespace(binding=SimpleNamespace(path="C:/config"))
+    prepared.source, prepared.destination, prepared.backup = "s", "d", ""
+    fake = SimpleNamespace(
+        process=None, start=MagicMock(side_effect=OperationError(Issue.HASH))
+    )
+    monkeypatch.setattr(
+        "btclone.application.transfers.TransferProcess", lambda *a: fake
+    )
+    with pytest.raises(OperationError, match=Issue.HASH):
+        service.preview(p.profile_id)
+    assert not service.active() and service.history()[0].state == TransferState.FAILED
+    fake.process = MagicMock()
+    fake.process.poll.return_value = None
+    fake.request_cancel = MagicMock()
+    with pytest.raises(OperationError):
+        service.preview(p.profile_id)
+    assert service.active()
+    fake.request_cancel.assert_called_once()
+    service.process = None
+    service.delete(p.profile_id)
+    assert not service.profiles()
+
+
+def test_local_path_protection_and_native_failures(workspace, monkeypatch):
+    prepare_directory(workspace)
+    assert transfer_safety.overlap("C:/one", "c:\\ONE\\two")
+    assert not transfer_safety.overlap("C:/one", "C:/ones")
+    assert transfer_safety.overlap("", "subdir")
+    assert transfer_safety.overlap("a/../subdir", "subdir/child")
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        transfer_safety.local_path(str(workspace), (str(workspace / "state"),))
+    leaf = workspace / "file"
+    write_private(leaf, b"fixture")
+    with pytest.raises(OperationError):
+        transfer_safety.local_path(str(leaf), ())
+    monkeypatch.setattr(
+        Path,
+        "lstat",
+        lambda *a, **k: SimpleNamespace(st_file_attributes=0x400, st_mode=0x4000),
+    )
+    with pytest.raises(OperationError):
+        transfer_safety.local_path(str(workspace), ())
+    monkeypatch.setattr(
+        Path, "lstat", MagicMock(side_effect=PermissionError("private"))
+    )
+    with pytest.raises(OperationError):
+        transfer_safety.local_path(str(workspace), ())
+
+
+def test_real_junction_and_dangling_parent_are_rejected_before_following(workspace):
+    import struct
+
+    import win32con
+    import win32file
+    import winioctlcon
+
+    prepare_directory(workspace)
+    target, link = workspace / "target", workspace / "junction"
+    target.mkdir()
+    link.mkdir()
+    substitute = ("\\??\\" + str(target) + "\0").encode("utf-16-le")
+    display = (str(target) + "\0").encode("utf-16-le")
+    data = (
+        struct.pack(
+            "<LHHHHHH",
+            0xA0000003,
+            8 + len(substitute) + len(display),
+            0,
+            0,
+            len(substitute) - 2,
+            len(substitute),
+            len(display) - 2,
+        )
+        + substitute
+        + display
+    )
+    handle = win32file.CreateFile(
+        str(link),
+        win32con.GENERIC_WRITE,
+        7,
+        None,
+        win32con.OPEN_EXISTING,
+        win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000,
+        None,
+    )
+    try:
+        win32file.DeviceIoControl(
+            handle, winioctlcon.FSCTL_SET_REPARSE_POINT, data, None
+        )
+    finally:
+        handle.Close()
+    try:
+        assert link.is_junction()
+        assert link.lstat().st_file_attributes & 0x400
+        assert not link.stat().st_file_attributes & 0x400
+        for path in (link, link / "future"):
+            with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+                transfer_safety.local_path(str(path), ())
+        target.rmdir()
+        assert not link.exists()
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            transfer_safety.local_path(str(link / "future"), ())
+    finally:
+        if link.is_junction():
+            link.rmdir()

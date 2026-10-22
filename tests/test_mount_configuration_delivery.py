@@ -49,6 +49,7 @@ def test_final_stop_delivers_configuration_before_continuation_or_error(
     monkeypatch.setattr("btclone.ui.controller.record", lambda *args: None)
     delivered = []
     owner = Controller.__new__(Controller)
+    owner.transfers = None
     owner.busy = owner.background = owner.closing = False
     owner._ = lambda text: text
     owner._enable = lambda enabled: None

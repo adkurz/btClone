@@ -1029,6 +1029,10 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 
 **Priority:** P2. **Prerequisite:** accepted Phase 8 (confirmed by the user on 2026-10-21). This is required development before the first release, not post-release work.
 
+**Status:** Implementation complete — acceptance pending (2026-10-22). See
+[verification and remaining acceptance](PHASE9_VALIDATION.md). Phase 10 is not
+started by this implementation.
+
 **Working outcome:** real copy, move, and one-way sync jobs can be prepared, reviewed, executed, monitored, cancelled, and inspected afterward.
 
 **Implement as one phase:**

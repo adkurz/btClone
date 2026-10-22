@@ -11,6 +11,7 @@ from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
 from btclone.ui.summary import Summary
+from btclone.ui.transfers_panel import TransfersPanel
 
 
 class MainFrame(wx.Frame):
@@ -36,6 +37,8 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
         self.mounts = MountsPanel(self.notebook, translation)
         self.notebook.InsertPage(1, self.mounts, _("Mounts"))
+        self.transfers = TransfersPanel(self.notebook, translation)
+        self.notebook.InsertPage(2, self.transfers, _("Transfers"))
         self.actions: dict[str, int] = {}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
@@ -44,6 +47,20 @@ class MainFrame(wx.Frame):
         view_menu = wx.Menu()
         remote_menu = wx.Menu()
         mount_menu = wx.Menu()
+        transfer_menu = wx.Menu()
+        self.transfer_captions = {
+            "create": _("&Add transfer..."),
+            "edit": _("&Edit transfer..."),
+            "delete": _("&Remove profile..."),
+            "preview": _("&Preview / retry..."),
+            "start": _("Review and &start..."),
+            "cancel": _("&Cancel transfer"),
+            "details": _("Transfer &details..."),
+        }
+        for key, caption in self.transfer_captions.items():
+            self.actions["transfer_" + key] = transfer_menu.Append(
+                wx.ID_ANY, caption
+            ).GetId()
         self.mount_captions = {
             "create": _("&Add mount...\tCtrl+M"),
             "edit": _("&Edit..."),
@@ -101,6 +118,7 @@ class MainFrame(wx.Frame):
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))
         menu_bar.Append(mount_menu, _("&Mount"))
+        menu_bar.Append(transfer_menu, _("Tra&nsfer"))
         menu_bar.Append(view_menu, _("&View"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))

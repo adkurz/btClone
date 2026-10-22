@@ -24,6 +24,7 @@ def test_truncated_catalog_startup_falls_back_and_records_diagnostic(
     code = """
 import locale
 import sys
+import wx
 from pathlib import Path
 from unittest.mock import patch
 import btclone.main as entry
@@ -42,7 +43,12 @@ frames = []
 def frame(translation, language):
     assert translation.language == 'en' and translation.catalog_failed
     value = original_frame(translation, language)
-    assert value.notebook.GetPageText(value.notebook.FindPage(value.preferences)) == 'Preferences'
+    assert isinstance(value.preferences_window, wx.Dialog)
+    assert value.preferences_window.GetParent() == value
+    assert value.preferences_window.GetTitle() == 'Preferences'
+    assert not value.preferences_window.IsShown()
+    assert value.notebook.FindPage(value.preferences_window) == wx.NOT_FOUND
+    assert [value.notebook.GetPageText(i) for i in range(value.notebook.GetPageCount())] == ['Remotes', 'Mounts', 'Transfers', 'Overview', 'Activity']
     frames.append(value)
     return value
 entry.MainFrame = frame

@@ -1,5 +1,25 @@
 # Verification
 
+## Phase 9 transfers
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/phase9-next
+```
+
+The unchanged full gate is required for final phase evidence. The quick selection
+is development feedback. Real rclone tests cover every configuration source and
+protection pair, local/remote directions, moves, destructive sync limits, version
+backups, filters, Crypt/WebDAV, unavailable counters, network failure, cancellation,
+credentials and stale previews. Native EN/DE cases use the real serialized worker;
+context/review/label/mnemonic tests supplement the source/protection matrix.
+Package smoke includes `verify_transfer_package.py`, which drives the actual
+packaged menus against isolated UUID-owned fixtures. It neither adds an automatic
+production transfer command nor changes production state. Details, results and
+separate physical screen-reader/live-provider acceptance are recorded in
+[Phase 9 evidence](PHASE9_VALIDATION.md).
+
 ## Global window shortcut
 
 For localized shortcut key names:

@@ -252,9 +252,14 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
-    assert owner.frame.notebook.GetPageCount() == 4
+    assert owner.frame.notebook.GetPageCount() == 5
     assert owner.frame.notebook.FindPage(view) == wx.NOT_FOUND
-    tools = owner.frame.GetMenuBar().GetMenu(4)
+    menu_bar = owner.frame.GetMenuBar()
+    tools = next(
+        menu_bar.GetMenu(i)
+        for i in range(menu_bar.GetMenuCount())
+        if menu_bar.GetMenu(i).FindItemById(owner.frame.actions["preferences"])
+    )
     item = tools.FindItemById(owner.frame.actions["preferences"])
     assert item.GetItemLabel().endswith("...\tCtrl+,")
 

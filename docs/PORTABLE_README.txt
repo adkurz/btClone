@@ -29,6 +29,14 @@ Relative backend key paths and login environment may need review. Changed defaul
 configurations never silently replace an approved source. Explicit file selection
 can pin configurations whose RCLONE_CONFIG exists only in a terminal session.
 
+Transfers supports real directory copy, move and one-way sync. Stop mounts first,
+then create a transfer profile and run Preview before Review and start. Copy can
+overwrite; move removes source files; sync can delete destination-only files and
+defaults to zero allowed deletions. A preview is not a snapshot. Cancellation
+cannot undo completed changes. Interrupted transfers never restart automatically.
+Review progress and history in Transfers. Exit waits for an active transfer to
+stop. Scheduling is not included in this development milestone.
+
 The build-environment SBOM includes development tools; it is not a shipped-module
 inventory. release-manifest.json hashes every shipped file except itself. The ZIP
 checksum detects corruption; it is not a publisher signature.
@@ -66,6 +74,17 @@ unverschlüsselte Konfiguration benötigt keine Entsperr-Zugangsdaten. Relative
 Schlüsselpfade und die Umgebung bei der Anmeldung müssen eventuell geprüft werden.
 Geänderte Standardquellen werden niemals stillschweigend übernommen. Eine explizite
 Dateiauswahl kann eine nur in der Terminalumgebung festgelegte Datei fest zuordnen.
+
+Übertragungen unterstützt Kopieren, Verschieben und einseitiges Synchronisieren
+von Verzeichnisinhalten. Zuerst Laufwerke aushängen, dann ein Übertragungsprofil
+anlegen und vor Prüfen und starten eine Vorschau ausführen. Kopieren kann Dateien
+überschreiben, Verschieben entfernt Quelldateien und Synchronisieren kann nur am
+Ziel vorhandene Dateien löschen. Standardmäßig sind keine Löschungen erlaubt.
+Eine Vorschau ist keine Momentaufnahme. Ein Abbruch macht abgeschlossene
+Änderungen nicht rückgängig. Unterbrochene Übertragungen starten niemals automatisch
+erneut. Fortschritt und Verlauf stehen unter Übertragungen. Beenden wartet auf
+das Ende aktiver Übertragungen. Zeitplanung ist in diesem Entwicklungsstand nicht
+enthalten.
 
 Die SBOM beschreibt auch Entwicklungswerkzeuge. release-manifest.json enthält
 Prüfsummen der ausgelieferten Dateien außer sich selbst. Die ZIP-Prüfsumme erkennt

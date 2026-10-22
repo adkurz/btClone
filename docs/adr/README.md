@@ -10,6 +10,7 @@
 - [0006: Real mounts and conservative stopping](0006-real-mounts.md)
 - [0007: Bounded mount recovery and coordinated configuration maintenance](0007-mount-resilience.md)
 - [0008: Desktop lifetime, login mounts and reviewable Activity](0008-desktop-integration.md)
+- [0009: Explicitly reviewed rclone directory transfers](0009-transfers.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

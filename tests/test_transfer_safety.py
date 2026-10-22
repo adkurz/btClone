@@ -1,0 +1,140 @@
+"""Untrusted remote graphs and stale identities cannot redirect transfers."""
+
+from dataclasses import replace
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+
+from btclone.application import transfer_safety
+from btclone.application.transfer_safety import prepare
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import Endpoint, TransferProfile
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.paths import prepare_directory
+
+
+@pytest.fixture
+def safety(workspace, monkeypatch):
+    prepare_directory(workspace)
+    (workspace / "src").mkdir()
+    config = workspace / "config.conf"
+    write_private(config, b"fixture")
+    observation = object()
+    binding = SimpleNamespace(
+        config_id=str(uuid4()),
+        cwd=str(workspace),
+        path=str(config),
+        observation=observation,
+    )
+    rows = tuple(
+        SimpleNamespace(remote_id=str(uuid4()), name=name)
+        for name in ("first", "second", "wrapped")
+    )
+    definitions = {
+        "first": {"type": "webdav", "url": "http://127.0.0.1/first"},
+        "second": {"type": "webdav", "url": "http://127.0.0.1/second"},
+        "wrapped": {"type": "crypt", "remote": "first:encrypted"},
+    }
+    providers = tuple(
+        SimpleNamespace(name=name, virtual=name in {"crypt", "alias", "chunker"})
+        for name in ("webdav", "crypt", "alias", "chunker", "local", "sftp")
+    )
+    service = SimpleNamespace(
+        private_directory=workspace / "private", context=lambda b: b
+    )
+    remotes = SimpleNamespace(
+        snapshot=lambda: (binding, definitions, rows),
+        registry=lambda b: providers,
+        repository=SimpleNamespace(directory=workspace / "state"),
+        service=service,
+        selected=lambda *a: None,
+    )
+    p = TransferProfile.new(
+        binding.config_id,
+        "safe",
+        Endpoint("subdir", rows[0].remote_id),
+        Endpoint("destination", rows[1].remote_id),
+    )
+    monkeypatch.setattr(transfer_safety, "observe", lambda p: observation)
+    return remotes, p, definitions, rows, workspace
+
+
+def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
+    remotes, p, definitions, rows, root = safety
+    assert prepare(remotes, p).source == "first:subdir"
+    assert prepare(remotes, p).destination == "second:destination"
+    local = replace(p, source=Endpoint(str(root / "src")))
+    assert prepare(remotes, local).source == str(root / "src")
+    with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
+        prepare(remotes, replace(p, config_id=str(uuid4())))
+    with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
+        prepare(remotes, replace(p, source=Endpoint("", str(uuid4()))))
+    definitions["first"]["password_command"] = "private-command"
+    with pytest.raises(OperationError, match=Issue.REMOTE_UNSUPPORTED):
+        prepare(remotes, p)
+    definitions["first"] = {"type": "sftp"}
+    with pytest.raises(OperationError, match=Issue.REMOTE_INPUT):
+        prepare(remotes, p)
+    definitions["first"] = {"type": "unknown"}
+    with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
+        prepare(remotes, p)
+
+
+def test_canonical_alias_local_paths_backups_and_config_changes(safety, monkeypatch):
+    remotes, p, definitions, rows, root = safety
+    definitions["first"] = {"type": "local"}
+    p = replace(p, source=Endpoint("src", rows[0].remote_id))
+    assert prepare(remotes, p).source == "first:src"
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, replace(p, source=Endpoint("missing", rows[0].remote_id)))
+    definitions["first"] = {"type": "alias", "remote": str(root / "src")}
+    assert (
+        prepare(remotes, replace(p, source=Endpoint("", rows[0].remote_id))).source
+        == "first:"
+    )
+    definitions["wrapped"] = {"type": "alias", "remote": "first:"}
+    assert (
+        prepare(remotes, replace(p, source=Endpoint("", rows[2].remote_id))).source
+        == "wrapped:"
+    )
+    backup = replace(
+        p,
+        source=Endpoint("", rows[0].remote_id),
+        backup=Endpoint("versions", rows[1].remote_id),
+    )
+    assert prepare(remotes, backup).backup == "second:versions"
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(
+            remotes,
+            replace(backup, backup=Endpoint("destination/versions", rows[1].remote_id)),
+        )
+    monkeypatch.setattr(transfer_safety, "observe", lambda p: object())
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        prepare(remotes, backup)
+
+
+def test_same_underlying_backend_and_crypt_collision_fail_closed(safety):
+    remotes, p, definitions, rows, _ = safety
+    definitions["second"] = dict(definitions["first"])
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(
+            remotes, replace(p, destination=Endpoint("subdir/child", rows[1].remote_id))
+        )
+    # Wrapper filename transformations prevent reliable lexical disjointness.
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(
+            remotes,
+            replace(
+                p,
+                source=Endpoint("unrelated", rows[2].remote_id),
+                destination=Endpoint("encrypted/anywhere", rows[1].remote_id),
+            ),
+        )
+    p = replace(
+        p,
+        destination=Endpoint("other", rows[1].remote_id),
+        backup=Endpoint("subdir/versions", rows[1].remote_id),
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, p)

@@ -71,5 +71,9 @@ patch = ["subprocess"]
 
 [tool.uv]
 # GHSA-6q48-6c7w-9gw2: do not resolve the compromised emSign trust anchor.
-constraint-dependencies = ["certifi>=2026.10.19"]
+constraint-dependencies = [
+    "certifi>=2026.10.19",
+    # CVE-2026-113722: require a patched pre-commit environment builder.
+    "virtualenv>=21.14.9",
+]
 required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]

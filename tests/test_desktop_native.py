@@ -41,7 +41,14 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     try:
         assert tray.installed, "A real Windows notification area is required"
         assert "diagnostics" not in frame.actions
-        tools = frame.GetMenuBar().GetMenu(4)
+        menu_bar = frame.GetMenuBar()
+        tools_index = next(
+            i
+            for i in range(menu_bar.GetMenuCount())
+            if menu_bar.GetMenu(i).FindItemById(frame.actions["installations"])
+        )
+        assert menu_bar.GetMenuLabel(tools_index) == frame.translation.gettext("&Tools")
+        tools = menu_bar.GetMenu(tools_index)
         assert [item.GetId() for item in tools.GetMenuItems()] == [
             frame.actions[key]
             for key in ("installations", "configuration", "refresh", "preferences")

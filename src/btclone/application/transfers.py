@@ -1,0 +1,177 @@
+"""Serialized real transfers: mandatory fresh review, explicit starts and retry."""
+
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from btclone.application.configurations import ConfigBindingService
+from btclone.application.remotes import RemoteService
+from btclone.application.transfer_safety import PreparedTransfer, prepare
+from btclone.domain.configuration import ConfigView
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import TransferProfile, TransferRun, TransferState
+from btclone.infrastructure.transfer_process import TransferProcess
+from btclone.infrastructure.transfer_store import TransferStore
+
+
+class TransferService:
+    """One transfer at a time; mounts and transfers reserve configuration writers.
+
+    Explicit review tokens live only in this session. Restarts preserve history
+    without resuming destructive work or following a changed default source.
+    """
+
+    def __init__(self, configurations: ConfigBindingService) -> None:
+        self.configurations = configurations
+        self.remotes = RemoteService(configurations)
+        self.store = TransferStore(configurations.repository.directory)
+        self.store.recover()
+        self.process: TransferProcess | None = None
+        self.launching = False
+        self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
+        self.cancel = threading.Event()
+        self.configuration_view: ConfigView | None = None
+        previous_workloads = configurations.workloads
+        previous_referenced = configurations.remote_referenced
+        self.other_workloads: Callable[[], bool] = previous_workloads
+        configurations.workloads = lambda: self.active() or previous_workloads()
+        configurations.remote_referenced = lambda config, remote: (
+            previous_referenced(config, remote)
+            or any(
+                p.config_id == config
+                and remote
+                in {e.remote_id for e in (p.source, p.destination, p.backup) if e}
+                for p in self.profiles()
+            )
+        )
+
+    def active(self) -> bool:
+        return self.launching or self.process is not None
+
+    def profiles(self) -> tuple[TransferProfile, ...]:
+        return self.store.profiles()
+
+    def history(self) -> tuple[TransferRun, ...]:
+        return self.store.history()
+
+    def take_configuration_view(self) -> ConfigView | None:
+        view, self.configuration_view = self.configuration_view, None
+        return view
+
+    def profile(self, identity: str) -> TransferProfile:
+        found = next((p for p in self.profiles() if p.profile_id == identity), None)
+        if found is None:
+            raise OperationError(Issue.TRANSFER_INPUT)
+        return found
+
+    def idle(self) -> None:
+        if self.active() or self.other_workloads():
+            raise OperationError(Issue.TRANSFER_BUSY)
+
+    def save(self, profile: TransferProfile) -> None:
+        self.idle()
+        prepare(self.remotes, profile)
+        self.store.save(profile)
+        self.review = None
+
+    def delete(self, identity: str) -> None:
+        self.idle()
+        self.store.delete(identity)
+        self.review = None
+
+    def preview(self, identity: str, *, reset_cancel: bool = True) -> TransferRun:
+        self.idle()
+        self.review = None
+        if reset_cancel:
+            self.cancel.clear()
+        self.launching = True
+        try:
+            profile = self.profile(identity)
+            prepared = prepare(self.remotes, profile)
+            return self._launch(profile, prepared, preview=True)
+        finally:
+            self.launching = False
+
+    def execute(self, run_id: str, *, confirmed: bool = False) -> TransferRun:
+        self.idle()
+        review, self.review = self.review, None
+        if (
+            review is None
+            or not confirmed
+            or review[0].run_id != run_id
+            or time.monotonic() - review[2] > 300
+        ):
+            raise OperationError(Issue.TRANSFER_REVIEW)
+        run, previous, _ = review
+        run.require_review()
+        self.launching = True
+        try:
+            profile = self.profile(run.profile.profile_id)
+            prepared = prepare(self.remotes, profile)
+            if profile != run.profile or prepared != previous:
+                raise OperationError(Issue.TRANSFER_REVIEW)
+            return self._launch(profile, prepared, preview=False)
+        finally:
+            self.launching = False
+
+    def _launch(
+        self, profile: TransferProfile, prepared: PreparedTransfer, *, preview: bool
+    ) -> TransferRun:
+        if self.cancel.is_set() or self.configurations.cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
+        run = TransferRun(
+            str(uuid4()),
+            profile,
+            TransferState.PREVIEWING if preview else TransferState.RUNNING,
+            datetime.now(UTC).isoformat(),
+            preview=preview,
+            source=prepared.source,
+            destination=prepared.destination,
+            config_path=prepared.context.binding.path,
+        )
+        self.store.record(run)  # Durable intent always precedes a mutating child.
+        process = TransferProcess(prepared.context, run)
+        self.process = process
+        try:
+            process.start(
+                prepared.source, prepared.destination, prepared.backup, self.cancel
+            )
+        except Exception:
+            if process.process is not None and process.process.poll() is None:
+                process.request_cancel()
+                # Keep ownership if native teardown is still pending.
+            else:
+                self.process = None
+            self.store.record(
+                replace(
+                    run,
+                    state=TransferState.FAILED,
+                    issue=Issue.TRANSFER_FAILED,
+                    finished_at=datetime.now(UTC).isoformat(),
+                )
+            )
+            raise
+        return run
+
+    def poll(self) -> TransferRun | None:
+        process = self.process
+        if process is None:
+            return None
+        if self.cancel.is_set():
+            process.request_cancel()
+        run = process.inspect()
+        self.store.record(run)
+        if not run.state.active:
+            self.process = None
+            if run.state == TransferState.REVIEW:
+                # Keep the exact immutable launch context from this preview.
+                self.review = run, prepare(self.remotes, run.profile), time.monotonic()
+                if self.review[1].context != process.context:
+                    self.review = None
+                    raise OperationError(Issue.TRANSFER_REVIEW)
+            if not run.preview:
+                self.configuration_view = self.configurations.reload()
+        return run

@@ -16,6 +16,7 @@ from btclone.application.login_mounts import LoginResult
 from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
 from btclone.application.services import PreferencesService
+from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import (
     Assessment,
@@ -42,6 +43,7 @@ from btclone.ui.installation_controller import InstallationController
 from btclone.ui.messages import activity_text, issue_text, state_text
 from btclone.ui.mount_controller import MountController
 from btclone.ui.remote_controller import RemoteController
+from btclone.ui.transfer_controller import TransferController
 
 T = TypeVar("T")
 
@@ -60,6 +62,7 @@ class Controller:
         mounts: MountService | None = None,
         registration: LoginRegistration | None = None,
         login: bool = False,
+        transfers: TransferService | None = None,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
@@ -153,6 +156,10 @@ class Controller:
             for key in frame.mount_captions:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
         self.desktop = DesktopIntegration(self, registration, login)
+        self.transfers = TransferController(self, transfers) if transfers else None
+        if not self.transfers:
+            for key in frame.transfer_captions:
+                frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""
@@ -276,7 +283,11 @@ class Controller:
                         self.events.append(event)
                     if failed is not None:
                         failed(issue)
-                    if background and self.mounts:
+                    if background and code == "transfer":
+                        # Transfer polling keeps failures in its reviewable native
+                        # status/history instead of reopening a modal every tick.
+                        pass
+                    elif background and self.mounts:
                         self.mounts.loaded = True
                         self.frame.mounts.status.set_text(issue_text(issue, self._))
                     else:
@@ -285,6 +296,10 @@ class Controller:
             configuration_view = (
                 self.mounts.service.take_configuration_view() if self.mounts else None
             )
+            if self.transfers:
+                transfer_view = self.transfers.service.take_configuration_view()
+                if transfer_view is not None:
+                    configuration_view = transfer_view
             operation_delivery = deliver
 
             def deliver_with_configuration() -> None:
@@ -305,6 +320,8 @@ class Controller:
             self.installations.poll()
         if self.mounts and not self.closing:
             self.mounts.poll()
+        if self.transfers and not self.closing:
+            self.transfers.poll()
         try:
             callback = self.results.get_nowait()
         except queue.Empty:
@@ -338,8 +355,16 @@ class Controller:
             self.remotes.enable()
         if self.mounts:
             self.mounts.enable()
+        if self.transfers:
+            self.transfers.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
+        if (
+            self.transfers
+            and self.frame.notebook.GetCurrentPage() == self.frame.transfers
+        ):
+            self.transfers.reload()
+            return
         if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
             self.mounts.reload()
             return
@@ -572,6 +597,12 @@ class Controller:
             focus.SetFocus()
 
     def help(self, event: wx.Event) -> None:
+        if (
+            self.transfers
+            and self.frame.notebook.GetCurrentPage() == self.frame.transfers
+        ):
+            self.transfers.help()
+            return
         if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
             self.mounts.help()
             return
@@ -600,6 +631,10 @@ class Controller:
             and self.desktop.hide()
         ):
             event.Veto()
+            return
+        if self.transfers and not self.transfers.request_exit():
+            if event.CanVeto():
+                event.Veto()
             return
         if self.mounts and not self.mounts.request_exit():
             if event.CanVeto():

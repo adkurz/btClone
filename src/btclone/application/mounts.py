@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -63,6 +63,7 @@ class MountService:
         self.polling: dict[str, bool | None] = {}
         self._configuration_view: ConfigView | None = None
         self._launches = 0
+        self.transfer_workloads: Callable[[], bool] = lambda: False
         self.supervisor = MountSupervisor(self)
         configurations.workloads = self.active
         configurations.remote_referenced = lambda config, remote: any(
@@ -206,6 +207,8 @@ class MountService:
     ) -> MountObservation:
         if reset_cancel:
             self.cancel.clear()
+        if self.transfer_workloads():
+            raise OperationError(Issue.TRANSFER_BUSY)
         unelevated()
         if len(self.processes) >= 8 or identity in self.processes:
             raise OperationError(Issue.MOUNT_BUSY)

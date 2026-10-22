@@ -220,7 +220,7 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "btClone",
-        "phase": 8,
+        "phase": 9,
         "release_target": "1.0",
         "release_acceptance": "pending",
         "packager": {
@@ -323,6 +323,9 @@ def main() -> int:
         from verify_desktop_package import verify as verify_desktop
 
         evidence["desktop_smoke_evidence"] = str(verify_desktop(directory))
+        from verify_transfer_package import verify as verify_transfers
+
+        evidence["transfer_smoke_evidence"] = str(verify_transfers(directory))
     evidence["portable_zip"] = str(
         create_portable(directory, output / "btClone-1.0-candidate-windows-x64.zip")
     )

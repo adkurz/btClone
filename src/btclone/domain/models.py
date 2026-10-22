@@ -22,6 +22,10 @@ class State(StrEnum):
 
 
 class Issue(StrEnum):
+    TRANSFER_INPUT = "transfer_input"
+    TRANSFER_BUSY = "transfer_busy"
+    TRANSFER_REVIEW = "transfer_review"
+    TRANSFER_FAILED = "transfer_failed"
     HOTKEY_INVALID = "hotkey_invalid"
     HOTKEY_UNAVAILABLE = "hotkey_unavailable"
     NONE = "none"

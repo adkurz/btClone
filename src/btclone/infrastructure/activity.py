@@ -41,6 +41,7 @@ CODES = frozenset(
         "mount_restored",
         "login",
         "desktop",
+        "transfer",
     }
 )
 
