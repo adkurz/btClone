@@ -64,7 +64,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
         ]
         if language == Language.ENGLISH
         else [
-            "&Hinzufügen...\tCtrl+N",
+            "Verbindung &Hinzufügen...\tCtrl+N",
             "&Bearbeiten...\tCtrl+E",
             "&Testen...",
             "Erneut &autorisieren...",

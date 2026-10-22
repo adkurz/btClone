@@ -1,5 +1,23 @@
 # Phase status
 
+## Clarify German Add connection caption — 2026-10-23
+
+The German remote context-menu action now reads Verbindung Hinzufügen, also
+used by the shared main-menu caption. Ctrl+N, the H mnemonic, native action
+dispatch, availability guards and focus behavior are retained. English text and
+configuration/credential/security policy are unchanged. The existing bilingual
+native menu regression expects the updated caption.
+
+Catalog extraction/update/check/compilation validated all 717 German messages.
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py tests/test_mnemonics_native.py` passed **1,424
+fast tests** and **38 selected native tests**. Ruff lint/format, Pyright, rclone
+policy and Bandit (zero medium/high findings) passed. Final `git diff --check`
+passed.
+Physical NVDA/JAWS, fresh packaging and the full release gate remain unrun for
+this caption change. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started.
+
 ## Keep Add connection visible in context menus — 2026-10-23
 
 Remote context menus now retain Add with or without a selected connection. This

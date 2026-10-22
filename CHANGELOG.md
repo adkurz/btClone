@@ -1,5 +1,11 @@
 # Changelog
 
+## Clarify German Add connection caption — 2026-10-23
+
+- Rename the German remote context-menu action to Verbindung Hinzufügen,
+  including the shared main-menu caption. Preserve Ctrl+N, the H mnemonic and
+  the existing creation workflow and availability guards.
+
 ## Keep Add connection visible in context menus — 2026-10-23
 
 - Keep Add visible in the native remote context menu with or without a selected

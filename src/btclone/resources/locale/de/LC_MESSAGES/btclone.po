@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 23:07+0200\n"
+"POT-Creation-Date: 2026-10-23 00:06+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1126,7 +1126,7 @@ msgstr "Automatische Wiederherstellung deak&tivieren"
 
 #: ui/frame.py:84
 msgid "&Add...\tCtrl+N"
-msgstr "&Hinzufügen...\tCtrl+N"
+msgstr "Verbindung &Hinzufügen...\tCtrl+N"
 
 #: ui/frame.py:85
 msgid "&Edit...\tCtrl+E"
@@ -3137,7 +3137,7 @@ msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
 #: ui/oauth_dialog.py:36 ui/preferences_dialog.py:74 ui/remote_form.py:136
-#: ui/transfer_preview.py:40 ui/transfer_review.py:70
+#: ui/transfer_preview.py:40 ui/transfer_review.py:72
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -4301,11 +4301,11 @@ msgstr ""
 "in Konflikt geraten und sichtbare Änderungen verzögern. Zeitplanung ist "
 "in dieser Phase nicht verfügbar."
 
-#: ui/transfer_review.py:26
+#: ui/transfer_review.py:28
 msgid "Transfer while mounts are running"
 msgstr "Übertragung bei laufenden Einbindungen"
 
-#: ui/transfer_review.py:28
+#: ui/transfer_review.py:30
 msgid ""
 "At least one mount is running. Parallel transfers can conflict with open "
 "files or pending mount uploads. Overwrites, moves and deletions can cause"
@@ -4323,11 +4323,11 @@ msgstr ""
 "\n"
 "Diese Übertragung trotzdem starten?"
 
-#: ui/transfer_review.py:58
+#: ui/transfer_review.py:60
 msgid "Review the operation and its possible changes"
 msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
 
-#: ui/transfer_review.py:69
+#: ui/transfer_review.py:71
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
