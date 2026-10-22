@@ -181,15 +181,26 @@ class TransferService:
         if self.cancel.is_set():
             process.request_cancel()
         run = process.inspect()
-        self.store.record(run)
         if not run.state.active:
-            self.process = None
+            self.review = None
             if run.state == TransferState.REVIEW:
-                # Keep the exact immutable launch context from this preview.
-                self.review = run, prepare(self.remotes, run.profile), time.monotonic()
-                if self.review[1].context != process.context:
-                    self.review = None
-                    raise OperationError(Issue.TRANSFER_REVIEW)
-            if not run.preview:
-                self.configuration_view = self.configurations.reload()
+                try:
+                    prepared = prepare(self.remotes, run.profile)
+                    if prepared.context != process.context:
+                        raise OperationError(Issue.TRANSFER_REVIEW)
+                except OperationError as exc:
+                    # A successful dry-run is not execution authority when its
+                    # final validation fails (including OAuth config writes).
+                    # Return a durable terminal result so the UI cannot retain
+                    # PREVIEWING after releasing this child's ownership.
+                    run = replace(run, state=TransferState.FAILED, issue=exc.issue)
+                else:
+                    self.review = run, prepared, time.monotonic()
+            self.store.record(run)
+            self.process = None
+            # Dry-runs can renew tokens too. Publish same-source readback before
+            # the GUI offers another action; never authorize the old preview.
+            self.configuration_view = self.configurations.reload()
+        else:
+            self.store.record(run)
         return run

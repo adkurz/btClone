@@ -30,6 +30,13 @@ destination, config file, operation, comparison counts and deletion limit. Start
 requires explicit confirmation; Cancel is the default. A preview expires after
 five minutes or when settings, configuration or executable identity change.
 
+A successful rclone exit alone does not make a preview ready. If final validation
+detects a changed configuration (for example after OAuth token renewal), the
+preview is recorded as failed with its observed counters and exit code retained.
+The same configuration is reloaded on the worker, and the native status/history
+show the failure. Review any configuration warning and choose **Preview / retry**
+again. The rejected preview cannot authorize execution.
+
 Copy can overwrite files. Move removes files from the source after copying.
 One-way sync can delete destination-only files. New profiles show actual default
 values read from the selected rclone installation. Rclone currently defaults to

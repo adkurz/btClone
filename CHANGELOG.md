@@ -1,5 +1,16 @@
 # Changelog
 
+## Report preview completion failures accurately — 2026-10-22
+
+- Persist and display a failed preview when final configuration/endpoint
+  validation rejects an otherwise successful dry-run. Do not leave native rows
+  on Preparing preview or history incorrectly on Ready for review.
+- Reload the same configuration after previews too, including token changes.
+  Preserve the original review context, invalidate rejected previews and require
+  a fresh preview; no transfer is started automatically.
+- Reuse selectable English/German errors and add real native source/protection
+  regressions for configuration changes, visible failure and safe retry.
+
 ## Correct transfer directory validation and error dialogs — 2026-10-22
 
 - Accept `/test` and `/` as paths relative to the selected remote in the profile

@@ -9,6 +9,57 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Preview completion after configuration changes
+
+Read-only diagnosis of the reported job showed that rclone completed its dry-run
+in about 2.3 seconds with exit code 0, zero observed changes and zero errors.
+The Activity entry immediately afterward was `config_conflict`; the current
+configuration hash differed from the active binding's saved observation.
+No secret values were printed, and no configuration, production state or cloud
+content was changed by this diagnosis. OAuth token renewal is one possible cause
+of a same-file change; the origin of this production change was not established.
+
+The final `prepare()` could raise after `poll()` had already persisted REVIEW
+and released the process. The UI error handler cleared the review token but left
+the lists and current run on PREVIEWING, with no active process to trigger another
+poll. This was a completion/display defect, not a directory scan taking minutes.
+
+Final validation now catches typed operation failures, records a terminal FAILED
+preview with the actual exit code/timestamps/counters and safe issue code, then
+returns that result for native rendering. It grants no review token. Same-source
+configuration readback runs after previews too, before the GUI offers another
+action. Original-context comparison, explicit fresh preview and confirmation
+remain mandatory. Existing selectable English/German messages are reused; no new
+catalog entries, source/protection rules or credential policy are introduced.
+
+Regression evidence:
+
+- Original implementation: 8 new completion unit cases failed, 2 active-ownership
+  cases passed (`target/transfer-completion-before.log`). The first native
+  plaintext/default-source case reproduced the stale current run and timed out
+  awaiting a terminal UI result, 1 failed in 17.62s
+  (`target/transfer-completion-native-before.log`).
+- Corrected implementation: all 16 new cases passed in 106.29s, including six real
+  native source/protection pairs (`target/transfer-completion-fixed.log`). Each
+  native case updates an isolated same-mode config through actual rclone at
+  completion, checks both lists, status, current metadata, rejected old review
+  and an explicit successful fresh preview. The destination remains absent.
+- The documented command
+  `uv run --locked python scripts/check.py --quick --tests tests/test_transfer_completion.py tests/test_transfer_completion_native.py tests/test_transfers_integration.py tests/test_transfers_native.py`
+  passed: **1,377 fast tests** in 48.47s and **61 selected tests** in 616.89s,
+  with no skips or setup/teardown errors. Ruff lint/format, strict Pyright,
+  rclone policy, validation/compilation of **702 German messages** and Bandit
+  (15 low, zero medium/high) passed. `git diff --check` passed.
+  Evidence: `target/transfer-completion-check.log`. The selected native transfer
+  focus assertions passed in this run; this does not explain the historical
+  failures retained below.
+- Sandbox uv interpreter-cache writes were denied. Host-side locked runs supplied
+  the actual regression evidence; sandbox cache failures are not test results.
+
+No new full gate, packaging, physical keyboard/NVDA/JAWS or live-provider transfer
+acceptance is claimed. Phase 9 remains **Implementation complete — acceptance
+pending** and Phase 10 is not started.
+
 ## Remote directory notation and separate validation dialogs
 
 The reported `/test` to `/` draft failed in `Endpoint` construction because

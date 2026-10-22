@@ -2,6 +2,20 @@
 
 ## Phase 9 transfers
 
+For preview completion, configuration changes and native retry:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_completion.py tests/test_transfer_completion_native.py tests/test_transfers_integration.py tests/test_transfers_native.py
+```
+
+The native matrix performs real empty-directory dry-runs and changes an isolated
+same-mode configuration through rclone immediately before final validation.
+All six source/protection pairs cover the terminal failure in both native lists,
+selectable translated status, invalid old review, current configuration metadata
+and an explicit fresh preview. No live provider account or production config is
+used. Unit negative paths cover changed context, credentials and remote identity;
+active processes retain ownership without reloading their configuration.
+
 For profile save-error correction and cancellation:
 
 ```powershell

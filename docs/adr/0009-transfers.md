@@ -44,6 +44,14 @@ Rclone currently defaults to unlimited deletions. Zero still blocks deletions;
 positive limits up to 1,000,000 remain enforced in review and by rclone even if
 data changes after preview. Saved limits are preserved. Deletion timing uses
 rclone defaults, and filters never enable delete-excluded.
+
+Final preview validation errors become durable failed results rather than
+escaping after process ownership has been released. Keep actual counters,
+timestamps and the child's exit code, but grant no review token. Reload the same
+configuration after previews as well as execution: a dry-run may renew OAuth
+tokens. Changed launch context still invalidates that preview; readback permits
+an explicit fresh preview, never automatic execution or replay.
+
 Move may remove already copied source files. Copy may overwrite destination files.
 Cancellation cannot undo completed changes. Retry always prepares a new preview.
 

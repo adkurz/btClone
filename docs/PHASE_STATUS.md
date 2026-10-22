@@ -1,5 +1,29 @@
 # Phase status
 
+## Preview completion after configuration changes — 2026-10-22
+
+The reported dry-run finished in about 2.3 seconds; final configuration validation
+then rejected a changed file. The old completion path left the native display on
+Preparing preview despite having no running child, and persisted REVIEW before
+validation. Typed final validation errors now become durable FAILED previews
+with actual counters/timestamps/exit codes retained and no review authority.
+Previews also publish same-source configuration readback before another action.
+An explicit fresh preview and start confirmation remain mandatory.
+
+Existing selectable English/German errors are reused. Ten new unit regressions
+and all six real native source/protection cases passed, including visible failure,
+configuration readback, old-review rejection and a fresh successful dry-run.
+The documented quick gate passed **1,377 fast tests** and **61 selected real/native
+tests**, with no skips or setup/teardown errors. Ruff/Pyright/policy, all 702 German
+catalog messages, Bandit (zero medium/high) and `git diff --check` passed. Current
+native transfer focus assertions passed; historical failures remain unexplained.
+Detailed commands/results and the original failing counterchecks are recorded in
+[Phase 9 evidence](PHASE9_VALIDATION.md).
+
+No new full gate, package, manual screen-reader or live-provider acceptance is
+claimed. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Transfer directory validation and separate error dialogs — 2026-10-22
 
 The profile editor accepts `/test` and `/` as paths relative to the selected
