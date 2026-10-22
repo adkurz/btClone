@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 19:20+0200\n"
+"POT-Creation-Date: 2026-10-22 19:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:591
+#: main.py:188 ui/controller.py:591 ui/transfer_form.py:289
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:193 ui/controller.py:594
+#: main.py:193 ui/controller.py:594 ui/transfer_form.py:292
 msgid "Details"
 msgstr ""
 
@@ -581,7 +581,7 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:221 ui/desktop.py:249 ui/transfer_form.py:260
+#: ui/controller.py:221 ui/desktop.py:249
 msgid "Working..."
 msgstr ""
 
@@ -613,7 +613,7 @@ msgstr ""
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:593
+#: ui/controller.py:593 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -1942,7 +1942,7 @@ msgstr ""
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:55 ui/transfer_form.py:60
+#: ui/mount_form.py:55 ui/transfer_form.py:69
 msgid "Profile &name"
 msgstr ""
 
@@ -2713,7 +2713,7 @@ msgstr ""
 msgid "Review your remote"
 msgstr ""
 
-#: ui/remote_form.py:121 ui/transfer_form.py:180
+#: ui/remote_form.py:121
 msgid "Validation details"
 msgstr ""
 
@@ -3255,120 +3255,135 @@ msgid ""
 "available in this phase."
 msgstr ""
 
-#: ui/transfer_form.py:33
+#: ui/transfer_form.py:42
 msgid "Transfer profile"
 msgstr ""
 
-#: ui/transfer_form.py:61
+#: ui/transfer_form.py:70
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:65 ui/transfers_panel.py:62 ui/transfers_panel.py:97
+#: ui/transfer_form.py:74 ui/transfers_panel.py:62 ui/transfers_panel.py:97
 #: ui/transfers_panel.py:146 ui/transfers_panel.py:248
 msgid "Copy"
 msgstr ""
 
-#: ui/transfer_form.py:66
+#: ui/transfer_form.py:75
 msgid "Move (remove source files)"
 msgstr ""
 
-#: ui/transfer_form.py:67
+#: ui/transfer_form.py:76
 msgid "One-way sync (delete destination-only files)"
 msgstr ""
 
-#: ui/transfer_form.py:80
+#: ui/transfer_form.py:89
 msgid "&Source location"
 msgstr ""
 
-#: ui/transfer_form.py:81
+#: ui/transfer_form.py:90
 msgid "Source &directory"
 msgstr ""
 
-#: ui/transfer_form.py:82
+#: ui/transfer_form.py:91
 msgid "Choose source folder..."
 msgstr ""
 
-#: ui/transfer_form.py:86
+#: ui/transfer_form.py:95
 msgid "Destination &location"
 msgstr ""
 
-#: ui/transfer_form.py:87
+#: ui/transfer_form.py:96
 msgid "Destination d&irectory"
 msgstr ""
 
-#: ui/transfer_form.py:88
+#: ui/transfer_form.py:97
 msgid "Choose destination folder..."
 msgstr ""
 
-#: ui/transfer_form.py:92
+#: ui/transfer_form.py:101
 msgid "&Backup location"
 msgstr ""
 
-#: ui/transfer_form.py:93
+#: ui/transfer_form.py:102
 msgid "Backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:94
+#: ui/transfer_form.py:103
 msgid "Choose backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:100
+#: ui/transfer_form.py:109
 msgid "Local folder"
 msgstr ""
 
-#: ui/transfer_form.py:125
+#: ui/transfer_form.py:134
 msgid "Include patterns (one per line; empty includes all)"
 msgstr ""
 
-#: ui/transfer_form.py:130
+#: ui/transfer_form.py:139
 msgid "Exclude patterns (one per line)"
 msgstr ""
 
-#: ui/transfer_form.py:135
+#: ui/transfer_form.py:144
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr ""
 
-#: ui/transfer_form.py:140
+#: ui/transfer_form.py:149
 msgid "Concurrent file transfers (1 to 16)"
 msgstr ""
 
-#: ui/transfer_form.py:145
+#: ui/transfer_form.py:154
 msgid "Concurrent checks (1 to 32)"
 msgstr ""
 
-#: ui/transfer_form.py:151
+#: ui/transfer_form.py:160
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
 msgstr ""
 
-#: ui/transfer_form.py:159
+#: ui/transfer_form.py:168
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr ""
 
-#: ui/transfer_form.py:166
+#: ui/transfer_form.py:175
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
 msgstr ""
 
-#: ui/transfer_form.py:174
+#: ui/transfer_form.py:183
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
-"the selected remote. Backups must use a separate directory on the "
-"destination filesystem. Rclone verifies supported checksums after "
-"copying; providers differ. Every start requires a preview and "
-"confirmation."
+"the selected remote: /test means test, and / means its root. Backups must"
+" use a separate directory on the destination filesystem. Rclone verifies "
+"supported checksums after copying; providers differ. Every start requires"
+" a preview and confirmation."
 msgstr ""
 
-#: ui/transfer_form.py:210
+#: ui/transfer_form.py:214
 msgid "Choose a local directory"
 msgstr ""
 
-#: ui/transfer_form.py:252
+#: ui/transfer_form.py:238
 msgid ""
-"Review the directories, filters and numeric limits. Source and "
-"destination must differ; backup must use the destination location."
+"Review this directory. Local directories must be absolute and below the "
+"drive root. Remote directories use forward slashes; / means the selected "
+"remote's root. Parent traversal and inline remote names are not allowed."
+msgstr ""
+
+#: ui/transfer_form.py:249
+msgid "Enter a whole number within the range shown in the label."
+msgstr ""
+
+#: ui/transfer_form.py:256
+msgid "The backup must use the same location as the destination."
+msgstr ""
+
+#: ui/transfer_form.py:284
+msgid ""
+"Review the profile name, directories, filters and numeric limits. Source "
+"and destination must differ."
 msgstr ""
 
 #: ui/transfer_review.py:15

@@ -1,5 +1,30 @@
 # Phase status
 
+## Transfer directory validation and separate error dialogs — 2026-10-22
+
+The profile editor accepts `/test` and `/` as paths relative to the selected
+remote, storing `test` and an empty root path. Empty backup input remains disabled
+regardless of its location selection. Strict domain paths, collision/preflight
+checks, saved identities, mandatory preview and start confirmation are preserved.
+Local input errors use separate selectable native dialogs; the validation text
+field is removed. Directory/non-numeric errors and backup-location mismatch
+restore correction focus. Worker error dialogs and draft retention are preserved.
+English/German text, catalogs, documentation and native regressions are updated.
+
+Ruff/Pyright/policy, 702-message catalog checks and **1,367 fast tests** passed.
+The final broader native selection had **53 passes and one existing real-transfer
+focus assertion failure**, with no setup/teardown errors. All six source/protection
+slash-path save/reopen cases and all affected dialog/draft regressions passed.
+The first run exposed an overly batched new fixture setup; operations now use
+separate existing bounded worker waits. No assertions or limits were weakened.
+Separate Bandit passed. The quick gate is not green: the post-transfer focus
+failure remains unexplained, as do earlier similar failures. Full logs and
+counterchecks are recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+
+No fresh full gate, packaging, manual screen-reader or live-cloud acceptance is
+claimed. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Transfer profile save-error correction — 2026-10-22
 
 The profile editor now stays modal until worker validation and persistence

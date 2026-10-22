@@ -13,6 +13,15 @@ from btclone.domain.transfers import (
     TransferProfile,
 )
 from btclone.infrastructure.localization import Translation
+from btclone.ui.dialogs import show_error
+
+
+class TransferInputError(ValueError):
+    """A safe, translated validation message and its correction target."""
+
+    def __init__(self, message: str, control: wx.Window) -> None:
+        super().__init__(message)
+        self.control = control
 
 
 class TransferForm(wx.Dialog):
@@ -171,16 +180,11 @@ class TransferForm(wx.Dialog):
         notice = wx.StaticText(
             body,
             label=_(
-                "Directories transfer their contents. Remote directories are relative to the selected remote. Backups must use a separate directory on the destination filesystem. Rclone verifies supported checksums after copying; providers differ. Every start requires a preview and confirmation."
+                "Directories transfer their contents. Remote directories are relative to the selected remote: /test means test, and / means its root. Backups must use a separate directory on the destination filesystem. Rclone verifies supported checksums after copying; providers differ. Every start requires a preview and confirmation."
             ),
         )
         notice.Wrap(self.FromDIP(580))
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, 10)
-        layout.Add(
-            wx.StaticText(body, label=_("Validation details")), 0, wx.LEFT | wx.TOP, 10
-        )
-        self.error = wx.TextCtrl(body, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        layout.Add(self.error, 0, wx.EXPAND | wx.ALL, 10)
         body.SetSizer(layout)
         body.SetupScrolling(scroll_x=False)
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -219,26 +223,52 @@ class TransferForm(wx.Dialog):
     def collect(self) -> TransferProfile:
         def endpoint(key: str) -> Endpoint:
             index = self.locations[key].GetSelection()
-            return Endpoint(
-                self.fields[key].GetValue(),
-                self.remotes[index - 1].remote_id if index > 0 else "",
+            path = self.fields[key].GetValue()
+            # The editor accepts /folder and / as remote-relative notation.
+            # Keep the domain/persisted representation relative and reject //.
+            if index > 0:
+                path = path.removeprefix("/")
+            try:
+                return Endpoint(
+                    path, self.remotes[index - 1].remote_id if index > 0 else ""
+                )
+            except ValueError, IndexError:
+                raise TransferInputError(
+                    self._(
+                        "Review this directory. Local directories must be absolute and below the drive root. Remote directories use forward slashes; / means the selected remote's root. Parent traversal and inline remote names are not allowed."
+                    ),
+                    self.fields[key],
+                ) from None
+
+        limits = []
+        for key in ("bandwidth", "transfers", "checkers", "max_delete"):
+            try:
+                limits.append(int(self.fields[key].GetValue()))
+            except ValueError:
+                raise TransferInputError(
+                    self._("Enter a whole number within the range shown in the label."),
+                    self.fields[key],
+                ) from None
+        source, destination = endpoint("source"), endpoint("destination")
+        backup = endpoint("backup") if self.fields["backup"].GetValue() else None
+        if backup and backup.remote_id != destination.remote_id:
+            raise TransferInputError(
+                self._("The backup must use the same location as the destination."),
+                self.locations["backup"],
             )
 
         return TransferProfile(
             self.profile_id,
             self.config_id,
             self.fields["name"].GetValue(),
-            endpoint("source"),
-            endpoint("destination"),
+            source,
+            destination,
             list(TransferKind)[self.kind.GetSelection()],
             tuple(self.fields["includes"].GetValue().splitlines()),
             tuple(self.fields["excludes"].GetValue().splitlines()),
-            *(
-                int(self.fields[key].GetValue())
-                for key in ("bandwidth", "transfers", "checkers", "max_delete")
-            ),
+            *limits,
             self.checksum.GetValue(),
-            endpoint("backup") if self.fields["backup"].GetValue() else None,
+            backup,
         )
 
     def save(self, event: wx.Event | None = None) -> None:
@@ -246,18 +276,30 @@ class TransferForm(wx.Dialog):
             return
         try:
             result = self.collect()
-        except ValueError, IndexError:
-            self.error.ChangeValue(
-                self._(
-                    "Review the directories, filters and numeric limits. Source and destination must differ; backup must use the destination location."
+        except (ValueError, IndexError) as exc:
+            message = (
+                str(exc)
+                if isinstance(exc, TransferInputError)
+                else self._(
+                    "Review the profile name, directories, filters and numeric limits. Source and destination must differ."
                 )
             )
-            self.error.GetParent().Layout()
-            self.fields["name"].SetFocus()
+            show_error(
+                self,
+                self._("Error"),
+                message,
+                self._("Safe diagnostic code: %(code)s") % {"code": "transfer_input"},
+                self._("Details"),
+            )
+            control = (
+                exc.control
+                if isinstance(exc, TransferInputError)
+                else self.fields["name"]
+            )
+            control.SetFocus()
             return
         if self.submit is not None:
             self.set_pending(True)
-            self.error.ChangeValue(self._("Working..."))
             self.submit(result)
         else:
             self.saved(result)
@@ -282,10 +324,9 @@ class TransferForm(wx.Dialog):
         self.set_pending(False)
         self.EndModal(wx.ID_OK)
 
-    def save_failed(self, message: str) -> None:
+    def save_failed(self) -> None:
         """Keep all controls and the draft identity for correction or cancellation."""
         self.set_pending(False)
-        self.error.ChangeValue(message)
         self.fields["name"].SetFocus()
 
     def cancel(self, event: wx.CommandEvent) -> None:

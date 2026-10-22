@@ -15,6 +15,12 @@ Real error-dialog dismissal restores editable focus; correction persists to a
 fresh SQLite read. Cancelling after failure preserves the previous profile.
 A held worker checks duplicate OK, Cancel, Escape and window-close rejection.
 No transfer starts and no production configuration or cloud data is used.
+
+The same selection also covers remote `/test` to `/` with no backup, saving and
+reopening through real rclone alias fixtures in all six source/protection pairs.
+Both languages cover selectable directory-error dialogs, correction focus,
+retained unsafe input, backup-location mismatch and removal of the validation
+text field. Local numeric and worker errors each display one separate dialog.
 Physical keyboard/screen-reader and packaged acceptance remain separate.
 
 For local folder picker visibility and endpoint switching:

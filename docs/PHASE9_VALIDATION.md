@@ -9,6 +9,75 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Remote directory notation and separate validation dialogs
+
+The reported `/test` to `/` draft failed in `Endpoint` construction because
+remote paths are stored relative to the selected definition. The generic form
+message also mentioned backup-location compatibility even when backups were
+disabled. The empty-backup behavior itself was correct.
+
+The editor now accepts one leading slash as remote-relative notation, keeping
+strict relative domain/persistence paths. `/test` becomes `test`, `/` becomes
+the empty remote-root path. Double leading slashes, traversal, backslashes,
+inline remote names and control characters remain rejected. Local directory
+policy and backend preflight/collision checks remain unchanged.
+
+The validation text field is removed. Local validation opens the existing
+selectable native error dialog with safe translated text; invalid directory and
+non-numeric fields, and incompatible backup locations, regain correction focus.
+Worker errors retain their existing single dialog and editable draft behavior.
+English/German text, catalogs, usage and ADR 0009 describe the relative notation.
+
+Native regressions reproduce Dropbox `/test` to Rattenschlüssel `/` without
+backups using real rclone aliases to disposable local directories. All six
+source/protection pairs save and reopen the exact normalized profile; no transfer
+is authorized by saving. Both languages exercise selectable error dismissal,
+unsafe inputs, correction focus and backup-location mismatch. Existing worker
+failure/correction tests now verify dialog contents instead of an inline field.
+
+Verification:
+
+- `extract`, `update`, `check` and `compile` refreshed and validated **702 German
+  messages**, with reviewed translations and no fuzzy/missing entries.
+- The initial sandbox invocation could not query the interpreter because uv's
+  sandbox cache returned access denied. The host quick command ran static checks
+  and **1,367 fast tests** successfully (46.65s).
+- Its native selection finished with **53 passes, one setup failure and one
+  resulting teardown error** (328.44s). The new default/encrypted/German alias
+  fixture batched two real encrypted writes, listing and default discovery into
+  one existing eight-second worker wait. That wait expired while the worker
+  still held an RC authentication file; teardown reported Windows error 32.
+  Log: `target/transfer-validation-dialog-check-host.log`.
+- The fixture now submits each real setup operation separately through the
+  existing worker helper. No production behavior, assertion, timeout, cleanup
+  safeguard, retry or artificial delay was changed to address this failure.
+- Repeating
+  `uv run --locked python scripts/check.py --quick --tests tests/test_transfer_save_native.py tests/test_transfer_form_native.py tests/test_transfers_native.py`
+  passed Ruff lint/format, Pyright, rclone policy, 702-message catalog validation/
+  compilation and **1,367 fast tests** (46.02s). The selected native suite had
+  **53 passes and one failure** (339.69s), with no setup/teardown errors. All six
+  slash-path save/reopen cases, all six worker-error cases, and both-language
+  directory-error/dialog tests passed. Log:
+  `target/transfer-validation-dialog-check-final.log`.
+- The existing real-transfer workflow failed its post-transfer profile-table
+  focus assertion in default/plaintext/English. Failure metadata reports no
+  active test-thread window or focused control, with enabled/visible expected
+  controls and no leaked modal dialog. Similar unresolved focus failures are
+  recorded in the earlier follow-up below; their precise cause is still unproven.
+  No focus assertion was removed or relaxed. The overall quick gate is **not
+  green**; the first run's successful focus cases do not explain this failure.
+- `uv run --locked bandit -r src -ll` passed separately because the quick command
+  stopped before Bandit. Log: `target/transfer-validation-bandit.log`.
+- `uv run --locked pytest -q --no-cov 'tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history[rclone_default-plaintext-en]'`
+  passed the isolated focus countercheck in **17.05s**. Log:
+  `target/transfer-validation-focus-countercheck.log`. This does not explain or
+  erase the failed broader run. `git diff --check` passed.
+
+Fresh full coverage/dependency audit, packaged builds, physical NVDA/JAWS,
+keyboard/scaling/high-contrast and live cloud-account acceptance were not run.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started. No production configuration or cloud data was used or modified.
+
 ## Profile save-error correction follow-up
 
 The controller now submits validation/storage while the same native profile

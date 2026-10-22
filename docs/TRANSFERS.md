@@ -3,7 +3,10 @@
 Open **Transfers** and choose **Transfer > Add transfer**. Choose Copy, Move or
 One-way sync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
-Remote paths are relative to the selected remote. A local folder picker is
+Remote paths are relative to the selected remote. In the editor, `/test` and
+`test` both select its `test` directory; `/` or an empty remote directory selects
+its root. Stored paths remain relative. An empty backup directory disables
+version backups regardless of the backup location selection. A local folder picker is
 shown only when the corresponding source, destination or backup location is
 **Local folder**. Selecting a remote hides that picker; switching back shows it
 again without changing the directory text. Profiles remain bound to their
@@ -12,7 +15,10 @@ cannot redirect them.
 WinFsp is not required. Stop existing mounts before starting a transfer.
 
 **OK** closes the editor only after validation and saving succeed. If an error
-appears, dismiss it to return to the same editor with all inputs preserved.
+appears, dismiss its separate selectable dialog to return to the same editor
+with all inputs preserved. Invalid directory paths and non-numeric input restore
+focus to the affected field; an incompatible backup location restores its location choice.
+There is no validation text field in the editor.
 Correct the fields and try **OK** again, or choose **Cancel** to discard the draft.
 A failed or cancelled edit preserves the previously saved profile. While saving,
 inputs, OK, Cancel, Escape and window close are temporarily blocked.

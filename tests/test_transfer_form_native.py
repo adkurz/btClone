@@ -249,3 +249,71 @@ def test_native_transfer_local_picker_result_and_focus(
         parent.Destroy()
         app.Yield()
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
+    language, monkeypatch, rclone_defaults
+):
+    from uuid import uuid4
+
+    from btclone.domain.remotes import Remote
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    parent.Show()
+    config_id = str(uuid4())
+    remotes = tuple(
+        Remote(config_id, str(uuid4()), "0" * 64, name, "alias")
+        for name in ("Dropbox", "Rattenschlüssel")
+    )
+    dialog = TransferForm(
+        parent, Translation(language), config_id, remotes, defaults=rclone_defaults
+    )
+    original_modal = wx.Dialog.ShowModal
+    errors = []
+
+    def dismiss(error):
+        assert error.GetParent() == dialog and error.GetTitle() == dialog._("Error")
+        fields = [c for c in error.GetChildren() if isinstance(c, wx.TextCtrl)]
+        assert len(fields) == 2 and all(c.GetValue() for c in fields)
+        assert all(c.GetWindowStyle() & wx.TE_READONLY for c in fields)
+        errors.append(fields[0].GetValue())
+        wx.CallAfter(lambda: error.EndModal(wx.ID_OK))
+        return original_modal(error)
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", dismiss)
+    try:
+        dialog.Show()
+        app.Yield()
+        dialog.fields["name"].ChangeValue("retained draft")
+        dialog.locations["source"].SetSelection(1)
+        dialog.locations["destination"].SetSelection(2)
+        dialog.fields["destination"].ChangeValue("/")
+        for invalid in ("/../secret", "//absolute", "a:b", "a\\b", "x\nsecret"):
+            dialog.fields["source"].ChangeValue(invalid)
+            dialog.save()
+            app.Yield()
+            assert wx.Window.FindFocus() == dialog.fields["source"]
+            assert dialog.fields["source"].GetValue() == invalid
+            assert dialog.result is None and not dialog.pending
+            assert invalid not in errors[-1]
+        dialog.fields["source"].ChangeValue("/test")
+        dialog.fields["backup"].ChangeValue("/versions")
+        dialog.locations["backup"].SetSelection(1)
+        dialog.save()
+        app.Yield()
+        assert wx.Window.FindFocus() == dialog.locations["backup"]
+        assert errors[-1] == dialog._(
+            "The backup must use the same location as the destination."
+        )
+        dialog.fields["backup"].ChangeValue("")
+        assert dialog.collect().backup is None
+        assert len(errors) == 6 and not hasattr(dialog, "error")
+    finally:
+        dialog.Destroy()
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()

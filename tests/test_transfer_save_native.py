@@ -13,6 +13,7 @@ from test_native import pump
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import Endpoint
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.controller import Controller
 from btclone.ui.messages import issue_text
@@ -58,9 +59,16 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
     # Exercise a real nested error dialog and its OK dismissal, retaining the
     # standard safe error text and the controller's focus restoration.
     def error_modal(dialog):
+        values = [
+            child.GetValue()
+            for child in dialog.GetChildren()
+            if isinstance(child, wx.TextCtrl)
+        ]
+        assert len(values) == 2 and all(values)
         wx.CallAfter(lambda: click(dialog, wx.ID_OK))
         result = original_modal(dialog)
-        errors.append(result)
+        assert result == wx.ID_OK
+        errors.append(values[0])
         return result
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", error_modal)
@@ -116,7 +124,8 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
     def retained(dialog, expected, issue):
         assert dialog.IsModal() and dialog.IsShown() and not dialog.pending
         assert dialog.result is None and dialog.collect() == expected
-        assert dialog.error.GetValue() == issue_text(issue, owner._)
+        assert errors[-1] == issue_text(issue, owner._)
+        assert not hasattr(dialog, "error")
         assert wx.Window.FindFocus() == dialog.fields["name"]
         assert all(control.IsEnabled() for control in dialog.fields.values())
         assert dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
@@ -141,7 +150,8 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         dialog.fields["bandwidth"].ChangeValue("invalid")
         click(dialog, wx.ID_OK)
         assert dialog.IsModal() and not dialog.pending and not attempts
-        assert dialog.error.GetValue() and dialog.result is None
+        assert len(errors) == 1 and dialog.result is None
+        assert wx.Window.FindFocus() == dialog.fields["bandwidth"]
         dialog.fields["bandwidth"].ChangeValue("1234")
         assert dialog.collect() == expected
         click(dialog, wx.ID_OK)
@@ -157,7 +167,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
             yield lambda: True
         assert dialog.IsModal() and len(attempts) == 1
         release.set()
-        yield lambda: not dialog.pending and len(errors) == 1
+        yield lambda: not dialog.pending and len(errors) == 2
         retained(dialog, expected, Issue.TRANSFER_INPUT)
         assert not (yield from read_profiles())
         dialog.fields["source"].ChangeValue(str(state.backend))
@@ -183,7 +193,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
             dialog.kind.SetSelection(1)
             expected = dialog.collect()
             click(dialog, wx.ID_OK)
-            yield lambda: not dialog.pending and len(errors) == 2
+            yield lambda: not dialog.pending and len(errors) == 3
             retained(dialog, expected, Issue.STATE_STORAGE)
             assert (yield from read_profiles()) == (saved,)
             monkeypatch.setattr(service.store, "save", original_store)
@@ -203,7 +213,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
             dialog.fields["source"].ChangeValue(str(state.root / "missing-again"))
             expected = dialog.collect()
             click(dialog, wx.ID_OK)
-            yield lambda: not dialog.pending and len(errors) == 3
+            yield lambda: not dialog.pending and len(errors) == 4
             retained(dialog, expected, Issue.TRANSFER_INPUT)
             click(dialog, wx.ID_CANCEL)
 
@@ -214,3 +224,93 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         assert not state.errors
     finally:
         release.set()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+def test_native_remote_slash_paths_save_without_backup(native_mount):
+    """Reproduce the reported draft using real aliases to disposable directories."""
+    state = native_mount
+    owner, app = state.owner, state.app
+
+    def setup():
+        source = state.backend / "test"
+        source.mkdir()
+        (source / "payload.txt").write_bytes(b"remote-relative fixture")
+        destination = state.root / "remote-destination"
+        destination.mkdir()
+
+    state.read_on_worker(setup)
+    # Each real configuration operation gets its own existing bounded worker
+    # wait; batching two encrypted writes and default discovery exceeds it.
+    for name, path in (
+        ("Dropbox", state.backend),
+        ("Rattenschlüssel", state.root / "remote-destination"),
+    ):
+        state.read_on_worker(
+            lambda name=name, path=path: state.remotes.begin(
+                name, "alias", {"remote": str(path)}
+            )
+        )
+    rows = state.read_on_worker(state.remotes.list)
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    binding = state.read_on_worker(state.config.repository.active)
+    defaults = state.read_on_worker(lambda: service.defaults(binding.config_id))
+    failures = []
+    dialog = TransferForm(
+        owner.frame, owner.frame.translation, binding.config_id, rows, defaults=defaults
+    )
+
+    def submit(profile):
+        owner.submit(
+            lambda: service.save(profile),
+            lambda _: dialog.saved(profile),
+            "transfer",
+            failed=lambda issue: (
+                failures.append(issue),
+                dialog.EndModal(wx.ID_CANCEL),
+            ),
+        )
+
+    dialog.submit = submit
+    try:
+        dialog.fields["name"].ChangeValue("Dropbox to Rattenschlüssel")
+        for key, name, path in (
+            ("source", "Dropbox", "/test"),
+            ("destination", "Rattenschlüssel", "/"),
+        ):
+            index = next(i + 1 for i, row in enumerate(rows) if row.name == name)
+            dialog.locations[key].SetSelection(index)
+            dialog.fields[key].ChangeValue(path)
+        assert dialog.fields["backup"].GetValue() == ""
+        expected = dialog.collect()
+        assert expected.source.path == "test" and expected.destination.path == ""
+        assert expected.backup is None
+        wx.CallAfter(lambda: click(dialog, wx.ID_OK))
+        assert dialog.ShowModal() == wx.ID_OK
+        assert not failures and not state.errors
+        assert dialog.result == expected
+        assert state.read_on_worker(service.profiles) == (expected,)
+        reopened = TransferForm(
+            owner.frame,
+            owner.frame.translation,
+            binding.config_id,
+            rows,
+            expected,
+            defaults=defaults,
+        )
+        try:
+            assert reopened.collect() == expected
+            assert reopened.collect().destination == Endpoint(
+                "", expected.destination.remote_id
+            )
+        finally:
+            reopened.Destroy()
+        assert not service.active() and not state.read_on_worker(service.history)
+        assert not state.read_on_worker(
+            lambda: (state.root / "remote-destination" / "payload.txt").exists()
+        )
+    finally:
+        dialog.Destroy()
+        app.Yield()

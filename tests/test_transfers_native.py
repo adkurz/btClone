@@ -124,7 +124,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("max_delete", [None, -1, 0, 7])
 def test_native_transfer_form_labels_saved_values_and_review(
-    language, max_delete, rclone_defaults
+    language, max_delete, rclone_defaults, monkeypatch
 ):
     from mnemonic_helpers import assert_unique_mnemonics, control_labels
     from test_transfers import profile, run
@@ -163,7 +163,6 @@ def test_native_transfer_form_labels_saved_values_and_review(
             *dialog.fields.values(),
             *dialog.locations.values(),
             dialog.kind,
-            dialog.error,
         ):
             previous = control.GetPrevSibling()
             assert isinstance(previous, wx.StaticText) and previous.GetLabel()
@@ -175,13 +174,18 @@ def test_native_transfer_form_labels_saved_values_and_review(
             r, Translation(language).gettext
         )
         dialog.fields["max_delete"].ChangeValue("-2")
+        errors = []
+        monkeypatch.setattr(
+            "btclone.ui.transfer_form.show_error", lambda *args: errors.append(args)
+        )
         dialog.save()
-        assert dialog.error.GetValue()
+        assert len(errors) == 1 and errors[-1][0] == dialog and errors[-1][2]
+        assert not hasattr(dialog, "error")
         dialog.fields["max_delete"].ChangeValue("-1")
         assert dialog.collect().max_delete == -1
         dialog.fields["transfers"].ChangeValue("invalid")
         dialog.save()
-        assert dialog.error.GetValue()
+        assert len(errors) == 2 and errors[-1][2]
     finally:
         dialog.Destroy()
         parent.Destroy()

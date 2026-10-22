@@ -5,7 +5,11 @@ tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
 Profiles bind a configuration UUID and named-remote UUIDs, never a remote name
 alone. Local endpoints are absolute directories. Remote paths are relative to a
-selected existing definition; inline backend expressions and raw CLI options are
+selected existing definition. The editor accepts one leading slash as relative
+notation (`/test` becomes `test`, `/` becomes the empty remote-root path); domain
+models and persisted paths retain their strict relative-path validation. This
+does not expose server-absolute paths. Empty backup input disables backups before
+checking location compatibility. Inline backend expressions and raw CLI options are
 unavailable. The existing rclone snapshot, provider registry, wrapper graph,
 transport/SSH trust, configuration observation, executable lease and mode-aware
 password helper apply before preview and execution. Plaintext never uses keyring.

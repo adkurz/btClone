@@ -1,5 +1,15 @@
 # Changelog
 
+## Correct transfer directory validation and error dialogs — 2026-10-22
+
+- Accept `/test` and `/` as paths relative to the selected remote in the profile
+  editor. Keep an empty backup disabled regardless of its location choice.
+- Replace the editor's validation text field with separate selectable error
+  dialogs. Explain invalid directories/numbers and incompatible backup locations
+  without blaming a disabled backup; restore focus for correction.
+- Preserve drafts, saved values, worker error dialogs and transfer safety checks.
+  Update English/German messages and native persistence/error regressions.
+
 ## Retain transfer profiles after save errors — 2026-10-22
 
 - Keep the same profile editor and all entered values open until worker validation

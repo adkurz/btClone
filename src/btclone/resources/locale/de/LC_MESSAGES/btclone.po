@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 19:21+0200\n"
+"POT-Creation-Date: 2026-10-22 19:43+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:591
+#: main.py:188 ui/controller.py:591 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:193 ui/controller.py:594
+#: main.py:193 ui/controller.py:594 ui/transfer_form.py:292
 msgid "Details"
 msgstr "Details"
 
@@ -697,7 +697,7 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:221 ui/desktop.py:249 ui/transfer_form.py:260
+#: ui/controller.py:221 ui/desktop.py:249
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -729,7 +729,7 @@ msgstr "Vorhandene rclone-Programmdatei auswählen"
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:593
+#: ui/controller.py:593 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
@@ -2438,7 +2438,7 @@ msgstr ""
 msgid "Mount profile"
 msgstr "Einbindungsprofil"
 
-#: ui/mount_form.py:55 ui/transfer_form.py:60
+#: ui/mount_form.py:55 ui/transfer_form.py:69
 msgid "Profile &name"
 msgstr "Profil&name"
 
@@ -3431,7 +3431,7 @@ msgstr "Zusätzliche Fragen des Anbieters stellen"
 msgid "Review your remote"
 msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:121 ui/transfer_form.py:180
+#: ui/remote_form.py:121
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
@@ -4087,88 +4087,88 @@ msgstr ""
 "Übertragungen Laufwerke aushängen. Zeitplanung ist in dieser Phase nicht "
 "verfügbar."
 
-#: ui/transfer_form.py:33
+#: ui/transfer_form.py:42
 msgid "Transfer profile"
 msgstr "Übertragungsprofil"
 
-#: ui/transfer_form.py:61
+#: ui/transfer_form.py:70
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:65 ui/transfers_panel.py:62 ui/transfers_panel.py:97
+#: ui/transfer_form.py:74 ui/transfers_panel.py:62 ui/transfers_panel.py:97
 #: ui/transfers_panel.py:146 ui/transfers_panel.py:248
 msgid "Copy"
 msgstr "Kopieren"
 
-#: ui/transfer_form.py:66
+#: ui/transfer_form.py:75
 msgid "Move (remove source files)"
 msgstr "Verschieben (Quelldateien entfernen)"
 
-#: ui/transfer_form.py:67
+#: ui/transfer_form.py:76
 msgid "One-way sync (delete destination-only files)"
 msgstr "Einseitig synchronisieren (nur am Ziel vorhandene Dateien löschen)"
 
-#: ui/transfer_form.py:80
+#: ui/transfer_form.py:89
 msgid "&Source location"
 msgstr "&Quellort"
 
-#: ui/transfer_form.py:81
+#: ui/transfer_form.py:90
 msgid "Source &directory"
 msgstr "Quell&verzeichnis"
 
-#: ui/transfer_form.py:82
+#: ui/transfer_form.py:91
 msgid "Choose source folder..."
 msgstr "Quellordner wählen..."
 
-#: ui/transfer_form.py:86
+#: ui/transfer_form.py:95
 msgid "Destination &location"
 msgstr "Zie&lort"
 
-#: ui/transfer_form.py:87
+#: ui/transfer_form.py:96
 msgid "Destination d&irectory"
 msgstr "Zielverzeichn&is"
 
-#: ui/transfer_form.py:88
+#: ui/transfer_form.py:97
 msgid "Choose destination folder..."
 msgstr "Zielordner wählen..."
 
-#: ui/transfer_form.py:92
+#: ui/transfer_form.py:101
 msgid "&Backup location"
 msgstr "&Sicherungsort"
 
-#: ui/transfer_form.py:93
+#: ui/transfer_form.py:102
 msgid "Backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:94
+#: ui/transfer_form.py:103
 msgid "Choose backup folder..."
 msgstr "Sicherungsordner wählen..."
 
-#: ui/transfer_form.py:100
+#: ui/transfer_form.py:109
 msgid "Local folder"
 msgstr "Lokaler Ordner"
 
-#: ui/transfer_form.py:125
+#: ui/transfer_form.py:134
 msgid "Include patterns (one per line; empty includes all)"
 msgstr "Einschlussmuster (eines pro Zeile; leer schließt alles ein)"
 
-#: ui/transfer_form.py:130
+#: ui/transfer_form.py:139
 msgid "Exclude patterns (one per line)"
 msgstr "Ausschlussmuster (eines pro Zeile)"
 
-#: ui/transfer_form.py:135
+#: ui/transfer_form.py:144
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr "Bandbreitenlimit (Bytes/Sekunde; 0 ist unbegrenzt)"
 
-#: ui/transfer_form.py:140
+#: ui/transfer_form.py:149
 msgid "Concurrent file transfers (1 to 16)"
 msgstr "Gleichzeitige Dateiübertragungen (1 bis 16)"
 
-#: ui/transfer_form.py:145
+#: ui/transfer_form.py:154
 msgid "Concurrent checks (1 to 32)"
 msgstr "Gleichzeitige Prüfungen (1 bis 32)"
 
-#: ui/transfer_form.py:151
+#: ui/transfer_form.py:160
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
@@ -4176,11 +4176,11 @@ msgstr ""
 "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 "
 "verhindert Löschungen)"
 
-#: ui/transfer_form.py:159
+#: ui/transfer_form.py:168
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr "Mit &Prüfsummen vergleichen, sofern unterstützt (sonst nur Größe)"
 
-#: ui/transfer_form.py:166
+#: ui/transfer_form.py:175
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
@@ -4188,32 +4188,51 @@ msgstr ""
 "Neue Profile beginnen mit den aus der ausgewählten rclone-Installation "
 "gelesenen Standardwerten. Gespeicherte Profile behalten ihre Werte."
 
-#: ui/transfer_form.py:174
+#: ui/transfer_form.py:183
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
-"the selected remote. Backups must use a separate directory on the "
-"destination filesystem. Rclone verifies supported checksums after "
-"copying; providers differ. Every start requires a preview and "
-"confirmation."
+"the selected remote: /test means test, and / means its root. Backups must"
+" use a separate directory on the destination filesystem. Rclone verifies "
+"supported checksums after copying; providers differ. Every start requires"
+" a preview and confirmation."
 msgstr ""
 "Übertragen wird der Inhalt der Verzeichnisse. Verzeichnisse einer "
-"Verbindung sind relativ zur gewählten Verbindung. Sicherungen benötigen "
+"Verbindung sind relativ zur gewählten Verbindung: /test bedeutet test, "
+"und / bezeichnet ihre Wurzel. Sicherungen benötigen "
 "ein getrenntes Verzeichnis im Zieldateisystem. Rclone prüft nach dem "
 "Kopieren unterstützte Prüfsummen; die Anbieter unterscheiden sich. Jeder "
 "Start erfordert eine Vorschau und Bestätigung."
 
-#: ui/transfer_form.py:210
+#: ui/transfer_form.py:214
 msgid "Choose a local directory"
 msgstr "Lokales Verzeichnis wählen"
 
-#: ui/transfer_form.py:252
+#: ui/transfer_form.py:238
 msgid ""
-"Review the directories, filters and numeric limits. Source and "
-"destination must differ; backup must use the destination location."
+"Review this directory. Local directories must be absolute and below the "
+"drive root. Remote directories use forward slashes; / means the selected "
+"remote's root. Parent traversal and inline remote names are not allowed."
 msgstr ""
-"Prüfen Sie die Verzeichnisse, Filter und numerischen Grenzwerte. Quelle "
-"und Ziel müssen sich unterscheiden; die Sicherung muss denselben Zielort "
-"verwenden."
+"Prüfen Sie dieses Verzeichnis. Lokale Verzeichnisse müssen absolute Pfade "
+"unterhalb der Laufwerkswurzel sein. Verzeichnisse einer Verbindung verwenden "
+"Schrägstriche; / bezeichnet die Wurzel der gewählten Verbindung. Übergeordnete "
+"Pfade und eingebettete Verbindungsnamen sind nicht erlaubt."
+
+#: ui/transfer_form.py:249
+msgid "Enter a whole number within the range shown in the label."
+msgstr "Geben Sie eine ganze Zahl innerhalb des in der Beschriftung angegebenen Bereichs ein."
+
+#: ui/transfer_form.py:256
+msgid "The backup must use the same location as the destination."
+msgstr "Die Sicherung muss denselben Ort wie das Ziel verwenden."
+
+#: ui/transfer_form.py:284
+msgid ""
+"Review the profile name, directories, filters and numeric limits. Source "
+"and destination must differ."
+msgstr ""
+"Prüfen Sie den Profilnamen, die Verzeichnisse, Filter und numerischen "
+"Grenzwerte. Quelle und Ziel müssen sich unterscheiden."
 
 #: ui/transfer_review.py:15
 msgid "Review the operation and its possible changes"

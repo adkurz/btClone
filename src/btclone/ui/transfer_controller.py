@@ -207,7 +207,7 @@ class TransferController:
                 lambda: self.service.save(result),
                 lambda _: dialog.saved(result),
                 "transfer",
-                failed=lambda issue: dialog.save_failed(issue_text(issue, self._)),
+                failed=lambda issue: dialog.save_failed(),
             )
 
         dialog = TransferForm(
