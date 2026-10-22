@@ -31,6 +31,13 @@ def state_text(state: TransferState, _: Callable[[str], str]) -> str:
     }[state]
 
 
+def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
+    """Expired dry-runs require another preview; they have no uncertain writes."""
+    if run.preview and run.state == TransferState.INTERRUPTED:
+        return _("New preview required")
+    return state_text(run.state, _)
+
+
 def settings_text(p: TransferProfile, _: Callable[[str], str]) -> str:
     def limit(value: int | None) -> str:
         return str(value) if value is not None else _("rclone default")
@@ -84,7 +91,7 @@ def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
         "Profile: %(profile)s\nState: %(state)s\nStarted: %(start)s\nFinished: %(end)s\nRun UUID: %(run)s\nConfiguration UUID: %(config)s"
     ) % {
         "profile": p.name,
-        "state": state_text(run.state, _),
+        "state": run_state_text(run, _),
         "start": run.started_at,
         "end": run.finished_at or unknown,
         "run": run.run_id,
@@ -188,6 +195,8 @@ class TransfersPanel(wx.Panel):
             ),
         )
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
+        self.resolve = wx.Button(self, label=_("Check &configuration..."))
+        layout.Add(self.resolve, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         layout.Add(
             wx.StaticText(self, label=_("Run history (newest first)")), 0, wx.ALL, 8
         )
@@ -250,10 +259,10 @@ class TransfersPanel(wx.Panel):
                         TransferKind.SYNC: self._("One-way sync"),
                     }[item.kind]
                     if isinstance(item, TransferProfile)
-                    else state_text(item.state, self._)
+                    else run_state_text(item, self._)
                 )
                 state = (
-                    state_text(run.state, self._)
+                    run_state_text(run, self._)
                     if isinstance(item, TransferProfile) and run
                     else self._("Not run")
                     if isinstance(item, TransferProfile)

@@ -56,6 +56,7 @@ class MainFrame(wx.Frame):
             "start": _("Review and &start..."),
             "cancel": _("&Cancel transfer"),
             "details": _("Transfer &details..."),
+            "resolve": _("Check con&figuration..."),
         }
         for key, caption in self.transfer_captions.items():
             self.actions["transfer_" + key] = transfer_menu.Append(

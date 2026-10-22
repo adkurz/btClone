@@ -171,12 +171,22 @@ class TransferStore:
         from dataclasses import replace
 
         for run in self.history():
-            if run.state.active or run.state == TransferState.REVIEW:
+            if (
+                run.state.active
+                or run.state == TransferState.REVIEW
+                or (
+                    run.preview
+                    and run.state == TransferState.INTERRUPTED
+                    and run.issue == Issue.OUTCOME_UNKNOWN
+                )
+            ):
                 self.record(
                     replace(
                         run,
                         state=TransferState.INTERRUPTED,
-                        finished_at=datetime.now(UTC).isoformat(),
-                        issue=Issue.OUTCOME_UNKNOWN,
+                        finished_at=run.finished_at or datetime.now(UTC).isoformat(),
+                        issue=Issue.TRANSFER_REVIEW
+                        if run.preview
+                        else Issue.OUTCOME_UNKNOWN,
                     )
                 )

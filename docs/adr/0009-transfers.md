@@ -110,3 +110,20 @@ only observed values; failures stay reviewable without repeated modal alerts.
 English/German labels, numeric display and selectable review/details are included.
 Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
+
+Startup recovery distinguishes preview expiry/interruption from an uncertain
+actual transfer. Existing interrupted preview records with OUTCOME_UNKNOWN are
+reclassified to TRANSFER_REVIEW without discarding metrics or changing an existing
+completion timestamp. State remains INTERRUPTED; its native caption is New
+preview required. Actual interrupted writes retain OUTCOME_UNKNOWN. Neither
+history nor a successful configuration recheck can grant execution authority.
+
+Transfers expose an explicit Check configuration action independent of profile
+selection, loaded rows and configuration readiness. The native button, menu and
+context actions use one handler; F5/Ctrl+R use it when configuration is blocked.
+The worker revokes review authority and uses the existing same-source reload,
+publishing its exact ConfigView before refreshing transfer actions. Changed
+default paths, location context or protection still require existing source
+acceptance; missing/locked/unavailable states open Configuration, and missing
+rclone opens Installations. Recovery does not restart jobs, modify config bytes,
+clear caches, change credentials or bypass workload/executable/endpoint checks.

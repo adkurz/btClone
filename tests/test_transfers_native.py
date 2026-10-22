@@ -286,7 +286,10 @@ def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
         assert menus[0] == menus[1]
         assert len(menus[0]) == len(frame.transfer_captions)
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
-        assert menus[-1] == [(frame.transfer_captions["create"], True)]
+        assert menus[-1] == [
+            (frame.transfer_captions["create"], True),
+            (frame.transfer_captions["resolve"], True),
+        ]
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
     finally:
         frame.Destroy()

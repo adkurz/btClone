@@ -75,6 +75,15 @@ class TransferService:
     def history(self) -> tuple[TransferRun, ...]:
         return self.store.history()
 
+    def recheck_configuration(self) -> ConfigView:
+        """Explicit read-only recovery; preserve source identity and revoke review."""
+        if self.active():
+            raise OperationError(Issue.TRANSFER_BUSY)
+        self.review = None
+        self.configuration_view = None
+        self.configuration_view = self.configurations.reload()
+        return self.configuration_view
+
     def take_configuration_view(self) -> ConfigView | None:
         view, self.configuration_view = self.configuration_view, None
         return view

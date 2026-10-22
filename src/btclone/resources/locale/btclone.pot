@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 19:43+0200\n"
+"POT-Creation-Date: 2026-10-22 21:48+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -585,7 +585,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:335 ui/frame.py:144
+#: ui/controller.py:335 ui/frame.py:145
 msgid "Ready"
 msgstr ""
 
@@ -689,8 +689,8 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:175
-#: ui/transfers_panel.py:195
+#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:182
+#: ui/transfers_panel.py:204
 msgid "State"
 msgstr ""
 
@@ -706,7 +706,7 @@ msgstr ""
 msgid "Check &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:92 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:35 ui/frame.py:93 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr ""
 
@@ -714,7 +714,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:169
+#: ui/dependencies_dialog.py:44 ui/frame.py:170
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -770,7 +770,7 @@ msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
 #: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/transfers_panel.py:77 ui/transfers_panel.py:271
+#: ui/transfers_panel.py:84 ui/transfers_panel.py:280
 msgid "Unknown"
 msgstr ""
 
@@ -885,187 +885,191 @@ msgstr ""
 msgid "Transfer &details..."
 msgstr ""
 
-#: ui/frame.py:65
-msgid "&Add mount...\tCtrl+M"
+#: ui/frame.py:59
+msgid "Check con&figuration..."
 msgstr ""
 
 #: ui/frame.py:66
+msgid "&Add mount...\tCtrl+M"
+msgstr ""
+
+#: ui/frame.py:67
 msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:67 ui/frame.py:91
+#: ui/frame.py:68 ui/frame.py:92
 msgid "&Remove..."
 msgstr ""
 
-#: ui/frame.py:68 ui/frame.py:120
+#: ui/frame.py:69 ui/frame.py:121
 msgid "&Mount"
 msgstr ""
 
-#: ui/frame.py:69
+#: ui/frame.py:70
 msgid "&Unmount..."
 msgstr ""
 
-#: ui/frame.py:70
+#: ui/frame.py:71
 msgid "Mount a&gain..."
 msgstr ""
 
-#: ui/frame.py:71
+#: ui/frame.py:72
 msgid "Refresh root dire&ctory"
 msgstr ""
 
-#: ui/frame.py:72
+#: ui/frame.py:73
 msgid "Open in E&xplorer"
 msgstr ""
 
-#: ui/frame.py:73
+#: ui/frame.py:74
 msgid "Mount &details..."
 msgstr ""
 
-#: ui/frame.py:74
+#: ui/frame.py:75
 msgid "Resolve &problem..."
 msgstr ""
 
-#: ui/frame.py:75
+#: ui/frame.py:76
 msgid "&Force stop..."
 msgstr ""
 
-#: ui/frame.py:76
+#: ui/frame.py:77
 msgid "Cancel &start"
 msgstr ""
 
-#: ui/frame.py:77 ui/mount_actions.py:67
+#: ui/frame.py:78 ui/mount_actions.py:67
 msgid "Review and retr&y..."
 msgstr ""
 
-#: ui/frame.py:78
+#: ui/frame.py:79
 msgid "Enable automatic rec&overy..."
 msgstr ""
 
-#: ui/frame.py:79
+#: ui/frame.py:80
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/frame.py:84
+#: ui/frame.py:85
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:85
+#: ui/frame.py:86
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/frame.py:86
+#: ui/frame.py:87
 msgid "&Test..."
 msgstr ""
 
-#: ui/frame.py:87
+#: ui/frame.py:88
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/frame.py:88
+#: ui/frame.py:89
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/frame.py:89
+#: ui/frame.py:90
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/frame.py:90
+#: ui/frame.py:91
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/frame.py:93
+#: ui/frame.py:94
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:98
+#: ui/frame.py:99
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:99
+#: ui/frame.py:100
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:100
+#: ui/frame.py:101
 msgid "Desktop and &recovery guidance..."
 msgstr ""
 
-#: ui/frame.py:101 ui/mount_actions.py:76
+#: ui/frame.py:102 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:102 ui/mount_actions.py:74
+#: ui/frame.py:103 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr ""
 
-#: ui/frame.py:103
+#: ui/frame.py:104
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:104
+#: ui/frame.py:105
 msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:105
+#: ui/frame.py:106
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:106 ui/frame.py:183
+#: ui/frame.py:107 ui/frame.py:184
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:111
+#: ui/frame.py:112
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:112
+#: ui/frame.py:113
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:116
+#: ui/frame.py:117
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:118
+#: ui/frame.py:119
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:119 ui/mount_form.py:58
+#: ui/frame.py:120 ui/mount_form.py:58
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:121
+#: ui/frame.py:122
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:122
+#: ui/frame.py:123
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:123
+#: ui/frame.py:124
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:124
+#: ui/frame.py:125
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:165
+#: ui/frame.py:166
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:168
+#: ui/frame.py:169
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:179
+#: ui/frame.py:180
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr ""
 
-#: ui/frame.py:188
+#: ui/frame.py:189
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:203
+#: ui/frame.py:204
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -2367,13 +2371,13 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:130 ui/option_input.py:67 ui/transfers_panel.py:47
-#: ui/transfers_panel.py:101
+#: ui/mounts_panel.py:130 ui/option_input.py:67 ui/transfers_panel.py:54
+#: ui/transfers_panel.py:108
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:132 ui/option_input.py:69 ui/transfers_panel.py:47
-#: ui/transfers_panel.py:101
+#: ui/mounts_panel.py:132 ui/option_input.py:69 ui/transfers_panel.py:54
+#: ui/transfers_panel.py:108
 msgid "No"
 msgstr ""
 
@@ -3180,13 +3184,7 @@ msgstr ""
 msgid "None / upstream unknown"
 msgstr ""
 
-#: ui/transfer_controller.py:73
-msgid ""
-"Select a ready rclone installation and configuration through Tools before"
-" preparing transfers. Saved profiles and history are preserved."
-msgstr ""
-
-#: ui/transfer_controller.py:77
+#: ui/transfer_controller.py:79
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration; details show the bound "
@@ -3194,65 +3192,46 @@ msgid ""
 "configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:91 ui/transfer_controller.py:327
-#: ui/transfers_panel.py:258
+#: ui/transfer_controller.py:93 ui/transfer_controller.py:331
+#: ui/transfers_panel.py:267
 msgid "Not run"
 msgstr ""
 
-#: ui/transfer_controller.py:94 ui/transfers_panel.py:187
+#: ui/transfer_controller.py:96 ui/transfers_panel.py:194
 msgid ""
 "Use Transfer > Add to prepare a real job. Preview is required before "
 "every start. Only one transfer runs at a time; stop mounts before "
 "starting transfers."
 msgstr ""
 
-#: ui/transfer_controller.py:235
+#: ui/transfer_controller.py:239
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:237
+#: ui/transfer_controller.py:241
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:278
+#: ui/transfer_controller.py:282
 msgid "Review and start transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:298
+#: ui/transfer_controller.py:302
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:321 ui/transfer_controller.py:326
+#: ui/transfer_controller.py:325 ui/transfer_controller.py:330
 msgid "Transfer details"
 msgstr ""
 
-#: ui/transfer_controller.py:371
+#: ui/transfer_controller.py:375
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
-msgstr ""
-
-#: ui/transfer_controller.py:390
-msgid "Transfer help"
-msgstr ""
-
-#: ui/transfer_controller.py:392
-msgid ""
-"Add or edit a profile from the Transfer menu. Preview / retry performs a "
-"real dry-run. Review and start requires explicit confirmation; previews "
-"expire after five minutes. Copy can overwrite, move removes source files "
-"and one-way sync can delete destination-only files. New profiles start "
-"with defaults read from the selected rclone installation; saved profiles "
-"keep their values. 0 blocks sync deletions and -1 allows unlimited "
-"deletions. Changes completed before cancellation remain. F5 / Ctrl+R "
-"refresh measured state; Enter opens details; Delete removes only the "
-"selected profile after confirmation. Shift+F10 / Menu key opens row "
-"actions. Stop mounts before starting transfers. Scheduling is not "
-"available in this phase."
 msgstr ""
 
 #: ui/transfer_form.py:42
@@ -3263,8 +3242,8 @@ msgstr ""
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:74 ui/transfers_panel.py:62 ui/transfers_panel.py:97
-#: ui/transfers_panel.py:146 ui/transfers_panel.py:248
+#: ui/transfer_form.py:74 ui/transfers_panel.py:69 ui/transfers_panel.py:104
+#: ui/transfers_panel.py:153 ui/transfers_panel.py:257
 msgid "Copy"
 msgstr ""
 
@@ -3386,6 +3365,36 @@ msgid ""
 "and destination must differ."
 msgstr ""
 
+#: ui/transfer_recovery.py:42
+msgid ""
+"Configuration-dependent actions are unavailable. Choose Check "
+"configuration or press F5 to recheck the selected source. If it still "
+"needs attention, the Configuration dialog opens for recovery. Saved "
+"profiles and history are preserved."
+msgstr ""
+
+#: ui/transfer_recovery.py:81
+msgid "Transfer help"
+msgstr ""
+
+#: ui/transfer_recovery.py:83
+msgid ""
+"Add or edit a profile from the Transfer menu. Preview / retry performs a "
+"real dry-run. Review and start requires explicit confirmation; previews "
+"expire after five minutes. Copy can overwrite, move removes source files "
+"and one-way sync can delete destination-only files. New profiles start "
+"with defaults read from the selected rclone installation; saved profiles "
+"keep their values. 0 blocks sync deletions and -1 allows unlimited "
+"deletions. Changes completed before cancellation remain. F5 / Ctrl+R "
+"refresh measured state and recheck an unavailable configuration. Check "
+"configuration remains available without a selected profile; unresolved "
+"prerequisites open Configuration or Installations. After a restart, "
+"create a new preview before starting. Enter opens details; Delete removes"
+" only the selected profile after confirmation. Shift+F10 / Menu key opens"
+" row actions. Stop mounts before starting transfers. Scheduling is not "
+"available in this phase."
+msgstr ""
+
 #: ui/transfer_review.py:15
 msgid "Review the operation and its possible changes"
 msgstr ""
@@ -3426,11 +3435,15 @@ msgstr ""
 msgid "Interrupted / review required"
 msgstr ""
 
-#: ui/transfers_panel.py:36 ui/transfers_panel.py:127
+#: ui/transfers_panel.py:37
+msgid "New preview required"
+msgstr ""
+
+#: ui/transfers_panel.py:43 ui/transfers_panel.py:134
 msgid "rclone default"
 msgstr ""
 
-#: ui/transfers_panel.py:39
+#: ui/transfers_panel.py:46
 #, python-format
 msgid ""
 "Include patterns: %(includes)s\n"
@@ -3444,7 +3457,7 @@ msgid ""
 "Backup remote UUID: %(backup_id)s"
 msgstr ""
 
-#: ui/transfers_panel.py:56
+#: ui/transfers_panel.py:63
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -3456,17 +3469,17 @@ msgid ""
 "Destination remote UUID: %(destination_id)s"
 msgstr ""
 
-#: ui/transfers_panel.py:63 ui/transfers_panel.py:98 ui/transfers_panel.py:147
-#: ui/transfers_panel.py:249
+#: ui/transfers_panel.py:70 ui/transfers_panel.py:105 ui/transfers_panel.py:154
+#: ui/transfers_panel.py:258
 msgid "Move"
 msgstr ""
 
-#: ui/transfers_panel.py:64 ui/transfers_panel.py:99 ui/transfers_panel.py:148
-#: ui/transfers_panel.py:250
+#: ui/transfers_panel.py:71 ui/transfers_panel.py:106 ui/transfers_panel.py:155
+#: ui/transfers_panel.py:259
 msgid "One-way sync"
 msgstr ""
 
-#: ui/transfers_panel.py:84
+#: ui/transfers_panel.py:91
 #, python-format
 msgid ""
 "Profile: %(profile)s\n"
@@ -3477,7 +3490,7 @@ msgid ""
 "Configuration UUID: %(config)s"
 msgstr ""
 
-#: ui/transfers_panel.py:94
+#: ui/transfers_panel.py:101
 #, python-format
 msgid ""
 "Operation: %(operation)s\n"
@@ -3485,7 +3498,7 @@ msgid ""
 "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/transfers_panel.py:105
+#: ui/transfers_panel.py:112
 #, python-format
 msgid ""
 "Observed bytes: %(bytes)s\n"
@@ -3498,7 +3511,7 @@ msgid ""
 "Observed deletions: %(deletes)s"
 msgstr ""
 
-#: ui/transfers_panel.py:118
+#: ui/transfers_panel.py:125
 #, python-format
 msgid ""
 "Preview: new files %(added)s; differing files / possible overwrites "
@@ -3507,7 +3520,7 @@ msgid ""
 "%(limit)s."
 msgstr ""
 
-#: ui/transfers_panel.py:130
+#: ui/transfers_panel.py:137
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -3516,12 +3529,12 @@ msgid ""
 "Destination remote UUID: %(destination_id)s"
 msgstr ""
 
-#: ui/transfers_panel.py:137
+#: ui/transfers_panel.py:144
 #, python-format
 msgid "Configuration file: %(path)s"
 msgstr ""
 
-#: ui/transfers_panel.py:156
+#: ui/transfers_panel.py:163
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -3531,39 +3544,43 @@ msgid ""
 "is performed."
 msgstr ""
 
-#: ui/transfers_panel.py:169
+#: ui/transfers_panel.py:176
 msgid "Transfer profiles"
 msgstr ""
 
-#: ui/transfers_panel.py:173 ui/transfers_panel.py:195
+#: ui/transfers_panel.py:180 ui/transfers_panel.py:204
 msgid "Profile"
 msgstr ""
 
-#: ui/transfers_panel.py:174
+#: ui/transfers_panel.py:181
 msgid "Operation"
 msgstr ""
 
-#: ui/transfers_panel.py:176
+#: ui/transfers_panel.py:183
 msgid "Bytes transferred"
 msgstr ""
 
-#: ui/transfers_panel.py:177
+#: ui/transfers_panel.py:184
 msgid "Total bytes"
 msgstr ""
 
-#: ui/transfers_panel.py:178
+#: ui/transfers_panel.py:185
 msgid "Bytes/second"
 msgstr ""
 
-#: ui/transfers_panel.py:179
+#: ui/transfers_panel.py:186
 msgid "ETA seconds"
 msgstr ""
 
-#: ui/transfers_panel.py:192
+#: ui/transfers_panel.py:198
+msgid "Check &configuration..."
+msgstr ""
+
+#: ui/transfers_panel.py:201
 msgid "Run history (newest first)"
 msgstr ""
 
-#: ui/transfers_panel.py:195
+#: ui/transfers_panel.py:204
 msgid "Started"
 msgstr ""
 

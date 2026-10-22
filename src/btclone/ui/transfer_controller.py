@@ -17,12 +17,13 @@ from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import confirm_transfer
 from btclone.ui.transfers_panel import (
     detail_text,
     profile_text,
     review_text,
-    state_text,
+    run_state_text,
 )
 
 if TYPE_CHECKING:
@@ -42,6 +43,7 @@ class TransferController:
         self.preparing = False
         self.current: TransferRun | None = None
         self.review_id = ""
+        self.recovery = TransferRecovery(self)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -50,6 +52,7 @@ class TransferController:
             "start": self.start,
             "cancel": self.cancel,
             "details": self.details,
+            "resolve": self.recovery.check,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(
@@ -61,6 +64,7 @@ class TransferController:
             table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
+        self.view.resolve.Bind(wx.EVT_BUTTON, self.recovery.check)
         self.enable()
 
     def selection_changed(self, event=None) -> None:
@@ -69,9 +73,7 @@ class TransferController:
             return
         profile = self.view.selected()
         if not self.owner.remotes or not self.owner.remotes.ready:
-            message = self._(
-                "Select a ready rclone installation and configuration through Tools before preparing transfers. Saved profiles and history are preserved."
-            )
+            message = self.recovery.blocked_text()
         elif profile and profile.config_id != self.owner.remotes.config_id:
             message = self._(
                 "This profile belongs to another configuration. Select its original configuration through Tools > Configuration; details show the bound configuration UUID. It will not follow a same-named remote in this configuration."
@@ -86,7 +88,7 @@ class TransferController:
                 None,
             )
             message = (
-                state_text(run.state, self._)
+                run_state_text(run, self._)
                 if run
                 else self._("Not run")
                 if profile
@@ -124,11 +126,13 @@ class TransferController:
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
             "details": bool(selected or self.view.history.GetFirstSelected() >= 0),
+            "resolve": self.recovery.available(),
         }
         for key, enabled in flags.items():
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["transfer_" + key], enabled
             )
+        self.view.resolve.Enable(flags["resolve"])
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
@@ -152,7 +156,7 @@ class TransferController:
         if run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
-            message = state_text(run.state, self._) + (
+            message = run_state_text(run, self._) + (
                 "\n" + issue_text(run.issue, self._) if run.issue != Issue.NONE else ""
             )
             if self.view.status.text != message:
@@ -260,7 +264,7 @@ class TransferController:
         self.preparing = False
         self.current = run
         self.next_poll = 0
-        self.view.status.set_text(state_text(run.state, self._))
+        self.view.status.set_text(run_state_text(run, self._))
         self.enable()
 
     def start(self, event=None) -> None:
@@ -346,9 +350,9 @@ class TransferController:
         try:
             self.enable()
             for key, caption in self.owner.frame.transfer_captions.items():
-                if table == self.view.history and key != "details":
+                if table == self.view.history and key not in {"details", "resolve"}:
                     continue
-                if row < 0 and key != "create":
+                if row < 0 and key not in {"create", "resolve"}:
                     continue
                 item = menu.Append(wx.ID_ANY, caption)
                 item.Enable(
@@ -385,10 +389,4 @@ class TransferController:
             event.Skip()
 
     def help(self) -> None:
-        show_details(
-            self.owner.frame,
-            self._("Transfer help"),
-            self._(
-                "Add or edit a profile from the Transfer menu. Preview / retry performs a real dry-run. Review and start requires explicit confirmation; previews expire after five minutes. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state; Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before starting transfers. Scheduling is not available in this phase."
-            ),
-        )
+        self.recovery.help()

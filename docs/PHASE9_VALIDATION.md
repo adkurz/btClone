@@ -9,6 +9,63 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Blocked configuration and expired previews after restart
+
+Read-only production diagnosis confirmed that the saved preview had been marked
+INTERRUPTED/OUTCOME_UNKNOWN on restart. The active configuration's bytes still
+differed from its saved observation; startup returned CHANGED and withheld remote
+readiness. This correctly blocked configuration-dependent launches, but Transfers
+offered only generic guidance and its refresh action reread history without
+checking configuration readiness. The prior completion correction did not cover
+the fresh-start recovery path.
+
+The native Transfers button and Transfer/context menus now expose Check
+configuration independently of selected rows, loaded profiles and configuration
+readiness. F5/Ctrl+R use the same recovery path when readiness is unavailable.
+The worker revokes old review authority and reloads the existing source through
+the configuration service. Successful readback publishes its exact current view
+before restoring profile actions. Unresolved configuration states open the
+existing Configuration dialog; missing rclone opens Installations. No source,
+protection, credential, cache or launch safeguard is relaxed.
+
+Preview history now uses TRANSFER_REVIEW after restart, retaining actual counters
+and existing timestamps. Previously interrupted preview records receive the same
+safe classification and the localized caption New preview required. Interrupted
+actual writes retain OUTCOME_UNKNOWN. An old preview cannot authorize a transfer.
+The small recovery/help UI helper keeps the main transfer controller below 400
+physical lines. Native controls and selectable error dialogs are retained.
+
+Regression evidence:
+
+- Original code reproduced the missing recovery action in the first native
+  default/plaintext startup case: 1 failed in 10.65s
+  (`target/transfer-restart-before.log`).
+- The first corrected run had 15 passes and three German test failures in 86.80s:
+  the test asked gettext for an English substring that was not a complete source
+  message. It now checks the actual localized native button caption against the
+  guidance. No product assertion or timeout was removed or relaxed. Evidence:
+  `target/transfer-restart-fixed.log`.
+- Babel extraction/update/check/compile ran; five new/changed translations were
+  completed and fuzzy carry-over cleared. All **705 German messages** validated.
+- The documented command
+  `uv run --locked python scripts/check.py --quick --tests tests/test_transfer_restart.py tests/test_transfer_restart_native.py tests/test_transfer_completion_native.py tests/test_transfers_native.py tests/test_mnemonics_native.py tests/test_config_discovery.py`
+  passed: **1,389 fast tests** in 47.79s and **72 selected tests** in 420.58s,
+  with no skips or setup/teardown errors. Ruff lint/format, strict Pyright,
+  rclone policy, 705-message catalog validation/compilation and Bandit
+  (15 low, zero medium/high) passed. `git diff --check` passed after trimming
+  Babel's extra trailing catalog blank line. Evidence:
+  `target/transfer-restart-check.log`.
+- Six fresh-controller native restart cases prove recovery through button/menu/F5,
+  unchanged configuration bytes/UUID, actual new-profile persistence and a fresh
+  dry-run. Four missing-file/changed-default cases prove accessible recovery,
+  unchanged original binding and retry through the Configuration dialog. Both
+  protection modes and languages are covered. Existing transfer focus assertions
+  passed; the historical failures below remain unexplained.
+
+No new full gate, packaging, physical keyboard/NVDA/JAWS or live-provider transfer
+acceptance is claimed. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started.
+
 ## Preview completion after configuration changes
 
 Read-only diagnosis of the reported job showed that rclone completed its dry-run

@@ -2,6 +2,23 @@
 
 ## Phase 9 transfers
 
+For blocked startup recovery, expired previews and configuration prerequisites:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_restart.py tests/test_transfer_restart_native.py tests/test_transfer_completion_native.py tests/test_transfers_native.py tests/test_mnemonics_native.py tests/test_config_discovery.py
+```
+
+Restart cases use a fresh real GUI/controller and transfer service after an actual
+dry-run and a same-mode rclone configuration update. All six source/protection
+pairs cover unavailable startup actions, recovery without selection, native
+button/menu/F5 dispatch, unchanged config bytes/UUID, new profile creation and a
+fresh preview without executing a transfer. Both languages cover keyboard focus.
+Missing-file and changed-default cases open the existing Configuration dialog,
+retain the original binding and recover through its Reload action. Unit cases
+preserve preview metrics/timestamps and actual-transfer outcome warnings, reject
+recovery during an active job and revoke review on failed readback. Native menu
+mnemonics and empty-space/context parity remain checked.
+
 For preview completion, configuration changes and native retry:
 
 ```powershell

@@ -1,5 +1,33 @@
 # Phase status
 
+## Recover blocked transfers after restart — 2026-10-22
+
+Transfers now exposes Check configuration through a native button, main menu and
+context menus without requiring a selected profile or a ready configuration.
+F5/Ctrl+R rechecks blocked configuration readiness. Readback revokes old review
+authority and publishes current same-source metadata before profile actions are
+restored. Unresolved states open Configuration or Installations; default-source
+and protection changes still require existing explicit acceptance.
+
+Expired/interrupted previews, including old interrupted preview records, show
+New preview required with TRANSFER_REVIEW. Counters and existing timestamps are
+preserved. Actual interrupted transfers retain their unknown-outcome warning.
+No automatic execution, configuration-byte edit, credential/cache cleanup or
+silent source switch is introduced. English/German native controls, guidance,
+catalogs and restart/recovery regressions are updated. Original reproduction and
+actual validation are recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+
+The documented quick gate passed **1,389 fast tests** and **72 selected tests**,
+with no skips or setup/teardown errors. All six fresh-controller restart cases
+and four missing-file/changed-default recovery cases passed. Ruff/Pyright/policy,
+705-message catalog validation/compilation, Bandit (zero medium/high) and
+`git diff --check` passed. Current transfer focus assertions passed; historical
+failures remain unexplained.
+
+Phase 9 remains **Implementation complete — acceptance pending**. No fresh full
+gate, packaging, physical screen-reader or live-provider acceptance is claimed;
+Phase 10 is not started.
+
 ## Preview completion after configuration changes — 2026-10-22
 
 The reported dry-run finished in about 2.3 seconds; final configuration validation

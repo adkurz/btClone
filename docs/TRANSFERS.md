@@ -14,6 +14,18 @@ configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
 WinFsp is not required. Stop existing mounts before starting a transfer.
 
+If configuration-dependent actions are disabled, choose **Check configuration**
+in Transfers or the Transfer menu. This action is available without a selected
+profile or a ready configuration, including from the context menu. F5 / Ctrl+R
+also rechecks a blocked configuration. A worker reads and validates the same
+selected source; successful readback restores Add/Edit/Preview as applicable.
+No job starts and no previous review authority is restored. If the source is
+missing, locked, changed to a different location/protection mode or otherwise
+unavailable, Configuration opens with its existing recovery/selection actions.
+If rclone itself is unavailable, Installations opens. Saved profiles and history
+are retained. Review and explicitly accept any source/protection change; the
+manager never silently follows another default configuration.
+
 **OK** closes the editor only after validation and saving succeed. If an error
 appears, dismiss its separate selectable dialog to return to the same editor
 with all inputs preserved. Invalid directory paths and non-numeric input restore
@@ -103,3 +115,9 @@ Overlapping/link-based directories and application/configuration storage are
 refused. Crypt/chunker paths reserve their entire backing root for collision
 checks. All menus work with the keyboard, including the focused row's Shift+F10
 or Menu key. Scheduling is outside Phase 9.
+
+Dry-runs do not perform transfer writes. After restart an expired/interrupted
+preview shows **New preview required**, with no uncertain-write warning. Select
+the profile and choose **Preview / retry** after checking configuration readiness.
+Actual interrupted transfers retain their unknown-outcome warning and require
+inspection of both endpoints before a fresh preview. Existing history is retained.

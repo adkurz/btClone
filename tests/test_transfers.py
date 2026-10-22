@@ -270,7 +270,7 @@ def test_store_roundtrip_retention_and_restart_no_replay(workspace):
     assert len(store.history()) == 200
     store.recover()
     assert all(
-        r.state == TransferState.INTERRUPTED and r.issue == Issue.OUTCOME_UNKNOWN
+        r.state == TransferState.INTERRUPTED and r.issue == Issue.TRANSFER_REVIEW
         for r in store.history()
     )
     complete = run(state=TransferState.SUCCEEDED, preview=False)

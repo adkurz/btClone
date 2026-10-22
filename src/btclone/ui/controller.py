@@ -363,7 +363,7 @@ class Controller:
             self.transfers
             and self.frame.notebook.GetCurrentPage() == self.frame.transfers
         ):
-            self.transfers.reload()
+            self.transfers.recovery.refresh()
             return
         if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
             self.mounts.reload()

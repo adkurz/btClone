@@ -1,5 +1,20 @@
 # Changelog
 
+## Recover blocked transfers after restart — 2026-10-22
+
+- Keep Check configuration available in the Transfer menu, native Transfers
+  button and context menus without a selection or ready configuration. F5/Ctrl+R
+  rechecks a blocked configuration instead of only rereading transfer history.
+- Revoke old review authority, revalidate the same source on the worker and
+  restore profile actions after successful readback. Open Configuration or
+  Installations when prerequisites still need user action; never follow a changed
+  default path or start a transfer automatically.
+- Show New preview required for interrupted/expired dry-runs, including older
+  interrupted preview records. Preserve counters and completion timestamps;
+  retain unknown-outcome warnings for interrupted actual transfers.
+- Deliver English/German guidance and native restart, recovery, keyboard and
+  source/protection regressions.
+
 ## Report preview completion failures accurately — 2026-10-22
 
 - Persist and display a failed preview when final configuration/endpoint
