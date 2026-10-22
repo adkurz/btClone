@@ -25,6 +25,7 @@ from btclone.infrastructure.config_environment import (
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.transfer_diagnostics import retain, retain_unstructured
 
 
 def metrics(raw: dict[str, Any]) -> TransferMetrics:
@@ -105,10 +106,10 @@ def arguments(
 
 
 class TransferProcess:
-    """The worker owns lifecycle; two bounded drainers publish only typed counters.
+    """The worker owns lifecycle; bounded drainers publish counters and safe errors.
 
     Cancellation closes only this child's Windows Job, then awaits observed exit.
-    It cannot undo already committed remote writes. No raw diagnostics survive.
+    It cannot undo already committed remote writes. Only redacted errors survive.
     """
 
     def __init__(self, context: LaunchContext, run: TransferRun) -> None:
@@ -175,10 +176,17 @@ class TransferProcess:
             thread.start()
 
     def _read(self, stream: Any, report: bool) -> None:
+        discarding = False
         try:
             while line := stream.readline(65538):
+                if discarding:
+                    discarding = not line.endswith(b"\n")
+                    continue
                 if len(line) > 65536:
                     self.issue = Issue.OUTPUT_LIMIT
+                    discarding = not line.endswith(b"\n")
+                    with self.lock:
+                        self.run = replace(self.run, diagnostics_truncated=True)
                     # Continue draining while the worker stops the owned child.
                     continue
                 with self.lock:
@@ -207,9 +215,28 @@ class TransferProcess:
                                     self.run,
                                     metrics=metrics(cast(dict[str, Any], raw)["stats"]),
                                 )
+                            if isinstance(raw, dict):
+                                entry = cast(dict[str, Any], raw)
+                                message = entry.get("msg")
+                                if entry.get("level") in (
+                                    "error",
+                                    "fatal",
+                                    "critical",
+                                    "alert",
+                                    "emergency",
+                                ) and isinstance(message, str):
+                                    obj = entry.get("object", "")
+                                    self.run = retain(
+                                        self.run,
+                                        message,
+                                        obj if isinstance(obj, str) else "",
+                                    )
                         except ValueError, TypeError, OverflowError, RecursionError:
-                            # Provider diagnostics may be non-JSON: discard them.
-                            pass
+                            # Early startup failures can precede JSON logging.
+                            # Apply the same redaction; never store raw stderr.
+                            self.run = retain_unstructured(
+                                self.run, line.decode("utf-8", "replace")
+                            )
         except OSError:
             self.issue = Issue.TRANSFER_FAILED
 

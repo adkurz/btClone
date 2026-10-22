@@ -24,6 +24,7 @@ from btclone.ui.transfers_panel import (
     profile_text,
     review_text,
     run_state_text,
+    run_status_text,
 )
 
 if TYPE_CHECKING:
@@ -88,7 +89,7 @@ class TransferController:
                 None,
             )
             message = (
-                run_state_text(run, self._)
+                run_status_text(run, self._)
                 if run
                 else self._("Not run")
                 if profile
@@ -156,9 +157,7 @@ class TransferController:
         if run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
-            message = run_state_text(run, self._) + (
-                "\n" + issue_text(run.issue, self._) if run.issue != Issue.NONE else ""
-            )
+            message = run_status_text(run, self._)
             if self.view.status.text != message:
                 self.view.status.set_text(message)
         else:

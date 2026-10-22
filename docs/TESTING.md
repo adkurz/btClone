@@ -2,6 +2,20 @@
 
 ## Phase 9 transfers
 
+For redacted error retention and native details:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_diagnostics.py tests/test_transfers.py tests/test_transfers_integration.py tests/test_transfers_native.py tests/test_transfer_completion.py tests/test_transfer_completion_native.py
+```
+
+Regression cases cover secrets in URLs/credentials/response bodies, malformed
+records, duplicate/count/text/line/UTF-8 limits, complete byte counts with a genuine
+failure, legacy JSON decoding, SQLite reopen and interrupted-run recovery.
+Real rclone Crypt/WebDAV cases exercise HTTP 503 errors in all six source and
+protection pairs and verify persisted redacted error text. Native EN/DE dialogs
+verify the reopened messages, selectable read-only text and focus restoration.
+Physical NVDA/JAWS and packaged acceptance remain separate.
+
 For blocked startup recovery, expired previews and configuration prerequisites:
 
 ```powershell

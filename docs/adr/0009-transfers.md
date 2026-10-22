@@ -20,8 +20,19 @@ validation report.
 One supervised CLI process executes `copy`, `move` or one-way `sync`. This keeps
 per-job statistics isolated without another privileged RC API. Processes start
 suspended, enter an owned kill-on-close Windows Job and run hidden/unelevated.
-Two bounded drainers discard raw JSON diagnostics and filenames, retaining only
-validated numeric statistics and combined-report counts. No unbounded output or
+Two bounded drainers retain validated numeric statistics, combined-report counts
+and a bounded, redacted set of error messages. Before persistence, remove URLs,
+quoted values, authentication/cookie material, credential assignments, opaque
+identifiers and structured/multiline response bodies. This deliberately hides
+some filenames and provider details too. No configuration/credential read is
+introduced for redaction. Raw JSON fields other than error `msg` and `object`
+are excluded. At most 12 distinct messages of 1,024 characters each survive;
+duplicates do not consume entries and clipping/overflow is visible. A separate
+16-KiB UTF-8 budget preserves run-payload headroom for long Unicode paths and
+large profiles. Unstructured stderr accepts known rclone startup-error prefixes;
+unknown/malformed lines are omitted with the limit indicator instead of storing
+potential bare secrets or traceback continuation values. Oversized
+lines are discarded in full, including their unread tail. No unbounded output or
 raw provider errors enter history, Activity, exceptions or widgets. Unknown
 counters remain unknown. A nonzero exit, comparison error or measured transfer
 error prevents success. Automatic high-level job retries are disabled: rclone's
@@ -96,6 +107,9 @@ limits are enforced before writes, with run headroom; oversized Unicode filters
 cannot poison otherwise readable state. Unpaired surrogates are rejected.
 It stores profile snapshots, safe endpoint/config paths, timestamps, counters and
 safe result codes.
+Redacted errors are stored in each run's existing JSON payload without a schema
+rewrite. Older records default to no diagnostics and remain readable; no old
+error text can be reconstructed. Startup recovery retains existing diagnostics.
 There are no unlock secrets, backend credentials, raw report paths or PIDs for
 adoption. Durable intent precedes process creation. Startup marks unfinished runs
 and expired reviews as interrupted; nothing resumes automatically. Final readback
@@ -108,6 +122,11 @@ preview/retry, review/start, cancellation and details. Right-click, Shift+F10 an
 the Menu key use the same handlers. Polling preserves selection/focus and changes
 only observed values; failures stay reviewable without repeated modal alerts.
 English/German labels, numeric display and selectable review/details are included.
+Failure status points to Transfer > Details. The existing selectable, read-only
+native details dialog includes redacted errors, visible diagnostic-limit notices,
+and an honest missing-details message for failed old runs. Upstream error text
+retains its original language; it is not machine-translated. No new modal alert
+or raw-error speech announcement is added, and focus restoration is preserved.
 Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 

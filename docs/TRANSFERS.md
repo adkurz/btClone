@@ -88,8 +88,20 @@ future upstream default change cannot alter that saved setting. Where no common 
 only, as the option explains. A backend may not provide a total, rate or ETA:
 the UI displays **Unknown**, with no invented percentage. Measured bytes, totals,
 throughput and ETA appear in the profile row. Details and the 200-entry bounded
-history retain observed results, including failures and partial outcomes. Raw
-provider diagnostics and file names from reports are excluded to protect secrets.
+history retain observed results, including failures and partial outcomes. When
+a transfer fails, open **Transfer > Details** for its recorded rclone errors.
+The native read-only text is selectable and remains available after restart.
+The surrounding guidance is localized; upstream messages retain their original
+language. URLs, quoted values, credentials, opaque identifiers and structured
+response bodies are removed before storage. This can also hide filenames or
+other provider details. Up to 12 distinct messages of 1,024 characters each are
+retained within a 16-KiB UTF-8 budget; omitted messages/text are indicated.
+Unrecognized unstructured output is also omitted to protect unlabeled secrets.
+Raw provider output and filenames
+from comparison reports are not stored. Older failed runs show that no detailed
+rclone error was recorded; discarded historical messages cannot be recovered.
+Equal observed byte counts alone do not prove success: rclone's exit code,
+comparison errors and measured transfer errors still determine the result.
 
 Use **Cancel transfer** to request cancellation. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved

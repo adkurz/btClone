@@ -9,6 +9,63 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Retained transfer errors
+
+The reported production run had complete byte counts but exit code 1, one measured
+error and 69 completed files out of 70 expected. Read-only remote comparison found
+one missing destination file; the original provider error had been discarded by
+the pipe reader. That historical error cannot be recovered. No production
+transfer was retried or cloud content modified during the investigation/change.
+
+Each run now stores bounded redacted error messages in its existing history JSON.
+The existing selectable native Details dialog displays them after SQLite reopen,
+with localized failure guidance, missing-history text and diagnostic-limit notices.
+Messages retain upstream language. Redaction runs before clipping/persistence;
+raw JSON metadata, URLs, quoted values, auth/cookie/credential material, opaque
+identifiers and response bodies are excluded. No new config/keyring access,
+automatic retry, repeated modal warning or error-text speech announcement is added.
+Native focus and existing preview/review safeguards remain in place.
+
+Actual verification:
+
+- Initial parser/history selection: **93 passed**. Subsequent security review
+  added control-character, unstructured-output and Unicode-budget regressions;
+  the final parser/history selection passed **100 tests**. A new long-path test
+  initially supplied an opaque identifier that was already redacted, so its
+  fixture now uses spaced directory components to exercise actual clipping.
+- The documented broader quick command in `docs/TESTING.md` passed **1,411 fast
+  tests** (47.77s) and **160 selected tests** (749.23s), with no skips or
+  setup/teardown errors. Evidence: `target/transfer-diagnostics-check.log`.
+- After the final security/budget changes, the following locked command passed
+  **1,418 fast tests** (48.09s) and **106 selected tests** (187.83s), without
+  skips or setup/teardown errors:
+
+  ```powershell
+  uv run --locked python scripts/check.py --quick --tests tests/test_transfer_diagnostics.py tests/test_transfers.py tests/test_transfers_integration.py::test_real_webdav_crypt_and_network_failure
+  ```
+
+  Evidence: `target/transfer-diagnostics-final-check.log`. All six real
+  source/protection Crypt/WebDAV cases retained HTTP 503 errors across SQLite
+  reopen, with fixture credentials and server URLs excluded from diagnostics.
+  The final two native EN/DE details cases were also explicitly repeated:
+
+  ```powershell
+  uv run --locked pytest -q --no-cov tests/test_transfers_native.py::test_native_recorded_errors_are_selectable_after_history_reopen
+  ```
+
+  Result: **2 passed** (0.69s), including selectable read-only error text, reopened
+  history and focus restoration.
+- Ruff lint/format, strict Pyright (zero errors/warnings), rclone policy and
+  validation/compilation of **709 German messages** passed. Bandit reported
+  15 low, zero medium/high findings; `git diff --check` passed. Sandbox uv-cache
+  access failed; the affected locked commands were rerun with authorized host
+  execution. No production config/cloud write or transfer retry was performed.
+
+No fresh full gate/coverage, dependency audit, packaging, physical NVDA/JAWS,
+keyboard-only/scaling/high-contrast or live-provider acceptance is claimed.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started.
+
 ## Blocked configuration and expired previews after restart
 
 Read-only production diagnosis confirmed that the saved preview had been marked

@@ -310,12 +310,11 @@ def test_real_cancel_missing_credentials_and_review_invalidation(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode):
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, source):
     from phase5_servers import writable_webdav
 
-    config, remotes, root = ready(
-        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
-    )
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
     src, backend, download = (
         root / name for name in ("plain-source", "webdav-content", "download")
     )
@@ -365,4 +364,9 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode):
         # statistics. Preserve unavailable counters instead of inventing zero.
         assert failed.exit_code != 0 and service.review is None
         assert failed.metrics.errors is None or failed.metrics.errors > 0
+        assert failed.diagnostics and "503" in " ".join(failed.diagnostics)
+        from btclone.infrastructure.transfer_store import TransferStore
+
+        assert TransferStore(config.repository.directory).history()[0] == failed
+        assert fields["url"] not in repr(failed.diagnostics)
         assert "Disposable" not in repr(service.history())

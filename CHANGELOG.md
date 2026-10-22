@@ -1,5 +1,16 @@
 # Changelog
 
+## Retain transfer error messages — 2026-10-22
+
+- Store bounded, redacted rclone error messages with each transfer/preview and
+  show them in selectable native Transfer details, including after restart.
+- Point failed-run status to Details. Show missing historical details and
+  diagnostic limits honestly; keep upstream text in its original language with
+  English/German guidance. Add no repeated modal alerts or focus changes.
+- Redact sensitive fragments before persistence, exclude unrelated JSON fields,
+  and discard oversized lines completely. Keep byte/error counters, exit-code
+  classification, fresh preview/review requirements and existing history intact.
+
 ## Narrow first-release scope — 2026-10-22
 
 - Remove management profiles for multiple managed installations and their

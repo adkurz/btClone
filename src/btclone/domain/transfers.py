@@ -9,6 +9,10 @@ from uuid import UUID, uuid4
 
 from btclone.domain.models import Issue, OperationError
 
+MAX_DIAGNOSTICS = 12
+MAX_DIAGNOSTIC_LENGTH = 1024
+MAX_DIAGNOSTIC_BYTES = 16384
+
 
 class TransferKind(StrEnum):
     COPY = "copy"
@@ -204,9 +208,26 @@ class TransferRun:
     source: str = ""
     destination: str = ""
     config_path: str = ""
+    diagnostics: tuple[str, ...] = ()
+    diagnostics_truncated: bool = False
 
     def __post_init__(self) -> None:
         identity(self.run_id)
+        if (
+            type(self.diagnostics) is not tuple
+            or len(self.diagnostics) > MAX_DIAGNOSTICS
+            or type(self.diagnostics_truncated) is not bool
+        ):
+            raise ValueError("Invalid transfer diagnostics")
+        for message in self.diagnostics:
+            if type(message) is not str or not message.isprintable():
+                raise ValueError("Invalid transfer diagnostic")
+            text(message, MAX_DIAGNOSTIC_LENGTH)
+        if (
+            sum(len(message.encode("utf-8")) for message in self.diagnostics)
+            > MAX_DIAGNOSTIC_BYTES
+        ):
+            raise ValueError("Transfer diagnostics exceed storage budget")
         for value in (self.source, self.destination, self.config_path):
             text(value, 8192, empty=True)
         if (

@@ -20,6 +20,75 @@ from btclone.ui.transfers_panel import detail_text, review_text
 
 
 @pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_recorded_errors_are_selectable_after_history_reopen(
+    workspace, language, monkeypatch
+):
+    from test_transfers import run
+
+    from btclone.domain.models import Issue
+    from btclone.infrastructure.transfer_diagnostics import retain
+    from btclone.infrastructure.transfer_store import TransferStore
+    from btclone.ui.dialogs import show_details
+
+    store = TransferStore(workspace)
+    failed = retain(
+        run(state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED, preview=False),
+        "Failed to copy: 423 Locked https://user:canary-secret@host/private",
+        "folder/content.txt",
+    )
+    store.record(failed)
+    reopened = TransferStore(workspace).history()[0]
+    _ = Translation(language).gettext
+    message = detail_text(reopened, _)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    focus = wx.Button(parent, label="fixture")
+    parent.Show()
+    focus.SetFocus()
+    app.Yield()
+    observed = []
+    original_modal = wx.Dialog.ShowModal
+
+    def show(dialog):
+        def inspect():
+            try:
+                fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+                assert len(fields) == 1 and not fields[0].IsEditable()
+                field = fields[0]
+                assert wx.Window.FindFocus() == field
+                assert field.GetValue() == message
+                assert (
+                    "folder/content.txt: Failed to copy: 423 Locked" in field.GetValue()
+                )
+                assert "canary" not in field.GetValue()
+                assert (
+                    _(
+                        "rclone error messages (sensitive details removed; original language):"
+                    )
+                    in field.GetValue()
+                )
+                field.SelectAll()
+                assert field.GetStringSelection() == message
+                observed.append(True)
+            finally:
+                dialog.EndModal(wx.ID_OK)
+
+        wx.CallAfter(inspect)
+        return original_modal(dialog)
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", show)
+    try:
+        show_details(parent, _("Transfer details"), message)
+        assert observed and wx.Window.FindFocus() == focus
+    finally:
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
 def test_native_real_transfer_profile_preview_confirm_cancel_and_history(

@@ -38,6 +38,18 @@ def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
     return state_text(run.state, _)
 
 
+def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
+    """Keep failure details discoverable without announcing provider text."""
+    result = run_state_text(run, _)
+    if run.issue != Issue.NONE:
+        result += "\n" + issue_text(run.issue, _)
+    if run.state == TransferState.FAILED or run.diagnostics:
+        result += "\n" + _(
+            "Open Transfer > Details to review the recorded error messages."
+        )
+    return result
+
+
 def settings_text(p: TransferProfile, _: Callable[[str], str]) -> str:
     def limit(value: int | None) -> str:
         return str(value) if value is not None else _("rclone default")
@@ -145,6 +157,17 @@ def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
     result += "\n\n" + settings_text(p, _)
     if run.issue != Issue.NONE:
         result += "\n\n" + issue_text(run.issue, _)
+    if run.diagnostics:
+        result += "\n\n" + _(
+            "rclone error messages (sensitive details removed; original language):"
+        )
+        result += "\n" + "\n".join(run.diagnostics)
+    elif run.state == TransferState.FAILED:
+        result += "\n\n" + _("No detailed rclone error was recorded for this run.")
+    if run.diagnostics_truncated:
+        result += "\n" + _(
+            "Some error messages or message text were omitted because of the diagnostic limits."
+        )
     return result
 
 

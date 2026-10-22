@@ -1,5 +1,26 @@
 # Phase status
 
+## Retain transfer error messages — 2026-10-22
+
+Transfer/preview history now preserves up to 12 distinct redacted rclone error
+messages (1,024 characters each). Native Details shows them after completion and
+restart, with visible limits and honest fallback for older runs without text.
+Failed status points to Details; upstream messages retain their original language
+with English/German surrounding guidance. No repeated modal alert is introduced.
+Redaction precedes persistence and does not read configuration secrets or keyring.
+Existing counters, failure classification, history and review safeguards remain.
+
+The final quick gate passed **1,418 fast tests** and **106 selected tests**;
+the earlier broader selection passed **160 tests**. All six real source/protection
+Crypt/WebDAV failure cases retained HTTP 503 details after reopening SQLite.
+Both native EN/DE details cases passed again on the final code, with selectable
+text and focus restoration. Ruff/Pyright/policy, 709-message catalog validation
+and compilation, Bandit (zero medium/high) and `git diff --check` passed.
+No fresh full gate, package, physical screen-reader or live-provider acceptance
+is claimed. Evidence and remaining acceptance are recorded in
+[Phase 9 evidence](PHASE9_VALIDATION.md). Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is not started.
+
 ## Narrow first-release scope — 2026-10-22
 
 The user removed management profiles for multiple managed installations,

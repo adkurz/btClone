@@ -59,6 +59,10 @@ def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
         raw["state"] = TransferState(raw["state"])
         raw["metrics"] = TransferMetrics(**raw["metrics"])
         raw["issue"] = Issue(raw["issue"])
+        if "diagnostics" in raw:
+            if not isinstance(raw["diagnostics"], list):
+                raise ValueError("Invalid transfer diagnostics")
+            raw["diagnostics"] = tuple(raw["diagnostics"])
         return TransferRun(**raw)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
