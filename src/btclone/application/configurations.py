@@ -47,6 +47,7 @@ class ConfigBindingService:
         self.protection_available = False
         self._capability_hash = ""
         self.workloads: Callable[[], bool] = lambda: False
+        self.running_mounts: Callable[[], bool] = lambda: False
         self.remote_referenced: Callable[[str, str], bool] = lambda config, remote: (
             False
         )

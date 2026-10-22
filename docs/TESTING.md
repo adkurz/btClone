@@ -2,6 +2,22 @@
 
 ## Phase 9 transfers
 
+For concurrent running-mount consent:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_mounts.py tests/test_transfers.py tests/test_transfer_completion.py tests/test_transfers_integration.py
+uv run --locked pytest -q --no-cov tests/test_transfer_mounts_native.py tests/test_transfers_native.py tests/test_transfer_preview_native.py
+```
+
+The real WinFsp matrix uses all six source/protection pairs and both languages.
+It downloads and uploads through the same remote that remains mounted, declines
+without writes, accepts with exact payload readback, prompts again on the next
+attempt and omits the warning after stopping the mount. Checks preserve process
+identity/context, source identity, mutation guards and focus. Native Yes/No
+responses are automated at the MessageDialog boundary; physical keyboard,
+NVDA/JAWS and packaged dialog acceptance remain separate. Unit cases cover dead
+processes/retained state, late mount starts, expiry and missing transfer consent.
+
 For the combined Review and start workflow:
 
 ```powershell

@@ -29,8 +29,11 @@ Relative backend key paths and login environment may need review. Changed defaul
 configurations never silently replace an approved source. Explicit file selection
 can pin configurations whose RCLONE_CONFIG exists only in a terminal session.
 
-Transfers supports real directory copy, move and one-way sync. Stop mounts first,
-then create a transfer profile and run Preview before Review and start. Copy can
+Transfers supports real directory copy, move and one-way sync. Create a profile
+and choose Review and start for a fresh preview and explicit review. Running
+mounts require an additional Yes/No warning before each transfer; No is the default.
+Parallel access may conflict with pending uploads or open files and delay visible
+changes. Avoid changing the same files through the mount. Copy can
 overwrite; move removes source files; sync can delete destination-only files and
 defaults to -1 (unlimited deletions) for new profiles. Set 0 to block deletions
 or a positive number to cap them; saved limits are preserved. A preview is not a

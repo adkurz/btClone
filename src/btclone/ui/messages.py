@@ -14,7 +14,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The transfer directories or options are unsafe or overlap. Use separate directories, avoid links and application/configuration storage, and review the limits."
         ),
         Issue.TRANSFER_BUSY: _(
-            "Another transfer or mount reserves this configuration. Wait for the transfer to finish or stop mounts before retrying. No competing job was started."
+            "Another transfer is active. Wait for it to finish before starting a transfer or a new mount."
+        ),
+        Issue.TRANSFER_MOUNTS: _(
+            "A mount started before the transfer could launch. Choose Review and start again and confirm the running-mount warning. No transfer was started."
         ),
         Issue.TRANSFER_REVIEW: _(
             "A new transfer preview is required. The settings, configuration or executable changed, the preview expired, or its deletion limit was exceeded. Review the profile and preview again."

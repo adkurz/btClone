@@ -1,5 +1,15 @@
 # Changelog
 
+## Confirm transfers with running mounts — 2026-10-22
+
+- Allow transfer profile changes and previews while existing mounts run.
+- Before execution, require a native Yes/No warning only for a live owned mount
+  process. No is the default; Yes applies to this start only. Explain concurrent
+  access risks in English/German and restore focus after dismissal.
+- Recheck live state on the worker and retain fresh review, single-transfer,
+  source/protection, endpoint and new-mount/recovery safeguards. Keep mount
+  processes, caches and pending writes intact.
+
 ## Combine transfer preview and review — 2026-10-22
 
 - Review and start now creates a fresh dry-run, shows cancellable native progress,

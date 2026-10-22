@@ -2,7 +2,6 @@
 
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -24,7 +23,7 @@ from btclone.infrastructure.transfer_store import TransferStore
 
 
 class TransferService:
-    """One transfer at a time; mounts and transfers reserve configuration writers.
+    """One transfer at a time; concurrent mounts require per-start consent.
 
     Explicit review tokens live only in this session. Restarts preserve history
     without resuming destructive work or following a changed default source.
@@ -42,7 +41,6 @@ class TransferService:
         self.configuration_view: ConfigView | None = None
         previous_workloads = configurations.workloads
         previous_referenced = configurations.remote_referenced
-        self.other_workloads: Callable[[], bool] = previous_workloads
         configurations.workloads = lambda: self.active() or previous_workloads()
         configurations.remote_referenced = lambda config, remote: (
             previous_referenced(config, remote)
@@ -56,6 +54,10 @@ class TransferService:
 
     def active(self) -> bool:
         return self.launching or self.process is not None
+
+    def running_mounts(self) -> bool:
+        """Query owned mount process evidence on the serialized worker."""
+        return self.configurations.running_mounts()
 
     def profiles(self) -> tuple[TransferProfile, ...]:
         return self.store.profiles()
@@ -95,7 +97,7 @@ class TransferService:
         return found
 
     def idle(self) -> None:
-        if self.active() or self.other_workloads():
+        if self.active():
             raise OperationError(Issue.TRANSFER_BUSY)
 
     def save(self, profile: TransferProfile) -> None:
@@ -122,8 +124,12 @@ class TransferService:
         finally:
             self.launching = False
 
-    def execute(self, run_id: str, *, confirmed: bool = False) -> TransferRun:
+    def execute(
+        self, run_id: str, *, confirmed: bool = False, mounts_confirmed: bool = False
+    ) -> TransferRun:
         self.idle()
+        if self.running_mounts() and not mounts_confirmed:
+            raise OperationError(Issue.TRANSFER_MOUNTS)
         review, self.review = self.review, None
         if (
             review is None

@@ -66,6 +66,7 @@ class MountService:
         self.transfer_workloads: Callable[[], bool] = lambda: False
         self.supervisor = MountSupervisor(self)
         configurations.workloads = self.active
+        configurations.running_mounts = self.running
         configurations.remote_referenced = lambda config, remote: any(
             p.config_id == config and p.remote_id == remote
             for p in self.store.profiles()
@@ -80,6 +81,10 @@ class MountService:
     def active(self) -> bool:
         # Thread-safe dictionary access is not used to publish widget state.
         return bool(self.processes)
+
+    def running(self) -> bool:
+        """Worker-only process evidence; retained/dead mounts need no warning."""
+        return any(process.alive() for process in self.processes.values())
 
     def launch_pending(self) -> bool:
         """GUI Exit must also wait for preflight and maintenance restart work."""

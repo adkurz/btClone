@@ -23,6 +23,7 @@ def test_finished_preview_validation_is_durable_and_reloads_configuration(
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
         workloads=lambda: False,
+        running_mounts=lambda: False,
         remote_referenced=lambda c, r: False,
         reload=MagicMock(return_value=configuration_view),
     )

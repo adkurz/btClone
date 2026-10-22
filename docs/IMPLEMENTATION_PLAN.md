@@ -1051,6 +1051,12 @@ started by this implementation.
   saved values and finite deletion enforcement. Mandatory preview, confirmation,
   single-attempt job policy and observable move reports remain safety requirements.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
+- **Concurrent mounts (user clarification, 2026-10-22):** allow profile edits,
+  previews and transfers with existing mounts. After explicit review, warn only
+  when an owned mount process is running; require Yes for that start, with No as
+  the default. Explain pending-upload/open-file conflicts, possible data loss and
+  delayed mount visibility. Recheck at execution; preserve configuration mutation,
+  single-transfer, endpoint and new-mount/recovery guards.
 
 **Prove:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. Keyboard/NVDA exposes genuine progress without excessive speech; German/package checks cover new UI.
 

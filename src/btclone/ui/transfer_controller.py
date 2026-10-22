@@ -19,7 +19,7 @@ from btclone.ui.messages import issue_text
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_recovery import TransferRecovery
-from btclone.ui.transfer_review import confirm_transfer
+from btclone.ui.transfer_review import confirm_transfer, start_reviewed
 from btclone.ui.transfers_panel import (
     detail_text,
     profile_text,
@@ -95,7 +95,7 @@ class TransferController:
                 else self._("Not run")
                 if profile
                 else self._(
-                    "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; stop mounts before starting transfers."
+                    "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; running mounts require an additional start confirmation."
                 )
             )
         if self.view.status.text != message:
@@ -311,15 +311,7 @@ class TransferController:
                 review_text(run, self._),
                 self._,
             ):
-                self.review_id = ""
-                self.preparing = True
-                self.service.cancel.clear()
-                self.owner.submit(
-                    lambda: self.service.execute(run.run_id, confirmed=True),
-                    self.started,
-                    "transfer",
-                    failed=self.failed,
-                )
+                start_reviewed(self, run)
         finally:
             self.review_id = ""
             self.view.table.SetFocus()

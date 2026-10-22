@@ -91,13 +91,23 @@ overwritten/deleted versions when supported. Default rclone integrity checking
 remains enabled. Optional checksum comparison uses rclone's documented fallback
 to size when no common hash exists; no universal checksum/atomicity claim is made.
 
-Conservative collision policy: one transfer at a time, with no concurrent owned
-mounts. New mounts and automatic mount recovery also refuse an active transfer.
+Concurrency policy (user clarification, 2026-10-22): one transfer at a time.
+Profile saving/removal and dry-runs are allowed while mounts run. After explicit
+transfer review, the worker checks owned mount process liveness. A running mount
+requires a native Yes/No warning with No as the default before execution; Yes
+applies only to that launch and is never persisted. Dead processes and retained
+mount profiles do not trigger the warning. Execution rechecks liveness and refuses
+a newly appeared mount without consent. The warning explains pending uploads,
+open-file conflicts, overwrite/move/delete data loss and delayed mount visibility.
+Consent does not coordinate these accesses or promise conflict protection.
+Existing mount processes, caches and pending writes are preserved. New mounts
+and automatic mount recovery still refuse an active transfer.
 Source/protection/definition mutations observe the composed workload guard;
 referenced remote removal remains blocked by saved transfer profiles. Wrapper
 lineage checks reserve the entire backing root when filenames can be transformed.
 Local links, overlapping endpoints/backups, volume roots, device/ADS/UNC paths and
-application/configuration storage are refused. External writers must be stopped;
+application/configuration storage are refused. Avoid simultaneous changes to the
+same files through mounts; independent external writers must be stopped;
 application locks do not coordinate arbitrary independent rclone processes.
 
 The independent restricted SQLite database has a validated application ID and

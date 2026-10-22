@@ -12,7 +12,16 @@ shown only when the corresponding source, destination or backup location is
 again without changing the directory text. Profiles remain bound to their
 configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
-WinFsp is not required. Stop existing mounts before starting a transfer.
+WinFsp is not required for transfers. Existing mounts may keep running while
+profiles are saved and previews are prepared. After you confirm the transfer
+review, a running mount triggers an additional **Yes/No** warning, with **No**
+as the default. **Yes** permits only this start; **No**, Escape or closing the
+warning starts no transfer. Stopped/retained profiles do not trigger the warning.
+Parallel access can conflict with open files or pending mount uploads;
+overwrites, moves and deletions can lose data, and mount listings may update
+with a delay. Avoid changing the same files through the mount during a transfer.
+The mount and its cache remain untouched. Configuration/source/protection changes
+remain guarded, and a second transfer or new mount cannot start during a transfer.
 
 If configuration-dependent actions are disabled, choose **Check configuration**
 in Transfers or the Transfer menu. This action is available without a selected

@@ -9,6 +9,61 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Transfers with running mounts
+
+The user replaced the blanket mount/transfer exclusion with per-start consent.
+Save/remove profiles and prepare real previews while mounts run. After ordinary
+explicit review, check owned process liveness on the worker, show a native Yes/No
+warning only for running mounts, and require Yes for this execution. No is the
+default. No/Escape/close starts no transfer; no consent is persisted. Dead/retained
+mounts do not trigger the warning. Execution rechecks mount liveness and retains
+fresh review/expiry, source/protection mutation and single-transfer guards.
+New mounts and automatic recovery still wait for an active transfer.
+
+The warning explains open-file/pending-upload conflicts, possible data loss and
+delayed mount visibility. It does not coordinate simultaneous writes or establish
+conflict protection. The mount process, launch context and cache remain owned and
+untouched. English/German help/catalogs and native focus restoration are updated.
+
+Verification commands:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_mounts.py tests/test_transfers.py tests/test_transfer_completion.py tests/test_transfers_integration.py
+uv run --locked pytest -q --no-cov tests/test_transfer_mounts_native.py -x
+uv run --locked pytest -q --no-cov tests/test_transfers_native.py tests/test_transfer_preview_native.py tests/test_transfer_completion_native.py
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_mounts.py tests/test_transfer_completion.py
+```
+
+The initial quick gate passed **1,422 fast tests** (48.54s) and **110 selected
+tests** (522.14s), including real transfer integrations. After adding cancellation
+coverage for the mount-check stage, the final quick gate passed **1,424 fast
+tests** (51.80s) and **14 selected tests** (0.67s). Cancellation/closing during the
+check cannot warn or launch; cancellation restores the normal review status.
+Both gates passed Ruff lint/format, strict Pyright (zero errors/warnings), rclone
+policy, validation/compilation of **717 German messages** and Bandit (15 low,
+zero medium/high). The new real native matrix passed **6 tests**
+(287.11s), without skips or setup/teardown errors. Evidence:
+`target/transfer-mounts-quick.log`, `target/transfer-mounts-final-quick.log` and
+`target/transfer-mounts-native.log`.
+
+The existing native transfer/preview/completion selection passed **38 tests**
+(297.00s), without skips or setup/teardown errors; evidence:
+`target/transfer-mounts-regression-native.log`. Final `git diff --check` passed.
+No production configuration or cloud data was used. The sandbox's uv-cache
+permission failure was resolved by running the locked commands with authorized
+host execution.
+
+The native matrix uses real isolated WinFsp mounts and same-remote downloads and
+uploads for all six source/protection pairs, with both languages. Automated
+MessageDialog responses check the Yes/No/No-default style and translated warning;
+they do not establish physical screen-reader or keyboard acceptance. The first
+new-test attempts exposed an invalid absolute remote test path and a missing
+`writers_closed=True` on fixture unmount. Both fixture errors were corrected;
+production path/stop safeguards were not changed.
+
+No fresh full gate, package, physical NVDA/JAWS or live-cloud acceptance is claimed.
+Phase 9 remains **Implementation complete — acceptance pending**.
+
 ## Combined preview and review
 
 Review and start is now available for a selected profile before a preview exists.

@@ -1,6 +1,51 @@
 """Selectable native destructive-operation review with a conservative default."""
 
+from typing import TYPE_CHECKING
+
 import wx
+
+from btclone.domain.transfers import TransferRun
+from btclone.ui.config_dialog import confirmation
+
+if TYPE_CHECKING:
+    from btclone.ui.transfer_controller import TransferController
+
+
+def start_reviewed(controller: TransferController, run: TransferRun) -> None:
+    """Check live mounts off-thread, then request consent only for this start."""
+    owner, service, _ = controller.owner, controller.service, controller._
+    controller.preparing = True
+
+    def checked(running: bool) -> None:
+        try:
+            if owner.closing or service.cancel.is_set():
+                controller.preparing = False
+                if not owner.closing:
+                    controller.selection_changed()
+                return
+            if running and not confirmation(
+                owner.frame,
+                _("Transfer while mounts are running"),
+                _(
+                    "At least one mount is running. Parallel transfers can conflict with open files or pending mount uploads. Overwrites, moves and deletions can cause data loss, and changes may appear in the mount with a delay. Avoid changing the same files through the mount during this transfer.\n\nStart this transfer anyway?"
+                ),
+            ):
+                controller.preparing = False
+                return
+            service.cancel.clear()
+            owner.submit(
+                lambda: service.execute(
+                    run.run_id, confirmed=True, mounts_confirmed=running
+                ),
+                controller.started,
+                "transfer",
+                failed=controller.failed,
+            )
+        finally:
+            controller.view.table.SetFocus()
+            controller.enable()
+
+    owner.submit(service.running_mounts, checked, "transfer", failed=controller.failed)
 
 
 def confirm_transfer(parent, title: str, message: str, _) -> bool:

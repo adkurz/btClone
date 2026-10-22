@@ -1,5 +1,29 @@
 # Phase status
 
+## Confirm transfers with running mounts — 2026-10-22
+
+Transfer profiles and dry-runs no longer require stopping mounts. After explicit
+review, a worker checks actual owned process liveness. Only a running mount
+triggers an additional native Yes/No warning; No is the default and Yes applies
+only to this launch. A dead process or stopped/retained profile does not warn.
+Execution rechecks liveness, and the warning describes pending uploads, open
+files, data-loss risks and delayed mount visibility in English/German.
+Mount process/cache ownership, source/protection guards, fresh reviewed previews,
+single-transfer policy and new-mount/recovery guards remain enforced.
+
+The initial quick gate passed **1,422 fast + 110 selected tests**, including real
+transfer integrations. The final quick gate, including cancellation of the new
+mount-check stage, passed **1,424 fast + 14 selected tests**. The new native
+WinFsp matrix passed all **6 source/protection cases** with upload/download,
+decline/repeated consent, stopped mounts and focus restoration. Ruff/Pyright,
+policy, **717-message** catalog validation/compilation and Bandit (zero
+medium/high) passed. The existing native transfer/preview/completion selection
+also passed **38 tests**, without skips or setup/teardown errors; final
+`git diff --check` passed. No fresh full gate, package, physical screen-reader
+or live-cloud acceptance is claimed. Verification and remaining acceptance are recorded in
+[Phase 9 evidence](PHASE9_VALIDATION.md). Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is not started.
+
 ## Combine transfer preview and review — 2026-10-22
 
 Review and start now creates a fresh dry-run with a cancellable native progress

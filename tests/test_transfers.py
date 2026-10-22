@@ -478,6 +478,7 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
         workloads=lambda: False,
+        running_mounts=lambda: False,
         remote_referenced=lambda c, r: False,
         cancel=threading.Event(),
     )

@@ -214,7 +214,7 @@ class TransfersPanel(wx.Panel):
         self.status = Summary(
             self,
             _(
-                "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; stop mounts before starting transfers."
+                "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; running mounts require an additional start confirmation."
             ),
         )
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)

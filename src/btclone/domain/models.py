@@ -25,6 +25,7 @@ class Issue(StrEnum):
     TRANSFER_INPUT = "transfer_input"
     TRANSFER_DEFAULTS = "transfer_defaults"
     TRANSFER_BUSY = "transfer_busy"
+    TRANSFER_MOUNTS = "transfer_mounts"
     TRANSFER_REVIEW = "transfer_review"
     TRANSFER_FAILED = "transfer_failed"
     HOTKEY_INVALID = "hotkey_invalid"
