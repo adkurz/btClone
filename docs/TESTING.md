@@ -489,9 +489,12 @@ For mount context-menu changes, select `tests/test_mount_menu_native.py` and
 and enabled states across stopped, starting, mounted, degraded, blocked, failed
 and busy operations, missing prerequisites, mouse/keyboard row targeting and
 empty-space invocation. The latter also checks the menu on real fixture mounts.
-Mount or Unmount must precede Edit and Remove whenever available. Add is omitted
-for a selected mount profile or remote, offered without a selection subject to existing
-availability rules, and always retained in the main menus. Include
+Mount or Unmount must precede Edit and Remove whenever available. Add mount stays
+visible with or without a selected profile, with the same caption, Ctrl+M shortcut
+and enabled state as the main menu. Missing configuration, initial loading, busy
+work and shutdown disable it; missing WinFsp alone does not block profile creation.
+Native regressions cover both languages, mouse/keyboard dispatch to the new-profile
+workflow and focus restoration. Remote Add remains selection-aware. Include
 `tests/test_remote_menu_native.py` and `tests/test_remote_native.py` when changing
 this shared selection behavior; both languages and mouse/keyboard invocation
 are covered.

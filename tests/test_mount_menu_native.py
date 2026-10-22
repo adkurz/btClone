@@ -193,7 +193,7 @@ def test_context_actions_follow_runtime_availability(
     actual = {identity: available for identity, available, _ in captured}
     assert actual == {
         actions["mount_" + key]: key in enabled
-        for key in (enabled | PROFILE_ACTIONS) - {"create"}
+        for key in enabled | PROFILE_ACTIONS | {"create"}
     }
     assert owner.frame.GetMenuBar().FindItemById(actions["mount_create"]) is not None
     assert owner.frame.GetMenuBar().IsEnabled(actions["mount_create"]) == (
@@ -319,6 +319,69 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     assert ui.view.selected() is None
     assert captured[0][0] == owner.frame.actions["mount_create"]
     assert captured[0][1]
+
+
+@pytest.mark.parametrize("selected", [False, True])
+@pytest.mark.parametrize(
+    "state", ["ready", "configuration", "busy", "closing", "loading", "winfsp"]
+)
+def test_add_remains_visible_with_shared_caption_and_availability(
+    menu_ui, selected, state
+):
+    ui, owner, _profile, captured = menu_ui
+    if not selected:
+        ui.render(((), ()))
+    if state == "configuration":
+        owner.remotes.ready = False
+    elif state == "busy":
+        owner.busy = True
+    elif state == "closing":
+        owner.closing = True
+    elif state == "loading":
+        ui.loaded = False
+    elif state == "winfsp":
+        owner.winfsp_ready = False
+    ui.context(wx.ContextMenuEvent())
+    identity = owner.frame.actions["mount_create"]
+    item = next(item for item in captured if item[0] == identity)
+    expected_caption = (
+        "Einbindung &hinzufügen...\tCtrl+M"
+        if owner.frame.translation.language == "de"
+        else "&Add mount...\tCtrl+M"
+    )
+    assert item == (identity, state in {"ready", "winfsp"}, expected_caption)
+    main_item = owner.frame.GetMenuBar().FindItemById(identity)
+    assert (main_item.IsEnabled(), main_item.GetItemLabel()) == item[1:]
+    assert wx.Window.FindFocus() == ui.view.table
+
+
+@pytest.mark.parametrize("invocation", ["keyboard", "row", "empty"])
+def test_context_add_dispatches_new_profile_with_or_without_selection(
+    menu_ui, monkeypatch, invocation
+):
+    ui, owner, _profile, _captured = menu_ui
+    opened = []
+    monkeypatch.setattr(ui, "form", lambda profile=None: opened.append(profile))
+    identity = owner.frame.actions["mount_create"]
+
+    def dispatch(menu):
+        assert menu.FindItemById(identity).IsEnabled()
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, identity))
+
+    monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
+    event = wx.ContextMenuEvent()
+    if invocation != "keyboard":
+        rectangle = ui.view.table.GetItemRect(0)
+        position = ui.view.table.ClientToScreen(
+            wx.Point(rectangle.x + 8, rectangle.y + 8)
+            if invocation == "row"
+            else wx.Point(-1, -1)
+        )
+        event = wx.ContextMenuEvent(pos=position)
+    ui.context(event)
+    assert opened == [None]
+    assert (ui.view.selected() is not None) == (invocation != "empty")
+    assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize("surface", ["main", "context"])

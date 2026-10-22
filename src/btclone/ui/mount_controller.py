@@ -580,13 +580,17 @@ class MountController:
                 "stop",
                 *(key for key in captions if key not in {"start", "stop"}),
             ):
-                if key == "create" and self.view.selected() is not None:
-                    continue
                 caption = captions[key]
                 identity = self.owner.frame.actions["mount_" + key]
                 enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)
                 # Keep profile actions discoverable, but omit inapplicable runtime actions.
-                if not enabled and key not in {"edit", "delete", "details", "resolve"}:
+                if not enabled and key not in {
+                    "create",
+                    "edit",
+                    "delete",
+                    "details",
+                    "resolve",
+                }:
                     continue
                 menu.Append(identity, caption)
                 menu.Enable(identity, enabled)

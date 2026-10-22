@@ -1,5 +1,12 @@
 # Changelog
 
+## Restore Add mount in context menus — 2026-10-22
+
+- Keep Add mount visible in native context menus with or without a selected
+  profile. Retain its English/German caption, Ctrl+M shortcut, existing creation
+  workflow and main-menu availability guards, including disabled states.
+- Preserve Mount/Unmount ordering, mouse/keyboard targeting and focus restoration.
+
 ## Confirm transfers with running mounts — 2026-10-22
 
 - Allow transfer profile changes and previews while existing mounts run.

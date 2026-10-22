@@ -1,5 +1,26 @@
 # Phase status
 
+## Restore Add mount in context menus — 2026-10-22
+
+Add mount now stays visible in the native context menu, including when a mount
+profile is selected. This supersedes the mount-specific Add visibility rule in
+the 2026-10-17 selection-aware refinement; remote menus retain their behavior.
+The action reuses the main-menu ID, English/German caption, Ctrl+M shortcut,
+availability checks and existing new-profile workflow. Unavailable creation is
+shown disabled. Runtime-action ordering, row targeting and focus restoration
+remain intact; no configuration, credential, process or cache policy changes.
+
+Native regressions cover selected/empty lists, missing configuration, loading,
+busy/shutdown states, creation without WinFsp, and mouse/keyboard dispatch in
+both languages. `uv run --locked python scripts/check.py --quick --tests
+tests/test_mount_menu_native.py tests/test_mount_native.py` passed **1,424 fast
+tests** and **97 selected tests**, including all six real source/protection
+mount cases. Ruff lint/format, Pyright, rclone policy, validation/compilation of
+717 German messages and Bandit (zero medium/high findings) passed. Final
+`git diff --check` passed. No new UI strings are introduced. Physical NVDA/JAWS,
+fresh packaging and the full release gate are not claimed. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Confirm transfers with running mounts — 2026-10-22
 
 Transfer profiles and dry-runs no longer require stopping mounts. After explicit

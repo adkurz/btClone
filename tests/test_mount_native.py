@@ -150,6 +150,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     )
     ui.context(wx.ContextMenuEvent())
     expected = {
+        "create",
         "edit",
         "delete",
         "stop",
