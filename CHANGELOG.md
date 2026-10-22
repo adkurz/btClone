@@ -1,5 +1,20 @@
 # Changelog
 
+## Rclone transfer tuning defaults — 2026-10-22
+
+- Populate new profile settings from the selected rclone's public `options/info`
+  defaults, freshly queried on the worker. Save the shown numeric/checksum values;
+  future upstream changes affect new profiles, while saved values/history remain
+  authoritative. Fill legacy unset fields when editing; reject empty numeric input.
+- Reject missing/unsupported metadata instead of inventing replacement defaults.
+- Pass saved disabled checksum comparison explicitly so a future rclone default
+  change cannot alter an existing profile's Boolean setting.
+- Remove fixed connection/idle timeouts, low-level retries, backlog size and
+  delete-after timing. Keep mandatory review, single job attempts and observable
+  move reports. Default filters/checksum/backup already match rclone behavior.
+- Explain default origin in native English/German forms. Add live metadata,
+  changed-default, saved-value, failure and native worker regressions.
+
 ## Transfer folder picker visibility — 2026-10-22
 
 - Show source, destination and backup folder picker buttons only for local

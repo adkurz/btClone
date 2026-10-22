@@ -28,6 +28,9 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
     service = state.read_on_worker(lambda: TransferService(state.config))
+    defaults = state.read_on_worker(
+        lambda: service.defaults(state.config.repository.active().config_id)
+    )
     state.mounts.transfer_workloads = service.active
     owner.transfers = ui = TransferController(owner, service)
     state.read_on_worker(
@@ -40,7 +43,8 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     original_modal = TransferForm.ShowModal
 
     def edited(dialog):
-        assert dialog.fields["max_delete"].GetValue() == "-1"
+        for key in ("bandwidth", "transfers", "checkers", "max_delete"):
+            assert dialog.fields[key].GetValue() == str(getattr(defaults, key))
         dialog.fields["name"].ChangeValue("native transfer")
         dialog.fields["source"].ChangeValue(str(state.backend))
         dialog.fields["destination"].ChangeValue(str(state.root / "transfer-output"))
@@ -60,7 +64,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     ui.create()
     pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
     p = frame.transfers.rows[0]
-    assert p.max_delete == -1
+    assert p.max_delete == defaults.max_delete
     assert state.read_on_worker(service.profiles) == (p,)
     frame.transfers.table.Select(0)
     frame.transfers.table.SetFocus()
@@ -115,8 +119,10 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("max_delete", [-1, 0, 7])
-def test_native_transfer_form_labels_saved_values_and_review(language, max_delete):
+@pytest.mark.parametrize("max_delete", [None, -1, 0, 7])
+def test_native_transfer_form_labels_saved_values_and_review(
+    language, max_delete, rclone_defaults
+):
     from mnemonic_helpers import assert_unique_mnemonics, control_labels
     from test_transfers import profile, run
 
@@ -131,15 +137,19 @@ def test_native_transfer_form_labels_saved_values_and_review(language, max_delet
         bandwidth=12345,
         transfers=3,
         checkers=5,
-        max_delete=max_delete,
+        max_delete=rclone_defaults.max_delete if max_delete is None else max_delete,
         checksum=True,
     )
-    dialog = TransferForm(parent, Translation(language), p.config_id, (), p)
+    dialog = TransferForm(
+        parent, Translation(language), p.config_id, (), p, defaults=rclone_defaults
+    )
     try:
         dialog.Show()
         app.Yield()
         assert dialog.collect() == p
-        label = dialog.fields["max_delete"].GetPrevSibling().GetLabel()
+        label = " ".join(
+            dialog.fields["max_delete"].GetPrevSibling().GetLabel().split()
+        )
         assert label == (
             "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 verhindert Löschungen)"
             if language == Language.GERMAN
@@ -337,4 +347,40 @@ def test_native_start_failure_refreshes_durable_history_without_f5(
         "Failed / partial results possible"
     )
     assert not state.read_on_worker(lambda: (state.root / "failed-output").exists())
+    ui.next_poll = float("inf")
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", [MOUNT_CASES[0]])
+def test_native_defaults_failure_reports_error_without_opening_form(
+    native_mount, monkeypatch
+):
+    import threading
+
+    from btclone.domain.models import Issue, OperationError
+
+    state, owner = native_mount, native_mount.owner
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+    ui.reload()
+    pump(state.app, lambda: ui.loaded and not owner.busy)
+    calls = []
+
+    def unavailable(config_id):
+        assert threading.current_thread() is not threading.main_thread()
+        calls.append(config_id)
+        raise OperationError(Issue.TRANSFER_DEFAULTS)
+
+    def forbidden_dialog(*args, **kwargs):
+        pytest.fail("Missing live defaults must never open a guessed profile")
+
+    monkeypatch.setattr(service, "defaults", unavailable)
+    monkeypatch.setattr(TransferForm, "ShowModal", forbidden_dialog)
+    ui.create()
+    pump(state.app, lambda: state.errors and not owner.busy)
+    assert calls and state.errors == [Issue.TRANSFER_DEFAULTS]
+    state.errors.clear()
+    assert not state.read_on_worker(service.profiles)
+    assert not service.active() and ui.loaded
     ui.next_poll = float("inf")

@@ -58,8 +58,11 @@ def run(**values):
         {"profile_id": str(uuid4()).upper()},
         {"kind": "sync"},
         {"transfers": 0},
+        {"transfers": True},
         {"checkers": 33},
+        {"checkers": "4"},
         {"bandwidth": -1},
+        {"bandwidth": 1.5},
         {"max_delete": True},
         {"max_delete": -2},
         {"max_delete": 1000001},
@@ -151,16 +154,78 @@ def test_report_review_deletion_limit_and_no_snapshot_claim():
     ).require_review()
 
 
-@pytest.mark.parametrize("limit", [-1, 0, 7, 1000000])
+@pytest.mark.parametrize("limit", [None, -1, 0, 7, 1000000])
 def test_sync_deletion_limit_persistence_and_execution(workspace, limit):
     store = TransferStore(workspace)
-    assert profile().max_delete == -1
+    assert profile().max_delete is None
     p = replace(profile(), kind=TransferKind.SYNC, max_delete=limit)
     store.save(p)
     assert TransferStore(workspace).profiles() == (p,)
     for preview in (True, False):
         args = arguments(run(profile=p, preview=preview), "s", "d", "")
-        assert args[args.index("--max-delete") + 1] == str(-1 if preview else limit)
+        if preview or limit is None:
+            assert "--max-delete" not in args
+        else:
+            assert args[args.index("--max-delete") + 1] == str(limit)
+
+
+@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize("preview", [False, True])
+def test_default_transfer_delegates_tuning_to_rclone(kind, preview):
+    p = replace(profile(), kind=kind)
+    assert (p.bandwidth, p.transfers, p.checkers, p.max_delete) == (None,) * 4
+    assert not p.includes and not p.excludes and not p.checksum and p.backup is None
+    args = arguments(run(profile=p, preview=preview), "s", "d", "")
+    for flag in (
+        "--transfers",
+        "--checkers",
+        "--bwlimit",
+        "--max-delete",
+        "--low-level-retries",
+        "--timeout",
+        "--contimeout",
+        "--max-backlog",
+        "--delete-after",
+        "--checksum",
+        "--backup-dir",
+        "--include",
+        "--exclude",
+    ):
+        assert flag not in args
+    # Report safety is independent of user tuning: no automatic job replay.
+    assert args[args.index("--retries") + 1] == "1"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {},
+        {"transfers": 2, "checkers": 4, "bandwidth": 0, "max_delete": -1},
+        {"transfers": 16, "checkers": 32, "bandwidth": 1234, "max_delete": 0},
+    ],
+)
+def test_default_and_legacy_explicit_settings_survive_reopen(workspace, values):
+    store = TransferStore(workspace)
+    p = replace(profile(), **values)
+    store.save(p)
+    r = run(profile=p)
+    store.record(r)
+    reopened = TransferStore(workspace)
+    assert reopened.profiles() == (p,)
+    assert reopened.history() == (r,)
+    args = arguments(replace(r, preview=False), "s", "d", "")
+    for key in ("transfers", "checkers"):
+        if key in values:
+            assert args[args.index("--" + key) + 1] == str(values[key])
+    if "bandwidth" in values:
+        assert args[args.index("--bwlimit") + 1] == str(values["bandwidth"]) + "B"
+
+
+@pytest.mark.parametrize("checksum", [False, True])
+def test_saved_checksum_setting_survives_future_upstream_default_changes(checksum):
+    args = arguments(run(profile=replace(profile(), checksum=checksum)), "s", "d", "")
+    assert ("--checksum" in args) is checksum
+    assert ("--checksum=false" in args) is not checksum
 
 
 def test_scoped_typed_arguments_and_unknown_metrics():
@@ -175,14 +240,14 @@ def test_scoped_typed_arguments_and_unknown_metrics():
         )
     )
     args = arguments(r, "source", "destination", "backup")
-    assert args[args.index("--max-delete") + 1] == "-1"
+    assert "--max-delete" not in args
     assert "--dry-run" in args and "--checksum" in args
     assert args[args.index("--bwlimit") + 1] == "1024B"
     assert args[args.index("--backup-dir") + 1] == "backup/" + r.run_id
     assert "--include" in args and "--exclude" in args
     actual = arguments(replace(r, preview=False), "s", "d", "")
     assert "--dry-run" not in actual
-    assert actual[actual.index("--max-delete") + 1] == "-1"
+    assert "--max-delete" not in actual
     assert metrics({}) == TransferMetrics()
     for invalid in (None, True, -1, "private", float("inf"), 2**1000):
         assert metrics({"bytes": invalid, "speed": invalid}).bytes is None

@@ -76,6 +76,29 @@ class Endpoint:
 
 
 @dataclass(frozen=True)
+class TransferDefaults:
+    """Public defaults read from the selected executable, never btClone presets."""
+
+    bandwidth: int
+    transfers: int
+    checkers: int
+    max_delete: int
+    checksum: bool
+
+    def __post_init__(self) -> None:
+        for value, minimum, maximum in (
+            (self.bandwidth, 0, 10**12),
+            (self.transfers, 1, 16),
+            (self.checkers, 1, 32),
+            (self.max_delete, -1, 1000000),
+        ):
+            if type(value) is not int or not minimum <= value <= maximum:
+                raise ValueError("Unsupported rclone transfer default")
+        if type(self.checksum) is not bool:
+            raise ValueError("Invalid rclone checksum default")
+
+
+@dataclass(frozen=True)
 class TransferProfile:
     profile_id: str
     config_id: str
@@ -85,10 +108,11 @@ class TransferProfile:
     kind: TransferKind = TransferKind.COPY
     includes: tuple[str, ...] = ()
     excludes: tuple[str, ...] = ()
-    bandwidth: int = 0  # Bytes/second; zero is unlimited.
-    transfers: int = 2
-    checkers: int = 4
-    max_delete: int = -1  # Minus one is unlimited; zero blocks deletions.
+    # None delegates to the selected rclone; explicit saved values stay authoritative.
+    bandwidth: int | None = None  # Bytes/second; zero is unlimited.
+    transfers: int | None = None
+    checkers: int | None = None
+    max_delete: int | None = None  # Minus one is unlimited; zero blocks deletions.
     checksum: bool = False
     backup: Endpoint | None = None
 
@@ -98,18 +122,16 @@ class TransferProfile:
         text(self.name, 120)
         if type(self.kind) is not TransferKind or self.source == self.destination:
             raise ValueError("Invalid transfer operation")
-        if any(
-            type(v) is not int
-            for v in (self.bandwidth, self.transfers, self.checkers, self.max_delete)
+        for value, minimum, maximum in (
+            (self.bandwidth, 0, 10**12),
+            (self.transfers, 1, 16),
+            (self.checkers, 1, 32),
+            (self.max_delete, -1, 1000000),
         ):
-            raise ValueError("Invalid transfer limit")
-        if not (
-            0 <= self.bandwidth <= 10**12
-            and 1 <= self.transfers <= 16
-            and 1 <= self.checkers <= 32
-            and -1 <= self.max_delete <= 1000000
-        ):
-            raise ValueError("Invalid transfer limit")
+            if value is not None and (
+                type(value) is not int or not minimum <= value <= maximum
+            ):
+                raise ValueError("Invalid transfer limit")
         if type(self.checksum) is not bool:
             raise ValueError("Invalid checksum setting")
         for patterns in (self.includes, self.excludes):
@@ -223,6 +245,7 @@ class TransferRun:
             raise OperationError(Issue.TRANSFER_REVIEW)
         if (
             self.profile.kind == TransferKind.SYNC
+            and self.profile.max_delete is not None
             and self.profile.max_delete >= 0
             and self.removed > self.profile.max_delete
         ):

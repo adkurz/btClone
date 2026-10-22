@@ -32,15 +32,18 @@ def state_text(state: TransferState, _: Callable[[str], str]) -> str:
 
 
 def settings_text(p: TransferProfile, _: Callable[[str], str]) -> str:
+    def limit(value: int | None) -> str:
+        return str(value) if value is not None else _("rclone default")
+
     return _(
         "Include patterns: %(includes)s\nExclude patterns: %(excludes)s\nBandwidth limit (bytes/second; 0 is unlimited): %(bandwidth)s\nConcurrent file transfers: %(transfers)s\nConcurrent checks: %(checkers)s\nSync deletion limit: %(limit)s\nChecksum comparison: %(checksum)s\nBackup directory (empty disables version backups): %(backup)s\nBackup remote UUID: %(backup_id)s"
     ) % {
         "includes": "\n".join(p.includes),
         "excludes": "\n".join(p.excludes),
-        "bandwidth": p.bandwidth,
-        "transfers": p.transfers,
-        "checkers": p.checkers,
-        "limit": p.max_delete,
+        "bandwidth": limit(p.bandwidth),
+        "transfers": limit(p.transfers),
+        "checkers": limit(p.checkers),
+        "limit": limit(p.max_delete),
         "checksum": _("Yes") if p.checksum else _("No"),
         "backup": p.backup.path if p.backup else "",
         "backup_id": p.backup.remote_id if p.backup else "",
@@ -119,7 +122,9 @@ def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
             "removed": run.removed,
             "source": run.source_removals,
             "errors": run.report_errors,
-            "limit": p.max_delete,
+            "limit": str(p.max_delete)
+            if p.max_delete is not None
+            else _("rclone default"),
         }
     result += "\n\n" + _(
         "Source: %(source)s\nSource remote UUID: %(source_id)s\nDestination: %(destination)s\nDestination remote UUID: %(destination_id)s"

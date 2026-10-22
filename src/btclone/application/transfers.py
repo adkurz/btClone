@@ -12,7 +12,13 @@ from btclone.application.remotes import RemoteService
 from btclone.application.transfer_safety import PreparedTransfer, prepare
 from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import TransferProfile, TransferRun, TransferState
+from btclone.domain.transfers import (
+    TransferDefaults,
+    TransferProfile,
+    TransferRun,
+    TransferState,
+)
+from btclone.infrastructure.transfer_defaults import parse_defaults
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
 
@@ -53,6 +59,18 @@ class TransferService:
 
     def profiles(self) -> tuple[TransferProfile, ...]:
         return self.store.profiles()
+
+    def defaults(self, config_id: str) -> TransferDefaults:
+        """Query the selected rclone afresh on the worker for every editor opening."""
+        binding = self.configurations.verified_active()
+        if binding.config_id != config_id:
+            raise OperationError(Issue.REMOTE_STALE)
+        context = self.configurations.context(binding)
+        with self.remotes.controller(binding).running() as rc:
+            result = parse_defaults(rc.call("options/info", {"blocks": "main"}))
+        if self.configurations.context(binding) != context:
+            raise OperationError(Issue.CHANGED)
+        return result
 
     def history(self) -> tuple[TransferRun, ...]:
         return self.store.history()

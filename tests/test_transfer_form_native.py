@@ -8,13 +8,107 @@ import wx
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfers_panel import profile_text
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_native_new_transfer_profiles_show_changed_upstream_defaults(
+    language, rclone_defaults
+):
+    from uuid import uuid4
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    defaults = replace(
+        rclone_defaults, transfers=6, checkers=12, max_delete=7, checksum=True
+    )
+    dialog = TransferForm(
+        parent, Translation(language), str(uuid4()), (), defaults=defaults
+    )
+    try:
+        dialog.Show()
+        app.Yield()
+        dialog.fields["name"].ChangeValue("new upstream defaults")
+        dialog.fields["source"].ChangeValue("C:\\source")
+        dialog.fields["destination"].ChangeValue("C:\\destination")
+        result = dialog.collect()
+        for key in ("bandwidth", "transfers", "checkers", "max_delete", "checksum"):
+            assert getattr(result, key) == getattr(defaults, key)
+    finally:
+        dialog.Destroy()
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("transfers,checkers", [(4, 8), (6, 12)])
+def test_native_transfer_rclone_defaults_and_saved_values(
+    language, explicit, transfers, checkers, workspace, rclone_defaults
+):
+    from test_transfers import profile
+
+    from btclone.infrastructure.transfer_store import TransferStore
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    parent.Show()
+    defaults = replace(rclone_defaults, transfers=transfers, checkers=checkers)
+    p = profile()
+    if explicit:
+        # Values saved by earlier versions remain explicit, including 0 and -1.
+        p = replace(p, transfers=2, checkers=4, bandwidth=0, max_delete=-1)
+    store = TransferStore(workspace)
+    store.save(p)
+    p = TransferStore(workspace).profiles()[0]
+    translation = Translation(language)
+    expected = (
+        p
+        if explicit
+        else replace(
+            p,
+            bandwidth=defaults.bandwidth,
+            transfers=defaults.transfers,
+            checkers=defaults.checkers,
+            max_delete=defaults.max_delete,
+        )
+    )
+    dialog = TransferForm(parent, translation, p.config_id, (), p, defaults=defaults)
+    try:
+        dialog.Show()
+        app.Yield()
+        assert dialog.collect() == expected
+        for key in ("bandwidth", "transfers", "checkers", "max_delete"):
+            value = getattr(expected, key)
+            assert dialog.fields[key].GetValue() == str(value)
+            label = dialog.fields[key].GetPrevSibling().GetLabel()
+            assert label
+            dialog.fields[key].ChangeValue(" ")
+            with pytest.raises(ValueError):
+                dialog.collect()
+            dialog.fields[key].ChangeValue(str(value))
+        store.save(dialog.collect())
+        assert TransferStore(workspace).profiles() == (expected,)
+        details = profile_text(expected, translation.gettext)
+        assert translation.gettext("rclone default") not in details
+        assert "None" not in details
+    finally:
+        dialog.Destroy()
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
 
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("saved_remote", [False, True])
 def test_native_transfer_folder_picker_tracks_location(
-    language, saved_remote, monkeypatch
+    language, saved_remote, monkeypatch, rclone_defaults
 ):
     from uuid import uuid4
 
@@ -27,7 +121,7 @@ def test_native_transfer_folder_picker_tracks_location(
     app.SetExitOnFrameDelete(False)
     parent = wx.Frame(None)
     parent.Show()
-    p = profile()
+    p = replace(profile(), bandwidth=0, transfers=4, checkers=8, max_delete=-1)
     remotes = tuple(
         Remote(p.config_id, str(uuid4()), "0" * 64, name, "local")
         for name in ("first", "second")
@@ -41,7 +135,12 @@ def test_native_transfer_folder_picker_tracks_location(
             },
         )
     dialog = TransferForm(
-        parent, Translation(language), p.config_id, remotes, p if saved_remote else None
+        parent,
+        Translation(language),
+        p.config_id,
+        remotes,
+        p if saved_remote else None,
+        defaults=rclone_defaults,
     )
 
     def forbidden_picker(*args, **kwargs):
@@ -98,7 +197,9 @@ def test_native_transfer_folder_picker_tracks_location(
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("accept", [False, True])
-def test_native_transfer_local_picker_result_and_focus(language, accept, monkeypatch):
+def test_native_transfer_local_picker_result_and_focus(
+    language, accept, monkeypatch, rclone_defaults
+):
     from test_transfers import profile
 
     app = wx.App(False)
@@ -106,7 +207,9 @@ def test_native_transfer_local_picker_result_and_focus(language, accept, monkeyp
     parent = wx.Frame(None)
     parent.Show()
     p = profile()
-    dialog = TransferForm(parent, Translation(language), p.config_id, (), p)
+    dialog = TransferForm(
+        parent, Translation(language), p.config_id, (), p, defaults=rclone_defaults
+    )
     destroyed = []
 
     class Picker:

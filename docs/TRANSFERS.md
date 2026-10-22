@@ -19,26 +19,41 @@ requires explicit confirmation; Cancel is the default. A preview expires after
 five minutes or when settings, configuration or executable identity change.
 
 Copy can overwrite files. Move removes files from the source after copying.
-One-way sync can delete destination-only files. New profiles default to **-1
-(unlimited deletions)**, matching rclone. Set **0** to block deletions or a positive
-number (up to 1,000,000) to cap them. Existing profiles keep their saved limit.
+One-way sync can delete destination-only files. New profiles show actual default
+values read from the selected rclone installation. Rclone currently defaults to
+unlimited deletions. Set **0** to block deletions,
+**-1** to explicitly allow unlimited deletions or a positive number (up to
+1,000,000) to cap them. Existing profiles keep their saved limit.
 After changing the limit, save and preview again. Rclone enforces any finite
-limit as well as delete-after behavior during execution. Local and
+limit during execution, using rclone's default deletion timing. Local and
 remote content can change after preview, so the report is not a snapshot or a
 transaction. Stop independent writers before starting. Do not use production data
 to learn destructive behavior.
 
 Optional include/exclude patterns use rclone syntax, one per line. Empty include
 patterns include everything. Excluded destination files are not explicitly
-deleted. Bandwidth is bytes per second (zero is unlimited); file-transfer and
-checker limits affect the actual child process. The optional backup directory
+deleted. Before opening the profile editor, a worker reads public defaults through
+the selected executable's authenticated loopback `options/info` API. Numeric
+bandwidth, concurrent file-transfer/checker and sync deletion inputs are filled;
+checksum comparison also starts with the upstream default in new profiles. There
+is no hardcoded 4/8 fallback or default cache. Later rclone changes therefore apply
+to newly created profiles. Save stores the shown values, so existing profiles,
+including former 2/4 settings, retain their values across restart and rclone updates.
+Numeric inputs cannot be left empty. Bandwidth is bytes per second (zero is
+unlimited). Old unset fields are filled from live defaults when editing and become
+explicit only on Save; old history stays unchanged. New profiles leave filters
+and backup empty, matching rclone's default behavior. If metadata is unavailable
+or outside supported numeric ranges, or if rclone supplies an unrepresentable
+bandwidth timetable, the editor reports the problem instead of guessing values.
+The optional backup directory
 must be separate from source and destination on the destination filesystem.
 Each actual run adds a unique UUID directory there to preserve previous versions
 when the provider supports the requested operation. No backup directory means no
 version backup; no guarantee is made for unsupported server semantics.
 
 Rclone's normal post-copy checks remain enabled. Checksum comparison additionally
-selects `--checksum`; where no common checksum exists, rclone falls back to size
+selects `--checksum`; a saved disabled comparison sends `--checksum=false`, so a
+future upstream default change cannot alter that saved setting. Where no common checksum exists, rclone falls back to size
 only, as the option explains. A backend may not provide a total, rate or ETA:
 the UI displays **Unknown**, with no invented percentage. Measured bytes, totals,
 throughput and ETA appear in the profile row. Details and the 200-entry bounded
@@ -49,13 +64,17 @@ Use **Cancel transfer** to request cancellation. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
 retrying. **Preview / retry** always creates a fresh preview; there is no automatic
-destructive retry. Exit remains blocked until the transfer has stopped; hiding
+job replay: `--retries 1` keeps combined reports free of retry duplicates and
+requires a fresh review before another attempt. Rclone's low-level request
+retries use its defaults. Exit remains blocked until the transfer has stopped; hiding
 to the notification area keeps supervision active.
 
 Each run has a 24-hour supervisor deadline. A run exceeding that deadline fails
 with its partial-result history preserved and requires a fresh preview. Split
-very large jobs into smaller scopes if necessary. Connection and idle timeouts
-are conservative; providers that stop responding produce a real failure.
+very large jobs into smaller scopes if necessary. Connection/idle timeouts and
+backlog size use rclone defaults. Required instrumentation (private JSON stats
+and combined reports) and the `DirMove` exclusion for observable per-file move
+reports remain application safety requirements, not editable tuning presets.
 
 After a crash/restart, interrupted runs retain partial metrics and require review.
 They never restart automatically. Removing a profile preserves local/cloud content

@@ -20,7 +20,9 @@ Two bounded drainers discard raw JSON diagnostics and filenames, retaining only
 validated numeric statistics and combined-report counts. No unbounded output or
 raw provider errors enter history, Activity, exceptions or widgets. Unknown
 counters remain unknown. A nonzero exit, comparison error or measured transfer
-error prevents success. Automatic high/low-level retries are disabled.
+error prevents success. Automatic high-level job retries are disabled: rclone's
+combined reports [do not support their duplicate records](https://rclone.org/commands/rclone_sync/#logger-flags), and another job attempt
+requires fresh review. Low-level request retries use rclone defaults.
 Move additionally disables the whole-directory `DirMove` optimization in preview
 and execution, retaining observable per-file operations. This follows the
 [selected-version-compatible rclone feature policy](https://rclone.org/docs/#disable-string)
@@ -31,13 +33,34 @@ with Cancel as the default. The session-only review expires after five minutes
 and is consumed once. Execution revalidates the entire profile, config identity,
 observed generation, executable and endpoint resolution. Source/destination data
 can change after review: a preview is an estimate, not a transaction. Per the user
-request on 2026-10-22, new profiles default to `--max-delete -1` (unlimited),
-superseding the original zero-deletion default. Zero still blocks deletions;
+clarification on 2026-10-22, new profiles start with numeric values read from the
+selected rclone and persist those values on Save. This supersedes empty-input
+delegation and the earlier application presets; rclone owns the initial values.
+Rclone currently defaults to unlimited deletions. Zero still blocks deletions;
 positive limits up to 1,000,000 remain enforced in review and by rclone even if
-data changes after preview. Saved limits are preserved. The delete-after policy
-remains enabled, and filters never enable delete-excluded.
+data changes after preview. Saved limits are preserved. Deletion timing uses
+rclone defaults, and filters never enable delete-excluded.
 Move may remove already copied source files. Copy may overwrite destination files.
 Cancellation cannot undo completed changes. Retry always prepares a new preview.
+
+Every editor opening reads public `Default` values from authenticated
+[`options/info` with `blocks=main`](https://rclone.org/rc/#options-info) on the worker.
+No GUI-thread I/O, help-text scraping, disk persistence of schemas or default cache
+is introduced. New profiles also initialize checksum comparison from that metadata.
+Validated numeric values fill native inputs; empty numeric inputs are invalid.
+The empty upstream `BwTimetable` means unlimited bandwidth and is represented by
+zero. Unsupported nonempty timetables or out-of-range defaults fail visibly,
+without application replacement values. Saved settings remain authoritative;
+upstream changes affect subsequent new profiles. Nullable profile fields remain
+supported for earlier records: old nulls omit flags until edited/saved, and history
+is not rewritten. Editing fills only unset values from the live defaults. Explicit
+zero, minus one and legacy 2/4 concurrency values retain their meaning.
+No low-level retry, timeout or backlog override is supplied. Saved checksum false
+is explicit (`--checksum=false`) so future upstream changes cannot alter an
+existing profile's Boolean choice. Empty filters and absent backups omit their
+options. Required
+reporting, reviewed job-attempt policy and the move-report safeguard above remain
+explicit technical exceptions to rclone defaults.
 
 The optional backup root must use the destination filesystem and be disjoint
 from both endpoints. Rclone receives a unique run-UUID child directory, retaining

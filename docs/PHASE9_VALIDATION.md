@@ -10,6 +10,126 @@ remains version 1.0 after Phase 10 release acceptance.
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 Usage: [Transfers](TRANSFERS.md). No commits or publishing were performed.
 
+## Dynamic visible rclone defaults follow-up
+
+The user's subsequent clarification on 2026-10-22 supersedes empty numeric inputs.
+Every editor opening queries the selected executable's public `options/info`
+metadata through the existing authenticated loopback controller on the worker.
+New profiles show and save numeric/checksum values from `Default`, ignoring
+current `Value` overrides. There are no cached defaults or hardcoded 4/8 fallback.
+Future rclone changes affect new profiles; existing explicit values/history are
+preserved. Legacy unset numeric fields are filled when editing and become explicit
+on Save. Empty numeric input is invalid. Unsupported/missing/duplicate metadata
+blocks the editor with an English/German error instead of guessed replacement
+values. An empty upstream bandwidth timetable maps to unlimited (zero); nonempty
+timetables and defaults outside supported ranges are reported as unsupported.
+
+The selected installed rclone's `options/info` structure was verified with a
+config-free loopback CLI experiment (`--config NUL`); actual defaults were 4
+transfers, 8 checkers, -1 max-delete, false checksum and an empty bandwidth timetable.
+This uses the documented [option metadata API](https://rclone.org/rc/#options-info),
+not localized CLI help. Plaintext/encrypted mode, source identity, selected
+executable validation and bounded authenticated response handling remain intact.
+
+Initial focused parser/native checks passed **52 cases** after catalog update and
+compilation. The earlier four German label failures occurred before the updated
+catalog was compiled and passed on this rerun.
+
+The dynamic-default quick command passed **1,365 fast tests in 44.66s and 168
+selected tests in 451.02s**, with no skips. Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of **699 German messages** and Bandit
+(15 low, zero medium/high) passed. Evidence:
+`target/transfer-dynamic-defaults-check-host.log`.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_defaults.py tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py tests/test_transfer_form_native.py tests/test_config_rc_validation.py
+```
+
+This includes live public-metadata oracles for all six source/protection pairs,
+the real native worker/form workflow, a worker-only metadata failure without
+opening a guessed dialog, malformed/duplicate/missing metadata, changed defaults,
+saved/legacy values and required EN/DE numeric labels. Existing real transfer,
+cancellation, deletion-cap, backup, Crypt/WebDAV and RC trust tests also passed.
+The initial sandbox uv-cache access failure was resolved by the authorized locked
+host run; the CLI experiment likewise required host execution after a sandbox
+loader failure. No product safeguard was weakened.
+
+The subsequent Boolean snapshot correction makes saved false checksum comparison
+explicit (`--checksum=false`), preserving it if future upstream defaults change.
+Final Ruff lint/format, Pyright and Bandit passed; the affected default/argument
+selection passed **97 tests in 2.85s**:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_transfer_defaults.py tests/test_transfers.py
+```
+
+The final real metadata/profile-snapshot selection passed **6 cases in 51.82s**
+with exact file-byte verification and unchanged config bytes across every source/
+protection pair. It saves values from the live defaults, executes preview/copy
+(including explicit checksum false) and reopens the stored profile unchanged.
+Evidence: `target/transfer-dynamic-defaults-snapshot-check.log`.
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_transfers_integration.py::test_real_selected_rclone_defaults_match_public_metadata
+```
+
+Final `git diff --check` passed. Catalog fuzzy carry-over was reviewed and fixed;
+English/German native labels, default origin and the new unavailable-defaults
+error are delivered without raw schema/config diagnostics.
+
+Selections overlap and do not establish coverage. Full coverage/dependency audit,
+a new package, physical NVDA/JAWS, scaling/high contrast and live cloud-account
+acceptance were not rerun. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started. Earlier evidence below remains historical.
+
+## Earlier empty-field tuning defaults follow-up (superseded)
+
+The historical empty-field behavior in this subsection was replaced by the
+dynamic populated fields described above; its results do not validate that later UI.
+
+The later user refinement on 2026-10-22 supersedes numeric presets: new profiles
+leave bandwidth, file/checker concurrency and sync deletion limits unset. Their
+CLI flags are omitted in preview/execution unless explicitly saved (a finite
+sync limit applies during execution and is checked in review). Clearing an input
+restores delegation to the selected rclone. Existing numeric profiles and history,
+including previous 2/4 values, zero and minus one, are preserved without migration.
+Default filters/checksum/backup were checked and already omit their options.
+Fixed low-level retry counts, connection/idle timeouts, backlog and delete-after
+timing were removed. Mandatory review, single high-level job attempts, observable
+per-file moves and the bounded supervisor remain technical safety requirements.
+
+Native English/German labels explain empty/default semantics and wrap long text.
+Review/details display a localized default label instead of `None` or a guessed
+numeric value. The SQLite JSON representation supports null without rewriting
+existing records. The configuration/helper/environment trust policy is unchanged.
+
+Actual focused command:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py tests/test_transfer_form_native.py
+```
+
+- **1,334 fast cases passed** in 47.88s; **122 selected cases passed** in 404.46s,
+  with no skips. Selections overlap and are not additive coverage evidence.
+- Ruff lint/format, strict Pyright, compatibility policy and validation/compilation
+  of **697 German messages** passed. Bandit: 15 low, zero medium/high findings.
+- The selected cases cover typed omission/default behavior, legacy/default
+  SQLite reopen/history, native EN/DE blank/reset labels, all configuration
+  source/protection pairs, actual copy/move/sync, finite deletion enforcement,
+  backups, cancellation, stale review, missing credentials and Crypt/WebDAV faults.
+- Three additional invalid numeric cases and label wrapping were added after the
+  fast suite had collected. They passed in the selected run; final Ruff/Pyright
+  and catalog checks were repeated successfully. An intervening sandbox-only uv
+  cache access failure was resolved by an authorized host-side locked rerun.
+- `git diff --check` passed after catalog whitespace cleanup. Extraction/update
+  was repeated after the final UI edit; all fuzzy carry-over was reviewed and
+  corrected before validation/compilation.
+
+Full regression/coverage, dependency audit, a fresh packaged build, physical
+NVDA/JAWS, scaling/high contrast and live-provider acceptance were not rerun.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 has
+not started. Earlier evidence below remains historical.
+
 ## Unlimited sync deletion limit follow-up
 
 Per the user request on 2026-10-22, -1 now means unlimited destination deletions

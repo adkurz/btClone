@@ -1040,10 +1040,16 @@ started by this implementation.
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
 - The Transfers view appears now, connected to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
 - Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
-- **Sync deletion limit (user refinement, 2026-10-22):** new profiles default to
-  `-1` (unlimited), matching rclone. Explain `-1` and `0` (block deletions) in the
-  English/German input label. Preserve saved limits and enforce finite limits
-  during review and execution; mandatory preview and confirmation still apply.
+- **Rclone tuning defaults (user clarification, 2026-10-22):** new profiles show
+  bandwidth, transfer/checker concurrency, deletion and checksum defaults read
+  dynamically from the selected rclone's public metadata on a worker. Numeric
+  fields are filled and required; no hardcoded replacement values. Save stores
+  the shown values, so later upstream changes affect new profiles. Empty
+  filters/backup match rclone defaults. Remove fixed low-level retries,
+  connection/idle timeouts, backlog and deletion timing. Explain the upstream
+  origin, `-1` (unlimited) and `0` (block deletions) in English/German. Preserve explicit
+  saved values and finite deletion enforcement. Mandatory preview, confirmation,
+  single-attempt job policy and observable move reports remain safety requirements.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
 
 **Prove:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. Keyboard/NVDA exposes genuine progress without excessive speech; German/package checks cover new UI.

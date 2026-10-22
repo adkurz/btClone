@@ -7,7 +7,12 @@ import wx
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue
-from btclone.domain.transfers import TransferRun, TransferState
+from btclone.domain.transfers import (
+    TransferDefaults,
+    TransferProfile,
+    TransferRun,
+    TransferState,
+)
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
@@ -180,12 +185,28 @@ class TransferController:
         if binding is None:
             return
         rows = self.owner.frame.remotes.rows
+        self.owner.submit(
+            lambda: self.service.defaults(binding.config_id),
+            lambda defaults: self.show_form(binding.config_id, rows, profile, defaults),
+            "transfer",
+            failed=self.failed,
+        )
+
+    def show_form(
+        self,
+        config_id: str,
+        rows,
+        profile: TransferProfile | None,
+        defaults: TransferDefaults,
+    ) -> None:
+        """Build widgets only after the worker resolved the selected rclone defaults."""
         dialog = TransferForm(
             self.owner.frame,
             self.owner.frame.translation,
-            binding.config_id,
+            config_id,
             rows,
             profile,
+            defaults=defaults,
         )
         try:
             if dialog.ShowModal() == wx.ID_OK and dialog.result:
@@ -363,6 +384,6 @@ class TransferController:
             self.owner.frame,
             self._("Transfer help"),
             self._(
-                "Add or edit a profile from the Transfer menu. Preview / retry performs a real dry-run. Review and start requires explicit confirmation; previews expire after five minutes. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. The sync deletion limit defaults to -1 (unlimited); 0 blocks deletions. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state; Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before starting transfers. Scheduling is not available in this phase."
+                "Add or edit a profile from the Transfer menu. Preview / retry performs a real dry-run. Review and start requires explicit confirmation; previews expire after five minutes. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state; Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before starting transfers. Scheduling is not available in this phase."
             ),
         )

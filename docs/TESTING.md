@@ -16,7 +16,7 @@ expected directory and restores focus. No configuration or credential adapter
 changes are involved.
 
 ```powershell
-uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_defaults.py tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py tests/test_transfer_form_native.py tests/test_config_rc_validation.py
 uv run --locked python scripts/check.py
 uv run --locked python scripts/package.py --smoke --output-dir dist/phase9-next
 ```
@@ -27,7 +27,16 @@ protection pair, local/remote directions, moves, destructive sync limits, versio
 backups, filters, Crypt/WebDAV, unavailable counters, network failure, cancellation,
 credentials and stale previews. Native EN/DE cases use the real serialized worker;
 context/review/label/mnemonic tests supplement the source/protection matrix.
-Deletion-limit regressions cover the -1 default (unlimited), saved zero/positive
+Tuning regressions compare live `options/info` defaults in all six source/protection
+pairs, simulate changed upstream defaults, reject missing/duplicate/unsupported
+metadata, restrict the new RC route, and verify worker failure without a guessed
+dialog. Native EN/DE cases cover filled required numbers, changed initial values,
+checksum defaults, preserved legacy 2/4 values and SQLite reopen. Earlier unset
+records remain readable and are filled only when edited; history is not migrated.
+Default filters and backup options are omitted; fixed connection/idle
+timeouts, backlog, low-level retries and deletion timing must remain absent.
+Required reporting and single-attempt job safeguards remain explicit exceptions.
+Deletion-limit regressions cover delegation to rclone's unlimited default, saved zero/positive
 limits, rejected values below -1, SQLite reopen, real sync deletions including
 destination files added after preview in every source/protection pair, and the
 English/German native field label and default. Finite-limit/backup tests retain

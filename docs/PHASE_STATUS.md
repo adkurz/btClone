@@ -1,5 +1,26 @@
 # Phase status
 
+## Rclone transfer tuning defaults — 2026-10-22
+
+The user's clarification supersedes empty inputs. New profile fields are filled
+with numeric/checksum defaults freshly read from the selected executable through
+authenticated `options/info`, off the GUI thread. Save stores those values; future
+upstream changes affect new profiles. Saved values and history stay authoritative.
+Legacy unset fields are filled only when editing/saving; blank numeric input and
+unsupported metadata are rejected without guessed defaults. Connection/idle
+timeouts, backlog, low-level retries and deletion timing also use rclone defaults.
+Mandatory review, single-attempt jobs and observable move reports remain safety
+requirements. English/German labels and default/explicit persistence are covered.
+Focused validation is recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+The dynamic-default quick gate passed 1,365 fast and 168 selected cases
+(overlapping, no skips). Ruff/Pyright/policy, validation/compilation of 699 German
+messages and Bandit passed. The final saved-checksum correction passed 97 affected
+unit tests and six real source/protection snapshot/copy cases; `git diff --check`
+passed. Details are recorded in the linked evidence; earlier empty-field results remain
+historical.
+Phase 9 remains **Implementation complete — acceptance pending**; no new package,
+physical screen-reader or release acceptance is inferred.
+
 ## Transfer folder picker visibility — 2026-10-22
 
 The transfer editor shows each source/destination/backup folder picker only for

@@ -18,6 +18,49 @@ from btclone.domain.transfers import (
 )
 
 
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_real_selected_rclone_defaults_match_public_metadata(
+    configs, monkeypatch, source, mode
+):
+    config, _, root = ready(configs, mode, source, monkeypatch)
+    binding = config.verified_active()
+    original = Path(binding.path).read_bytes()
+    service = TransferService(config)
+    defaults = service.defaults(binding.config_id)
+    with service.remotes.controller(binding).running() as rc:
+        raw = rc.call("options/info", {"blocks": "main"})
+    oracle = {row["Name"]: row["Default"] for row in raw["main"]}
+    assert defaults.transfers == oracle["transfers"]
+    assert defaults.checkers == oracle["checkers"]
+    assert defaults.max_delete == oracle["max_delete"]
+    assert defaults.checksum == oracle["checksum"]
+    assert oracle["bwlimit"] == "" and defaults.bandwidth == 0
+    src, dst = root / "defaults-source", root / "defaults-destination"
+    src.mkdir()
+    (src / "content.txt").write_bytes(b"real upstream defaults")
+    profile = replace(
+        TransferProfile.new(
+            binding.config_id,
+            "upstream defaults",
+            Endpoint(str(src)),
+            Endpoint(str(dst)),
+        ),
+        bandwidth=defaults.bandwidth,
+        transfers=defaults.transfers,
+        checkers=defaults.checkers,
+        max_delete=defaults.max_delete,
+        checksum=defaults.checksum,
+    )
+    result = run(service, profile)
+    assert result.profile == profile
+    assert (dst / "content.txt").read_bytes() == b"real upstream defaults"
+    assert TransferService(config).profiles() == (profile,)
+    assert Path(binding.path).read_bytes() == original
+    assert config.repository.active() == binding
+
+
 def wait(service, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -195,7 +238,7 @@ def test_real_sync_unlimited_default_deletes_after_preview(
     )
     service.save(profile)
     assert TransferService(config).profiles() == (profile,)
-    assert profile.max_delete == -1
+    assert profile.max_delete is None
     service.preview(profile.profile_id)
     review = wait(service)
     assert review.state == TransferState.REVIEW and review.removed == 1

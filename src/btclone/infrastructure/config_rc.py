@@ -178,6 +178,7 @@ class ConfigController:
             "config/dump",
             "config/listremotes",
             "config/providers",
+            "options/info",
             "config/create",
             "config/update",
             "config/password",
@@ -192,6 +193,8 @@ class ConfigController:
             raise OperationError(Issue.RC)
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
+        if route == "options/info" and values != {"blocks": "main"}:
+            raise OperationError(Issue.RC)
         client = self._client
         if client is None or not self.url:
             raise OperationError(Issue.RC)

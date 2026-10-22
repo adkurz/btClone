@@ -10,6 +10,13 @@ import pytest
 
 
 @pytest.fixture
+def rclone_defaults():
+    from btclone.domain.transfers import TransferDefaults
+
+    return TransferDefaults(0, 4, 8, -1, False)
+
+
+@pytest.fixture
 def workspace(tmp_path):
     # Native Windows policies require a physically local workspace parent.
     root = Path(__file__).resolve().parents[1] / "target" / "tests"

@@ -5,7 +5,12 @@ from uuid import uuid4
 import wx
 import wx.lib.scrolledpanel as scrolled
 
-from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferDefaults,
+    TransferKind,
+    TransferProfile,
+)
 from btclone.infrastructure.localization import Translation
 
 
@@ -17,6 +22,8 @@ class TransferForm(wx.Dialog):
         config_id: str,
         remotes,
         profile: TransferProfile | None = None,
+        *,
+        defaults: TransferDefaults,
     ) -> None:
         self._ = _ = translation.gettext
         super().__init__(
@@ -35,7 +42,9 @@ class TransferForm(wx.Dialog):
         layout = wx.BoxSizer(wx.VERTICAL)
 
         def text(key, caption, value="", multiline=False):
-            layout.Add(wx.StaticText(body, label=caption), 0, wx.LEFT | wx.TOP, 10)
+            label = wx.StaticText(body, label=caption)
+            label.Wrap(self.FromDIP(520))
+            layout.Add(label, 0, wx.LEFT | wx.TOP, 10)
             control = wx.TextCtrl(
                 body, value=value, style=wx.TE_MULTILINE if multiline else 0
             )
@@ -55,6 +64,11 @@ class TransferForm(wx.Dialog):
         )
         self.kind.SetSelection(list(TransferKind).index(profile.kind) if profile else 0)
         layout.Add(self.kind, 0, wx.EXPAND | wx.ALL, 10)
+
+        def limit_value(key: str) -> str:
+            value = getattr(profile, key) if profile else None
+            return str(value if value is not None else getattr(defaults, key))
+
         for key, caption, path_caption, browse_caption in (
             (
                 "source",
@@ -114,24 +128,24 @@ class TransferForm(wx.Dialog):
             (
                 "bandwidth",
                 _("Bandwidth limit (bytes/second; 0 is unlimited)"),
-                str(profile.bandwidth if profile else 0),
+                limit_value("bandwidth"),
             ),
             (
                 "transfers",
                 _("Concurrent file transfers (1 to 16)"),
-                str(profile.transfers if profile else 2),
+                limit_value("transfers"),
             ),
             (
                 "checkers",
                 _("Concurrent checks (1 to 32)"),
-                str(profile.checkers if profile else 4),
+                limit_value("checkers"),
             ),
             (
                 "max_delete",
                 _(
                     "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
                 ),
-                str(profile.max_delete if profile else -1),
+                limit_value("max_delete"),
             ),
         ):
             text(key, caption, value, key in {"includes", "excludes"})
@@ -139,8 +153,16 @@ class TransferForm(wx.Dialog):
             body,
             label=_("Compare with &checksums where supported (otherwise size only)"),
         )
-        self.checksum.SetValue(profile.checksum if profile else False)
+        self.checksum.SetValue(profile.checksum if profile else defaults.checksum)
         layout.Add(self.checksum, 0, wx.ALL, 10)
+        defaults_notice = wx.StaticText(
+            body,
+            label=_(
+                "New profiles start with defaults read from the selected rclone installation. Saved profiles keep their values."
+            ),
+        )
+        defaults_notice.Wrap(self.FromDIP(520))
+        layout.Add(defaults_notice, 0, wx.EXPAND | wx.ALL, 10)
         notice = wx.StaticText(
             body,
             label=_(

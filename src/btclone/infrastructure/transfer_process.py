@@ -74,35 +74,27 @@ def arguments(
         "NOTICE",
         "--retries",
         "1",
-        "--low-level-retries",
-        "1",
-        "--contimeout",
-        "5s",
-        "--timeout",
-        "30s",
-        "--transfers",
-        str(p.transfers),
-        "--checkers",
-        str(p.checkers),
-        "--max-backlog",
-        "1000",
     ]
+    # High-level replay duplicates combined reports and would bypass fresh review.
+    # All tuning options are omitted unless the user explicitly saved a value.
+    for flag, value in (("--transfers", p.transfers), ("--checkers", p.checkers)):
+        if value is not None:
+            result += [flag, str(value)]
     if p.kind == TransferKind.MOVE:
         # Whole-directory server moves bypass per-file combined reports. Keep
         # both preview and execution on rclone's observable per-file path.
         result += ["--disable", "DirMove"]
     if run.preview:
         result.append("--dry-run")
-    if p.kind == TransferKind.SYNC:
-        result += [
-            "--delete-after",
-            "--max-delete",
-            "-1" if run.preview else str(p.max_delete),
-        ]
-    if p.bandwidth:
+    if p.kind == TransferKind.SYNC and not run.preview and p.max_delete is not None:
+        result += ["--max-delete", str(p.max_delete)]
+    if p.bandwidth is not None:
         result += ["--bwlimit", str(p.bandwidth) + "B"]
     if p.checksum:
         result.append("--checksum")
+    else:
+        # A saved false remains false even if a future rclone changes its default.
+        result.append("--checksum=false")
     if backup:
         # A distinct directory for every actual run retains previous versions.
         result += ["--backup-dir", backup.rstrip("/\\") + "/" + run.run_id]
