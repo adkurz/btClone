@@ -363,6 +363,6 @@ class TransferController:
             self.owner.frame,
             self._("Transfer help"),
             self._(
-                "Add or edit a profile from the Transfer menu. Preview / retry performs a real dry-run. Review and start requires explicit confirmation; previews expire after five minutes. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. The sync deletion limit defaults to zero. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state; Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before starting transfers. Scheduling is not available in this phase."
+                "Add or edit a profile from the Transfer menu. Preview / retry performs a real dry-run. Review and start requires explicit confirmation; previews expire after five minutes. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. The sync deletion limit defaults to -1 (unlimited); 0 blocks deletions. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state; Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before starting transfers. Scheduling is not available in this phase."
             ),
         )

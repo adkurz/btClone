@@ -1,5 +1,31 @@
 # Phase status
 
+## Unlimited sync deletion limit — 2026-10-22
+
+New transfer profiles default to -1 (unlimited destination deletions), as requested
+by the user. The domain validator and preview-review guard accept this rclone
+sentinel; zero and positive saved limits retain their meaning and are not migrated.
+English/German native labels and help explain -1/zero. Mandatory real preview,
+explicit confirmation, endpoint/workload guards and delete-after behavior remain
+in place. No configuration, credential or cache policy changes are introduced.
+Usage, plan, ADR, portable guidance and focused regressions are updated.
+
+The documented Phase 9 quick selection in `docs/TESTING.md` passed **1,324 fast
+tests (45.85s) and 95 selected transfer tests (382.11s)**, with overlapping
+selections. Ruff lint/format, strict Pyright, rclone policy, validation/compilation
+of **696 German messages** and Bandit passed (15 low, zero medium/high findings).
+The six real unlimited-sync cases cover every source/protection pair and files
+added at the destination after preview. Native EN/DE cases check the new default,
+label, saved limits and invalid negative input. `git diff --check` passed.
+Evidence: `target/sync-unlimited-check-host.log`. The initial sandbox uv-cache
+permission failure was resolved through the authorized host-side locked command.
+Full regression/coverage, dependency audit, packaging and manual keyboard/
+NVDA/JAWS/scaling/high-contrast/live-account acceptance were not rerun.
+
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 remains
+not started. Validation of this focused change is recorded separately from the
+historical full regression/package evidence below.
+
 ## Phase 9 implementation complete — acceptance pending — 2026-10-22
 
 Phase 9 implements real directory copy/move/one-way sync through the external

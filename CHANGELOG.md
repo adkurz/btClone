@@ -1,5 +1,14 @@
 # Changelog
 
+## Unlimited sync deletion limit — 2026-10-22
+
+- Accept -1 for unlimited destination deletions and use it for new transfer
+  profiles. Preserve all saved limits, including zero; enforce finite limits
+  during preview review and actual rclone execution.
+- Explain -1 and zero in the native English/German field label and transfer help.
+  Keep mandatory preview/confirmation and add persistence, real-rclone and native
+  regressions.
+
 ## Phase 9 transfers — 2026-10-22
 
 - Add real rclone copy, move and one-way sync with config/remote UUID profiles,

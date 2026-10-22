@@ -122,8 +122,10 @@ class TransferForm(wx.Dialog):
             ),
             (
                 "max_delete",
-                _("Maximum destination deletions per sync (0 blocks deletions)"),
-                str(profile.max_delete if profile else 0),
+                _(
+                    "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
+                ),
+                str(profile.max_delete if profile else -1),
             ),
         ):
             text(key, caption, value, key in {"includes", "excludes"})

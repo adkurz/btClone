@@ -16,9 +16,11 @@ requires explicit confirmation; Cancel is the default. A preview expires after
 five minutes or when settings, configuration or executable identity change.
 
 Copy can overwrite files. Move removes files from the source after copying.
-One-way sync can delete destination-only files. Its default maximum is **zero
-deletions**; raise that limit deliberately, then preview again. Rclone enforces
-the actual limit as well as delete-after behavior during execution. Local and
+One-way sync can delete destination-only files. New profiles default to **-1
+(unlimited deletions)**, matching rclone. Set **0** to block deletions or a positive
+number (up to 1,000,000) to cap them. Existing profiles keep their saved limit.
+After changing the limit, save and preview again. Rclone enforces any finite
+limit as well as delete-after behavior during execution. Local and
 remote content can change after preview, so the report is not a snapshot or a
 transaction. Stop independent writers before starting. Do not use production data
 to learn destructive behavior.

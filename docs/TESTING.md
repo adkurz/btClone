@@ -14,6 +14,11 @@ protection pair, local/remote directions, moves, destructive sync limits, versio
 backups, filters, Crypt/WebDAV, unavailable counters, network failure, cancellation,
 credentials and stale previews. Native EN/DE cases use the real serialized worker;
 context/review/label/mnemonic tests supplement the source/protection matrix.
+Deletion-limit regressions cover the -1 default (unlimited), saved zero/positive
+limits, rejected values below -1, SQLite reopen, real sync deletions including
+destination files added after preview in every source/protection pair, and the
+English/German native field label and default. Finite-limit/backup tests retain
+explicit zero-deletion review blocking and rclone enforcement after preview.
 Package smoke includes `verify_transfer_package.py`, which drives the actual
 packaged menus against isolated UUID-owned fixtures. It neither adds an automatic
 production transfer command nor changes production state. Details, results and

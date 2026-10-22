@@ -61,6 +61,8 @@ def run(**values):
         {"checkers": 33},
         {"bandwidth": -1},
         {"max_delete": True},
+        {"max_delete": -2},
+        {"max_delete": 1000001},
         {"checksum": 1},
         {"includes": ("x",) * 101},
         {"excludes": ["x"]},
@@ -138,12 +140,27 @@ def test_report_review_deletion_limit_and_no_snapshot_claim():
         run(state=TransferState.REVIEW, report_errors=1).require_review()
     r = run(
         state=TransferState.REVIEW,
-        profile=replace(profile(), kind=TransferKind.SYNC),
+        profile=replace(profile(), kind=TransferKind.SYNC, max_delete=0),
         removed=1,
     )
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         r.require_review()
     replace(r, profile=replace(r.profile, max_delete=1)).require_review()
+    replace(
+        r, profile=replace(r.profile, max_delete=-1), removed=2**63 - 1
+    ).require_review()
+
+
+@pytest.mark.parametrize("limit", [-1, 0, 7, 1000000])
+def test_sync_deletion_limit_persistence_and_execution(workspace, limit):
+    store = TransferStore(workspace)
+    assert profile().max_delete == -1
+    p = replace(profile(), kind=TransferKind.SYNC, max_delete=limit)
+    store.save(p)
+    assert TransferStore(workspace).profiles() == (p,)
+    for preview in (True, False):
+        args = arguments(run(profile=p, preview=preview), "s", "d", "")
+        assert args[args.index("--max-delete") + 1] == str(-1 if preview else limit)
 
 
 def test_scoped_typed_arguments_and_unknown_metrics():
@@ -165,7 +182,7 @@ def test_scoped_typed_arguments_and_unknown_metrics():
     assert "--include" in args and "--exclude" in args
     actual = arguments(replace(r, preview=False), "s", "d", "")
     assert "--dry-run" not in actual
-    assert actual[actual.index("--max-delete") + 1] == "0"
+    assert actual[actual.index("--max-delete") + 1] == "-1"
     assert metrics({}) == TransferMetrics()
     for invalid in (None, True, -1, "private", float("inf"), 2**1000):
         assert metrics({"bytes": invalid, "speed": invalid}).bytes is None

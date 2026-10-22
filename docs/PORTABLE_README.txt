@@ -32,8 +32,10 @@ can pin configurations whose RCLONE_CONFIG exists only in a terminal session.
 Transfers supports real directory copy, move and one-way sync. Stop mounts first,
 then create a transfer profile and run Preview before Review and start. Copy can
 overwrite; move removes source files; sync can delete destination-only files and
-defaults to zero allowed deletions. A preview is not a snapshot. Cancellation
-cannot undo completed changes. Interrupted transfers never restart automatically.
+defaults to -1 (unlimited deletions) for new profiles. Set 0 to block deletions
+or a positive number to cap them; saved limits are preserved. A preview is not a
+snapshot. Cancellation cannot undo completed changes. Interrupted transfers never
+restart automatically.
 Review progress and history in Transfers. Exit waits for an active transfer to
 stop. Scheduling is not included in this development milestone.
 

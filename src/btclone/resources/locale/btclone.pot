@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 01:42+0200\n"
+"POT-Creation-Date: 2026-10-22 17:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -689,8 +689,8 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:166
-#: ui/transfers_panel.py:186
+#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:170
+#: ui/transfers_panel.py:190
 msgid "State"
 msgstr ""
 
@@ -770,7 +770,7 @@ msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
 #: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/transfers_panel.py:70 ui/transfers_panel.py:262
+#: ui/transfers_panel.py:74 ui/transfers_panel.py:266
 msgid "Unknown"
 msgstr ""
 
@@ -2362,12 +2362,12 @@ msgid ""
 msgstr ""
 
 #: ui/mounts_panel.py:130 ui/option_input.py:67 ui/transfers_panel.py:44
-#: ui/transfers_panel.py:94
+#: ui/transfers_panel.py:98
 msgid "Yes"
 msgstr ""
 
 #: ui/mounts_panel.py:132 ui/option_input.py:69 ui/transfers_panel.py:44
-#: ui/transfers_panel.py:94
+#: ui/transfers_panel.py:98
 msgid "No"
 msgstr ""
 
@@ -2707,7 +2707,7 @@ msgstr ""
 msgid "Review your remote"
 msgstr ""
 
-#: ui/remote_form.py:121 ui/transfer_form.py:145
+#: ui/remote_form.py:121 ui/transfer_form.py:147
 msgid "Validation details"
 msgstr ""
 
@@ -3189,11 +3189,11 @@ msgid ""
 msgstr ""
 
 #: ui/transfer_controller.py:86 ui/transfer_controller.py:301
-#: ui/transfers_panel.py:249
+#: ui/transfers_panel.py:253
 msgid "Not run"
 msgstr ""
 
-#: ui/transfer_controller.py:89 ui/transfers_panel.py:178
+#: ui/transfer_controller.py:89 ui/transfers_panel.py:182
 msgid ""
 "Use Transfer > Add to prepare a real job. Preview is required before "
 "every start. Only one transfer runs at a time; stop mounts before "
@@ -3240,11 +3240,11 @@ msgid ""
 "real dry-run. Review and start requires explicit confirmation; previews "
 "expire after five minutes. Copy can overwrite, move removes source files "
 "and one-way sync can delete destination-only files. The sync deletion "
-"limit defaults to zero. Changes completed before cancellation remain. F5 "
-"/ Ctrl+R refresh measured state; Enter opens details; Delete removes only"
-" the selected profile after confirmation. Shift+F10 / Menu key opens row "
-"actions. Stop mounts before starting transfers. Scheduling is not "
-"available in this phase."
+"limit defaults to -1 (unlimited); 0 blocks deletions. Changes completed "
+"before cancellation remain. F5 / Ctrl+R refresh measured state; Enter "
+"opens details; Delete removes only the selected profile after "
+"confirmation. Shift+F10 / Menu key opens row actions. Stop mounts before "
+"starting transfers. Scheduling is not available in this phase."
 msgstr ""
 
 #: ui/transfer_form.py:24
@@ -3255,8 +3255,8 @@ msgstr ""
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:50 ui/transfers_panel.py:58 ui/transfers_panel.py:90
-#: ui/transfers_panel.py:137 ui/transfers_panel.py:239
+#: ui/transfer_form.py:50 ui/transfers_panel.py:59 ui/transfers_panel.py:94
+#: ui/transfers_panel.py:141 ui/transfers_panel.py:243
 msgid "Copy"
 msgstr ""
 
@@ -3328,15 +3328,17 @@ msgstr ""
 msgid "Concurrent checks (1 to 32)"
 msgstr ""
 
-#: ui/transfer_form.py:125
-msgid "Maximum destination deletions per sync (0 blocks deletions)"
+#: ui/transfer_form.py:126
+msgid ""
+"Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
+"deletions)"
 msgstr ""
 
-#: ui/transfer_form.py:132
+#: ui/transfer_form.py:134
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr ""
 
-#: ui/transfer_form.py:139
+#: ui/transfer_form.py:141
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
 "the selected remote. Backups must use a separate directory on the "
@@ -3345,11 +3347,11 @@ msgid ""
 "confirmation."
 msgstr ""
 
-#: ui/transfer_form.py:162
+#: ui/transfer_form.py:164
 msgid "Choose a local directory"
 msgstr ""
 
-#: ui/transfer_form.py:202
+#: ui/transfer_form.py:204
 msgid ""
 "Review the directories, filters and numeric limits. Source and "
 "destination must differ; backup must use the destination location."
@@ -3421,17 +3423,17 @@ msgid ""
 "Destination remote UUID: %(destination_id)s"
 msgstr ""
 
-#: ui/transfers_panel.py:58 ui/transfers_panel.py:91 ui/transfers_panel.py:138
-#: ui/transfers_panel.py:240
+#: ui/transfers_panel.py:60 ui/transfers_panel.py:95 ui/transfers_panel.py:142
+#: ui/transfers_panel.py:244
 msgid "Move"
 msgstr ""
 
-#: ui/transfers_panel.py:58 ui/transfers_panel.py:92 ui/transfers_panel.py:139
-#: ui/transfers_panel.py:241
+#: ui/transfers_panel.py:61 ui/transfers_panel.py:96 ui/transfers_panel.py:143
+#: ui/transfers_panel.py:245
 msgid "One-way sync"
 msgstr ""
 
-#: ui/transfers_panel.py:77
+#: ui/transfers_panel.py:81
 #, python-format
 msgid ""
 "Profile: %(profile)s\n"
@@ -3442,7 +3444,7 @@ msgid ""
 "Configuration UUID: %(config)s"
 msgstr ""
 
-#: ui/transfers_panel.py:87
+#: ui/transfers_panel.py:91
 #, python-format
 msgid ""
 "Operation: %(operation)s\n"
@@ -3450,7 +3452,7 @@ msgid ""
 "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/transfers_panel.py:98
+#: ui/transfers_panel.py:102
 #, python-format
 msgid ""
 "Observed bytes: %(bytes)s\n"
@@ -3463,7 +3465,7 @@ msgid ""
 "Observed deletions: %(deletes)s"
 msgstr ""
 
-#: ui/transfers_panel.py:111
+#: ui/transfers_panel.py:115
 #, python-format
 msgid ""
 "Preview: new files %(added)s; differing files / possible overwrites "
@@ -3472,7 +3474,7 @@ msgid ""
 "%(limit)s."
 msgstr ""
 
-#: ui/transfers_panel.py:121
+#: ui/transfers_panel.py:125
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -3481,12 +3483,12 @@ msgid ""
 "Destination remote UUID: %(destination_id)s"
 msgstr ""
 
-#: ui/transfers_panel.py:128
+#: ui/transfers_panel.py:132
 #, python-format
 msgid "Configuration file: %(path)s"
 msgstr ""
 
-#: ui/transfers_panel.py:147
+#: ui/transfers_panel.py:151
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -3496,39 +3498,39 @@ msgid ""
 "is performed."
 msgstr ""
 
-#: ui/transfers_panel.py:160
+#: ui/transfers_panel.py:164
 msgid "Transfer profiles"
 msgstr ""
 
-#: ui/transfers_panel.py:164 ui/transfers_panel.py:186
+#: ui/transfers_panel.py:168 ui/transfers_panel.py:190
 msgid "Profile"
 msgstr ""
 
-#: ui/transfers_panel.py:165
+#: ui/transfers_panel.py:169
 msgid "Operation"
 msgstr ""
 
-#: ui/transfers_panel.py:167
+#: ui/transfers_panel.py:171
 msgid "Bytes transferred"
 msgstr ""
 
-#: ui/transfers_panel.py:168
+#: ui/transfers_panel.py:172
 msgid "Total bytes"
 msgstr ""
 
-#: ui/transfers_panel.py:169
+#: ui/transfers_panel.py:173
 msgid "Bytes/second"
 msgstr ""
 
-#: ui/transfers_panel.py:170
+#: ui/transfers_panel.py:174
 msgid "ETA seconds"
 msgstr ""
 
-#: ui/transfers_panel.py:183
+#: ui/transfers_panel.py:187
 msgid "Run history (newest first)"
 msgstr ""
 
-#: ui/transfers_panel.py:186
+#: ui/transfers_panel.py:190
 msgid "Started"
 msgstr ""
 

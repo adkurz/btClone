@@ -40,6 +40,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     original_modal = TransferForm.ShowModal
 
     def edited(dialog):
+        assert dialog.fields["max_delete"].GetValue() == "-1"
         dialog.fields["name"].ChangeValue("native transfer")
         dialog.fields["source"].ChangeValue(str(state.backend))
         dialog.fields["destination"].ChangeValue(str(state.root / "transfer-output"))
@@ -59,6 +60,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     ui.create()
     pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
     p = frame.transfers.rows[0]
+    assert p.max_delete == -1
     assert state.read_on_worker(service.profiles) == (p,)
     frame.transfers.table.Select(0)
     frame.transfers.table.SetFocus()
@@ -113,7 +115,8 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-def test_native_transfer_form_labels_saved_values_and_review(language):
+@pytest.mark.parametrize("max_delete", [-1, 0, 7])
+def test_native_transfer_form_labels_saved_values_and_review(language, max_delete):
     from mnemonic_helpers import assert_unique_mnemonics, control_labels
     from test_transfers import profile, run
 
@@ -128,7 +131,7 @@ def test_native_transfer_form_labels_saved_values_and_review(language):
         bandwidth=12345,
         transfers=3,
         checkers=5,
-        max_delete=7,
+        max_delete=max_delete,
         checksum=True,
     )
     dialog = TransferForm(parent, Translation(language), p.config_id, (), p)
@@ -136,6 +139,12 @@ def test_native_transfer_form_labels_saved_values_and_review(language):
         dialog.Show()
         app.Yield()
         assert dialog.collect() == p
+        label = dialog.fields["max_delete"].GetPrevSibling().GetLabel()
+        assert label == (
+            "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 verhindert Löschungen)"
+            if language == Language.GERMAN
+            else "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
+        )
         assert_unique_mnemonics(control_labels(dialog))
         for control in (
             *dialog.fields.values(),
@@ -152,6 +161,11 @@ def test_native_transfer_form_labels_saved_values_and_review(language):
         assert Translation(language).gettext("Unknown") in detail_text(
             r, Translation(language).gettext
         )
+        dialog.fields["max_delete"].ChangeValue("-2")
+        dialog.save()
+        assert dialog.error.GetValue()
+        dialog.fields["max_delete"].ChangeValue("-1")
+        assert dialog.collect().max_delete == -1
         dialog.fields["transfers"].ChangeValue("invalid")
         dialog.save()
         assert dialog.error.GetValue()

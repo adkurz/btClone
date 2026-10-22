@@ -88,7 +88,7 @@ class TransferProfile:
     bandwidth: int = 0  # Bytes/second; zero is unlimited.
     transfers: int = 2
     checkers: int = 4
-    max_delete: int = 0
+    max_delete: int = -1  # Minus one is unlimited; zero blocks deletions.
     checksum: bool = False
     backup: Endpoint | None = None
 
@@ -107,7 +107,7 @@ class TransferProfile:
             0 <= self.bandwidth <= 10**12
             and 1 <= self.transfers <= 16
             and 1 <= self.checkers <= 32
-            and 0 <= self.max_delete <= 1000000
+            and -1 <= self.max_delete <= 1000000
         ):
             raise ValueError("Invalid transfer limit")
         if type(self.checksum) is not bool:
@@ -223,6 +223,7 @@ class TransferRun:
             raise OperationError(Issue.TRANSFER_REVIEW)
         if (
             self.profile.kind == TransferKind.SYNC
+            and self.profile.max_delete >= 0
             and self.removed > self.profile.max_delete
         ):
             raise OperationError(Issue.TRANSFER_REVIEW)

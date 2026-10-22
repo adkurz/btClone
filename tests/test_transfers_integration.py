@@ -141,6 +141,7 @@ def test_real_sync_preview_limits_overwrites_backup_and_explicit_retry(
             Endpoint(str(dest)),
         ),
         kind=TransferKind.SYNC,
+        max_delete=0,
         backup=Endpoint(str(backups)),
     )
     service.save(profile)
@@ -169,6 +170,45 @@ def test_real_sync_preview_limits_overwrites_backup_and_explicit_retry(
     assert failure.metrics.errors > 0
     assert service.review is None
     assert len(list(dest.iterdir())) >= 2
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_real_sync_unlimited_default_deletes_after_preview(
+    configs, monkeypatch, source, mode
+):
+    config, _, root = ready(configs, mode, source, monkeypatch)
+    src, dst = root / "sync-source", root / "sync-destination"
+    src.mkdir()
+    dst.mkdir()
+    (src / "keep.txt").write_bytes(b"keep")
+    (dst / "obsolete.txt").write_bytes(b"remove")
+    binding = config.verified_active()
+    original = Path(binding.path).read_bytes()
+    service = TransferService(config)
+    profile = replace(
+        TransferProfile.new(
+            binding.config_id, "unlimited sync", Endpoint(str(src)), Endpoint(str(dst))
+        ),
+        kind=TransferKind.SYNC,
+    )
+    service.save(profile)
+    assert TransferService(config).profiles() == (profile,)
+    assert profile.max_delete == -1
+    service.preview(profile.profile_id)
+    review = wait(service)
+    assert review.state == TransferState.REVIEW and review.removed == 1
+    assert (dst / "obsolete.txt").exists()
+    (dst / "added-after-preview.txt").write_bytes(b"also remove")
+    service.execute(review.run_id, confirmed=True)
+    result = wait(service)
+    assert result.state == TransferState.SUCCEEDED
+    assert result.metrics.deletes == 2
+    assert sorted(p.name for p in dst.iterdir()) == ["keep.txt"]
+    assert (dst / "keep.txt").read_bytes() == b"keep"
+    assert (src / "keep.txt").read_bytes() == b"keep"
+    assert Path(binding.path).read_bytes() == original
 
 
 @pytest.mark.integration

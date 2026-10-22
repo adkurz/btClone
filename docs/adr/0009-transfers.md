@@ -30,9 +30,12 @@ Every launch requires a real dry-run, then an explicit selectable native review
 with Cancel as the default. The session-only review expires after five minutes
 and is consumed once. Execution revalidates the entire profile, config identity,
 observed generation, executable and endpoint resolution. Source/destination data
-can change after review: a preview is an estimate, not a transaction. Sync defaults
-to zero permitted deletions and retains its actual `--max-delete` and delete-after
-policy even if data changes after preview. Filters never enable delete-excluded.
+can change after review: a preview is an estimate, not a transaction. Per the user
+request on 2026-10-22, new profiles default to `--max-delete -1` (unlimited),
+superseding the original zero-deletion default. Zero still blocks deletions;
+positive limits up to 1,000,000 remain enforced in review and by rclone even if
+data changes after preview. Saved limits are preserved. The delete-after policy
+remains enabled, and filters never enable delete-excluded.
 Move may remove already copied source files. Copy may overwrite destination files.
 Cancellation cannot undo completed changes. Retry always prepares a new preview.
 

@@ -10,6 +10,42 @@ remains version 1.0 after Phase 10 release acceptance.
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 Usage: [Transfers](TRANSFERS.md). No commits or publishing were performed.
 
+## Unlimited sync deletion limit follow-up
+
+Per the user request on 2026-10-22, -1 now means unlimited destination deletions
+and is the default for new profiles. Saved zero/positive limits remain unchanged;
+mandatory dry-run, explicit review and actual finite-limit enforcement remain.
+Native EN/DE labels and help, usage, portable guidance, plan and ADR are updated.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py
+git diff --check
+```
+
+The locked quick command passed **1,324 fast tests (45.85s) and 95 selected tests
+(382.11s)**; the selections overlap. Ruff lint/format, strict Pyright, rclone
+policy, validation/compilation of **696 German messages** and Bandit passed
+(15 low, zero medium/high findings). Babel extract/update/check/compile ran;
+both fuzzy carry-overs were translated and cleared. `git diff --check` passed.
+Evidence: `target/sync-unlimited-check-host.log`. The initial sandbox command
+failed querying Python because its uv-cache writes were denied; the authorized
+host-side rerun above completed successfully.
+
+Regressions cover rejected values below -1/above the existing positive bound,
+SQLite save/reopen and exact execution arguments for -1/0/positive values,
+unlimited review counts, and the real rclone sync across all six configuration
+source/protection pairs. Each real unlimited case deletes both a previewed
+destination-only file and one added after preview, retains source files and
+verifies unchanged config bytes. Existing finite-limit/backup cases still block
+review at zero and fail when actual deletions exceed a positive limit after
+preview. Native EN/DE tests verify the new form default, translated label,
+preserved -1/zero/positive settings, labels/focus and invalid negative input.
+
+Full regression/coverage, dependency audit, package builds and physical keyboard,
+NVDA/JAWS, scaling/high-contrast and live-account acceptance were not rerun for
+this bounded fix. Historical full/package evidence below predates this follow-up;
+Phase 9 remains **Implementation complete — acceptance pending**.
+
 ## Full regression and corrected development lock
 
 `uv run --locked python scripts/check.py` ran the complete unchanged gate:
@@ -18,11 +54,11 @@ Bandit stages. Its final dependency audit failed on development-only
 `virtualenv 21.14.7` (CVE-2026-113722), so the command exited **1**. Evidence:
 `target/phase9-full-final-source.log`. It is not recorded as an all-green command.
 
-The follow-up changes only the `virtualenv` development-tool constraint and
+That follow-up changed only the `virtualenv` development-tool constraint and
 lock entry to **21.14.9**, the patched version reported by the audit and available
 from [PyPI](https://pypi.org/project/virtualenv/21.14.9/). All application,
-test and script files and runtime dependency versions are identical to the full
-regression snapshot. Follow-up evidence:
+test and script files and runtime dependency versions were identical to the full
+regression snapshot at that checkpoint. Follow-up evidence:
 
 - `uv run --locked pip-audit --skip-editable`: **no known vulnerabilities found**.
   `target/phase9-audit-corrected.log`.
