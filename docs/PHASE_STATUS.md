@@ -1,5 +1,18 @@
 # Phase status
 
+## Narrow first-release scope — 2026-10-22
+
+The user removed management profiles for multiple managed installations,
+including their import/export, and the btClone application installer from the
+current plan. Phase 10 targets the portable onedir/ZIP first release; application
+installer signing and lifecycle acceptance are no longer release prerequisites.
+Mount/transfer profiles, one active configuration binding, and external
+rclone/WinFsp dependency installation and maintenance remain in scope.
+
+This is a documentation-only scope change. Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is **Not started**. Earlier recorded
+test results and the remaining portable/dependency release gates are unchanged.
+
 ## Recover blocked transfers after restart — 2026-10-22
 
 Transfers now exposes Check configuration through a native button, main menu and
@@ -1883,7 +1896,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 7. Mount resilience and runtime reconciliation | Implementation complete; user acceptance reported; readiness audit blocker corrected | Current full gate: 1,712 passed, one native-link skip; 94.92% overall, each required module >=95%; static/catalog/security/audit gates passed | Real crash/exact-payload, workload/Exit, maintenance, 401/503 and six new readiness source/protection cases passed; restart/update regressions retained | 531 German messages; native EN/DE focus/input/recovery checks passed | User reports green NVDA and acceptance on 2026-10-20; no new manual correction run claimed | Historical onedir smoke/helper evidence retained; artifact predates the readiness correction | Fresh package/manual correction checks not rerun; native-link success path unverified | [Validation](PHASE7_VALIDATION.md), [readiness correction](MOUNT_READINESS_VALIDATION.md), [accessibility](PHASE7_ACCESSIBILITY.md), [ADR](adr/0007-mount-resilience.md) |
 | 8. Desktop integration and diagnostics | Accepted by user on 2026-10-21 | Audit quick: 1,257 fast + 215 selected; isolated SFTP countercheck passed; historical full: 2,004 passed/one cleanup failure/one link skip; historical coverage 95.09%; current regression in Phase 9 | All source/protection login pairs and native pending-write Exit passed; historical both-mode packaged mounts/readback and corrected TLS trust passed | Historical 615-message catalog validated/compiled; native EN/DE tests passed; current catalog in Phase 9 | User accepted the phase; no additional manual scenario result inferred | Historical 1,985-file development candidate and verified ZIP passed controlled probes; current package in Phase 9; no release | Historical native cleanup trigger unexplained; unrecorded manual/login/clean-machine and first-release gates retained for Phase 10 | [Validation](PHASE8_VALIDATION.md), [ADR](adr/0008-desktop-integration.md) |
 | 9. Transfers and destructive-operation safety | Implementation complete — acceptance pending | Full regression: 2,254 passed/one privileged-link skip, 95.19% overall, each required module >=95%; original command exited 1 at dev-tool audit; corrected virtualenv audit and quick 1,318 fast + 79 selected passed | Eleven real source/protection/transfer/Crypt/WebDAV cases and fifteen native cases passed; stale/expired review, actual deletion caps, cancellation and interrupted history covered | 696 messages validated/compiled; native EN/DE forms, review, focus and context parity passed | Physical NVDA/JAWS, keyboard/scaling/high-contrast acceptance not run | Fresh 1,985-file Onedir/verified ZIP; language/catalog/config/helper/desktop and four real native transfer probes passed | Manual accessibility/live-provider acceptance; privileged-link success path unverified; no scheduler or release | [Validation](PHASE9_VALIDATION.md), [usage](TRANSFERS.md), [ADR](adr/0009-transfers.md) |
-| 10. Scheduling, maintenance, and first 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 9; final portable and signed installer builds; all blocking first-release gates, including deferred earlier checks | [Plan](IMPLEMENTATION_PLAN.md#phase-10--scheduling-controlled-maintenance-and-first-accepted-10-release) |
+| 10. Scheduling, maintenance, and first 1.0 release | Not started | Not run | Not run | Not implemented | Not run | Not run | Phase 9; final portable onedir/ZIP build; all remaining blocking first-release gates, including deferred earlier portable/dependency checks | [Plan](IMPLEMENTATION_PLAN.md#phase-10--scheduling-controlled-maintenance-and-first-accepted-10-release) |
 
 ## Previous structural preparation evidence
 

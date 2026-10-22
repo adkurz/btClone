@@ -1,5 +1,15 @@
 # Changelog
 
+## Narrow first-release scope — 2026-10-22
+
+- Remove management profiles for multiple managed installations and their
+  import/export from the implementation plan.
+- Remove the btClone application installer, its signing prerequisite and lifecycle
+  acceptance requirements. Phase 10 delivers the portable onedir/ZIP first release.
+- Retain mount/transfer profiles, configuration protection/recovery safeguards,
+  and external rclone/WinFsp installation and controlled maintenance. Update the
+  current phase status without changing implementation or acceptance results.
+
 ## Recover blocked transfers after restart — 2026-10-22
 
 - Keep Check configuration available in the Transfer menu, native Transfers
