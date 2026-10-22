@@ -1,5 +1,26 @@
 # Phase status
 
+## Keep Add connection visible in context menus — 2026-10-23
+
+Remote context menus now retain Add with or without a selected connection. This
+supersedes the remote-specific Add visibility rule from 2026-10-17. Existing
+English/German captions, Ctrl+N, creation workflow and main-menu availability
+guards remain: read-only/unavailable configurations, busy work and shutdown
+disable creation. Native mouse/keyboard targeting and focus restoration remain
+intact. No new UI strings or configuration/credential/security policy changes.
+
+Regression coverage includes menu visibility, dispatch and availability in both
+languages, plus selected-row creation/cancellation through the real catalog
+worker in both protection modes with unchanged configuration bytes and selection.
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_remote_menu_native.py tests/test_remote_native.py` passed **1,424 fast
+tests** and **34 selected native tests**. Ruff lint/format, Pyright, rclone policy,
+717-message German catalog validation/compilation and Bandit (zero medium/high
+findings) passed. Final `git diff --check` passed. The sandbox could not access
+uv's interpreter cache; completed checks ran outside the sandbox. Physical
+NVDA/JAWS, fresh packaging and the full release gate are not claimed. Phase 9
+remains **Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Restore Add mount in context menus — 2026-10-22
 
 Add mount now stays visible in the native context menu, including when a mount

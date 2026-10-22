@@ -1,5 +1,13 @@
 # Changelog
 
+## Keep Add connection visible in context menus — 2026-10-23
+
+- Keep Add visible in the native remote context menu with or without a selected
+  connection. Preserve English/German captions, Ctrl+N and the existing creation
+  workflow, availability checks, mouse/keyboard targeting and focus restoration.
+- Show Add disabled for read-only/unavailable configurations, busy work and
+  shutdown, matching the main menu.
+
 ## Restore Add mount in context menus — 2026-10-22
 
 - Keep Add mount visible in native context menus with or without a selected

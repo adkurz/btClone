@@ -261,8 +261,6 @@ class RemoteController:
         menu = wx.Menu()
         try:
             for key, caption in self.owner.frame.remote_captions.items():
-                if key == "remote_create" and self.view.selected() is not None:
-                    continue
                 item = menu.Append(wx.ID_ANY, caption)
                 menu.Enable(
                     item.GetId(),

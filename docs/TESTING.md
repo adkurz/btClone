@@ -494,10 +494,13 @@ visible with or without a selected profile, with the same caption, Ctrl+M shortc
 and enabled state as the main menu. Missing configuration, initial loading, busy
 work and shutdown disable it; missing WinFsp alone does not block profile creation.
 Native regressions cover both languages, mouse/keyboard dispatch to the new-profile
-workflow and focus restoration. Remote Add remains selection-aware. Include
+workflow and focus restoration. Remote Add also stays visible with or without
+a selection, matching the main-menu caption, Ctrl+N shortcut and enabled state.
+Read-only/unavailable configurations, busy work and shutdown disable it. Include
 `tests/test_remote_menu_native.py` and `tests/test_remote_native.py` when changing
 this shared selection behavior; both languages and mouse/keyboard invocation
-are covered.
+are covered, including selected-row creation and cancellation without changing
+configuration bytes or the existing selection in both protection modes.
 For VFS preset changes, also select `tests/test_mount_presets_native.py`. It checks
 every directed preset transition, all visible VFS values, native edit events,
 focus preservation, modal Save, reconstructed SQLite stores and reopened forms

@@ -30,15 +30,20 @@ def app():
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("state", ["writable", "read_only", "unavailable"])
+@pytest.mark.parametrize(
+    "state", ["writable", "read_only", "unavailable", "busy", "closing"]
+)
 def test_concise_remote_menus(app, monkeypatch, language, state):
     frame = MainFrame(Translation(language), language)
     owner = SimpleNamespace(
-        frame=frame, _=frame.translation.gettext, busy=False, closing=False
+        frame=frame,
+        _=frame.translation.gettext,
+        busy=state == "busy",
+        closing=state == "closing",
     )
     controller = RemoteController(owner, SimpleNamespace())
     controller.ready = state != "unavailable"
-    controller.writable = state == "writable"
+    controller.writable = state != "read_only"
     frame.remotes.render(
         (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
     )
@@ -75,6 +80,8 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
         "writable": [True] * 10,
         "read_only": [False, False, True, False, True, False, False, False, True, True],
         "unavailable": [False] * 10,
+        "busy": [False] * 10,
+        "closing": [False] * 10,
     }[state]
     main_menu = frame.GetMenuBar().GetMenu(1)
     captured = []
@@ -104,14 +111,14 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             wx.Point(rectangle.x + 8, rectangle.y + 8)
         )
         controller.context(wx.ContextMenuEvent(pos=position))
-        context_items = list(zip(expected[1:], enabled[1:], strict=True))
+        context_items = list(zip(expected, enabled, strict=True))
         assert captured == [context_items, context_items]
         assert (
             invoked
             == [
                 key
                 for key, active in zip(controller.handlers, enabled, strict=True)
-                if active and key != "remote_create"
+                if active
             ]
             * 2
         )
@@ -131,6 +138,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
         assert main_menu.FindItemById(frame.actions["remote_create"]) is not None
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == captured[-2]
+        assert wx.Window.FindFocus() == frame.remotes.table
     finally:
         frame.Destroy()
         app.Yield()

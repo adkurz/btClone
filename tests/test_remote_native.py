@@ -275,6 +275,40 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert len(reload_events) == 1
         select("native-created")
         initial = panel.selected().remote_id
+        with monkeypatch.context() as addition:
+            before = read_on_worker(
+                lambda: Path(service.repository.active().path).read_bytes()
+            )
+            offered = []
+
+            def cancel_provider(dialog):
+                offered.append(dialog.GetTitle())
+                return wx.ID_CANCEL
+
+            def add_from_context(window, context_menu):
+                item = next(
+                    item
+                    for item in context_menu.GetMenuItems()
+                    if item.GetItemLabel() == frame.remote_captions["remote_create"]
+                )
+                assert item.IsEnabled()
+                assert context_menu.ProcessEvent(
+                    wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+                )
+
+            addition.setattr(wx.SingleChoiceDialog, "ShowModal", cancel_provider)
+            addition.setattr(wx.Window, "PopupMenu", add_from_context)
+            remote_controller.context(wx.ContextMenuEvent())
+            completed()
+            assert offered == [owner._("Choose remote type")]
+            assert panel.selected().remote_id == initial
+            assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
+            assert (
+                read_on_worker(
+                    lambda: Path(service.repository.active().path).read_bytes()
+                )
+                == before
+            )
         menu("remote_edit")
         assert panel.selected().remote_id == initial
         assert owner.configuration.current.remote_rows == panel.rows
@@ -380,7 +414,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert menus[0] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
-            if item.GetId() != frame.actions["remote_create"]
         )
         refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
@@ -479,7 +512,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert menus[-1] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
-            if item.GetId() != frame.actions["remote_create"]
         )
         owner.busy = True
         remote_controller.enable()
