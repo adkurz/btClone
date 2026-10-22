@@ -1,5 +1,6 @@
 """Native labelled transfer profile editor; every option affects the real job."""
 
+from collections.abc import Callable
 from uuid import uuid4
 
 import wx
@@ -24,6 +25,7 @@ class TransferForm(wx.Dialog):
         profile: TransferProfile | None = None,
         *,
         defaults: TransferDefaults,
+        submit: Callable[[TransferProfile], None] | None = None,
     ) -> None:
         self._ = _ = translation.gettext
         super().__init__(
@@ -32,6 +34,9 @@ class TransferForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.config_id, self.remotes, self.profile = config_id, remotes, profile
+        self.profile_id = profile.profile_id if profile else str(uuid4())
+        self.submit = submit
+        self.pending = False
         self.result = None
         self.fields = {}
         self.locations = {}
@@ -185,6 +190,9 @@ class TransferForm(wx.Dialog):
         )
         self.SetSizer(outer)
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
+        self.Bind(wx.EVT_BUTTON, self.cancel, id=wx.ID_CANCEL)
+        self.Bind(wx.EVT_CLOSE, self.close)
+        self.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.CentreOnParent()
         self.fields["name"].SetFocus()
 
@@ -217,7 +225,7 @@ class TransferForm(wx.Dialog):
             )
 
         return TransferProfile(
-            self.profile.profile_id if self.profile else str(uuid4()),
+            self.profile_id,
             self.config_id,
             self.fields["name"].GetValue(),
             endpoint("source"),
@@ -234,8 +242,10 @@ class TransferForm(wx.Dialog):
         )
 
     def save(self, event: wx.Event | None = None) -> None:
+        if self.pending:
+            return
         try:
-            self.result = self.collect()
+            result = self.collect()
         except ValueError, IndexError:
             self.error.ChangeValue(
                 self._(
@@ -245,4 +255,51 @@ class TransferForm(wx.Dialog):
             self.error.GetParent().Layout()
             self.fields["name"].SetFocus()
             return
+        if self.submit is not None:
+            self.set_pending(True)
+            self.error.ChangeValue(self._("Working..."))
+            self.submit(result)
+        else:
+            self.saved(result)
+
+    def set_pending(self, pending: bool) -> None:
+        """Freeze the draft and dismissal until the worker returns its outcome."""
+        self.pending = pending
+        for control in (
+            *self.fields.values(),
+            *self.locations.values(),
+            *self.browse_buttons.values(),
+            self.kind,
+            self.checksum,
+            self.FindWindowById(wx.ID_OK, self),
+            self.FindWindowById(wx.ID_CANCEL, self),
+        ):
+            control.Enable(not pending)
+
+    def saved(self, result: TransferProfile) -> None:
+        """Close only after validation and durable storage have succeeded."""
+        self.result = result
+        self.set_pending(False)
         self.EndModal(wx.ID_OK)
+
+    def save_failed(self, message: str) -> None:
+        """Keep all controls and the draft identity for correction or cancellation."""
+        self.set_pending(False)
+        self.error.ChangeValue(message)
+        self.fields["name"].SetFocus()
+
+    def cancel(self, event: wx.CommandEvent) -> None:
+        if not self.pending:
+            self.EndModal(wx.ID_CANCEL)
+
+    def close(self, event: wx.CloseEvent) -> None:
+        if self.pending and event.CanVeto():
+            event.Veto()
+        elif self.IsModal():
+            self.EndModal(wx.ID_CANCEL)
+        else:
+            event.Skip()
+
+    def key(self, event: wx.KeyEvent) -> None:
+        if not (self.pending and event.GetKeyCode() == wx.WXK_ESCAPE):
+            event.Skip()

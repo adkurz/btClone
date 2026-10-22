@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-22 18:58+0200\n"
+"POT-Creation-Date: 2026-10-22 19:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -581,7 +581,7 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:221 ui/desktop.py:249
+#: ui/controller.py:221 ui/desktop.py:249 ui/transfer_form.py:260
 msgid "Working..."
 msgstr ""
 
@@ -1942,7 +1942,7 @@ msgstr ""
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:55 ui/transfer_form.py:55
+#: ui/mount_form.py:55 ui/transfer_form.py:60
 msgid "Profile &name"
 msgstr ""
 
@@ -2713,7 +2713,7 @@ msgstr ""
 msgid "Review your remote"
 msgstr ""
 
-#: ui/remote_form.py:121 ui/transfer_form.py:175
+#: ui/remote_form.py:121 ui/transfer_form.py:180
 msgid "Validation details"
 msgstr ""
 
@@ -3194,7 +3194,7 @@ msgid ""
 "configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:91 ui/transfer_controller.py:322
+#: ui/transfer_controller.py:91 ui/transfer_controller.py:327
 #: ui/transfers_panel.py:258
 msgid "Not run"
 msgstr ""
@@ -3206,41 +3206,41 @@ msgid ""
 "starting transfers."
 msgstr ""
 
-#: ui/transfer_controller.py:230
+#: ui/transfer_controller.py:235
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:232
+#: ui/transfer_controller.py:237
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:273
+#: ui/transfer_controller.py:278
 msgid "Review and start transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:293
+#: ui/transfer_controller.py:298
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:316 ui/transfer_controller.py:321
+#: ui/transfer_controller.py:321 ui/transfer_controller.py:326
 msgid "Transfer details"
 msgstr ""
 
-#: ui/transfer_controller.py:366
+#: ui/transfer_controller.py:371
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
 msgstr ""
 
-#: ui/transfer_controller.py:385
+#: ui/transfer_controller.py:390
 msgid "Transfer help"
 msgstr ""
 
-#: ui/transfer_controller.py:387
+#: ui/transfer_controller.py:392
 msgid ""
 "Add or edit a profile from the Transfer menu. Preview / retry performs a "
 "real dry-run. Review and start requires explicit confirmation; previews "
@@ -3255,104 +3255,104 @@ msgid ""
 "available in this phase."
 msgstr ""
 
-#: ui/transfer_form.py:31
+#: ui/transfer_form.py:33
 msgid "Transfer profile"
 msgstr ""
 
-#: ui/transfer_form.py:56
+#: ui/transfer_form.py:61
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:60 ui/transfers_panel.py:62 ui/transfers_panel.py:97
+#: ui/transfer_form.py:65 ui/transfers_panel.py:62 ui/transfers_panel.py:97
 #: ui/transfers_panel.py:146 ui/transfers_panel.py:248
 msgid "Copy"
 msgstr ""
 
-#: ui/transfer_form.py:61
+#: ui/transfer_form.py:66
 msgid "Move (remove source files)"
 msgstr ""
 
-#: ui/transfer_form.py:62
+#: ui/transfer_form.py:67
 msgid "One-way sync (delete destination-only files)"
 msgstr ""
 
-#: ui/transfer_form.py:75
+#: ui/transfer_form.py:80
 msgid "&Source location"
 msgstr ""
 
-#: ui/transfer_form.py:76
+#: ui/transfer_form.py:81
 msgid "Source &directory"
 msgstr ""
 
-#: ui/transfer_form.py:77
+#: ui/transfer_form.py:82
 msgid "Choose source folder..."
 msgstr ""
 
-#: ui/transfer_form.py:81
+#: ui/transfer_form.py:86
 msgid "Destination &location"
 msgstr ""
 
-#: ui/transfer_form.py:82
+#: ui/transfer_form.py:87
 msgid "Destination d&irectory"
 msgstr ""
 
-#: ui/transfer_form.py:83
+#: ui/transfer_form.py:88
 msgid "Choose destination folder..."
 msgstr ""
 
-#: ui/transfer_form.py:87
+#: ui/transfer_form.py:92
 msgid "&Backup location"
 msgstr ""
 
-#: ui/transfer_form.py:88
+#: ui/transfer_form.py:93
 msgid "Backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:89
+#: ui/transfer_form.py:94
 msgid "Choose backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:95
+#: ui/transfer_form.py:100
 msgid "Local folder"
 msgstr ""
 
-#: ui/transfer_form.py:120
+#: ui/transfer_form.py:125
 msgid "Include patterns (one per line; empty includes all)"
 msgstr ""
 
-#: ui/transfer_form.py:125
+#: ui/transfer_form.py:130
 msgid "Exclude patterns (one per line)"
 msgstr ""
 
-#: ui/transfer_form.py:130
+#: ui/transfer_form.py:135
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr ""
 
-#: ui/transfer_form.py:135
+#: ui/transfer_form.py:140
 msgid "Concurrent file transfers (1 to 16)"
 msgstr ""
 
-#: ui/transfer_form.py:140
+#: ui/transfer_form.py:145
 msgid "Concurrent checks (1 to 32)"
 msgstr ""
 
-#: ui/transfer_form.py:146
+#: ui/transfer_form.py:151
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
 msgstr ""
 
-#: ui/transfer_form.py:154
+#: ui/transfer_form.py:159
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr ""
 
-#: ui/transfer_form.py:161
+#: ui/transfer_form.py:166
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
 msgstr ""
 
-#: ui/transfer_form.py:169
+#: ui/transfer_form.py:174
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
 "the selected remote. Backups must use a separate directory on the "
@@ -3361,11 +3361,11 @@ msgid ""
 "confirmation."
 msgstr ""
 
-#: ui/transfer_form.py:202
+#: ui/transfer_form.py:210
 msgid "Choose a local directory"
 msgstr ""
 
-#: ui/transfer_form.py:242
+#: ui/transfer_form.py:252
 msgid ""
 "Review the directories, filters and numeric limits. Source and "
 "destination must differ; backup must use the destination location."

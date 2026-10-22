@@ -2,6 +2,21 @@
 
 ## Phase 9 transfers
 
+For profile save-error correction and cancellation:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_save_native.py tests/test_transfer_form_native.py tests/test_transfers_native.py
+```
+
+The real native worker cases cover all six source/protection pairs and both
+languages. A genuine missing-source preflight failure and an injected storage
+failure retain the same modal editor, every draft value and the profile UUID.
+Real error-dialog dismissal restores editable focus; correction persists to a
+fresh SQLite read. Cancelling after failure preserves the previous profile.
+A held worker checks duplicate OK, Cancel, Escape and window-close rejection.
+No transfer starts and no production configuration or cloud data is used.
+Physical keyboard/screen-reader and packaged acceptance remain separate.
+
 For local folder picker visibility and endpoint switching:
 
 ```powershell

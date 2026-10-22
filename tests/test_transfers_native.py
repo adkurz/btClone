@@ -107,6 +107,9 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     frame.transfers.history.Select(1)
     frame.transfers.history.SetFocus()
+    assert wx.Window.FindFocus() == frame.transfers.history, pformat(
+        focus_state(frame.transfers.history)
+    )
     ui.details()
     assert captured and frame.transfers.runs[1].run_id in captured[-1]
     # A real second read preserves complete profile settings; retry is a new

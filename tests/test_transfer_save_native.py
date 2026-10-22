@@ -1,0 +1,216 @@
+"""Retain real modal transfer drafts across worker validation/storage failures."""
+
+import threading
+import time
+
+import pytest
+import win32con
+import wx
+from native_keyboard_helpers import keyboard_modifiers, post_key
+from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import native_mount as native_mount
+from test_native import pump
+
+from btclone.application.transfers import TransferService
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.transfer_store import TransferStore
+from btclone.ui.controller import Controller
+from btclone.ui.messages import issue_text
+from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_form import TransferForm
+
+
+def click(dialog, identity):
+    button = dialog.FindWindowById(identity, dialog)
+    event = wx.CommandEvent(wx.wxEVT_BUTTON, identity)
+    event.SetEventObject(button)
+    button.GetEventHandler().ProcessEvent(event)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkeypatch):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+    ui.next_poll = float("inf")
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    original_modal = wx.Dialog.ShowModal
+    original_save, original_store = service.save, service.store.save
+    entered, release = threading.Event(), threading.Event()
+    attempts, errors, drafts = [], [], []
+    monkeypatch.setattr(owner, "error", Controller.error.__get__(owner))
+
+    def held_save(profile):
+        assert threading.current_thread() is not threading.main_thread()
+        attempts.append(profile)
+        if len(attempts) == 1:
+            entered.set()
+            assert release.wait(10)
+        original_save(profile)
+
+    monkeypatch.setattr(service, "save", held_save)
+
+    # Exercise a real nested error dialog and its OK dismissal, retaining the
+    # standard safe error text and the controller's focus restoration.
+    def error_modal(dialog):
+        wx.CallAfter(lambda: click(dialog, wx.ID_OK))
+        result = original_modal(dialog)
+        errors.append(result)
+        return result
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", error_modal)
+
+    def drive(action, steps):
+        failures, returned = [], []
+        timer = None
+
+        def modal(dialog):
+            nonlocal timer
+            drafts.append(dialog)
+            iterator = iter(steps(dialog))
+            waiting = None
+            deadline = time.monotonic() + 25
+
+            def advance():
+                nonlocal waiting, timer
+                try:
+                    assert time.monotonic() < deadline, "Transfer draft timed out"
+                    if waiting is None or waiting():
+                        waiting = next(iterator)
+                except StopIteration:
+                    return
+                except BaseException as exc:
+                    failures.append(exc)
+                    release.set()
+                    timer = wx.CallLater(10, abort)
+                    return
+                timer = wx.CallLater(10, advance)
+
+            def abort():
+                nonlocal timer
+                if owner.busy:
+                    timer = wx.CallLater(10, abort)
+                elif dialog.IsModal():
+                    dialog.EndModal(wx.ID_CANCEL)
+
+            timer = wx.CallLater(20, advance)
+            result = original_modal(dialog)
+            if timer:
+                timer.Stop()
+            returned.append(result)
+            return result
+
+        monkeypatch.setattr(TransferForm, "ShowModal", modal)
+        action()
+        pump(app, lambda: returned and not owner.busy, timeout=35)
+        if failures:
+            raise failures[0]
+        assert wx.Window.FindFocus() == frame.transfers.table
+        return returned[0]
+
+    def retained(dialog, expected, issue):
+        assert dialog.IsModal() and dialog.IsShown() and not dialog.pending
+        assert dialog.result is None and dialog.collect() == expected
+        assert dialog.error.GetValue() == issue_text(issue, owner._)
+        assert wx.Window.FindFocus() == dialog.fields["name"]
+        assert all(control.IsEnabled() for control in dialog.fields.values())
+        assert dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
+        assert dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
+
+    def read_profiles():
+        found = []
+        owner.submit(service.profiles, found.append, "transfer")
+        yield lambda: found and not owner.busy
+        return found[0]
+
+    def create(dialog):
+        dialog.fields["name"].ChangeValue("retained transfer")
+        dialog.fields["source"].ChangeValue(str(state.root / "missing-source"))
+        dialog.fields["destination"].ChangeValue(str(state.root / "output"))
+        dialog.fields["backup"].ChangeValue(str(state.root / "versions"))
+        dialog.fields["includes"].ChangeValue("*.txt\nfolder/**")
+        dialog.fields["excludes"].ChangeValue("*.tmp")
+        dialog.fields["bandwidth"].ChangeValue("1234")
+        dialog.checksum.SetValue(True)
+        expected = dialog.collect()
+        dialog.fields["bandwidth"].ChangeValue("invalid")
+        click(dialog, wx.ID_OK)
+        assert dialog.IsModal() and not dialog.pending and not attempts
+        assert dialog.error.GetValue() and dialog.result is None
+        dialog.fields["bandwidth"].ChangeValue("1234")
+        assert dialog.collect() == expected
+        click(dialog, wx.ID_OK)
+        yield entered.is_set
+        assert dialog.pending and not dialog.Close()
+        assert not dialog.fields["source"].IsEnabled()
+        assert not dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
+        assert not dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
+        click(dialog, wx.ID_OK)
+        click(dialog, wx.ID_CANCEL)
+        with keyboard_modifiers():
+            post_key(dialog, win32con.VK_ESCAPE)
+            yield lambda: True
+        assert dialog.IsModal() and len(attempts) == 1
+        release.set()
+        yield lambda: not dialog.pending and len(errors) == 1
+        retained(dialog, expected, Issue.TRANSFER_INPUT)
+        assert not (yield from read_profiles())
+        dialog.fields["source"].ChangeValue(str(state.backend))
+        click(dialog, wx.ID_OK)
+
+    try:
+        assert drive(ui.create, create) == wx.ID_OK
+        assert len(drafts) == 1 and len(attempts) == 2
+        assert attempts[0].profile_id == attempts[1].profile_id
+        saved = state.read_on_worker(service.profiles)[0]
+        assert saved == attempts[1]
+        frame.transfers.table.Select(0)
+
+        def fail_store(profile):
+            assert threading.current_thread() is not threading.main_thread()
+            raise OperationError(Issue.STATE_STORAGE)
+
+        monkeypatch.setattr(service.store, "save", fail_store)
+
+        def edit(dialog):
+            assert dialog.collect() == saved
+            dialog.fields["name"].ChangeValue("corrected transfer")
+            dialog.kind.SetSelection(1)
+            expected = dialog.collect()
+            click(dialog, wx.ID_OK)
+            yield lambda: not dialog.pending and len(errors) == 2
+            retained(dialog, expected, Issue.STATE_STORAGE)
+            assert (yield from read_profiles()) == (saved,)
+            monkeypatch.setattr(service.store, "save", original_store)
+            click(dialog, wx.ID_OK)
+
+        assert drive(ui.edit, edit) == wx.ID_OK
+        corrected = state.read_on_worker(
+            lambda: TransferStore(service.store.path.parent).profiles()
+        )[0]
+        assert corrected.name == "corrected transfer"
+        assert corrected.profile_id == saved.profile_id
+        frame.transfers.table.Select(0)
+
+        def cancel(dialog):
+            assert dialog.collect() == corrected
+            dialog.fields["name"].ChangeValue("cancelled draft")
+            dialog.fields["source"].ChangeValue(str(state.root / "missing-again"))
+            expected = dialog.collect()
+            click(dialog, wx.ID_OK)
+            yield lambda: not dialog.pending and len(errors) == 3
+            retained(dialog, expected, Issue.TRANSFER_INPUT)
+            click(dialog, wx.ID_CANCEL)
+
+        assert drive(ui.edit, cancel) == wx.ID_CANCEL
+        assert state.read_on_worker(service.profiles) == (corrected,)
+        assert not service.active() and not state.read_on_worker(service.history)
+        assert not state.read_on_worker(lambda: (state.root / "output").exists())
+        assert not state.errors
+    finally:
+        release.set()

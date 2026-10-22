@@ -11,6 +11,12 @@ configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
 WinFsp is not required. Stop existing mounts before starting a transfer.
 
+**OK** closes the editor only after validation and saving succeed. If an error
+appears, dismiss it to return to the same editor with all inputs preserved.
+Correct the fields and try **OK** again, or choose **Cancel** to discard the draft.
+A failed or cancelled edit preserves the previously saved profile. While saving,
+inputs, OK, Cancel, Escape and window close are temporarily blocked.
+
 Save the profile, select it and choose **Preview / retry**. This runs rclone with
 `--dry-run` and never grants automatic execution authority. After the actual
 preview finishes, choose **Review and start**. Read the selectable source,

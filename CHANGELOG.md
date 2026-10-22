@@ -1,5 +1,14 @@
 # Changelog
 
+## Retain transfer profiles after save errors — 2026-10-22
+
+- Keep the same profile editor and all entered values open until worker validation
+  and storage succeed. After dismissing an error, correct and retry or cancel;
+  an unsuccessful edit leaves the saved profile unchanged.
+- Prevent duplicate submissions and dismissal while saving, preserve draft UUIDs
+  across retries, and restore keyboard focus after errors. Reuse English/German
+  messages and add native source/protection regressions.
+
 ## Rclone transfer tuning defaults — 2026-10-22
 
 - Populate new profile settings from the selected rclone's public `options/info`

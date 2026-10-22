@@ -8,6 +8,70 @@ and bidirectional synchronization are outside this phase. The first release
 remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
+
+## Profile save-error correction follow-up
+
+The controller now submits validation/storage while the same native profile
+editor remains modal. Only successful persistence closes it. Failure restores
+all editable values and focus before the standard safe error dialog; after
+dismissal, users can correct/retry or cancel. The selectable validation details
+retain the translated issue. Pending work freezes inputs and rejects repeated
+OK, Cancel, Escape and window close. A draft keeps one UUID across retries.
+Existing profiles are changed only by a successful Save.
+
+Changed production modules: `ui/transfer_controller.py` and `ui/transfer_form.py`.
+No worker/configuration/credential/transfer-execution policy changes are needed;
+filesystem and storage work remain off the GUI thread. The existing English/
+German messages are reused; POT/PO references and compiled resources are refreshed.
+
+`tests/test_transfer_save_native.py` uses the real serialized worker, rclone
+preflight, modal error dismissal and SQLite reread in all six source/protection
+pairs. It covers local numeric validation, a missing source, injected storage
+failure, retained complete drafts/identities, correction, cancellation, keyboard
+focus and pending-save dismissal guards. Tests use disposable fixtures only.
+
+Initial verification:
+
+- The new six-case native regression passed separately in 97.25s. The final
+  quick selection also passed all six, including local numeric validation and
+  storage-failure correction.
+- `uv run --locked python scripts/check.py --quick --tests tests/test_transfer_save_native.py tests/test_transfer_form_native.py tests/test_transfers_native.py`
+  passed static/policy/catalog checks and **1,367 fast tests** (45.77s), then
+  **45 of 46 selected cases** passed (227.80s). The command exited 1 on the
+  existing real-transfer history-details assertion for explicit encrypted German:
+  Windows reported SetFocus error 87 and details resolved the profile's latest
+  run instead of the selected history row. The precise trigger is unproven.
+  Log: `target/transfer-save-check.log`. No test assertion was removed or weakened;
+  failure-only native ownership/focus metadata now precedes the history lookup.
+- The stopped gate had not reached Bandit. The separate
+  `uv run --locked bandit -r src -ll` passed: 15 low, zero medium/high findings.
+  Log: `target/transfer-save-bandit.log`.
+- `uv run --locked pytest -q --no-cov tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history`
+  passed all six source/protection cases in 102.37s. Log:
+  `target/transfer-save-history-countercheck.log`. This isolated success does not
+  explain the first run's Win32 focus failure. The process had already collected
+  its tests before the new failure-only history-focus assertion was added.
+- The identical quick command was repeated with the diagnostic assertion:
+  **1,367 fast tests passed** (45.49s), followed by **43 selected passes and three
+  focus failures** (228.03s). Log: `target/transfer-save-check-final.log`.
+  All six save-error/correction cases passed again. The existing real-transfer
+  workflow failed its profile-table focus assertion in default/encrypted/German
+  and explicit/encrypted/German, and the new history-focus assertion in explicit/
+  plaintext/English. Expected controls and parents were native-enabled/visible;
+  two failures had no active window on the test thread, and the history case
+  reported SetFocus error 87. No leaked modal or disabled parent was recorded.
+  These observations do not establish the precise cause or prove a production
+  focus regression. The broader native selection remains unresolved; neither
+  quick invocation is reported green. No retries, delays, activation workaround
+  or reduced assertions were added. Bandit had already passed separately above.
+- Both quick invocations passed Ruff lint/format, strict Pyright, rclone policy
+  and validation/compilation of **699 German messages**. `extract` and `update`
+  refreshed only gettext references; no translation became missing/fuzzy.
+  `git diff --check` passed after removing Babel's extra PO trailing blank line.
+
+Fresh full coverage, dependency audit, packaging and physical keyboard/NVDA/JAWS,
+scaling/high-contrast/live-account acceptance are not established by this focused
+change. Phase 9 remains **Implementation complete — acceptance pending**.
 Usage: [Transfers](TRANSFERS.md). No commits or publishing were performed.
 
 ## Dynamic visible rclone defaults follow-up

@@ -200,6 +200,16 @@ class TransferController:
         defaults: TransferDefaults,
     ) -> None:
         """Build widgets only after the worker resolved the selected rclone defaults."""
+
+        def submit(result: TransferProfile) -> None:
+            self.review_id = ""
+            self.owner.submit(
+                lambda: self.service.save(result),
+                lambda _: dialog.saved(result),
+                "transfer",
+                failed=lambda issue: dialog.save_failed(issue_text(issue, self._)),
+            )
+
         dialog = TransferForm(
             self.owner.frame,
             self.owner.frame.translation,
@@ -207,16 +217,11 @@ class TransferController:
             rows,
             profile,
             defaults=defaults,
+            submit=submit,
         )
         try:
             if dialog.ShowModal() == wx.ID_OK and dialog.result:
-                result = dialog.result
-                self.review_id = ""
-                self.owner.submit(
-                    lambda: self.service.save(result),
-                    lambda _: self.reload(),
-                    "transfer",
-                )
+                self.reload()
                 self.owner.frame.notebook.SetSelection(
                     self.owner.frame.notebook.FindPage(self.view)
                 )

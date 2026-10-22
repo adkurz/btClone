@@ -1,5 +1,21 @@
 # Phase status
 
+## Transfer profile save-error correction — 2026-10-22
+
+The profile editor now stays modal until worker validation and persistence
+succeed. Dismissing a save error returns to all existing inputs with editable
+focus; correction/retry and cancellation preserve the intended saved state.
+Pending saves block duplicate submissions and dismissal. Draft identities stay
+stable across retries. Existing English/German messages and safety checks are
+reused. Focused checks are recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+All six new source/protection cases passed repeatedly. Static/catalog checks,
+1,367 fast tests and separate Bandit passed; the final broader native selection
+had 43 passes and three unresolved post-transfer focus failures. An isolated
+six-case countercheck passed, without explaining those failures. The quick gate
+is not green; the evidence retains both failed runs and native focus metadata.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started. Fresh package and manual accessibility acceptance remain separate.
+
 ## Rclone transfer tuning defaults — 2026-10-22
 
 The user's clarification supersedes empty inputs. New profile fields are filled
