@@ -2,6 +2,19 @@
 
 ## Phase 9 transfers
 
+For local folder picker visibility and endpoint switching:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_form_native.py tests/test_transfers_native.py
+```
+
+Native English/German cases cover new and saved remote profiles, independent
+source/destination/backup selection, remote-to-remote and local switching,
+retained directory text, focus and traversal past hidden buttons. Remote endpoints
+cannot open a local picker; local picker acceptance/cancellation preserves the
+expected directory and restores focus. No configuration or credential adapter
+changes are involved.
+
 ```powershell
 uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfers_integration.py tests/test_transfers_native.py
 uv run --locked python scripts/check.py

@@ -4,8 +4,11 @@ Open **Transfers** and choose **Transfer > Add transfer**. Choose Copy, Move or
 One-way sync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. A local folder picker is
-available for each endpoint. Profiles remain bound to their configuration UUID
-and remote UUIDs across restart; selecting another config cannot redirect them.
+shown only when the corresponding source, destination or backup location is
+**Local folder**. Selecting a remote hides that picker; switching back shows it
+again without changing the directory text. Profiles remain bound to their
+configuration UUID and remote UUIDs across restart; selecting another config
+cannot redirect them.
 WinFsp is not required. Stop existing mounts before starting a transfer.
 
 Save the profile, select it and choose **Preview / retry**. This runs rclone with

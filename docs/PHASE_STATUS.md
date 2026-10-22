@@ -1,5 +1,26 @@
 # Phase status
 
+## Transfer folder picker visibility — 2026-10-22
+
+The transfer editor shows each source/destination/backup folder picker only for
+Local folder. Remote selections hide the local picker, including saved remote
+profiles; switching back restores it without changing directory text. Remote
+picker calls are guarded. Native labels and editable path fields remain available,
+and hidden buttons leave keyboard traversal. Existing English/German messages
+are reused; no configuration, credential, transfer execution or persistence
+policy changes are introduced. Usage, testing guidance and regressions are updated.
+
+The documented picker quick selection in `docs/TESTING.md` passed **1,324 fast
+tests (47.04s) and 27 selected native/real-transfer tests (115.65s)**. Ruff lint
+and format, strict Pyright, rclone policy, validation/compilation of 696 German
+messages and Bandit passed (15 low, zero medium/high findings). `git diff --check`
+passed. Evidence: `target/transfer-picker-check-host.log`. The initial sandbox
+uv-cache permission failure was resolved by the authorized host-side locked run.
+Full regression/coverage, dependency audit, packaging and manual NVDA/JAWS,
+keyboard/scaling/high-contrast/live-account acceptance were not rerun. Phase 9
+remains **Implementation complete — acceptance pending**; Phase 10 remains
+not started.
+
 ## Unlimited sync deletion limit — 2026-10-22
 
 New transfer profiles default to -1 (unlimited destination deletions), as requested

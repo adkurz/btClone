@@ -28,6 +28,7 @@ class TransferForm(wx.Dialog):
         self.result = None
         self.fields = {}
         self.locations = {}
+        self.browse_buttons = {}
         self.SetSize(self.FromDIP((660, 700)))
         self.SetMinSize(self.FromDIP((560, 420)))
         body = scrolled.ScrolledPanel(self)
@@ -93,7 +94,12 @@ class TransferForm(wx.Dialog):
             text(key, path_caption, endpoint.path if endpoint else "")
             browse = wx.Button(body, label=browse_caption)
             layout.Add(browse, 0, wx.ALL, 10)
+            self.browse_buttons[key] = browse
+            browse.Show(selected == 0)
             browse.Bind(wx.EVT_BUTTON, lambda event, key=key: self.browse(key))
+            location.Bind(
+                wx.EVT_CHOICE, lambda event, key=key: self.update_location(key)
+            )
         for key, caption, value in (
             (
                 "includes",
@@ -160,7 +166,17 @@ class TransferForm(wx.Dialog):
         self.CentreOnParent()
         self.fields["name"].SetFocus()
 
+    def update_location(self, key: str) -> None:
+        """Offer the native directory picker only for local endpoints."""
+        button = self.browse_buttons[key]
+        button.Show(self.locations[key].GetSelection() == 0)
+        body = button.GetParent()
+        body.Layout()
+        body.FitInside()
+
     def browse(self, key: str) -> None:
+        if self.locations[key].GetSelection() != 0:
+            return
         dialog = wx.DirDialog(self, self._("Choose a local directory"))
         try:
             if dialog.ShowModal() == wx.ID_OK:

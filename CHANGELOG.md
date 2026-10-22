@@ -1,5 +1,13 @@
 # Changelog
 
+## Transfer folder picker visibility — 2026-10-22
+
+- Show source, destination and backup folder picker buttons only for local
+  locations, including when opening saved remote profiles. Restore each button
+  when switching back to Local folder and preserve the entered directory.
+- Keep hidden buttons out of keyboard traversal and reject local picker calls
+  for remote endpoints. Add native English/German switching and picker regressions.
+
 ## Unlimited sync deletion limit — 2026-10-22
 
 - Accept -1 for unlimited destination deletions and use it for new transfer
