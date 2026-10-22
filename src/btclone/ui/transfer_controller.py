@@ -17,6 +17,7 @@ from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import confirm_transfer
 from btclone.ui.transfers_panel import (
@@ -44,12 +45,12 @@ class TransferController:
         self.preparing = False
         self.current: TransferRun | None = None
         self.review_id = ""
+        self.preview_dialog: TransferPreviewDialog | None = None
         self.recovery = TransferRecovery(self)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
             "delete": self.delete,
-            "preview": self.preview,
             "start": self.start,
             "cancel": self.cancel,
             "details": self.details,
@@ -102,7 +103,12 @@ class TransferController:
 
     def enable(self) -> None:
         available = self.loaded and not self.owner.busy and not self.owner.closing
-        idle = available and not self.service.active()
+        idle = (
+            available
+            and not self.service.active()
+            and not self.preparing
+            and self.preview_dialog is None
+        )
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
         selected = self.view.selected()
         correct = bool(
@@ -114,16 +120,7 @@ class TransferController:
             "create": idle and ready,
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
-            "preview": idle and ready and correct,
-            "start": idle
-            and ready
-            and correct
-            and bool(self.review_id)
-            and bool(
-                self.current
-                and selected
-                and self.current.profile.profile_id == selected.profile_id
-            ),
+            "start": idle and ready and correct,
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
             "details": bool(selected or self.view.history.GetFirstSelected() >= 0),
@@ -160,6 +157,10 @@ class TransferController:
             message = run_status_text(run, self._)
             if self.view.status.text != message:
                 self.view.status.set_text(message)
+            if self.preview_dialog:
+                self.preview_dialog.update(run)
+                if not run.state.active:
+                    self.preview_dialog.finish()
         else:
             self.selection_changed()
         self.enable()
@@ -171,6 +172,8 @@ class TransferController:
         if reload:
             self.next_poll = 0
         self.review_id = ""
+        if self.preview_dialog:
+            self.preview_dialog.finish()
         self.view.status.set_text(issue_text(issue, self._))
         self.enable()
 
@@ -247,18 +250,6 @@ class TransferController:
                 "transfer",
             )
 
-    def preview(self, event=None) -> None:
-        if profile := self.view.selected():
-            self.review_id = ""
-            self.preparing = True
-            self.service.cancel.clear()
-            self.owner.submit(
-                lambda: self.service.preview(profile.profile_id, reset_cancel=False),
-                self.started,
-                "transfer",
-                failed=self.failed,
-            )
-
     def started(self, run: TransferRun) -> None:
         self.preparing = False
         self.current = run
@@ -267,15 +258,53 @@ class TransferController:
         self.enable()
 
     def start(self, event=None) -> None:
-        run = self.current
+        """Prepare a fresh dry-run, then offer explicit review on the GUI thread."""
+        profile = self.view.selected()
         if (
-            run is None
-            or self.review_id != run.run_id
-            or self.view.selected() != run.profile
+            profile is None
+            or self.owner.busy
+            or self.owner.closing
+            or self.preparing
+            or self.preview_dialog is not None
+            or self.service.active()
+            or not self.owner.remotes
+            or not self.owner.remotes.ready
+            or profile.config_id != self.owner.remotes.config_id
         ):
             return
+        self.review_id = ""
+        self.preparing = True
+        self.service.cancel.clear()
+        dialog = self.preview_dialog = TransferPreviewDialog(
+            self.owner.frame, self._, self.cancel
+        )
+        try:
+            self.owner.submit(
+                lambda: self.service.preview(profile.profile_id, reset_cancel=False),
+                self.started,
+                "transfer",
+                failed=self.failed,
+            )
+            dialog.ShowModal()
+            run = self.current
+            if (
+                dialog.cancelled
+                or self.owner.closing
+                or run is None
+                or run.state != TransferState.REVIEW
+                or self.review_id != run.run_id
+                or self.view.selected() != run.profile
+            ):
+                return
+        finally:
+            self.preview_dialog = None
+            self.review_id = ""
+            dialog.finish()
+            dialog.Destroy()
+            self.view.table.SetFocus()
+            self.enable()
 
-        def reviewed():
+        try:
             if confirm_transfer(
                 self.owner.frame,
                 self._("Review and start transfer"),
@@ -291,8 +320,9 @@ class TransferController:
                     "transfer",
                     failed=self.failed,
                 )
-
-        wx.CallAfter(reviewed)
+        finally:
+            self.review_id = ""
+            self.view.table.SetFocus()
 
     def cancel(self, event=None) -> None:
         self.service.cancel.set()

@@ -133,7 +133,12 @@ def test_restart_changed_config_has_visible_recovery_and_can_create_and_preview(
         ui.create()
         pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 2)
         frame.transfers.table.Select(0)
-        ui.preview()
+        reviews = []
+        monkeypatch.setattr(
+            "btclone.ui.transfer_controller.confirm_transfer",
+            lambda *args: reviews.append(args[2]) or False,
+        )
+        ui.start()
         pump(
             app,
             lambda: (
@@ -143,7 +148,7 @@ def test_restart_changed_config_has_visible_recovery_and_can_create_and_preview(
             ),
         )
         assert ui.current.run_id != previous.run_id
-        assert ui.review_id == ui.current.run_id
+        assert reviews and not ui.review_id
         assert not dst.exists() and not errors
     finally:
         owner.closing = True

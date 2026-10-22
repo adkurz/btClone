@@ -52,7 +52,6 @@ class MainFrame(wx.Frame):
             "create": _("&Add transfer..."),
             "edit": _("&Edit transfer..."),
             "delete": _("&Remove profile..."),
-            "preview": _("&Preview / retry..."),
             "start": _("Review and &start..."),
             "cancel": _("&Cancel transfer"),
             "details": _("Transfer &details..."),

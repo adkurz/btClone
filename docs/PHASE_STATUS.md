@@ -1,5 +1,26 @@
 # Phase status
 
+## Combine transfer preview and review — 2026-10-22
+
+Review and start now creates a fresh dry-run with a cancellable native progress
+dialog and automatically opens the review after successful validation/readback.
+The separate Preview / retry main/context action is removed. Start still needs
+explicit confirmation; cancellation, expiry, single-use review and all execution
+checks remain enforced. English/German progress shows observed comparisons and
+an indeterminate gauge for the unknown total, with keyboard cancellation and
+focus restoration. The packaged probe follows the combined action.
+
+The quick gate passed **1,418 fast tests** and **96 selected tests**;
+Ruff/Pyright/policy, **714-message** catalog validation/compilation and Bandit
+(zero medium/high) passed. The native selection passed **58 tests** without skips
+or setup/teardown failures, including all six source/protection pairs, both
+languages, cancellation, focus, failed validation, restart and menu mnemonics.
+Final lint/format and `git diff --check` also passed.
+No fresh full gate, package/probe, physical screen-reader or live-provider
+acceptance is claimed. See [Phase 9 evidence](PHASE9_VALIDATION.md).
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10
+is not started.
+
 ## Retain transfer error messages — 2026-10-22
 
 Transfer/preview history now preserves up to 12 distinct redacted rclone error

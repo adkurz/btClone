@@ -154,14 +154,14 @@ def verify(package: Path) -> Path:
                 # process. No global keyboard injection or production UI state.
                 win32gui.SendMessage(table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
                 menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
-                preview_id, start_id = (win32gui.GetMenuItemID(menu, i) for i in (3, 4))
+                start_id = win32gui.GetMenuItemID(menu, 3)
                 wait_for(
                     lambda menu=menu: (
                         not win32gui.GetMenuState(menu, 3, win32con.MF_BYPOSITION)
                         & win32con.MF_GRAYED
                     )
                 )
-                win32gui.PostMessage(frame, win32con.WM_COMMAND, preview_id, 0)
+                win32gui.PostMessage(frame, win32con.WM_COMMAND, start_id, 0)
                 wait_for(
                     lambda store=store: (
                         store.history()
@@ -170,13 +170,6 @@ def verify(package: Path) -> Path:
                 )
                 if (backend / "current" / "payload.bin").exists():
                     raise ValueError("Packaged preview mutated the destination")
-                wait_for(
-                    lambda menu=menu: (
-                        not win32gui.GetMenuState(menu, 4, win32con.MF_BYPOSITION)
-                        & win32con.MF_GRAYED
-                    )
-                )
-                win32gui.PostMessage(frame, win32con.WM_COMMAND, start_id, 0)
                 dialog = wait_for(
                     lambda process=process, _=_: next(
                         (

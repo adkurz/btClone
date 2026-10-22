@@ -1,5 +1,17 @@
 # Changelog
 
+## Combine transfer preview and review — 2026-10-22
+
+- Review and start now creates a fresh dry-run, shows cancellable native progress,
+  and opens the review automatically after successful final validation.
+- Remove the separate Preview / retry action from the main and context menus.
+  Keep explicit Start confirmation, expiry, single-use review and all execution
+  checks. Cancelling either dialog never starts a transfer.
+- Show observed comparison counts and indeterminate progress when the total is
+  unknown, with English/German text and keyboard cancellation/focus restoration.
+- Update the packaged transfer probe to follow the combined menu action and
+  automatic review; running it still requires a freshly built package.
+
 ## Retain transfer error messages — 2026-10-22
 
 - Store bounded, redacted rclone error messages with each transfer/preview and

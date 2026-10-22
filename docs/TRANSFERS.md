@@ -18,7 +18,7 @@ If configuration-dependent actions are disabled, choose **Check configuration**
 in Transfers or the Transfer menu. This action is available without a selected
 profile or a ready configuration, including from the context menu. F5 / Ctrl+R
 also rechecks a blocked configuration. A worker reads and validates the same
-selected source; successful readback restores Add/Edit/Preview as applicable.
+selected source; successful readback restores Add/Edit/Review and start as applicable.
 No job starts and no previous review authority is restored. If the source is
 missing, locked, changed to a different location/protection mode or otherwise
 unavailable, Configuration opens with its existing recovery/selection actions.
@@ -35,18 +35,24 @@ Correct the fields and try **OK** again, or choose **Cancel** to discard the dra
 A failed or cancelled edit preserves the previously saved profile. While saving,
 inputs, OK, Cancel, Escape and window close are temporarily blocked.
 
-Save the profile, select it and choose **Preview / retry**. This runs rclone with
-`--dry-run` and never grants automatic execution authority. After the actual
-preview finishes, choose **Review and start**. Read the selectable source,
+Save the profile, select it and choose **Review and start** from the Transfer menu
+or its matching context action. This runs a fresh rclone `--dry-run` and shows a
+native progress dialog with observed comparison counts. The total comparison
+work is unknown, so the indicator is indeterminate. Cancel, Escape and window
+close request cancellation and keep the dialog open until completion is observed.
+After a successful, validated preview the selectable review opens automatically;
+no transfer starts yet. Read the selectable source,
 destination, config file, operation, comparison counts and deletion limit. Start
 requires explicit confirmation; Cancel is the default. A preview expires after
 five minutes or when settings, configuration or executable identity change.
+Cancelling either dialog never starts a transfer. Choosing **Review and start**
+again always creates a fresh preview, including after cancellation or failure.
 
 A successful rclone exit alone does not make a preview ready. If final validation
 detects a changed configuration (for example after OAuth token renewal), the
 preview is recorded as failed with its observed counters and exit code retained.
 The same configuration is reloaded on the worker, and the native status/history
-show the failure. Review any configuration warning and choose **Preview / retry**
+show the failure. Review any configuration warning and choose **Review and start**
 again. The rejected preview cannot authorize execution.
 
 Copy can overwrite files. Move removes files from the source after copying.
@@ -106,7 +112,7 @@ comparison errors and measured transfer errors still determine the result.
 Use **Cancel transfer** to request cancellation. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
-retrying. **Preview / retry** always creates a fresh preview; there is no automatic
+retrying. **Review and start** always creates a fresh preview; there is no automatic
 job replay: `--retries 1` keeps combined reports free of retry duplicates and
 requires a fresh review before another attempt. Rclone's low-level request
 retries use its defaults. Exit remains blocked until the transfer has stopped; hiding
@@ -130,6 +136,6 @@ or Menu key. Scheduling is outside Phase 9.
 
 Dry-runs do not perform transfer writes. After restart an expired/interrupted
 preview shows **New preview required**, with no uncertain-write warning. Select
-the profile and choose **Preview / retry** after checking configuration readiness.
+the profile and choose **Review and start** after checking configuration readiness.
 Actual interrupted transfers retain their unknown-outcome warning and require
 inspection of both endpoints before a fresh preview. Existing history is retained.

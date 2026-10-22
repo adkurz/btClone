@@ -118,7 +118,7 @@ Exit waits for an active transfer to be explicitly cancelled and observed stoppe
 closing to the tray keeps it supervised.
 
 The native Transfers tab and main Transfer menu expose profiles, progress, history,
-preview/retry, review/start, cancellation and details. Right-click, Shift+F10 and
+review/start, cancellation and details. Right-click, Shift+F10 and
 the Menu key use the same handlers. Polling preserves selection/focus and changes
 only observed values; failures stay reviewable without repeated modal alerts.
 English/German labels, numeric display and selectable review/details are included.
@@ -129,6 +129,16 @@ retains its original language; it is not machine-translated. No new modal alert
 or raw-error speech announcement is added, and focus restoration is preserved.
 Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
+
+Review and start combines preparation and review in one user action: every
+invocation creates a fresh dry-run, displays a native cancellable progress dialog,
+and opens the selectable review only after successful final validation and
+configuration readback. Unknown comparison totals use an indeterminate gauge;
+observed counts remain selectable without repeated focus changes. Escape, Cancel
+and window close request the same cancellation and wait for observed completion.
+Cancelling either dialog or a failed preview cannot execute a job. There is no
+separate Preview / retry menu action. Existing session expiry, single-use review,
+profile/configuration/executable revalidation and explicit Start remain required.
 
 Startup recovery distinguishes preview expiry/interruption from an uncertain
 actual transfer. Existing interrupted preview records with OUTCOME_UNKNOWN are

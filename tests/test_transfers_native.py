@@ -138,12 +138,21 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     frame.transfers.table.Select(0)
     frame.transfers.table.SetFocus()
     app.Yield()
-    ui.preview()
-    pump(app, lambda: not owner.busy and ui.current is not None)
-    ui.next_poll = 0
-    pump(app, lambda: not owner.busy and ui.current.state == TransferState.REVIEW)
-    assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    from btclone.ui.transfer_preview import TransferPreviewDialog
+
+    original_progress = TransferPreviewDialog.ShowModal
+    progress = []
+
+    def preparing(dialog):
+        def inspect():
+            progress.append(dialog.IsModal() and not frame.IsEnabled())
+
+        wx.CallAfter(inspect)
+        result = original_progress(dialog)
+        assert not dialog.timer.IsRunning()
+        return result
+
+    monkeypatch.setattr(TransferPreviewDialog, "ShowModal", preparing)
     reviews = []
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer",
@@ -151,7 +160,11 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     ui.start()
     app.Yield()
-    assert reviews and ui.review_id
+    assert reviews and not ui.review_id
+    assert ui.current.state == TransferState.REVIEW
+    first_preview = ui.current.run_id
+    assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
+    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert not service.active()
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
@@ -168,7 +181,9 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert wx.Window.FindFocus() == frame.transfers.table, pformat(
         focus_state(frame.transfers.table)
     )
-    assert len(frame.transfers.runs) == 2
+    assert len(frame.transfers.runs) == 3
+    assert progress == [True, True]
+    assert frame.transfers.runs[1].run_id != first_preview
     captured = []
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.show_details",
@@ -392,19 +407,18 @@ def test_native_start_failure_refreshes_durable_history_without_f5(
     ui.reload()
     pump(state.app, lambda: ui.loaded and not owner.busy)
     owner.frame.transfers.table.Select(0)
-    ui.preview()
-    pump(
-        state.app,
-        lambda: (
-            ui.current and ui.current.state == TransferState.REVIEW and not owner.busy
-        ),
-    )
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
     )
 
-    def failed_start(*args):
-        raise OperationError(Issue.CHECK_FAILED)
+    from btclone.infrastructure.transfer_process import TransferProcess
+
+    original_start = TransferProcess.start
+
+    def failed_start(process, *args):
+        if not process.run.preview:
+            raise OperationError(Issue.CHECK_FAILED)
+        return original_start(process, *args)
 
     monkeypatch.setattr(
         "btclone.infrastructure.transfer_process.TransferProcess.start", failed_start

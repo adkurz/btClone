@@ -9,6 +9,54 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Combined preview and review
+
+Review and start is now available for a selected profile before a preview exists.
+It always creates a fresh real dry-run, shows native cancellable progress, then
+opens the existing selectable review automatically after successful final
+validation and same-source readback. The separate preview menu action is removed
+from both main and context menus. Explicit Start, five-minute expiry, single-use
+review and execution revalidation remain unchanged. Cancelling either dialog
+never executes a transfer; every subsequent attempt prepares a new preview.
+
+Comparison totals are unknown, so progress uses a named indeterminate native
+gauge and selectable observed counts without moving focus on updates. Cancel,
+Escape and window close request the same stop and wait for observed completion.
+Preparation failures and failed final validation close progress without review.
+The package probe now dispatches one menu command and waits for automatic review.
+
+Actual bounded verification:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfer_completion.py tests/test_transfer_restart.py
+```
+
+Result: **1,418 fast tests passed** (49.83s), **96 selected tests passed** (3.54s).
+Ruff lint/format, strict Pyright (zero errors/warnings), rclone policy, validation
+and compilation of **714 German messages**, and Bandit (15 low, zero medium/high)
+passed. Evidence: `target/transfer-combined-quick.log`. The sandbox's uv-cache
+permission failure was resolved by rerunning the locked checks with authorized
+host execution. Final Ruff lint/format and `git diff --check` passed again after
+updating the package probe.
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_transfer_preview_native.py tests/test_transfers_native.py tests/test_transfer_completion_native.py tests/test_transfer_restart_native.py tests/test_mnemonics_native.py
+```
+
+Result: **58 passed** (457.69s), with no skips or setup/teardown failures. The six
+real source/protection pairs cover fresh dry-run, automatic review, cancelled
+review without destination writes, a second fresh preview and confirmed exact
+payload transfer, failed configuration validation and restart recovery. Additional
+native cases cover pre-launch cancellation while the worker is held, duplicate
+activation, execution failure, main/context parity, English/German selectable
+counts, button/Escape/window-close cancellation, focus restoration and mnemonics.
+
+No fresh full gate/coverage, dependency audit, packaged build/probe, physical
+NVDA/JAWS, keyboard-only/scaling/high-contrast or live-provider acceptance is
+claimed. This focused change does not alter configuration storage, credentials,
+transfer execution or cancellation services. Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is not started.
+
 ## Retained transfer errors
 
 The reported production run had complete byte counts but exit code 1, one measured

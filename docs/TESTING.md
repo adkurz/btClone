@@ -2,6 +2,24 @@
 
 ## Phase 9 transfers
 
+For the combined Review and start workflow:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers.py tests/test_transfer_safety.py tests/test_transfer_completion.py tests/test_transfer_restart.py
+uv run --locked pytest -q --no-cov tests/test_transfer_preview_native.py tests/test_transfers_native.py tests/test_transfer_completion_native.py tests/test_transfer_restart_native.py tests/test_mnemonics_native.py
+```
+
+Run native selections serially. The real six-source/protection matrix covers a
+fresh preview and automatic review, cancelled review without writes, a second
+fresh preview before execution, retained history, failed final validation,
+execution failure and recovery after restart. English/German progress cases cover
+selectable observed counts, accessible gauge naming, button/Escape/window-close
+cancellation and waiting for completion. Held worker cases cancel preparation
+without review or launch and reject duplicate activation. Native focus and main/
+context menu parity remain checked. This is bounded development evidence; the
+unchanged full gate, fresh package and physical screen-reader acceptance are
+separate.
+
 For redacted error retention and native details:
 
 ```powershell

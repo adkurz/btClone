@@ -73,7 +73,12 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
         return result
 
     monkeypatch.setattr(TransferProcess, "inspect", inspect)
-    ui.preview()
+    reviews = []
+    monkeypatch.setattr(
+        "btclone.ui.transfer_controller.confirm_transfer",
+        lambda *args: reviews.append(args[2]) or False,
+    )
+    ui.start()
     pump(
         app,
         lambda: (
@@ -93,8 +98,9 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
     assert frame.transfers.table.GetItemText(0, 2) == caption
     assert frame.transfers.history.GetItemText(0, 1) == caption
     assert ui.view.status.text.startswith(caption)
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_preview"])
+    assert not reviews and ui.preview_dialog is None
+    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert "transfer_preview" not in frame.actions
     assert owner.remotes.ready and not state.errors
     refreshed = state.read_on_worker(state.config.repository.active)
     assert refreshed.config_id == original_binding.config_id
@@ -106,7 +112,7 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
             service.execute(failed.run_id, confirmed=True)
 
     state.read_on_worker(reject_old_review)
-    ui.preview()
+    ui.start()
     pump(
         app,
         lambda: (
@@ -116,7 +122,8 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
         ),
     )
     ui.next_poll = float("inf")
-    assert ui.current.run_id != failed.run_id and ui.review_id == ui.current.run_id
+    assert ui.current.run_id != failed.run_id and not ui.review_id
+    assert len(reviews) == 1
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert len(frame.transfers.runs) == 2 and not state.errors
     assert not state.read_on_worker(lambda: (state.root / "empty-destination").exists())
