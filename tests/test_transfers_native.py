@@ -102,9 +102,8 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     state.mounts.transfer_workloads = service.active
     owner.transfers = ui = TransferController(owner, service)
-    state.read_on_worker(
-        lambda: (state.backend / "payload.txt").write_bytes(b"native transfer content")
-    )
+    payload = b"x" * 1_234_567
+    state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(payload))
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     ui.next_poll = float("inf")
     ui.reload()
@@ -175,13 +174,21 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         state.read_on_worker(
             lambda: (state.root / "transfer-output" / "payload.txt").read_bytes()
         )
-        == b"native transfer content"
+        == payload
     )
     assert not state.errors
     assert wx.Window.FindFocus() == frame.transfers.table, pformat(
         focus_state(frame.transfers.table)
     )
     assert len(frame.transfers.runs) == 3
+    table = frame.transfers.table
+    expected_amount = (
+        "1,234567" if table.GetParent().translation.language == "de" else "1.234567"
+    )
+    assert table.GetItemText(0, 3) == table.GetItemText(0, 4) == expected_amount
+    assert table.GetColumn(3).GetText() == owner._("Transferred (MB)")
+    assert table.GetColumn(4).GetText() == owner._("Total (MB)")
+    assert table.GetColumn(5).GetText() == owner._("Speed (MB/s)")
     assert progress == [True, True]
     assert frame.transfers.runs[1].run_id != first_preview
     captured = []
@@ -189,6 +196,8 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         "btclone.ui.transfer_controller.show_details",
         lambda *args: captured.append(args[-1]),
     )
+    ui.details()
+    assert f"(MB): {expected_amount}" in captured[-1]
     frame.transfers.history.Select(1)
     frame.transfers.history.SetFocus()
     assert wx.Window.FindFocus() == frame.transfers.history, pformat(

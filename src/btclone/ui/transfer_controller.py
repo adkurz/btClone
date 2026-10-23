@@ -311,7 +311,7 @@ class TransferController:
             if confirm_transfer(
                 self.owner.frame,
                 self._("Review and start transfer"),
-                review_text(run, self._),
+                review_text(run, self._, self.view.translation.language),
                 self._,
             ):
                 start_reviewed(self, run)
@@ -346,7 +346,9 @@ class TransferController:
         )
         if run:
             show_details(
-                self.owner.frame, self._("Transfer details"), detail_text(run, self._)
+                self.owner.frame,
+                self._("Transfer details"),
+                detail_text(run, self._, self.view.translation.language),
             )
         elif selected:
             show_details(

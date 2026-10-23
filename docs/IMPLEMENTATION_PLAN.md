@@ -1039,6 +1039,10 @@ started by this implementation.
 
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
 - The Transfers view appears now, connected to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
+- **Size display (user clarification, 2026-10-23):** show measured transferred
+  and total sizes in decimal MB (1,000,000 bytes) and throughput in MB/s in lists,
+  review and history details, with localized numbers and up to six fractional
+  digits. Preserve unknowns, byte-based stored counters and profile input units.
 - Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
 - **Rclone tuning defaults (user clarification, 2026-10-22):** new profiles show
   bandwidth, transfer/checker concurrency, deletion and checksum defaults read

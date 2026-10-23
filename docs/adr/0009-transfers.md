@@ -132,6 +132,11 @@ review/start, cancellation and details. Right-click, Shift+F10 and
 the Menu key use the same handlers. Polling preserves selection/focus and changes
 only observed values; failures stay reviewable without repeated modal alerts.
 English/German labels, numeric display and selectable review/details are included.
+Measured sizes use decimal MB (1 MB = 1,000,000 bytes) and throughput uses MB/s
+in the list, review and history details. Babel formats up to six fractional digits
+using the selected UI language. Decimal conversion preserves individual bytes
+even for large integer counters; unknown metrics stay unknown. This is a display
+conversion only: stored metrics and bandwidth settings keep their existing units.
 Failure status points to Transfer > Details. The existing selectable, read-only
 native details dialog includes redacted errors, visible diagnostic-limit notices,
 and an honest missing-details message for failed old runs. Upstream error text

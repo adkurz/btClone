@@ -1,5 +1,30 @@
 # Phase status
 
+## Display transfer sizes in MB — 2026-10-23
+
+The native transfer list, review and history details now display measured sizes
+in decimal MB (1 MB = 1,000,000 bytes) and throughput in MB/s. Babel applies the
+selected English/German separators and up to six fractional digits, preserving
+one-byte file-size precision. Unknown values remain unknown. Stored counters,
+bandwidth settings, configuration/credential policy, execution safeguards and
+native focus/selection behavior are preserved. The catalogs were extracted,
+updated, checked and compiled, including all **715** German messages.
+
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py
+tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history`
+passed **1,466 fast tests** and **28 selected tests**. The selection includes
+decimal conversion/limits, English/German native display, unknown/zero values,
+selection/focus preservation and real 1,234,567-byte transfers in all six
+source/protection pairs with controller detail readback. Ruff lint/format,
+Pyright, rclone policy and Bandit (zero medium/high findings) passed. uv cache
+access required running checks outside the sandbox. Final `git diff --check`
+passed.
+
+Physical NVDA/JAWS, fresh packaging and the full release gate remain unrun for
+this focused change. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started.
+
 ## Check transfer configuration automatically — 2026-10-23
 
 Check configuration has been removed from the Transfer menu, context menus and

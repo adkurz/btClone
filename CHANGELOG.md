@@ -1,5 +1,14 @@
 # Changelog
 
+## Display transfer sizes in MB — 2026-10-23
+
+- Show measured transferred/total sizes in MB and speed in MB/s in the native
+  transfer list, review and history details. Use decimal SI units
+  (1 MB = 1,000,000 bytes), with up to six localized decimal places so small
+  files remain visible. Preserve unknown values and byte-based stored metrics.
+- Update English/German unit labels without changing focus, transfer settings,
+  configuration protection or execution safeguards.
+
 ## Check transfer configuration automatically — 2026-10-23
 
 - Remove Check configuration from the Transfer menu, context menus and page.

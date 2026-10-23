@@ -2,6 +2,19 @@
 
 ## Phase 9 transfers
 
+For decimal MB size/rate display:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+```
+
+Conversion cases distinguish MB from MiB, retain one-byte precision through the
+largest supported counter and cover zero, fractional rates and English/German
+formatting. Native cases check columns, unknown values, selection/focus and real
+1,234,567-byte transfers across all six source/protection pairs, including the
+controller's selectable detail text. Physical screen-reader and packaged
+acceptance remain separate.
+
 For concurrent running-mount consent:
 
 ```powershell

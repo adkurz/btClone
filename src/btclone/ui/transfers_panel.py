@@ -16,6 +16,7 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
+from btclone.ui.transfer_metrics import megabytes
 
 
 def state_text(state: TransferState, _: Callable[[str], str]) -> str:
@@ -92,12 +93,15 @@ def profile_text(p: TransferProfile, _: Callable[[str], str]) -> str:
     )
 
 
-def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
+def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
     unknown = _("Unknown")
     m, p = run.metrics, run.profile
 
     def value(v):
         return str(v) if v is not None else unknown
+
+    def amount(v: int | float | None) -> str:
+        return megabytes(v, language) if v is not None else unknown
 
     result = _(
         "Profile: %(profile)s\nState: %(state)s\nStarted: %(start)s\nFinished: %(end)s\nRun UUID: %(run)s\nConfiguration UUID: %(config)s"
@@ -121,11 +125,11 @@ def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
         "exit": value(run.exit_code),
     }
     result += "\n\n" + _(
-        "Observed bytes: %(bytes)s\nObserved total bytes: %(total)s\nBytes/second: %(speed)s\nETA seconds: %(eta)s\nCompleted file transfers: %(files)s\nChecks: %(checks)s\nErrors: %(errors)s\nObserved deletions: %(deletes)s"
+        "Observed transferred (MB): %(bytes)s\nObserved total (MB): %(total)s\nSpeed (MB/s): %(speed)s\nETA seconds: %(eta)s\nCompleted file transfers: %(files)s\nChecks: %(checks)s\nErrors: %(errors)s\nObserved deletions: %(deletes)s"
     ) % {
-        "bytes": value(m.bytes),
-        "total": value(m.total),
-        "speed": value(m.speed),
+        "bytes": amount(m.bytes),
+        "total": amount(m.total),
+        "speed": amount(m.speed),
         "eta": value(m.eta),
         "files": value(m.transfers),
         "checks": value(m.checks),
@@ -171,7 +175,7 @@ def detail_text(run: TransferRun, _: Callable[[str], str]) -> str:
     return result
 
 
-def review_text(run: TransferRun, _: Callable[[str], str]) -> str:
+def review_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
     kind = {
         TransferKind.COPY: _("Copy"),
         TransferKind.MOVE: _("Move"),
@@ -180,7 +184,7 @@ def review_text(run: TransferRun, _: Callable[[str], str]) -> str:
     return (
         kind
         + "\n\n"
-        + detail_text(run, _)
+        + detail_text(run, _, language)
         + "\n\n"
         + _(
             "Start this operation? Existing destination files may be overwritten. Move removes transferred source files; sync deletes destination-only files up to the configured limit. A dry-run is an estimate, not a transaction or snapshot: local and remote data may change before execution. Stop other writers. Cancellation cannot undo completed changes. No automatic retry is performed."
@@ -203,9 +207,9 @@ class TransfersPanel(wx.Panel):
                 _("Profile"),
                 _("Operation"),
                 _("State"),
-                _("Bytes transferred"),
-                _("Total bytes"),
-                _("Bytes/second"),
+                _("Transferred (MB)"),
+                _("Total (MB)"),
+                _("Speed (MB/s)"),
                 _("ETA seconds"),
             )
         ):
@@ -300,6 +304,8 @@ class TransfersPanel(wx.Panel):
                         display = (
                             self._("Unknown")
                             if value is None
+                            else megabytes(value, self.translation.language)
+                            if metric != "eta"
                             else format_decimal(value, locale=self.translation.language)
                         )
                         if table.GetItemText(i, column) != display:
