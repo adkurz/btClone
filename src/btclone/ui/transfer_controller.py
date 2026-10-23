@@ -54,7 +54,6 @@ class TransferController:
             "start": self.start,
             "cancel": self.cancel,
             "details": self.details,
-            "resolve": self.recovery.check,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(
@@ -66,7 +65,6 @@ class TransferController:
             table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
-        self.view.resolve.Bind(wx.EVT_BUTTON, self.recovery.check)
         self.enable()
 
     def selection_changed(self, event=None) -> None:
@@ -124,16 +122,16 @@ class TransferController:
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
             "details": bool(selected or self.view.history.GetFirstSelected() >= 0),
-            "resolve": self.recovery.available(),
         }
         for key, enabled in flags.items():
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["transfer_" + key], enabled
             )
-        self.view.resolve.Enable(flags["resolve"])
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
+            return
+        if self.recovery.poll():
             return
         if not self.loaded or self.service.active():
             self.next_poll = time.monotonic() + 1
@@ -166,6 +164,7 @@ class TransferController:
         self.enable()
 
     def failed(self, issue: Issue) -> None:
+        self.recovery.request(issue)
         reload = self.preparing
         self.preparing = False
         self.loaded = not reload
@@ -208,12 +207,16 @@ class TransferController:
         """Build widgets only after the worker resolved the selected rclone defaults."""
 
         def submit(result: TransferProfile) -> None:
+            def failed(issue: Issue) -> None:
+                self.recovery.request(issue)
+                dialog.save_failed()
+
             self.review_id = ""
             self.owner.submit(
                 lambda: self.service.save(result),
                 lambda _: dialog.saved(result),
                 "transfer",
-                failed=lambda issue: dialog.save_failed(),
+                failed=failed,
             )
 
         dialog = TransferForm(
@@ -371,9 +374,9 @@ class TransferController:
         try:
             self.enable()
             for key, caption in self.owner.frame.transfer_captions.items():
-                if table == self.view.history and key not in {"details", "resolve"}:
+                if table == self.view.history and key != "details":
                     continue
-                if row < 0 and key not in {"create", "resolve"}:
+                if row < 0 and key != "create":
                     continue
                 item = menu.Append(wx.ID_ANY, caption)
                 item.Enable(

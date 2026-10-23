@@ -157,9 +157,16 @@ completion timestamp. State remains INTERRUPTED; its native caption is New
 preview required. Actual interrupted writes retain OUTCOME_UNKNOWN. Neither
 history nor a successful configuration recheck can grant execution authority.
 
-Transfers expose an explicit Check configuration action independent of profile
-selection, loaded rows and configuration readiness. The native button, menu and
-context actions use one handler; F5/Ctrl+R use it when configuration is blocked.
+Per the user clarification on 2026-10-23, transfers automatically check a blocked
+configuration on the visible Transfers page, independent of profile selection.
+Configuration-related failures in preparation or profile editing also request a
+check, even before the GUI has marked the source unavailable. There is no Check
+configuration menu/context action or button. Wait for startup discovery, loaded
+rows, idle worker/process state and dismissed modal inputs; do not interrupt a
+Configuration dialog, hidden/minimized window or another page. Attempt once per
+blocked episode; failed readback cannot schedule itself, and dismissing recovery
+does not reopen it every timer tick. A new operation failure or explicit F5/Ctrl+R
+can request another attempt. Successful recovery resets the episode guard.
 The worker revokes review authority and uses the existing same-source reload,
 publishing its exact ConfigView before refreshing transfer actions. Changed
 default paths, location context or protection still require existing source

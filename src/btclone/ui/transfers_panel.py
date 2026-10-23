@@ -218,8 +218,6 @@ class TransfersPanel(wx.Panel):
             ),
         )
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-        self.resolve = wx.Button(self, label=_("Check &configuration..."))
-        layout.Add(self.resolve, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         layout.Add(
             wx.StaticText(self, label=_("Run history (newest first)")), 0, wx.ALL, 8
         )

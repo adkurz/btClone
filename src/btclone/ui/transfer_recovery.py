@@ -1,9 +1,11 @@
-"""Discoverable transfer recovery without granting execution authority."""
+"""Automatic, bounded transfer recovery without granting execution authority."""
 
 from typing import TYPE_CHECKING
 
+import wx
+
 from btclone.domain.configuration import ConfigState, ConfigView
-from btclone.domain.models import State
+from btclone.domain.models import Issue, State
 from btclone.ui.config_dialog import status_text
 from btclone.ui.dialogs import show_details
 
@@ -16,16 +18,55 @@ class TransferRecovery:
 
     def __init__(self, controller: TransferController) -> None:
         self.controller = controller
+        self.attempted = False
+        self.pending = False
+
+    def request(self, issue: Issue) -> None:
+        """Recheck configuration failures after the current operation/dialog ends."""
+        if issue.value.startswith(("config_", "credential", "rc")) or issue in {
+            Issue.CHANGED,
+            Issue.REMOTE_STALE,
+            Issue.REMOTE_CONTEXT,
+        }:
+            self.pending = True
+
+    def poll(self) -> bool:
+        """Try once per blocked episode on the visible page, outside modal work."""
+        ui, owner = self.controller, self.controller.owner
+        blocked = not owner.remotes or not owner.remotes.ready
+        if not blocked and not self.pending:
+            self.attempted = False
+            return False
+        if (
+            (self.attempted and not self.pending)
+            or not ui.loaded
+            or not owner.started
+            or owner.startup_discovery
+            or owner.busy
+            or not self.available()
+            or not owner.frame.IsShown()
+            or owner.frame.IsIconized()
+            or owner.frame.notebook.GetCurrentPage() != ui.view
+            or (owner.configuration and owner.configuration.view.IsShown())
+            or any(
+                isinstance(window, wx.Dialog) and window.IsModal()
+                for window in wx.GetTopLevelWindows()
+            )
+        ):
+            return False
+        self.check()
+        return True
 
     def available(self) -> bool:
         ui = self.controller
         owner = ui.owner
-        # Background status work accepts a queued foreground action. Recovery
-        # must not depend on loaded rows, selection or configuration readiness.
+        # Explicit refresh can queue behind background status work. Recovery
+        # must not depend on selection or configuration readiness.
         return (
             not owner.closing
             and not ui.service.active()
             and not ui.preparing
+            and ui.preview_dialog is None
             and (not owner.busy or getattr(owner, "background", False))
         )
 
@@ -39,7 +80,7 @@ class TransferRecovery:
             reason
             + "\n"
             + owner._(
-                "Configuration-dependent actions are unavailable. Choose Check configuration or press F5 to recheck the selected source. If it still needs attention, the Configuration dialog opens for recovery. Saved profiles and history are preserved."
+                "Configuration-dependent actions are unavailable. The selected source is checked automatically when this page is active. If it still needs attention, the Configuration dialog opens for recovery. Press F5 to try again. Saved profiles and history are preserved."
             )
         )
 
@@ -50,11 +91,13 @@ class TransferRecovery:
         else:
             self.check()
 
-    def check(self, event=None) -> None:
+    def check(self) -> None:
         ui = self.controller
         owner = ui.owner
         if not self.available():
             return
+        self.attempted = True
+        self.pending = False
         if not owner.selected or owner.selected.state != State.READY:
             owner.open_installations()
             return
@@ -63,15 +106,26 @@ class TransferRecovery:
             ui.service.recheck_configuration,
             self.checked,
             "configuration",
-            failed=ui.failed,
+            failed=self.failed,
         )
+
+    def failed(self, issue: Issue) -> None:
+        """Keep readback failure reviewable without scheduling a retry loop."""
+        self.controller.failed(issue)
+        self.pending = False
 
     def checked(self, view: ConfigView) -> None:
         # Controller delivery already published the exact worker configuration.
         # A fresh read never resurrects a previous session's preview token.
         ui = self.controller
         ui.reload()
-        if view.state != ConfigState.READY and ui.owner.configuration:
+        self.attempted = view.state != ConfigState.READY
+        if (
+            view.state != ConfigState.READY
+            and ui.owner.configuration
+            and ui.owner.frame.IsShown()
+            and ui.owner.frame.notebook.GetCurrentPage() == ui.view
+        ):
             ui.owner.configuration.open()
 
     def help(self) -> None:
@@ -80,6 +134,6 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Start requires explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. F5 / Ctrl+R refresh measured state and recheck an unavailable configuration. Check configuration remains available without a selected profile; unresolved prerequisites open Configuration or Installations. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Running mounts require an additional Yes/No confirmation before each transfer; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes. Scheduling is not available in this phase."
+                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Start requires explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active; unresolved prerequisites open Configuration or Installations once. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Running mounts require an additional Yes/No confirmation before each transfer; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes. Scheduling is not available in this phase."
             ),
         )

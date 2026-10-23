@@ -1,5 +1,48 @@
 # Phase status
 
+## Check transfer configuration automatically — 2026-10-23
+
+Check configuration has been removed from the Transfer menu, context menus and
+the native page button. Blocked configuration on the visible Transfers page and
+related preparation/editor failures now request the existing same-source worker
+readback automatically. Checks wait for startup discovery, idle work and dismissed
+modal inputs; hidden/minimized windows, other pages and an open Configuration
+dialog defer them. Each blocked episode gets one automatic attempt; readback
+failure cannot retry itself. Unresolved prerequisites open existing recovery once,
+and F5/Ctrl+R retains deliberate retry. Profiles/history, source/protection policy,
+credential handling, cache/process ownership and explicit fresh review/start
+authority remain intact. English/German status/help describes automatic checking.
+
+Catalog extraction/update/check/compilation validated all **715** German messages.
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_config_discovery.py` passed **1,446 fast tests** and **12 configuration
+integration tests**. Ruff lint/format, Pyright, rclone policy and Bandit (zero
+medium/high findings) passed. The initial gate stopped at an unformatted changed
+test; formatting was corrected before this completed run. uv cache access required
+running checks outside the sandbox.
+
+`uv run --locked pytest -q --no-cov tests/test_transfer_restart_native.py` passed
+all **10 native cases**, including automatic startup recovery in all six
+source/protection pairs, unchanged bytes/UUID, focus and missing/changed-source
+recovery. The additional command `uv run --locked pytest -q --no-cov
+tests/test_transfer_completion_native.py tests/test_transfers_native.py
+tests/test_transfer_save_native.py tests/test_mnemonics_native.py` finished with
+**51 passed, 1 failed**. The failure was an immediate history-list focus assertion
+in `test_native_real_transfer_profile_preview_confirm_cancel_and_history` for
+`explicit_path-plaintext-en`: Windows SetFocus returned error 87 despite visible,
+enabled native controls. The actual transfer had succeeded. Its isolated exact
+node rerun passed **1 test** with unchanged assertions. The original command is
+retained as failed evidence; no production focus retries or weakened tests were
+introduced. The subsequent command `uv run --locked pytest -q --no-cov
+tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history`
+passed all **6 source/protection cases** with unchanged assertions. The isolated
+focus failure remains unexplained and is not claimed fixed by these reruns.
+Final `git diff --check` passed.
+
+Physical NVDA/JAWS, fresh packaging and the full release gate remain unrun for
+this focused change. Phase 9
+remains **Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Clarify German Add connection caption — 2026-10-23
 
 The German remote context-menu action now reads Verbindung Hinzufügen, also

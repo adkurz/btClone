@@ -1051,6 +1051,12 @@ started by this implementation.
   saved values and finite deletion enforcement. Mandatory preview, confirmation,
   single-attempt job policy and observable move reports remain safety requirements.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
+- **Automatic configuration checks (user clarification, 2026-10-23):** remove
+  Check configuration from transfer menus and the page. Reuse same-source
+  read-only recovery automatically for blocked configuration or related operation
+  failures on the active Transfers page. Defer during transfers/modal input;
+  bound automatic attempts and open existing recovery only when needed. Keep
+  deliberate F5/Ctrl+R retry and fresh explicit transfer review/start authority.
 - **Concurrent mounts (user clarification, 2026-10-22):** allow profile edits,
   previews and transfers with existing mounts. After explicit review, warn only
   when an owned mount process is running; require Yes for that start, with No as

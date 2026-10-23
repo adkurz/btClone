@@ -23,11 +23,15 @@ with a delay. Avoid changing the same files through the mount during a transfer.
 The mount and its cache remain untouched. Configuration/source/protection changes
 remain guarded, and a second transfer or new mount cannot start during a transfer.
 
-If configuration-dependent actions are disabled, choose **Check configuration**
-in Transfers or the Transfer menu. This action is available without a selected
-profile or a ready configuration, including from the context menu. F5 / Ctrl+R
-also rechecks a blocked configuration. A worker reads and validates the same
-selected source; successful readback restores Add/Edit/Review and start as applicable.
+If configuration-dependent actions are disabled, the active Transfers page
+automatically checks the configuration, even without a selected profile. Related
+errors during preparation or profile editing also trigger a check after the
+current dialog closes. Checks wait until no transfer or modal input is active.
+A worker reads and validates the same selected source; successful readback
+restores Add/Edit/Review and start as applicable. The separate **Check configuration**
+menu action and button have been removed. F5 / Ctrl+R deliberately retries a
+blocked configuration. Automatic recovery tries once per blocked episode, so
+closing an unresolved recovery dialog does not repeatedly reopen it.
 No job starts and no previous review authority is restored. If the source is
 missing, locked, changed to a different location/protection mode or otherwise
 unavailable, Configuration opens with its existing recovery/selection actions.

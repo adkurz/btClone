@@ -1,5 +1,14 @@
 # Changelog
 
+## Check transfer configuration automatically — 2026-10-23
+
+- Remove Check configuration from the Transfer menu, context menus and page.
+- Automatically recheck the same source when the active Transfers page is
+  blocked or a configuration-related operation fails. Defer during active work
+  and modal input; open existing recovery for unresolved prerequisites once.
+- Preserve deliberate F5/Ctrl+R retry, selectable English/German guidance,
+  profiles/history and explicit fresh transfer review. Do not restart jobs.
+
 ## Clarify German Add connection caption — 2026-10-23
 
 - Rename the German remote context-menu action to Verbindung Hinzufügen,

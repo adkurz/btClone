@@ -1,5 +1,6 @@
-"""A fresh GUI must offer recovery before configuration-dependent actions work."""
+"""Blocked transfers recover automatically without granting execution authority."""
 
+import threading
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from test_transfers_integration import wait
 
 from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
-from btclone.domain.configuration import ConfigSourceMode, ConfigState
+from btclone.domain.configuration import ConfigState
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.activity import activity_logger
@@ -29,7 +30,7 @@ from btclone.ui.transfer_form import TransferForm
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
-def test_restart_changed_config_has_visible_recovery_and_can_create_and_preview(
+def test_restart_changed_config_recovers_automatically_and_can_create_and_preview(
     configs, monkeypatch, source, mode, language
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -55,6 +56,16 @@ def test_restart_changed_config_has_visible_recovery_and_can_create_and_preview(
     )
     changed_bytes = Path(binding.path).read_bytes()
     service = TransferService(config)
+    checked = []
+    original_recheck = service.recheck_configuration
+    gui_thread = threading.get_ident()
+
+    def recheck():
+        assert threading.get_ident() != gui_thread
+        checked.append(True)
+        return original_recheck()
+
+    monkeypatch.setattr(service, "recheck_configuration", recheck)
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute(previous.run_id, confirmed=True)
     preferences = PreferencesService(
@@ -80,40 +91,23 @@ def test_restart_changed_config_has_visible_recovery_and_can_create_and_preview(
     try:
         frame.Show()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+        frame.transfers.table.SetFocus()
         owner.start()
         pump(
             app,
-            lambda: (
-                not owner.busy
-                and ui.loaded
-                and owner.configuration.current.state == ConfigState.CHANGED
-            ),
+            lambda: not owner.busy and ui.loaded and owner.remotes.ready and checked,
         )
-        assert not owner.remotes.ready and not service.active()
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-        assert frame.transfers.resolve.IsEnabled()
-        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_resolve"])
+        assert checked == [True] and not service.active()
+        assert owner.configuration.current.state == ConfigState.READY
+        assert "transfer_resolve" not in frame.actions
+        assert not hasattr(frame.transfers, "resolve")
         assert frame.transfers.runs[0].issue == Issue.TRANSFER_REVIEW
         assert frame.transfers.table.GetItemText(0, 2) == owner._(
             "New preview required"
         )
-        recovery_label = (
-            frame.transfers.resolve.GetLabel().replace("&", "").removesuffix("...")
-        )
-        assert recovery_label in frame.transfers.status.text
         assert ui.review_id == "" and service.review is None
-        frame.transfers.resolve.SetFocus()
-        app.Yield()
-        assert wx.Window.FindFocus() == frame.transfers.resolve
-        if source == ConfigSourceMode.RCLONE_DEFAULT:
-            event = wx.CommandEvent(wx.wxEVT_BUTTON, frame.transfers.resolve.GetId())
-            frame.transfers.resolve.GetEventHandler().ProcessEvent(event)
-        elif source == ConfigSourceMode.EXPLICIT_PATH:
-            owner.refresh()
-        else:
-            event = wx.CommandEvent(wx.wxEVT_MENU, frame.actions["transfer_resolve"])
-            frame.GetEventHandler().ProcessEvent(event)
-        pump(app, lambda: not owner.busy and owner.remotes.ready and ui.loaded)
+        assert wx.Window.FindFocus() == frame.transfers.table
+        assert not owner.configuration.view.IsShown()
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
         assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
         assert config.repository.active().config_id == binding.config_id
@@ -185,18 +179,31 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
         state.read_on_worker(lambda: write_private(temporary, path.read_bytes()))
         monkeypatch.setenv("RCLONE_CONFIG", str(temporary))
         expected = ConfigState.CHANGED
-    ui.recovery.check()
+    # A real editor-default query fails on the worker before the GUI knows the
+    # source is blocked. Its failure must schedule recovery without any menu/F5.
+    ui.create()
     pump(
         app, lambda: not owner.busy and ui.loaded and owner.configuration.view.IsShown()
     )
     assert owner.configuration.current.state == expected
     assert not owner.remotes.ready
-    assert frame.transfers.resolve.IsEnabled()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_resolve"])
+    assert "transfer_resolve" not in frame.actions
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert state.errors == [
+        Issue.CONFIG_MISSING if problem == "missing_file" else Issue.CONFIG_CONFLICT
+    ]
+    state.errors.clear()
     assert state.read_on_worker(state.config.repository.active) == binding
-    assert not service.active() and service.review is None and not state.errors
+    assert not service.active() and service.review is None
+    owner.configuration.view.Close()
+    for _ in range(5):
+        assert not ui.recovery.poll()
+        app.Yield()
+    assert not owner.configuration.view.IsShown()
+    # Explicit refresh remains available for a deliberate retry.
+    owner.refresh()
+    pump(app, lambda: not owner.busy and owner.configuration.view.IsShown())
     if problem == "missing_file":
         state.read_on_worker(lambda: temporary.rename(path))
     else:
@@ -205,6 +212,5 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
     owner.configuration.reload()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-    assert frame.transfers.resolve.IsEnabled()
     owner.configuration.view.Close()
     assert not state.errors
