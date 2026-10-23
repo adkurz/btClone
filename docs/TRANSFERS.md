@@ -84,7 +84,11 @@ The review and history details use compact English/German summaries without
 internal UUIDs. Deletion counts close the corresponding file-count section.
 After successful preview validation the state is **Ready to transfer**; starting
 still requires your confirmation. Preview deletions are estimates; no files have
-been changed by the preview. Execution details show
+been changed by the preview. Preview summaries show **To transfer** and
+**Files to transfer**; new and differing files determine the planned file count.
+Speed and remaining time are omitted from preview details. Comparison counts and
+errors describe the checks already performed; source removals use future wording.
+Actual transfer details retain measured speed, progress and completed files, plus
 actual observed deletions, including an explicit unknown value when unavailable.
 Source/destination paths, settings, limits, backup location, results and redacted
 error messages remain selectable. Dates and decimal MB/s values use the selected

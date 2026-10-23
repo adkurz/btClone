@@ -1,5 +1,13 @@
 # Changelog
 
+## Describe preview work as planned transfers — 2026-10-23
+
+- Remove runtime speed and remaining time from preview details and review.
+- Show To transfer and Files to transfer instead of transferred/completed values;
+  count planned files from new/differing comparison results. Describe expected
+  source removals as future changes and keep measured comparison results.
+- Preserve actual-run metrics, stored counters, deletion placement and start consent.
+
 ## Refine transfer readiness and deletion placement — 2026-10-23
 
 - Show Ready to transfer / Bereit zur Übertragung after a validated preview.

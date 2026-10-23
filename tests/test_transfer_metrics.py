@@ -39,7 +39,7 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
     metrics = TransferMetrics(
         bytes=1_234_567, total=2_000_000, speed=500_000.5, eta=7, transfers=3
     )
-    measured = run(metrics=metrics)
+    measured = run(metrics=metrics, preview=False)
     text = detail_text(measured, translation.gettext, translation.language)
     expected = (
         "Übertragen: 1,234567 MB von 2 MB\n"
@@ -52,10 +52,51 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
     assert expected in text
     assert text in review_text(measured, translation.gettext, translation.language)
     assert measured.metrics == metrics
-    unknown = detail_text(run(), translation.gettext, translation.language)
+    unknown = detail_text(run(preview=False), translation.gettext, translation.language)
     expected_unknown = (
         "Übertragen: Unbekannt MB von Unbekannt MB\nGeschwindigkeit: Unbekannt MB/s"
         if language == Language.GERMAN
         else "Transferred: Unknown MB of Unknown MB\nSpeed: Unknown MB/s"
     )
     assert expected_unknown in unknown
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("total,speed", [(None, None), (0, 0), (1_234_567, 500_000)])
+def test_preview_shows_planned_work_without_runtime_speed_or_completion(
+    language, total, speed
+):
+    translation = Translation(language)
+    metrics = TransferMetrics(
+        bytes=0, total=total, speed=speed, eta=7, transfers=99, checks=6, errors=1
+    )
+    preview = run(metrics=metrics, added=2, changed=3, matched=4)
+    amount = (
+        translation.gettext("Unknown")
+        if total is None
+        else megabytes(total, translation.language)
+    )
+    expected = (
+        f"Zu übertragen: {amount} MB\nZu übertragende Dateien: 5\n"
+        "Verglichene Dateien: 6; Fehler: 1"
+        if language == Language.GERMAN
+        else f"To transfer: {amount} MB\nFiles to transfer: 5\n"
+        "Compared files: 6; errors: 1"
+    )
+    for text in (
+        detail_text(preview, translation.gettext, translation.language),
+        review_text(preview, translation.gettext, translation.language),
+    ):
+        assert expected in text
+        for completed_label in (
+            "Übertragen:",
+            "Abgeschlossene Dateien:",
+            "Geschwindigkeit:",
+            "Restzeit:",
+            "Transferred:",
+            "Completed files:",
+            "Speed:",
+            "remaining time:",
+        ):
+            assert completed_label not in text
+    assert preview.metrics == metrics and preview.preview

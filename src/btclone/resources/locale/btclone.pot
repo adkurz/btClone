@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 19:06+0200\n"
+"POT-Creation-Date: 2026-10-23 19:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3578,7 +3578,7 @@ msgid ""
 "New files: %(added)s\n"
 "Possible overwrites: %(changed)s\n"
 "Files only at destination: %(removed)s; expected deletions: %(deletes)s\n"
-"Files removed from source: %(source)s\n"
+"Files to remove from source: %(source)s\n"
 "Comparison errors: %(errors)s"
 msgstr ""
 
@@ -3594,7 +3594,15 @@ msgid ""
 "Destination: %(destination)s"
 msgstr ""
 
-#: ui/transfer_text.py:188
+#: ui/transfer_text.py:189
+#, python-format
+msgid ""
+"To transfer: %(total)s MB\n"
+"Files to transfer: %(files)s\n"
+"Compared files: %(checks)s; errors: %(errors)s"
+msgstr ""
+
+#: ui/transfer_text.py:201
 #, python-format
 msgid ""
 "Transferred: %(bytes)s MB of %(total)s MB\n"
@@ -3602,7 +3610,7 @@ msgid ""
 "Completed files: %(files)s; checks: %(checks)s; errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:204
+#: ui/transfer_text.py:218
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -3611,21 +3619,21 @@ msgid ""
 "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/transfer_text.py:215
+#: ui/transfer_text.py:229
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr ""
 
-#: ui/transfer_text.py:220
+#: ui/transfer_text.py:234
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 
-#: ui/transfer_text.py:224
+#: ui/transfer_text.py:238
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
 msgstr ""
 
-#: ui/transfer_text.py:235
+#: ui/transfer_text.py:249
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"

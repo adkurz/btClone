@@ -158,7 +158,7 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
     if run.preview:
         sections.append(
             _(
-                "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles removed from source: %(source)s\nComparison errors: %(errors)s"
+                "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
             )
             % {
                 "added": run.added,
@@ -183,21 +183,35 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
             "destination": run.destination or p.destination.path or "/",
         }
     )
-    sections.append(
-        _(
-            "Transferred: %(bytes)s MB of %(total)s MB\nSpeed: %(speed)s MB/s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
+    if run.preview:
+        sections.append(
+            _(
+                "To transfer: %(total)s MB\nFiles to transfer: %(files)s\nCompared files: %(checks)s; errors: %(errors)s"
+            )
+            % {
+                "total": amount(m.total),
+                "files": run.added + run.changed,
+                "checks": value(m.checks),
+                "errors": value(m.errors),
+            }
         )
-        % {
-            "bytes": amount(m.bytes),
-            "total": amount(m.total),
-            "speed": amount(m.speed),
-            "eta": value(m.eta),
-            "files": value(m.transfers),
-            "checks": value(m.checks),
-            "errors": value(m.errors),
-        }
-        + ("\n" + deletions if not run.preview else "")
-    )
+    else:
+        sections.append(
+            _(
+                "Transferred: %(bytes)s MB of %(total)s MB\nSpeed: %(speed)s MB/s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
+            )
+            % {
+                "bytes": amount(m.bytes),
+                "total": amount(m.total),
+                "speed": amount(m.speed),
+                "eta": value(m.eta),
+                "files": value(m.transfers),
+                "checks": value(m.checks),
+                "errors": value(m.errors),
+            }
+            + "\n"
+            + deletions
+        )
     sections.append(settings_text(p, _, language))
     sections.append(
         _(

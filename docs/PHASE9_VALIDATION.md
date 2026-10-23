@@ -9,6 +9,42 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: planned preview work — 2026-10-23
+
+Preview details/review use To transfer / Zu übertragen for reported total size,
+Files to transfer for new plus differing comparison records, and future wording
+for source removals. Observed comparison counts/errors remain visible. Runtime
+speed/ETA, transferred bytes and completed-transfer counters are omitted from
+previews. Actual runs retain measured progress, rates, ETA and completed files.
+Unknown totals, localized MB precision, deletion placement, native selection,
+focus, persisted counters and mandatory start consent are preserved.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers_native.py::test_native_selectable_review_has_cancel_default_and_restores_focus tests/test_transfers_native.py::test_native_transfer_form_labels_saved_values_and_review tests/test_transfers_native.py::test_native_recorded_errors_are_selectable_after_history_reopen
+uv run --locked python target/probe_preview_size.py
+git diff --check
+```
+
+The quick gate passed **1,654 fast tests** (48.19s) and **62 selected tests**
+(2.48s), without skips. Ruff lint/format, strict Pyright, rclone policy, **726**
+checked/compiled German messages and Bandit (zero medium/high findings) passed.
+Babel extract/update/check/compile were run; both changed German messages were
+reviewed without fuzzy carry-over. Log: `target/transfer-preview-wording.log`.
+EN/DE cases cover unknown/zero/known planned sizes, hidden rates even when a
+preview reports a nonzero rate, planned files independent of simulated completed
+counts, unchanged actual metrics and native read-only selection/Cancel/focus.
+
+The separate size experiment used the installed external rclone, a fresh empty
+test configuration, sanitized environment and disposable local directories.
+The 23-byte payload produced `bytes=23, totalBytes=23, transfers=1` under dry-run,
+with no destination files. This confirms why preview accounting must use planned
+wording even when rclone reports nonzero simulated transferred counters.
+
+Full regression/coverage, dependency audit, the full source/protection matrix,
+packaging, physical NVDA/JAWS and live-provider acceptance were not rerun.
+Phase 9 remains implementation complete with acceptance pending; Phase 10 is not
+started. Prior evidence below retains its original scope.
+
 ## Follow-up: deletion placement and ready state — 2026-10-23
 
 The user's follow-up places the deletion counter at the end of the next file

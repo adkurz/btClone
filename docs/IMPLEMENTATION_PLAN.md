@@ -1047,6 +1047,9 @@ started by this implementation.
 - **Readable review (user clarification, 2026-10-23):** omit internal UUIDs from
   displayed transfer summaries. Place deletion counts at the end of their
   file-count section, clearly distinguishing preview estimates and actual results.
+  Preview summaries describe planned size/files and source removals with future
+  wording; omit runtime speed/ETA and completed-transfer counters from previews.
+  Actual transfers retain measured progress and completion results.
   A validated preview shows Ready to transfer; explicit start consent remains
   required. Retain paths, limits, settings, measured results and error details in
   compact English/German text with native selection and safe defaults.

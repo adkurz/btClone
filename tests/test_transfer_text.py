@@ -80,7 +80,7 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
     assert changes_heading in text
     assert (
         _(
-            "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles removed from source: %(source)s\nComparison errors: %(errors)s"
+            "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
         )
         % {
             "added": 4,

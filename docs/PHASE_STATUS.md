@@ -1,5 +1,24 @@
 # Phase status
 
+## Describe preview work as planned transfers — 2026-10-23
+
+Preview details/review now show planned size and file count with To transfer /
+Zu übertragen wording, and describe source removals as future changes. New plus
+differing comparison records determine the planned file count; measured checks
+and errors remain visible. Runtime speed, ETA, transferred bytes and completed
+transfer counts are omitted from previews. Actual-run metrics, stored counters,
+deletion placement, native selection/focus and explicit start consent are unchanged.
+
+Quick verification passed **1,654 fast tests** and **62 selected tests**. Ruff
+lint/format, strict Pyright, rclone policy, **726** checked/compiled German
+messages, Bandit (zero medium/high findings) and `git diff --check` passed.
+An isolated real-rclone preview reported the 23-byte payload as total size and
+created no destination file. Commands and scope are recorded in
+[Phase 9 verification](PHASE9_VALIDATION.md).
+Full regression/coverage, dependency audit, the full source/protection transfer
+matrix, packaging, physical NVDA/JAWS and live-provider acceptance were not rerun.
+Phase 9 remains **Implementation complete — acceptance pending**.
+
 ## Refine transfer readiness and deletion placement — 2026-10-23
 
 Deletion counters now close the corresponding file-count section: estimated

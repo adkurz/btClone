@@ -50,7 +50,9 @@ uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text
 
 EN/DE assertions check UUID omission, deletion counts at the end of their file
 section (including zero and unknown), Ready to transfer after validated preview,
-separate preview estimates for copy/move/sync, retained filters,
+separate preview estimates for copy/move/sync, future wording for planned work,
+no preview runtime speed/ETA or completed-transfer labels, retained actual metrics
+and unknown totals, retained filters,
 limits/backups/diagnostics and localized numbers/dates. Native review checks retain
 selectable read-only text, its preceding label, Cancel as the default and focus
 restoration. The real six-source/protection workflow still requires fresh review
