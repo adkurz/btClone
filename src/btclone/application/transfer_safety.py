@@ -59,6 +59,9 @@ def prepare(
     graph = RemoteGraph.build(definitions, registry)
     protected = (
         binding.path,
+        # External bindings retain their approved link path. Local endpoints
+        # resolve physically, so protect the verified target independently too.
+        binding.observation.target,
         str(remotes.repository.directory),
         str(remotes.service.private_directory),
     )

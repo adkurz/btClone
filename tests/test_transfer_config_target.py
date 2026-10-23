@@ -1,0 +1,143 @@
+"""Linked configurations protect their physical storage in every transfer role."""
+
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+from test_phase5_remotes import ready
+from test_transfers_integration import run, wait
+from transfer_link_helpers import junction
+
+from btclone.application.transfers import TransferService
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.infrastructure import transfer_process
+from btclone.infrastructure.config_environment import location_context
+from btclone.infrastructure.config_files import observe, write_private
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_linked_configuration_target_blocks_save_preview_and_execution(
+    configs, monkeypatch, source, mode
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    physical = root / "physical"
+    physical.mkdir()
+    actual = physical / "config-area"
+    actual.mkdir()
+    remotes.begin("physical-root", "alias", {"remote": str(physical)})
+    remotes.begin("nested-alias", "alias", {"remote": "physical-root:"})
+    row = next(row for row in remotes.list() if row.name == "nested-alias")
+    before = config.verified_active()
+    original = Path(before.path).read_bytes()
+    target = actual / "active.conf"
+    Path(before.path).rename(target)
+    link = root / "config-junction"
+    src, dst = root / "input", root / "output"
+    src.mkdir()
+    (src / "payload.txt").write_bytes(b"safe sibling exact bytes")
+    service = TransferService(config)
+
+    with junction(link, actual):
+        approved = link / target.name
+        if source == ConfigSourceMode.RCLONE_DEFAULT:
+            monkeypatch.setenv("RCLONE_CONFIG", str(approved))
+        # Adopt through the real service, retaining the logical UUID, protection,
+        # credential generation and working directory of the same file.
+        view = config.accept(
+            replace(
+                before,
+                path=str(approved),
+                observation=observe(approved),
+                location_context=location_context(source),
+            )
+        )
+        binding = view.binding
+        assert binding is not None and binding.config_id == before.config_id
+        assert binding.path == str(approved)
+        assert binding.observation.target == str(target)
+        assert approved.read_bytes() == original
+        profile = TransferProfile.new(
+            binding.config_id,
+            "physical config guard",
+            Endpoint(str(src)),
+            Endpoint(str(dst)),
+        )
+        launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
+        with monkeypatch.context() as guard:
+            guard.setattr(transfer_process.TransferProcess, "start", launch)
+            for kind in TransferKind:
+                for wrapped in (False, True):
+                    unsafe = (
+                        Endpoint("", row.remote_id)
+                        if wrapped
+                        else Endpoint(str(physical))
+                    )
+                    for role in ("source", "destination", "backup"):
+                        candidate = replace(profile, kind=kind)
+                        if role == "backup":
+                            candidate = replace(
+                                candidate,
+                                destination=(
+                                    Endpoint("safe-output", row.remote_id)
+                                    if wrapped
+                                    else Endpoint(str(physical / "safe-output"))
+                                ),
+                            )
+                        candidate = replace(candidate, **{role: unsafe})
+                        saved = service.profiles()
+                        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+                            service.save(candidate)
+                        assert service.profiles() == saved
+                        # Existing saved profiles receive the same fresh preflight.
+                        service.store.save(candidate)
+                        history = service.history()
+                        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+                            service.preview(candidate.profile_id)
+                        assert service.history() == history and not service.active()
+            launch.assert_not_called()
+
+        for role, kind in zip(
+            ("source", "destination", "backup"), TransferKind, strict=True
+        ):
+            service.save(profile)
+            service.preview(profile.profile_id)
+            review = wait(service)
+            candidate = replace(profile, kind=kind, **{role: Endpoint(str(actual))})
+            service.store.save(candidate)
+            history = service.history()
+            with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+                service.execute(review.run_id, confirmed=True)
+            assert service.history() == history and service.review is None
+            assert not service.active()
+
+        # Protect the file, not every sibling directory: linked configuration
+        # management and a real safe copy must remain usable without relocation.
+        safe = replace(profile, destination=Endpoint(str(physical / "safe-output")))
+        result = run(service, safe)
+        assert result.profile == safe
+        assert (
+            physical / "safe-output" / "payload.txt"
+        ).read_bytes() == b"safe sibling exact bytes"
+        assert not (physical / "safe-output" / "active.conf").exists()
+        assert approved.read_bytes() == original
+        assert config.verified_active() == binding
+        assert (src / "payload.txt").read_bytes() == b"safe sibling exact bytes"
+        service.preview(safe.profile_id)
+        review = wait(service)
+
+    # Same bytes at a different target are still an external identity change.
+    changed = root / "changed-target"
+    changed.mkdir()
+    write_private(changed / target.name, original)
+    with junction(link, changed):
+        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+            service.execute(review.run_id, confirmed=True)
+        assert not service.active() and service.review is None
+        assert config.repository.active() == binding
+        assert target.read_bytes() == original
+        assert (changed / target.name).read_bytes() == original

@@ -21,7 +21,7 @@ def safety(workspace, monkeypatch):
     (workspace / "src").mkdir()
     config = workspace / "config.conf"
     write_private(config, b"fixture")
-    observation = object()
+    observation = SimpleNamespace(target=str(config))
     binding = SimpleNamespace(
         config_id=str(uuid4()),
         cwd=str(workspace),
@@ -61,6 +61,44 @@ def safety(workspace, monkeypatch):
     )
     monkeypatch.setattr(transfer_safety, "observe", lambda p: observation)
     return remotes, p, definitions, rows, workspace
+
+
+@pytest.mark.parametrize("role", ["source", "destination", "backup"])
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_physical_configuration_target_protects_each_local_endpoint(
+    safety, role, wrapped
+):
+    remotes, profile, definitions, rows, root = safety
+    physical = root / "physical"
+    physical.mkdir()
+    # The approved name is elsewhere; only the observed physical target reveals
+    # that the endpoint contains the configuration. Include an ancestor case.
+    remotes.snapshot()[0].observation.target = str(physical / "nested" / "active.conf")
+    definitions["first"] = {"type": "alias", "remote": str(physical)}
+    definitions["second"] = {"type": "alias", "remote": "first:"}
+    unsafe = Endpoint("", rows[1].remote_id) if wrapped else Endpoint(str(physical))
+    profile = replace(
+        profile,
+        source=Endpoint(str(root / "src")),
+        destination=(
+            Endpoint("output", rows[1].remote_id)
+            if role == "backup" and wrapped
+            else Endpoint(str(physical / "output"))
+        ),
+    )
+    profile = replace(profile, **{role: unsafe})
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)
+
+    # Lexical prefixes are not containment: a separate sibling stays usable.
+    sibling = root / "physical-sibling"
+    sibling.mkdir()
+    definitions["first"]["remote"] = str(sibling)
+    safe = Endpoint("", rows[1].remote_id) if wrapped else Endpoint(str(sibling))
+    if role == "backup" and wrapped:
+        safe = replace(safe, path="versions")
+    prepared = prepare(remotes, replace(profile, **{role: safe}))
+    assert any(path.startswith(str(sibling)) for path in prepared.local_roots)
 
 
 def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):

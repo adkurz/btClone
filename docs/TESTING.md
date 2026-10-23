@@ -2,6 +2,26 @@
 
 ## Phase 9 transfers
 
+For physical configuration-target protection (R2):
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_safety.py tests/test_transfer_local.py tests/test_transfer_config_target.py
+uv run --locked pytest -q --no-cov tests/test_transfer_save_native.py
+```
+
+Real junctions cover all six source/protection pairs without file-symlink
+privileges. A configuration accepted through a junction cannot be transferred
+through its actual directory or an ancestor, whether source, destination or
+backup, direct or alias-wrapped, for copy/move/sync. Unsafe Save preserves saved
+profiles; pre-existing profiles fail before preview/child/history creation and
+final execution rechecks profiles changed after review. Same-byte junction
+retargeting remains a configuration conflict. Real safe sibling copies preserve
+exact bytes and the linked configuration UUID/path/protection. Plaintext fixtures
+reject keyring access. Unit cases also distinguish lexical prefixes from actual
+containment. Existing native EN/DE save/error tests cover selectable errors,
+editable drafts and focus; physical screen-reader/package/full-gate acceptance
+remain separate.
+
 For local descendant junction containment (R1):
 
 ```powershell

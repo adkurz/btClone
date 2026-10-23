@@ -110,6 +110,18 @@ application/configuration storage are refused. Avoid simultaneous changes to the
 same files through mounts; independent external writers must be stopped;
 application locks do not coordinate arbitrary independent rclone processes.
 
+R2 correction (2026-10-23): the protected local locations include both the
+approved configuration path and `binding.observation.target`, the physical file
+already verified by the configuration service. Transfer endpoints resolve to
+physical directories; comparing them only with an approved link path had allowed
+copying the active configuration through its actual parent. The same exclusion
+applies to source, destination and backup roots through direct paths or wrappers,
+at Save, preview/review and final execution. Ancestors of the physical file are
+refused while disjoint sibling directories remain usable. Do not rediscover or
+silently accept a changed link target: the existing final configuration observation
+still rejects identity/target changes. Linked configurations stay in place, with
+their source UUID, protection, credentials, bytes and permissions preserved.
+
 R1 correction (2026-10-23): local containment validation also inspects all existing
 descendants of resolved source, destination and backup roots. A root/ancestor-only
 check had allowed a destination child junction to redirect ordinary writes and a

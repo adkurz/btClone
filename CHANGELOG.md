@@ -1,5 +1,14 @@
 # Changelog
 
+## Protect physical targets of linked configurations (R2) — 2026-10-23
+
+- Exclude both the approved configuration path and its verified physical target
+  from local transfer sources, destinations and backup directories, including
+  paths reached through aliases. Existing profiles are rechecked before use.
+- Preserve direct use of linked configurations, safe sibling transfers and the
+  existing source/protection identity checks. No configuration relocation, ACL
+  rewrite, credential change, migration or new English/German UI text is needed.
+
 ## Reject links inside local transfer trees — 2026-10-23
 
 - Check descendants of local source, destination and backup directories before

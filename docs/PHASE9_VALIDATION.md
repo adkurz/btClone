@@ -9,6 +9,60 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Physical configuration-target protection (R2) — 2026-10-23
+
+Transfer preflight now protects the approved configuration path and its verified
+physical target. The original root check compared physically resolved endpoints
+only with the approved path and could therefore copy an active configuration
+opened through a junction. The exclusion applies to source/destination/backup,
+wrappers and existing saved profiles at Save, preview and final execution.
+Existing configuration observations still refuse a changed junction target.
+No relocation, ACL write, secret-store policy, migration, UI/focus change or new
+translation is introduced. Direct use and safe disjoint sibling transfers remain
+supported; R1's descendant checks and independent-writer boundary remain intact.
+
+The R2 commands and regression matrix are documented in
+[Testing](TESTING.md#phase-9-transfers). The bounded quick command was:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_safety.py tests/test_transfer_local.py
+```
+
+It passed **1,545 fast tests** (50.83s), **50 selected tests** (0.61s), Ruff
+lint/format, strict Pyright, rclone policy, **715** checked/compiled German
+messages and Bandit (zero medium/high findings).
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_transfer_safety.py tests/test_transfer_config_target.py
+uv run --locked pytest -q --no-cov tests/test_transfer_save_native.py
+```
+
+The first command passed **24 tests** (330.59s), including all **6 real
+source/protection cases** in the new junction matrix. Copy/move/sync, each
+endpoint role, direct and nested-alias paths, existing unsafe profiles and
+post-review profile changes are rejected before transfer launch/history writes.
+Safe sibling copies retain exact bytes and linked configuration identity/mode;
+same-byte junction retargeting is refused. Plaintext rejects any keyring access.
+No cases were skipped. The native command passed **12 tests** (217.76s), covering
+all six source/protection pairs and EN/DE selectable errors, editable drafts,
+correction, cancellation and focus. This passing selection does not explain or
+resolve the historical intermittent focus failures. Final `git diff --check`
+passed.
+
+Initial attempts could not resolve uv in the current PATH, including a host
+retry. Direct `.venv` Python feedback then stopped with **18 fixture-setup errors**
+at the sandbox temporary-directory boundary, before assertions. Subsequent host
+commands prepend only the existing local uv and selected rclone directories to
+their process PATH; no machine/user PATH or dependency version was changed. The
+tested rclone reports **1.75.2**, despite its older installation-directory name.
+A sandbox version probe also failed at Windows DLL loading; its host rerun
+succeeded. These environment failures are separate from the passing checks above.
+
+Other review findings, the historical native focus failures,
+full regression/coverage, dependency audit, fresh package, physical NVDA/JAWS and
+live-account acceptance remain separate. Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is not started.
+
 ## Local descendant junction containment (R1) — 2026-10-23
 
 The code review reproduced ordinary writes through an existing destination child

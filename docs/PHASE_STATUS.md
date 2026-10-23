@@ -1,5 +1,31 @@
 # Phase status
 
+## Protect physical targets of linked configurations (R2) — 2026-10-23
+
+Local transfer preflight now protects the approved configuration path and its
+already-verified physical target. Source, destination and backup roots cannot
+contain that file through direct paths or wrappers; existing saved profiles are
+rechecked before preview and final execution. Linked configurations stay in place
+and safe sibling transfers remain usable. Existing configuration observations
+continue to reject changed junction targets. No credential/ACL change, migration,
+new UI string or focus change is introduced; R1 safeguards remain intact.
+
+Verification passed **1,545 fast tests** and **50 selected safety tests**, then
+**24 focused tests** including the new real six-source/protection junction matrix.
+The native save/error selection passed **12 tests**, including EN/DE correction,
+cancellation and focus. Ruff lint/format, strict Pyright, rclone policy, **715**
+checked/compiled German messages and Bandit (zero medium/high findings) passed.
+Final `git diff --check` passed. The current host required explicitly locating
+existing uv/rclone installations and running outside the sandbox; initial PATH,
+temporary-directory and DLL-loader failures are recorded separately.
+
+Commands, evidence and limitations are recorded in
+[Phase 9 evidence](PHASE9_VALIDATION.md). R3-R5 and the historical native focus
+failures remain separate work; the passing native selection does not explain
+those failures. Full regression/coverage, dependency audit, fresh package,
+physical NVDA/JAWS and live-provider acceptance were not rerun. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Reject descendant links in local transfer trees (R1) — 2026-10-23
 
 Local transfer checks now inspect existing source/destination/backup descendants,
