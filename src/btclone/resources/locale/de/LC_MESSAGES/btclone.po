@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 10:11+0200\n"
+"POT-Creation-Date: 2026-10-23 15:40+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:591 ui/transfer_form.py:289
+#: main.py:188 ui/controller.py:618 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:193 ui/controller.py:594 ui/transfer_form.py:292
+#: main.py:193 ui/controller.py:621 ui/transfer_form.py:292
 msgid "Details"
 msgstr "Details"
 
@@ -697,48 +697,48 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:221 ui/desktop.py:249
+#: ui/controller.py:226 ui/desktop.py:248
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:335 ui/frame.py:143
+#: ui/controller.py:347 ui/controller.py:366 ui/frame.py:143
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:444
+#: ui/controller.py:469
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:478
+#: ui/controller.py:503
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:501
+#: ui/controller.py:526
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:502
+#: ui/controller.py:527
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:521
+#: ui/controller.py:546
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:522
+#: ui/controller.py:547
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:593 ui/transfer_form.py:291
+#: ui/controller.py:620 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:614
+#: ui/controller.py:641
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:616
+#: ui/controller.py:643
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -750,7 +750,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:619
+#: ui/controller.py:646
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -766,11 +766,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:621 ui/preferences_dialog.py:34
+#: ui/controller.py:648 ui/preferences_dialog.py:34
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:650
+#: ui/controller.py:677
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -934,7 +934,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed (mounting not tested)"
 msgstr "Installiert (Einbindung nicht getestet)"
 
-#: ui/desktop.py:74
+#: ui/desktop.py:73
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
@@ -945,7 +945,7 @@ msgstr ""
 "öffnet im Infobereich, sofern verfügbar. Wählen Sie automatisches "
 "Einhängen gesondert in jedem Profil."
 
-#: ui/desktop.py:189 ui/messages.py:218
+#: ui/desktop.py:188 ui/messages.py:218
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -954,7 +954,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:265
+#: ui/desktop.py:264
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
@@ -962,7 +962,7 @@ msgstr ""
 "Einstellungen gespeichert. Wählen Sie Anwendung beenden und öffnen Sie "
 "sie erneut, um die Sprache anzuwenden."
 
-#: ui/desktop.py:286
+#: ui/desktop.py:285
 msgid ""
 "Hide keeps this supervisor and its mounts running. Use Show btClone in "
 "the notification area or open btClone again to restore it. Exit "
@@ -1008,7 +1008,7 @@ msgstr ""
 "möglicherweise aktualisiert werden. Der VFS-Cache ist keine Offline-"
 "Synchronisierung."
 
-#: ui/desktop.py:288
+#: ui/desktop.py:287
 msgid "Desktop and recovery guidance"
 msgstr "Hinweise zu Desktop und Wiederherstellung"
 
@@ -1628,14 +1628,17 @@ msgstr ""
 
 #: ui/messages.py:44
 msgid ""
-"Activity could not be saved. Mount observations and recovery data remain "
-"available. Check free disk space and permissions for the application "
-"settings directory. Logging will be retried."
+"Activity could not be saved completely. Operation results and recovery "
+"data remain available. Check free disk space and permissions for the "
+"application settings directory. Pending log entries will be retried while"
+" the application remains open; some entries may be missing after restart."
 msgstr ""
-"Die Aktivitäten konnten nicht gespeichert werden. Einbindungsstatus und "
-"Wiederherstellungsdaten bleiben verfügbar. Prüfen Sie den freien "
-"Speicherplatz und die Berechtigungen des Einstellungsverzeichnisses der "
-"Anwendung. Die Protokollierung wird erneut versucht."
+"Die Aktivitäten konnten nicht vollständig gespeichert werden. Ergebnisse "
+"der Vorgänge und Wiederherstellungsdaten bleiben verfügbar. Prüfen Sie "
+"den freien Speicherplatz und die Berechtigungen des "
+"Einstellungsverzeichnisses der Anwendung. Ausstehende Protokolleinträge "
+"werden erneut geschrieben, solange die Anwendung geöffnet bleibt; nach "
+"einem Neustart können Einträge fehlen."
 
 #: ui/messages.py:47
 msgid ""

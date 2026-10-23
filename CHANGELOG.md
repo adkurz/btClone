@@ -1,5 +1,16 @@
 # Changelog
 
+## Preserve operation outcomes when Activity cannot be saved (R3) — 2026-10-23
+
+- Deliver successful saves and their real results even if subsequent Activity
+  persistence fails. Keep original operation failures and configuration-before-
+  continuation ordering; do not roll back a committed hotkey or retry a mutation.
+- Retain up to 200 safe log events in memory and retry only logging on the worker,
+  at most 20 writes per turn with a five-second delay after failures. Preserve
+  original timestamps and pending entries when Activity is deliberately reloaded.
+- Show a separate, nonmodal English/German storage warning. Overflow remains
+  visible for the session; unsaved entries can be lost on application exit.
+
 ## Protect physical targets of linked configurations (R2) — 2026-10-23
 
 - Exclude both the approved configuration path and its verified physical target

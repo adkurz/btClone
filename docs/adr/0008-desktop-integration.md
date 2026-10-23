@@ -138,6 +138,24 @@ focus and refusal to reopen during shutdown in English and German.
 Activity reads the bounded validated current log and two rotations. It accepts
 only safe codes, never raw process output or exception messages. Configuration,
 backup, transaction, RC-auth, key and cache files are not read for Activity.
+
+R3 correction (2026-10-23): operation completion and Activity persistence have
+independent outcomes. A handler failure after a successful save cannot invoke
+the operation's failure callback or roll back the live hotkey; a genuine failed
+operation keeps its original safe issue. Configuration readback still precedes
+either continuation. `OperationActivity` owns a worker-only queue of at most 200
+safe events and retains original observation times. Retry at most 20 writes per
+worker turn, waiting five seconds after a handler failure. No operation is
+replayed. The timer dispatches only log I/O through the existing single worker;
+closing does not wait indefinitely for unavailable logging. In-memory Activity
+and explicit history reload retain queued entries. An uncertain write can appear
+twice on disk; the history view deduplicates identical events without replaying
+work. Queue overflow preserves earlier pending entries and a session-long warning.
+The separate English/German storage warning remains reviewable in the native
+Activity text, without focus changes or repeated modal errors. Pending logs are
+session-only and may be lost on exit; no durability claim is made for failed
+writes. Mount-transition logging retains its existing independent retry policy.
+
 On 2026-10-21 the user removed support export from the product scope. Its ZIP
 writer and the technical report appended to desktop guidance are removed;
 Activity, installation details and localized recovery guidance remain available.

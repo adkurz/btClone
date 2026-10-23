@@ -27,7 +27,8 @@ from btclone.domain.models import (
 )
 from btclone.domain.mounts import MountObservation
 from btclone.domain.remotes import ConnectionResult, ConnectionState
-from btclone.infrastructure.activity import Activity, record
+from btclone.infrastructure.activity import CODES, Activity
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.config_controller import ConfigurationController
 from btclone.ui.dependency_text import (
@@ -72,6 +73,8 @@ class Controller:
         self.winfsp_ready = False
         self.service = service
         self.logger = logger
+        self.operation_activity = OperationActivity(logger)
+        self.activity_issue = Issue.NONE
         self.cancel = cancel
         self._ = frame.translation.gettext
         self.executor = ThreadPoolExecutor(
@@ -208,6 +211,8 @@ class Controller:
         failed: Callable[[Issue], None] | None = None,
     ) -> None:
         """Queue work; deliver failure cleanup on the GUI thread before its error."""
+        if code not in CODES:
+            raise ValueError("Unknown activity code")
         if self.busy and self.background and not background and not self.closing:
             self.after_background = lambda: self.submit(
                 work, complete, code, failed=failed
@@ -260,27 +265,16 @@ class Controller:
                     )
                     if value.configuration.state != ConfigState.READY:
                         issue = Issue.CONFIG_CONFLICT
-                event = None if background else record(self.logger, code, issue)
 
                 def deliver() -> None:
-                    if event:
-                        self.events.append(event)
                     complete(value)
             except Exception as exc:
                 # Never log exception strings: a child program can emit secrets.
                 issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
-                try:
-                    event = record(self.logger, "error", issue)
-                except OSError:
-                    event = None
 
-                def deliver(
-                    issue: Issue = issue, event: Activity | None = event
-                ) -> None:
-                    if event:
-                        self.events.append(event)
+                def deliver(issue: Issue = issue) -> None:
                     if failed is not None:
                         failed(issue)
                     if background and code == "transfer":
@@ -292,6 +286,19 @@ class Controller:
                         self.frame.mounts.status.set_text(issue_text(issue, self._))
                     else:
                         self.error(issue)
+
+                code_to_record = "error"
+            else:
+                code_to_record = "" if background else code
+
+            # Logging has its own outcome. A full disk after a committed save
+            # must neither select the failure callback nor roll back live state.
+            activity_event = (
+                self.operation_activity.append(code_to_record, issue)
+                if code_to_record
+                else None
+            )
+            activity_issue = self.operation_activity.flush()
 
             configuration_view = (
                 self.mounts.service.take_configuration_view() if self.mounts else None
@@ -307,13 +314,18 @@ class Controller:
                 # another action (notably remount), also on the exception path.
                 if configuration_view is not None and self.configuration:
                     self.configuration.render(configuration_view)
+                if activity_event:
+                    self.events.append(activity_event)
                 operation_delivery()
+                self.activity_status(activity_issue)
 
             self.results.put(deliver_with_configuration)
 
         self.executor.submit(run)
 
     def _drain(self, event: wx.TimerEvent) -> None:
+        if not self.closing and not self.busy and self.operation_activity.retry_ready:
+            self.submit(lambda: None, lambda _: None, "desktop", background=True)
         if not self.closing:
             self.desktop.poll()
         if self.installations and not self.closing:
@@ -339,6 +351,19 @@ class Controller:
             pending = self.after_background
             self.after_background = None
             pending()
+
+    def activity_status(self, issue: Issue) -> None:
+        """Keep a separate, nonmodal warning without changing operation outcomes."""
+        previous, self.activity_issue = self.activity_issue, issue
+        if self.closing:
+            return  # A successful completion can itself finish safe Exit.
+        if issue != previous:
+            if issue != Issue.NONE:
+                self.frame.SetStatusText(issue_text(issue, self._))
+            elif self.frame.GetStatusBar().GetStatusText() == issue_text(
+                previous, self._
+            ):
+                self.frame.SetStatusText(self._("Ready"))
 
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
@@ -558,6 +583,8 @@ class Controller:
             )
             for item in self.events
         )
+        if self.activity_issue != Issue.NONE:
+            text += "\n\n" + issue_text(self.activity_issue, self._)
         if self.frame.activity_text.GetValue() != text:
             self.frame.activity_text.ChangeValue(text)
 

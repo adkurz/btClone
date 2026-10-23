@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 10:10+0200\n"
+"POT-Creation-Date: 2026-10-23 15:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:591 ui/transfer_form.py:289
+#: main.py:188 ui/controller.py:618 ui/transfer_form.py:289
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:193 ui/controller.py:594 ui/transfer_form.py:292
+#: main.py:193 ui/controller.py:621 ui/transfer_form.py:292
 msgid "Details"
 msgstr ""
 
@@ -581,48 +581,48 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:221 ui/desktop.py:249
+#: ui/controller.py:226 ui/desktop.py:248
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:335 ui/frame.py:143
+#: ui/controller.py:347 ui/controller.py:366 ui/frame.py:143
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:444
+#: ui/controller.py:469
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:478
+#: ui/controller.py:503
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:501
+#: ui/controller.py:526
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:502
+#: ui/controller.py:527
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:521
+#: ui/controller.py:546
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:522
+#: ui/controller.py:547
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:593 ui/transfer_form.py:291
+#: ui/controller.py:620 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:614
+#: ui/controller.py:641
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:616
+#: ui/controller.py:643
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -630,7 +630,7 @@ msgid ""
 " and errors."
 msgstr ""
 
-#: ui/controller.py:619
+#: ui/controller.py:646
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -640,11 +640,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:621 ui/preferences_dialog.py:34
+#: ui/controller.py:648 ui/preferences_dialog.py:34
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:650
+#: ui/controller.py:677
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -789,26 +789,26 @@ msgstr ""
 msgid "Installed (mounting not tested)"
 msgstr ""
 
-#: ui/desktop.py:74
+#: ui/desktop.py:73
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
 " area when available; choose automount separately in each profile."
 msgstr ""
 
-#: ui/desktop.py:189 ui/messages.py:218
+#: ui/desktop.py:188 ui/messages.py:218
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
 msgstr ""
 
-#: ui/desktop.py:265
+#: ui/desktop.py:264
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
 msgstr ""
 
-#: ui/desktop.py:286
+#: ui/desktop.py:285
 msgid ""
 "Hide keeps this supervisor and its mounts running. Use Show btClone in "
 "the notification area or open btClone again to restore it. Exit "
@@ -830,7 +830,7 @@ msgid ""
 "may need refresh. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/desktop.py:288
+#: ui/desktop.py:287
 msgid "Desktop and recovery guidance"
 msgstr ""
 
@@ -1373,9 +1373,10 @@ msgstr ""
 
 #: ui/messages.py:44
 msgid ""
-"Activity could not be saved. Mount observations and recovery data remain "
-"available. Check free disk space and permissions for the application "
-"settings directory. Logging will be retried."
+"Activity could not be saved completely. Operation results and recovery "
+"data remain available. Check free disk space and permissions for the "
+"application settings directory. Pending log entries will be retried while"
+" the application remains open; some entries may be missing after restart."
 msgstr ""
 
 #: ui/messages.py:47

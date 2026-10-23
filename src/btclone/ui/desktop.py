@@ -7,7 +7,6 @@ import wx
 from btclone.application.login_mounts import LoginMounts, LoginResult
 from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, OperationError, Settings
-from btclone.infrastructure.activity import history
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.dialogs import show_details
@@ -290,7 +289,7 @@ class DesktopIntegration:
     def reload_activity(self) -> None:
         owner = self.owner
         owner.submit(
-            lambda: history(owner.service.store.path.parent),
+            lambda: owner.operation_activity.history(owner.service.store.path.parent),
             lambda events: (
                 owner.events.clear(),
                 owner.events.extend(events),

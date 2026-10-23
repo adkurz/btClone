@@ -41,7 +41,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The VFS cache has insufficient free space. Free space on its volume without deleting retained cache files, then inspect the mount again. Pending writes and the running process are preserved."
         ),
         Issue.ACTIVITY_STORAGE: _(
-            "Activity could not be saved. Mount observations and recovery data remain available. Check free disk space and permissions for the application settings directory. Logging will be retried."
+            "Activity could not be saved completely. Operation results and recovery data remain available. Check free disk space and permissions for the application settings directory. Pending log entries will be retried while the application remains open; some entries may be missing after restart."
         ),
         Issue.MOUNT_INPUT: _(
             "The mount profile or target is invalid. Choose a free drive letter from D: to Z: or a nonexistent folder on local NTFS. Folder mounts require fixed disk mode. Review the numeric VFS settings."

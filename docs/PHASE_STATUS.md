@@ -1,5 +1,31 @@
 # Phase status
 
+## Preserve operation results when Activity cannot be saved (R3) — 2026-10-23
+
+Successful operations now deliver their actual result even if subsequent Activity
+persistence fails; genuine failures retain their original issue and exact
+configuration-before-continuation delivery. A logging fault cannot roll back a
+committed Preferences hotkey or replay the operation. Safe events retain original
+times in a bounded worker retry queue (200 events, 20 writes per turn, five seconds
+after faults). Reload includes pending entries; overflow and potential log loss
+on exit remain explicit. The separate EN/DE warning uses the existing selectable
+Activity control without focus changes or repeated modal errors.
+
+Final quick verification passed **1,561 fast tests** and **49 selected tests**.
+The wider native selection passed **47 tests**, and the final eight new EN/DE/
+source/protection regressions passed **8 tests** after the final guards. Ruff
+lint/format, strict Pyright, rclone policy, **715** checked/compiled German messages,
+Bandit (zero medium/high findings) and `git diff --check` passed. Commands, actual
+evidence and initial environment failures are in
+[R3 verification](OPERATION_ACTIVITY_VALIDATION.md).
+
+No configuration, credential, source, process/cache policy, dependency or
+persistence migration is changed; R1/R2 safeguards remain intact. R4/R5 and the
+historical native focus failures remain separate work. Full regression/coverage,
+dependency audit, fresh package, physical NVDA/JAWS and live-provider acceptance
+were not rerun. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Protect physical targets of linked configurations (R2) — 2026-10-23
 
 Local transfer preflight now protects the approved configuration path and its

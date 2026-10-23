@@ -10,6 +10,7 @@ from test_mount_boundaries import mount_service
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountState
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.controller import Controller
 
 
@@ -46,7 +47,6 @@ def test_final_stop_delivers_configuration_before_continuation_or_error(
         else None,
     )
     monkeypatch.setattr(service.configurations, "reload", reload)
-    monkeypatch.setattr("btclone.ui.controller.record", lambda *args: None)
     delivered = []
     owner = Controller.__new__(Controller)
     owner.transfers = None
@@ -55,6 +55,8 @@ def test_final_stop_delivers_configuration_before_continuation_or_error(
     owner._enable = lambda enabled: None
     owner.frame = SimpleNamespace(SetStatusText=lambda text: None)
     owner.logger = MagicMock()
+    owner.operation_activity = OperationActivity(owner.logger)
+    owner.activity_status = MagicMock()
     owner.events = []
     owner.results = queue.Queue()
     owner.mounts = SimpleNamespace(service=service)

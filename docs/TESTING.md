@@ -1,5 +1,25 @@
 # Verification
 
+## Operation results and Activity persistence (R3)
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_operation_activity.py tests/test_operation_failure_delivery.py tests/test_mount_configuration_delivery.py tests/test_activity.py tests/test_mount_activity.py
+uv run --locked pytest -q --no-cov tests/test_operation_activity_native.py tests/test_preferences_native.py tests/test_ui_errors.py tests/test_transfer_save_native.py
+```
+
+The focused checks separate real outcomes from logging faults, preserve exact
+configuration-before-callback delivery and original typed/unexpected errors,
+and retain bounded safe events with original timestamps. Real log files cover
+permission/handler faults, delayed retry, overflow, bounded batches and uncertain
+write deduplication in the history view. The new real native transfer-save matrix
+covers all six source/protection pairs and EN/DE: durable profile readback, no
+configuration changes, no operation replay, pending history reload and idle log
+recovery. Native Preferences cases verify successful modal completion, SQLite
+reopen and the committed Windows hotkey despite failed logging. Existing native
+error/save/correction/cancellation checks remain included. All logging I/O stays
+on the worker; warning text is selectable and focus is retained. Physical
+NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
+
 ## Phase 9 transfers
 
 For physical configuration-target protection (R2):

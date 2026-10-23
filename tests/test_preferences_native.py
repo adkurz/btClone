@@ -15,6 +15,7 @@ from btclone.application.services import PreferencesService
 from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.activity import history as activity_history
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -144,6 +145,70 @@ def persisted(owner, app):
     pump(app, lambda: bool(results))
     app.Yield()
     return results[0]
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_successful_preferences_save_survives_activity_failure(app, owner, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from btclone.ui.messages import issue_text
+
+    clock = [0.0]
+    monkeypatch.setattr(
+        "btclone.infrastructure.operation_activity.time",
+        SimpleNamespace(monotonic=lambda: clock[0]),
+    )
+    real_info = owner.logger.info
+    worker_ids = []
+
+    def unavailable(message):
+        worker_ids.append(threading.get_ident())
+        raise PermissionError("private-log-canary")
+
+    monkeypatch.setattr(owner.logger, "info", unavailable)
+    errors = MagicMock()
+    monkeypatch.setattr(owner, "error", errors)
+    save = MagicMock(wraps=owner.service.desktop)
+    monkeypatch.setattr(owner.service, "desktop", save)
+    shortcut = "CTRL+SHIFT+ALT+F22"
+
+    def edit():
+        view = owner.frame.preferences_window
+        change(view.close_to_tray, True)
+        view.hotkey.text.SetValue(shortcut)
+        click(view.ok)
+        yield lambda: not view.pending
+
+    modal(owner, edit())
+    save.assert_called_once()
+    errors.assert_not_called()
+    assert owner.service.settings.close_to_tray
+    assert owner.service.settings.toggle_window_hotkey == shortcut
+    assert owner.desktop.hotkey.binding.active[1] == Hotkey.parse(shortcut)
+    saved, _ = persisted(owner, app)
+    assert saved == owner.service.settings
+    assert owner.activity_issue == Issue.ACTIVITY_STORAGE
+    warning = issue_text(Issue.ACTIVITY_STORAGE, owner._)
+    assert warning in owner.frame.activity_text.GetValue()
+    assert not owner.frame.activity_text.IsEditable()
+    owner.desktop.reload_activity()
+    pump(app, lambda: not owner.busy)
+    assert warning in owner.frame.activity_text.GetValue()
+    assert any(event.code == "preferences" for event in owner.events)
+    assert "private-log-canary" not in owner.frame.activity_text.GetValue()
+    assert wx.Window.FindFocus() == owner.frame.activity_text
+    monkeypatch.setattr(owner.logger, "info", real_info)
+    clock[0] = 5
+    pump(app, lambda: not owner.busy and owner.activity_issue == Issue.NONE)
+    assert not owner.operation_activity.retry_ready
+    assert activity_history(owner.service.store.path.parent) == tuple(owner.events)
+    assert warning not in owner.frame.activity_text.GetValue()
+    assert wx.Window.FindFocus() == owner.frame.activity_text
+    assert owner.desktop.hotkey.binding.active[1] == Hotkey.parse(shortcut)
+    assert worker_ids and threading.get_ident() not in worker_ids
+    save.assert_called_once()
+    errors.assert_not_called()
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])

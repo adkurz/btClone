@@ -61,15 +61,24 @@ def activity_logger(directory: Path) -> Logger:
 
 
 def record(logger: Logger, code: str, issue: Issue = Issue.NONE) -> Activity:
-    if code not in CODES:
-        raise ValueError("Unknown activity code")
     event = Activity(datetime.now(UTC), code, issue)
+    write_event(logger, event)
+    return event
+
+
+def write_event(logger: Logger, event: Activity) -> None:
+    """Persist a safe event without changing its original observation time."""
+    if event.code not in CODES:
+        raise ValueError("Unknown activity code")
     logger.info(
         json.dumps(
-            {"time": event.timestamp.isoformat(), "code": code, "issue": issue.value}
+            {
+                "time": event.timestamp.isoformat(),
+                "code": event.code,
+                "issue": event.issue.value,
+            }
         )
     )
-    return event
 
 
 def history(directory: Path) -> tuple[Activity, ...]:
