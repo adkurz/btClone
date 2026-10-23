@@ -1,7 +1,7 @@
 """Current-user local application state, separate from external configurations."""
 
 import ctypes
-import os
+import stat
 from ctypes import wintypes
 from pathlib import Path
 
@@ -130,13 +130,24 @@ def prepare_directory(path: Path) -> None:
 
 
 def verify_leaf(path: Path) -> None:
-    """Refuse linked SQLite files/sidecars before opening them."""
+    """Inspect storage leaves without following links; only absence is allowed.
+
+    This is a read-only precheck, not a namespace lock. Sensitive file adapters
+    retain their own held-handle checks; external configuration links use their
+    separate, explicitly supported inspection policy.
+    """
     for suffix in ("", "-wal", "-shm", "-journal"):
         leaf = Path(str(path) + suffix)
-        if leaf.exists() and (
-            not leaf.is_file()
-            or leaf.stat().st_file_attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
-            or os.stat(leaf).st_nlink != 1
+        try:
+            observation = leaf.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise OperationError(Issue.STATE_STORAGE) from exc
+        if (
+            not stat.S_ISREG(observation.st_mode)
+            or observation.st_file_attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
+            or observation.st_nlink != 1
         ):
             raise OperationError(Issue.STATE_STORAGE)
 

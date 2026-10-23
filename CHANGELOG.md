@@ -1,5 +1,17 @@
 # Changelog
 
+## Reject linked storage leaves and SQLite sidecars (R4) — 2026-10-23
+
+- Inspect application storage files with one non-following metadata observation.
+  Reject symbolic links, dangling links, reparse points, directories and hardlinks
+  for database files and their WAL, shared-memory and journal sidecars.
+- Treat access/metadata failures as safe storage errors, rather than absence.
+  Mount/transfer stores check before attempting initial private-file creation.
+  Current and rotated Activity logs reuse the same guard.
+- Preserve file contents, ACLs, existing configuration-link support and R1-R3
+  safeguards. Reuse the existing selectable English/German storage error; no
+  migration, credential policy or new UI string is introduced.
+
 ## Preserve operation outcomes when Activity cannot be saved (R3) — 2026-10-23
 
 - Deliver successful saves and their real results even if subsequent Activity

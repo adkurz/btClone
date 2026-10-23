@@ -33,6 +33,7 @@ class MountStore:
     def __init__(self, directory: Path) -> None:
         prepare_directory(directory)
         self.path = directory / "mounts.sqlite3"
+        verify_leaf(self.path)
         if not self.path.exists():
             write_private(self.path, b"")
         with self.connect() as connection:

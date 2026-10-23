@@ -34,6 +34,17 @@ Private roots require local NTFS without reparse ancestors. External leaf links
 are resolved for inspection but the original path remains the rclone argument.
 Hardlinks, devices/ADS/aliases, unreadable and oversized files fail closed.
 
+Storage-leaf correction (R4, 2026-10-23): application databases, their `-wal`,
+`-shm` and `-journal` sidecars, and current/rotated Activity logs inspect each
+existing leaf with `lstat()`. Only actual absence permits creation; access errors,
+nonregular files, reparse points and multiple hardlinks fail with `STATE_STORAGE`.
+Mount/transfer stores apply this before their initial private-file creation too.
+The same observation supplies type, attributes and link count without resolving
+the target. This read-only precheck is not an atomic namespace lock; held-handle
+adapters retain their separate checks, and explicitly approved external
+configuration links retain the direct-use policy above. No ACL rewrite, migration
+or credential change is introduced. See [verification](../STORAGE_LEAF_VALIDATION.md).
+
 Plaintext never imports/probes keyring, generates an unlock password or invokes
 the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
 `persist=2` (same user, this computer), a fixed username and UUID-derived service.

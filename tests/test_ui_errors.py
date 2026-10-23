@@ -5,12 +5,14 @@ import time
 
 import pytest
 import wx
+from transfer_link_helpers import junction
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.paths import verify_leaf
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
@@ -24,6 +26,8 @@ from btclone.ui.messages import issue_text
         (Language.GERMAN, Issue.VERSION),
         (Language.ENGLISH, Issue.MOUNT_IDENTITY),
         (Language.GERMAN, Issue.MOUNT_IDENTITY),
+        (Language.ENGLISH, Issue.STATE_STORAGE),
+        (Language.GERMAN, Issue.STATE_STORAGE),
     ],
 )
 def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
@@ -57,6 +61,13 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
     try:
 
         def failed():
+            if issue == Issue.STATE_STORAGE:
+                target = workspace / "outside"
+                target.mkdir()
+                (target / "preserved").write_bytes(b"native storage canary")
+                with junction(workspace / "linked.sqlite3", target) as link:
+                    verify_leaf(link)
+                    pytest.fail("Unsafe storage reached the success path")
             raise OperationError(issue)
 
         def run():
@@ -78,6 +89,10 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
         assert inspected[0][1][0] == issue_text(issue, controller._)
         assert issue.value in inspected[0][1][1]
         assert controller.events[-1].issue == issue
+        if issue == Issue.STATE_STORAGE:
+            assert (
+                workspace / "outside" / "preserved"
+            ).read_bytes() == b"native storage canary"
         assert (
             "fehlgeschlagen" if language == Language.GERMAN else "failed"
         ) in frame.activity_text.GetValue()

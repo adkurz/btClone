@@ -1,5 +1,32 @@
 # Phase status
 
+## Reject linked storage files and SQLite sidecars (R4) — 2026-10-23
+
+Application storage now uses one non-following metadata observation per main
+file and `-wal`, `-shm`, `-journal` sidecar. Reparse points (including dangling
+links), nonregular files, hardlinks and access/metadata failures are rejected with
+the existing safe storage issue. Mount/transfer stores check before initial
+private-file creation; current/rotated Activity logs reuse the guard. Targets,
+ACLs, approved external configuration links and R1-R3 safeguards are preserved.
+No migration, credential/dependency policy, new UI string or focus change is
+introduced. The check is not an atomic namespace lock.
+
+The documented quick gate passed **1,628 fast tests** and **139 selected tests**,
+with **8 explicit Windows-error-1314 file-symlink skips**. Real junction/hardlink
+tests cover all five stores, four leaf names and rotated logs; actual configuration,
+credential/helper, six-source/protection R2 and R3 regressions passed. Final Ruff
+lint/format, strict Pyright, rclone policy, **715** checked/compiled German messages,
+Bandit (zero medium/high findings) and `git diff --check` passed. The final native
+error-dialog selection passed **5 cases**, including real EN/DE junction failures.
+Commands, initial failed attempts and limits are in
+[R4 verification](STORAGE_LEAF_VALIDATION.md).
+
+The file-symlink success paths remain unverified without the Windows creation
+privilege. Full regression/coverage, dependency audit, fresh packaging, physical
+NVDA/JAWS and live-provider acceptance were not rerun. Other outstanding findings
+and historical native focus/cleanup failures remain separate work. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Preserve operation results when Activity cannot be saved (R3) — 2026-10-23
 
 Successful operations now deliver their actual result even if subsequent Activity

@@ -1,5 +1,25 @@
 # Verification
 
+## Storage leaf and SQLite sidecar validation (R4)
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_storage_leaf.py tests/test_safety.py tests/test_storage_boundaries.py tests/test_configurations.py tests/test_config_credentials.py tests/test_config_helpers.py tests/test_transfer_config_target.py tests/test_operation_activity.py tests/test_operation_failure_delivery.py tests/test_ui_errors.py
+```
+
+The storage regressions inspect the main file and `-wal`, `-shm`, `-journal`
+without following links, including dangling leaves. Real privilege-free junctions
+cover all five stores and prove rejection before SQLite opens; hardlink and
+current/rotated log cases preserve targets. Fault injection covers non-symlink
+reparse metadata, denied/unavailable metadata and exclusion of following queries.
+Ordinary files, absent sidecars and existing databases remain usable. Real file
+symlink cases run when Windows permits creation; error 1314 is an explicit skip.
+Native EN/DE cases deliver a real junction rejection through the existing
+selectable error dialog. Configuration/credential/helper and R2/R3 cases retain
+mode/source identity, plaintext without keyring and exact operation delivery.
+The check is not an atomic namespace lock or a permission change. Physical
+screen-reader, package and the unchanged full gate remain separate acceptance.
+See [actual evidence](STORAGE_LEAF_VALIDATION.md).
+
 ## Operation results and Activity persistence (R3)
 
 ```powershell
