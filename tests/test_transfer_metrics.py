@@ -42,22 +42,20 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
     measured = run(metrics=metrics)
     text = detail_text(measured, translation.gettext, translation.language)
     expected = (
-        "Gemessen übertragen (MB): 1,234567\nGemessene Gesamtgröße (MB): 2\n"
-        "Geschwindigkeit (MB/s): 0,5\nRestzeit in Sekunden: 7\n"
-        "Abgeschlossene Dateiübertragungen: 3"
+        "Übertragen: 1,234567 MB von 2 MB\n"
+        "Geschwindigkeit: 0,5 MB/s; Restzeit: 7 Sekunden\n"
+        "Abgeschlossene Dateien: 3"
         if language == Language.GERMAN
-        else "Observed transferred (MB): 1.234567\nObserved total (MB): 2\n"
-        "Speed (MB/s): 0.5\nETA seconds: 7\nCompleted file transfers: 3"
+        else "Transferred: 1.234567 MB of 2 MB\n"
+        "Speed: 0.5 MB/s; remaining time: 7 seconds\nCompleted files: 3"
     )
     assert expected in text
     assert text in review_text(measured, translation.gettext, translation.language)
     assert measured.metrics == metrics
     unknown = detail_text(run(), translation.gettext, translation.language)
     expected_unknown = (
-        "Gemessen übertragen (MB): Unbekannt\nGemessene Gesamtgröße (MB): Unbekannt\n"
-        "Geschwindigkeit (MB/s): Unbekannt"
+        "Übertragen: Unbekannt MB von Unbekannt MB\nGeschwindigkeit: Unbekannt MB/s"
         if language == Language.GERMAN
-        else "Observed transferred (MB): Unknown\nObserved total (MB): Unknown\n"
-        "Speed (MB/s): Unknown"
+        else "Transferred: Unknown MB of Unknown MB\nSpeed: Unknown MB/s"
     )
     assert expected_unknown in unknown

@@ -197,14 +197,17 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         lambda *args: captured.append(args[-1]),
     )
     ui.details()
-    assert f"(MB): {expected_amount}" in captured[-1]
+    assert f"{expected_amount} MB" in captured[-1]
     frame.transfers.history.Select(1)
     frame.transfers.history.SetFocus()
     assert wx.Window.FindFocus() == frame.transfers.history, pformat(
         focus_state(frame.transfers.history)
     )
     ui.details()
-    assert captured and frame.transfers.runs[1].run_id in captured[-1]
+    assert captured[-1] == detail_text(
+        frame.transfers.runs[1], owner._, frame.transfers.translation.language
+    )
+    assert frame.transfers.runs[1].run_id not in captured[-1]
     # A real second read preserves complete profile settings; retry is a new
     # preview and never silently replays the historical destructive operation.
     assert state.read_on_worker(lambda: TransferService(state.config).profiles()) == (
@@ -262,7 +265,7 @@ def test_native_transfer_form_labels_saved_values_and_review(
         assert dialog.checksum.GetLabel()
         r = run(profile=p, state=TransferState.REVIEW)
         message = review_text(r, Translation(language).gettext)
-        assert "%(" not in message and r.run_id in message
+        assert "%(" not in message and r.run_id not in message
         assert Translation(language).gettext("Unknown") in detail_text(
             r, Translation(language).gettext
         )
@@ -307,19 +310,24 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
         fields = [
             child for child in dialog.GetChildren() if isinstance(child, wx.TextCtrl)
         ]
-        assert len(fields) == 1 and fields[0].GetValue() == "fixture review"
+        assert len(fields) == 1 and fields[0].GetValue() == message
         assert not fields[0].IsEditable()
         assert isinstance(fields[0].GetPrevSibling(), wx.StaticText)
+        fields[0].SelectAll()
+        assert fields[0].GetStringSelection() == message
         cancel = dialog.FindWindowById(wx.ID_CANCEL, dialog)
         assert dialog.GetDefaultItem() == cancel
         return wx.ID_YES if accept else wx.ID_CANCEL
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
+    from test_transfers import run
+
+    reviewed = run(state=TransferState.REVIEW)
+    message = review_text(reviewed, _, Translation(language).language)
+    assert reviewed.run_id not in message and reviewed.profile.config_id not in message
     try:
         assert (
-            confirm_transfer(
-                parent, _("Review and start transfer"), "fixture review", _
-            )
+            confirm_transfer(parent, _("Review and start transfer"), message, _)
             is accept
         )
         assert wx.Window.FindFocus() == focus

@@ -205,6 +205,17 @@ or raw-error speech announcement is added, and focus restoration is preserved.
 Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 
+Per the user clarification on 2026-10-23, transfer review/history summaries omit
+internal UUIDs; identity binding and persisted records remain unchanged. Actual
+deletions appear near the top of execution details. Preview counts are explicitly
+identified as estimates without completed file changes, including the difference
+between destination-only files and expected sync deletions. Compact EN/DE text
+retains resolved source/destination paths, configuration path, settings, counters,
+limits, timestamps, exit code and bounded redacted diagnostics. Backup paths on
+remotes explicitly use the destination remote. Unknown values remain unknown.
+Native selection, keyboard/focus behavior and conservative confirmation defaults
+remain required; the presentation does not grant execution authority.
+
 Review and start combines preparation and review in one user action: every
 invocation creates a fresh dry-run, displays a native cancellable progress dialog,
 and opens the selectable review only after successful final validation and

@@ -80,6 +80,15 @@ five minutes or when settings, configuration or executable identity change.
 Cancelling either dialog never starts a transfer. Choosing **Review and start**
 again always creates a fresh preview, including after cancellation or failure.
 
+The review and history details use compact English/German summaries without
+internal UUIDs. Deletion counts and expected changes come first. Preview deletions
+are estimates; no files have been changed by the preview. Execution details show
+actual observed deletions, including an explicit unknown value when unavailable.
+Source/destination paths, settings, limits, backup location, results and redacted
+error messages remain selectable. Dates and decimal MB/s values use the selected
+language. The settings show Unlimited, Blocked (0), Disabled or All files where
+appropriate instead of empty fields or unexplained numeric conventions.
+
 A successful rclone exit alone does not make a preview ready. If final validation
 detects a changed configuration (for example after OAuth token renewal), the
 preview is recorded as failed with its observed counters and exit code retained.

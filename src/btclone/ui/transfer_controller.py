@@ -76,7 +76,7 @@ class TransferController:
             message = self.recovery.blocked_text()
         elif profile and profile.config_id != self.owner.remotes.config_id:
             message = self._(
-                "This profile belongs to another configuration. Select its original configuration through Tools > Configuration; details show the bound configuration UUID. It will not follow a same-named remote in this configuration."
+                "This profile belongs to another configuration. Select its original configuration through Tools > Configuration. It will not follow a same-named remote in this configuration."
             )
         else:
             run = next(
@@ -354,7 +354,9 @@ class TransferController:
             show_details(
                 self.owner.frame,
                 self._("Transfer details"),
-                profile_text(selected, self._) + "\n\n" + self._("Not run"),
+                profile_text(selected, self._, self.view.translation.language)
+                + "\n\n"
+                + self._("Not run"),
             )
 
     def context(self, event) -> None:

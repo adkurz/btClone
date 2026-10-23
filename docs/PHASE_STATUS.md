@@ -1,5 +1,28 @@
 # Phase status
 
+## Readable transfer review and history — 2026-10-23
+
+Transfer summaries now omit internal UUIDs and prioritize actual deletions and
+clearly marked preview estimates. Compact EN/DE wording retains paths, saved
+settings, limits, backups, measured counters and redacted diagnostics. Dates and
+decimal MB/s bandwidth use the selected language. Formatting lives in the focused
+`ui/transfer_text.py` module; native selection, labels, Cancel default and focus
+restoration remain intact. Persisted identities and execution authority are
+unchanged.
+
+Final documented quick verification passed **1,648 fast tests** and **97 selected
+tests**. Ruff lint/format, strict Pyright, rclone policy, **725** checked/compiled
+German messages, Bandit (zero medium/high findings) and `git diff --check` passed.
+The preceding wider selection passed 137 cases, including the real six-source/
+protection workflow, and failed four English display assertions. Replacing the
+ambiguous empty-filter text with No exclusions fixed those four unchanged tests;
+they are included in the final 97. Initial terminology failures and exact commands
+are recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+
+Full regression/coverage, dependency audit, fresh packaging, physical NVDA/JAWS,
+scaling/high contrast and live-provider acceptance were not rerun. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Reject linked storage files and SQLite sidecars (R4) — 2026-10-23
 
 Application storage now uses one non-following metadata observation per main

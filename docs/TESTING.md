@@ -42,6 +42,20 @@ NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
 
 ## Phase 9 transfers
 
+For readable review and history details:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfer_diagnostics.py tests/test_transfers_native.py tests/test_transfer_form_native.py tests/test_transfer_preview_native.py tests/test_transfer_restart.py tests/test_transfer_completion_native.py
+```
+
+EN/DE assertions check UUID omission, early actual deletion counts (including zero
+and unknown), separate preview estimates for copy/move/sync, retained filters,
+limits/backups/diagnostics and localized numbers/dates. Native review checks retain
+selectable read-only text, its preceding label, Cancel as the default and focus
+restoration. The real six-source/protection workflow still requires fresh review
+and permits no writes after cancellation. Physical NVDA/JAWS, packaged scaling/
+high-contrast and live-provider acceptance remain separate.
+
 For physical configuration-target protection (R2):
 
 ```powershell

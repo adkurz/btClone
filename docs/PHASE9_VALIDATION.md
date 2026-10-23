@@ -9,6 +9,52 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Readable transfer review and history — 2026-10-23
+
+Summaries omit internal UUIDs while models, stable binding and persisted records
+remain unchanged. Actual execution deletions appear near the top, including zero
+and unknown. Preview reports explicitly identify estimates without file changes
+and distinguish copy/move/sync effects. Compact EN/DE text retains resolved paths,
+configuration path, filters, concurrency, checksum choice, backup location,
+deletion/bandwidth limits, counters, localized timestamps, exit code and redacted
+diagnostics. Native review remains selectable and read-only with a preceding
+label, Cancel default and focus restoration.
+
+Final verification:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfer_diagnostics.py tests/test_transfer_form_native.py tests/test_transfers_native.py::test_native_selectable_review_has_cancel_default_and_restores_focus tests/test_transfers_native.py::test_native_recorded_errors_are_selectable_after_history_reopen
+git diff --check
+```
+
+The quick gate passed **1,648 fast tests** (47.29s) and **97 selected tests**
+(6.04s), with no skips. Ruff lint/format, strict Pyright (zero errors/warnings),
+rclone policy, **725** checked/compiled German messages and Bandit (zero medium/
+high findings) passed. Log: `target/transfer-review-final.log`. Babel extract,
+update, reviewed German translations, check and compile were run; active messages
+have no missing/fuzzy entries. Generated MO resources are present locally.
+
+The preceding wider selection documented in TESTING.md passed **137 cases** and
+failed **4 English display assertions** (286.63s). It included the real
+six-source/protection transfer workflow, preview cancellation, restart and
+completion checks. The four failures rejected Python's literal None, which had
+also become the English empty-filter label. The display now says No exclusions;
+the unchanged assertions passed in the final native form selection. This wording
+change did not repeat the wider real-transfer matrix. Log:
+`target/transfer-review-quick.log`.
+
+Earlier quick attempts stopped on the existing English/German terminology rules:
+English uses remote and German uses Verbindung. Both labels were corrected
+without changing those tests; the targeted localization/text run passed 35 cases.
+The initial sandbox uv attempt failed on interpreter-cache permissions; authorized
+host runs used the existing installed uv and isolated rclone fixtures.
+No installation, global PATH change or production data was involved.
+
+Final `git diff --check` passed. No new manual NVDA/JAWS, packaged build, scaling/
+high-contrast, live-cloud, full coverage or dependency-audit evidence is claimed.
+Historical acceptance gaps remain separate. Phase 9 remains implementation
+complete with acceptance pending; Phase 10 is not started.
+
 ## Physical configuration-target protection (R2) — 2026-10-23
 
 Transfer preflight now protects the approved configuration path and its verified

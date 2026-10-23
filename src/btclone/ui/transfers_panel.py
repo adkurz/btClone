@@ -1,195 +1,20 @@
-"""Native job and history lists with stable selection and selectable measured details."""
+"""Native job and history lists with stable selection and selectable details."""
 
-from collections.abc import Callable
 from datetime import datetime
 
 import wx
 from babel.numbers import format_decimal
 
-from btclone.domain.models import Issue
-from btclone.domain.transfers import (
-    TransferKind,
-    TransferProfile,
-    TransferRun,
-    TransferState,
-)
+from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
-from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import megabytes
-
-
-def state_text(state: TransferState, _: Callable[[str], str]) -> str:
-    return {
-        TransferState.PREVIEWING: _("Preparing preview"),
-        TransferState.REVIEW: _("Ready for review"),
-        TransferState.RUNNING: _("Running"),
-        TransferState.CANCELLING: _("Cancelling"),
-        TransferState.SUCCEEDED: _("Completed"),
-        TransferState.FAILED: _("Failed / partial results possible"),
-        TransferState.CANCELLED: _("Cancelled / partial results possible"),
-        TransferState.INTERRUPTED: _("Interrupted / review required"),
-    }[state]
-
-
-def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
-    """Expired dry-runs require another preview; they have no uncertain writes."""
-    if run.preview and run.state == TransferState.INTERRUPTED:
-        return _("New preview required")
-    return state_text(run.state, _)
-
-
-def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
-    """Keep failure details discoverable without announcing provider text."""
-    result = run_state_text(run, _)
-    if run.issue != Issue.NONE:
-        result += "\n" + issue_text(run.issue, _)
-    if run.state == TransferState.FAILED or run.diagnostics:
-        result += "\n" + _(
-            "Open Transfer > Details to review the recorded error messages."
-        )
-    return result
-
-
-def settings_text(p: TransferProfile, _: Callable[[str], str]) -> str:
-    def limit(value: int | None) -> str:
-        return str(value) if value is not None else _("rclone default")
-
-    return _(
-        "Include patterns: %(includes)s\nExclude patterns: %(excludes)s\nBandwidth limit (bytes/second; 0 is unlimited): %(bandwidth)s\nConcurrent file transfers: %(transfers)s\nConcurrent checks: %(checkers)s\nSync deletion limit: %(limit)s\nChecksum comparison: %(checksum)s\nBackup directory (empty disables version backups): %(backup)s\nBackup remote UUID: %(backup_id)s"
-    ) % {
-        "includes": "\n".join(p.includes),
-        "excludes": "\n".join(p.excludes),
-        "bandwidth": limit(p.bandwidth),
-        "transfers": limit(p.transfers),
-        "checkers": limit(p.checkers),
-        "limit": limit(p.max_delete),
-        "checksum": _("Yes") if p.checksum else _("No"),
-        "backup": p.backup.path if p.backup else "",
-        "backup_id": p.backup.remote_id if p.backup else "",
-    }
-
-
-def profile_text(p: TransferProfile, _: Callable[[str], str]) -> str:
-    return (
-        _(
-            "Profile: %(name)s\nConfiguration UUID: %(config)s\nOperation: %(operation)s\nSource directory: %(source)s\nSource remote UUID: %(source_id)s\nDestination directory: %(destination)s\nDestination remote UUID: %(destination_id)s"
-        )
-        % {
-            "name": p.name,
-            "config": p.config_id,
-            "operation": {
-                TransferKind.COPY: _("Copy"),
-                TransferKind.MOVE: _("Move"),
-                TransferKind.SYNC: _("One-way sync"),
-            }[p.kind],
-            "source": p.source.path,
-            "source_id": p.source.remote_id,
-            "destination": p.destination.path,
-            "destination_id": p.destination.remote_id,
-        }
-        + "\n\n"
-        + settings_text(p, _)
-    )
-
-
-def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
-    unknown = _("Unknown")
-    m, p = run.metrics, run.profile
-
-    def value(v):
-        return str(v) if v is not None else unknown
-
-    def amount(v: int | float | None) -> str:
-        return megabytes(v, language) if v is not None else unknown
-
-    result = _(
-        "Profile: %(profile)s\nState: %(state)s\nStarted: %(start)s\nFinished: %(end)s\nRun UUID: %(run)s\nConfiguration UUID: %(config)s"
-    ) % {
-        "profile": p.name,
-        "state": run_state_text(run, _),
-        "start": run.started_at,
-        "end": run.finished_at or unknown,
-        "run": run.run_id,
-        "config": p.config_id,
-    }
-    result += "\n" + _(
-        "Operation: %(operation)s\nDry-run: %(preview)s\nExit code: %(exit)s"
-    ) % {
-        "operation": {
-            TransferKind.COPY: _("Copy"),
-            TransferKind.MOVE: _("Move"),
-            TransferKind.SYNC: _("One-way sync"),
-        }[p.kind],
-        "preview": _("Yes") if run.preview else _("No"),
-        "exit": value(run.exit_code),
-    }
-    result += "\n\n" + _(
-        "Observed transferred (MB): %(bytes)s\nObserved total (MB): %(total)s\nSpeed (MB/s): %(speed)s\nETA seconds: %(eta)s\nCompleted file transfers: %(files)s\nChecks: %(checks)s\nErrors: %(errors)s\nObserved deletions: %(deletes)s"
-    ) % {
-        "bytes": amount(m.bytes),
-        "total": amount(m.total),
-        "speed": amount(m.speed),
-        "eta": value(m.eta),
-        "files": value(m.transfers),
-        "checks": value(m.checks),
-        "errors": value(m.errors),
-        "deletes": value(m.deletes),
-    }
-    if run.preview:
-        result += "\n\n" + _(
-            "Preview: new files %(added)s; differing files / possible overwrites %(changed)s; destination-only files %(removed)s; possible source removals %(source)s; comparison errors %(errors)s. Sync deletion limit: %(limit)s."
-        ) % {
-            "added": run.added,
-            "changed": run.changed,
-            "removed": run.removed,
-            "source": run.source_removals,
-            "errors": run.report_errors,
-            "limit": str(p.max_delete)
-            if p.max_delete is not None
-            else _("rclone default"),
-        }
-    result += "\n\n" + _(
-        "Source: %(source)s\nSource remote UUID: %(source_id)s\nDestination: %(destination)s\nDestination remote UUID: %(destination_id)s"
-    ) % {
-        "source": run.source or p.source.path,
-        "source_id": p.source.remote_id,
-        "destination": run.destination or p.destination.path,
-        "destination_id": p.destination.remote_id,
-    }
-    result += "\n" + _("Configuration file: %(path)s") % {"path": run.config_path}
-    result += "\n\n" + settings_text(p, _)
-    if run.issue != Issue.NONE:
-        result += "\n\n" + issue_text(run.issue, _)
-    if run.diagnostics:
-        result += "\n\n" + _(
-            "rclone error messages (sensitive details removed; original language):"
-        )
-        result += "\n" + "\n".join(run.diagnostics)
-    elif run.state == TransferState.FAILED:
-        result += "\n\n" + _("No detailed rclone error was recorded for this run.")
-    if run.diagnostics_truncated:
-        result += "\n" + _(
-            "Some error messages or message text were omitted because of the diagnostic limits."
-        )
-    return result
-
-
-def review_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
-    kind = {
-        TransferKind.COPY: _("Copy"),
-        TransferKind.MOVE: _("Move"),
-        TransferKind.SYNC: _("One-way sync"),
-    }[run.profile.kind]
-    return (
-        kind
-        + "\n\n"
-        + detail_text(run, _, language)
-        + "\n\n"
-        + _(
-            "Start this operation? Existing destination files may be overwritten. Move removes transferred source files; sync deletes destination-only files up to the configured limit. A dry-run is an estimate, not a transaction or snapshot: local and remote data may change before execution. Stop other writers. Cancellation cannot undo completed changes. No automatic retry is performed."
-        )
-    )
+from btclone.ui.transfer_text import detail_text as detail_text
+from btclone.ui.transfer_text import profile_text as profile_text
+from btclone.ui.transfer_text import review_text as review_text
+from btclone.ui.transfer_text import run_state_text
+from btclone.ui.transfer_text import run_status_text as run_status_text
+from btclone.ui.transfer_text import state_text as state_text
 
 
 class TransfersPanel(wx.Panel):

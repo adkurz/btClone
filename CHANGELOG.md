@@ -1,5 +1,15 @@
 # Changelog
 
+## Clarify transfer review and history details — 2026-10-23
+
+- Remove internal UUIDs from transfer summaries and put actual deletions and
+  expected preview changes ahead of supporting details.
+- Use compact English/German wording, readable dates, explicit empty/default
+  settings and decimal MB/s bandwidth. Preserve paths, limits, filters, backup
+  settings, measured counters and redacted error details.
+- Keep the selectable native review, Cancel default, focus restoration and
+  explicit fresh-preview/start safeguards.
+
 ## Reject linked storage leaves and SQLite sidecars (R4) — 2026-10-23
 
 - Inspect application storage files with one non-following metadata observation.
