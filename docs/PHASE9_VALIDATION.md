@@ -9,6 +9,94 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Local descendant junction containment (R1) — 2026-10-23
+
+The code review reproduced ordinary writes through an existing destination child
+junction and copying of private state through a source junction with
+`copy_links=true`. Existing endpoints and their ancestors had been checked, but
+not the complete local trees. The fix adds bounded read-only descendant validation
+at Save, preview/review, final execution and directly before the child launch.
+Contacted local backends with `copy_links`/`links` enabled or unrecognized values
+are refused without changing settings. Existing localized errors and native focus
+behavior are reused. [ADR 0009](adr/0009-transfers.md) records budgets and the
+independent-writer boundary; this is not a universal namespace lock.
+
+Verification commands are in [Testing](TESTING.md#phase-9-transfers).
+The final command, after retaining the final config check following tree scanning,
+was:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_local.py tests/test_transfer_safety.py tests/test_transfer_links_integration.py::test_local_backend_link_options_and_final_launch_check
+```
+
+It passed **1,539 fast tests** (49.72s), **50 selected tests** (95.69s), Ruff
+lint/format, strict Pyright, rclone policy, **715** checked/compiled German
+messages and Bandit (zero medium/high findings). Unit cases include valid false
+local options through alias/Crypt/chunker without links, cancellation/bounds and a
+configuration change during the final scan. The selected real process-boundary
+cases cover all six source/protection pairs. No skips/errors were reported.
+
+The native command `uv run --locked pytest -q --no-cov
+tests/test_transfer_save_native.py` completed with **11 passed, 1 failed**
+(208.87s). All six new real descendant-junction error/draft-retention steps had
+succeeded. The failure was the unchanged immediate table-focus assertion after
+the later storage-error edit for `explicit_path-encrypted-de`; Windows reported
+SetFocus error 87 and FindFocus returned None. The isolated exact node command
+`uv run --locked pytest -q --no-cov
+"tests/test_transfer_save_native.py::test_native_transfer_save_failure_correction_and_cancel[explicit_path-encrypted-de]"`
+passed **1 test** (19.77s). Neither the assertion nor production focus behavior
+was changed to obtain that result. The full native selection remains recorded
+as failed evidence, and the cause of this intermittent failure remains unresolved.
+
+The first sandbox invocation failed on uv interpreter-cache persistence. Its
+host rerun used a separate log because the failing sandbox shell still held the
+original log open. Initial focused unit feedback passed **122 tests** (3.17s).
+The broader first quick selection passed **1,532 fast tests** (46.45s), then
+finished with **134 passed, 6 failed** in its selected matrix (480.13s). Every new
+unsafe Save/preview/execute check passed. Each failure occurred afterward in the
+ordinary Move case following Copy to the same destination: its dry-run returned
+exit zero with an error record, so the existing report policy rejected review.
+An exact diagnostic case reproduced **1 failure** (22.15s).
+
+A separate real CLI probe compared the argument builder's AST with HEAD, proving
+the arguments were unchanged, and used identical disposable source/destination
+files. The installed rclone emitted `= same.txt` and `! same.txt` with exit code
+zero. The diagnostic probe passed **1 test** (2.22s); no actual move occurred and
+the source bytes survived. This additional pre-existing limitation (R5) is not
+claimed fixed by R1. The error-report guard was not weakened.
+
+The corrected R1 matrix keeps every unsafe-case assertion and gives each clean
+copy/move/sync operation an independent destination seeded with different bytes.
+It additionally requires the exact old bytes under each run's backup UUID and
+checks source removal for Move. This separates R1 containment/normal overwrite
+coverage from the independently recorded matched-Move report defect. The command
+`uv run --locked pytest -q --no-cov tests/test_transfer_links_integration.py::test_junctions_block_save_existing_preview_and_late_execution`
+passed **all 6 source/protection cases** (246.74s), with no skips/errors. The
+original failed selection remains recorded separately. The additional matched-Move
+behavior is consistent with the selected-version upstream
+[matched-file move logger](https://github.com/rclone/rclone/blob/v1.75.2/fs/sync/sync.go).
+
+The existing real sync/overwrite/backup/deletion-cap regression command
+`uv run --locked pytest -q --no-cov tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry`
+passed **1 test** (10.28s).
+
+Logs are `target/r1-unit-host.log`,
+`target/r1-check.log`, `target/r1-final-check.log`, `target/r1-native.log`,
+`target/r1-native-exact.log`, `target/r1-backup.log`,
+`target/r1-matrix-diagnostic.log`, `target/r1-matched-move-probe.log` and
+`target/r1-matrix-corrected.log`. The additional diagnostic probe is retained
+as ignored `target/r1_matched_move_probe.py`.
+
+Final Ruff lint/format and `git diff --check` passed. No commit was performed.
+
+No profile/history migration, protection/credential change, ACL rewrite or
+automatic retry is introduced. Review findings R2-R5 are separate work. Full
+coverage/regression, dependency audit, a fresh package, physical keyboard/NVDA/JAWS,
+scaling/high-contrast and live-account acceptance are not established by these
+focused checks. The earlier intermittent focus failure is not claimed resolved.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started.
+
 ## Effective backend roots and overlap correction — 2026-10-23
 
 The read-only review reproduced real copy/sync previews between different

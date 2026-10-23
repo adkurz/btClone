@@ -10,6 +10,7 @@ from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
+from transfer_link_helpers import junction
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
@@ -171,14 +172,22 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         retained(dialog, expected, Issue.TRANSFER_INPUT)
         assert not (yield from read_profiles())
         dialog.fields["source"].ChangeValue(str(state.backend))
+        with junction(
+            state.backend / "unsafe-transfer-link", state.config.repository.directory
+        ):
+            expected = dialog.collect()
+            click(dialog, wx.ID_OK)
+            yield lambda: not dialog.pending and len(errors) == 3
+            retained(dialog, expected, Issue.TRANSFER_INPUT)
+            assert not (yield from read_profiles())
         click(dialog, wx.ID_OK)
 
     try:
         assert drive(ui.create, create) == wx.ID_OK
-        assert len(drafts) == 1 and len(attempts) == 2
-        assert attempts[0].profile_id == attempts[1].profile_id
+        assert len(drafts) == 1 and len(attempts) == 3
+        assert len({attempt.profile_id for attempt in attempts}) == 1
         saved = state.read_on_worker(service.profiles)[0]
-        assert saved == attempts[1]
+        assert saved == attempts[2]
         frame.transfers.table.Select(0)
 
         def fail_store(profile):
@@ -193,7 +202,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
             dialog.kind.SetSelection(1)
             expected = dialog.collect()
             click(dialog, wx.ID_OK)
-            yield lambda: not dialog.pending and len(errors) == 3
+            yield lambda: not dialog.pending and len(errors) == 4
             retained(dialog, expected, Issue.STATE_STORAGE)
             assert (yield from read_profiles()) == (saved,)
             monkeypatch.setattr(service.store, "save", original_store)
@@ -213,7 +222,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
             dialog.fields["source"].ChangeValue(str(state.root / "missing-again"))
             expected = dialog.collect()
             click(dialog, wx.ID_OK)
-            yield lambda: not dialog.pending and len(errors) == 4
+            yield lambda: not dialog.pending and len(errors) == 5
             retained(dialog, expected, Issue.TRANSFER_INPUT)
             click(dialog, wx.ID_CANCEL)
 

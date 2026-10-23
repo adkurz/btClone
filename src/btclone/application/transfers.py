@@ -119,7 +119,7 @@ class TransferService:
         self.launching = True
         try:
             profile = self.profile(identity)
-            prepared = prepare(self.remotes, profile)
+            prepared = prepare(self.remotes, profile, self.cancel)
             return self._launch(profile, prepared, preview=True)
         finally:
             self.launching = False
@@ -143,7 +143,7 @@ class TransferService:
         self.launching = True
         try:
             profile = self.profile(run.profile.profile_id)
-            prepared = prepare(self.remotes, profile)
+            prepared = prepare(self.remotes, profile, self.cancel)
             if profile != run.profile or prepared != previous:
                 raise OperationError(Issue.TRANSFER_REVIEW)
             return self._launch(profile, prepared, preview=False)
@@ -166,7 +166,7 @@ class TransferService:
             config_path=prepared.context.binding.path,
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.
-        process = TransferProcess(prepared.context, run)
+        process = TransferProcess(prepared.context, run, prepared.local_roots)
         self.process = process
         try:
             process.start(

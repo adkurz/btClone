@@ -491,7 +491,7 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         service.profile("missing")
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute("missing", confirmed=True)
-    prepared = SimpleNamespace(context=SimpleNamespace())
+    prepared = SimpleNamespace(context=SimpleNamespace(), local_roots=())
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
     p = profile()
     service.save(p)

@@ -1,5 +1,6 @@
 """Untrusted remote graphs and stale identities cannot redirect transfers."""
 
+import threading
 from dataclasses import replace
 from types import SimpleNamespace
 from uuid import uuid4
@@ -41,7 +42,9 @@ def safety(workspace, monkeypatch):
         for name in ("webdav", "crypt", "alias", "chunker", "local", "sftp")
     )
     service = SimpleNamespace(
-        private_directory=workspace / "private", context=lambda b: b
+        private_directory=workspace / "private",
+        context=lambda b: b,
+        cancel=threading.Event(),
     )
     remotes = SimpleNamespace(
         snapshot=lambda: (binding, definitions, rows),
@@ -165,3 +168,20 @@ def test_nested_webdav_roots_and_wrappers_cannot_hide_overlap(safety, wrapper):
     )
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         prepare(remotes, profile)
+
+
+@pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker"])
+@pytest.mark.parametrize("option", ["copy_links", "links"])
+def test_local_link_options_are_checked_through_wrappers_even_without_links(
+    safety, wrapper, option
+):
+    remotes, p, definitions, rows, root = safety
+    definitions["first"] = {"type": "local", option: "true"}
+    definitions["wrapped"] = {"type": wrapper, "remote": "first:src"}
+    profile = replace(p, source=Endpoint("", rows[2].remote_id))
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)
+    definitions["first"][option] = "false"
+    prepared = prepare(remotes, profile)
+    assert prepared.source == "wrapped:"
+    assert prepared.local_roots == (str(root / "src"),)

@@ -12,6 +12,25 @@ shown only when the corresponding source, destination or backup location is
 again without changing the directory text. Profiles remain bound to their
 configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
+
+Local source, destination and backup trees must contain no junctions or other
+reparse points, including dangling links and links inside excluded subdirectories.
+Local backends reached through a named remote or wrapper must have `copy_links`
+and `links` disabled. The application refuses unsafe settings rather than changing
+your configuration. Correct the directory/settings and prepare a fresh preview.
+Inspection is read-only and limited to 250,000 entries, 4,096 pending directories,
+256 directory levels and a 30-second budget checked between metadata operations.
+If a tree cannot be checked within those bounds, choose smaller directory trees
+or correct access permissions. Source/destination/backup roots are checked again
+before launching rclone. Stop independent writers throughout the operation: these
+checks do not lock out another program that creates links during a running job.
+
+Known limitation: a Move preview can be refused when source files are already
+identical at the destination. The installed rclone can emit an error record for
+the skipped dry-run source deletion despite exit code zero. The application
+retains its conservative report-error guard and starts no move in that case.
+This limitation requires a separate correction; existing source files are preserved.
+
 WinFsp is not required for transfers. Existing mounts may keep running while
 profiles are saved and previews are prepared. After you confirm the transfer
 review, a running mount triggers an additional **Yes/No** warning, with **No**

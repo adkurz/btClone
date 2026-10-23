@@ -1,5 +1,44 @@
 # Phase status
 
+## Reject descendant links in local transfer trees (R1) — 2026-10-23
+
+Local transfer checks now inspect existing source/destination/backup descendants,
+including dangling or excluded links, and refuse link-following/materializing
+options on contacted local backends through wrappers. Save, preview/review and
+final execution use bounded worker scans; the actual child launch rechecks local
+roots under the executable lease before the final configuration observation.
+Independent writers must remain stopped; this is not a namespace lock. No config,
+profile/history migration, credential policy, ACL rewrite, new UI string or
+automatic restart is introduced. Existing EN/DE selectable errors are reused.
+
+The final documented quick selection passed **1,539 fast tests** and **50 selected
+tests**, including all six source/protection pairs at the actual process boundary.
+Ruff lint/format, strict Pyright, rclone policy, **715** checked/compiled German
+messages and Bandit (zero medium/high findings) passed. The real copy/move/sync
+matrix passed **6 source/protection cases** (246.74s), including exact old-byte
+version backups and source removal for Move. The existing real sync/backup/
+deletion-cap test passed **1 test** (10.28s). Commands and separate initial failed
+evidence are recorded in [Phase 9 evidence](PHASE9_VALIDATION.md).
+
+The native save/correction selection completed with **11 passed, 1 failed**. The
+failure was immediate focus restoration after the storage-error edit workflow
+for `explicit_path-encrypted-de`: Windows SetFocus returned error 87 and
+FindFocus was None. Its new real-junction rejection and draft-retention steps
+had succeeded. The isolated identical node passed **1 test** with unchanged
+assertions. The original failure remains evidence; no focus retries or weaker
+assertions were added, and the earlier intermittent focus defect is not claimed
+resolved. Sandbox uv-cache denial required authorized host checks.
+
+The broader initial matrix also exposed a pre-existing matched-destination Move
+dry-run report defect (R5), reproduced with the unchanged HEAD argument builder.
+It remains separate work; no report-error guard was weakened. See the retained
+failed evidence and independent overwrite/backup cases in the Phase 9 report.
+
+Review findings R2-R5, full coverage/regression, dependency audit, fresh packaging,
+physical keyboard/NVDA/JAWS, scaling/high-contrast and live-provider acceptance
+remain separate work. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started.
+
 ## Reject overlapping backend roots — 2026-10-23
 
 The Phase 9 review reproduced a sync preview that treated WebDAV `/parent/`

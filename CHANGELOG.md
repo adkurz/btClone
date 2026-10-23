@@ -1,5 +1,16 @@
 # Changelog
 
+## Reject links inside local transfer trees — 2026-10-23
+
+- Check descendants of local source, destination and backup directories before
+  saving, previewing and executing, and recheck at the actual child launch.
+  Refuse existing junctions/reparse points, including dangling and excluded links.
+- Refuse `copy_links` and `links` on contacted local backends, including those
+  reached through wrappers, without rewriting configurations or saved profiles.
+- Bound read-only inspection and cancellation on the worker; preserve ordinary
+  copy/move/sync, backups, native English/German errors and explicit review.
+  Independent writers must remain stopped; validation is not a namespace lock.
+
 ## Reject transfers between overlapping remote roots — 2026-10-23
 
 - Include configured WebDAV URL directories in source/destination/backup overlap

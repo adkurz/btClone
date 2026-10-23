@@ -26,6 +26,7 @@ from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_diagnostics import retain, retain_unstructured
+from btclone.infrastructure.transfer_local import validate_trees
 
 
 def metrics(raw: dict[str, Any]) -> TransferMetrics:
@@ -112,8 +113,14 @@ class TransferProcess:
     It cannot undo already committed remote writes. Only redacted errors survive.
     """
 
-    def __init__(self, context: LaunchContext, run: TransferRun) -> None:
+    def __init__(
+        self,
+        context: LaunchContext,
+        run: TransferRun,
+        local_roots: tuple[str, ...] = (),
+    ) -> None:
         self.context, self.run = context, run
+        self.local_roots = local_roots
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
@@ -128,6 +135,7 @@ class TransferProcess:
         with verified_executable(self.context, cancel) as executable:
             if cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
+            validate_trees(self.local_roots, cancel)
             if (
                 observe(Path(self.context.binding.path))
                 != self.context.binding.observation

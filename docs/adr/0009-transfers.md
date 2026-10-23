@@ -110,6 +110,28 @@ application/configuration storage are refused. Avoid simultaneous changes to the
 same files through mounts; independent external writers must be stopped;
 application locks do not coordinate arbitrary independent rclone processes.
 
+R1 correction (2026-10-23): local containment validation also inspects all existing
+descendants of resolved source, destination and backup roots. A root/ancestor-only
+check had allowed a destination child junction to redirect ordinary writes and a
+local backend with `copy_links=true` to copy protected state. Reject every observed
+reparse point without following it, including dangling links and subtrees excluded
+by transfer filters. Contacted local backends must leave both `copy_links` and
+`links` disabled; true or unrecognized Boolean values are refused, including
+through alias/Crypt/chunker chains. Other backend settings remain unchanged.
+
+One scan shares a 250,000-entry budget, at most 4,096 pending directories, 256
+directory levels and a 30-second deadline across all local roots. Check cancellation
+and time between native metadata operations; an individual OS call is not made
+interruptible by this deadline. Unreadable/changed/excessive trees fail closed with
+the existing localized input error. Missing destination/backup roots remain valid.
+No file data, new files, ACL changes, background watcher or persisted scan result
+is needed. Save, preview, review validation and execution use these checks; the
+process adapter additionally rechecks memory-only resolved roots under the held
+executable, before the final configuration observation and Popen. The scan is an observation,
+not a filesystem namespace lock or a promise against links planted by independent
+writers while rclone runs. Such writers must remain stopped; no automatic retry
+or ongoing kill-and-repair policy is added.
+
 Transfer collision checks compare effective storage paths, including the configured
 WebDAV URL directory, rather than treating a hash of all backend options as a
 resource identity. Host spelling, URL-escaped path components and directory

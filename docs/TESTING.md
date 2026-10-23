@@ -2,6 +2,27 @@
 
 ## Phase 9 transfers
 
+For local descendant junction containment (R1):
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_local.py tests/test_transfer_safety.py tests/test_transfers.py tests/test_transfer_completion.py tests/test_transfer_mounts.py tests/test_transfer_links_integration.py tests/test_transfers_integration.py::test_real_transfer_matrix
+uv run --locked pytest -q --no-cov tests/test_transfer_save_native.py
+```
+
+Real directory junctions require no file-symlink privilege. All six source/protection
+pairs cover source/destination/backup descendants, copy/move/sync, unsafe Save and
+existing-profile preview rejection, links introduced after review, local settings
+through wrappers and links introduced after application preflight immediately
+before the real process adapter. Unsafe cases preserve payloads/config bytes and
+start no transfer child. Clean operations still copy exact bytes, move source files
+and use backups. Unit cases cover dangling links, unreadable/changing trees,
+cancellation/closed enumerators and entry/queue/depth/time limits. Native EN/DE
+save-error cases retain the same editable draft and profile identity across a real
+descendant-junction error, then save after removing only the fixture link.
+Physical screen-reader/package/full-gate acceptance remains separate. These tests
+do not establish containment against independent writers planting links during
+an already running transfer; users must keep those writers stopped.
+
 For effective remote-root collision checks:
 
 ```powershell

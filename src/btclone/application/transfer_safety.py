@@ -1,5 +1,6 @@
 """Read-only transfer preflight, wrapper trust and conservative collision checks."""
 
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from btclone.domain.remotes import remote_name
 from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
 from btclone.domain.transfers import Endpoint, TransferProfile
 from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.transfer_local import require_local_options, validate_trees
 
 
 @dataclass(frozen=True)
@@ -20,6 +22,7 @@ class PreparedTransfer:
     source: str
     destination: str
     backup: str
+    local_roots: tuple[str, ...] = ()
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
@@ -42,7 +45,11 @@ def local_path(value: str, protected: tuple[str, ...]) -> str:
         raise OperationError(Issue.TRANSFER_INPUT) from exc
 
 
-def prepare(remotes: RemoteService, profile: TransferProfile) -> PreparedTransfer:
+def prepare(
+    remotes: RemoteService,
+    profile: TransferProfile,
+    cancel: threading.Event | None = None,
+) -> PreparedTransfer:
     """Validate identity/trust before either dry-run or any mutating child launch."""
     binding, definitions, rows = remotes.snapshot()
     if profile.config_id != binding.config_id:
@@ -55,12 +62,18 @@ def prepare(remotes: RemoteService, profile: TransferProfile) -> PreparedTransfe
         str(remotes.repository.directory),
         str(remotes.service.private_directory),
     )
+    local_roots: list[str] = []
+
+    def local(value: str) -> StoragePath:
+        path = local_path(value, protected)
+        local_roots.append(path)
+        return StoragePath("local", "", path)
 
     def endpoint(endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
         if not endpoint.remote_id:
             return (
                 endpoint.path,
-                StoragePath("local", "", local_path(endpoint.path, protected)),
+                local(endpoint.path),
                 False,
             )
         remote = next((r for r in rows if r.remote_id == endpoint.remote_id), None)
@@ -82,10 +95,9 @@ def prepare(remotes: RemoteService, profile: TransferProfile) -> PreparedTransfe
             if fields["type"] in {"crypt", "chunker", "alias"}:
                 target = fields["remote"]
                 if graph.edges[node] is None:
-                    local = local_path(str(Path(target) / suffix), protected)
                     return (
                         name + ":" + endpoint.path,
-                        StoragePath("local", "", local),
+                        local(str(Path(target) / suffix)),
                         transformed,
                     )
                 suffix = "/".join(
@@ -95,12 +107,13 @@ def prepare(remotes: RemoteService, profile: TransferProfile) -> PreparedTransfe
                 )
         terminal = definitions[lineage[-1]]
         if terminal["type"] == "local":
+            require_local_options(terminal)
             path = Path(suffix)
             if not path.is_absolute():
                 path = Path(binding.cwd) / path
             return (
                 name + ":" + endpoint.path,
-                StoragePath("local", "", local_path(str(path), protected)),
+                local(str(path)),
                 transformed,
             )
         return name + ":" + endpoint.path, remote_path(terminal, suffix), transformed
@@ -121,9 +134,13 @@ def prepare(remotes: RemoteService, profile: TransferProfile) -> PreparedTransfe
         raise OperationError(Issue.TRANSFER_INPUT)
     if observe(Path(binding.path)) != binding.observation:
         raise OperationError(Issue.CONFIG_CONFLICT)
+    validate_trees(
+        tuple(local_roots), cancel if cancel is not None else remotes.service.cancel
+    )
     return PreparedTransfer(
         remotes.service.context(binding),
         source[0],
         destination[0],
         backup[0] if backup else "",
+        tuple(dict.fromkeys(local_roots)),
     )
