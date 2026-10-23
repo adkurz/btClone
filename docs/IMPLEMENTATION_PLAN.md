@@ -1050,6 +1050,8 @@ started by this implementation.
   Preview summaries describe planned size/files and source removals with future
   wording; omit runtime speed/ETA and completed-transfer counters from previews.
   Actual transfers retain measured progress and completion results.
+  Omit process exit codes from the review window; keep actionable errors visible
+  and retain exit codes in history and internal failure detection.
   A validated preview shows Ready to transfer; explicit start consent remains
   required. Retain paths, limits, settings, measured results and error details in
   compact English/German text with native selection and safe defaults.

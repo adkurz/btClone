@@ -53,6 +53,8 @@ section (including zero and unknown), Ready to transfer after validated preview,
 separate preview estimates for copy/move/sync, future wording for planned work,
 no preview runtime speed/ETA or completed-transfer labels, retained actual metrics
 and unknown totals, retained filters,
+review without exit-code lines (including zero/unknown/nonzero codes), retained
+error messages and history codes,
 limits/backups/diagnostics and localized numbers/dates. Native review checks retain
 selectable read-only text, its preceding label, Cancel as the default and focus
 restoration. The real six-source/protection workflow still requires fresh review

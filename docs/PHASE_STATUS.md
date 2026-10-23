@@ -1,5 +1,21 @@
 # Phase status
 
+## Omit process exit codes from transfer review — 2026-10-23
+
+The transfer review window now omits the exit-code line in EN/DE. Typed errors,
+redacted diagnostics and diagnostic-limit notices remain visible. History details,
+stored codes, failure detection, explicit start consent, native selection and
+focus behavior are unchanged.
+
+Quick verification passed **1,660 fast tests** and **87 selected tests**, including
+native review/error dialogs and zero/unknown/nonzero code cases. Ruff lint/format,
+strict Pyright, rclone policy, **727** checked/compiled German messages, Bandit
+(zero medium/high findings) and `git diff --check` passed. See
+[Phase 9 verification](PHASE9_VALIDATION.md) for commands and scope.
+Full regression/coverage, dependency audit, packaging, the real-transfer matrix,
+physical NVDA/JAWS and live-provider acceptance were not rerun. Phase 9 remains
+**Implementation complete — acceptance pending**.
+
 ## Describe preview work as planned transfers — 2026-10-23
 
 Preview details/review now show planned size and file count with To transfer /

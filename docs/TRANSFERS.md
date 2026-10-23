@@ -83,7 +83,9 @@ again always creates a fresh preview, including after cancellation or failure.
 The review and history details use compact English/German summaries without
 internal UUIDs. Deletion counts close the corresponding file-count section.
 After successful preview validation the state is **Ready to transfer**; starting
-still requires your confirmation. Preview deletions are estimates; no files have
+still requires your confirmation. The review window omits the process exit code;
+errors remain visible, and history details retain the code for diagnosis.
+Preview deletions are estimates; no files have
 been changed by the preview. Preview summaries show **To transfer** and
 **Files to transfer**; new and differing files determine the planned file count.
 Speed and remaining time are omitted from preview details. Comparison counts and

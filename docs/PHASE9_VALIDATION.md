@@ -9,6 +9,29 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: omit exit codes from review — 2026-10-23
+
+Review omits its process exit-code line for all values, including zero, unknown
+and nonzero codes. Existing error messages, redacted diagnostics and clipping
+notices remain visible. History details retain codes; persistence, process
+failure detection, explicit start consent and native controls are unchanged.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text.py tests/test_transfer_metrics.py tests/test_transfer_diagnostics.py tests/test_transfers_native.py::test_native_selectable_review_has_cancel_default_and_restores_focus tests/test_transfers_native.py::test_native_recorded_errors_are_selectable_after_history_reopen
+git diff --check
+```
+
+The quick gate passed **1,660 fast tests** (49.40s) and **87 selected tests**
+(1.31s), without skips. Ruff lint/format, strict Pyright, rclone policy, **727**
+checked/compiled German messages and Bandit (zero medium/high findings) passed.
+Babel extract/update/check/compile were run with reviewed translations and no
+active fuzzy messages. Log: `target/transfer-review-exit-code.log`. EN/DE cases
+verify review omission, retained errors/history codes, selectable native
+read-only content, Cancel default and focus restoration.
+Full regression/coverage, dependency audit, packaging, the real-transfer matrix,
+physical NVDA/JAWS and live-provider acceptance were not rerun. Phase 9 remains
+implementation complete with acceptance pending.
+
 ## Follow-up: planned preview work — 2026-10-23
 
 Preview details/review use To transfer / Zu übertragen for reported total size,

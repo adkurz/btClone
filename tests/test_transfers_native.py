@@ -322,10 +322,13 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
     monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
     from test_transfers import run
 
-    reviewed = run(state=TransferState.REVIEW)
+    reviewed = run(state=TransferState.REVIEW, exit_code=0)
     message = review_text(reviewed, _, Translation(language).language)
     assert reviewed.run_id not in message and reviewed.profile.config_id not in message
     assert _("Ready to transfer") in message
+    assert (
+        "Rückgabecode:" if language == Language.GERMAN else "Exit code:"
+    ) not in message
     assert (
         "Zu übertragen:" if language == Language.GERMAN else "To transfer:"
     ) in message

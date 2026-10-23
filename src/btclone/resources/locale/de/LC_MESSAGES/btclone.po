@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 19:26+0200\n"
+"POT-Creation-Date: 2026-10-23 19:31+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -915,7 +915,7 @@ msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
 #: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/transfer_preview.py:37 ui/transfer_preview.py:73 ui/transfer_text.py:123
+#: ui/transfer_preview.py:37 ui/transfer_preview.py:73 ui/transfer_text.py:129
 #: ui/transfers_panel.py:130
 msgid "Unknown"
 msgstr "Unbekannt"
@@ -4442,7 +4442,7 @@ msgstr ""
 "Zielverzeichnis: %(destination)s\n"
 "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:144
+#: ui/transfer_text.py:150
 #, python-format
 msgid ""
 "Profile: %(profile)s · %(operation)s\n"
@@ -4451,21 +4451,21 @@ msgstr ""
 "Profil: %(profile)s · %(operation)s\n"
 "Status: %(state)s"
 
-#: ui/transfer_text.py:152
+#: ui/transfer_text.py:158
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:153
+#: ui/transfer_text.py:159
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:157
+#: ui/transfer_text.py:163
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:161
+#: ui/transfer_text.py:167
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -4482,12 +4482,12 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:175
+#: ui/transfer_text.py:181
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:180
+#: ui/transfer_text.py:186
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4496,7 +4496,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:189
+#: ui/transfer_text.py:195
 #, python-format
 msgid ""
 "To transfer: %(total)s MB\n"
@@ -4507,7 +4507,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:201
+#: ui/transfer_text.py:207
 #, python-format
 msgid ""
 "Transferred: %(bytes)s MB of %(total)s MB\n"
@@ -4519,30 +4519,33 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:218
+#: ui/transfer_text.py:223
 #, python-format
 msgid ""
 "Started: %(start)s\n"
 "Finished: %(end)s\n"
-"Configuration file: %(path)s\n"
-"Exit code: %(exit)s"
+"Configuration file: %(path)s"
 msgstr ""
 "Gestartet: %(start)s\n"
 "Beendet: %(end)s\n"
-"Konfigurationsdatei: %(path)s\n"
-"Rückgabecode: %(exit)s"
+"Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:229
+#: ui/transfer_text.py:230
+#, python-format
+msgid "Exit code: %(exit)s"
+msgstr "Rückgabecode: %(exit)s"
+
+#: ui/transfer_text.py:234
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr "rclone-Fehlermeldungen (sensible Angaben entfernt; Originalsprache):"
 
-#: ui/transfer_text.py:234
+#: ui/transfer_text.py:239
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
 "aufgezeichnet."
 
-#: ui/transfer_text.py:238
+#: ui/transfer_text.py:243
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
@@ -4550,7 +4553,7 @@ msgstr ""
 "Einige Fehlermeldungen oder Teile davon wurden wegen der "
 "Diagnosebegrenzungen ausgelassen."
 
-#: ui/transfer_text.py:249
+#: ui/transfer_text.py:254
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"

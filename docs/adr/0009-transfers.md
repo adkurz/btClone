@@ -213,7 +213,9 @@ confirmation remains mandatory. Preview counts are explicitly
 identified as estimates without completed file changes, including the difference
 between destination-only files and expected sync deletions. Compact EN/DE text
 retains resolved source/destination paths, configuration path, settings, counters,
-limits, timestamps, exit code and bounded redacted diagnostics. Backup paths on
+limits, timestamps and bounded redacted diagnostics. Exit codes remain in history
+details and internal failure detection, while review omits that technical line.
+Errors remain visible in review. Backup paths on
 remotes explicitly use the destination remote. Unknown values remain unknown.
 Native selection, keyboard/focus behavior and conservative confirmation defaults
 remain required; the presentation does not grant execution authority.

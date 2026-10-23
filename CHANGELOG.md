@@ -1,5 +1,11 @@
 # Changelog
 
+## Omit process exit codes from transfer review — 2026-10-23
+
+- Remove the exit-code line from the transfer review window in English/German.
+- Preserve error messages, redacted diagnostics and exit codes in history details;
+  process failure detection and explicit start consent remain unchanged.
+
 ## Describe preview work as planned transfers — 2026-10-23
 
 - Remove runtime speed and remaining time from preview details and review.

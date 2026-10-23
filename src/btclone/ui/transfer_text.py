@@ -118,8 +118,14 @@ def profile_text(
     )
 
 
-def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
-    """Keep deletion counts at the end of the corresponding file summary."""
+def detail_text(
+    run: TransferRun,
+    _: Callable[[str], str],
+    language: str = "en",
+    *,
+    show_exit_code: bool = True,
+) -> str:
+    """Keep history diagnostics while allowing review to omit process exit codes."""
     unknown = _("Unknown")
     m, p = run.metrics, run.profile
 
@@ -213,17 +219,16 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
             + deletions
         )
     sections.append(settings_text(p, _, language))
-    sections.append(
-        _(
-            "Started: %(start)s\nFinished: %(end)s\nConfiguration file: %(path)s\nExit code: %(exit)s"
-        )
-        % {
-            "start": timestamp(run.started_at),
-            "end": timestamp(run.finished_at),
-            "path": run.config_path or unknown,
-            "exit": value(run.exit_code),
-        }
-    )
+    timing = _(
+        "Started: %(start)s\nFinished: %(end)s\nConfiguration file: %(path)s"
+    ) % {
+        "start": timestamp(run.started_at),
+        "end": timestamp(run.finished_at),
+        "path": run.config_path or unknown,
+    }
+    if show_exit_code:
+        timing += "\n" + _("Exit code: %(exit)s") % {"exit": value(run.exit_code)}
+    sections.append(timing)
     if run.diagnostics:
         sections.append(
             _("rclone error messages (sensitive details removed; original language):")
@@ -243,7 +248,7 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
 
 def review_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
     return (
-        detail_text(run, _, language)
+        detail_text(run, _, language, show_exit_code=False)
         + "\n\n"
         + _(
             "Start this operation? Existing destination files may be overwritten. Move removes transferred source files; sync deletes destination-only files up to the configured limit. A preview is an estimate: files may change before starting. Stop other writers. Cancelling cannot undo completed changes. Failed transfers are not retried automatically."

@@ -50,7 +50,9 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
         "Speed: 0.5 MB/s; remaining time: 7 seconds\nCompleted files: 3"
     )
     assert expected in text
-    assert text in review_text(measured, translation.gettext, translation.language)
+    assert detail_text(
+        measured, translation.gettext, translation.language, show_exit_code=False
+    ) in review_text(measured, translation.gettext, translation.language)
     assert measured.metrics == metrics
     unknown = detail_text(run(preview=False), translation.gettext, translation.language)
     expected_unknown = (

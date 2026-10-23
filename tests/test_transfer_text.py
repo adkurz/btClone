@@ -14,12 +14,43 @@ from btclone.domain.transfers import (
     TransferState,
 )
 from btclone.infrastructure.localization import Translation
+from btclone.ui.messages import issue_text
 from btclone.ui.transfer_text import (
     detail_text,
     profile_text,
     review_text,
     settings_text,
 )
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("exit_code", [None, 0, 9])
+def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_code):
+    translation = Translation(language)
+    _ = translation.gettext
+    failed = run(
+        state=TransferState.FAILED,
+        issue=Issue.TRANSFER_FAILED,
+        exit_code=exit_code,
+        diagnostics=("Failed to copy: 423 Locked",),
+        diagnostics_truncated=True,
+    )
+    review = review_text(failed, _, translation.language)
+    history = detail_text(failed, _, translation.language)
+    label = "Rückgabecode:" if language == Language.GERMAN else "Exit code:"
+    assert label not in review
+    expected_code = _("Unknown") if exit_code is None else str(exit_code)
+    assert f"{label} {expected_code}" in history
+    for text in (review, history):
+        assert issue_text(failed.issue, _) in text
+        assert failed.diagnostics[0] in text
+        assert (
+            _(
+                "Some error messages or message text were omitted because of the diagnostic limits."
+            )
+            in text
+        )
+    assert failed.exit_code == exit_code
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
