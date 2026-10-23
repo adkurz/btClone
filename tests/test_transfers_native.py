@@ -325,6 +325,19 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
     reviewed = run(state=TransferState.REVIEW)
     message = review_text(reviewed, _, Translation(language).language)
     assert reviewed.run_id not in message and reviewed.profile.config_id not in message
+    assert _("Ready to transfer") in message
+    changes_section = next(
+        section
+        for section in message.split("\n\n")
+        if section.startswith(
+            "Erwartete Änderungen"
+            if language == Language.GERMAN
+            else "Expected changes"
+        )
+    )
+    assert changes_section.endswith(
+        _("Reported deletions (preview): %(deletes)s") % {"deletes": _("Unknown")}
+    )
     try:
         assert (
             confirm_transfer(parent, _("Review and start transfer"), message, _)

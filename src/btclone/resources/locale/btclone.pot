@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 17:33+0200\n"
+"POT-Creation-Date: 2026-10-23 19:06+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3452,7 +3452,7 @@ msgid "Preparing preview"
 msgstr ""
 
 #: ui/transfer_text.py:22
-msgid "Ready for review"
+msgid "Ready to transfer"
 msgstr ""
 
 #: ui/transfer_text.py:23
@@ -3561,17 +3561,17 @@ msgstr ""
 msgid "Preview only — no files have been changed."
 msgstr ""
 
-#: ui/transfer_text.py:154
+#: ui/transfer_text.py:153
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr ""
 
-#: ui/transfer_text.py:159
+#: ui/transfer_text.py:157
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr ""
 
-#: ui/transfer_text.py:164
+#: ui/transfer_text.py:161
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -3582,19 +3582,19 @@ msgid ""
 "Comparison errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:176
+#: ui/transfer_text.py:175
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr ""
 
-#: ui/transfer_text.py:181
+#: ui/transfer_text.py:180
 #, python-format
 msgid ""
 "Source: %(source)s\n"
 "Destination: %(destination)s"
 msgstr ""
 
-#: ui/transfer_text.py:189
+#: ui/transfer_text.py:188
 #, python-format
 msgid ""
 "Transferred: %(bytes)s MB of %(total)s MB\n"

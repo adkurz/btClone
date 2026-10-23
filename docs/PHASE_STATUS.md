@@ -1,5 +1,22 @@
 # Phase status
 
+## Refine transfer readiness and deletion placement — 2026-10-23
+
+Deletion counters now close the corresponding file-count section: estimated
+changes for previews and completed-file metrics for actual runs. Validated
+previews display Ready to transfer / Bereit zur Übertragung. This changes display
+text only; explicit start confirmation, review expiry, persisted states, counters,
+native selection and focus behavior remain intact.
+
+The documented quick gate passed **1,648 fast tests** and **56 selected tests**,
+including native EN/DE review, saved-limit and context-menu cases. Ruff lint/
+format, strict Pyright, rclone policy, **725** checked/compiled German messages,
+Bandit (zero medium/high findings) and `git diff --check` passed. Commands and
+evidence are in [Phase 9 verification](PHASE9_VALIDATION.md).
+Full regression/coverage, dependency audit, new real-transfer matrix, packaging,
+physical NVDA/JAWS and live-provider acceptance were not rerun. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Readable transfer review and history — 2026-10-23
 
 Transfer summaries now omit internal UUIDs and prioritize actual deletions and

@@ -19,7 +19,7 @@ from btclone.ui.transfer_metrics import megabytes
 def state_text(state: TransferState, _: Callable[[str], str]) -> str:
     return {
         TransferState.PREVIEWING: _("Preparing preview"),
-        TransferState.REVIEW: _("Ready for review"),
+        TransferState.REVIEW: _("Ready to transfer"),
         TransferState.RUNNING: _("Running"),
         TransferState.CANCELLING: _("Cancelling"),
         TransferState.SUCCEEDED: _("Completed"),
@@ -119,7 +119,7 @@ def profile_text(
 
 
 def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
-    """Put observed deletions and estimated changes before supporting details."""
+    """Keep deletion counts at the end of the corresponding file summary."""
     unknown = _("Unknown")
     m, p = run.metrics, run.profile
 
@@ -150,14 +150,11 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
     ]
     if run.preview:
         sections.append(_("Preview only — no files have been changed."))
-        sections.append(
-            _("Reported deletions (preview): %(deletes)s")
-            % {"deletes": value(m.deletes)}
-        )
+        deletions = _("Reported deletions (preview): %(deletes)s") % {
+            "deletes": value(m.deletes)
+        }
     else:
-        sections.append(
-            _("Actual deletions: %(deletes)s") % {"deletes": value(m.deletes)}
-        )
+        deletions = _("Actual deletions: %(deletes)s") % {"deletes": value(m.deletes)}
     if run.preview:
         sections.append(
             _(
@@ -171,6 +168,8 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
                 "source": run.source_removals,
                 "errors": run.report_errors,
             }
+            + "\n"
+            + deletions
         )
     sections.append(
         _("Sync deletion limit: %(limit)s") % {"limit": deletion_limit(p.max_delete, _)}
@@ -197,6 +196,7 @@ def detail_text(run: TransferRun, _: Callable[[str], str], language: str = "en")
             "checks": value(m.checks),
             "errors": value(m.errors),
         }
+        + ("\n" + deletions if not run.preview else "")
     )
     sections.append(settings_text(p, _, language))
     sections.append(

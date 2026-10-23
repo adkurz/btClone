@@ -1,5 +1,12 @@
 # Changelog
 
+## Refine transfer readiness and deletion placement — 2026-10-23
+
+- Show Ready to transfer / Bereit zur Übertragung after a validated preview.
+  Starting still requires explicit confirmation.
+- Move deletion counts to the end of the corresponding file-count section in
+  preview reviews and execution details, retaining estimate/actual distinctions.
+
 ## Clarify transfer review and history details — 2026-10-23
 
 - Remove internal UUIDs from transfer summaries and put actual deletions and

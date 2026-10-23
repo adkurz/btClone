@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 17:33+0200\n"
+"POT-Creation-Date: 2026-10-23 19:06+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4331,8 +4331,8 @@ msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
 #: ui/transfer_text.py:22
-msgid "Ready for review"
-msgstr "Bereit zur Prüfung"
+msgid "Ready to transfer"
+msgstr "Bereit zur Übertragung"
 
 #: ui/transfer_text.py:23
 msgid "Running"
@@ -4455,17 +4455,17 @@ msgstr ""
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:154
+#: ui/transfer_text.py:153
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:159
+#: ui/transfer_text.py:157
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:164
+#: ui/transfer_text.py:161
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -4482,12 +4482,12 @@ msgstr ""
 "Entfernte Dateien an der Quelle: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:176
+#: ui/transfer_text.py:175
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:181
+#: ui/transfer_text.py:180
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4496,7 +4496,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:189
+#: ui/transfer_text.py:188
 #, python-format
 msgid ""
 "Transferred: %(bytes)s MB of %(total)s MB\n"
@@ -5041,3 +5041,6 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "Configuration file: %(path)s"
 #~ msgstr "Konfigurationsdatei: %(path)s"
+
+#~ msgid "Ready for review"
+#~ msgstr "Bereit zur Prüfung"

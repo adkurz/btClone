@@ -81,8 +81,10 @@ Cancelling either dialog never starts a transfer. Choosing **Review and start**
 again always creates a fresh preview, including after cancellation or failure.
 
 The review and history details use compact English/German summaries without
-internal UUIDs. Deletion counts and expected changes come first. Preview deletions
-are estimates; no files have been changed by the preview. Execution details show
+internal UUIDs. Deletion counts close the corresponding file-count section.
+After successful preview validation the state is **Ready to transfer**; starting
+still requires your confirmation. Preview deletions are estimates; no files have
+been changed by the preview. Execution details show
 actual observed deletions, including an explicit unknown value when unavailable.
 Source/destination paths, settings, limits, backup location, results and redacted
 error messages remain selectable. Dates and decimal MB/s values use the selected

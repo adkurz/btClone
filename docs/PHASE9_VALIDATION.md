@@ -9,6 +9,33 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: deletion placement and ready state — 2026-10-23
+
+The user's follow-up places the deletion counter at the end of the next file
+summary section. Preview reports append their counter after expected file changes;
+actual runs append observed deletions after completed-file metrics. Zero and
+unknown values, estimate/actual distinctions and all existing information remain.
+The REVIEW state now displays Ready to transfer / Bereit zur Übertragung.
+Persisted state and mandatory explicit start consent are unchanged.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_text.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers_native.py::test_native_selectable_review_has_cancel_default_and_restores_focus tests/test_transfers_native.py::test_native_transfer_form_labels_saved_values_and_review tests/test_transfers_native.py::test_native_transfer_context_parity_and_empty_space
+git diff --check
+```
+
+The quick gate passed **1,648 fast tests** (47.63s) and **56 selected tests**
+(2.60s), without skips. Ruff lint/format, strict Pyright, rclone policy, **725**
+validated/compiled German messages and Bandit (zero medium/high findings) passed.
+Babel extract/update/check/compile were run and the changed German caption was
+reviewed without fuzzy carry-over. Log: `target/transfer-review-followup.log`.
+Native EN/DE cases retain selectable read-only content, a preceding label, Cancel
+default, focus restoration, saved deletion-limit values and context-menu parity.
+
+This display-only follow-up did not rerun the full regression/coverage gate,
+dependency audit, real-transfer matrix, packaged build, physical NVDA/JAWS or
+live-provider acceptance. Prior evidence below retains its original scope.
+Phase 9 remains implementation complete with acceptance pending.
+
 ## Readable transfer review and history — 2026-10-23
 
 Summaries omit internal UUIDs while models, stable binding and persisted records

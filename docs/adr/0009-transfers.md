@@ -206,8 +206,10 @@ Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 
 Per the user clarification on 2026-10-23, transfer review/history summaries omit
-internal UUIDs; identity binding and persisted records remain unchanged. Actual
-deletions appear near the top of execution details. Preview counts are explicitly
+internal UUIDs; identity binding and persisted records remain unchanged. Per the
+follow-up clarification, deletion counts close the corresponding file-count
+section, and a validated preview displays Ready to transfer. Explicit start
+confirmation remains mandatory. Preview counts are explicitly
 identified as estimates without completed file changes, including the difference
 between destination-only files and expected sync deletions. Compact EN/DE text
 retains resolved source/destination paths, configuration path, settings, counters,

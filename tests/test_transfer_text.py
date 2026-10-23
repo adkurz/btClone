@@ -68,6 +68,12 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
     assert _("Actual deletions: %(deletes)s").split(":")[0] not in text
     assert _("Preview only — no files have been changed.") in text
     assert _("Reported deletions (preview): %(deletes)s") % {"deletes": 3} in text
+    assert (
+        "Bereit zur Übertragung" if language == Language.GERMAN else "Ready to transfer"
+    ) in text
+    assert (
+        "Bereit zur Prüfung" if language == Language.GERMAN else "Ready for review"
+    ) not in text
     changes_heading = (
         "Erwartete Änderungen" if language == Language.GERMAN else "Expected changes"
     )
@@ -87,6 +93,12 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
         in text
     )
     assert text.index(changes_heading) < text.index("source:incoming")
+    changes_section = next(
+        section for section in text.split("\n\n") if section.startswith(changes_heading)
+    )
+    deletion = _("Reported deletions (preview): %(deletes)s") % {"deletes": 3}
+    assert changes_section.endswith("\n" + deletion)
+    assert text.count(deletion) == 1
     for retained in (
         p.name,
         "source:incoming",
@@ -110,7 +122,7 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("deletes", [None, 0, 7])
-def test_history_prioritizes_actual_deletions_and_keeps_failure_evidence(
+def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
     language, deletes
 ):
     translation = Translation(language)
@@ -130,8 +142,16 @@ def test_history_prioritizes_actual_deletions_and_keeps_failure_evidence(
         "deletes": _("Unknown") if deletes is None else deletes,
     }
     assert deletion in text
-    assert text.index(deletion) < text.index(failed.profile.source.path)
-    assert text.splitlines().index(deletion) < 5
+    files_section = next(
+        section
+        for section in text.split("\n\n")
+        if section.startswith(
+            "Übertragen:" if language == Language.GERMAN else "Transferred:"
+        )
+    )
+    assert files_section.endswith("\n" + deletion)
+    assert text.count(deletion) == 1
+    assert text.index(failed.profile.source.path) < text.index(deletion)
     assert (
         "Erwartete Änderungen" if language == Language.GERMAN else "Expected changes"
     ) not in text

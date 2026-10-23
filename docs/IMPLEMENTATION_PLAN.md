@@ -1045,9 +1045,11 @@ started by this implementation.
   digits. Preserve unknowns, byte-based stored counters and profile input units.
 - Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
 - **Readable review (user clarification, 2026-10-23):** omit internal UUIDs from
-  displayed transfer summaries. Put actual deletions and clearly marked preview
-  estimates first; retain paths, limits, settings, measured results and error
-  details in compact English/German text with native selection and safe defaults.
+  displayed transfer summaries. Place deletion counts at the end of their
+  file-count section, clearly distinguishing preview estimates and actual results.
+  A validated preview shows Ready to transfer; explicit start consent remains
+  required. Retain paths, limits, settings, measured results and error details in
+  compact English/German text with native selection and safe defaults.
 - **Rclone tuning defaults (user clarification, 2026-10-22):** new profiles show
   bandwidth, transfer/checker concurrency, deletion and checksum defaults read
   dynamically from the selected rclone's public metadata on a worker. Numeric
