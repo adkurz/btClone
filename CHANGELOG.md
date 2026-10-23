@@ -1,5 +1,16 @@
 # Changelog
 
+## Reject transfers between overlapping remote roots — 2026-10-23
+
+- Include configured WebDAV URL directories in source/destination/backup overlap
+  checks. Different credentials, vendor/default options or host ports no longer
+  hide overlapping storage. Normalize URL paths and reject ambiguous locations.
+- Retain wrapper-root protection and revalidate existing profiles before preview
+  and execution. Refuse differing same-backend definitions when their root mapping
+  cannot be established safely; preserve saved profiles and configurations.
+- Add real six-source/protection WebDAV regressions and document the conservative
+  boundaries. Existing English/German validation messages and native UI remain.
+
 ## Display transfer sizes in MB — 2026-10-23
 
 - Show measured transferred/total sizes in MB and speed in MB/s in the native

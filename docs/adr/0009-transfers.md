@@ -110,6 +110,32 @@ application/configuration storage are refused. Avoid simultaneous changes to the
 same files through mounts; independent external writers must be stopped;
 application locks do not coordinate arbitrary independent rclone processes.
 
+Transfer collision checks compare effective storage paths, including the configured
+WebDAV URL directory, rather than treating a hash of all backend options as a
+resource identity. Host spelling, URL-escaped path components and directory
+segments are normalized; credentials, vendor defaults, schemes and ports on the
+same host cannot establish disjointness. Alias chains still resolve to their
+backing root, and Crypt/chunker or unproven WebDAV filename encodings reserve
+the relevant whole root. The same check applies to backups, profile saving,
+existing-profile previews and final execution revalidation.
+
+For other backend types, identical terminal settings allow comparison within
+that configured filesystem. Differing definitions of the same backend have
+unproven root/account semantics and are rejected conservatively; use disjoint
+directories under one base remote instead. WebDAV URLs with ambiguous escapes,
+queries/fragments or unsupported spelling are rejected, and Unix-socket routing
+cannot establish separate namespaces. This is read-only worker validation: it
+does not rewrite saved profiles, configurations, credentials or history. Distinct
+hostnames and backend types remain conventional namespace boundaries; server-side
+aliases, redirects, symlinks and shared exports across those boundaries cannot be
+proven disjoint from configuration alone. Stop independent writers and choose
+known separate storage; no universal remote alias detection is claimed.
+
+The WebDAV path rules were checked against rclone 1.75.2
+[`NewFs`/`filePath`](https://github.com/rclone/rclone/blob/v1.75.2/backend/webdav/webdav.go)
+and real loopback WebDAV operations. See the overlap regression selection in
+[verification](../TESTING.md#phase-9-transfers).
+
 The independent restricted SQLite database has a validated application ID and
 schema version, at most 128 profiles and 200 history entries. Profile payloads
 are limited to 128 KiB and run payloads to 256 KiB in UTF-8. Encoding

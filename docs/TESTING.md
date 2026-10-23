@@ -2,6 +2,27 @@
 
 ## Phase 9 transfers
 
+For effective remote-root collision checks:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_paths.py tests/test_transfer_safety.py tests/test_transfers.py tests/test_transfer_overlap_integration.py tests/test_transfers_integration.py::test_real_transfer_matrix
+uv run --locked pytest -q --no-cov tests/test_transfer_save_native.py
+```
+
+The WebDAV regression uses a real loopback server and all six source/protection
+pairs. Identical and nested URL roots reject copy/move/sync at Save and preview,
+including pre-existing unsafe profiles, with no transfer child or history entry.
+Backups cannot overlap the source through a differently rooted definition.
+Disjoint paths still copy/sync with exact byte readback; the existing real matrix
+retains move source-removal and local/remote directions. Final execute rechecks
+an unsafe profile changed after a safe preview. Original configuration bytes,
+source payloads and backup directories remain preserved; plaintext rejects any
+keyring access. Unit cases cover normalized/escaped URL roots, changed credentials
+or defaults, wrapper chains, malformed URLs, unknown encodings, socket routing
+and conservative refusal of ambiguous same-backend definitions. Native save/error
+tests retain selectable EN/DE errors, editable drafts and focus checks. Physical
+screen-reader, package and the unchanged full gate remain separate acceptance.
+
 For decimal MB size/rate display:
 
 ```powershell

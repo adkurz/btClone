@@ -147,6 +147,18 @@ refused. Crypt/chunker paths reserve their entire backing root for collision
 checks. All menus work with the keyboard, including the focused row's Shift+F10
 or Menu key. Scheduling is outside Phase 9.
 
+For WebDAV, the overlap check includes the directory in the configured server
+URL as well as the profile directory. Different credentials, vendor settings,
+schemes or ports on the same host do not make overlapping paths safe. Backups
+must also be separate from both endpoints. Ambiguous URL paths are rejected.
+For backend types whose root mapping is not understood, different definitions
+of the same backend are conservatively unavailable for a direct transfer;
+use separate directories under one base remote for a shared filesystem, or
+explicit separate jobs through a local staging directory for distinct accounts.
+This does not change saved profiles. Server-side aliases, redirects and shared
+exports across different hostnames or backend types remain outside automatic
+collision detection.
+
 Dry-runs do not perform transfer writes. After restart an expired/interrupted
 preview shows **New preview required**, with no uncertain-write warning. Select
 the profile and choose **Review and start** after checking configuration readiness.

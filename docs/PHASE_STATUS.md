@@ -1,5 +1,33 @@
 # Phase status
 
+## Reject overlapping backend roots — 2026-10-23
+
+The Phase 9 review reproduced a sync preview that treated WebDAV `/parent/`
+and `/parent/child/` as separate storage because their complete configuration
+hashes differed. Collision validation now compares effective WebDAV URL roots
+and profile paths, independent of credentials/vendor defaults, on Save, preview
+and final execution. Backups and existing saved profiles use the same validation.
+Alias/Crypt/chunker and local-path safeguards remain. Unknown same-backend root
+mappings are conservatively refused rather than assumed separate; documented
+server-side alias/redirect boundaries remain explicit.
+
+The documented quick overlap selection passed **1,501 fast tests** and **121
+selected tests** (363.75s), including all six source/protection pairs for the new
+real WebDAV regression and existing copy/move/direction matrix. The native
+save/correction/cancellation selection passed **12 tests** (197.00s), covering
+EN/DE, all source/protection pairs, editable drafts and selectable errors/focus.
+No skips or setup/teardown errors were reported. Ruff lint/format, strict Pyright,
+rclone policy, **715** checked/compiled German messages and Bandit (zero
+medium/high findings) passed. The sandbox uv-cache failure required authorized
+host execution. Commands/logs and limitations are in [Phase 9 evidence](PHASE9_VALIDATION.md).
+
+No new UI strings, widgets, credential policy, configuration writes, persistence
+migration or automatic execution were introduced. Full regression/coverage,
+dependency audit, fresh packaging, physical keyboard/NVDA/JAWS and live-provider
+acceptance were not rerun. The earlier intermittent post-transfer focus failure
+remains unexplained; these native save tests do not resolve it. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Display transfer sizes in MB — 2026-10-23
 
 The native transfer list, review and history details now display measured sizes

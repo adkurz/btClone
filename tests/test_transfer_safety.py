@@ -138,3 +138,30 @@ def test_same_underlying_backend_and_crypt_collision_fail_closed(safety):
     )
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         prepare(remotes, p)
+
+
+@pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker"])
+def test_nested_webdav_roots_and_wrappers_cannot_hide_overlap(safety, wrapper):
+    remotes, p, definitions, rows, _ = safety
+    definitions["second"] = {
+        "type": "webdav",
+        "url": "http://127.0.0.1/first/subdir/",
+        "vendor": "other",
+    }
+    definitions["wrapped"] = {"type": wrapper, "remote": "first:subdir"}
+    for source in (
+        Endpoint("subdir", rows[0].remote_id),
+        Endpoint("nested", rows[2].remote_id),
+    ):
+        profile = replace(p, source=source, destination=Endpoint("", rows[1].remote_id))
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            prepare(remotes, profile)
+    # Backup disjoint from destination but inside the other definition's source.
+    profile = replace(
+        p,
+        source=Endpoint("subdir/versions", rows[0].remote_id),
+        destination=Endpoint("output", rows[1].remote_id),
+        backup=Endpoint("versions", rows[1].remote_id),
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)

@@ -9,6 +9,65 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Effective backend roots and overlap correction — 2026-10-23
+
+The read-only review reproduced real copy/sync previews between different
+WebDAV definitions that pointed at identical or nested physical directories.
+A sync from `/parent/` to `/parent/child/` reached REVIEW with one planned
+deletion inside the source tree. No actual unsafe transfer was started.
+Full backend-option fingerprints had hidden the shared resource.
+
+`domain/transfer_paths.py` now compares effective URL roots and literal endpoint
+paths. URL escapes, dot segments, host spelling and IPv6 spellings are normalized;
+credentials/vendor settings and differing ports/schemes on one host do not prove
+separation. Ambiguous URLs fail safely. Wrapper transformations retain whole-root
+reservations. Other backend types may compare paths with identical terminal
+settings; differing settings of the same backend are unproven and conservatively
+refused. Socket routing cannot establish separate WebDAV namespaces. These
+memory-only identities never enter state/UI or disclose credentials.
+
+Saving, previewing an existing profile and final execution all use this check,
+including optional backups. No config/profile migration, keyring policy change,
+UI widget/string or automatic restart is introduced. Existing localized
+TRANSFER_INPUT guidance is retained. Different hostnames/backend types remain
+conventional boundaries: arbitrary server aliases, redirects or shared exports
+across those boundaries cannot be inferred from configuration. The usage guide
+documents conservative refusals and explicit alternatives.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_paths.py tests/test_transfer_safety.py tests/test_transfers.py tests/test_transfer_overlap_integration.py tests/test_transfers_integration.py::test_real_transfer_matrix
+uv run --locked pytest -q --no-cov tests/test_transfer_save_native.py
+git diff --check
+```
+
+Results: **1,501 fast tests** (45.81s), **121 selected tests** (363.75s), and
+**12 native cases** (197.00s) passed, without skips or setup/teardown errors.
+Selections overlap and are not additive coverage evidence. Ruff lint/format,
+strict Pyright (zero errors/warnings), rclone policy and 715 German messages
+checked/compiled passed. Bandit reported 15 low and zero medium/high findings.
+Evidence: `target/transfer-overlap-check.log`, `target/transfer-overlap-native.log`.
+The sandbox uv-cache error was resolved with authorized host execution.
+
+The new real regression covers all six source/protection pairs. Copy/move/sync
+refuse identical/nested URL-root profiles on Save and preview, even if unsafe
+profiles were already persisted. No transfer child or history entry is created.
+Backups overlapping the source are refused. Valid disjoint WebDAV copy/sync jobs
+retain exact payload readback; the unchanged real direction matrix covers move
+source removal too. Final execution refuses a profile made unsafe after a valid
+preview. Config bytes, original source data and backup contents remain preserved;
+plaintext tests fail on any credential-backend access. Native EN/DE tests retain
+selectable errors, editable drafts, correction/cancel and focus assertions.
+
+Observed runtime remains Python 3.15.0, wxPython 4.3.2 and external rclone 1.75.2.
+The WebDAV URL rules were checked against the matching upstream source linked
+in ADR 0009 and exercised by the real loopback server.
+
+Full regression/coverage, dependency audit, fresh packaging, physical keyboard,
+NVDA/JAWS, scaling/high contrast and live-provider acceptance remain unrun for
+this focused correction. The earlier intermittent post-transfer focus failure
+is not diagnosed or claimed fixed. Phase 9 remains implementation complete with
+acceptance pending; Phase 10 is not started.
+
 ## Transfers with running mounts
 
 The user replaced the blanket mount/transfer exclusion with per-start consent.
