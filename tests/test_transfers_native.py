@@ -11,7 +11,7 @@ from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Language
+from btclone.domain.models import Language, SizeUnit
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
@@ -92,10 +92,19 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
 def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
-    native_mount, monkeypatch
+    native_mount, monkeypatch, source, mode, language
 ):
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
+    unit = list(SizeUnit)[MOUNT_CASES.index((source, mode, language)) % len(SizeUnit)]
+
+    def save_unit():
+        owner.service.settings = owner.service.store.save(
+            replace(owner.service.settings, size_unit=unit)
+        )
+
+    state.read_on_worker(save_unit)
+    frame.transfers.size_unit = owner.service.settings.size_unit
     service = state.read_on_worker(lambda: TransferService(state.config))
     defaults = state.read_on_worker(
         lambda: service.defaults(state.config.repository.active().config_id)
@@ -182,10 +191,11 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     assert len(frame.transfers.runs) == 3
     table = frame.transfers.table
-    expected_amount = (
-        "1,23 MB" if table.GetParent().translation.language == "de" else "1.23 MB"
-    )
+    from btclone.ui.transfer_metrics import byte_size
+
+    expected_amount = byte_size(len(payload), frame.translation.language, unit)
     assert table.GetItemText(0, 3) == table.GetItemText(0, 4) == expected_amount
+    assert expected_amount in reviews[-1]
     assert table.GetColumn(3).GetText() == owner._("Transferred")
     assert table.GetColumn(4).GetText() == owner._("Total")
     assert table.GetColumn(5).GetText() == owner._("Speed")
@@ -205,7 +215,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     ui.details()
     assert captured[-1] == detail_text(
-        frame.transfers.runs[1], owner._, frame.transfers.translation.language
+        frame.transfers.runs[1], owner._, frame.transfers.translation.language, unit
     )
     assert frame.transfers.runs[1].run_id not in captured[-1]
     # A real second read preserves complete profile settings; retry is a new

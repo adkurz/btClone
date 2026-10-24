@@ -3,7 +3,7 @@
 import pytest
 from test_transfers import run
 
-from btclone.domain.models import Language
+from btclone.domain.models import Language, SizeUnit
 from btclone.domain.transfers import TransferMetrics
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_metrics import byte_size, megabytes
@@ -62,6 +62,57 @@ def test_byte_sizes_choose_decimal_unit_and_round_half_up(language, value, expec
     if language == "de":
         expected = expected.translate(str.maketrans(",.", ".,"))
     assert byte_size(value, language) == expected
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize(
+    "unit,expected",
+    [
+        (SizeUnit.AUTOMATIC, "1.23 GB"),
+        (SizeUnit.BYTES, "1,234,567,890.00 Bytes"),
+        (SizeUnit.KB, "1,234,567.89 KB"),
+        (SizeUnit.MB, "1,234.57 MB"),
+        (SizeUnit.GB, "1.23 GB"),
+    ],
+)
+def test_fixed_units_never_promote_and_reach_summary_and_details(
+    language, unit, expected
+):
+    translation = Translation(Language(language))
+    if language == "de":
+        expected = expected.translate(str.maketrans(",.", ".,"))
+    assert byte_size(1_234_567_890, language, unit) == expected
+    metrics = TransferMetrics(
+        bytes=1_234_567_890, total=1_234_567_890, speed=1_234_567_890
+    )
+    measured = run(metrics=metrics, preview=False)
+    for text in (
+        detail_text(measured, translation.gettext, language, unit),
+        review_text(measured, translation.gettext, language, unit),
+    ):
+        assert text.count(expected) == 3
+        assert expected + "/s" in text
+    preview = run(metrics=metrics)
+    assert expected in review_text(preview, translation.gettext, language, unit)
+    assert expected + "/s" not in review_text(
+        preview, translation.gettext, language, unit
+    )
+    unknown = detail_text(run(preview=False), translation.gettext, language, unit)
+    assert translation.gettext("Unknown") in unknown
+    assert all(suffix not in unknown for suffix in ("Bytes", "KB", "MB", "GB"))
+    assert measured.metrics == metrics
+
+
+@pytest.mark.parametrize(
+    "unit", [SizeUnit.BYTES, SizeUnit.KB, SizeUnit.MB, SizeUnit.GB]
+)
+@pytest.mark.parametrize("value", [0, 1, 999_995, 2**63 - 1])
+def test_fixed_units_keep_zero_small_and_large_values_in_selected_unit(unit, value):
+    result = byte_size(value, "en", unit)
+    assert result.endswith(
+        " " + ("Bytes" if unit == SizeUnit.BYTES else unit.value.upper())
+    )
+    assert len(result.split(" ")[0].split(".")[1]) == 2
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])

@@ -4,7 +4,7 @@ import wx
 import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
-from btclone.domain.models import Language, Settings
+from btclone.domain.models import Language, Settings, SizeUnit
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
@@ -26,7 +26,13 @@ class PreferencesDialog(wx.Dialog):
         self.available = True
         self.startup_available = False
         self.repair = False
-        self.baseline = (language, False, False, DEFAULT_TOGGLE_HOTKEY)
+        self.baseline = (
+            language,
+            SizeUnit.AUTOMATIC,
+            False,
+            False,
+            DEFAULT_TOGGLE_HOTKEY,
+        )
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
         self.shortcuts = scrolled.ScrolledPanel(self.notebook)
@@ -53,6 +59,19 @@ class PreferencesDialog(wx.Dialog):
             ),
         )
         content.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        content.Add(
+            wx.StaticText(self.panel, label=_("&Size display unit")),
+            0,
+            wx.LEFT | wx.RIGHT | wx.BOTTOM,
+            margin,
+        )
+        self.size_unit = wx.Choice(
+            self.panel,
+            choices=[_("Standard (automatic)"), _("Bytes"), "KB", "MB", "GB"],
+        )
+        self.size_unit.SetSelection(0)
+        self.size_unit.SetMinSize(self.FromDIP((220, -1)))
+        content.Add(self.size_unit, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         self.login_startup = wx.CheckBox(
             self.panel, label=_("Start btClone at Windows &login")
         )
@@ -88,6 +107,7 @@ class PreferencesDialog(wx.Dialog):
         self.SetSize(self.FromDIP((680, 580)))
         self.SetMinSize(self.FromDIP((480, 340)))
         self.language.Bind(wx.EVT_CHOICE, self._changed)
+        self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
         for control in (self.login_startup, self.close_to_tray):
             control.Bind(wx.EVT_CHECKBOX, self._changed)
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
@@ -107,10 +127,11 @@ class PreferencesDialog(wx.Dialog):
         # Let the native notebook retain header focus during arrow navigation.
         event.Skip()
 
-    def values(self) -> tuple[Language, bool, bool, str]:
+    def values(self) -> tuple[Language, SizeUnit, bool, bool, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
             list(Language)[self.language.GetSelection()],
+            list(SizeUnit)[self.size_unit.GetSelection()],
             self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
             self.hotkey.value(),
@@ -119,6 +140,7 @@ class PreferencesDialog(wx.Dialog):
     def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.language.SetSelection(list(Language).index(settings.language))
+        self.size_unit.SetSelection(list(SizeUnit).index(settings.size_unit))
         self.login_startup.SetValue(settings.login_startup)
         self.close_to_tray.SetValue(settings.close_to_tray)
         self.hotkey.load(settings.toggle_window_hotkey)
@@ -136,6 +158,7 @@ class PreferencesDialog(wx.Dialog):
         self.apply.Enable(enabled and (self.values() != self.baseline or self.repair))
         self.cancel.Enable(not self.pending)
         self.language.Enable(not self.pending)
+        self.size_unit.Enable(not self.pending)
         self.close_to_tray.Enable(not self.pending)
         self.login_startup.Enable(not self.pending and self.startup_available)
         self.hotkey.enable(not self.pending)

@@ -249,6 +249,15 @@ native details dialog includes redacted errors, visible diagnostic-limit notices
 and an honest missing-details message for failed old runs. Upstream error text
 retains its original language; it is not machine-translated. No new modal alert
 or raw-error speech announcement is added, and focus restoration is preserved.
+
+General preferences now offers Standard (automatic), Bytes, KB, MB and GB.
+The default retains the automatic behavior above. Fixed units use the same
+decimal conversion and two-place half-up rounding without promotion, including
+Bytes. Successful OK/Apply updates measured list metrics immediately and subsequent
+preview/review/history details use the same saved preference. This presentation
+setting does not revoke review authority or change execution; stored byte counters
+and precise saved bandwidth limits remain unchanged.
+
 Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 

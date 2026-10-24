@@ -1,5 +1,16 @@
 # Changelog
 
+## Choose the transfer size display unit — 2026-10-24
+
+- Add a native labeled General preference for Standard (automatic), Bytes, KB,
+  MB or GB. Successful OK/Apply immediately updates measured list sizes/rates and
+  subsequent review/history details. Fixed units retain the selected unit with
+  two-place decimal half-up rounding; unknown values remain unknown.
+- Persist the selection with settings schema v4 and a protected original backup
+  before upgrades from v1/v2/v3. Preserve existing preferences, conflict handling,
+  Cancel/error drafts, stored byte metrics, precise bandwidth limits and EN/DE
+  native keyboard/focus behavior.
+
 ## Adapt transfer size units automatically — 2026-10-24
 
 - Show decimal KB/MB/GB automatically with exactly two localized decimal places

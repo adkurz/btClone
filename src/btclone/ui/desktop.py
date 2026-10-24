@@ -240,7 +240,7 @@ class DesktopIntegration:
             if close:
                 view.EndModal(wx.ID_OK)
             return
-        language, login, close_to_tray, hotkey = view.values()
+        language, size_unit, login, close_to_tray, hotkey = view.values()
         if not self.hotkey.prepare(hotkey):
             self.render_registration()
             return
@@ -251,7 +251,7 @@ class DesktopIntegration:
         def work() -> Settings:
             try:
                 return owner.service.desktop(
-                    language, login, close_to_tray, self.registration, hotkey
+                    language, login, close_to_tray, self.registration, hotkey, size_unit
                 )
             finally:
                 self.check_registration()
@@ -259,6 +259,8 @@ class DesktopIntegration:
         def complete(settings: Settings) -> None:
             self.hotkey.commit()
             view.load(settings, self.registration is not None, False)
+            frame.transfers.size_unit = settings.size_unit
+            frame.transfers.render(frame.transfers.rows, frame.transfers.runs)
             self.render_registration()
             message = owner._(
                 "Preferences saved. Use Exit application, then reopen to apply the language."

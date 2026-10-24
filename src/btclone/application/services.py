@@ -12,6 +12,7 @@ from btclone.domain.models import (
     OperationError,
     Settings,
     SettingsRepository,
+    SizeUnit,
     State,
 )
 from btclone.infrastructure.startup import LoginRegistration
@@ -56,6 +57,7 @@ class PreferencesService:
         close_to_tray: bool,
         registration: LoginRegistration | None,
         toggle_window_hotkey: str | None = None,
+        size_unit: SizeUnit | None = None,
     ) -> Settings:
         """Save explicit consent and compensate failed OS/database updates.
 
@@ -83,6 +85,7 @@ class PreferencesService:
                 login_startup=login,
                 close_to_tray=close_to_tray,
                 toggle_window_hotkey=hotkey,
+                size_unit=size_unit if size_unit is not None else original.size_unit,
             )
         )
         self.settings = saved

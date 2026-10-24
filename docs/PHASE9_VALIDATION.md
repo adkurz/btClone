@@ -9,6 +9,70 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: saved size display unit — 2026-10-24
+
+General preferences now offers Standard (automatic), Bytes, KB, MB and GB in a
+native labeled choice. Successful OK/Apply updates measured list values
+immediately; subsequent preview/review/history details use the same selection.
+Fixed units retain their unit with decimal two-place half-up rounding. The
+selection persists in settings schema v4. Original protected v1/v2/v3 backups,
+transaction rollback, revision conflicts, unknown/corrupt-unit refusal, existing
+preferences and precise bandwidth limits are preserved. No rclone configuration,
+credential access, profile mutation or execution authority change is introduced.
+
+Documented final selection:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_size_unit_settings.py tests/test_size_unit_native.py tests/test_settings.py tests/test_desktop_services.py tests/test_hotkeys.py tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_mnemonics_native.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+git diff --check
+```
+
+Final quick result: Ruff lint/format, strict Pyright (zero errors/warnings), rclone
+policy, **778** checked/compiled German messages and **1,781 fast tests passed**.
+The selected run reported **207 passed / 1 failed** in 216.65 seconds: the unchanged
+`test_shortcut_and_unsaved_dismissal[cancel-de]` timed out waiting for native
+Ctrl+, delivery before the modal editor opened. All six actual transfers and all
+new size-unit tests passed. This broad invocation is **not a clean quick-gate
+pass**. The separate affected-group check then passed **40 tests** in 29.60 seconds:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_size_unit_native.py tests/test_preferences_native.py tests/test_hotkeys_native.py
+uv run --locked bandit -r src -ll
+```
+
+Bandit passed with zero medium/high findings (15 low findings); final
+`git diff --check` passed. The transient native delivery/focus failures remain
+recorded below for release/manual follow-up; no test/production retries or weaker
+assertions were introduced to hide them.
+
+Earlier feedback: **150** focused persistence/formatting/service tests passed.
+The first quick invocation stopped at an unnecessary-isinstance Pyright finding;
+the persistence boundary now uses the existing exact-type validation pattern.
+The next invocation passed **1,781** fast tests and static/catalog checks, then
+reported **202 passed / 6 failed** in the selected native/integration run.
+Five failures were test integration errors: a missing modal-driver generator
+step in the two reopen cases, and three history expectations that still used
+automatic rather than the selected unit. Those expectations now pass the unit.
+The sixth failure was the unchanged English hotkey-recording focus assertion
+(`test_hotkeys_native.py:193`, TextCtrl instead of Record button). The unmodified
+EN/DE focus tests and the four corrected preference cases passed together in a
+separate **6-test** run. No production focus retry or weaker assertion was added;
+retain the original transient failure for release/accessibility follow-up.
+
+Cases include all five preferences, raw byte preservation, automatic thresholds,
+fixed large/tiny/zero values, invalid input, backed-up migrations and injected
+backup/transaction failures, compensation/conflicts, immediate row updates,
+selection/focus, disabled pending saves, draft/error/retry, Cancel and reopen.
+Real rclone fixture transfers cover all six source/protection pairs with the
+five display modes distributed across them and inspect list/review/history text.
+Catalog extraction/update, corrected German translations and compilation are
+included. A sandbox uv interpreter-cache error was retried on the authorized host.
+
+Full regression/coverage, dependency audit, packaging, physical NVDA/JAWS,
+scaling/high-contrast and live-provider acceptance were not performed for this
+bounded change. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Follow-up: adaptive transfer size units — 2026-10-24
 
 Lists, preview summaries and run/history details automatically use decimal

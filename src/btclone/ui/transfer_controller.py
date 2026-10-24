@@ -343,7 +343,9 @@ class TransferController:
             show_details(
                 self.owner.frame,
                 self._("Transfer details"),
-                detail_text(run, self._, self.view.translation.language),
+                detail_text(
+                    run, self._, self.view.translation.language, self.view.size_unit
+                ),
             )
         elif selected:
             show_details(

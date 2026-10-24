@@ -1,4 +1,4 @@
-"""Recoverable additive v1/v2 upgrades; retain the original database backup."""
+"""Recoverable additive v1/v2/v3 upgrades; retain the original database backup."""
 
 import sqlite3
 import time
@@ -12,7 +12,7 @@ from btclone.infrastructure.config_files import write_private
 def migrate(connection: sqlite3.Connection, path: Path) -> None:
     """Back up the verified original before changing its schema transactionally."""
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    if version not in {1, 2}:
+    if version not in {1, 2, 3}:
         raise OperationError(Issue.STATE_STORAGE)
     backup = path.with_name(f"settings-v{version}-{uuid4().hex}.sqlite3")
     write_private(backup, b"")
@@ -35,7 +35,12 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
         connection.execute(
             "ALTER TABLE settings ADD COLUMN close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1))"
         )
+    if version <= 2:
+        connection.execute(
+            "ALTER TABLE settings ADD COLUMN toggle_window_hotkey TEXT NOT NULL DEFAULT 'CTRL+SHIFT+ALT+C'"
+        )
     connection.execute(
-        "ALTER TABLE settings ADD COLUMN toggle_window_hotkey TEXT NOT NULL DEFAULT 'CTRL+SHIFT+ALT+C'"
+        "ALTER TABLE settings ADD COLUMN size_unit TEXT NOT NULL DEFAULT 'automatic' "
+        "CHECK(size_unit IN ('automatic','bytes','kb','mb','gb'))"
     )
-    connection.execute("PRAGMA user_version=3")
+    connection.execute("PRAGMA user_version=4")

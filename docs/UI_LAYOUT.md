@@ -2,11 +2,11 @@
 
 ## Separate preferences dialog (2026-10-21)
 
-The current main notebook contains Remotes, Mounts, Overview and Activity.
+The current main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
 Preferences now opens through Tools > Preferences... / Ctrl+, or the notification
 area, in a separate resizable native dialog inspired by btText. This supersedes
-the older Preferences-tab descriptions below. The three existing settings stay
-together on General: interface language, Windows login startup and close to
+the older Preferences-tab descriptions below. General contains interface language,
+size display unit, Windows login startup and close to
 notification area. The global shortcut field, Record shortcut, Use default
 shortcut and shortcut status have their own Keyboard shortcuts tab (German:
 Tastenkürzel). Left/Right changes pages with focus on the native tab headers;
@@ -16,7 +16,12 @@ Validation and registration errors reveal the shortcut page and focus the field.
 The editable shortcut uses translated key names in the running interface
 language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and
 resetting use the same names; manual input accepts these and portable names.
-No new settings or storage migration are introduced.
+The labeled size-unit choice (2026-10-24) offers Standard (automatic), Bytes,
+KB, MB and GB. Successful OK/Apply immediately updates measured transfer sizes
+and rates; fixed units never switch automatically. The selection is nonsecret,
+stored in settings schema v4 and retained after restart. Upgrades keep a protected
+original database backup. Native label/choice order, tab navigation and the
+existing failure/draft handling apply to this choice too.
 
 OK saves on the serialized worker and closes after success. Apply saves and
 keeps the dialog open; Cancel, Escape and the window close button discard changes

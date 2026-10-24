@@ -5,7 +5,7 @@ from datetime import datetime
 
 from babel.dates import format_datetime
 
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, SizeUnit
 from btclone.domain.transfers import (
     TransferKind,
     TransferProfile,
@@ -122,6 +122,7 @@ def detail_text(
     run: TransferRun,
     _: Callable[[str], str],
     language: str = "en",
+    size_unit: SizeUnit = SizeUnit.AUTOMATIC,
     *,
     show_exit_code: bool = True,
 ) -> str:
@@ -133,7 +134,7 @@ def detail_text(
         return str(v) if v is not None else unknown
 
     def amount(v: int | float | None) -> str:
-        return byte_size(v, language) if v is not None else unknown
+        return byte_size(v, language, size_unit) if v is not None else unknown
 
     def timestamp(stamp: str) -> str:
         return (
@@ -248,9 +249,14 @@ def detail_text(
     return "\n\n".join(sections)
 
 
-def review_text(run: TransferRun, _: Callable[[str], str], language: str = "en") -> str:
+def review_text(
+    run: TransferRun,
+    _: Callable[[str], str],
+    language: str = "en",
+    size_unit: SizeUnit = SizeUnit.AUTOMATIC,
+) -> str:
     return (
-        detail_text(run, _, language, show_exit_code=False)
+        detail_text(run, _, language, size_unit, show_exit_code=False)
         + "\n\n"
         + _(
             "Start this operation? Existing destination files may be overwritten. Move removes transferred source files; sync deletes destination-only files up to the configured limit. A preview is an estimate: files may change before starting. Stop other writers. Cancelling cannot undo completed changes. Failed transfers are not retried automatically."

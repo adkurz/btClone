@@ -24,7 +24,12 @@ def review_and_start(
         result = confirm(
             controller.owner.frame,
             controller._("Review and start transfer"),
-            review_text(run, controller._, controller.view.translation.language),
+            review_text(
+                run,
+                controller._,
+                controller.view.translation.language,
+                controller.view.size_unit,
+            ),
             controller._,
             controller,
         )

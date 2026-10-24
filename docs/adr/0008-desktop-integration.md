@@ -29,7 +29,8 @@ values; language still applies only after a user-controlled restart.
 
 The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
 field, recording/default actions and shortcut status. General contains language,
-login startup and close behavior. Both are native scrollable notebook pages.
+size display unit, login startup and close behavior. Both are native scrollable
+notebook pages.
 Native Left/Right switches pages while retaining tab-header focus; Tab enters
 page controls and Shift+Tab returns to the headers. Do not assign focus from
 page-change notifications. Ctrl+Tab retains native behavior. Switching pages
@@ -45,6 +46,17 @@ the additive transaction; existing preferences, revisions and executable
 selection remain authoritative. Accept btText-style names, function/special/OEM
 virtual keys and German modifier aliases; reject malformed/duplicate modifiers,
 unmodified keys, modifier-only keys and debugger-reserved F12.
+
+The 2026-10-24 size-unit preference adds schema v4 with locale-independent
+`size_unit` values: automatic (default), bytes, kb, mb and gb. A protected original
+backup precedes the transactional additive upgrade from v1/v2/v3; retain every
+existing preference, revision and executable selection. Corrupt/unknown units
+fail with the existing storage error rather than being silently reset. The
+native labeled General choice participates in the existing draft/worker save
+transaction. Successful OK/Apply updates transfer rows immediately and subsequent
+review/details use the same selection, including after restart. Fixed units never
+promote. Pending saves disable the choice; errors retain drafts and the previous
+display. No rclone configuration, credential or profile storage change is needed.
 
 Shortcut presentation uses Babel key-name translations for the running interface
 language, including modifiers and supported special keys. The editable field

@@ -72,6 +72,7 @@ class Controller:
         self.winfsp_details = ""
         self.winfsp_ready = False
         self.service = service
+        frame.transfers.size_unit = service.settings.size_unit
         self.logger = logger
         self.operation_activity = OperationActivity(logger)
         self.activity_issue = Issue.NONE

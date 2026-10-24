@@ -5,6 +5,7 @@ from datetime import datetime
 import wx
 from babel.numbers import format_decimal
 
+from btclone.domain.models import SizeUnit
 from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
 from btclone.ui.summary import Summary
@@ -22,6 +23,7 @@ class TransfersPanel(wx.Panel):
         super().__init__(parent)
         self._ = _ = translation.gettext
         self.translation = translation
+        self.size_unit = SizeUnit.AUTOMATIC
         self.rows: tuple[TransferProfile, ...] = ()
         self.runs: tuple[TransferRun, ...] = ()
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -129,7 +131,9 @@ class TransfersPanel(wx.Panel):
                         display = (
                             self._("Unknown")
                             if value is None
-                            else byte_size(value, self.translation.language)
+                            else byte_size(
+                                value, self.translation.language, self.size_unit
+                            )
                             if metric != "eta"
                             else format_decimal(value, locale=self.translation.language)
                         )

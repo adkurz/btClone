@@ -13,6 +13,16 @@ class Language(StrEnum):
     GERMAN = "de"
 
 
+class SizeUnit(StrEnum):
+    """Locale-independent preference for displaying measured byte values."""
+
+    AUTOMATIC = "automatic"
+    BYTES = "bytes"
+    KB = "kb"
+    MB = "mb"
+    GB = "gb"
+
+
 class State(StrEnum):
     NOT_CHECKED = "not_checked"
     MISSING = "missing"
@@ -108,6 +118,7 @@ class Settings:
     login_startup: bool = False
     close_to_tray: bool = False
     toggle_window_hotkey: str = DEFAULT_TOGGLE_HOTKEY
+    size_unit: SizeUnit = SizeUnit.AUTOMATIC
 
 
 @dataclass(frozen=True)

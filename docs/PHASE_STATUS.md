@@ -1,5 +1,26 @@
 # Phase status
 
+## Saved size display unit — 2026-10-24
+
+General preferences now offers Standard (automatic), Bytes, KB, MB and GB.
+Successful OK/Apply immediately updates transfer rows and subsequent review and
+history details; fixed units retain two-place decimal rounding. Settings schema
+v4 backs up original v1/v2/v3 databases before upgrading and preserves existing
+preferences, revisions and selection. Cancel/errors preserve the last applied
+display and editable drafts. EN/DE labels, native keyboard/focus behavior and
+precise saved bandwidth limits remain supported.
+
+Ruff, Pyright, rclone policy, **778** checked/compiled German messages and
+**1,781 fast tests passed**. The broad selected run had **207 passed / 1 native
+Ctrl+, delivery timeout**, including successful new size-unit tests and all six
+real-transfer source/protection pairs. The complete affected native preferences/
+hotkey group subsequently passed **40 tests**. Bandit (zero medium/high findings)
+and final `git diff --check` passed. This is not a clean broad quick-gate result;
+initial test corrections and transient failures remain in
+[Phase 9 verification](PHASE9_VALIDATION.md). Full/package/physical screen-reader
+and live acceptance remain unrun. Phase 9 remains **Implementation complete —
+acceptance pending**; Phase 10 is not started.
+
 ## Adaptive transfer size units — 2026-10-24
 
 Transfer rows, previews and history details automatically choose decimal

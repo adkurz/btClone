@@ -156,6 +156,21 @@ in cells, unit-free captions, unknown values, selection/focus and real
 controller's selectable detail text. Physical screen-reader and packaged
 acceptance remain separate.
 
+For the saved size-unit preference and schema v4 migration:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_size_unit_settings.py tests/test_size_unit_native.py tests/test_settings.py tests/test_desktop_services.py tests/test_hotkeys.py tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_mnemonics_native.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+```
+
+These cases cover all five choices, fixed-unit conversion/rounding, immediate
+list application, reopen persistence, native label order and unchanged selection,
+OK/Apply/Cancel, pending saves, failed-save drafts/retry and registry compensation.
+Migration cases cover original v1/v2/v3 backups, retained settings/revisions,
+backup/transaction failures, invalid units and stale-writer refusal. Real transfer
+cases distribute all five display modes across all six source/protection pairs
+and inspect list/review/detail output. Full gate, package and physical
+keyboard/NVDA/JAWS/scaling/high-contrast acceptance remain separate.
+
 For concurrent running-mount consent:
 
 ```powershell

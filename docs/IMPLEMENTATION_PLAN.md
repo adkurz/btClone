@@ -1046,6 +1046,13 @@ started by this implementation.
   half up. Promote rounded 1,000 KB/MB to the next unit. Throughput uses the same
   format per second. KB is the minimum and GB the maximum display unit. Preserve
   unknowns, byte-based stored counters and precise saved bandwidth/input units.
+- **Size unit preference (user clarification, 2026-10-24):** General preferences
+  offers Standard (automatic), Bytes, KB, MB and GB. Store a locale-independent
+  selection with an additive, backed-up settings migration. The default retains
+  automatic units; fixed units never promote. Successful OK/Apply immediately
+  updates measured sizes and rates in lists and subsequent review/history details.
+  Cancel and failed saves retain the last applied display; preserve existing
+  preference values, raw byte counters and precise bandwidth settings.
 - Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
 - **Readable review (user clarification, 2026-10-23):** omit internal UUIDs from
   displayed transfer summaries. Place deletion counts at the end of their

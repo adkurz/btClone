@@ -11,7 +11,7 @@ from uuid import uuid4
 import pytest
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language, OperationError, SizeUnit
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
 from btclone.infrastructure.startup import RUN_KEY, WindowsLoginStartup, login_command
@@ -153,14 +153,20 @@ def test_preferences_compensate_registry_failure_and_conflict(workspace):
     registration = Registration()
     registration.fail = True
     with pytest.raises(OperationError):
-        service.desktop(Language.GERMAN, True, True, registration)
+        service.desktop(
+            Language.GERMAN, True, True, registration, size_unit=SizeUnit.GB
+        )
     assert not registration.active
     assert not store.load().login_startup
     assert store.load().language == Language.SYSTEM
+    assert store.load().size_unit == service.settings.size_unit == SizeUnit.AUTOMATIC
     registration.fail = False
-    saved = service.desktop(Language.GERMAN, True, True, registration)
+    saved = service.desktop(
+        Language.GERMAN, True, True, registration, size_unit=SizeUnit.KB
+    )
     assert registration.active and saved == SqliteSettings(workspace).load()
     assert saved.login_startup and saved.close_to_tray
+    assert saved.size_unit == SizeUnit.KB
     store.save(replace(saved, language=Language.ENGLISH))
     with pytest.raises(OperationError):
         service.desktop(Language.GERMAN, False, False, registration)

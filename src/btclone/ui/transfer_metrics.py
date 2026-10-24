@@ -4,13 +4,28 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from babel.numbers import format_decimal
 
+from btclone.domain.models import SizeUnit
 
-def byte_size(value: int | float, language: str) -> str:
-    """Choose SI KB/MB/GB and round half up to exactly two decimal places.
+
+def byte_size(
+    value: int | float, language: str, size_unit: SizeUnit = SizeUnit.AUTOMATIC
+) -> str:
+    """Use the saved unit or choose SI KB/MB/GB; round half up to two places.
 
     KB is the smallest displayed unit; GB is the largest. Promote a rounded
-    1,000 KB/MB to the next unit to keep boundary values readable.
+    1,000 KB/MB to the next unit in automatic mode only. Fixed units never change.
     """
+    if size_unit != SizeUnit.AUTOMATIC:
+        divisor, unit = {
+            SizeUnit.BYTES: (1, "Bytes"),
+            SizeUnit.KB: (1_000, "KB"),
+            SizeUnit.MB: (1_000_000, "MB"),
+            SizeUnit.GB: (1_000_000_000, "GB"),
+        }[size_unit]
+        rounded = (Decimal(str(value)) / divisor).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        return f"{format_decimal(rounded, format='#,##0.00', locale=language)} {unit}"
     amount = Decimal(str(value)) / Decimal(1_000)
     for unit in ("KB", "MB", "GB"):
         rounded = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
