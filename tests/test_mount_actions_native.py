@@ -97,6 +97,13 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     problem_ui, monkeypatch, action, surface
 ):
     app, ui, owner, profile, observation = problem_ui
+    # Recreating the optional menu item must retain its original frame binding.
+    ui.render(((profile,), (replace(observation, issue=Issue.NONE),)))
+    assert (
+        owner.frame.mount_menu.FindItemById(owner.frame.actions["mount_resolve"])
+        is None
+    )
+    ui.render(((profile,), (observation,)))
     if action in {"retry", "edit"}:
         observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
         ui.render(((profile,), (observation,)))
@@ -219,3 +226,27 @@ def test_deferred_problem_action_rejects_changed_selection(problem_ui):
     app.Yield()
     assert not owner.configuration.open.called
     assert not owner.configuration.reload.called
+
+
+@pytest.mark.parametrize("case", ["cleared", "unobserved", "unselected"])
+def test_problem_dialog_rejects_missing_or_cleared_issue(problem_ui, monkeypatch, case):
+    _, ui, owner, profile, observation = problem_ui
+    if case == "cleared":
+        ui.render(((profile,), (replace(observation, issue=Issue.NONE),)))
+    elif case == "unobserved":
+        ui.render(((profile,), ()))
+    else:
+        ui.view.table.Select(0, False)
+    ui.enable()
+    dialogs = []
+    monkeypatch.setattr(wx.Dialog, "ShowModal", lambda dialog: dialogs.append(dialog))
+    ui.handlers["resolve"](None)
+    owner.frame.ProcessEvent(
+        wx.CommandEvent(wx.EVT_MENU.typeId, owner.frame.actions["mount_resolve"])
+    )
+    assert not dialogs
+    assert not ui.availability(ui.view.selected())["resolve"]
+    assert (
+        owner.frame.mount_menu.FindItemById(owner.frame.actions["mount_resolve"])
+        is None
+    )

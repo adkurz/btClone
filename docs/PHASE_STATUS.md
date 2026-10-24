@@ -1,5 +1,25 @@
 # Phase status
 
+## Mount recovery menu visibility — 2026-10-24
+
+Resolve problem now appears in the main and context menus only when the selected
+mount observation reports a non-NONE issue, matching the existing warning.
+It disappears after recovery or deselection and returns in its original position
+when a problem appears. Busy/loading/shutdown states still disable the visible
+action; stale/direct calls recheck current evidence. No strings, credentials,
+cache state, retry policy or confirmation guards change. See
+[verification command and coverage](TESTING.md#reported-issue-visibility-for-mount-recovery).
+The initial native attempt exposed an automatic menu-ID lifetime error and a
+teardown access violation. Keeping the original detached MenuItem alive corrected
+the ownership error; a targeted rerun of menu/dialog/no-service composition tests
+passed all 149 cases. The final documented combined quick command passed: Ruff
+lint/format, Pyright, rclone policy, 779-message catalog validation/compilation,
+1,813 fast tests, 156 selected native/integration tests and Bandit. All six
+real source/protection mount pairs passed. `git diff --check` passed. Physical NVDA/JAWS,
+scaling/high contrast, packaging and the full release gate remain unrun for this
+change. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Selection-aware context menus — 2026-10-24
 
 Transfer-profile context menus put Review and start first. Remotes, Mounts and

@@ -159,6 +159,7 @@ class Controller:
         if not self.mounts:
             for key in frame.mount_captions:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
+            frame.mount_menu.Remove(frame.actions["mount_resolve"])
         self.desktop = DesktopIntegration(self, registration, login)
         self.transfers = TransferController(self, transfers) if transfers else None
         if not self.transfers:

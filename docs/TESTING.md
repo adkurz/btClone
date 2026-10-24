@@ -1,5 +1,21 @@
 # Verification
 
+## Reported-issue visibility for mount recovery
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_mount_menu_native.py tests/test_mount_actions_native.py tests/test_mount_native.py tests/test_native.py
+```
+
+Resolve problem uses the same non-NONE observation issue as the selected-row
+warning. Native EN/DE cases verify removal/restoration in both menus, original
+order and caption, repeated fault/healthy transitions, missing observations,
+empty selection and unavailable/busy/shutdown states. A reported issue keeps
+the item visible even when temporarily disabled. Direct and stale event dispatch
+cannot open the dialog without a current issue. Restoring the item preserves
+its original handler, selectable guidance and focus. Real mount workflows cover
+all six source/protection pairs; no-service composition hides the item too.
+Physical screen readers, packaging and the full release gate remain separate.
+
 ## Selection-aware list context menus
 
 ```powershell

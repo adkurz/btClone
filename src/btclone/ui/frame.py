@@ -46,7 +46,7 @@ class MainFrame(wx.Frame):
         tools_menu = wx.Menu()
         view_menu = wx.Menu()
         remote_menu = wx.Menu()
-        mount_menu = wx.Menu()
+        mount_menu = self.mount_menu = wx.Menu()
         transfer_menu = wx.Menu()
         self.transfer_captions = {
             "create": _("&Add transfer..."),
@@ -79,6 +79,8 @@ class MainFrame(wx.Frame):
         }
         for key, caption in self.mount_captions.items():
             self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()
+        # Keep the item and its automatic ID alive while detached from the menu.
+        self.mount_problem_item = mount_menu.FindItemById(self.actions["mount_resolve"])
         self.remote_captions = {
             "remote_create": _("&Add...\tCtrl+N"),
             "remote_edit": _("&Edit...\tCtrl+E"),

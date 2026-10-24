@@ -16,13 +16,12 @@ from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
-PROFILE_ACTIONS = {"edit", "delete", "details", "resolve"}
+PROFILE_ACTIONS = {"edit", "delete", "details"}
 ACTIVE_ACTIONS = {
     "create",
     "stop",
     "remount",
     "details",
-    "resolve",
     "force",
     "automatic",
     "retry",
@@ -178,6 +177,9 @@ def test_context_actions_follow_runtime_availability(
 ):
     ui, owner, profile, captured = menu_ui
     enabled = set(enabled)
+    enabled.discard("resolve")
+    if issue != Issue.NONE and not busy:
+        enabled.add("resolve")
     if not pid and not busy:
         enabled.add("retry")
     if not busy:
@@ -193,7 +195,10 @@ def test_context_actions_follow_runtime_availability(
     actual = {identity: available for identity, available, _ in captured}
     assert actual == {
         actions["mount_" + key]: key in enabled
-        for key in enabled | PROFILE_ACTIONS | {"create"}
+        for key in enabled
+        | PROFILE_ACTIONS
+        | {"create"}
+        | ({"resolve"} if issue != Issue.NONE else set())
     }
     assert owner.frame.GetMenuBar().FindItemById(actions["mount_create"]) is not None
     assert owner.frame.GetMenuBar().IsEnabled(actions["mount_create"]) == (
@@ -492,3 +497,46 @@ def test_unselected_focused_mount_does_not_offer_row_actions(menu_ui, busy):
         )
     ]
     assert ui.view.selected() is None
+
+
+@pytest.mark.parametrize("state", ["ready", "busy", "closing", "loading"])
+def test_problem_action_visibility_tracks_measured_issue(menu_ui, state):
+    ui, owner, profile, captured = menu_ui
+    owner.busy = state == "busy"
+    owner.closing = state == "closing"
+    ui.loaded = state != "loading"
+    identity = owner.frame.actions["mount_resolve"]
+    for issue in (
+        None,
+        Issue.NONE,
+        Issue.CONFIG_CONFLICT,
+        Issue.NONE,
+        Issue.MOUNT_WRITES,
+        Issue.MOUNT_RECOVERY,
+        Issue.RC,
+        Issue.STATE_STORAGE,
+        Issue.NONE,
+    ):
+        ui.view.observations = (
+            {profile.profile_id: MountObservation(profile.profile_id, issue=issue)}
+            if issue is not None
+            else {}
+        )
+        ui.context(wx.ContextMenuEvent())
+        problem = issue is not None and issue != Issue.NONE
+        item = owner.frame.mount_menu.FindItemById(identity)
+        assert (item is not None) == problem
+        assert (identity in {key for key, _, _ in captured}) == problem
+        assert ui.availability(profile)["resolve"] == (problem and state == "ready")
+        if item is not None:
+            assert item.GetItemLabel() == owner.frame.mount_captions["resolve"]
+            assert item.IsEnabled() == (state == "ready")
+        assert [
+            item.GetItemLabel() for item in owner.frame.mount_menu.GetMenuItems()
+        ] == [
+            caption
+            for key, caption in owner.frame.mount_captions.items()
+            if key != "resolve" or problem
+        ]
+        assert ui.view.selected() == profile
+        assert wx.Window.FindFocus() == ui.view.table

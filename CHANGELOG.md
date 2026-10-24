@@ -1,5 +1,14 @@
 # Changelog
 
+## Show mount recovery actions only for reported problems — 2026-10-24
+
+- Hide Resolve problem in the Mount main and context menus when the selected
+  profile has no reported issue, including unobserved profiles and empty selection.
+  Restore the shared English/German action in its original position when an issue
+  appears; keep it disabled during busy/loading/shutdown states.
+- Reject stale or direct problem-dialog calls after the issue clears. Preserve
+  the existing guarded recovery, cache retention and explicit confirmation paths.
+
 ## Make list context menus selection-aware — 2026-10-24
 
 - Put Review and start first in transfer-profile context menus.

@@ -53,6 +53,7 @@ def test_real_views_preferences_background_discovery(
     frame = MainFrame(Translation(language), language)
     assert frame.GetTitle() == "btClone"
     controller = Controller(frame, service, logger, cancel, ())
+    assert frame.mount_menu.FindItemById(frame.actions["mount_resolve"]) is None
     frame.Show()
     app.Yield()
     try:
@@ -106,6 +107,7 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     logger = activity_logger(workspace)
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     controller = Controller(frame, service, logger, cancel, ())
+    assert frame.mount_menu.FindItemById(frame.actions["mount_resolve"]) is None
     try:
         controller.refresh()
         pump(app, lambda: not controller.busy)

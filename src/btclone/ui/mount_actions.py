@@ -21,7 +21,7 @@ class MountActions:
     def show(self, event: wx.Event | None = None) -> None:
         parent = self.parent
         profile = parent.view.selected()
-        if profile is None or parent.owner.busy or parent.owner.closing:
+        if profile is None or not parent.availability(profile)["resolve"]:
             return
         observation = parent.view.observations.get(
             profile.profile_id, MountObservation(profile.profile_id)
