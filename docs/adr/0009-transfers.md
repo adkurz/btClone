@@ -3,6 +3,49 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## Searchable preview catalog — 2026-10-24
+
+Review now offers Summary and Planned changes tabs. A native virtual ListCtrl
+puts Name first, then Changes on, Action, Type and Relative path. Side is a typed
+Source/Destination field independent of the action; this models current move
+source removal without introducing bisync. Visible preceding labels, native
+selection, Cancel default, Ctrl+F, Enter and context-menu parity are retained.
+Labeled choices provide keyboard sorting without requiring header clicks.
+
+Preview-only validated path records are collected in a private per-run SQLite
+catalog under transfer-previews, never in the durable TransferRun payload,
+Activity, diagnostics or exports. Restrictive NTFS creation and leaf checks reuse
+the existing storage policy. Application startup holds SingleInstance before
+removing recognized abandoned catalogs. Normal exit, a new preview or execution
+disposes the current catalog. Read connections close after each worker query;
+finalized catalogs hold no database handle. No credential/backend probing is added.
+
+Typed comparison prefixes determine new/changed/destination-only files, with
+operation-aware deletion semantics. Each displayed file action requires matching
+structured JSON dry-run evidence; distinct operation counts must agree with the
+comparison counters. Duplicate/ambiguous framing and unrepresentable control or
+format characters cannot authorize a start. Structured skipped directory actions
+provide explicit creation/removal/property evidence. Ancestor rows are only
+Contains changes groups, never inferred directory creation/deletion. Existing
+empty-directory behavior remains unchanged. The pre-existing identical-file Move
+report limitation below remains conservative and is not bypassed.
+
+Collection uses batches of 256, at most 1,000,000 distinct change/evidence records,
+256 MiB of database pages, 32 KiB UTF-8 paths and 256 levels. Fixed parameterized
+queries, matching indexes and a five-second query budget retain bounded reads
+without a full in-memory sort. The GUI caches at most eight 256-row pages and
+queues at most eight page requests; no widget callback performs disk I/O. Query
+generations discard stale responses. A failed/unreadable/incomplete catalog cannot
+authorize execution. Filling a missing focused row emits one native
+name-change event for that row without moving focus or announcing every item.
+A complete catalog does not replace explicit consent; existing
+profile/config/executable/expiry checks still apply.
+Expired catalogs remain readable. Refresh is explicit, runs a new real dry-run
+and returns to review without reusing consent or starting automatically.
+
+Focused evidence and unrun manual/package checks are recorded in
+[preview list validation](../PREVIEW_LIST_VALIDATION.md).
+
 Profiles bind a configuration UUID and named-remote UUIDs, never a remote name
 alone. Local endpoints are absolute directories. Remote paths are relative to a
 selected existing definition. The editor accepts one leading slash as relative

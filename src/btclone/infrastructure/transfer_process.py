@@ -24,6 +24,8 @@ from btclone.infrastructure.config_environment import (
 )
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import verified_executable
+from btclone.infrastructure.preview_catalog import PreviewCatalog
+from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_diagnostics import retain, retain_unstructured
 from btclone.infrastructure.transfer_local import validate_trees
@@ -110,7 +112,8 @@ class TransferProcess:
     """The worker owns lifecycle; bounded drainers publish counters and safe errors.
 
     Cancellation closes only this child's Windows Job, then awaits observed exit.
-    It cannot undo already committed remote writes. Only redacted errors survive.
+    It cannot undo already committed remote writes. Durable history retains only
+    redacted errors; preview paths belong to the disposable session catalog.
     """
 
     def __init__(
@@ -128,6 +131,7 @@ class TransferProcess:
         self.issue = Issue.NONE
         self.cancelled = False
         self.started = time.monotonic()
+        self.catalog: PreviewCatalog | None = None
 
     def start(
         self, source: str, destination: str, backup: str, cancel: threading.Event
@@ -141,6 +145,10 @@ class TransferProcess:
                 != self.context.binding.observation
             ):
                 raise OperationError(Issue.CONFIG_CONFLICT)
+            if self.run.preview:
+                self.catalog = PreviewCatalog(
+                    Path(self.context.state_directory), self.run.run_id
+                )
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),
@@ -213,6 +221,14 @@ class TransferProcess:
                                 self.run,
                                 **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
                             )
+                            if self.catalog:
+                                try:
+                                    file_report(
+                                        self.catalog, self.run.profile.kind, line
+                                    )
+                                except ValueError, OperationError:
+                                    self.catalog.failed = True
+                                    self.issue = Issue.OUTPUT_LIMIT
                     else:
                         try:
                             raw = json.loads(line)
@@ -225,6 +241,14 @@ class TransferProcess:
                                 )
                             if isinstance(raw, dict):
                                 entry = cast(dict[str, Any], raw)
+                                if self.catalog:
+                                    try:
+                                        directory_report(
+                                            self.catalog, self.run.profile.kind, entry
+                                        )
+                                    except ValueError, OperationError:
+                                        self.catalog.failed = True
+                                        self.issue = Issue.OUTPUT_LIMIT
                                 message = entry.get("msg")
                                 if entry.get("level") in (
                                     "error",
@@ -276,6 +300,18 @@ class TransferProcess:
             if stream:
                 stream.close()
         with self.lock:
+            if self.catalog and not self.catalog.finalized:
+                try:
+                    self.catalog.finish(
+                        code == 0
+                        and self.issue == Issue.NONE
+                        and not self.cancelled
+                        and not self.run.report_errors
+                        and not self.run.metrics.errors,
+                        self.run,
+                    )
+                except OperationError as exc:
+                    self.issue = exc.issue
             issue = self.issue
             if self.cancelled:
                 state, issue = TransferState.CANCELLED, Issue.CANCELLED

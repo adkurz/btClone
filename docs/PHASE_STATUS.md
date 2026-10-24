@@ -1,5 +1,27 @@
 # Phase status
 
+## Searchable transfer preview items — 2026-10-24
+
+Transfer review now includes a native virtual file/directory list with Name first
+and an explicit affected Source/Destination side on every row. Worker-backed
+search/filter/sort, selectable item details, keyboard/context actions, bounded
+private session storage and EN/DE help are implemented. File rows require matching
+structured rclone operation evidence; incomplete/unreadable catalogs block start.
+Directory groups do not claim creation/deletion. Expired lists remain readable;
+explicit refresh requires another dry-run and review. Existing final configuration
+validation/recovery, single-use consent and execution revalidation are retained.
+
+The final quick command passed **1,697 fast tests** and **48 selected tests**,
+with Ruff/Pyright/policy, **774** validated/compiled German messages and Bandit
+(zero medium/high findings). Native and broader development results, corrected
+regressions and unrun acceptance are recorded in
+[preview validation](PREVIEW_LIST_VALIDATION.md).
+The final native rerun passed **13 tests**, including all six final configuration
+change/retry cases and the 100,000-row list. Final focused selections total **61**.
+Full coverage/dependency audit, packaging, physical NVDA/JAWS, scaling/high-contrast
+and live-provider acceptance remain separate. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Omit process exit codes from transfer review — 2026-10-23
 
 The transfer review window now omits the exit-code line in EN/DE. Typed errors,

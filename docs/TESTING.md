@@ -42,6 +42,24 @@ NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
 
 ## Phase 9 transfers
 
+For searchable preview items, structured report validation and native scale:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_catalog.py tests/test_preview_integration.py tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry tests/test_transfer_mounts.py
+uv run --locked pytest -q --no-cov tests/test_preview_native.py tests/test_preview_table_native.py tests/test_transfer_completion_native.py --tb=short
+```
+
+Catalog cases cover 10,000+ items, all indexed sort orders, literal Unicode
+search, filters, duplicate/ambiguous reports, structured path evidence, bounds,
+private ACLs, cleanup and path exclusion from history. Native virtual-list cases
+exercise 100,000 rows with bounded caches/requests. The six real source/protection
+pairs verify copy/sync/move sides, directory operations, unchanged config bytes,
+expiry, explicit refresh, cancellation and final exact content readback. EN/DE
+native reviews check Name first, side column, preceding labels, selectable fields,
+details, default Cancel and focus. Physical NVDA/JAWS, scaling/high contrast,
+fresh packaging, live providers and the unchanged full gate remain separate.
+See [actual evidence](PREVIEW_LIST_VALIDATION.md).
+
 For readable review and history details:
 
 ```powershell

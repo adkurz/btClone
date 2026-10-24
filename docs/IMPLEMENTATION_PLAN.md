@@ -1055,6 +1055,14 @@ started by this implementation.
   A validated preview shows Ready to transfer; explicit start consent remains
   required. Retain paths, limits, settings, measured results and error details in
   compact English/German text with native selection and safe defaults.
+- **Preview items (user clarification, 2026-10-24):** include a searchable native
+  virtual list with Name as the first column and explicit affected Source or
+  Destination for every operation. Filter/sort without GUI-thread I/O and expose
+  selectable per-item details. Show affected directory groups separately from
+  actual directory operations reported by rclone. Bound private temporary disk
+  storage, validate structured operation evidence and refuse incomplete lists.
+  Expired previews remain readable; explicit refresh runs a new dry-run and
+  requires fresh confirmation. This does not introduce bidirectional sync.
 - **Rclone tuning defaults (user clarification, 2026-10-22):** new profiles show
   bandwidth, transfer/checker concurrency, deletion and checksum defaults read
   dynamically from the selected rclone's public metadata on a worker. Numeric

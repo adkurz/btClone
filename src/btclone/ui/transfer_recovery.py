@@ -135,5 +135,9 @@ class TransferRecovery:
             ui._("Transfer help"),
             ui._(
                 "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Start requires explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active; unresolved prerequisites open Configuration or Installations once. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. Running mounts require an additional Yes/No confirmation before each transfer; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes. Scheduling is not available in this phase."
+            )
+            + "\n\n"
+            + ui._(
+                "The review includes Summary and Planned changes tabs. Ctrl+F opens the name/path search. Filter by action, item type or affected side; Name is the first column and Changes on identifies Source or Destination. Enter or Item details shows a selected entry. Directory grouping rows only mean Contains changes. Expired previews remain readable; Refresh preview creates a new dry-run and requires another explicit review. Incomplete lists cannot authorize a start."
             ),
         )

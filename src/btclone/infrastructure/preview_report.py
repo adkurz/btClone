@@ -1,0 +1,81 @@
+"""Translate comparison evidence and structured dry-run operations into rows."""
+
+from typing import Any
+
+from btclone.domain.transfer_preview import (
+    PreviewAction as Action,
+)
+from btclone.domain.transfer_preview import (
+    PreviewEntry,
+    PreviewType,
+)
+from btclone.domain.transfer_preview import (
+    PreviewSide as Side,
+)
+from btclone.domain.transfers import TransferKind
+from btclone.infrastructure.preview_catalog import PreviewCatalog
+
+
+def file_report(catalog: PreviewCatalog, kind: TransferKind, line: bytes) -> None:
+    """A comparison is not a deletion unless the operation actually deletes."""
+    code = line[:2]
+    if code not in (b"+ ", b"* ", b"- ", b"= "):
+        return  # Error records retain only their counter/redacted diagnostics.
+    path = line[2:].removesuffix(b"\n").decode("utf-8", "strict")
+    if code in (b"+ ", b"* "):
+        catalog.add(
+            PreviewEntry(
+                path,
+                Side.DESTINATION,
+                Action.CREATE if code == b"+ " else Action.OVERWRITE,
+            )
+        )
+    if code == b"- " and kind == TransferKind.SYNC:
+        catalog.add(PreviewEntry(path, Side.DESTINATION, Action.DELETE))
+    if code != b"- " and kind == TransferKind.MOVE:
+        catalog.add(PreviewEntry(path, Side.SOURCE, Action.REMOVE_SOURCE))
+
+
+def directory_report(
+    catalog: PreviewCatalog, kind: TransferKind, raw: dict[str, Any]
+) -> None:
+    """Use typed rclone fields, never parse translated/free-form log messages.
+
+    Ancestors inferred from files are only grouping rows. Explicit directory
+    changes come from rclone's structured skipped-operation evidence.
+    """
+    operation = raw.get("skipped")
+    if operation in (
+        "copy",
+        "move",
+        "delete",
+        "move into backup dir",
+        "update modification time",
+        "set metadata",
+    ):
+        path = raw.get("object")
+        if not isinstance(path, str):
+            raise ValueError("Missing file operation path")
+        catalog.file_evidence(path)
+        return
+    actions = {
+        "make directory": Action.CREATE,
+        "remove directory": Action.DELETE,
+        "set directory modification time": Action.METADATA,
+        "set directory metadata": Action.METADATA,
+    }
+    if "skipped" not in raw:
+        return
+    if not isinstance(operation, str) or operation not in actions:
+        raise ValueError("Unsupported dry-run operation")
+    path = raw.get("object")
+    if not isinstance(path, str):
+        raise ValueError("Missing directory path")
+    if not path:  # Root metadata is not a relative-path item.
+        return
+    side = (
+        Side.SOURCE
+        if operation == "remove directory" and kind == TransferKind.MOVE
+        else Side.DESTINATION
+    )
+    catalog.add(PreviewEntry(path, side, actions[operation], PreviewType.DIRECTORY))

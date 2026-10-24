@@ -447,6 +447,7 @@ def test_process_running_and_start_failure_ownership(monkeypatch):
     monkeypatch.setattr(transfer_process, "config_arguments", lambda *a, **k: ())
     monkeypatch.setattr(transfer_process, "observe", lambda path: "observed")
     monkeypatch.setattr(transfer_process, "operation_environment", lambda c: {})
+    monkeypatch.setattr(transfer_process, "PreviewCatalog", MagicMock())
     monkeypatch.setattr(transfer_process.subprocess, "Popen", lambda *a, **k: child)
     monkeypatch.setattr(
         transfer_process,
@@ -526,7 +527,9 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
     prepared.context = SimpleNamespace(binding=SimpleNamespace(path="C:/config"))
     prepared.source, prepared.destination, prepared.backup = "s", "d", ""
     fake = SimpleNamespace(
-        process=None, start=MagicMock(side_effect=OperationError(Issue.HASH))
+        process=None,
+        catalog=None,
+        start=MagicMock(side_effect=OperationError(Issue.HASH)),
     )
     monkeypatch.setattr(
         "btclone.application.transfers.TransferProcess", lambda *a: fake

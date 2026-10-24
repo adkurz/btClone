@@ -12,6 +12,7 @@ from btclone.application.mounts import MountService
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
+from btclone.infrastructure.preview_catalog import PreviewCatalog
 
 
 @pytest.mark.parametrize("closing", [False, True])
@@ -86,6 +87,9 @@ def test_mount_consent_is_required_per_execution_and_rechecks_live_state(
     review = run(profile=p, state=TransferState.REVIEW)
 
     def reviewed():
+        service.discard_preview()
+        service.preview_catalog = PreviewCatalog(workspace, review.run_id)
+        service.preview_catalog.finish(True)
         service.review = review, prepared, time.monotonic()
 
     reviewed()

@@ -19,11 +19,10 @@ from btclone.ui.messages import issue_text
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_recovery import TransferRecovery
-from btclone.ui.transfer_review import confirm_transfer, start_reviewed
+from btclone.ui.transfer_review import confirm_transfer, review_and_start
 from btclone.ui.transfers_panel import (
     detail_text,
     profile_text,
-    review_text,
     run_state_text,
     run_status_text,
 )
@@ -294,8 +293,14 @@ class TransferController:
                 dialog.cancelled
                 or self.owner.closing
                 or run is None
-                or run.state != TransferState.REVIEW
-                or self.review_id != run.run_id
+                or (
+                    run.state != TransferState.REVIEW
+                    and (
+                        self.service.preview_catalog is None
+                        or self.service.preview_catalog.complete
+                    )
+                )
+                or (run.state == TransferState.REVIEW and self.review_id != run.run_id)
                 or self.view.selected() != run.profile
             ):
                 return
@@ -307,17 +312,7 @@ class TransferController:
             self.view.table.SetFocus()
             self.enable()
 
-        try:
-            if confirm_transfer(
-                self.owner.frame,
-                self._("Review and start transfer"),
-                review_text(run, self._, self.view.translation.language),
-                self._,
-            ):
-                start_reviewed(self, run)
-        finally:
-            self.review_id = ""
-            self.view.table.SetFocus()
+        review_and_start(self, run, confirm_transfer)
 
     def cancel(self, event=None) -> None:
         self.service.cancel.set()

@@ -11,12 +11,14 @@ from btclone.application.remotes import RemoteService
 from btclone.application.transfer_safety import PreparedTransfer, prepare
 from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
 from btclone.domain.transfers import (
     TransferDefaults,
     TransferProfile,
     TransferRun,
     TransferState,
 )
+from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.transfer_defaults import parse_defaults
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
@@ -34,6 +36,8 @@ class TransferService:
         self.remotes = RemoteService(configurations)
         self.store = TransferStore(configurations.repository.directory)
         self.store.recover()
+        PreviewCatalog.cleanup(configurations.repository.directory)
+        self.preview_catalog: PreviewCatalog | None = None
         self.process: TransferProcess | None = None
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
@@ -113,6 +117,7 @@ class TransferService:
 
     def preview(self, identity: str, *, reset_cancel: bool = True) -> TransferRun:
         self.idle()
+        self.discard_preview()
         self.review = None
         if reset_cancel:
             self.cancel.clear()
@@ -140,12 +145,20 @@ class TransferService:
             raise OperationError(Issue.TRANSFER_REVIEW)
         run, previous, _ = review
         run.require_review()
+        if (
+            self.preview_catalog is None
+            or not self.preview_catalog.complete
+            or self.preview_catalog.closed
+            or self.preview_catalog.run_id != run_id
+        ):
+            raise OperationError(Issue.TRANSFER_REVIEW)
         self.launching = True
         try:
             profile = self.profile(run.profile.profile_id)
             prepared = prepare(self.remotes, profile, self.cancel)
             if profile != run.profile or prepared != previous:
                 raise OperationError(Issue.TRANSFER_REVIEW)
+            self.discard_preview()
             return self._launch(profile, prepared, preview=False)
         finally:
             self.launching = False
@@ -178,6 +191,8 @@ class TransferService:
                 # Keep ownership if native teardown is still pending.
             else:
                 self.process = None
+                if process.catalog:
+                    process.catalog.close()
             self.store.record(
                 replace(
                     run,
@@ -189,6 +204,21 @@ class TransferService:
             raise
         return run
 
+    def discard_preview(self) -> None:
+        """Dispose path-bearing session data on the worker; never alter history."""
+        if self.preview_catalog is not None:
+            self.preview_catalog.close()
+            self.preview_catalog = None
+
+    def preview_page(
+        self, run_id: str, query: PreviewQuery, offset: int = 0
+    ) -> PreviewPage:
+        """Expired catalogs remain readable; reading never grants start authority."""
+        catalog = self.preview_catalog
+        if catalog is None or catalog.run_id != run_id:
+            raise OperationError(Issue.TRANSFER_REVIEW)
+        return catalog.page(query, offset)
+
     def poll(self) -> TransferRun | None:
         process = self.process
         if process is None:
@@ -197,6 +227,7 @@ class TransferService:
             process.request_cancel()
         run = process.inspect()
         if not run.state.active:
+            self.preview_catalog = process.catalog
             self.review = None
             if run.state == TransferState.REVIEW:
                 try:

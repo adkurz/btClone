@@ -38,7 +38,9 @@ def test_finished_preview_validation_is_durable_and_reloads_configuration(
     if issue != Issue.NONE:
         prepare.side_effect = OperationError(issue)
     monkeypatch.setattr("btclone.application.transfers.prepare", prepare)
-    service.process = SimpleNamespace(inspect=lambda: finished, context=context)
+    service.process = SimpleNamespace(
+        inspect=lambda: finished, context=context, catalog=None
+    )
     result = service.poll()
     expected = (
         issue

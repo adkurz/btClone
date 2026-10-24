@@ -80,6 +80,40 @@ five minutes or when settings, configuration or executable identity change.
 Cancelling either dialog never starts a transfer. Choosing **Review and start**
 again always creates a fresh preview, including after cancellation or failure.
 
+The review contains **Summary** and **Planned changes** tabs. **Ctrl+F** opens
+the name/path search on Planned changes. The first column is **Name**; **Changes
+on** explicitly identifies **Source** or **Destination**, followed by Action,
+Type and Relative path. A move can have two rows for the same file: creation or
+overwrite at Destination and removal after success at Source. Copy does not
+classify destination-only items as deletions. Filter by action, files/directories
+and affected side; use the labeled Sort by/Sort order choices with the keyboard.
+The item count includes directory grouping rows and separate actions.
+Use the standard list navigation keys, Enter or **Item details** for selectable
+endpoint/relative-path details. Shift+F10/Menu key and right-click expose the same
+item-details action. Searching and loading preserve focus.
+
+**Contains changes** directory rows group affected descendants. They do not claim
+that the directory itself will be created or deleted. Explicit directory actions
+come from rclone's structured dry-run operations, including empty destination
+directory removal where supported. Existing empty-directory transfer settings
+remain unchanged; this feature does not enable creation of empty source directories.
+
+After five minutes the current list remains readable, but Start is unavailable.
+Choose **Refresh preview** to run a new dry-run and review its results explicitly.
+Refreshing does not start a transfer. Incomplete/ambiguous reports or unreadable
+lists also block Start. An incomplete preview with collected results can be inspected
+without granting execution authority. File rows require matching structured
+rclone operation evidence; unusual control/format characters and unsupported
+reporting fail safely instead of displaying altered filenames.
+
+The catalog is temporary private application state, separate from history and
+diagnostics. Collection is limited to 1,000,000 entries, 256 MiB of SQLite pages,
+32 KiB per UTF-8 path and 256 path levels. It loads 256 rows at a time with at
+most eight cached pages and eight pending page requests; queries have a five-second
+execution budget. A limit is an incomplete preview, never a silently shortened
+complete list. The next preview, actual start or normal application exit deletes
+its catalog; startup removes recognized abandoned catalogs under the instance guard.
+
 The review and history details use compact English/German summaries without
 internal UUIDs. Deletion counts close the corresponding file-count section.
 After successful preview validation the state is **Ready to transfer**; starting

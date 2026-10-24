@@ -9,6 +9,14 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: searchable preview items — 2026-10-24
+
+The native per-item preview, independent Source/Destination side, protected
+temporary catalogs, structured operation checks and explicit preview renewal are
+documented with current commands/results in
+[preview list validation](PREVIEW_LIST_VALIDATION.md). This focused extension does
+not change the phase boundary or establish release/manual acceptance.
+
 ## Follow-up: omit exit codes from review — 2026-10-23
 
 Review omits its process exit-code line for all values, including zero, unknown

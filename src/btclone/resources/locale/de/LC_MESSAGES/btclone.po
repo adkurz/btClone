@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-23 19:31+0200\n"
+"POT-Creation-Date: 2026-10-24 17:48+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1353,7 +1353,7 @@ msgstr "Druck"
 msgid "Insert"
 msgstr "Einfg"
 
-#: ui/hotkey_text.py:33
+#: ui/hotkey_text.py:33 ui/preview_text.py:18
 msgid "Delete"
 msgstr "Entf"
 
@@ -3066,7 +3066,8 @@ msgstr ""
 msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:173 ui/remote_form.py:209 ui/remotes_panel.py:35
+#: ui/mounts_panel.py:173 ui/preview_browser.py:69 ui/preview_table.py:20
+#: ui/remote_form.py:209 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
@@ -3134,7 +3135,8 @@ msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
 #: ui/oauth_dialog.py:36 ui/preferences_dialog.py:74 ui/remote_form.py:136
-#: ui/transfer_preview.py:40 ui/transfer_review.py:72
+#: ui/transfer_preview.py:40 ui/transfer_review.py:117
+#: ui/transfer_review_dialog.py:54
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -3272,6 +3274,204 @@ msgstr "&OK"
 #: ui/preferences_dialog.py:75
 msgid "&Apply"
 msgstr "Ü&bernehmen"
+
+#: ui/preview_browser.py:38
+msgid "Search names and paths"
+msgstr "Namen und Pfade durchsuchen"
+
+#: ui/preview_browser.py:42 ui/preview_browser.py:72 ui/preview_table.py:22
+msgid "Action"
+msgstr "Aktion"
+
+#: ui/preview_browser.py:45
+msgid "All actions"
+msgstr "Alle Aktionen"
+
+#: ui/preview_browser.py:50
+msgid "Item type"
+msgstr "Eintragstyp"
+
+#: ui/preview_browser.py:52
+msgid "Files and directories"
+msgstr "Dateien und Verzeichnisse"
+
+#: ui/preview_browser.py:52
+msgid "Files"
+msgstr "Dateien"
+
+#: ui/preview_browser.py:52
+msgid "Directories"
+msgstr "Verzeichnisse"
+
+#: ui/preview_browser.py:57 ui/preview_browser.py:71 ui/preview_table.py:21
+msgid "Changes on"
+msgstr "Änderungen an"
+
+#: ui/preview_browser.py:60
+msgid "Source and destination"
+msgstr "Quelle und Ziel"
+
+#: ui/preview_browser.py:60 ui/preview_text.py:26
+msgid "Source"
+msgstr "Quelle"
+
+#: ui/preview_browser.py:60 ui/preview_text.py:26
+msgid "Destination"
+msgstr "Ziel"
+
+#: ui/preview_browser.py:65
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+#: ui/preview_browser.py:70 ui/preview_table.py:24
+msgid "Relative path"
+msgstr "Relativer Pfad"
+
+#: ui/preview_browser.py:73 ui/preview_table.py:23
+msgid "Type"
+msgstr "Typ"
+
+#: ui/preview_browser.py:78
+msgid "Sort order"
+msgstr "Sortierreihenfolge"
+
+#: ui/preview_browser.py:79
+msgid "Ascending"
+msgstr "Aufsteigend"
+
+#: ui/preview_browser.py:79
+msgid "Descending"
+msgstr "Absteigend"
+
+#: ui/preview_browser.py:85 ui/transfer_review_dialog.py:49
+msgid "Planned changes"
+msgstr "Geplante Änderungen"
+
+#: ui/preview_browser.py:88
+msgid "Displayed changes"
+msgstr "Angezeigte Änderungen"
+
+#: ui/preview_browser.py:90 ui/preview_browser.py:126 ui/preview_table.py:36
+msgid "Loading..."
+msgstr "Wird geladen..."
+
+#: ui/preview_browser.py:94 ui/preview_browser.py:220
+msgid "Item &details"
+msgstr "Eintrags&details"
+
+#: ui/preview_browser.py:161
+#, python-format
+msgid "%(shown)s of %(total)s preview entries"
+msgstr "%(shown)s von %(total)s Vorschaueinträgen"
+
+#: ui/preview_browser.py:167
+msgid "Incomplete preview. Starting is unavailable; create a new preview."
+msgstr ""
+"Unvollständige Vorschau. Der Start ist nicht verfügbar; erstellen Sie "
+"eine neue Vorschau."
+
+#: ui/preview_browser.py:178
+msgid "The preview list could not be read. Create a new preview before starting."
+msgstr ""
+"Die Vorschauliste konnte nicht gelesen werden. Erstellen Sie vor dem "
+"Start eine neue Vorschau."
+
+#: ui/preview_browser.py:200
+msgid "Planned change details"
+msgstr "Details zur geplanten Änderung"
+
+#: ui/preview_text.py:16
+msgid "Create"
+msgstr "Anlegen"
+
+#: ui/preview_text.py:17
+msgid "Overwrite"
+msgstr "Überschreiben"
+
+#: ui/preview_text.py:19
+msgid "Remove after successful transfer"
+msgstr "Nach erfolgreicher Übertragung entfernen"
+
+#: ui/preview_text.py:20
+msgid "Contains changes"
+msgstr "Enthält Änderungen"
+
+#: ui/preview_text.py:21
+msgid "Update directory properties"
+msgstr "Verzeichniseigenschaften aktualisieren"
+
+#: ui/preview_text.py:30
+msgid "File"
+msgstr "Datei"
+
+#: ui/preview_text.py:30
+msgid "Directory"
+msgstr "Verzeichnis"
+
+#: ui/preview_text.py:49
+msgid "This item is expected to be created on the indicated side."
+msgstr "Dieser Eintrag wird voraussichtlich auf der angegebenen Seite angelegt."
+
+#: ui/preview_text.py:52
+msgid ""
+"The existing destination file is expected to be overwritten with source "
+"content."
+msgstr ""
+"Die vorhandene Zieldatei wird voraussichtlich mit dem Inhalt der Quelle "
+"überschrieben."
+
+#: ui/preview_text.py:55
+msgid ""
+"This item is expected to be removed from the indicated side. Configured "
+"version backups still apply."
+msgstr ""
+"Dieser Eintrag wird voraussichtlich auf der angegebenen Seite entfernt. "
+"Konfigurierte Versionssicherungen gelten weiterhin."
+
+#: ui/preview_text.py:58
+msgid ""
+"The source file is expected to be removed only after a successful "
+"transfer or verification of identical destination content."
+msgstr ""
+"Die Quelldatei wird voraussichtlich erst nach erfolgreicher Übertragung "
+"oder Prüfung auf identischen Zielinhalt entfernt."
+
+#: ui/preview_text.py:61
+msgid ""
+"This directory contains affected items. This row does not mean the "
+"directory itself will be created or deleted."
+msgstr ""
+"Dieses Verzeichnis enthält betroffene Einträge. Diese Zeile bedeutet "
+"nicht, dass das Verzeichnis selbst angelegt oder gelöscht wird."
+
+#: ui/preview_text.py:64
+msgid ""
+"rclone reports a planned change to directory properties, such as its "
+"modification time."
+msgstr ""
+"rclone meldet eine geplante Änderung der Verzeichniseigenschaften, etwa "
+"des Änderungszeitpunkts."
+
+#: ui/preview_text.py:68
+#, python-format
+msgid ""
+"Name: %(name)s\n"
+"Changes on: %(side)s\n"
+"Action: %(action)s\n"
+"Type: %(type)s\n"
+"Endpoint: %(endpoint)s\n"
+"Relative path: %(path)s\n"
+"\n"
+"%(explanation)s"
+msgstr ""
+"Name: %(name)s\n"
+"Änderungen an: %(side)s\n"
+"Aktion: %(action)s\n"
+"Typ: %(type)s\n"
+"Endpunkt: %(endpoint)s\n"
+"Relativer Pfad: %(path)s\n"
+"\n"
+"%(explanation)s"
 
 #: ui/remote_advanced.py:55
 msgid "Dependent remotes"
@@ -3986,7 +4186,7 @@ msgstr "Crypt (siehe Einstellungen)"
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
 
-#: ui/transfer_controller.py:79
+#: ui/transfer_controller.py:78
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
@@ -3996,12 +4196,12 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:93 ui/transfer_controller.py:359
+#: ui/transfer_controller.py:92 ui/transfer_controller.py:354
 #: ui/transfers_panel.py:117
 msgid "Not run"
 msgstr "Nicht ausgeführt"
 
-#: ui/transfer_controller.py:96 ui/transfers_panel.py:46
+#: ui/transfer_controller.py:95 ui/transfers_panel.py:46
 msgid ""
 "Use Transfer > Add to prepare a real job. Preview is required before "
 "every start. Only one transfer runs at a time; running mounts require an "
@@ -4012,11 +4212,11 @@ msgstr ""
 "Übertragung; laufende Einbindungen erfordern eine zusätzliche "
 "Startbestätigung."
 
-#: ui/transfer_controller.py:244
+#: ui/transfer_controller.py:243
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:246
+#: ui/transfer_controller.py:245
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -4024,11 +4224,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:313
-msgid "Review and start transfer"
-msgstr "Übertragung prüfen und starten"
-
-#: ui/transfer_controller.py:326
+#: ui/transfer_controller.py:321
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -4036,11 +4232,11 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:350 ui/transfer_controller.py:356
+#: ui/transfer_controller.py:345 ui/transfer_controller.py:351
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
 
-#: ui/transfer_controller.py:403
+#: ui/transfer_controller.py:398
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -4296,11 +4492,35 @@ msgstr ""
 "sichtbare Änderungen verzögern. Zeitplanung ist in dieser Phase nicht "
 "verfügbar."
 
-#: ui/transfer_review.py:28
+#: ui/transfer_recovery.py:141
+msgid ""
+"The review includes Summary and Planned changes tabs. Ctrl+F opens the "
+"name/path search. Filter by action, item type or affected side; Name is "
+"the first column and Changes on identifies Source or Destination. Enter "
+"or Item details shows a selected entry. Directory grouping rows only mean"
+" Contains changes. Expired previews remain readable; Refresh preview "
+"creates a new dry-run and requires another explicit review. Incomplete "
+"lists cannot authorize a start."
+msgstr ""
+"Die Prüfung enthält die Registerkarten Zusammenfassung und Geplante "
+"Änderungen. Strg+F öffnet die Suche nach Namen und Pfaden. Filtern Sie "
+"nach Aktion, Eintragstyp oder betroffener Seite; Name ist die erste "
+"Spalte, Änderungen an kennzeichnet Quelle oder Ziel. Eingabe oder "
+"Eintragsdetails zeigt einen ausgewählten Eintrag. Gruppierungszeilen für "
+"Verzeichnisse bedeuten lediglich Enthält Änderungen. Abgelaufene "
+"Vorschauen bleiben lesbar; Vorschau aktualisieren erstellt einen neuen "
+"Probelauf und erfordert eine erneute ausdrückliche Prüfung. "
+"Unvollständige Listen können keinen Start freigeben."
+
+#: ui/transfer_review.py:26
+msgid "Review and start transfer"
+msgstr "Übertragung prüfen und starten"
+
+#: ui/transfer_review.py:56
 msgid "Transfer while mounts are running"
 msgstr "Übertragung bei laufenden Einbindungen"
 
-#: ui/transfer_review.py:30
+#: ui/transfer_review.py:58
 msgid ""
 "At least one mount is running. Parallel transfers can conflict with open "
 "files or pending mount uploads. Overwrites, moves and deletions can cause"
@@ -4318,13 +4538,59 @@ msgstr ""
 "\n"
 "Diese Übertragung trotzdem starten?"
 
-#: ui/transfer_review.py:60
+#: ui/transfer_review.py:105 ui/transfer_review_dialog.py:36
 msgid "Review the operation and its possible changes"
 msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
 
-#: ui/transfer_review.py:71
+#: ui/transfer_review.py:116 ui/transfer_review_dialog.py:53
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
+
+#: ui/transfer_review_dialog.py:27
+msgid "Preview status"
+msgstr "Vorschaustatus"
+
+#: ui/transfer_review_dialog.py:47
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#: ui/transfer_review_dialog.py:52
+msgid "&Refresh preview"
+msgstr "Vorschau &aktualisieren"
+
+#: ui/transfer_review_dialog.py:95
+msgid ""
+"Preview ready. Source and destination may change before execution. "
+"Starting requires explicit confirmation."
+msgstr ""
+"Vorschau bereit. Quelle und Ziel können sich vor der Ausführung ändern. "
+"Der Start erfordert eine ausdrückliche Bestätigung."
+
+#: ui/transfer_review_dialog.py:99
+msgid ""
+"This preview cannot authorize a start. Review the summary and create a "
+"new preview after correcting the reported problem."
+msgstr ""
+"Diese Vorschau kann keinen Start freigeben. Prüfen Sie die "
+"Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
+"eine neue Vorschau."
+
+#: ui/transfer_review_dialog.py:103
+msgid ""
+"This preview has expired. You can keep reading it. Refresh the preview "
+"before starting."
+msgstr ""
+"Diese Vorschau ist abgelaufen. Sie können sie weiterhin lesen. "
+"Aktualisieren Sie die Vorschau vor dem Start."
+
+#: ui/transfer_review_dialog.py:107
+msgid ""
+"Starting is unavailable while the preview list is loading or incomplete. "
+"You can inspect the list or refresh the preview."
+msgstr ""
+"Der Start ist nicht verfügbar, während die Vorschauliste lädt oder "
+"unvollständig ist. Sie können die Liste prüfen oder die Vorschau "
+"aktualisieren."
 
 #: ui/transfer_text.py:21
 msgid "Preparing preview"

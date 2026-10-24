@@ -1,5 +1,20 @@
 # Changelog
 
+## Searchable transfer preview items — 2026-10-24
+
+- Add a native virtual change list to transfer review, with Name first and an
+  explicit Source/Destination side on every row, independent of the action.
+- Search names/paths, filter by action/type/side, sort through keyboard-accessible
+  choices, and open selectable item details with Enter or the matching context action.
+- Include affected directory groups and structured rclone directory operations;
+  never infer directory creation/deletion from a changed descendant alone.
+- Collect bounded private session catalogs on disk without adding paths to history
+  or diagnostics. Verify file rows against structured dry-run evidence and refuse
+  ambiguous paths, incomplete reports or storage limits before start authorization.
+- Keep expired previews readable and provide explicit Refresh preview followed by
+  fresh review. Preserve single-use consent, final revalidation and default Cancel.
+- Deliver English/German controls and help. Bisync remains outside this change.
+
 ## Omit process exit codes from transfer review — 2026-10-23
 
 - Remove the exit-code line from the transfer review window in English/German.
