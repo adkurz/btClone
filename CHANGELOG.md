@@ -1,5 +1,15 @@
 # Changelog
 
+## Retain and show preview and transfer failures — 2026-10-24
+
+- Open a selectable native error dialog once for each failed preview/transfer.
+  Preserve safe preparation/start errors and completed results when subsequent
+  configuration readback fails; never authorize a preview after failed readback.
+- Keep failed, uncertain and diagnostic-bearing runs beyond ordinary history
+  pruning. Add English/German Older runs and Newest runs buttons, reading at most
+  200 rows per page. Closing dialogs, retries, profile deletion and restarts do
+  not erase retained failures. Existing secret redaction and message limits apply.
+
 ## Verify remaining time during transfers — 2026-10-24
 
 - Retain the existing measured ETA column: real bandwidth-limited transfers

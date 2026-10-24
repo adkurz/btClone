@@ -1089,6 +1089,12 @@ started by this implementation.
   saved values and finite deletion enforcement. Mandatory preview, confirmation,
   single-attempt job policy and observable move reports remain safety requirements.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
+- **Failure dialogs and retention (user clarification, 2026-10-24):** failed
+  previews and transfers open a selectable native error dialog. Retain safe
+  preparation/start errors and completed results even when later readback fails.
+  Preserve redacted errors across retries, profile removal, restart and history
+  pruning. Page older retained errors with bounded reads; clean successful runs
+  may still be pruned. Keep secret redaction and diagnostic bounds explicit.
 - **Automatic configuration checks (user clarification, 2026-10-23):** remove
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation

@@ -1,5 +1,18 @@
 # Known limitations
 
+Preview/transfer failures now open a selectable native dialog and their sanitized
+history records are exempt from automatic pruning. History pages remain bounded
+to 200 rows, but retained failures can grow the database over time. Existing
+secret redaction and diagnostic limits still apply; raw unsafe/oversized output
+is not archived. A failed/unavailable storage device cannot guarantee durable
+retention. Previously discarded messages cannot be reconstructed. Fresh physical
+NVDA/JAWS, scaling/high-contrast and package acceptance of the new dialogs and
+paging buttons remain pending; see [Phase 9 evidence](PHASE9_VALIDATION.md).
+The final focused run also returned one native successful-transfer focus failure
+(no focused control); the earlier broader run passed the same case. Its trigger
+is unresolved and the combined final quick gate is not green. Keep the strict
+focus assertion and do not add production retries to mask it.
+
 The user accepted Phase 8 desktop/login/tray integration on 2026-10-21.
 The first release is version 1.0 only after completion and release acceptance
 of Phase 10, including all ten phases. Earlier portable packages are development

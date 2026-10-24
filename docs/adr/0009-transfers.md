@@ -229,7 +229,15 @@ and real loopback WebDAV operations. See the overlap regression selection in
 [verification](../TESTING.md#phase-9-transfers).
 
 The independent restricted SQLite database has a validated application ID and
-schema version, at most 128 profiles and 200 history entries. Profile payloads
+schema version and at most 128 profiles. Per the 2026-10-24 failure-retention
+clarification, history reads at most 200 rows per page using a parameterized
+rowid cursor. Older failed, interrupted, cancelled, active or diagnostic-bearing
+records are exempt from automatic pruning, including records whose detailed
+messages were omitted at the safe-output boundary. Only clean successful runs
+and clean reviews outside the newest 200 rows are removed. The database may
+therefore grow with retained failures; this user-requested retention supersedes
+the former 200-row storage cap. Startup recovery still reads only the newest
+page, which contains the serialized launch intent. Profile payloads
 are limited to 128 KiB and run payloads to 256 KiB in UTF-8. Encoding
 limits are enforced before writes, with run headroom; oversized Unicode filters
 cannot poison otherwise readable state. Unpaired surrogates are rejected.
@@ -248,7 +256,8 @@ closing to the tray keeps it supervised.
 The native Transfers tab and main Transfer menu expose profiles, progress, history,
 review/start, cancellation and details. Right-click, Shift+F10 and
 the Menu key use the same handlers. Polling preserves selection/focus and changes
-only observed values; failures stay reviewable without repeated modal alerts.
+only observed values; failures stay reviewable with one modal notification per
+newly completed failed run and no repeated polling alerts.
 English/German labels, numeric display and selectable review/details are included.
 Measured sizes automatically use decimal KB/MB/GB (1,000/1,000,000/1,000,000,000
 bytes) in the list, review and history details, per the 2026-10-24 clarification.
@@ -262,8 +271,20 @@ unchanged.
 Failure status points to Transfer > Details. The existing selectable, read-only
 native details dialog includes redacted errors, visible diagnostic-limit notices,
 and an honest missing-details message for failed old runs. Upstream error text
-retains its original language; it is not machine-translated. No new modal alert
-or raw-error speech announcement is added, and focus restoration is preserved.
+retains its original language; it is not machine-translated. Per the 2026-10-24
+clarification, the same safe details now appear automatically in a selectable
+native error dialog on failure, after ending preview progress. Mark notification
+ownership before entering the nested modal loop; repeated polls cannot reopen
+the same failure. Restore focus afterward. Failure dialogs do not grant review
+authority or retry transfers. Native Older runs / Newest runs buttons keep old
+errors reachable without loading an unbounded collection into the GUI.
+
+Preparation failures retain a profile snapshot, safe issue and finish timestamp
+without persisting exception text. Process-start failures retain the original
+safe issue and any already-collected diagnostics. Completed results remain
+pending for GUI delivery if configuration readback or the history query fails;
+later readback cannot consume or replace the original run error. A clean preview
+whose readback fails becomes a durable failed result and loses review authority.
 
 General preferences now offers Standard (automatic), Bytes, KB, MB and GB.
 The default retains the automatic behavior above. Fixed units use the same

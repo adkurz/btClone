@@ -1,4 +1,4 @@
-"""Restricted SQLite transfer profiles and bounded, sanitized immutable history."""
+"""Restricted SQLite history with paged reads and retained sanitized failures."""
 
 import json
 import sqlite3
@@ -155,16 +155,25 @@ class TransferStore:
                 (run.run_id, value),
             )
             db.execute(
-                "DELETE FROM history WHERE rowid NOT IN (SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200)"
+                "DELETE FROM history WHERE rowid NOT IN "
+                "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+                "AND json_extract(value, '$.state') IN ('review', 'succeeded') "
+                "AND json_extract(value, '$.issue') = 'none' "
+                "AND COALESCE(json_array_length(value, '$.diagnostics'), 0) = 0 "
+                "AND COALESCE(json_extract(value, '$.diagnostics_truncated'), 0) = 0"
             )
 
-    def history(self) -> tuple[TransferRun, ...]:
+    def history(self, before: str = "") -> tuple[TransferRun, ...]:
+        """Read at most 200 rows; older failures are never automatically purged."""
         with self.connect() as db:
             rows = db.execute(
-                "SELECT id,value FROM history ORDER BY rowid DESC LIMIT 201"
+                "SELECT id,value FROM history "
+                "WHERE ? = '' OR rowid < (SELECT rowid FROM history WHERE id = ?) "
+                "ORDER BY rowid DESC LIMIT 200",
+                (before, before),
             ).fetchall()
         result = tuple(decode(row[1], run=True) for row in rows)
-        if len(rows) > 200 or any(
+        if any(
             not isinstance(r, TransferRun) or r.run_id != row[0]
             for r, row in zip(result, rows, strict=True)
         ):
@@ -175,6 +184,8 @@ class TransferStore:
         """Startup only: keep partial counters; never replay an interrupted write."""
         from dataclasses import replace
 
+        # Serialized launch intent is always in the newest page. Do not scan an
+        # ever-growing failure archive on startup or replay any archived work.
         for run in self.history():
             if (
                 run.state.active

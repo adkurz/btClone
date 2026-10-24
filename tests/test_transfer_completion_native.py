@@ -30,6 +30,10 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
     state.mounts.transfer_workloads = service.active
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     ui.next_poll = float("inf")
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.transfer_history.show_error", lambda *args: errors.append(args)
+    )
 
     def save_profile():
         binding = state.config.repository.active()
@@ -99,6 +103,7 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
     assert frame.transfers.history.GetItemText(0, 1) == caption
     assert ui.view.status.text.startswith(caption)
     assert not reviews and ui.preview_dialog is None
+    assert len(errors) == 1 and errors[0][1] == ui._("Preview failed")
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert "transfer_preview" not in frame.actions
     assert owner.remotes.ready and not state.errors

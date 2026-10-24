@@ -1,0 +1,87 @@
+"""Paged history and one selectable notification per completed failed run."""
+
+from typing import TYPE_CHECKING
+
+import wx
+
+from btclone.domain.transfers import TransferRun, TransferState
+from btclone.ui.dialogs import show_details, show_error
+from btclone.ui.transfer_text import detail_text, profile_text, run_state_text
+
+if TYPE_CHECKING:
+    from btclone.ui.transfer_controller import TransferController
+
+
+class TransferHistory:
+    def __init__(self, controller: TransferController) -> None:
+        self.controller = controller
+        self.before = ""
+        self.notified = ""
+        view = controller.view
+        view.older.Bind(wx.EVT_BUTTON, self.older)
+        view.newest.Bind(wx.EVT_BUTTON, self.newest)
+
+    def enable(self) -> None:
+        ui = self.controller
+        available = ui.loaded and not ui.owner.busy and not ui.owner.closing
+        ui.view.older.Enable(available and len(ui.view.runs) == 200)
+        ui.view.newest.Enable(available and bool(self.before))
+
+    def older(self, event=None) -> None:
+        if self.controller.owner.busy or self.controller.owner.closing:
+            return
+        if self.controller.view.runs:
+            self.before = self.controller.view.runs[-1].run_id
+            self.controller.reload()
+
+    def newest(self, event=None) -> None:
+        if self.controller.owner.busy or self.controller.owner.closing:
+            return
+        self.before = ""
+        self.controller.reload()
+
+    def notify(self, run: TransferRun) -> None:
+        """Mark before entering a nested modal loop so polling cannot repeat it."""
+        if run.state != TransferState.FAILED or self.notified == run.run_id:
+            return
+        self.notified = run.run_id
+        ui, owner = self.controller, self.controller.owner
+        focus = wx.Window.FindFocus()
+        try:
+            show_error(
+                owner.frame,
+                ui._("Preview failed") if run.preview else ui._("Transfer failed"),
+                run_state_text(run, ui._),
+                detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
+                ui._("Details"),
+            )
+        finally:
+            if focus and not focus.IsBeingDeleted():
+                focus.SetFocus()
+
+    def details(self, event=None) -> None:
+        ui = self.controller
+        row = ui.view.history.GetFirstSelected()
+        selected = ui.view.selected()
+        run = (
+            ui.view.runs[row]
+            if wx.Window.FindFocus() == ui.view.history and 0 <= row < len(ui.view.runs)
+            else next(
+                (
+                    r
+                    for r in ui.view.latest_runs
+                    if selected and r.profile.profile_id == selected.profile_id
+                ),
+                None,
+            )
+        )
+        if run or selected:
+            show_details(
+                ui.owner.frame,
+                ui._("Transfer details"),
+                detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit)
+                if run
+                else profile_text(selected, ui._, ui.view.translation.language)
+                + "\n\n"
+                + ui._("Not run"),
+            )

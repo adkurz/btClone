@@ -42,6 +42,20 @@ NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
 
 ## Phase 9 transfers
 
+For selectable failure dialogs, persistent preparation/start errors, readback
+failure delivery, retained-history paging and real WebDAV/Crypt failures:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_failures.py tests/test_transfer_failures_native.py tests/test_transfer_completion.py tests/test_transfer_completion_native.py tests/test_transfer_diagnostics.py tests/test_transfers.py tests/test_transfers_native.py tests/test_transfers_integration.py tests/test_transfer_preview_native.py tests/test_transfer_recovery.py
+```
+
+Dialog tests cover English/German selectable labeled text, focus restoration and
+once-only delivery during nested modal polling. Failure retention exceeds 200
+subsequent successful runs, survives profile removal/reopen and exposes earlier
+pages. Real loopback WebDAV/Crypt failures cover preview and execution for all
+configuration source/protection pairs. Physical NVDA/JAWS, scaling/high contrast,
+live cloud accounts and rebuilt packages remain separate acceptance checks.
+
 For real remaining-time observations during a running transfer:
 
 ```powershell

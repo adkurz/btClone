@@ -378,3 +378,10 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
         assert TransferStore(config.repository.directory).history()[0] == failed
         assert fields["url"] not in repr(failed.diagnostics)
         assert "Disposable" not in repr(service.history())
+        # A fresh preview may fail too; it retains its own error after retry.
+        service.preview(p.profile_id)
+        failed_preview = wait(service)
+        assert failed_preview.preview and failed_preview.state == TransferState.FAILED
+        assert "503" in " ".join(failed_preview.diagnostics)
+        reopened = TransferStore(config.repository.directory).history()
+        assert reopened[0] == failed_preview and failed in reopened

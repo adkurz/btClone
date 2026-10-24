@@ -532,7 +532,8 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         start=MagicMock(side_effect=OperationError(Issue.HASH)),
     )
     monkeypatch.setattr(
-        "btclone.application.transfers.TransferProcess", lambda *a: fake
+        "btclone.application.transfers.TransferProcess",
+        lambda context, run, roots: (setattr(fake, "run", run), fake)[1],
     )
     with pytest.raises(OperationError, match=Issue.HASH):
         service.preview(p.profile_id)

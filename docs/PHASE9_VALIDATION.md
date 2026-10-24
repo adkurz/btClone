@@ -9,6 +9,92 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: retained failures and automatic error dialogs — 2026-10-24
+
+Failed previews/transfers open a native error dialog once per newly completed
+failed run. Its labeled read-only fields support text selection; EN/DE tests
+verify focus restoration and suppression of duplicate notifications during a
+nested modal poll. Safe preparation/start errors retain their original issue,
+profile snapshot and timestamp. Startup cleanup/storage failures cannot erase
+the already collected primary issue/diagnostics. Failed writes also retain the
+primary result in memory for delivery after storage recovery; permanent device
+failure or process termination still cannot provide a durability guarantee.
+
+Completion delivery survives configuration readback/history-query failures.
+A successful preview with failed readback becomes a durable failed run and
+loses start authority. Explicit fresh preview/review remains mandatory.
+Errors, uncertain/partial outcomes and diagnostic-bearing rows are exempt from
+automatic history pruning. Cursor-based reads and native Older runs / Newest
+runs buttons keep each page at 200 rows; current profile state/details use the
+newest page even while old history is displayed. This intentionally permits
+database growth instead of discarding earlier errors. Existing secret redaction,
+message/UTF-8 limits and visible omission notices remain unchanged. No production
+configuration, cloud data, dependency lock, keyring policy or protection mode is
+changed by this correction.
+
+Actual verification uses CPython **3.15.0**, wxPython **4.3.2**, external rclone
+**1.75.2**, native Windows
+controls and disposable configuration/loopback server fixtures:
+
+```powershell
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked pytest -q --no-cov tests/test_transfer_failures_native.py tests/test_transfer_completion_native.py tests/test_transfers_native.py tests/test_transfers_integration.py::test_real_webdav_crypt_and_network_failure
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_failures.py tests/test_transfer_failures_native.py tests/test_transfer_completion.py tests/test_transfer_completion_native.py tests/test_transfer_diagnostics.py tests/test_transfer_preview_native.py tests/test_transfer_metrics_native.py tests/test_transfer_recovery.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+git diff --check
+```
+
+The broader native/integration selection passed **40 tests** in 480.43 seconds.
+It includes actual HTTP-503 failures from previews and transfers through
+WebDAV/Crypt, retained after SQLite reopen, for all six source/protection pairs.
+The final quick run's fast suite passed **1,813 tests**, followed by **100 passed,
+one failed** in the 101-test focused selection (263.52 seconds). The failing case
+was `test_native_real_transfer_profile_preview_confirm_cancel_and_history[rclone_default-plaintext-en]`:
+the actual transfer completed and content matched, but `wx.Window.FindFocus()`
+returned None at the final list-focus assertion. Diagnostics showed native
+active handle 0, a foreground handle different from the tested frame, and an
+enabled/visible expected list. The same test passed in the earlier 40-test run.
+The trigger remains unproven. Preserve the failed gate and exact focus assertion;
+do not insert production focus retries or weaken the test.
+The isolated countercheck of that unchanged node passed **one test in 22.01
+seconds** (`target/transfer-failure-focus-countercheck.log`):
+
+```powershell
+uv run --locked pytest -q --no-cov 'tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history[rclone_default-plaintext-en]'
+```
+
+This countercheck does not replace the failed combined gate or prove its cause.
+
+A final storage-recovery adjustment explicitly
+retries persisting the pending primary result before consuming it. The affected
+service/negative-path selection passed **95 tests** afterward, followed by Ruff
+lint/format and strict Pyright with zero errors/warnings:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_transfer_failures.py tests/test_transfer_completion.py tests/test_transfers.py
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pyright
+```
+
+The earlier quick-only run passed 1,811 tests
+before two additional storage/cleanup regressions were added. All 783 German
+catalog messages validated. An intermediate test-harness failure (missing
+translation callback in a synthetic controller) was corrected; its regression
+and the subsequent primary-error preservation cases pass. Sandbox uv interpreter
+cache access failed; authorized host reruns passed type checking without changing
+the environment lock. The final quick gate stopped at its native failure before
+Bandit, so `uv run --locked bandit -r src -ll` was run separately and passed with
+zero medium/high findings. Logs: `target/transfer-failure-final-check.log` and
+`target/transfer-failure-bandit.log`. The earlier quick-only run was green; the
+combined final gate is not green.
+
+No full coverage/dependency-audit gate, rebuilt package, physical NVDA/JAWS,
+scaling/high-contrast or live cloud-account acceptance was rerun. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Follow-up: remaining-time investigation — 2026-10-24
 
 The reported roughly ten-second transfer showing Unknown until completion was

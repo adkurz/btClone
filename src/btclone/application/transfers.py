@@ -39,6 +39,7 @@ class TransferService:
         PreviewCatalog.cleanup(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | None = None
         self.process: TransferProcess | None = None
+        self.completed: TransferRun | None = None
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
         self.cancel = threading.Event()
@@ -78,8 +79,8 @@ class TransferService:
             raise OperationError(Issue.CHANGED)
         return result
 
-    def history(self) -> tuple[TransferRun, ...]:
-        return self.store.history()
+    def history(self, before: str = "") -> tuple[TransferRun, ...]:
+        return self.store.history(before)
 
     def recheck_configuration(self) -> ConfigView:
         """Read-only recovery; preserve source identity and revoke review."""
@@ -117,6 +118,7 @@ class TransferService:
 
     def preview(self, identity: str, *, reset_cancel: bool = True) -> TransferRun:
         self.idle()
+        self.completed = None
         self.discard_preview()
         self.review = None
         if reset_cancel:
@@ -124,7 +126,11 @@ class TransferService:
         self.launching = True
         try:
             profile = self.profile(identity)
-            prepared = prepare(self.remotes, profile, self.cancel)
+            try:
+                prepared = prepare(self.remotes, profile, self.cancel)
+            except Exception as exc:
+                self._record_failure(profile, True, exc)
+                raise
             return self._launch(profile, prepared, preview=True)
         finally:
             self.launching = False
@@ -154,10 +160,14 @@ class TransferService:
             raise OperationError(Issue.TRANSFER_REVIEW)
         self.launching = True
         try:
-            profile = self.profile(run.profile.profile_id)
-            prepared = prepare(self.remotes, profile, self.cancel)
-            if profile != run.profile or prepared != previous:
-                raise OperationError(Issue.TRANSFER_REVIEW)
+            try:
+                profile = self.profile(run.profile.profile_id)
+                prepared = prepare(self.remotes, profile, self.cancel)
+                if profile != run.profile or prepared != previous:
+                    raise OperationError(Issue.TRANSFER_REVIEW)
+            except Exception as exc:
+                self._record_failure(run.profile, False, exc)
+                raise
             self.discard_preview()
             return self._launch(profile, prepared, preview=False)
         finally:
@@ -185,24 +195,52 @@ class TransferService:
             process.start(
                 prepared.source, prepared.destination, prepared.backup, self.cancel
             )
-        except Exception:
-            if process.process is not None and process.process.poll() is None:
-                process.request_cancel()
-                # Keep ownership if native teardown is still pending.
-            else:
-                self.process = None
-                if process.catalog:
-                    process.catalog.close()
-            self.store.record(
-                replace(
-                    run,
-                    state=TransferState.FAILED,
-                    issue=Issue.TRANSFER_FAILED,
-                    finished_at=datetime.now(UTC).isoformat(),
-                )
-            )
+        except Exception as exc:
+            try:
+                self._record_failure(profile, preview, exc, process.run)
+            finally:
+                if process.process is not None and process.process.poll() is None:
+                    process.request_cancel()
+                    # Keep ownership if native teardown is still pending.
+                else:
+                    self.process = None
+                    if process.catalog:
+                        process.catalog.close()
             raise
         return run
+
+    def _record_failure(
+        self,
+        profile: TransferProfile,
+        preview: bool,
+        error: Exception,
+        run: TransferRun | None = None,
+    ) -> None:
+        """Retain safe preparation/start failures without storing exception text."""
+        issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
+        if run is None and issue == Issue.CANCELLED:
+            return  # Cancelled preparation has neither a child nor a failure.
+        run = run or TransferRun(
+            str(uuid4()),
+            profile,
+            TransferState.FAILED,
+            datetime.now(UTC).isoformat(),
+            preview=preview,
+        )
+        failed = replace(
+            run,
+            state=TransferState.CANCELLED
+            if issue == Issue.CANCELLED
+            else TransferState.FAILED,
+            issue=issue,
+            finished_at=datetime.now(UTC).isoformat(),
+        )
+        try:
+            self.store.record(failed)
+        except Exception:
+            # Retain the primary error through storage recovery.
+            self.completed = failed
+            raise
 
     def discard_preview(self) -> None:
         """Dispose path-bearing session data on the worker; never alter history."""
@@ -220,6 +258,12 @@ class TransferService:
         return catalog.page(query, offset)
 
     def poll(self) -> TransferRun | None:
+        # Readback may fail after durable completion and ownership release. The
+        # next GUI poll must still receive the original result and diagnostics.
+        if self.completed is not None:
+            self.store.record(self.completed)
+            run, self.completed = self.completed, None
+            return run
         process = self.process
         if process is None:
             return None
@@ -234,19 +278,41 @@ class TransferService:
                     prepared = prepare(self.remotes, run.profile)
                     if prepared.context != process.context:
                         raise OperationError(Issue.TRANSFER_REVIEW)
-                except OperationError as exc:
+                except Exception as exc:
                     # A successful dry-run is not execution authority when its
                     # final validation fails (including OAuth config writes).
                     # Return a durable terminal result so the UI cannot retain
                     # PREVIEWING after releasing this child's ownership.
-                    run = replace(run, state=TransferState.FAILED, issue=exc.issue)
+                    run = replace(
+                        run,
+                        state=TransferState.FAILED,
+                        issue=exc.issue
+                        if isinstance(exc, OperationError)
+                        else Issue.UNEXPECTED,
+                    )
                 else:
                     self.review = run, prepared, time.monotonic()
             self.store.record(run)
             self.process = None
+            self.completed = run
             # Dry-runs can renew tokens too. Publish same-source readback before
             # the GUI offers another action; never authorize the old preview.
-            self.configuration_view = self.configurations.reload()
+            try:
+                self.configuration_view = self.configurations.reload()
+            except Exception as exc:
+                self.review = None
+                if run.state == TransferState.REVIEW:
+                    run = replace(
+                        run,
+                        state=TransferState.FAILED,
+                        issue=exc.issue
+                        if isinstance(exc, OperationError)
+                        else Issue.UNEXPECTED,
+                    )
+                    self.completed = run
+                    self.store.record(run)
+                raise
+            self.completed = None
         else:
             self.store.record(run)
         return run

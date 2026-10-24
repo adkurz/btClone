@@ -183,8 +183,11 @@ selects `--checksum`; a saved disabled comparison sends `--checksum=false`, so a
 future upstream default change cannot alter that saved setting. Where no common checksum exists, rclone falls back to size
 only, as the option explains. A backend may not provide a total, rate or ETA:
 the UI displays **Unknown**, with no invented percentage. Measured bytes, totals,
-throughput and ETA appear in the profile row. Details and the 200-entry bounded
-history retain observed results, including failures and partial outcomes.
+throughput and ETA appear in the profile row. History reads up to 200 entries per
+page. **Older runs** opens earlier retained results; **Newest runs** returns to
+the latest page. Errors and uncertain/partial outcomes are never automatically
+deleted. Only successful, error-free results and clean previews outside the newest
+200 runs are pruned. Retained failures can therefore increase database disk usage.
 
 Sizes automatically use decimal KB, MB or GB (1 KB = 1,000
 bytes, 1 MB = 1,000,000 bytes, 1 GB = 1,000,000,000 bytes). Values have exactly two
@@ -204,7 +207,12 @@ discards changes since the last successful save; a failed save retains the draft
 and previous display. Existing settings are preserved through a backed-up database
 upgrade. Bandwidth settings continue to show their precise saved limit.
 
-When a transfer fails, open **Transfer > Details** for its recorded rclone errors.
+Failed previews and transfers automatically open one error dialog with selectable
+details. Closing it, refreshing, retrying, deleting a profile or restarting does
+not remove the recorded error. Preparation and process-start failures also retain
+their safe error category. A failed configuration readback cannot consume the
+original completed result or authorize an old preview. Repeated polling does not
+reopen the same run's error dialog. Open **Transfer > Details** to read it again.
 The native read-only text is selectable and remains available after restart.
 The surrounding guidance is localized; upstream messages retain their original
 language. URLs, quoted values, credentials, opaque identifiers and structured

@@ -26,6 +26,7 @@ class TransfersPanel(wx.Panel):
         self.size_unit = SizeUnit.AUTOMATIC
         self.rows: tuple[TransferProfile, ...] = ()
         self.runs: tuple[TransferRun, ...] = ()
+        self.latest_runs: tuple[TransferRun, ...] = ()
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(self, label=_("Transfer profiles")), 0, wx.ALL, 8)
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
@@ -56,6 +57,12 @@ class TransfersPanel(wx.Panel):
         for i, caption in enumerate((_("Profile"), _("State"), _("Started"))):
             self.history.InsertColumn(i, caption, width=self.FromDIP(220))
         layout.Add(self.history, 1, wx.EXPAND | wx.ALL, 8)
+        paging = wx.BoxSizer(wx.HORIZONTAL)
+        self.newest = wx.Button(self, label=_("&Newest runs"))
+        self.older = wx.Button(self, label=_("&Older runs"))
+        paging.Add(self.newest, 0, wx.ALL, 8)
+        paging.Add(self.older, 0, wx.ALL, 8)
+        layout.Add(paging, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
 
     def selected(self) -> TransferProfile | None:
@@ -63,7 +70,10 @@ class TransfersPanel(wx.Panel):
         return self.rows[row] if 0 <= row < len(self.rows) else None
 
     def render(
-        self, rows: tuple[TransferProfile, ...], runs: tuple[TransferRun, ...]
+        self,
+        rows: tuple[TransferProfile, ...],
+        runs: tuple[TransferRun, ...],
+        latest: tuple[TransferRun, ...] | None = None,
     ) -> None:
         selection = self.selected()
         history_row = self.history.GetFirstSelected()
@@ -81,6 +91,7 @@ class TransfersPanel(wx.Panel):
                     else item.run_id
                 )
         self.rows, self.runs = rows, runs
+        self.latest_runs = runs if latest is None else latest
         # Update stable native rows in place so polling does not steal focus or
         # recreate the accessibility tree every second.
         for table, values in ((self.table, rows), (self.history, runs)):
@@ -89,7 +100,11 @@ class TransfersPanel(wx.Panel):
             for i, item in enumerate(values):
                 run = (
                     next(
-                        (r for r in runs if r.profile.profile_id == item.profile_id),
+                        (
+                            r
+                            for r in self.latest_runs
+                            if r.profile.profile_id == item.profile_id
+                        ),
                         None,
                     )
                     if isinstance(item, TransferProfile)

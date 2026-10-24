@@ -1,5 +1,22 @@
 # Phase status
 
+## Retained transfer errors and native dialogs — 2026-10-24
+
+Failed previews/transfers now open one selectable native error dialog; safe
+preparation/start failures and completed results survive later readback failures.
+Error/uncertain records are excluded from automatic history pruning, with native
+English/German paging in batches of 200. Redaction and diagnostic limits remain
+in force. See [Phase 9 verification](PHASE9_VALIDATION.md) for executed checks and
+unrun manual/package acceptance. Phase 9 remains **Implementation complete —
+acceptance pending**; Phase 10 is not started.
+
+The final quick run passed 1,813 fast tests and 100 of 101 focused tests. One
+native successful-transfer case lost focus (None instead of the list); it had
+passed in the earlier 40-test native/integration selection. Its exact assertion
+and failing gate remain recorded. Static/catalog checks and separate Bandit pass;
+this does not establish a green combined gate or resolve the focus trigger.
+The isolated unchanged failing node passed on countercheck (22.01 seconds).
+
 ## Remaining-time investigation — 2026-10-24
 
 The reported short-transfer behavior was not reproduced with an isolated

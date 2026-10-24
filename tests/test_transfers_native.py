@@ -203,7 +203,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert frame.transfers.runs[1].run_id != first_preview
     captured = []
     monkeypatch.setattr(
-        "btclone.ui.transfer_controller.show_details",
+        "btclone.ui.transfer_history.show_details",
         lambda *args: captured.append(args[-1]),
     )
     ui.details()

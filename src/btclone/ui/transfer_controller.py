@@ -14,15 +14,13 @@ from btclone.domain.transfers import (
     TransferState,
 )
 from btclone.ui.config_dialog import confirmation
-from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import confirm_transfer, review_and_start
 from btclone.ui.transfers_panel import (
-    detail_text,
-    profile_text,
     run_state_text,
     run_status_text,
 )
@@ -46,6 +44,8 @@ class TransferController:
         self.review_id = ""
         self.preview_dialog: TransferPreviewDialog | None = None
         self.recovery = TransferRecovery(self)
+        self.history = TransferHistory(self)
+        self.poll_issue = Issue.NONE
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -81,7 +81,7 @@ class TransferController:
             run = next(
                 (
                     r
-                    for r in self.view.runs
+                    for r in self.view.latest_runs
                     if profile and r.profile.profile_id == profile.profile_id
                 ),
                 None,
@@ -126,6 +126,7 @@ class TransferController:
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["transfer_" + key], enabled
             )
+        self.history.enable()
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
@@ -137,17 +138,33 @@ class TransferController:
             self.reload()
 
     def reload(self) -> None:
+        before = self.history.before
+
         def work():
-            return self.service.poll(), self.service.profiles(), self.service.history()
+            run = self.service.poll()
+            try:
+                history = self.service.history(before)
+                return (
+                    run,
+                    self.service.profiles(),
+                    history,
+                    self.service.history() if before else history,
+                )
+            except Exception:
+                if run is not None:
+                    self.service.completed = run
+                raise
 
         self.owner.submit(
             work, self.render, "transfer", background=True, failed=self.failed
         )
+        self.history.enable()
 
     def render(self, result) -> None:
-        run, profiles, history = result
+        run, profiles, history, latest = result
         self.loaded = True
-        self.view.render(profiles, history)
+        self.poll_issue = Issue.NONE
+        self.view.render(profiles, history, latest)
         if run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
@@ -161,19 +178,24 @@ class TransferController:
         else:
             self.selection_changed()
         self.enable()
+        if run:
+            self.history.notify(run)
 
     def failed(self, issue: Issue) -> None:
         self.recovery.request(issue)
-        reload = self.preparing
+        reload = self.preparing or self.owner.background
         self.preparing = False
         self.loaded = not reload
         if reload:
-            self.next_poll = 0
+            self.next_poll = time.monotonic() + 1
         self.review_id = ""
         if self.preview_dialog:
             self.preview_dialog.finish()
         self.view.status.set_text(issue_text(issue, self._))
         self.enable()
+        if self.owner.background and self.poll_issue != issue:
+            self.poll_issue = issue
+            self.owner.error(issue)
 
     def create(self, event=None) -> None:
         self.form()
@@ -275,6 +297,7 @@ class TransferController:
         ):
             return
         self.review_id = ""
+        self.history.before = ""
         self.preparing = True
         self.service.cancel.clear()
         dialog = self.preview_dialog = TransferPreviewDialog(
@@ -293,6 +316,7 @@ class TransferController:
                 dialog.cancelled
                 or self.owner.closing
                 or run is None
+                or run.state == TransferState.FAILED
                 or (
                     run.state != TransferState.REVIEW
                     and (
@@ -324,37 +348,7 @@ class TransferController:
         self.next_poll = 0
 
     def details(self, event=None) -> None:
-        row = self.view.history.GetFirstSelected()
-        history_focused = wx.Window.FindFocus() == self.view.history
-        selected = self.view.selected()
-        run = (
-            self.view.runs[row]
-            if history_focused and 0 <= row < len(self.view.runs)
-            else next(
-                (
-                    r
-                    for r in self.view.runs
-                    if selected and r.profile.profile_id == selected.profile_id
-                ),
-                None,
-            )
-        )
-        if run:
-            show_details(
-                self.owner.frame,
-                self._("Transfer details"),
-                detail_text(
-                    run, self._, self.view.translation.language, self.view.size_unit
-                ),
-            )
-        elif selected:
-            show_details(
-                self.owner.frame,
-                self._("Transfer details"),
-                profile_text(selected, self._, self.view.translation.language)
-                + "\n\n"
-                + self._("Not run"),
-            )
+        self.history.details(event)
 
     def context(self, event) -> None:
         table = event.GetEventObject()

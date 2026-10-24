@@ -279,8 +279,8 @@ class Controller:
                     if failed is not None:
                         failed(issue)
                     if background and code == "transfer":
-                        # Transfer polling keeps failures in its reviewable native
-                        # status/history instead of reopening a modal every tick.
+                        # The transfer controller owns once-per-failure dialogs;
+                        # it also preserves status/history during polling retries.
                         pass
                     elif background and self.mounts:
                         self.mounts.loaded = True
