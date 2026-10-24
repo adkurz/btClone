@@ -1,5 +1,14 @@
 # Changelog
 
+## Show file sizes in the transfer preview list — 2026-10-24
+
+- Add Size / Größe to the planned-change list using the saved Standard, Bytes,
+  KB, MB or GB display and localized two-place rounding.
+- Read byte sizes from structured dry-run evidence. Keep transfer-content sizes
+  separate from old destination/backup sizes; unavailable or conflicting sizes
+  remain Unknown and directory rows have no size. Collection stays on workers in
+  the bounded private session catalog, preserving review and execution safeguards.
+
 ## Choose the transfer size display unit — 2026-10-24
 
 - Add a native labeled General preference for Standard (automatic), Bytes, KB,

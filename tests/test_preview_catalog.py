@@ -306,6 +306,104 @@ def test_unreadable_catalog_revokes_completeness(catalog):
     assert not catalog.complete
 
 
+@pytest.mark.parametrize("evidence_first", [False, True])
+def test_sizes_follow_transfer_content_and_removals_without_backup_confusion(
+    catalog, evidence_first
+):
+    def evidence():
+        for path, operation, size in (
+            ("changed.txt", "copy", 1234567),
+            ("changed.txt", "move", 7),
+            ("changed.txt", "move into backup dir", 7),
+            ("gone.txt", "delete", 0),
+            ("identical.txt", "delete", 45),
+        ):
+            directory_report(
+                catalog,
+                TransferKind.COPY,
+                {
+                    "object": path,
+                    "skipped": operation,
+                    "size": size,
+                },
+            )
+
+    if evidence_first:
+        evidence()
+    for entry in (
+        PreviewEntry("changed.txt", S.DESTINATION, A.OVERWRITE),
+        PreviewEntry("changed.txt", S.SOURCE, A.REMOVE_SOURCE),
+        PreviewEntry("gone.txt", S.DESTINATION, A.DELETE),
+        PreviewEntry("identical.txt", S.SOURCE, A.REMOVE_SOURCE),
+    ):
+        catalog.add(entry)
+    if not evidence_first:
+        evidence()
+    catalog.finish(True)
+    rows = catalog.page(PreviewQuery()).entries
+    assert {(r.path, r.action): r.size for r in rows} == {
+        ("changed.txt", A.OVERWRITE): 1234567,
+        ("changed.txt", A.REMOVE_SOURCE): 1234567,
+        ("gone.txt", A.DELETE): 0,
+        ("identical.txt", A.REMOVE_SOURCE): 45,
+    }
+
+
+@pytest.mark.parametrize("size", [None, -1, True, 1.5, "123", 2**63, {}, []])
+def test_unavailable_or_hostile_structured_sizes_stay_unknown(catalog, size):
+    file_report(catalog, TransferKind.COPY, b"+ folder/file.txt\n")
+    directory_report(
+        catalog,
+        TransferKind.COPY,
+        {
+            "object": "folder/file.txt",
+            "skipped": "copy",
+            "size": size,
+        },
+    )
+    catalog.finish(True)
+    assert all(r.size is None for r in catalog.page(PreviewQuery()).entries)
+
+
+def test_conflicting_sizes_remain_unknown_across_batches(catalog):
+    file_report(catalog, TransferKind.COPY, b"+ file.txt\n")
+    for size in [10] * 256 + [11, 10]:
+        directory_report(
+            catalog,
+            TransferKind.COPY,
+            {
+                "object": "file.txt",
+                "skipped": "copy",
+                "size": size,
+            },
+        )
+    catalog.finish(True)
+    assert catalog.page(PreviewQuery()).entries[0].size is None
+
+
+@pytest.mark.parametrize("source_size", [18, None])
+def test_move_backup_and_source_sizes_cannot_be_disambiguated(catalog, source_size):
+    file_report(catalog, TransferKind.MOVE, b"* changed.txt\n")
+    for size in (3, source_size):
+        directory_report(
+            catalog,
+            TransferKind.MOVE,
+            {
+                "object": "changed.txt",
+                "skipped": "move",
+                "size": size,
+            },
+        )
+    catalog.finish(True)
+    assert all(r.size is None for r in catalog.page(PreviewQuery()).entries)
+
+
+@pytest.mark.parametrize("size", [-1, True, 1.5, "123", 2**63])
+def test_preview_entry_refuses_invalid_sizes(size):
+    with pytest.raises(ValueError):
+        PreviewEntry("file.txt", S.DESTINATION, A.CREATE, size=size)
+
+
 def test_cleanup_rejects_hardlinks_without_touching_the_target(workspace):
     prepare_directory(workspace)
     PreviewCatalog.cleanup(workspace)

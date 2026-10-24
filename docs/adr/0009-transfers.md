@@ -6,11 +6,26 @@ tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 ## Searchable preview catalog — 2026-10-24
 
 Review now offers Summary and Planned changes tabs. A native virtual ListCtrl
-puts Name first, then Changes on, Action, Type and Relative path. Side is a typed
+puts Name first, then Changes on, Action, Type, Size and Relative path. Side is a typed
 Source/Destination field independent of the action; this models current move
 source removal without introducing bisync. Visible preceding labels, native
 selection, Cancel default, Ctrl+F, Enter and context-menu parity are retained.
 Labeled choices provide keyboard sorting without requiring header clicks.
+
+The Size column uses the saved size unit and selected display language. The
+structured `size` field is a byte count in rclone 1.75.2
+[`SkipDestructive`](https://github.com/rclone/rclone/blob/v1.75.2/fs/operations/operations.go).
+Only nonnegative signed-64-bit integers are accepted. Per-path transfer and
+removal observations stay separate, so an overwrite uses incoming content size
+even when the old destination moves into backup. Conflicting observations remain
+unknown. Missing sizes are Unknown; directories have an empty size cell without
+an inferred recursive total. Copy/sync backup `move` events cannot supply incoming
+sizes. For Move with overwrite backups, rclone can emit indistinguishable `move`
+events for old and new content: conflicting sizes therefore remain Unknown.
+At most two indexed size aggregates per evidence
+path share the catalog's existing disk cap and batch limits. Finalization joins
+sizes on the worker; native callbacks only format cached values. No durable
+settings/history migration or additional remote listing is required.
 
 Preview-only validated path records are collected in a private per-run SQLite
 catalog under transfer-previews, never in the durable TransferRun payload,

@@ -42,8 +42,8 @@ class PreviewCatalog:
         prepare_directory(self.directory)
         self.path = self.directory / (run_id + ".sqlite3")
         self.lock = threading.Lock()
-        self.pending: list[tuple[str, str, str, str, str, str]] = []
-        self.pending_evidence: list[tuple[str]] = []
+        self.pending: list[tuple[str, str, str, str, str, str, int | None]] = []
+        self.pending_evidence: list[tuple[str, int | None, str]] = []
         self.evidence_count = 0
         self.count = 0
         self.complete = False
@@ -66,10 +66,14 @@ class PreviewCatalog:
             self.db.execute("PRAGMA max_page_count=65536")  # 256 MiB at 4 KiB/pages.
             self.db.execute(
                 "CREATE TABLE changes (path TEXT, side TEXT, action TEXT, kind TEXT, "
-                "name TEXT, search TEXT, PRIMARY KEY(path,side,action,kind)) WITHOUT ROWID"
+                "name TEXT, search TEXT, size INTEGER, PRIMARY KEY(path,side,action,kind)) WITHOUT ROWID"
             )
             self.db.execute(
                 "CREATE TABLE evidence (path TEXT PRIMARY KEY) WITHOUT ROWID"
+            )
+            self.db.execute(
+                "CREATE TABLE sizes (path TEXT, purpose TEXT, low INTEGER, high INTEGER, "
+                "PRIMARY KEY(path,purpose)) WITHOUT ROWID"
             )
             self.db.execute(
                 "CREATE INDEX operation_counts ON changes(kind,side,action)"
@@ -148,19 +152,22 @@ class PreviewCatalog:
                 entry.kind,
                 entry.name.casefold(),
                 entry.path.casefold(),
+                entry.size,
             )
         )
         if len(self.pending) >= PAGE_SIZE:
             self._flush()
 
-    def file_evidence(self, path: str) -> None:
+    def file_evidence(
+        self, path: str, size: int | None = None, purpose: str = ""
+    ) -> None:
         """Require structured JSON evidence for paths from the line-based report."""
         preview_path(path)
         with self.lock:
             if self.finalized or self.closed:
                 raise OperationError(Issue.TRANSFER_REVIEW)
             if not self.failed:
-                self.pending_evidence.append((path,))
+                self.pending_evidence.append((path, size, purpose))
                 if len(self.pending_evidence) >= PAGE_SIZE:
                     self._flush()
 
@@ -170,14 +177,32 @@ class PreviewCatalog:
         previous_evidence = self.evidence_count
         try:
             self.db.executemany(
-                "INSERT OR IGNORE INTO changes VALUES (?,?,?,?,?,?)", self.pending
+                "INSERT OR IGNORE INTO changes VALUES (?,?,?,?,?,?,?)", self.pending
             )
             self.count += self.db.total_changes - before
             before = self.db.total_changes
             self.db.executemany(
-                "INSERT OR IGNORE INTO evidence VALUES (?)", self.pending_evidence
+                "INSERT OR IGNORE INTO evidence VALUES (?)",
+                ((path,) for path, _, _ in self.pending_evidence),
             )
             self.evidence_count += self.db.total_changes - before
+            # Keep transfer-content sizes separate from old destination/backup sizes.
+            # Conflicting observations remain unknown; never choose an arbitrary size.
+            # -1 retains a missing observation even beside a known backup size.
+            self.db.executemany(
+                "INSERT INTO sizes VALUES (?,?,?,?) ON CONFLICT(path,purpose) DO UPDATE "
+                "SET low=min(low,excluded.low), high=max(high,excluded.high)",
+                (
+                    (
+                        p,
+                        purpose,
+                        size if size is not None else -1,
+                        size if size is not None else -1,
+                    )
+                    for p, size, purpose in self.pending_evidence
+                    if purpose
+                ),
+            )
             self.pending.clear()
             self.pending_evidence.clear()
             if max(self.count, self.evidence_count) > MAX_ENTRIES:
@@ -202,6 +227,15 @@ class PreviewCatalog:
                     self.pending_evidence.clear()
                 else:
                     self._flush()
+                    self.db.execute(
+                        "UPDATE changes SET size=(SELECT CASE WHEN low=high AND low>=0 THEN low END "
+                        "FROM sizes WHERE sizes.path=changes.path AND purpose="
+                        "CASE WHEN action='delete' THEN 'removal' "
+                        "WHEN action='remove_source' AND NOT EXISTS "
+                        "(SELECT 1 FROM sizes s WHERE s.path=changes.path AND s.purpose='transfer') "
+                        "THEN 'removal' ELSE 'transfer' END) WHERE kind='file'"
+                    )
+                    self.db.commit()
                 if complete and run is not None and not self._consistent(run):
                     self.failed = True
                     raise OperationError(Issue.OUTPUT_LIMIT)
@@ -265,8 +299,8 @@ class PreviewCatalog:
                 (*values, PAGE_SIZE, offset),
             ).fetchall()
             entries = tuple(
-                PreviewEntry(p, PreviewSide(s), PreviewAction(a), PreviewType(k))
-                for p, s, a, k in rows
+                PreviewEntry(p, PreviewSide(s), PreviewAction(a), PreviewType(k), size)
+                for p, s, a, k, size in rows
             )
         except (
             sqlite3.Error,

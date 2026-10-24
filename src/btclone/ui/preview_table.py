@@ -4,14 +4,18 @@ from collections import OrderedDict
 
 import wx
 
+from btclone.domain.models import SizeUnit
 from btclone.infrastructure.preview_catalog import PAGE_SIZE
 from btclone.ui.preview_text import columns
 
 
 class PreviewTable(wx.ListCtrl):
-    def __init__(self, parent, _, request) -> None:
+    def __init__(
+        self, parent, _, request, language="en", size_unit=SizeUnit.AUTOMATIC
+    ) -> None:
         super().__init__(parent, style=wx.LC_REPORT | wx.LC_VIRTUAL | wx.LC_SINGLE_SEL)
         self._, self.request = _, request
+        self.language, self.size_unit = language, size_unit
         self.pages = OrderedDict()
         self.requested = set()
         self.alive = True
@@ -21,6 +25,7 @@ class PreviewTable(wx.ListCtrl):
                 (_("Changes on"), 110),
                 (_("Action"), 220),
                 (_("Type"), 100),
+                (_("Size"), 150),
                 (_("Relative path"), 380),
             )
         ):
@@ -34,7 +39,7 @@ class PreviewTable(wx.ListCtrl):
                 self.requested.add(offset)
                 wx.CallAfter(self._request, offset)
             return self._("Loading...") if column == 0 else ""
-        return columns(entry, self._)[column]
+        return columns(entry, self._, self.language, self.size_unit)[column]
 
     def _request(self, offset: int) -> None:
         if self.alive and not self.request(offset):

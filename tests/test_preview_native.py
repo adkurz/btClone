@@ -10,6 +10,7 @@ from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.transfers import TransferService
+from btclone.domain.models import SizeUnit
 from btclone.domain.transfer_preview import PreviewSide, PreviewType
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
@@ -20,12 +21,14 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
 def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
-    native_mount, monkeypatch
+    native_mount, monkeypatch, source, mode, language
 ):
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
     service = state.read_on_worker(lambda: TransferService(state.config))
     owner.transfers = ui = TransferController(owner, service)
+    unit = list(SizeUnit)[MOUNT_CASES.index((source, mode, language)) % 5]
+    frame.transfers.size_unit = unit
     state.mounts.transfer_workloads = service.active
     source = state.backend
     target = state.root / "preview-native-output"
@@ -81,6 +84,7 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                 )
                 assert table.GetColumn(0).GetText() == owner._("Name")
                 assert table.GetColumn(1).GetText() == owner._("Changes on")
+                assert table.GetColumn(4).GetText() == owner._("Size")
                 if step == 0:
                     dialog.key(
                         SimpleNamespace(
@@ -103,6 +107,16 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                 assert table.GetItemCount() == 1
                 assert table.GetItemText(0, 0) == "Übertragung.txt"
                 assert table.GetItemText(0, 1) == owner._("Destination")
+                expected = {
+                    SizeUnit.AUTOMATIC: "0.02 KB",
+                    SizeUnit.BYTES: "19.00 Bytes",
+                    SizeUnit.KB: "0.02 KB",
+                    SizeUnit.MB: "0.00 MB",
+                    SizeUnit.GB: "0.00 GB",
+                }[unit]
+                if language == "de":
+                    expected = expected.replace(".", ",")
+                assert table.GetItemText(0, 4) == expected
                 table.Select(0)
                 table.Focus(0)
                 table.SetFocus()

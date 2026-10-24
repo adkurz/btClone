@@ -1073,6 +1073,11 @@ started by this implementation.
   storage, validate structured operation evidence and refuse incomplete lists.
   Expired previews remain readable; explicit refresh runs a new dry-run and
   requires fresh confirmation. This does not introduce bidirectional sync.
+- **Preview file sizes (user clarification, 2026-10-24):** add a Size column to
+  planned-change rows using the saved size display preference and selected
+  language. Use structured dry-run byte evidence, distinguish incoming content
+  from old destination/backup sizes, and leave unavailable sizes unknown.
+  Directory groups do not claim recursive byte totals.
 - **Rclone tuning defaults (user clarification, 2026-10-22):** new profiles show
   bandwidth, transfer/checker concurrency, deletion and checksum defaults read
   dynamically from the selected rclone's public metadata on a worker. Numeric

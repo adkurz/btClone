@@ -10,6 +10,7 @@ from test_phase5_remotes import ready
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_preview import PreviewQuery, PreviewType
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
@@ -191,6 +192,13 @@ def test_real_sync_preview_limits_overwrites_backup_and_explicit_retry(
     service.preview(profile.profile_id)
     review = wait(service)
     assert review.changed == 1 and review.removed == 1
+    sizes = {
+        entry.path: entry.size
+        for entry in service.preview_page(
+            review.run_id, PreviewQuery(kind=PreviewType.FILE)
+        ).entries
+    }
+    assert sizes == {"changed.txt": 18, "obsolete.txt": 14}
     assert (dest / "obsolete.txt").exists()
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute(review.run_id, confirmed=True)

@@ -49,6 +49,7 @@ class PreviewEntry:
     side: PreviewSide
     action: PreviewAction
     kind: PreviewType = PreviewType.FILE
+    size: int | None = None
 
     def __post_init__(self) -> None:
         preview_path(self.path)
@@ -56,6 +57,11 @@ class PreviewEntry:
             type(self.side) is not PreviewSide
             or type(self.action) is not PreviewAction
             or type(self.kind) is not PreviewType
+            or (
+                self.size is not None
+                and (type(self.size) is not int or not 0 <= self.size <= 2**63 - 1)
+            )
+            or (self.kind == PreviewType.DIRECTORY and self.size is not None)
         ):
             raise ValueError("Invalid preview entry")
 

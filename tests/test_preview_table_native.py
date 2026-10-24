@@ -3,13 +3,80 @@
 import pytest
 import wx
 
+from btclone.domain.models import Language, SizeUnit
 from btclone.domain.transfer_preview import (
     PreviewAction,
     PreviewEntry,
     PreviewPage,
     PreviewSide,
+    PreviewType,
 )
+from btclone.infrastructure.localization import Translation
 from btclone.ui.preview_table import PreviewTable
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_size_column_uses_saved_units_and_keeps_unknowns_directories_and_focus(
+    language,
+):
+    translation = Translation(language)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    table = PreviewTable(
+        parent, translation.gettext, lambda offset: True, translation.language
+    )
+    entries = (
+        PreviewEntry(
+            "file.txt", PreviewSide.DESTINATION, PreviewAction.CREATE, size=1_234_567
+        ),
+        PreviewEntry(
+            "empty.txt", PreviewSide.DESTINATION, PreviewAction.CREATE, size=0
+        ),
+        PreviewEntry("unknown.txt", PreviewSide.DESTINATION, PreviewAction.CREATE),
+        PreviewEntry(
+            "directory",
+            PreviewSide.DESTINATION,
+            PreviewAction.CONTAINS,
+            PreviewType.DIRECTORY,
+        ),
+    )
+    try:
+        parent.Show()
+        table.accept(PreviewPage(0, 4, 4, entries, True))
+        table.Select(0)
+        table.Focus(0)
+        table.SetFocus()
+        app.Yield()
+        assert table.GetColumn(0).GetText() == translation.gettext("Name")
+        assert table.GetColumn(4).GetText() == (
+            "Größe" if language == Language.GERMAN else "Size"
+        )
+        for unit, expected, zero in (
+            (SizeUnit.AUTOMATIC, "1.23 MB", "0.00 KB"),
+            (SizeUnit.BYTES, "1,234,567.00 Bytes", "0.00 Bytes"),
+            (SizeUnit.KB, "1,234.57 KB", "0.00 KB"),
+            (SizeUnit.MB, "1.23 MB", "0.00 MB"),
+            (SizeUnit.GB, "0.00 GB", "0.00 GB"),
+        ):
+            table.size_unit = unit
+            if language == Language.GERMAN:
+                expected = expected.translate(str.maketrans(",.", ".,"))
+                zero = zero.replace(".", ",")
+            assert table.GetItemText(0, 4) == expected
+            assert table.GetItemText(1, 4) == zero
+            assert table.GetItemText(2, 4) == translation.gettext("Unknown")
+            assert table.GetItemText(3, 4) == ""
+            assert table.GetItemText(0, 5) == "file.txt"
+            assert table.GetFirstSelected() == table.GetFocusedItem() == 0
+            assert wx.Window.FindFocus() == table
+            assert not table.requested
+    finally:
+        table.alive = False
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
 
 
 @pytest.mark.native

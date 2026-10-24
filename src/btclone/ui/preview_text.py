@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from btclone.domain.models import SizeUnit
 from btclone.domain.transfer_preview import (
     PreviewAction,
     PreviewEntry,
@@ -9,6 +10,7 @@ from btclone.domain.transfer_preview import (
     PreviewType,
 )
 from btclone.domain.transfers import TransferRun
+from btclone.ui.transfer_metrics import byte_size
 
 
 def action_text(action: PreviewAction, _: Callable[[str], str]) -> str:
@@ -30,12 +32,22 @@ def type_text(kind: PreviewType, _: Callable[[str], str]) -> str:
     return _("File") if kind == PreviewType.FILE else _("Directory")
 
 
-def columns(entry: PreviewEntry, _: Callable[[str], str]) -> tuple[str, ...]:
+def columns(
+    entry: PreviewEntry,
+    _: Callable[[str], str],
+    language: str = "en",
+    size_unit: SizeUnit = SizeUnit.AUTOMATIC,
+) -> tuple[str, ...]:
     return (
         entry.name,
         side_text(entry.side, _),
         action_text(entry.action, _),
         type_text(entry.kind, _),
+        ""
+        if entry.kind == PreviewType.DIRECTORY
+        else _("Unknown")
+        if entry.size is None
+        else byte_size(entry.size, language, size_unit),
         entry.path,
     )
 

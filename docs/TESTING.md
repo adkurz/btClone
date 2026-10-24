@@ -42,6 +42,20 @@ NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
 
 ## Phase 9 transfers
 
+For preview file sizes using the saved display unit:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_catalog.py tests/test_preview_integration.py tests/test_preview_native.py tests/test_preview_table_native.py tests/test_transfer_completion_native.py tests/test_transfer_metrics.py tests/test_size_unit_settings.py
+uv run --locked pytest -q --no-cov tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry
+```
+
+Cases cover real copy/overwrite/delete/move sizes in all six source/protection
+pairs, all five display units in native EN/DE lists, zero/unknown/directory cells,
+invalid counters, conflicting observations across batches, report arrival order,
+old backup sizes distinct from incoming sizes, focus/selection and bounded pages.
+Review expiry, refresh, cancellation and final configuration guards remain
+covered. Physical screen-reader, package and full-gate acceptance remain separate.
+
 For searchable preview items, structured report validation and native scale:
 
 ```powershell

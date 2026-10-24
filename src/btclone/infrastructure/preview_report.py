@@ -56,7 +56,19 @@ def directory_report(
         path = raw.get("object")
         if not isinstance(path, str):
             raise ValueError("Missing file operation path")
-        catalog.file_evidence(path)
+        size = raw.get("size")
+        # rclone's structured size is a byte count; missing/hostile values stay unknown.
+        size = size if type(size) is int and 0 <= size <= 2**63 - 1 else None
+        # In copy/sync, "move" describes a backup of old destination content.
+        purpose = (
+            "transfer"
+            if operation == "copy"
+            or (operation == "move" and kind == TransferKind.MOVE)
+            else "removal"
+            if operation in ("delete", "move into backup dir")
+            else ""
+        )
+        catalog.file_evidence(path, size, purpose)
         return
     actions = {
         "make directory": Action.CREATE,

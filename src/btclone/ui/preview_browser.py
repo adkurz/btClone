@@ -83,7 +83,13 @@ class PreviewBrowser(wx.Panel):
             field.Bind(wx.EVT_CHOICE, self.filter)
         layout.Add(filters, 0, wx.EXPAND | wx.BOTTOM, 8)
         layout.Add(wx.StaticText(self, label=_("Planned changes")), 0, wx.BOTTOM, 4)
-        self.table = PreviewTable(self, _, self.request)
+        self.table = PreviewTable(
+            self,
+            _,
+            self.request,
+            controller.view.translation.language,
+            controller.view.size_unit,
+        )
         layout.Add(self.table, 1, wx.EXPAND)
         layout.Add(wx.StaticText(self, label=_("Displayed changes")), 0, wx.TOP, 6)
         self.count = wx.TextCtrl(

@@ -1,5 +1,26 @@
 # Phase status
 
+## File sizes in preview rows — 2026-10-24
+
+Planned changes now includes Size / Größe using the saved Standard, Bytes, KB,
+MB or GB display and selected language. Structured byte observations remain in
+the bounded private preview catalog. Incoming content sizes stay separate from
+old destination/backup sizes. Missing/conflicting sizes remain Unknown and
+directory cells stay empty. Native labels, focus/selection, worker-only I/O and
+fresh review/start authority are retained. No durable schema migration is needed.
+
+The broader quick selection passed **1,797 fast tests** and **184 selected
+tests**, including the EN/DE native list and six real source/protection pairs.
+The additional real-backup regression exposed ambiguous rclone `move` events;
+copy/sync backup moves are now excluded from incoming-size observations. Move
+backup conflicts remain Unknown. Final corrected checks and unrun acceptance
+are recorded in [preview verification](PREVIEW_LIST_VALIDATION.md). The final
+quick gate passed **1,799 fast tests** and **62 selected tests**, with Ruff,
+Pyright, policy, **779** validated/compiled German messages and Bandit
+(zero medium/high findings). Final `git diff --check` passed.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started.
+
 ## Saved size display unit — 2026-10-24
 
 General preferences now offers Standard (automatic), Bytes, KB, MB and GB.

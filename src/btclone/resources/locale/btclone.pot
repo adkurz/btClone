@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 18:17+0200\n"
+"POT-Creation-Date: 2026-10-24 18:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -770,8 +770,8 @@ msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
 #: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/transfer_preview.py:37 ui/transfer_preview.py:73 ui/transfer_text.py:130
-#: ui/transfers_panel.py:132
+#: ui/preview_text.py:48 ui/transfer_preview.py:37 ui/transfer_preview.py:73
+#: ui/transfer_text.py:130 ui/transfers_panel.py:132
 msgid "Unknown"
 msgstr ""
 
@@ -1172,7 +1172,7 @@ msgstr ""
 msgid "Insert"
 msgstr ""
 
-#: ui/hotkey_text.py:33 ui/preview_text.py:18
+#: ui/hotkey_text.py:33 ui/preview_text.py:20
 msgid "Delete"
 msgstr ""
 
@@ -2403,7 +2403,7 @@ msgstr ""
 msgid "Mount &profiles"
 msgstr ""
 
-#: ui/mounts_panel.py:173 ui/preview_browser.py:69 ui/preview_table.py:20
+#: ui/mounts_panel.py:173 ui/preview_browser.py:69 ui/preview_table.py:24
 #: ui/remote_form.py:209 ui/remotes_panel.py:35
 msgid "Name"
 msgstr ""
@@ -2607,7 +2607,7 @@ msgstr ""
 msgid "Search names and paths"
 msgstr ""
 
-#: ui/preview_browser.py:42 ui/preview_browser.py:72 ui/preview_table.py:22
+#: ui/preview_browser.py:42 ui/preview_browser.py:72 ui/preview_table.py:26
 msgid "Action"
 msgstr ""
 
@@ -2631,7 +2631,7 @@ msgstr ""
 msgid "Directories"
 msgstr ""
 
-#: ui/preview_browser.py:57 ui/preview_browser.py:71 ui/preview_table.py:21
+#: ui/preview_browser.py:57 ui/preview_browser.py:71 ui/preview_table.py:25
 msgid "Changes on"
 msgstr ""
 
@@ -2639,11 +2639,11 @@ msgstr ""
 msgid "Source and destination"
 msgstr ""
 
-#: ui/preview_browser.py:60 ui/preview_text.py:26
+#: ui/preview_browser.py:60 ui/preview_text.py:28
 msgid "Source"
 msgstr ""
 
-#: ui/preview_browser.py:60 ui/preview_text.py:26
+#: ui/preview_browser.py:60 ui/preview_text.py:28
 msgid "Destination"
 msgstr ""
 
@@ -2651,11 +2651,11 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-#: ui/preview_browser.py:70 ui/preview_table.py:24
+#: ui/preview_browser.py:70 ui/preview_table.py:29
 msgid "Relative path"
 msgstr ""
 
-#: ui/preview_browser.py:73 ui/preview_table.py:23
+#: ui/preview_browser.py:73 ui/preview_table.py:27
 msgid "Type"
 msgstr ""
 
@@ -2675,98 +2675,102 @@ msgstr ""
 msgid "Planned changes"
 msgstr ""
 
-#: ui/preview_browser.py:88
+#: ui/preview_browser.py:94
 msgid "Displayed changes"
 msgstr ""
 
-#: ui/preview_browser.py:90 ui/preview_browser.py:126 ui/preview_table.py:36
+#: ui/preview_browser.py:96 ui/preview_browser.py:132 ui/preview_table.py:41
 msgid "Loading..."
 msgstr ""
 
-#: ui/preview_browser.py:94 ui/preview_browser.py:220
+#: ui/preview_browser.py:100 ui/preview_browser.py:226
 msgid "Item &details"
 msgstr ""
 
-#: ui/preview_browser.py:161
+#: ui/preview_browser.py:167
 #, python-format
 msgid "%(shown)s of %(total)s preview entries"
 msgstr ""
 
-#: ui/preview_browser.py:167
+#: ui/preview_browser.py:173
 msgid "Incomplete preview. Starting is unavailable; create a new preview."
 msgstr ""
 
-#: ui/preview_browser.py:178
+#: ui/preview_browser.py:184
 msgid "The preview list could not be read. Create a new preview before starting."
 msgstr ""
 
-#: ui/preview_browser.py:200
+#: ui/preview_browser.py:206
 msgid "Planned change details"
 msgstr ""
 
-#: ui/preview_text.py:16
+#: ui/preview_table.py:28
+msgid "Size"
+msgstr ""
+
+#: ui/preview_text.py:18
 msgid "Create"
 msgstr ""
 
-#: ui/preview_text.py:17
+#: ui/preview_text.py:19
 msgid "Overwrite"
 msgstr ""
 
-#: ui/preview_text.py:19
+#: ui/preview_text.py:21
 msgid "Remove after successful transfer"
 msgstr ""
 
-#: ui/preview_text.py:20
+#: ui/preview_text.py:22
 msgid "Contains changes"
 msgstr ""
 
-#: ui/preview_text.py:21
+#: ui/preview_text.py:23
 msgid "Update directory properties"
 msgstr ""
 
-#: ui/preview_text.py:30
+#: ui/preview_text.py:32
 msgid "File"
 msgstr ""
 
-#: ui/preview_text.py:30
+#: ui/preview_text.py:32
 msgid "Directory"
 msgstr ""
 
-#: ui/preview_text.py:49
+#: ui/preview_text.py:61
 msgid "This item is expected to be created on the indicated side."
 msgstr ""
 
-#: ui/preview_text.py:52
+#: ui/preview_text.py:64
 msgid ""
 "The existing destination file is expected to be overwritten with source "
 "content."
 msgstr ""
 
-#: ui/preview_text.py:55
+#: ui/preview_text.py:67
 msgid ""
 "This item is expected to be removed from the indicated side. Configured "
 "version backups still apply."
 msgstr ""
 
-#: ui/preview_text.py:58
+#: ui/preview_text.py:70
 msgid ""
 "The source file is expected to be removed only after a successful "
 "transfer or verification of identical destination content."
 msgstr ""
 
-#: ui/preview_text.py:61
+#: ui/preview_text.py:73
 msgid ""
 "This directory contains affected items. This row does not mean the "
 "directory itself will be created or deleted."
 msgstr ""
 
-#: ui/preview_text.py:64
+#: ui/preview_text.py:76
 msgid ""
 "rclone reports a planned change to directory properties, such as its "
 "modification time."
 msgstr ""
 
-#: ui/preview_text.py:68
+#: ui/preview_text.py:80
 #, python-format
 msgid ""
 "Name: %(name)s\n"

@@ -58,8 +58,10 @@ def test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes(
     copy = wait(service)
     assert copy.state == TransferState.REVIEW
     copy_rows = service.preview_page(copy.run_id, PreviewQuery()).entries
-    assert PreviewEntry("nested/日本語.txt", S.DESTINATION, A.CREATE) in copy_rows
-    assert PreviewEntry("changed.txt", S.DESTINATION, A.OVERWRITE) in copy_rows
+    assert (
+        PreviewEntry("nested/日本語.txt", S.DESTINATION, A.CREATE, size=11) in copy_rows
+    )
+    assert PreviewEntry("changed.txt", S.DESTINATION, A.OVERWRITE, size=22) in copy_rows
     assert not any(r.action == A.DELETE for r in copy_rows)
     assert not any("filtered" in r.path or "empty-source" in r.path for r in copy_rows)
     assert (dst / "changed.txt").read_bytes() == b"old"
@@ -72,7 +74,10 @@ def test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes(
     assert not old_catalog.exists()
     page = service.preview_page(sync.run_id, PreviewQuery())
     assert page.complete
-    assert PreviewEntry("old/obsolete.txt", S.DESTINATION, A.DELETE) in page.entries
+    assert (
+        PreviewEntry("old/obsolete.txt", S.DESTINATION, A.DELETE, size=11)
+        in page.entries
+    )
     for path in ("old", "empty-old"):
         assert PreviewEntry(path, S.DESTINATION, A.DELETE, T.DIRECTORY) in page.entries
     assert (
@@ -108,8 +113,8 @@ def test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes(
     moved = wait(service)
     assert moved.state == TransferState.REVIEW
     rows = service.preview_page(moved.run_id, PreviewQuery()).entries
-    assert PreviewEntry("move.txt", S.SOURCE, A.REMOVE_SOURCE) in rows
-    assert PreviewEntry("move.txt", S.DESTINATION, A.CREATE) in rows
+    assert PreviewEntry("move.txt", S.SOURCE, A.REMOVE_SOURCE, size=18) in rows
+    assert PreviewEntry("move.txt", S.DESTINATION, A.CREATE, size=18) in rows
     assert (move_source / "move.txt").exists() and not move_destination.exists()
     service.execute(moved.run_id, confirmed=True)
     assert wait(service).state == TransferState.SUCCEEDED

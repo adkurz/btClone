@@ -3,10 +3,72 @@
 Status: **Implementation complete — acceptance pending**. This is a focused
 Phase 9 extension; scheduling, bisync and the first-release gate remain outside it.
 
+## Follow-up: file size column — 2026-10-24
+
+Size / Größe uses the saved size display unit and selected language. Structured
+nonnegative int64 byte evidence is collected with existing worker/batch/disk
+bounds. Old destination/backup sizes cannot replace incoming copy sizes.
+Unavailable/conflicting observations stay Unknown; directory cells remain empty.
+No additional remote listing, durable migration or credential access is added.
+
+Executed broader development selection:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_catalog.py tests/test_preview_integration.py tests/test_preview_native.py tests/test_preview_table_native.py tests/test_transfer_completion_native.py tests/test_transfer_metrics.py tests/test_size_unit_settings.py
+```
+
+This passed **1,797 fast tests** and **184 selected tests** (368.14 seconds).
+Selected native EN/DE cases verify all five units, localized header/cells,
+zero/unknown/directory sizes, retained selection/focus and the 100,000-row bounded
+list. The six real source/protection pairs inspect copy/overwrite/delete/move
+byte sizes, unchanged configurations, expiry, refresh, cancellation, actual
+execution and final configuration-change/retry guards. Ruff, Pyright,
+rclone policy, **779** checked/compiled German messages and Bandit
+(zero medium/high findings) passed.
+
+An added real overwrite-backup regression initially found Unknown instead of
+the incoming size: rclone 1.75.2 reports the old file's backup as `move`, then
+the new content as `copy`. A disposable local dry-run confirmed the copy/sync
+sequence and ambiguous Move events. Copy/sync now excludes backup `move` sizes.
+Move can emit identical structured operation fields for both sizes; conflicting
+observations stay Unknown. Unit cases cover both arrival orders, missing/hostile
+values and conflicts across batches. Earlier development runs also caught
+outdated size-free equality assertions and missing test parameter arguments;
+both were corrected without weakening the behavioral checks.
+
+Corrected catalog and real-backup selection:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_preview_catalog.py tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry
+```
+
+**55 passed**. Final corrected quick gate:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_catalog.py tests/test_preview_integration.py tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry
+git -c core.safecrlf=false diff --check
+```
+
+The final gate passed **1,799 fast tests** and **62 selected tests** (123.84
+seconds), including all six real source/protection pairs and the real-backup
+regression. Ruff lint/format, strict Pyright (zero errors/warnings), rclone
+policy, **779** validated/compiled German messages and Bandit (zero medium/high
+findings) passed. Final `git diff --check` passed. The broader native selection
+above preceded the copy/sync backup-classification correction; its scenarios
+use no backup and the final corrected gate covers the affected backup behavior,
+including a missing source-size observation beside a known backup size.
+
+Runtime readback confirmed CPython **3.15.0**, wxPython **4.3.2** / wxWidgets
+**3.3.4**. The ordinary version probe hit the sandbox uv-cache access boundary;
+the authorized host readback succeeded. Physical NVDA/JAWS, packaged scaling/
+high contrast, live providers and the unchanged full coverage/dependency-audit
+gate were not rerun. Phase 9 remains **Implementation complete — acceptance
+pending**; Phase 10 is not started.
+
 ## Behavior and safety
 
 - Review includes Summary and Planned changes tabs. Name is first, followed by
-  Changes on (Source/Destination), Action, Type and Relative path. Side is explicit
+  Changes on (Source/Destination), Action, Type, Size and Relative path. Side is explicit
   and independent of the current copy/move/sync direction.
 - Native search, action/type/side filters and sort choices use the application
   worker. The virtual list caches eight 256-row pages and limits pending requests

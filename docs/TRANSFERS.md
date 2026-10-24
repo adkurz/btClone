@@ -83,7 +83,14 @@ again always creates a fresh preview, including after cancellation or failure.
 The review contains **Summary** and **Planned changes** tabs. **Ctrl+F** opens
 the name/path search on Planned changes. The first column is **Name**; **Changes
 on** explicitly identifies **Source** or **Destination**, followed by Action,
-Type and Relative path. A move can have two rows for the same file: creation or
+Type, Size and Relative path. Size follows the General size display preference
+(Standard, Bytes, KB, MB or GB) and selected language. It shows the incoming file
+size for creation/overwrite and the removed file size for deletion. Missing or
+conflicting observations stay Unknown; directory size cells are empty and do
+not claim recursive totals. Sizes are preview observations and may change before
+execution. Moving with overwrite backups can report Unknown when rclone's old
+and new file-size events cannot be distinguished. A move can have two rows for
+the same file: creation or
 overwrite at Destination and removal after success at Source. Copy does not
 classify destination-only items as deletions. Filter by action, files/directories
 and affected side; use the labeled Sort by/Sort order choices with the keyboard.
