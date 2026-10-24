@@ -9,6 +9,50 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: remaining-time investigation — 2026-10-24
+
+The reported roughly ten-second transfer showing Unknown until completion was
+not reproduced in a disposable throttled copy. The installed external rclone
+1.75.2 emits `stats.eta = null` initially while its sampled speed is zero, then
+positive ETA seconds, decreasing to zero. The existing parser accepts these
+values and the native column displays them. Keep that column and the conservative
+Unknown state when rclone cannot estimate. No production change is warranted by
+the observed evidence; this does not reproduce the user's original workload.
+
+The selected-version [accounting implementation](https://github.com/rclone/rclone/blob/v1.75.2/fs/accounting/stats.go)
+uses known total bytes, transferred bytes and positive sampled speed. Totals may
+change while listing, server-side operations may lack useful speed, and the ETA
+describes byte transfer rather than subsequent checking/finalization. A zero ETA
+does not authorize a successful state. Do not derive a substitute from preview
+totals or claim an estimate for a backend that reports none.
+
+Added `test_transfer_eta_integration.py`: a roughly nine-second bandwidth-limited
+real copy through preview, explicit review, execution, polling and history for
+all six source/protection pairs; exact content/configuration readback and
+plaintext-without-keyring guards remain in place. Native EN/DE metric cases now
+exercise running estimates changing from positive to zero and back to Unknown
+without stale values or focus/selection changes.
+
+Actual verification:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_eta_integration.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers.py
+git diff --check
+```
+
+Passed: Ruff lint/format, strict Pyright (zero errors/warnings), rclone policy,
+779 validated/compiled German messages, **1,799 fast tests** (49.49 seconds),
+**177 selected tests** (108.71 seconds), and Bandit (zero medium/high findings;
+15 low findings). The initial standalone real-source/protection regression also
+passed all six cases in 105.53 seconds; standalone EN/DE native checks passed
+both cases in 0.52 seconds. `git diff --check` passed. No production strings
+changed. The external version was confirmed as rclone 1.75.2; a direct sandboxed
+version query encountered a Windows DLL mapping error, and its authorized
+read-only host rerun succeeded.
+
+Full gate, live accounts, package and physical NVDA/JAWS acceptance are unrun for
+this check. Phase 9 remains **Implementation complete — acceptance pending**.
+
 ## Follow-up: saved size display unit — 2026-10-24
 
 General preferences now offers Standard (automatic), Bytes, KB, MB and GB in a

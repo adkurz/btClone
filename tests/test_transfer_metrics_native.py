@@ -7,7 +7,7 @@ import wx
 from test_transfers import run
 
 from btclone.domain.models import Language
-from btclone.domain.transfers import TransferMetrics
+from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfers_panel import TransfersPanel
 
@@ -21,9 +21,11 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
     parent = wx.Frame(None)
     panel = TransfersPanel(parent, translation)
     measured = run(
+        preview=False,
+        state=TransferState.RUNNING,
         metrics=TransferMetrics(
             bytes=1_234_567, total=2_000_000_000, speed=500_000, eta=7
-        )
+        ),
     )
     try:
         parent.Show()
@@ -47,6 +49,16 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
             assert table.GetColumn(column).GetText() == translation.gettext(caption)
         assert table.GetFirstSelected() == table.GetFocusedItem() == 0
         assert wx.Window.FindFocus() == table
+        for eta, caption in (
+            (3, "3"),
+            (0, "0"),
+            (None, translation.gettext("Unknown")),
+        ):
+            updated = replace(measured, metrics=replace(measured.metrics, eta=eta))
+            panel.render((measured.profile,), (updated,))
+            assert table.GetItemText(0, 6) == caption
+            assert table.GetFirstSelected() == table.GetFocusedItem() == 0
+            assert wx.Window.FindFocus() == table
         zero = replace(measured, metrics=TransferMetrics(bytes=0, total=0, speed=0))
         panel.render((measured.profile,), (zero,))
         zero_size = "0,00 KB" if language == Language.GERMAN else "0.00 KB"

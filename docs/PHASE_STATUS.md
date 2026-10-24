@@ -1,5 +1,18 @@
 # Phase status
 
+## Remaining-time investigation — 2026-10-24
+
+The reported short-transfer behavior was not reproduced with an isolated
+bandwidth-limited copy: rclone reports positive, decreasing ETA before completion
+and the existing column supports it. Retain the column and Unknown when upstream
+cannot estimate; no production or localization change is needed. New real
+source/protection regressions and expanded native EN/DE checks are tracked in
+[Phase 9 evidence](PHASE9_VALIDATION.md). The quick gate passed **1,799 fast**
+and **177 selected tests**, static/catalog checks and Bandit with zero medium/high
+findings. Original live-workload reproduction,
+screen-reader/package/full-gate acceptance remain unverified. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## File sizes in preview rows — 2026-10-24
 
 Planned changes now includes Size / Größe using the saved Standard, Bytes, KB,

@@ -1,5 +1,16 @@
 # Changelog
 
+## Verify remaining time during transfers — 2026-10-24
+
+- Retain the existing measured ETA column: real bandwidth-limited transfers
+  report positive, decreasing remaining seconds before completion. Add regression
+  coverage across all configuration source/protection pairs and native EN/DE
+  updates, including an estimate becoming unavailable again without stale values.
+- Keep unavailable estimates Unknown. Short transfers, startup, missing totals
+  or zero measured speed can leave no usable estimate; a zero byte-transfer ETA
+  does not establish successful completion. No estimate is invented from preview
+  counters and no production behavior or configuration is changed.
+
 ## Show file sizes in the transfer preview list — 2026-10-24
 
 - Add Size / Größe to the planned-change list using the saved Standard, Bytes,

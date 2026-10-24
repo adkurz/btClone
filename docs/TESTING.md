@@ -42,6 +42,20 @@ NVDA/JAWS, packaging, live accounts and the unchanged full gate remain separate.
 
 ## Phase 9 transfers
 
+For real remaining-time observations during a running transfer:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_eta_integration.py tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers.py
+```
+
+The disposable bandwidth-limited copy must expose a positive, decreasing ETA
+before success in all six source/protection pairs, retain the exact payload and
+configuration, and persist the final counters. Plaintext fixtures forbid keyring
+access. Native EN/DE cases check initial Unknown, positive/updated/zero estimates
+and return to Unknown without stale values or loss of focus/selection. An ETA
+of zero alone never proves success. Physical screen readers, packaged and live
+provider acceptance remain separate; see [evidence](PHASE9_VALIDATION.md).
+
 For preview file sizes using the saved display unit:
 
 ```powershell
