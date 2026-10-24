@@ -317,8 +317,13 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     ui.render(((), ()))
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
-    assert captured[0][0] == owner.frame.actions["mount_create"]
-    assert captured[0][1]
+    assert captured == [
+        (
+            owner.frame.actions["mount_create"],
+            True,
+            owner.frame.mount_captions["create"],
+        )
+    ]
 
 
 @pytest.mark.parametrize("selected", [False, True])
@@ -463,5 +468,27 @@ def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
         owner.frame.actions["mount_create"]
     }
     assert {identity for identity, _, _ in captured} == {
-        owner.frame.actions["mount_" + key] for key in {"create", *PROFILE_ACTIONS}
+        owner.frame.actions["mount_create"]
     }
+    ui.context(wx.ContextMenuEvent())
+    assert ui.view.selected() is None
+    assert [identity for identity, _, _ in captured] == [
+        owner.frame.actions["mount_create"]
+    ]
+
+
+@pytest.mark.parametrize("busy", [False, True])
+def test_unselected_focused_mount_does_not_offer_row_actions(menu_ui, busy):
+    ui, owner, _profile, captured = menu_ui
+    owner.busy = busy
+    ui.view.table.Select(0, False)
+    assert ui.view.table.GetFocusedItem() == 0
+    ui.context(wx.ContextMenuEvent())
+    assert captured == [
+        (
+            owner.frame.actions["mount_create"],
+            not busy,
+            owner.frame.mount_captions["create"],
+        )
+    ]
+    assert ui.view.selected() is None

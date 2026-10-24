@@ -1,5 +1,26 @@
 # Phase status
 
+## Selection-aware context menus — 2026-10-24
+
+Transfer-profile context menus put Review and start first. Remotes, Mounts and
+Transfers omit row actions without a selection, including keyboard invocation
+with a remaining native focused row. General Add actions and Remote Reload keep
+their shared captions and availability checks; main-menu order is preserved.
+No strings, credentials, persistence or execution safety guards change.
+See [focused verification command and coverage](TESTING.md#selection-aware-list-context-menus).
+Ruff lint/format, Pyright, rclone policy, catalog validation/compilation (779
+messages) and 1,813 fast tests passed. The selected run passed 166 tests and
+failed one existing native mount focus assertion before context-menu invocation
+(`rclone_default-plaintext-en`, `tests/test_mount_native.py:129`): FindFocus
+returned None (`active_handle=0`). The combined quick command exited 1 and
+was not rerun in full. Separate `uv run --locked bandit -r src -ll` passed.
+The unchanged failing case passed on a targeted rerun:
+`uv run --locked pytest -q --no-cov "tests/test_mount_native.py::test_native_mount_profile_worker_and_exit[rclone_default-plaintext-en]"`
+(one passed). No assertion, focus behavior or retry policy was weakened.
+Physical NVDA/JAWS, scaling/high contrast, packaging and the full release gate
+remain unrun for this change. Phase 9 remains **Implementation complete —
+acceptance pending**; Phase 10 is not started.
+
 ## Preview preparation without a stationary gauge — 2026-10-24
 
 Removed the indeterminate gauge and its animation timer. Unknown comparison

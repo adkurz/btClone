@@ -1,5 +1,15 @@
 # Changelog
 
+## Make list context menus selection-aware — 2026-10-24
+
+- Put Review and start first in transfer-profile context menus.
+- Hide row actions in Remote, Mount and Transfer context menus when no row is
+  selected. Keep Add visible and retain Reload for Remotes, with their existing
+  availability checks. Keyboard invocation preserves an empty selection even
+  when a previously selected row still has native focus.
+- Preserve shared English/German captions, handlers, focus restoration and all
+  transfer preview/confirmation and mount safety checks.
+
 ## Remove the stationary preview progress bar — 2026-10-24
 
 - Remove the indeterminate gauge and its animation timer from preview preparation.

@@ -371,7 +371,8 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
+@pytest.mark.parametrize("state", ["ready", "busy", "active", "unavailable", "other"])
+def test_native_transfer_context_parity_and_empty_space(language, state, monkeypatch):
     from types import SimpleNamespace
 
     from test_transfers import profile, run
@@ -386,11 +387,14 @@ def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
     owner = SimpleNamespace(
         frame=frame,
         _=translation.gettext,
-        busy=False,
+        busy=state == "busy",
         closing=False,
-        remotes=SimpleNamespace(ready=True, config_id=p.config_id),
+        remotes=SimpleNamespace(
+            ready=state != "unavailable",
+            config_id="other" if state == "other" else p.config_id,
+        ),
     )
-    ui = TransferController(owner, SimpleNamespace(active=lambda: False))
+    ui = TransferController(owner, SimpleNamespace(active=lambda: state == "active"))
     ui.loaded = True
     frame.transfers.render((p,), (run(profile=p),))
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
@@ -400,12 +404,23 @@ def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
     table.Select(0)
     table.Focus(0)
     menus = []
+    invoked = []
+    ui.handlers = {
+        key: lambda event, key=key: invoked.append(key) for key in ui.handlers
+    }
+
+    def capture(menu):
+        menus.append(
+            [(item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()]
+        )
+        for item in menu.GetMenuItems():
+            if item.IsEnabled():
+                menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+
     monkeypatch.setattr(
         table,
         "PopupMenu",
-        lambda menu: menus.append(
-            [(item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()]
-        ),
+        capture,
     )
 
     def context(position):
@@ -417,14 +432,55 @@ def test_native_transfer_context_parity_and_empty_space(language, monkeypatch):
         context(wx.DefaultPosition)
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
-        assert len(menus[0]) == len(frame.transfer_captions)
+        order = ["start", *(key for key in frame.transfer_captions if key != "start")]
+        assert menus[0] == [
+            (
+                frame.transfer_captions[key],
+                frame.GetMenuBar().IsEnabled(frame.actions["transfer_" + key]),
+            )
+            for key in order
+        ]
+        assert (
+            invoked
+            == [
+                key
+                for key in order
+                if frame.GetMenuBar().IsEnabled(frame.actions["transfer_" + key])
+            ]
+            * 2
+        )
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
         assert menus[-1] == [
-            (frame.transfer_captions["create"], True),
+            (frame.transfer_captions["create"], state in {"ready", "other"}),
         ]
+        context(wx.DefaultPosition)
+        assert menus[-1] == menus[-2]
+        assert frame.transfers.selected() is None
+        frame.transfers.render((), ())
+        context(wx.DefaultPosition)
+        assert menus[-1] == menus[-2]
         assert "transfer_resolve" not in frame.actions
         assert not hasattr(frame.transfers, "resolve")
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
+        frame.transfers.render((p,), (run(profile=p),))
+        table.Select(0)
+        table = frame.transfers.history
+        monkeypatch.setattr(table, "PopupMenu", capture)
+        table.Select(0)
+        table.Focus(0)
+        context(wx.DefaultPosition)
+        assert menus[-1] == [(frame.transfer_captions["details"], True)]
+        table.Select(0, False)
+        count = len(menus)
+        context(wx.DefaultPosition)
+        assert len(menus) == count
+        assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
+        context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
+        assert menus[-1] == [(frame.transfer_captions["details"], True)]
+        count = len(menus)
+        context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
+        assert len(menus) == count
+        assert table.GetFirstSelected() == -1
     finally:
         frame.Destroy()
         app.Yield()

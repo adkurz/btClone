@@ -123,11 +123,12 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
             * 2
         )
         invoked.clear()
+        frame.remotes.table.Focus(0)
         position = frame.remotes.table.ClientToScreen(wx.Point(-1, -1))
         controller.context(wx.ContextMenuEvent(pos=position))
         assert frame.remotes.selected() is None
-        empty_enabled = [enabled[0], *([False] * 8), enabled[-1]]
-        assert captured[-1] == list(zip(expected, empty_enabled, strict=True))
+        empty_items = [(expected[0], enabled[0]), (expected[-1], enabled[-1])]
+        assert captured[-1] == empty_items
         assert invoked == (
             ["remote_create", "remote_refresh"]
             if state == "writable"
@@ -138,6 +139,10 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
         assert main_menu.FindItemById(frame.actions["remote_create"]) is not None
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == captured[-2]
+        assert frame.remotes.selected() is None
+        frame.remotes.render(())
+        controller.context(wx.ContextMenuEvent())
+        assert captured[-1] == empty_items
         assert wx.Window.FindFocus() == frame.remotes.table
     finally:
         frame.Destroy()

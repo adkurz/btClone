@@ -353,12 +353,11 @@ class TransferController:
     def context(self, event) -> None:
         table = event.GetEventObject()
         position = event.GetPosition()
-        row = (
-            table.GetFocusedItem()
-            if position == wx.DefaultPosition
-            else table.HitTest(table.ScreenToClient(position))[0]
-        )
         previous = table.GetFirstSelected()
+        if position == wx.DefaultPosition:
+            row = table.GetFocusedItem() if previous >= 0 else -1
+        else:
+            row = table.HitTest(table.ScreenToClient(position))[0]
         if previous >= 0:
             table.Select(previous, False)
         if row >= 0:
@@ -368,12 +367,13 @@ class TransferController:
         menu = wx.Menu()
         try:
             self.enable()
-            for key, caption in self.owner.frame.transfer_captions.items():
+            captions = self.owner.frame.transfer_captions
+            for key in ("start", *(key for key in captions if key != "start")):
                 if table == self.view.history and key != "details":
                     continue
                 if row < 0 and key != "create":
                     continue
-                item = menu.Append(wx.ID_ANY, caption)
+                item = menu.Append(wx.ID_ANY, captions[key])
                 item.Enable(
                     self.owner.frame.GetMenuBar().IsEnabled(
                         self.owner.frame.actions["transfer_" + key]

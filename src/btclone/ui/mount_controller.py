@@ -564,7 +564,7 @@ class MountController:
             if row >= 0:
                 table.Select(row)
                 table.Focus(row)
-        else:
+        elif table.GetFirstSelected() >= 0:
             row = table.GetFocusedItem()
             if row >= 0:
                 previous = table.GetFirstSelected()
@@ -580,6 +580,8 @@ class MountController:
                 "stop",
                 *(key for key in captions if key not in {"start", "stop"}),
             ):
+                if self.view.selected() is None and key != "create":
+                    continue
                 caption = captions[key]
                 identity = self.owner.frame.actions["mount_" + key]
                 enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)

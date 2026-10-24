@@ -1,5 +1,22 @@
 # Verification
 
+## Selection-aware list context menus
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_remote_menu_native.py tests/test_remote_native.py tests/test_mount_menu_native.py tests/test_mount_native.py tests/test_transfers_native.py
+```
+
+Native English/German regressions cover selected rows, empty-space invocation,
+empty lists and keyboard invocation with a focused but unselected row. Without
+a selection, Remotes offers only Add and Reload; Mounts and transfer profiles
+offer only Add; transfer history offers no row menu. Add/Reload retain existing
+availability restrictions. Review and start precedes every other transfer-profile
+context action, including when disabled; selected-row actions retain main-menu
+enablement and dispatch. Mount runtime availability remains state-dependent.
+Real disposable remote/mount/transfer workflows retain their existing protection
+and source cases. Physical NVDA/JAWS, scaling/high contrast, rebuilt packaging
+and the full release gate remain separate acceptance checks.
+
 ## Storage leaf and SQLite sidecar validation (R4)
 
 ```powershell
