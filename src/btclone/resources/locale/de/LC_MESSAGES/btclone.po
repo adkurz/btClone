@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 19:14+0200\n"
+"POT-Creation-Date: 2026-10-24 19:27+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4571,10 +4571,6 @@ msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
-#: ui/transfer_review_dialog.py:27
-msgid "Preview status"
-msgstr "Vorschaustatus"
-
 #: ui/transfer_review_dialog.py:47
 msgid "Summary"
 msgstr "Zusammenfassung"
@@ -4585,14 +4581,6 @@ msgstr "Vorschau &aktualisieren"
 
 #: ui/transfer_review_dialog.py:95
 msgid ""
-"Preview ready. Source and destination may change before execution. "
-"Starting requires explicit confirmation."
-msgstr ""
-"Vorschau bereit. Quelle und Ziel können sich vor der Ausführung ändern. "
-"Der Start erfordert eine ausdrückliche Bestätigung."
-
-#: ui/transfer_review_dialog.py:99
-msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
@@ -4600,22 +4588,13 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:103
+#: ui/transfer_review_dialog.py:99
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."
 msgstr ""
 "Diese Vorschau ist abgelaufen. Sie können sie weiterhin lesen. "
 "Aktualisieren Sie die Vorschau vor dem Start."
-
-#: ui/transfer_review_dialog.py:107
-msgid ""
-"Starting is unavailable while the preview list is loading or incomplete. "
-"You can inspect the list or refresh the preview."
-msgstr ""
-"Der Start ist nicht verfügbar, während die Vorschauliste lädt oder "
-"unvollständig ist. Sie können die Liste prüfen oder die Vorschau "
-"aktualisieren."
 
 #: ui/transfer_text.py:21
 msgid "Preparing preview"
@@ -5365,3 +5344,27 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "Speed (MB/s)"
 #~ msgstr "Geschwindigkeit (MB/s)"
+
+#~ msgid "Preview status"
+#~ msgstr "Vorschaustatus"
+
+#~ msgid ""
+#~ "Preview ready. Source and destination "
+#~ "may change before execution. Starting "
+#~ "requires explicit confirmation."
+#~ msgstr ""
+#~ "Vorschau bereit. Quelle und Ziel können"
+#~ " sich vor der Ausführung ändern. Der"
+#~ " Start erfordert eine ausdrückliche "
+#~ "Bestätigung."
+
+#~ msgid ""
+#~ "Starting is unavailable while the "
+#~ "preview list is loading or incomplete."
+#~ " You can inspect the list or "
+#~ "refresh the preview."
+#~ msgstr ""
+#~ "Der Start ist nicht verfügbar, während"
+#~ " die Vorschauliste lädt oder unvollständig"
+#~ " ist. Sie können die Liste prüfen "
+#~ "oder die Vorschau aktualisieren."

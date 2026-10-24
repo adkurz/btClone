@@ -1,5 +1,14 @@
 # Changelog
 
+## Simplify transfer preview review — 2026-10-24
+
+- Remove the Preview status input and redundant ready/loading start guidance
+  from the native English/German review dialog. Keep Summary, Planned changes
+  and the explicit Start button together, with Cancel as the default.
+- Show a text warning only for an invalid or expired preview. Loading,
+  incomplete/error lists and expired review authority still block execution;
+  refreshing requires a new preview and explicit consent.
+
 ## Retain and show preview and transfer failures — 2026-10-24
 
 - Open a selectable native error dialog once for each failed preview/transfer.

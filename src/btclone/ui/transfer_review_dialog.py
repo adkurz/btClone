@@ -24,10 +24,10 @@ class TransferReviewDialog(wx.Dialog):
             controller.service.review[2] + 300 if controller.service.review else 0
         )
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(self, label=_("Preview status")), 0, wx.ALL, 8)
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetMinSize(self.FromDIP((-1, 52)))
-        layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self.warning = wx.StaticText(self)
+        self.warning_text = ""
+        self.warning.Hide()
+        layout.Add(self.warning, 0, wx.EXPAND | wx.ALL, 8)
         self.notebook = wx.Notebook(self)
         summary = wx.Panel(self.notebook)
         summary_layout = wx.BoxSizer(wx.VERTICAL)
@@ -90,11 +90,7 @@ class TransferReviewDialog(wx.Dialog):
         )
 
     def update(self, event=None) -> None:
-        if self.valid():
-            message = self._(
-                "Preview ready. Source and destination may change before execution. Starting requires explicit confirmation."
-            )
-        elif not self.reviewable or self.browser.error:
+        if not self.reviewable or self.browser.error:
             message = self._(
                 "This preview cannot authorize a start. Review the summary and create a new preview after correcting the reported problem."
             )
@@ -103,11 +99,15 @@ class TransferReviewDialog(wx.Dialog):
                 "This preview has expired. You can keep reading it. Refresh the preview before starting."
             )
         else:
-            message = self._(
-                "Starting is unavailable while the preview list is loading or incomplete. You can inspect the list or refresh the preview."
-            )
-        if self.status.GetValue() != message:
-            self.status.ChangeValue(message)
+            message = ""
+        # Explain an actual blocker without adding a redundant status input to
+        # every review. The selectable summary and list retain error details.
+        if self.warning_text != message:
+            self.warning_text = message
+            self.warning.SetLabel(message)
+            self.warning.Wrap(max(1, self.GetClientSize().width - self.FromDIP(16)))
+            self.warning.Show(bool(message))
+            self.Layout()
         self.start.Enable(self.valid() and not self.controller.owner.busy)
         self.refresh.Enable(not self.controller.owner.busy)
 

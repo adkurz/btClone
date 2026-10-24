@@ -1,5 +1,15 @@
 # Phase status
 
+## Simplified transfer preview review — 2026-10-24
+
+Removed the Preview status input and redundant ready/loading guidance from the
+English/German review dialog. Invalid/expired previews retain a conditional text
+warning; explicit Start, default Cancel and all loading/validity/execution guards
+remain. See [Phase 9 verification](PHASE9_VALIDATION.md) for focused checks and
+unrun manual/package acceptance. Quick checks passed 1,813 fast and 33 selected
+tests, with static/catalog checks and Bandit. Phase 9 remains **Implementation complete —
+acceptance pending**; Phase 10 is not started.
+
 ## Retained transfer errors and native dialogs — 2026-10-24
 
 Failed previews/transfers now open one selectable native error dialog; safe

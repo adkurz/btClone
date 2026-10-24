@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 19:14+0200\n"
+"POT-Creation-Date: 2026-10-24 19:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3661,10 +3661,6 @@ msgstr ""
 msgid "&Start this transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:27
-msgid "Preview status"
-msgstr ""
-
 #: ui/transfer_review_dialog.py:47
 msgid "Summary"
 msgstr ""
@@ -3675,26 +3671,14 @@ msgstr ""
 
 #: ui/transfer_review_dialog.py:95
 msgid ""
-"Preview ready. Source and destination may change before execution. "
-"Starting requires explicit confirmation."
-msgstr ""
-
-#: ui/transfer_review_dialog.py:99
-msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:103
+#: ui/transfer_review_dialog.py:99
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."
-msgstr ""
-
-#: ui/transfer_review_dialog.py:107
-msgid ""
-"Starting is unavailable while the preview list is loading or incomplete. "
-"You can inspect the list or refresh the preview."
 msgstr ""
 
 #: ui/transfer_text.py:21

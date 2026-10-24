@@ -11,6 +11,10 @@ Source/Destination field independent of the action; this models current move
 source removal without introducing bisync. Visible preceding labels, native
 selection, Cancel default, Ctrl+F, Enter and context-menu parity are retained.
 Labeled choices provide keyboard sorting without requiring header clicks.
+The separate Preview status input and redundant ready/loading start guidance
+are removed per user clarification on 2026-10-24. A native text warning appears
+only for invalid or expired previews. The existing explicit Start button,
+Cancel default and validity/loading guards remain in force.
 
 The Size column uses the saved size unit and selected display language. The
 structured `size` field is a byte count in rclone 1.75.2

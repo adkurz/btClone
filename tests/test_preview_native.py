@@ -76,6 +76,11 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                 dialog.update()
                 assert dialog.start.IsEnabled()
                 assert dialog.GetDefaultItem() == dialog.cancel
+                assert dialog.notebook.GetPrevSibling() == dialog.warning
+                assert not dialog.warning.IsShown()
+                assert not any(
+                    isinstance(child, wx.TextCtrl) for child in dialog.GetChildren()
+                )
                 assert isinstance(browser.search.GetPrevSibling(), wx.StaticText)
                 assert isinstance(table.GetPrevSibling(), wx.StaticText)
                 assert isinstance(browser.count.GetPrevSibling(), wx.StaticText)
@@ -86,6 +91,16 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                 assert table.GetColumn(1).GetText() == owner._("Changes on")
                 assert table.GetColumn(4).GetText() == owner._("Size")
                 if step == 0:
+                    browser.error = True
+                    dialog.update()
+                    assert not dialog.start.IsEnabled()
+                    assert dialog.warning.IsShown()
+                    dialog.accept()
+                    assert dialog.IsModal()
+                    browser.error = False
+                    dialog.update()
+                    assert dialog.start.IsEnabled()
+                    assert not dialog.warning.IsShown()
                     dialog.key(
                         SimpleNamespace(
                             ControlDown=lambda: True, GetKeyCode=lambda: ord("F")
@@ -156,12 +171,10 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                     dialog.update()
                     assert not dialog.start.IsEnabled()
                     assert table.GetItemText(0) == "Übertragung.txt"
-                    assert (
-                        owner._(
-                            "This preview has expired. You can keep reading it. Refresh the preview before starting."
-                        )
-                        in dialog.status.GetValue()
-                    )
+                    assert owner._(
+                        "This preview has expired. You can keep reading it. Refresh the preview before starting."
+                    ) == " ".join(dialog.warning.GetLabel().split())
+                    assert dialog.warning.IsShown()
                     dialog.accept()
                     assert dialog.IsModal()
                     dialog.renew()

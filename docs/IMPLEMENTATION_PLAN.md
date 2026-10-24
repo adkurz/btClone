@@ -1065,6 +1065,10 @@ started by this implementation.
   A validated preview shows Ready to transfer; explicit start consent remains
   required. Retain paths, limits, settings, measured results and error details in
   compact English/German text with native selection and safe defaults.
+- **Review simplification (user clarification, 2026-10-24):** omit the separate
+  Preview status input and redundant ready/loading start guidance. Keep the
+  explicit Start button in the same dialog, with Cancel as the default. Explain
+  actual invalid/expired previews with a text warning and retain all start guards.
 - **Preview items (user clarification, 2026-10-24):** include a searchable native
   virtual list with Name as the first column and explicit affected Source or
   Destination for every operation. Filter/sort without GUI-thread I/O and expose

@@ -9,6 +9,40 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: simplified preview review — 2026-10-24
+
+Removed the separate Preview status input and redundant ready/loading guidance.
+Summary and Planned changes remain selectable; the explicit Start button stays
+in the same dialog and Cancel remains the default. A native text warning is
+shown only for an invalid or expired preview. The existing worker, list loading,
+catalog completeness, expiry and final execution guards are unchanged. No
+configuration, credential, persistence or dependency policy changes are involved.
+Removed source messages are excluded from the active German catalog and compiled
+MO resources; extraction/update/check/compile passed with 780 active messages and
+no fuzzy entries.
+
+Focused command:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_native.py tests/test_transfer_text.py tests/test_transfers_integration.py::test_real_sync_preview_limits_overwrites_backup_and_explicit_retry
+```
+
+Result: **1,813 fast tests passed** (52.66 seconds), **33 selected tests passed**
+(164.77 seconds), including all six native real-transfer cases. Ruff lint/format,
+Pyright, rclone policy, catalog checks/compilation and Bandit passed; Bandit found
+zero medium/high severity findings. After the final warning-text cache and test
+format adjustment, affected-file Ruff checks passed separately. `git diff --check`
+passed after trimming catalog-generator trailing blank lines. A sandbox uv cache
+write blocked one format invocation; the authorized host invocation passed.
+
+Native cases cover all six source/protection combinations and EN/DE, no status
+input, selectable summary/list, disabled start during list loading and injected
+catalog failure, expired warnings, explicit refresh/cancel/start, default Cancel,
+keyboard search, focus restoration and real content readback. Physical NVDA/JAWS,
+scaling/high contrast, a rebuilt package, live cloud accounts and the unchanged
+full quality gate were not run for this focused change. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Follow-up: retained failures and automatic error dialogs — 2026-10-24
 
 Failed previews/transfers open a native error dialog once per newly completed
