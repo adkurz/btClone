@@ -127,7 +127,7 @@ errors describe the checks already performed; source removals use future wording
 Actual transfer details retain measured speed, progress and completed files, plus
 actual observed deletions, including an explicit unknown value when unavailable.
 Source/destination paths, settings, limits, backup location, results and redacted
-error messages remain selectable. Dates and decimal MB/s values use the selected
+error messages remain selectable. Dates and decimal size/rate values use the selected
 language. The settings show Unlimited, Blocked (0), Disabled or All files where
 appropriate instead of empty fields or unexplained numeric conventions.
 
@@ -177,8 +177,17 @@ future upstream default change cannot alter that saved setting. Where no common 
 only, as the option explains. A backend may not provide a total, rate or ETA:
 the UI displays **Unknown**, with no invented percentage. Measured bytes, totals,
 throughput and ETA appear in the profile row. Details and the 200-entry bounded
-history retain observed results, including failures and partial outcomes. When
-a transfer fails, open **Transfer > Details** for its recorded rclone errors.
+history retain observed results, including failures and partial outcomes.
+
+Sizes automatically use decimal KB, MB or GB (1 KB = 1,000
+bytes, 1 MB = 1,000,000 bytes, 1 GB = 1,000,000,000 bytes). Values have exactly two
+localized decimal places, rounded half up, and include their unit directly after
+the number; column headings contain no unit. A rounded 1,000 KB/MB advances to the
+next unit. KB is the smallest and GB the largest displayed unit, so very small
+files can show 0.00 KB. Speed uses the same format per second. Stored byte counts
+and precise saved bandwidth limits remain unchanged.
+
+When a transfer fails, open **Transfer > Details** for its recorded rclone errors.
 The native read-only text is selectable and remains available after restart.
 The surrounding guidance is localized; upstream messages retain their original
 language. URLs, quoted values, credentials, opaque identifiers and structured

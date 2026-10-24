@@ -1,5 +1,21 @@
 # Phase status
 
+## Adaptive transfer size units — 2026-10-24
+
+Transfer rows, previews and history details automatically choose decimal
+KB/MB/GB with exactly two localized decimal places and half-up rounding. Units
+follow each value; column captions are unit-free. Rates use the same format per
+second. Rounded 1,000 KB/MB advances to the next unit. Unknowns, stored byte
+counters, precise saved bandwidth limits and native selection/focus are preserved.
+
+Quick verification passed **1,743 fast tests** and **106 selected tests**, including
+native EN/DE cases and real transfers across all six source/protection pairs.
+Ruff, Pyright, rclone policy, **775** checked/compiled German messages and Bandit
+(zero medium/high findings) passed. Commands and unrun full/package/manual/live
+acceptance are recorded in [Phase 9 verification](PHASE9_VALIDATION.md).
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started.
+
 ## Searchable transfer preview items — 2026-10-24
 
 Transfer review now includes a native virtual file/directory list with Name first

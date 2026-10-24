@@ -9,6 +9,46 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: adaptive transfer size units — 2026-10-24
+
+Lists, preview summaries and run/history details automatically use decimal
+KB/MB/GB, with two localized decimal places and explicit half-up rounding.
+Each cell carries its unit and the column captions are unit-free. Rates use
+the same format per second. Rounded 1,000 KB/MB advances to the next unit;
+KB is the minimum and GB the maximum. Unknown metrics, stored byte counters,
+precise saved bandwidth limits and execution authority remain unchanged.
+
+Command:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfer_text.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+git diff --check
+```
+
+Result: **1,743 fast tests** and **106 selected tests passed**, including both
+native languages and all six real-transfer source/protection pairs. Ruff
+lint/format, strict Pyright (zero errors/warnings), rclone policy, **775** checked
+and compiled German messages, and Bandit (zero medium/high findings) passed.
+The catalog was extracted/updated with `scripts/translations.py extract` and
+`update`, then fuzzy carry-over was corrected before `check` and `compile`.
+Final `git diff --check` passed after trimming generated catalog EOF blank lines.
+
+Runtime checked locally: CPython 3.15.0 x64, wxPython 4.3.2 / wxWidgets 3.3.4,
+Babel 2.18.0. A separate sandboxed version probe could not persist uv's
+interpreter cache; the authorized host retry reported these versions.
+
+Coverage includes SI-versus-binary conversion, zero/tiny files, exact rounding
+ties, unit boundaries, post-rounding promotion, the largest supported counter,
+fractional rates, mixed units in a row, English/German punctuation, unknown
+values and unchanged metrics/settings. Native checks retain selection/focus
+while changing units. The real-transfer cases use disposable 1,234,567-byte
+payloads across all six source/protection pairs and inspect list/detail output.
+
+Full regression/coverage, dependency audit, packaging, physical NVDA/JAWS,
+scaling/high-contrast and live-provider acceptance are not established by this
+focused check. Phase 9 remains **Implementation complete — acceptance pending**;
+Phase 10 is not started.
+
 ## Follow-up: searchable preview items — 2026-10-24
 
 The native per-item preview, independent Source/Destination side, protected

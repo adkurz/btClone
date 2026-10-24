@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 17:48+0200\n"
+"POT-Creation-Date: 2026-10-24 18:00+0200\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4765,27 +4765,32 @@ msgstr ""
 #: ui/transfer_text.py:195
 #, python-format
 msgid ""
-"To transfer: %(total)s MB\n"
+"To transfer: %(total)s\n"
 "Files to transfer: %(files)s\n"
 "Compared files: %(checks)s; errors: %(errors)s"
 msgstr ""
-"Zu übertragen: %(total)s MB\n"
+"Zu übertragen: %(total)s\n"
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
 #: ui/transfer_text.py:207
 #, python-format
 msgid ""
-"Transferred: %(bytes)s MB of %(total)s MB\n"
-"Speed: %(speed)s MB/s; remaining time: %(eta)s seconds\n"
+"Transferred: %(bytes)s of %(total)s\n"
+"Speed: %(speed)s; remaining time: %(eta)s seconds\n"
 "Completed files: %(files)s; checks: %(checks)s; errors: %(errors)s"
 msgstr ""
-"Übertragen: %(bytes)s MB von %(total)s MB\n"
-"Geschwindigkeit: %(speed)s MB/s; Restzeit: %(eta)s Sekunden\n"
+"Übertragen: %(bytes)s von %(total)s\n"
+"Geschwindigkeit: %(speed)s; Restzeit: %(eta)s Sekunden\n"
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:223
+#: ui/transfer_text.py:212 ui/transfers_panel.py:137
+#, python-format
+msgid "%(size)s/s"
+msgstr "%(size)s/s"
+
+#: ui/transfer_text.py:225
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -4796,22 +4801,22 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:230
+#: ui/transfer_text.py:232
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr "Rückgabecode: %(exit)s"
 
-#: ui/transfer_text.py:234
+#: ui/transfer_text.py:236
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr "rclone-Fehlermeldungen (sensible Angaben entfernt; Originalsprache):"
 
-#: ui/transfer_text.py:239
+#: ui/transfer_text.py:241
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
 "aufgezeichnet."
 
-#: ui/transfer_text.py:243
+#: ui/transfer_text.py:245
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
@@ -4819,7 +4824,7 @@ msgstr ""
 "Einige Fehlermeldungen oder Teile davon wurden wegen der "
 "Diagnosebegrenzungen ausgelassen."
 
-#: ui/transfer_text.py:254
+#: ui/transfer_text.py:256
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -4848,16 +4853,16 @@ msgid "Operation"
 msgstr "Vorgang"
 
 #: ui/transfers_panel.py:35
-msgid "Transferred (MB)"
-msgstr "Übertragen (MB)"
+msgid "Transferred"
+msgstr "Übertragen"
 
 #: ui/transfers_panel.py:36
-msgid "Total (MB)"
-msgstr "Gesamtgröße (MB)"
+msgid "Total"
+msgstr "Gesamtgröße"
 
 #: ui/transfers_panel.py:37
-msgid "Speed (MB/s)"
-msgstr "Geschwindigkeit (MB/s)"
+msgid "Speed"
+msgstr "Geschwindigkeit"
 
 #: ui/transfers_panel.py:38
 msgid "ETA seconds"
@@ -5324,3 +5329,6 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "Ready for review"
 #~ msgstr "Bereit zur Prüfung"
+
+#~ msgid "Speed (MB/s)"
+#~ msgstr "Geschwindigkeit (MB/s)"

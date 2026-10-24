@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 17:48+0200\n"
+"POT-Creation-Date: 2026-10-24 18:00+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3822,7 +3822,7 @@ msgstr ""
 #: ui/transfer_text.py:195
 #, python-format
 msgid ""
-"To transfer: %(total)s MB\n"
+"To transfer: %(total)s\n"
 "Files to transfer: %(files)s\n"
 "Compared files: %(checks)s; errors: %(errors)s"
 msgstr ""
@@ -3830,12 +3830,17 @@ msgstr ""
 #: ui/transfer_text.py:207
 #, python-format
 msgid ""
-"Transferred: %(bytes)s MB of %(total)s MB\n"
-"Speed: %(speed)s MB/s; remaining time: %(eta)s seconds\n"
+"Transferred: %(bytes)s of %(total)s\n"
+"Speed: %(speed)s; remaining time: %(eta)s seconds\n"
 "Completed files: %(files)s; checks: %(checks)s; errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:223
+#: ui/transfer_text.py:212 ui/transfers_panel.py:137
+#, python-format
+msgid "%(size)s/s"
+msgstr ""
+
+#: ui/transfer_text.py:225
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -3843,26 +3848,26 @@ msgid ""
 "Configuration file: %(path)s"
 msgstr ""
 
-#: ui/transfer_text.py:230
+#: ui/transfer_text.py:232
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/transfer_text.py:234
+#: ui/transfer_text.py:236
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr ""
 
-#: ui/transfer_text.py:239
+#: ui/transfer_text.py:241
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 
-#: ui/transfer_text.py:243
+#: ui/transfer_text.py:245
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
 msgstr ""
 
-#: ui/transfer_text.py:254
+#: ui/transfer_text.py:256
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -3884,15 +3889,15 @@ msgid "Operation"
 msgstr ""
 
 #: ui/transfers_panel.py:35
-msgid "Transferred (MB)"
+msgid "Transferred"
 msgstr ""
 
 #: ui/transfers_panel.py:36
-msgid "Total (MB)"
+msgid "Total"
 msgstr ""
 
 #: ui/transfers_panel.py:37
-msgid "Speed (MB/s)"
+msgid "Speed"
 msgstr ""
 
 #: ui/transfers_panel.py:38

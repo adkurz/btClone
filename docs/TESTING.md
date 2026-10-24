@@ -141,15 +141,17 @@ and conservative refusal of ambiguous same-backend definitions. Native save/erro
 tests retain selectable EN/DE errors, editable drafts and focus checks. Physical
 screen-reader, package and the unchanged full gate remain separate acceptance.
 
-For decimal MB size/rate display:
+For adaptive decimal KB/MB/GB size/rate display:
 
 ```powershell
-uv run --locked python scripts/check.py --quick --tests tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_metrics.py tests/test_transfer_metrics_native.py tests/test_transfer_text.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
 ```
 
-Conversion cases distinguish MB from MiB, retain one-byte precision through the
-largest supported counter and cover zero, fractional rates and English/German
-formatting. Native cases check columns, unknown values, selection/focus and real
+Conversion cases distinguish SI from binary units and cover zero, small files,
+exact half-up rounding, KB/MB/GB boundaries (including promotion after rounding),
+the largest supported counter, fractional rates and English/German formatting.
+Saved bandwidth limits retain their existing precision. Native cases check units
+in cells, unit-free captions, unknown values, selection/focus and real
 1,234,567-byte transfers across all six source/protection pairs, including the
 controller's selectable detail text. Physical screen-reader and packaged
 acceptance remain separate.

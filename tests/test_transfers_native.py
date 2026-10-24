@@ -183,12 +183,12 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert len(frame.transfers.runs) == 3
     table = frame.transfers.table
     expected_amount = (
-        "1,234567" if table.GetParent().translation.language == "de" else "1.234567"
+        "1,23 MB" if table.GetParent().translation.language == "de" else "1.23 MB"
     )
     assert table.GetItemText(0, 3) == table.GetItemText(0, 4) == expected_amount
-    assert table.GetColumn(3).GetText() == owner._("Transferred (MB)")
-    assert table.GetColumn(4).GetText() == owner._("Total (MB)")
-    assert table.GetColumn(5).GetText() == owner._("Speed (MB/s)")
+    assert table.GetColumn(3).GetText() == owner._("Transferred")
+    assert table.GetColumn(4).GetText() == owner._("Total")
+    assert table.GetColumn(5).GetText() == owner._("Speed")
     assert progress == [True, True]
     assert frame.transfers.runs[1].run_id != first_preview
     captured = []
@@ -197,7 +197,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         lambda *args: captured.append(args[-1]),
     )
     ui.details()
-    assert f"{expected_amount} MB" in captured[-1]
+    assert expected_amount in captured[-1]
     frame.transfers.history.Select(1)
     frame.transfers.history.SetFocus()
     assert wx.Window.FindFocus() == frame.transfers.history, pformat(

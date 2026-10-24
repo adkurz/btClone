@@ -1,4 +1,4 @@
-"""Decimal MB conversion, localized displays and unchanged byte metrics."""
+"""Adaptive SI sizes, exact rounding, localized displays and unchanged metrics."""
 
 import pytest
 from test_transfers import run
@@ -6,7 +6,7 @@ from test_transfers import run
 from btclone.domain.models import Language
 from btclone.domain.transfers import TransferMetrics
 from btclone.infrastructure.localization import Translation
-from btclone.ui.transfer_metrics import megabytes
+from btclone.ui.transfer_metrics import byte_size, megabytes
 from btclone.ui.transfers_panel import detail_text, review_text
 
 
@@ -25,29 +25,60 @@ from btclone.ui.transfers_panel import detail_text, review_text
         (2**63 - 1, "9,223,372,036,854.775807"),
     ],
 )
-def test_megabytes_use_decimal_units_and_preserve_byte_precision(
-    language, value, expected
-):
+def test_saved_bandwidth_megabytes_preserve_precision(language, value, expected):
     if language == "de":
         expected = expected.translate(str.maketrans(",.", ".,"))
     assert megabytes(value, language) == expected
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (0, "0.00 KB"),
+        (1, "0.00 KB"),
+        (5, "0.01 KB"),
+        (999, "1.00 KB"),
+        (1_000, "1.00 KB"),
+        (1_234, "1.23 KB"),
+        (1_235, "1.24 KB"),
+        (1_234.5, "1.23 KB"),
+        (999_994, "999.99 KB"),
+        (999_995, "1.00 MB"),
+        (1_000_000, "1.00 MB"),
+        (1_048_576, "1.05 MB"),
+        (1_234_567, "1.23 MB"),
+        (1_235_000, "1.24 MB"),
+        (999_994_999, "999.99 MB"),
+        (999_995_000, "1.00 GB"),
+        (1_000_000_000, "1.00 GB"),
+        (1_234_567_890, "1.23 GB"),
+        (1_235_000_000, "1.24 GB"),
+        (1_000_000_000_000, "1,000.00 GB"),
+        (2**63 - 1, "9,223,372,036.85 GB"),
+    ],
+)
+def test_byte_sizes_choose_decimal_unit_and_round_half_up(language, value, expected):
+    if language == "de":
+        expected = expected.translate(str.maketrans(",.", ".,"))
+    assert byte_size(value, language) == expected
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 def test_details_and_review_convert_sizes_and_speed_only(language):
     translation = Translation(language)
     metrics = TransferMetrics(
-        bytes=1_234_567, total=2_000_000, speed=500_000.5, eta=7, transfers=3
+        bytes=1_234_567, total=2_000_000_000, speed=500_000.5, eta=7, transfers=3
     )
     measured = run(metrics=metrics, preview=False)
     text = detail_text(measured, translation.gettext, translation.language)
     expected = (
-        "Übertragen: 1,234567 MB von 2 MB\n"
-        "Geschwindigkeit: 0,5 MB/s; Restzeit: 7 Sekunden\n"
+        "Übertragen: 1,23 MB von 2,00 GB\n"
+        "Geschwindigkeit: 500,00 KB/s; Restzeit: 7 Sekunden\n"
         "Abgeschlossene Dateien: 3"
         if language == Language.GERMAN
-        else "Transferred: 1.234567 MB of 2 MB\n"
-        "Speed: 0.5 MB/s; remaining time: 7 seconds\nCompleted files: 3"
+        else "Transferred: 1.23 MB of 2.00 GB\n"
+        "Speed: 500.00 KB/s; remaining time: 7 seconds\nCompleted files: 3"
     )
     assert expected in text
     assert detail_text(
@@ -56,15 +87,24 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
     assert measured.metrics == metrics
     unknown = detail_text(run(preview=False), translation.gettext, translation.language)
     expected_unknown = (
-        "Übertragen: Unbekannt MB von Unbekannt MB\nGeschwindigkeit: Unbekannt MB/s"
+        "Übertragen: Unbekannt von Unbekannt\nGeschwindigkeit: Unbekannt"
         if language == Language.GERMAN
-        else "Transferred: Unknown MB of Unknown MB\nSpeed: Unknown MB/s"
+        else "Transferred: Unknown of Unknown\nSpeed: Unknown"
     )
     assert expected_unknown in unknown
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("total,speed", [(None, None), (0, 0), (1_234_567, 500_000)])
+@pytest.mark.parametrize(
+    "total,speed",
+    [
+        (None, None),
+        (0, 0),
+        (1_234, 500),
+        (1_234_567, 500_000),
+        (2_000_000_000, 500_000),
+    ],
+)
 def test_preview_shows_planned_work_without_runtime_speed_or_completion(
     language, total, speed
 ):
@@ -76,13 +116,13 @@ def test_preview_shows_planned_work_without_runtime_speed_or_completion(
     amount = (
         translation.gettext("Unknown")
         if total is None
-        else megabytes(total, translation.language)
+        else byte_size(total, translation.language)
     )
     expected = (
-        f"Zu übertragen: {amount} MB\nZu übertragende Dateien: 5\n"
+        f"Zu übertragen: {amount}\nZu übertragende Dateien: 5\n"
         "Verglichene Dateien: 6; Fehler: 1"
         if language == Language.GERMAN
-        else f"To transfer: {amount} MB\nFiles to transfer: 5\n"
+        else f"To transfer: {amount}\nFiles to transfer: 5\n"
         "Compared files: 6; errors: 1"
     )
     for text in (

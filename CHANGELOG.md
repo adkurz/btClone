@@ -1,5 +1,14 @@
 # Changelog
 
+## Adapt transfer size units automatically — 2026-10-24
+
+- Show decimal KB/MB/GB automatically with exactly two localized decimal places
+  and half-up rounding in transfer rows, previews and history details. Promote
+  rounded 1,000 KB/MB to the next unit; speed uses the same units per second.
+- Place units directly after values and remove units from column captions in
+  English/German. Preserve unknowns, stored byte counters, precise saved bandwidth
+  limits and native selection/focus behavior.
+
 ## Searchable transfer preview items — 2026-10-24
 
 - Add a native virtual change list to transfer review, with Name first and an

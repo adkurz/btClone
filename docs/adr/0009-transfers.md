@@ -235,11 +235,15 @@ review/start, cancellation and details. Right-click, Shift+F10 and
 the Menu key use the same handlers. Polling preserves selection/focus and changes
 only observed values; failures stay reviewable without repeated modal alerts.
 English/German labels, numeric display and selectable review/details are included.
-Measured sizes use decimal MB (1 MB = 1,000,000 bytes) and throughput uses MB/s
-in the list, review and history details. Babel formats up to six fractional digits
-using the selected UI language. Decimal conversion preserves individual bytes
-even for large integer counters; unknown metrics stay unknown. This is a display
-conversion only: stored metrics and bandwidth settings keep their existing units.
+Measured sizes automatically use decimal KB/MB/GB (1,000/1,000,000/1,000,000,000
+bytes) in the list, review and history details, per the 2026-10-24 clarification.
+Units follow each number; column captions contain no unit. Decimal conversion
+rounds half up to exactly two fractional digits, with Babel formatting in the
+selected language. Rounded 1,000 KB/MB is promoted to the next unit. KB is the
+minimum and GB the maximum displayed unit; throughput uses the same units per
+second. Unknown metrics stay unknown without an invented unit. This is a display
+conversion only: stored byte metrics and precise saved bandwidth settings remain
+unchanged.
 Failure status points to Transfer > Details. The existing selectable, read-only
 native details dialog includes redacted errors, visible diagnostic-limit notices,
 and an honest missing-details message for failed old runs. Upstream error text

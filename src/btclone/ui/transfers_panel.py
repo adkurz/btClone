@@ -8,7 +8,7 @@ from babel.numbers import format_decimal
 from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
 from btclone.ui.summary import Summary
-from btclone.ui.transfer_metrics import megabytes
+from btclone.ui.transfer_metrics import byte_size
 from btclone.ui.transfer_text import detail_text as detail_text
 from btclone.ui.transfer_text import profile_text as profile_text
 from btclone.ui.transfer_text import review_text as review_text
@@ -32,9 +32,9 @@ class TransfersPanel(wx.Panel):
                 _("Profile"),
                 _("Operation"),
                 _("State"),
-                _("Transferred (MB)"),
-                _("Total (MB)"),
-                _("Speed (MB/s)"),
+                _("Transferred"),
+                _("Total"),
+                _("Speed"),
                 _("ETA seconds"),
             )
         ):
@@ -129,10 +129,12 @@ class TransfersPanel(wx.Panel):
                         display = (
                             self._("Unknown")
                             if value is None
-                            else megabytes(value, self.translation.language)
+                            else byte_size(value, self.translation.language)
                             if metric != "eta"
                             else format_decimal(value, locale=self.translation.language)
                         )
+                        if metric == "speed" and value is not None:
+                            display = self._("%(size)s/s") % {"size": display}
                         if table.GetItemText(i, column) != display:
                             table.SetItem(i, column, display)
                 chosen = bool(

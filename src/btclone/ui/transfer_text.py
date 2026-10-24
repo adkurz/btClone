@@ -13,7 +13,7 @@ from btclone.domain.transfers import (
     TransferState,
 )
 from btclone.ui.messages import issue_text
-from btclone.ui.transfer_metrics import megabytes
+from btclone.ui.transfer_metrics import byte_size, megabytes
 
 
 def state_text(state: TransferState, _: Callable[[str], str]) -> str:
@@ -133,7 +133,7 @@ def detail_text(
         return str(v) if v is not None else unknown
 
     def amount(v: int | float | None) -> str:
-        return megabytes(v, language) if v is not None else unknown
+        return byte_size(v, language) if v is not None else unknown
 
     def timestamp(stamp: str) -> str:
         return (
@@ -192,7 +192,7 @@ def detail_text(
     if run.preview:
         sections.append(
             _(
-                "To transfer: %(total)s MB\nFiles to transfer: %(files)s\nCompared files: %(checks)s; errors: %(errors)s"
+                "To transfer: %(total)s\nFiles to transfer: %(files)s\nCompared files: %(checks)s; errors: %(errors)s"
             )
             % {
                 "total": amount(m.total),
@@ -204,12 +204,14 @@ def detail_text(
     else:
         sections.append(
             _(
-                "Transferred: %(bytes)s MB of %(total)s MB\nSpeed: %(speed)s MB/s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
+                "Transferred: %(bytes)s of %(total)s\nSpeed: %(speed)s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
             )
             % {
                 "bytes": amount(m.bytes),
                 "total": amount(m.total),
-                "speed": amount(m.speed),
+                "speed": _("%(size)s/s") % {"size": amount(m.speed)}
+                if m.speed is not None
+                else unknown,
                 "eta": value(m.eta),
                 "files": value(m.transfers),
                 "checks": value(m.checks),
