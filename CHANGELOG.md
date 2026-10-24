@@ -1,5 +1,13 @@
 # Changelog
 
+## Remove the stationary preview progress bar — 2026-10-24
+
+- Remove the indeterminate gauge and its animation timer from preview preparation.
+  Comparison totals are unknown; retain native English/German status text and
+  selectable observed counts without implying measurable completion.
+- Keep Cancel, Escape and window-close cancellation waiting for observed worker
+  completion, followed by fresh review and explicit start confirmation.
+
 ## Simplify transfer preview review — 2026-10-24
 
 - Remove the Preview status input and redundant ready/loading start guidance

@@ -326,8 +326,10 @@ metrics, stored counters, deletion placement and execution authority are unchang
 Review and start combines preparation and review in one user action: every
 invocation creates a fresh dry-run, displays a native cancellable progress dialog,
 and opens the selectable review only after successful final validation and
-configuration readback. Unknown comparison totals use an indeterminate gauge;
-observed counts remain selectable without repeated focus changes. Escape, Cancel
+configuration readback. Per the 2026-10-24 clarification, unknown comparison totals
+use persistent status text and selectable observed counts without a gauge or
+animation timer; no reliable total exists for measured percentage progress.
+Updates preserve focus. Escape, Cancel
 and window close request the same cancellation and wait for observed completion.
 Cancelling either dialog or a failed preview cannot execute a job. There is no
 separate Preview / retry menu action. Existing session expiry, single-use review,

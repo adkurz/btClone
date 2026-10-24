@@ -1054,6 +1054,10 @@ started by this implementation.
   Cancel and failed saves retain the last applied display; preserve existing
   preference values, raw byte counters and precise bandwidth settings.
 - Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
+- **Preview preparation (user clarification, 2026-10-24):** omit the stationary
+  indeterminate gauge and animation timer when comparison totals are unknown.
+  Keep persistent English/German status, selectable observed counts and safe
+  cancellation that waits for observed completion. Do not invent percentages.
 - **Readable review (user clarification, 2026-10-23):** omit internal UUIDs from
   displayed transfer summaries. Place deletion counts at the end of their
   file-count section, clearly distinguishing preview estimates and actual results.

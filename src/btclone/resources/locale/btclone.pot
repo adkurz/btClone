@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 19:27+0200\n"
+"POT-Creation-Date: 2026-10-24 19:33+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -771,7 +771,7 @@ msgstr ""
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
 #: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/preview_text.py:48 ui/transfer_preview.py:37 ui/transfer_preview.py:73
+#: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:67
 #: ui/transfer_text.py:130 ui/transfers_panel.py:147
 msgid "Unknown"
 msgstr ""
@@ -2466,7 +2466,7 @@ msgid "&Open authorization in browser"
 msgstr ""
 
 #: ui/oauth_dialog.py:36 ui/preferences_dialog.py:93 ui/remote_form.py:136
-#: ui/transfer_preview.py:40 ui/transfer_review.py:122
+#: ui/transfer_preview.py:37 ui/transfer_review.py:122
 #: ui/transfer_review_dialog.py:54
 msgid "&Cancel"
 msgstr ""
@@ -3569,19 +3569,15 @@ msgid ""
 " transfer starts before your confirmation."
 msgstr ""
 
-#: ui/transfer_preview.py:33
-msgid "Preview progress (total unknown)"
-msgstr ""
-
-#: ui/transfer_preview.py:35
+#: ui/transfer_preview.py:32
 msgid "Observed comparisons"
 msgstr ""
 
-#: ui/transfer_preview.py:61
+#: ui/transfer_preview.py:55
 msgid "Cancelling preview; waiting for the owned process to exit."
 msgstr ""
 
-#: ui/transfer_preview.py:69
+#: ui/transfer_preview.py:63
 #, python-format
 msgid ""
 "Checks: %(checks)s\n"

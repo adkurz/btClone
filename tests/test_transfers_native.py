@@ -157,7 +157,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
         wx.CallAfter(inspect)
         result = original_progress(dialog)
-        assert not dialog.timer.IsRunning()
+        assert not dialog.IsModal()
         return result
 
     monkeypatch.setattr(TransferPreviewDialog, "ShowModal", preparing)

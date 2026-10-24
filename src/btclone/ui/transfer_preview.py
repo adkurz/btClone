@@ -29,9 +29,6 @@ class TransferPreviewDialog(wx.Dialog):
         )
         self.status.Wrap(self.FromDIP(520))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
-        self.gauge = wx.Gauge(self)
-        self.gauge.SetName(_("Preview progress (total unknown)"))
-        layout.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         layout.Add(wx.StaticText(self, label=_("Observed comparisons")), 0, wx.ALL, 12)
         self.metrics = wx.TextCtrl(
             self, value=_("Unknown"), style=wx.TE_MULTILINE | wx.TE_READONLY
@@ -47,9 +44,6 @@ class TransferPreviewDialog(wx.Dialog):
         self.cancel_button.Bind(wx.EVT_BUTTON, self.request_cancel)
         self.Bind(wx.EVT_BUTTON, self.request_cancel, id=wx.ID_CANCEL)
         self.Bind(wx.EVT_CLOSE, self.request_cancel)
-        self.timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, lambda event: self.gauge.Pulse(), self.timer)
-        self.timer.Start(200)
 
     def request_cancel(self, event=None) -> None:
         """Escape, window close and Cancel all request the same safe stop."""
@@ -80,6 +74,5 @@ class TransferPreviewDialog(wx.Dialog):
 
     def finish(self) -> None:
         """Called on the GUI thread only after terminal readback or launch failure."""
-        self.timer.Stop()
         if self.IsModal():
             self.EndModal(wx.ID_OK)

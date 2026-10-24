@@ -1,5 +1,18 @@
 # Phase status
 
+## Preview preparation without a stationary gauge — 2026-10-24
+
+Removed the indeterminate gauge and its animation timer. Unknown comparison
+totals use persistent native English/German status and selectable observed counts.
+Cancellation still waits for completion; fresh review and explicit start remain
+mandatory. Focused checks and unrun acceptance are recorded in
+[Phase 9 verification](PHASE9_VALIDATION.md): 1,813 fast tests and 26 selected
+cases passed; six new wrapped-label assertions failed, were corrected for native
+line wrapping and passed on targeted rerun. Static/catalog checks and separate
+Bandit passed; the initial combined quick command was not rerun in full.
+Phase 9 remains **Implementation
+complete — acceptance pending**; Phase 10 is not started.
+
 ## Simplified transfer preview review — 2026-10-24
 
 Removed the Preview status input and redundant ready/loading guidance from the

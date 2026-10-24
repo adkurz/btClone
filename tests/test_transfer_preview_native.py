@@ -36,7 +36,13 @@ def test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable
         try:
             assert dialog.IsModal() and not parent.IsEnabled()
             assert wx.Window.FindFocus() == dialog.cancel_button
-            assert dialog.gauge.GetName() == _("Preview progress (total unknown)")
+            assert not any(isinstance(child, wx.Gauge) for child in dialog.Children)
+            assert (
+                dialog.status.GetLabel().split()
+                == _(
+                    "Comparing source and destination. The total amount of work is unknown. No transfer starts before your confirmation."
+                ).split()
+            )
             assert isinstance(dialog.metrics.GetPrevSibling(), wx.StaticText)
             dialog.update(run(added=7, changed=2, removed=3))
             assert "7" in dialog.metrics.GetValue()
@@ -55,18 +61,25 @@ def test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable
             assert dialog.IsModal() and not dialog.cancel_button.IsEnabled()
             dialog.request_cancel()
             assert requests == [True]
-            assert dialog.timer.IsRunning()
+            assert (
+                dialog.status.GetLabel().split()
+                == _(
+                    "Cancelling preview; waiting for the owned process to exit."
+                ).split()
+            )
         except BaseException as exc:
             errors.append(exc)
         finally:
             dialog.finish()
 
-    wx.CallAfter(inspect)
+    # Keep the modal loop active before checking delayed observations/cancellation.
+    inspect_later = wx.CallLater(600, inspect)
     try:
         dialog.ShowModal()
         assert not errors, errors
-        assert not dialog.timer.IsRunning() and parent.IsEnabled()
+        assert parent.IsEnabled()
     finally:
+        inspect_later.Stop()
         dialog.Destroy()
         parent.Destroy()
         app.Yield()

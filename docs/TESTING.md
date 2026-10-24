@@ -240,7 +240,8 @@ Run native selections serially. The real six-source/protection matrix covers a
 fresh preview and automatic review, cancelled review without writes, a second
 fresh preview before execution, retained history, failed final validation,
 execution failure and recovery after restart. English/German progress cases cover
-selectable observed counts, accessible gauge naming, button/Escape/window-close
+selectable observed counts after a delay, persistent status without a gauge,
+button/Escape/window-close
 cancellation and waiting for completion. Held worker cases cancel preparation
 without review or launch and reject duplicate activation. Native focus and main/
 context menu parity remain checked. This is bounded development evidence; the

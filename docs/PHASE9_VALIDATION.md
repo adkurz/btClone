@@ -9,6 +9,51 @@ remains version 1.0 after Phase 10 release acceptance.
 
 Implementation and policy: [ADR 0009](adr/0009-transfers.md).
 
+## Follow-up: preview preparation without a stationary gauge — 2026-10-24
+
+The existing preview gauge was pulsed by a GUI timer, with no measured total.
+Remove both: persistent native status and selectable observed comparison counts
+remain available in English/German. No percentages are invented. Cancel, Escape
+and window close still request one cancellation and retain the modal dialog
+until observed completion. The worker, review authority, configuration and
+credential policies are unchanged.
+
+Focused command:
+
+```powershell
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_preview_native.py tests/test_transfers_native.py
+uv run --locked pytest -q --no-cov tests/test_transfer_preview_native.py::test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable
+uv run --locked ruff check tests/test_transfer_preview_native.py
+uv run --locked ruff format --check tests/test_transfer_preview_native.py
+uv run --locked bandit -r src -ll
+git diff --check
+```
+
+Ruff lint/format, Pyright, rclone policy, **779** checked/compiled German messages
+and **1,813 fast tests passed** (52.58 seconds). The selected run initially
+reported **26 passed / 6 failed** (190.29 seconds): the new text assertions
+compared wrapped native labels with unwrapped translations. Compare the same
+words while allowing native line wrapping; no production or cancellation/focus
+assertion was changed to resolve these failures. All six corrected EN/DE cases
+passed on the targeted rerun (4.43 seconds). Affected-file Ruff checks and the
+separate Bandit run passed (zero medium/high severity findings).
+`git diff --check` passed. The initial combined quick command stopped on its
+test failures; its full selection was not rerun after the test-only correction.
+
+Native regressions check a delayed modal dialog without a gauge, persistent
+status, selectable observations, all three cancellation routes and waiting for
+completion in English/German. Real fixture cases retain preparation cancellation
+without review/start, and the six source/protection combinations through fresh
+preview, review cancellation, explicit start and content readback.
+
+Physical NVDA/JAWS, scaling/high contrast, a rebuilt package, live cloud accounts
+and the unchanged full quality gate were not run for this focused change.
+Phase 9 remains **Implementation complete — acceptance pending**.
+
 ## Follow-up: simplified preview review — 2026-10-24
 
 Removed the separate Preview status input and redundant ready/loading guidance.
