@@ -1,5 +1,17 @@
 # Phase status
 
+## Transfer menu captions — 2026-10-25
+
+Transfer main/context menus now reuse Edit and Remove from Mounts in English
+and German. Only captions and catalogs changed; action/confirmation guards remain.
+Quick checks passed Ruff, Pyright, rclone policy, 781-message catalog validation/
+compilation and 1,851 fast tests. Ten EN/DE context-menu cases, exact native
+caption/menu mnemonic checks and Bandit passed. The broader native window
+mnemonic test has a pre-existing English Alt+N collision between Transfer and
+Newest runs, reproduced with the original captions; the combined quick gate
+therefore did not pass. Physical screen-reader and package checks were not run.
+Phase 9 remains Implementation complete — acceptance pending.
+
 ## Transfer configuration renewal — 2026-10-25
 
 Successful previews and explicitly confirmed starts accept same-source revisions

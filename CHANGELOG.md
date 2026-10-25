@@ -1,5 +1,11 @@
 # Changelog
 
+## Shorten transfer menu captions — 2026-10-25
+
+- Use Edit and Remove in the Transfer main and context menus, matching
+  Remotes and Mounts in English and German. Retain shared captions,
+  access keys, availability and confirmation behavior.
+
 ## Preserve transfer previews across equivalent configuration updates — 2026-10-25
 
 - Accept verified same-source token renewal and unrelated remote edits after a

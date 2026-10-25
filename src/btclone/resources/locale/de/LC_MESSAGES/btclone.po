@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 16:33+0100\n"
+"POT-Creation-Date: 2026-10-25 16:52+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1041,13 +1041,13 @@ msgstr "Übertragungen"
 msgid "&Add transfer..."
 msgstr "Übertragung &hinzufügen..."
 
-#: ui/frame.py:53
-msgid "&Edit transfer..."
-msgstr "Übertragung &bearbeiten..."
+#: ui/frame.py:53 ui/frame.py:65
+msgid "&Edit..."
+msgstr "&Bearbeiten..."
 
-#: ui/frame.py:54
-msgid "&Remove profile..."
-msgstr "Profil &entfernen..."
+#: ui/frame.py:54 ui/frame.py:66 ui/frame.py:92
+msgid "&Remove..."
+msgstr "Ent&fernen..."
 
 #: ui/frame.py:55
 msgid "Review and &start..."
@@ -1064,14 +1064,6 @@ msgstr "Übertragungs&details..."
 #: ui/frame.py:64
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
-
-#: ui/frame.py:65
-msgid "&Edit..."
-msgstr "&Bearbeiten..."
-
-#: ui/frame.py:66 ui/frame.py:92
-msgid "&Remove..."
-msgstr "Ent&fernen..."
 
 #: ui/frame.py:67 ui/frame.py:121
 msgid "&Mount"
@@ -5387,3 +5379,9 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "Preview progress (total unknown)"
 #~ msgstr "Fortschritt der Vorschau (Gesamtumfang unbekannt)"
+
+#~ msgid "&Edit transfer..."
+#~ msgstr "Übertragung &bearbeiten..."
+
+#~ msgid "&Remove profile..."
+#~ msgstr "Profil &entfernen..."

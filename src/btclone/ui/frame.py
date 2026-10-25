@@ -50,8 +50,8 @@ class MainFrame(wx.Frame):
         transfer_menu = wx.Menu()
         self.transfer_captions = {
             "create": _("&Add transfer..."),
-            "edit": _("&Edit transfer..."),
-            "delete": _("&Remove profile..."),
+            "edit": _("&Edit..."),
+            "delete": _("&Remove..."),
             "start": _("Review and &start..."),
             "cancel": _("&Cancel transfer"),
             "details": _("Transfer &details..."),

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 16:33+0100\n"
+"POT-Creation-Date: 2026-10-25 16:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -863,12 +863,12 @@ msgstr ""
 msgid "&Add transfer..."
 msgstr ""
 
-#: ui/frame.py:53
-msgid "&Edit transfer..."
+#: ui/frame.py:53 ui/frame.py:65
+msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:54
-msgid "&Remove profile..."
+#: ui/frame.py:54 ui/frame.py:66 ui/frame.py:92
+msgid "&Remove..."
 msgstr ""
 
 #: ui/frame.py:55
@@ -885,14 +885,6 @@ msgstr ""
 
 #: ui/frame.py:64
 msgid "&Add mount...\tCtrl+M"
-msgstr ""
-
-#: ui/frame.py:65
-msgid "&Edit..."
-msgstr ""
-
-#: ui/frame.py:66 ui/frame.py:92
-msgid "&Remove..."
 msgstr ""
 
 #: ui/frame.py:67 ui/frame.py:121
