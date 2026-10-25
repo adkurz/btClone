@@ -1,5 +1,26 @@
 # Phase status
 
+## Transfer configuration renewal — 2026-10-25
+
+Successful previews and explicitly confirmed starts accept same-source revisions
+only after verifying that every transfer dependency remains equivalent. Ordinary
+access-token/expiry renewal under the same refresh grant and unrelated remote
+edits do not fail a preview. Changed transfer semantics revoke review and record
+New preview required. Actual rclone completion and btClone validation errors are
+distinguished in English/German details. Local-path, source/protection/credential,
+executable, cancellation and explicit start safeguards remain.
+
+The final documented quick gate passed **1,851 fast tests** and **2 selected real
+changed-grant cases**, plus Ruff lint/format, strict Pyright, rclone policy,
+783-message catalog validation/compilation and Bandit (zero medium/high findings).
+The corrected configuration-update matrix, representative native cases and EN/DE
+details passed **48 cases**; the initial complete native matrix passed all **12
+cases**. Existing real transfer cases and corrected test-only expectations are
+reported separately in [focused evidence](TRANSFER_CONFIG_RENEWAL_VALIDATION.md).
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is not
+started. No fresh full gate, package, physical screen-reader or live-account
+acceptance is claimed.
+
 ## Transfer preview access keys — 2026-10-25
 
 English/German search, filter/sort choices, the planned-change list and displayed

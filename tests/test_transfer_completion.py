@@ -7,6 +7,7 @@ import pytest
 from test_transfers import run
 
 from btclone.application.transfers import TransferService
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 
@@ -19,7 +20,7 @@ from btclone.domain.transfers import TransferState
 def test_finished_preview_validation_is_durable_and_reloads_configuration(
     workspace, monkeypatch, issue, changed_context
 ):
-    configuration_view = object()
+    configuration_view = ConfigView(None, ConfigState.READY)
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
         workloads=lambda: False,
@@ -34,10 +35,13 @@ def test_finished_preview_validation_is_durable_and_reloads_configuration(
     )
     context = object()
     prepared = SimpleNamespace(context=object() if changed_context else context)
+    service.prepared = prepared
     prepare = MagicMock(return_value=prepared)
     if issue != Issue.NONE:
         prepare.side_effect = OperationError(issue)
-    monkeypatch.setattr("btclone.application.transfers.prepare", prepare)
+    elif changed_context:
+        prepare.side_effect = OperationError(Issue.TRANSFER_REVIEW)
+    monkeypatch.setattr("btclone.application.transfers.revalidate", prepare)
     service.process = SimpleNamespace(
         inspect=lambda: finished, context=context, catalog=None
     )
@@ -49,13 +53,23 @@ def test_finished_preview_validation_is_durable_and_reloads_configuration(
         if changed_context
         else Issue.NONE
     )
+    changed = expected in {
+        Issue.CONFIG_CONFLICT,
+        Issue.REMOTE_STALE,
+        Issue.TRANSFER_REVIEW,
+    }
     assert result.state == (
-        TransferState.REVIEW if expected == Issue.NONE else TransferState.FAILED
+        TransferState.REVIEW
+        if expected == Issue.NONE
+        else TransferState.INTERRUPTED
+        if changed
+        else TransferState.FAILED
     )
-    assert result.issue == expected
+    assert result.issue == (Issue.TRANSFER_REVIEW if changed else expected)
     assert result.exit_code == 0 and result.finished_at == finished.finished_at
     assert service.history() == (result,)
     assert not service.active()
+    assert service.prepared is None
     assert bool(service.review) == (expected == Issue.NONE)
     assert service.take_configuration_view() is configuration_view
     assert service.take_configuration_view() is None

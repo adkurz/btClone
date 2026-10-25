@@ -118,12 +118,24 @@ positive limits up to 1,000,000 remain enforced in review and by rclone even if
 data changes after preview. Saved limits are preserved. Deletion timing uses
 rclone defaults, and filters never enable delete-excluded.
 
-Final preview validation errors become durable failed results rather than
-escaping after process ownership has been released. Keep actual counters,
-timestamps and the child's exit code, but grant no review token. Reload the same
-configuration after previews as well as execution: a dry-run may renew OAuth
-tokens. Changed launch context still invalidates that preview; readback permits
-an explicit fresh preview, never automatic execution or replay.
+Final preview validation always produces a durable terminal result. Keep actual
+counters, timestamps and the child's exit code. A file revision change alone is
+not a failed rclone run: a session-only keyed MAC pins the full dependency chains
+of source, destination and backup. Fresh same-source rclone readback may accept
+ordinary access-token/expiry renewal under the same refresh grant, unchanged
+transfer settings and edits to unrelated remotes. Never persist raw definitions,
+tokens or reusable semantic fingerprints. Source identity, physical config target,
+protection/access, credentials, executable, resolved endpoints and all other
+dependency options (including crypt keys and refresh grants) stay pinned.
+
+Repeat this read-only validation both after the dry-run and before the explicit
+confirmed start. Equivalent revisions retain review authority and its original
+expiry; incompatible changes revoke it and record New preview required rather
+than Failed. Readback/access errors remain real validation failures, with a clear
+distinction from rclone errors when the child exited successfully. Publish fresh
+public configuration metadata after completion. No configuration rollback,
+automatic transfer, repeat preview or retry is introduced; the final held-executable
+and local-tree/config observation checks still apply immediately before launch.
 
 Move may remove already copied source files. Copy may overwrite destination files.
 Cancellation cannot undo completed changes. Retry always prepares a new preview.

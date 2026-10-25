@@ -311,8 +311,12 @@ def test_real_cancel_missing_credentials_and_review_invalidation(
         review = wait(service)
         path = Path(config.repository.active().path)
         path.write_bytes(path.read_bytes() + b"\n# changed\n")
-        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
-            service.execute(review.run_id, confirmed=True)
+        # Rewriting only comments preserves transfer semantics and the grant.
+        started = service.execute(review.run_id, confirmed=True)
+        assert started.state == TransferState.RUNNING and service.process is not None
+        assert path.read_bytes().endswith(b"\n# changed\n")
+        service.cancel.set()
+        assert wait(service).state == TransferState.CANCELLED
         assert service.process is None
 
 

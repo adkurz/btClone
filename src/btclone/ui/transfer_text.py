@@ -239,7 +239,13 @@ def detail_text(
             + "\n".join(run.diagnostics)
         )
     elif run.state == TransferState.FAILED:
-        sections.append(_("No detailed rclone error was recorded for this run."))
+        sections.append(
+            _(
+                "rclone completed successfully. btClone could not validate the result. Review the message above."
+            )
+            if run.exit_code == 0
+            else _("No detailed rclone error was recorded for this run.")
+        )
     if run.diagnostics_truncated:
         sections.append(
             _(

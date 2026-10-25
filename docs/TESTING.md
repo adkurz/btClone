@@ -1,5 +1,24 @@
 # Verification
 
+## Transfer configuration renewal
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_configuration_integration.py tests/test_transfer_completion_native.py tests/test_transfers_integration.py tests/test_transfer_text.py
+```
+
+Unit regressions verify complete source/destination/backup dependency capture,
+same-source identity/protection/access and executable checks, token normalization,
+readback races, pending transactions and non-persistent session evidence.
+The real rclone matrix covers all three source modes and both protection modes:
+access-token renewal, unrelated remote edits and changed refresh grants between
+review and explicit execution. Native EN/DE cases change real same-mode files
+at preview completion and verify review availability, non-failure history,
+absence of spurious failure dialogs, rejection of changed paths and fresh retry.
+Existing Copy/Move/Sync, deletion-limit, backup, cancellation, credential and
+WebDAV/Crypt integration tests remain part of the affected selection. Physical
+NVDA/JAWS, live-account renewal, packaging and the full release gate remain
+separate. See [focused evidence](TRANSFER_CONFIG_RENEWAL_VALIDATION.md).
+
 ## Reported-issue visibility for mount recovery
 
 ```powershell

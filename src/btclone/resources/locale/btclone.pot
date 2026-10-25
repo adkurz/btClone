@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 15:57+0100\n"
+"POT-Creation-Date: 2026-10-25 16:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3874,17 +3874,23 @@ msgstr ""
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr ""
 
-#: ui/transfer_text.py:242
+#: ui/transfer_text.py:244
+msgid ""
+"rclone completed successfully. btClone could not validate the result. "
+"Review the message above."
+msgstr ""
+
+#: ui/transfer_text.py:247
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 
-#: ui/transfer_text.py:246
+#: ui/transfer_text.py:252
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
 msgstr ""
 
-#: ui/transfer_text.py:262
+#: ui/transfer_text.py:268
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"

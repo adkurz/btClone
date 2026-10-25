@@ -494,6 +494,7 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         service.execute("missing", confirmed=True)
     prepared = SimpleNamespace(context=SimpleNamespace(), local_roots=())
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
+    monkeypatch.setattr("btclone.application.transfers.revalidate", lambda *a: prepared)
     p = profile()
     service.save(p)
     assert config.remote_referenced(p.config_id, "unrelated") is False

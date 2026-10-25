@@ -1,5 +1,16 @@
 # Changelog
 
+## Preserve transfer previews across equivalent configuration updates — 2026-10-25
+
+- Accept verified same-source token renewal and unrelated remote edits after a
+  successful preview and before an explicitly confirmed transfer start.
+- Pin the complete source/destination/backup dependency settings using private
+  session-only evidence. Changed accounts, grants, paths, keys, configuration
+  protection/access or executable still require a fresh reviewed preview.
+- Show New preview required for incompatible changes instead of claiming rclone
+  failed. Distinguish successful rclone completion from btClone validation errors
+  in English/German details; preserve actual counters, exit codes and history.
+
 ## Add transfer preview access keys — 2026-10-25
 
 - Add distinct English/German Alt access keys to search, all filter/sort choices,

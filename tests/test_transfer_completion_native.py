@@ -14,14 +14,15 @@ from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.ui.transfer_controller import TransferController
-from btclone.ui.transfers_panel import state_text
+from btclone.ui.transfer_text import run_state_text
 
 
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
-def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
-    native_mount, monkeypatch
+@pytest.mark.parametrize("change", ["token", "path"])
+def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
+    native_mount, monkeypatch, change
 ):
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
@@ -36,11 +37,13 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
     )
 
     def save_profile():
+        state.remotes.begin("input", "alias", {"remote": f"disk:{state.backend}"})
+        source = next(row for row in service.remotes.list() if row.name == "input")
         binding = state.config.repository.active()
         p = TransferProfile.new(
             binding.config_id,
             "empty preview",
-            Endpoint(str(state.backend)),
+            Endpoint("", source.remote_id),
             Endpoint(str(state.root / "empty-destination")),
         )
         service.save(p)
@@ -62,15 +65,21 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
             assert threading.get_ident() != gui_thread
             # Use real rclone to update the same-mode file, as token renewal can
             # do during a dry-run. No production state or live account is used.
-            command(
-                state.config.context(original_binding),
-                (
+            if change == "path":
+                other = state.root / "changed-source"
+                other.mkdir()
+                args = ("config", "update", "input", "remote", f"disk:{other}")
+            else:
+                args = (
                     "config",
                     "update",
                     "disk",
                     "token",
-                    token(access_token="renewed-canary"),
-                ),
+                    token(access_token="renewed-canary", expiry="2026-10-26T20:00:00Z"),
+                )
+            command(
+                state.config.context(original_binding),
+                args,
                 state.config.cancel,
             )
             changes.append(True)
@@ -90,20 +99,24 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
         ),
     )
     ui.next_poll = float("inf")
-    failed = ui.current
+    finished = ui.current
     assert changes == [True]
-    assert (
-        failed.state == TransferState.FAILED and failed.issue == Issue.CONFIG_CONFLICT
+    assert finished.state == (
+        TransferState.REVIEW if change == "token" else TransferState.INTERRUPTED
     )
-    assert failed.preview and failed.exit_code == 0 and failed.finished_at
-    assert not service.active() and service.review is None and not ui.review_id
-    assert frame.transfers.runs[0] == failed
-    caption = state_text(TransferState.FAILED, ui._)
+    assert finished.issue == (
+        Issue.NONE if change == "token" else Issue.TRANSFER_REVIEW
+    )
+    assert finished.preview and finished.exit_code == 0 and finished.finished_at
+    assert not service.active() and not ui.review_id
+    assert bool(service.review) == (change == "token")
+    assert frame.transfers.runs[0] == finished
+    caption = run_state_text(finished, ui._)
     assert frame.transfers.table.GetItemText(0, 2) == caption
     assert frame.transfers.history.GetItemText(0, 1) == caption
     assert ui.view.status.text.startswith(caption)
-    assert not reviews and ui.preview_dialog is None
-    assert len(errors) == 1 and errors[0][1] == ui._("Preview failed")
+    assert len(reviews) == (1 if change == "token" else 0)
+    assert ui.preview_dialog is None and not errors
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert "transfer_preview" not in frame.actions
     assert owner.remotes.ready and not state.errors
@@ -114,9 +127,10 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
 
     def reject_old_review():
         with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-            service.execute(failed.run_id, confirmed=True)
+            service.execute(finished.run_id, confirmed=True)
 
-    state.read_on_worker(reject_old_review)
+    if change == "path":
+        state.read_on_worker(reject_old_review)
     ui.start()
     pump(
         app,
@@ -127,8 +141,8 @@ def test_real_preview_config_change_renders_failure_and_allows_fresh_retry(
         ),
     )
     ui.next_poll = float("inf")
-    assert ui.current.run_id != failed.run_id and not ui.review_id
-    assert len(reviews) == 1
+    assert ui.current.run_id != finished.run_id and not ui.review_id
+    assert len(reviews) == (2 if change == "token" else 1)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert len(frame.transfers.runs) == 2 and not state.errors
     assert not state.read_on_worker(lambda: (state.root / "empty-destination").exists())

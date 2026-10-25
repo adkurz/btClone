@@ -1,12 +1,14 @@
 """Read-only transfer preflight, wrapper trust and conservative collision checks."""
 
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
+from btclone.application.transfer_configuration import refresh
 from btclone.domain.configuration import LaunchContext
+from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import remote_name
@@ -23,6 +25,9 @@ class PreparedTransfer:
     destination: str
     backup: str
     local_roots: tuple[str, ...] = ()
+    configuration: LiveConfiguration | None = field(
+        default=None, compare=False, repr=False
+    )
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
@@ -66,6 +71,7 @@ def prepare(
         str(remotes.service.private_directory),
     )
     local_roots: list[str] = []
+    names: set[str] = set()
 
     def local(value: str) -> StoragePath:
         path = local_path(value, protected)
@@ -85,6 +91,7 @@ def prepare(
         remotes.selected(remote, binding)
         name = remote_name(remote.name)
         lineage = graph.lineage(name)
+        names.update(lineage)
         suffix = endpoint.path
         transformed = False
         for node in lineage:
@@ -146,4 +153,24 @@ def prepare(
         destination[0],
         backup[0] if backup else "",
         tuple(dict.fromkeys(local_roots)),
+        LiveConfiguration.capture(binding, definitions, tuple(sorted(names))),
     )
+
+
+def revalidate(
+    remotes: RemoteService,
+    profile: TransferProfile,
+    previous: PreparedTransfer,
+    cancel: threading.Event | None = None,
+) -> PreparedTransfer:
+    """Renew read-only evidence without changing the reviewed transfer semantics."""
+    if previous.configuration is None:
+        raise OperationError(Issue.TRANSFER_REVIEW)
+    refresh(remotes.service, previous.context, previous.configuration)
+    current = prepare(remotes, profile, cancel)
+    if (
+        replace(current, context=previous.context) != previous
+        or replace(previous.context, binding=current.context.binding) != current.context
+    ):
+        raise OperationError(Issue.TRANSFER_REVIEW)
+    return current

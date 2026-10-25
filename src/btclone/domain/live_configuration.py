@@ -51,11 +51,12 @@ def _token(value: str) -> object:
 
 @dataclass
 class LiveConfiguration:
-    """Worker-owned evidence expires with the owned process.
+    """Worker-owned evidence expires with the process or current transfer review.
 
     Store only a randomly keyed MAC of the mounted dependency chain, never raw
-    definitions or a persistent token/definition fingerprint. It is not consulted
-    when reviewing retained writes after exit, restart or executable updates.
+    definitions or a persistent token/definition fingerprint. A completed transfer
+    preview retains evidence only for its short, single-use explicit review.
+    Never use it to recover retained writes after exit/restart or executable updates.
     """
 
     binding: ConfigBinding

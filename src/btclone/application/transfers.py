@@ -8,8 +8,8 @@ from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remotes import RemoteService
-from btclone.application.transfer_safety import PreparedTransfer, prepare
-from btclone.domain.configuration import ConfigView
+from btclone.application.transfer_safety import PreparedTransfer, prepare, revalidate
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
 from btclone.domain.transfers import (
@@ -22,6 +22,24 @@ from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.transfer_defaults import parse_defaults
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
+
+_REVIEW_CHANGES = {
+    Issue.CONFIG_CONFLICT,
+    Issue.TRANSFER_REVIEW,
+    Issue.REMOTE_STALE,
+    Issue.CHANGED,
+}
+
+
+def _validation_result(run: TransferRun, error: Exception) -> TransferRun:
+    """Preserve a successful dry-run without presenting staleness as rclone failure."""
+    issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
+    changed = issue in _REVIEW_CHANGES
+    return replace(
+        run,
+        state=TransferState.INTERRUPTED if changed else TransferState.FAILED,
+        issue=Issue.TRANSFER_REVIEW if changed else issue,
+    )
 
 
 class TransferService:
@@ -39,6 +57,7 @@ class TransferService:
         PreviewCatalog.cleanup(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | None = None
         self.process: TransferProcess | None = None
+        self.prepared: PreparedTransfer | None = None
         self.completed: TransferRun | None = None
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
@@ -162,10 +181,19 @@ class TransferService:
         try:
             try:
                 profile = self.profile(run.profile.profile_id)
-                prepared = prepare(self.remotes, profile, self.cancel)
-                if profile != run.profile or prepared != previous:
+                if profile != run.profile:
                     raise OperationError(Issue.TRANSFER_REVIEW)
+                prepared = revalidate(self.remotes, profile, previous, self.cancel)
             except Exception as exc:
+                if isinstance(exc, OperationError) and exc.issue in _REVIEW_CHANGES:
+                    # Publish the blocked source on the exception path too, so
+                    # bounded UI recovery reads it before the next fresh preview.
+                    self.configuration_view = ConfigView(
+                        previous.context.binding, ConfigState.CHANGED
+                    )
+                    self.completed = _validation_result(run, exc)
+                    self.store.record(self.completed)
+                    raise OperationError(Issue.TRANSFER_REVIEW) from exc
                 self._record_failure(run.profile, False, exc)
                 raise
             self.discard_preview()
@@ -191,6 +219,7 @@ class TransferService:
         self.store.record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(prepared.context, run, prepared.local_roots)
         self.process = process
+        self.prepared = prepared
         try:
             process.start(
                 prepared.source, prepared.destination, prepared.backup, self.cancel
@@ -204,6 +233,7 @@ class TransferService:
                     # Keep ownership if native teardown is still pending.
                 else:
                     self.process = None
+                    self.prepared = None
                     if process.catalog:
                         process.catalog.close()
             raise
@@ -275,43 +305,44 @@ class TransferService:
             self.review = None
             if run.state == TransferState.REVIEW:
                 try:
-                    prepared = prepare(self.remotes, run.profile)
-                    if prepared.context != process.context:
+                    if self.prepared is None:
                         raise OperationError(Issue.TRANSFER_REVIEW)
+                    prepared = revalidate(self.remotes, run.profile, self.prepared)
                 except Exception as exc:
-                    # A successful dry-run is not execution authority when its
-                    # final validation fails (including OAuth config writes).
-                    # Return a durable terminal result so the UI cannot retain
-                    # PREVIEWING after releasing this child's ownership.
-                    run = replace(
-                        run,
-                        state=TransferState.FAILED,
-                        issue=exc.issue
-                        if isinstance(exc, OperationError)
-                        else Issue.UNEXPECTED,
-                    )
+                    # A changed transfer requires a fresh preview, not a false
+                    # rclone failure. Actual readback/access errors remain failures.
+                    run = _validation_result(run, exc)
                 else:
                     self.review = run, prepared, time.monotonic()
             self.store.record(run)
             self.process = None
+            self.prepared = None
             self.completed = run
-            # Dry-runs can renew tokens too. Publish same-source readback before
-            # the GUI offers another action; never authorize the old preview.
+            # Publish fresh public metadata after accepting compatible token
+            # renewal or revoking an incompatible preview. Never replay a job.
             try:
                 self.configuration_view = self.configurations.reload()
+                if (
+                    run.state == TransferState.REVIEW
+                    and self.configuration_view.state == ConfigState.CHANGED
+                ):
+                    raise OperationError(Issue.CONFIG_CONFLICT)
             except Exception as exc:
                 self.review = None
                 if run.state == TransferState.REVIEW:
-                    run = replace(
-                        run,
-                        state=TransferState.FAILED,
-                        issue=exc.issue
-                        if isinstance(exc, OperationError)
-                        else Issue.UNEXPECTED,
-                    )
+                    run = _validation_result(run, exc)
                     self.completed = run
                     self.store.record(run)
-                raise
+                if (
+                    not run.preview
+                    or run.state != TransferState.INTERRUPTED
+                    or not isinstance(exc, OperationError)
+                    or exc.issue not in _REVIEW_CHANGES
+                ):
+                    raise
+                self.configuration_view = ConfigView(
+                    process.context.binding, ConfigState.CHANGED
+                )
             self.completed = None
         else:
             self.store.record(run)

@@ -19,8 +19,29 @@ from btclone.ui.transfer_text import (
     detail_text,
     profile_text,
     review_text,
+    run_state_text,
     settings_text,
 )
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_config_changes_need_a_new_preview_without_claiming_rclone_failed(language):
+    translation = Translation(language)
+    _ = translation.gettext
+    interrupted = run(
+        state=TransferState.INTERRUPTED, issue=Issue.TRANSFER_REVIEW, exit_code=0
+    )
+    text = detail_text(interrupted, _, translation.language)
+    assert run_state_text(interrupted, _) == _("New preview required")
+    assert issue_text(Issue.TRANSFER_REVIEW, _) in text
+    assert _("No detailed rclone error was recorded for this run.") not in text
+    failed = replace(interrupted, state=TransferState.FAILED, issue=Issue.CONFIG_ACCESS)
+    text = detail_text(failed, _, translation.language)
+    message = "rclone completed successfully. btClone could not validate the result. Review the message above."
+    assert _(message) in text
+    if language == Language.GERMAN:
+        assert _(message) != message
+    assert _("No detailed rclone error was recorded for this run.") not in text
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
