@@ -3,6 +3,42 @@
 Status: **Implementation complete — acceptance pending**. This is a focused
 Phase 9 extension; scheduling, bisync and the first-release gate remain outside it.
 
+## Follow-up: preview access keys — 2026-10-25
+
+Native preceding labels now define these Alt access keys:
+
+| Control | English | German |
+| --- | --- | --- |
+| Search names and paths | N | P |
+| Action | A | K |
+| Item type | T | T |
+| Changes on | O | N |
+| Sort by | B | O |
+| Sort order | E | R |
+| Planned changes list | P | G |
+| Displayed changes | H | Z |
+
+German Refresh preview uses V instead of A to avoid Cancel. English Refresh,
+Start, Cancel and Item details retain R/S/C/D; German uses V/S/A/D.
+The native review regression checks each target's preceding label/key and the
+combined browser/button scope in both languages and all source/protection pairs.
+Ctrl+F, native focus associations and explicit start/expiry guards are retained.
+Executed:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_native.py tests/test_preview_table_native.py
+git -c core.safecrlf=false diff --check
+```
+
+The combined quick gate passed **1,813 fast tests** and **9 selected native tests**
+(155.22 seconds for the native selection), including all six source/protection
+review cases. Ruff lint/format, Pyright (zero errors/warnings), rclone policy,
+**782** validated/compiled German messages and Bandit (zero medium/high findings)
+passed. `git diff --check` passed. Physical Alt-key dispatch and NVDA/JAWS,
+packaged scaling/high contrast, full coverage/dependency-audit and release
+acceptance were not run for this label-only change. Phase 9 remains
+**Implementation complete — acceptance pending**; Phase 10 is not started.
+
 ## Follow-up: file size column — 2026-10-24
 
 Size / Größe uses the saved size display unit and selected language. Structured

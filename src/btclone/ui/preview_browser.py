@@ -29,17 +29,18 @@ class PreviewBrowser(wx.Panel):
         filters = wx.FlexGridSizer(cols=2, vgap=6, hgap=8)
         filters.AddGrowableCol(1)
 
+        # Keep mnemonic labels directly before their native focus targets.
         def add(caption, make):
             filters.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
             field = make()
             filters.Add(field, 1, wx.EXPAND)
             return field
 
-        self.search = add(_("Search names and paths"), lambda: wx.TextCtrl(self))
+        self.search = add(_("Search &names and paths"), lambda: wx.TextCtrl(self))
         self.search.SetMaxLength(1024)
         self.actions = (None, *PreviewAction)
         self.action = add(
-            _("Action"),
+            _("&Action"),
             lambda: wx.Choice(
                 self,
                 choices=[_("All actions"), *(action_text(a, _) for a in PreviewAction)],
@@ -47,14 +48,14 @@ class PreviewBrowser(wx.Panel):
         )
         self.kinds = (None, *PreviewType)
         self.kind = add(
-            _("Item type"),
+            _("Item &type"),
             lambda: wx.Choice(
                 self, choices=[_("Files and directories"), _("Files"), _("Directories")]
             ),
         )
         self.sides = (None, *PreviewSide)
         self.side = add(
-            _("Changes on"),
+            _("Changes &on"),
             lambda: wx.Choice(
                 self,
                 choices=[_("Source and destination"), _("Source"), _("Destination")],
@@ -62,7 +63,7 @@ class PreviewBrowser(wx.Panel):
         )
         self.sorts = ("name", "path", "side", "action", "kind")
         self.sort = add(
-            _("Sort by"),
+            _("Sort &by"),
             lambda: wx.Choice(
                 self,
                 choices=[
@@ -75,14 +76,14 @@ class PreviewBrowser(wx.Panel):
             ),
         )
         self.direction = add(
-            _("Sort order"),
+            _("Sort ord&er"),
             lambda: wx.Choice(self, choices=[_("Ascending"), _("Descending")]),
         )
         for field in (self.action, self.kind, self.side, self.sort, self.direction):
             field.SetSelection(0)
             field.Bind(wx.EVT_CHOICE, self.filter)
         layout.Add(filters, 0, wx.EXPAND | wx.BOTTOM, 8)
-        layout.Add(wx.StaticText(self, label=_("Planned changes")), 0, wx.BOTTOM, 4)
+        layout.Add(wx.StaticText(self, label=_("&Planned changes")), 0, wx.BOTTOM, 4)
         self.table = PreviewTable(
             self,
             _,
@@ -91,7 +92,7 @@ class PreviewBrowser(wx.Panel):
             controller.view.size_unit,
         )
         layout.Add(self.table, 1, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label=_("Displayed changes")), 0, wx.TOP, 6)
+        layout.Add(wx.StaticText(self, label=_("Displayed c&hanges")), 0, wx.TOP, 6)
         self.count = wx.TextCtrl(
             self, value=_("Loading..."), style=wx.TE_READONLY | wx.TE_MULTILINE
         )

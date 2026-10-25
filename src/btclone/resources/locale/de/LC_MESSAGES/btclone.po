@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 19:33+0200\n"
+"POT-Creation-Date: 2026-10-25 15:57+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:619 ui/transfer_form.py:289
+#: main.py:188 ui/controller.py:620 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:193 ui/controller.py:622 ui/transfer_form.py:292
+#: main.py:193 ui/controller.py:623 ui/transfer_form.py:292
 #: ui/transfer_history.py:56
 msgid "Details"
 msgstr "Details"
@@ -698,48 +698,48 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:227 ui/desktop.py:248
+#: ui/controller.py:228 ui/desktop.py:248
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:348 ui/controller.py:367 ui/frame.py:143
+#: ui/controller.py:349 ui/controller.py:368 ui/frame.py:145
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:470
+#: ui/controller.py:471
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:504
+#: ui/controller.py:505
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:527
+#: ui/controller.py:528
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:528
+#: ui/controller.py:529
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:547
+#: ui/controller.py:548
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:548
+#: ui/controller.py:549
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:621 ui/transfer_form.py:291
+#: ui/controller.py:622 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:642
+#: ui/controller.py:643
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:644
+#: ui/controller.py:645
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -751,7 +751,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:647
+#: ui/controller.py:648
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -767,11 +767,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:649 ui/preferences_dialog.py:40
+#: ui/controller.py:650 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:678
+#: ui/controller.py:679
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -840,7 +840,7 @@ msgstr "S&uchen..."
 msgid "Check &again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:91 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:35 ui/frame.py:93 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr "Detai&ls..."
 
@@ -848,7 +848,7 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:168
+#: ui/dependencies_dialog.py:44 ui/frame.py:170
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -915,7 +915,7 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:404 ui/mounts_panel.py:96 ui/mounts_panel.py:128
+#: ui/mount_controller.py:427 ui/mounts_panel.py:96 ui/mounts_panel.py:128
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:67
 #: ui/transfer_text.py:130 ui/transfers_panel.py:147
 msgid "Unknown"
@@ -1069,11 +1069,11 @@ msgstr "Einbindung &hinzufügen...\tCtrl+M"
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:66 ui/frame.py:90
+#: ui/frame.py:66 ui/frame.py:92
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
-#: ui/frame.py:67 ui/frame.py:119
+#: ui/frame.py:67 ui/frame.py:121
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1121,127 +1121,127 @@ msgstr "Automatische &Wiederherstellung aktivieren..."
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/frame.py:83
+#: ui/frame.py:85
 msgid "&Add...\tCtrl+N"
 msgstr "Verbindung &Hinzufügen...\tCtrl+N"
 
-#: ui/frame.py:84
+#: ui/frame.py:86
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/frame.py:85
+#: ui/frame.py:87
 msgid "&Test..."
 msgstr "&Testen..."
 
-#: ui/frame.py:86
+#: ui/frame.py:88
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:87
+#: ui/frame.py:89
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:88
+#: ui/frame.py:90
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:89
+#: ui/frame.py:91
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:92
+#: ui/frame.py:94
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:97
+#: ui/frame.py:99
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:98
+#: ui/frame.py:100
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:99
+#: ui/frame.py:101
 msgid "Desktop and &recovery guidance..."
 msgstr "Hinweise zu Desktop und &Wiederherstellung..."
 
-#: ui/frame.py:100 ui/mount_actions.py:76
+#: ui/frame.py:102 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:101 ui/mount_actions.py:74
+#: ui/frame.py:103 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:102
+#: ui/frame.py:104
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:103
+#: ui/frame.py:105
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:104
+#: ui/frame.py:106
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:105 ui/frame.py:182
+#: ui/frame.py:107 ui/frame.py:184
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:110
+#: ui/frame.py:112
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:111
+#: ui/frame.py:113
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:115
+#: ui/frame.py:117
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:117
+#: ui/frame.py:119
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:118 ui/mount_form.py:58
+#: ui/frame.py:120 ui/mount_form.py:58
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:120
+#: ui/frame.py:122
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:121
+#: ui/frame.py:123
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:122
+#: ui/frame.py:124
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:123
+#: ui/frame.py:125
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:164
+#: ui/frame.py:166
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:167
+#: ui/frame.py:169
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:178
+#: ui/frame.py:180
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
 
-#: ui/frame.py:187
+#: ui/frame.py:189
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:202
+#: ui/frame.py:204
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -2280,21 +2280,21 @@ msgstr "Profil b&earbeiten..."
 msgid "&Remotes"
 msgstr "&Verbindungen"
 
-#: ui/mount_controller.py:247
+#: ui/mount_controller.py:270
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:249
+#: ui/mount_controller.py:272
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:288
+#: ui/mount_controller.py:311
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:290
+#: ui/mount_controller.py:313
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2317,23 +2317,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:322 ui/mounts_panel.py:109
+#: ui/mount_controller.py:345 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:324 ui/mounts_panel.py:111
+#: ui/mount_controller.py:347 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:349
+#: ui/mount_controller.py:372
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:351
+#: ui/mount_controller.py:374
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2352,7 +2352,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:372
+#: ui/mount_controller.py:395
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2360,7 +2360,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:402
+#: ui/mount_controller.py:425
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2369,11 +2369,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:417
+#: ui/mount_controller.py:440
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:419
+#: ui/mount_controller.py:442
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2386,11 +2386,11 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:446
+#: ui/mount_controller.py:469
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:448
+#: ui/mount_controller.py:471
 msgid ""
 "Force stop this mount? Changes that have not been uploaded may be lost. "
 "Locally cached files are kept for recovery."
@@ -2399,15 +2399,15 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:493
+#: ui/mount_controller.py:516
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:498
+#: ui/mount_controller.py:521
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:513
+#: ui/mount_controller.py:536
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2415,11 +2415,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:519
+#: ui/mount_controller.py:542
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:521
+#: ui/mount_controller.py:544
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2433,7 +2433,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:537
+#: ui/mount_controller.py:560
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3067,7 +3067,7 @@ msgstr ""
 msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:173 ui/preview_browser.py:69 ui/preview_table.py:24
+#: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
 #: ui/remote_form.py:209 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
@@ -3288,108 +3288,116 @@ msgstr "&OK"
 msgid "&Apply"
 msgstr "Ü&bernehmen"
 
-#: ui/preview_browser.py:38
-msgid "Search names and paths"
-msgstr "Namen und Pfade durchsuchen"
+#: ui/preview_browser.py:39
+msgid "Search &names and paths"
+msgstr "Namen und &Pfade durchsuchen"
 
-#: ui/preview_browser.py:42 ui/preview_browser.py:72 ui/preview_table.py:26
-msgid "Action"
-msgstr "Aktion"
+#: ui/preview_browser.py:43
+msgid "&Action"
+msgstr "A&ktion"
 
-#: ui/preview_browser.py:45
+#: ui/preview_browser.py:46
 msgid "All actions"
 msgstr "Alle Aktionen"
 
-#: ui/preview_browser.py:50
-msgid "Item type"
-msgstr "Eintragstyp"
+#: ui/preview_browser.py:51
+msgid "Item &type"
+msgstr "Eintrags&typ"
 
-#: ui/preview_browser.py:52
+#: ui/preview_browser.py:53
 msgid "Files and directories"
 msgstr "Dateien und Verzeichnisse"
 
-#: ui/preview_browser.py:52
+#: ui/preview_browser.py:53
 msgid "Files"
 msgstr "Dateien"
 
-#: ui/preview_browser.py:52
+#: ui/preview_browser.py:53
 msgid "Directories"
 msgstr "Verzeichnisse"
 
-#: ui/preview_browser.py:57 ui/preview_browser.py:71 ui/preview_table.py:25
-msgid "Changes on"
-msgstr "Änderungen an"
+#: ui/preview_browser.py:58
+msgid "Changes &on"
+msgstr "Änderungen a&n"
 
-#: ui/preview_browser.py:60
+#: ui/preview_browser.py:61
 msgid "Source and destination"
 msgstr "Quelle und Ziel"
 
-#: ui/preview_browser.py:60 ui/preview_text.py:28
+#: ui/preview_browser.py:61 ui/preview_text.py:28
 msgid "Source"
 msgstr "Quelle"
 
-#: ui/preview_browser.py:60 ui/preview_text.py:28
+#: ui/preview_browser.py:61 ui/preview_text.py:28
 msgid "Destination"
 msgstr "Ziel"
 
-#: ui/preview_browser.py:65
-msgid "Sort by"
-msgstr "Sortieren nach"
+#: ui/preview_browser.py:66
+msgid "Sort &by"
+msgstr "S&ortieren nach"
 
-#: ui/preview_browser.py:70 ui/preview_table.py:29
+#: ui/preview_browser.py:71 ui/preview_table.py:29
 msgid "Relative path"
 msgstr "Relativer Pfad"
 
-#: ui/preview_browser.py:73 ui/preview_table.py:27
+#: ui/preview_browser.py:72 ui/preview_table.py:25
+msgid "Changes on"
+msgstr "Änderungen an"
+
+#: ui/preview_browser.py:73 ui/preview_table.py:26
+msgid "Action"
+msgstr "Aktion"
+
+#: ui/preview_browser.py:74 ui/preview_table.py:27
 msgid "Type"
 msgstr "Typ"
 
-#: ui/preview_browser.py:78
-msgid "Sort order"
-msgstr "Sortierreihenfolge"
-
 #: ui/preview_browser.py:79
+msgid "Sort ord&er"
+msgstr "Sortier&reihenfolge"
+
+#: ui/preview_browser.py:80
 msgid "Ascending"
 msgstr "Aufsteigend"
 
-#: ui/preview_browser.py:79
+#: ui/preview_browser.py:80
 msgid "Descending"
 msgstr "Absteigend"
 
-#: ui/preview_browser.py:85 ui/transfer_review_dialog.py:49
-msgid "Planned changes"
-msgstr "Geplante Änderungen"
+#: ui/preview_browser.py:86
+msgid "&Planned changes"
+msgstr "&Geplante Änderungen"
 
-#: ui/preview_browser.py:94
-msgid "Displayed changes"
-msgstr "Angezeigte Änderungen"
+#: ui/preview_browser.py:95
+msgid "Displayed c&hanges"
+msgstr "Ange&zeigte Änderungen"
 
-#: ui/preview_browser.py:96 ui/preview_browser.py:132 ui/preview_table.py:41
+#: ui/preview_browser.py:97 ui/preview_browser.py:133 ui/preview_table.py:41
 msgid "Loading..."
 msgstr "Wird geladen..."
 
-#: ui/preview_browser.py:100 ui/preview_browser.py:226
+#: ui/preview_browser.py:101 ui/preview_browser.py:227
 msgid "Item &details"
 msgstr "Eintrags&details"
 
-#: ui/preview_browser.py:167
+#: ui/preview_browser.py:168
 #, python-format
 msgid "%(shown)s of %(total)s preview entries"
 msgstr "%(shown)s von %(total)s Vorschaueinträgen"
 
-#: ui/preview_browser.py:173
+#: ui/preview_browser.py:174
 msgid "Incomplete preview. Starting is unavailable; create a new preview."
 msgstr ""
 "Unvollständige Vorschau. Der Start ist nicht verfügbar; erstellen Sie "
 "eine neue Vorschau."
 
-#: ui/preview_browser.py:184
+#: ui/preview_browser.py:185
 msgid "The preview list could not be read. Create a new preview before starting."
 msgstr ""
 "Die Vorschauliste konnte nicht gelesen werden. Erstellen Sie vor dem "
 "Start eine neue Vorschau."
 
-#: ui/preview_browser.py:206
+#: ui/preview_browser.py:207
 msgid "Planned change details"
 msgstr "Details zur geplanten Änderung"
 
@@ -4571,9 +4579,13 @@ msgstr "Diese Übertragung &starten"
 msgid "Summary"
 msgstr "Zusammenfassung"
 
+#: ui/transfer_review_dialog.py:49
+msgid "Planned changes"
+msgstr "Geplante Änderungen"
+
 #: ui/transfer_review_dialog.py:52
 msgid "&Refresh preview"
-msgstr "Vorschau &aktualisieren"
+msgstr "&Vorschau aktualisieren"
 
 #: ui/transfer_review_dialog.py:95
 msgid ""

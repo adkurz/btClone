@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 import wx
+from mnemonic_helpers import assert_unique_mnemonics, control_labels
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -91,6 +92,31 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                 assert table.GetColumn(1).GetText() == owner._("Changes on")
                 assert table.GetColumn(4).GetText() == owner._("Size")
                 if step == 0:
+                    fields = (
+                        browser.search,
+                        browser.action,
+                        browser.kind,
+                        browser.side,
+                        browser.sort,
+                        browser.direction,
+                        table,
+                        browser.count,
+                    )
+                    keys = "pktnorgz" if language == "de" else "natobeph"
+                    for field, key in zip(fields, keys, strict=True):
+                        label = field.GetPrevSibling()
+                        assert isinstance(label, wx.StaticText)
+                        caption = label.GetLabel()
+                        assert caption.count("&") == 1
+                        assert caption[caption.index("&") + 1].casefold() == key
+                    assert_unique_mnemonics(
+                        [
+                            *control_labels(browser),
+                            dialog.refresh.GetLabel(),
+                            dialog.start.GetLabel(),
+                            dialog.cancel.GetLabel(),
+                        ]
+                    )
                     browser.error = True
                     dialog.update()
                     assert not dialog.start.IsEnabled()

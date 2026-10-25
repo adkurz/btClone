@@ -1,5 +1,12 @@
 # Changelog
 
+## Add transfer preview access keys — 2026-10-25
+
+- Add distinct English/German Alt access keys to search, all filter/sort choices,
+  the planned-change list and displayed-change count using preceding native labels.
+- Use Alt+V for the German Refresh preview button to avoid the existing Alt+A
+  collision with Cancel. Preserve Ctrl+F and explicit review/start safeguards.
+
 ## Show mount recovery actions only for reported problems — 2026-10-24
 
 - Hide Resolve problem in the Mount main and context menus when the selected

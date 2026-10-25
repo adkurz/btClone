@@ -1,5 +1,18 @@
 # Phase status
 
+## Transfer preview access keys — 2026-10-25
+
+English/German search, filter/sort choices, the planned-change list and displayed
+count now have distinct native label mnemonics. German Refresh preview uses
+Alt+V, avoiding Cancel's Alt+A. Preceding labels and Ctrl+F remain in place.
+The combined quick gate passed 1,813 fast and 9 selected native tests, including
+all six source/protection review cases. Ruff, Pyright, rclone policy, 782-message
+catalog validation/compilation, Bandit and `git diff --check` passed. See
+[preview validation](PREVIEW_LIST_VALIDATION.md) for commands and unrun physical
+keyboard/screen-reader, packaged and full release checks.
+Phase 9 remains **Implementation complete — acceptance pending**; Phase 10 is
+not started.
+
 ## Mount recovery menu visibility — 2026-10-24
 
 Resolve problem now appears in the main and context menus only when the selected
