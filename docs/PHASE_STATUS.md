@@ -1,5 +1,18 @@
 # Phase status
 
+## Transfer history access-key collision — 2026-10-25
+
+English Newest runs now uses Alt+W, leaving Alt+N for the Transfer menu.
+German labels and access keys remain unchanged. The existing native
+whole-window/menu mnemonic test now passes in both languages.
+`uv run --locked python scripts/check.py --quick --tests
+tests/test_mnemonics_native.py
+tests/test_transfers_native.py::test_native_transfer_context_parity_and_empty_space`
+passed Ruff, Pyright, rclone policy, 781-message catalog validation/compilation,
+1,851 fast tests, 20 selected native cases and Bandit (zero medium/high findings).
+Physical screen-reader and package checks were not run. Phase 9 remains
+Implementation complete — acceptance pending.
+
 ## Transfer menu captions — 2026-10-25
 
 Transfer main/context menus now reuse Edit and Remove from Mounts in English

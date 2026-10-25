@@ -1,5 +1,10 @@
 # Changelog
 
+## Resolve transfer history access-key collision — 2026-10-25
+
+- Use Alt+W for English Newest runs so Alt+N continues to open the
+  Transfer menu. Retain the German labels and access keys.
+
 ## Shorten transfer menu captions — 2026-10-25
 
 - Use Edit and Remove in the Transfer main and context menus, matching

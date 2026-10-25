@@ -58,7 +58,7 @@ class TransfersPanel(wx.Panel):
             self.history.InsertColumn(i, caption, width=self.FromDIP(220))
         layout.Add(self.history, 1, wx.EXPAND | wx.ALL, 8)
         paging = wx.BoxSizer(wx.HORIZONTAL)
-        self.newest = wx.Button(self, label=_("&Newest runs"))
+        self.newest = wx.Button(self, label=_("Ne&west runs"))
         self.older = wx.Button(self, label=_("&Older runs"))
         paging.Add(self.newest, 0, wx.ALL, 8)
         paging.Add(self.older, 0, wx.ALL, 8)

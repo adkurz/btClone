@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 16:52+0100\n"
+"POT-Creation-Date: 2026-10-25 16:55+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4889,7 +4889,7 @@ msgid "Started"
 msgstr "Gestartet"
 
 #: ui/transfers_panel.py:61
-msgid "&Newest runs"
+msgid "Ne&west runs"
 msgstr "&Neueste Läufe"
 
 #: ui/transfers_panel.py:62
