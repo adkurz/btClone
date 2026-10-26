@@ -1,5 +1,15 @@
 # Changelog
 
+## Patch development and build dependencies — 2026-10-26
+
+- Update filelock to 4.2.1, setuptools to 84.1.0 and virtualenv to 21.14.10
+  to address the eight dependency-audit findings from review problem 6.
+- Add resolver security floors for all three packages, retaining the existing
+  certifi constraint and all other locked package versions.
+- Make the packaged transfer smoke wait for native review-control construction
+  and the observed enabled Start button. Retain timeouts and refuse a click
+  while the control or preview readiness is unavailable.
+
 ## Keep the last transfer result for every profile — 2026-10-26
 
 - Resolve profile status, counters and details independently of the displayed

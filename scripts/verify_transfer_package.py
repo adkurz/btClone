@@ -43,6 +43,30 @@ def children(parent: int) -> list[int]:
     return found
 
 
+def review_text_control(dialog: int) -> int:
+    """Wait for the native summary control after the dialog window is created."""
+    return wait_for(
+        lambda: next(
+            (h for h in children(dialog) if win32gui.GetClassName(h) == "Edit"), None
+        )
+    )
+
+
+def start_review(dialog: int, caption: str) -> None:
+    """Wait for construction and preview readiness before the fixture confirms."""
+    button = wait_for(
+        lambda: next(
+            (
+                h
+                for h in children(dialog)
+                if win32gui.GetWindowText(h) == caption and win32gui.IsWindowEnabled(h)
+            ),
+            None,
+        )
+    )
+    win32gui.PostMessage(button, win32con.BM_CLICK, 0, 0)
+
+
 def verify(package: Path) -> Path:
     rclone = shutil.which("rclone.exe")
     if rclone is None or not (package / "btClone.exe").is_file():
@@ -177,13 +201,12 @@ def verify(package: Path) -> Path:
                             for h in windows(process.pid)
                             if win32gui.GetWindowText(h)
                             == _("Review and start transfer")
+                            and win32gui.IsWindowVisible(h)
                         ),
                         None,
                     )
                 )
-                review = next(
-                    h for h in children(dialog) if win32gui.GetClassName(h) == "Edit"
-                )
+                review = review_text_control(dialog)
                 buffer = ctypes.create_unicode_buffer(8192)
                 win32gui.SendMessageTimeout(
                     review,
@@ -196,12 +219,7 @@ def verify(package: Path) -> Path:
                 text = buffer.value
                 if str(src) not in text or "package-target:current" not in text:
                     raise ValueError("Packaged review did not identify both endpoints")
-                button = next(
-                    h
-                    for h in children(dialog)
-                    if win32gui.GetWindowText(h) == _("&Start this transfer")
-                )
-                win32gui.PostMessage(button, win32con.BM_CLICK, 0, 0)
+                start_review(dialog, _("&Start this transfer"))
                 wait_for(
                     lambda store=store: (
                         store.history()

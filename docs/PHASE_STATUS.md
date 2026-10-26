@@ -1,5 +1,40 @@
 # Phase status
 
+## Development/build dependency security updates — 2026-10-26
+
+Review problem 6 updates only filelock (4.2.1), setuptools (84.1.0) and
+virtualenv (21.14.10), with explicit resolver security floors. Every other
+locked package record remains unchanged. There are no application service,
+configuration/credential, persistence, native UI or catalog changes. The package
+smoke driver now waits for review-control construction and observed Start
+readiness before clicking. Six new regressions cover translated captions,
+delayed construction/readiness and missing/disabled-control timeouts without a
+click. It preserves the existing production preview guards and test deadline.
+
+The locked sync and lock consistency check passed. The current dependency
+audit checked 101 installed distributions with zero known vulnerabilities.
+The combined quick gate passed Ruff lint/format, strict Pyright, rclone policy,
+782-message catalog validation/compilation, 1,974 fast tests and all eight
+selected native production-entry-point cases. Bandit reported zero medium/high
+findings (15 low). A real native file-lock contention/reacquisition check and
+offline virtualenv creation with a usable seeded pip also passed.
+The final fresh Onedir package and portable ZIP passed the complete package
+smoke and independent check-only gate (1,985 files). Evidence includes two
+EN/DE starts, three catalog recovery cases, both-mode configuration/helper
+probes, packaged desktop/mount workflows and four packaged transfer cases.
+The build manifest matches the current lock hash and all three patched versions.
+Two earlier failed package attempts retain their incomplete markers; their
+driver readiness failures and corrections are recorded in the testing notes.
+See [commands and acceptance limits](TESTING.md#developmentbuild-dependency-security-updates).
+
+Actual runtime is CPython 3.15.1 x64/wxPython 4.3.2; the repository's 3.15.0
+pin is unchanged. uv's attempted automatic 3.15.0 discovery/download failed
+with a missing minor-version-link target; verification explicitly selected the
+existing project interpreter and disabled additional Python downloads. No fresh
+full gate/coverage, physical NVDA/JAWS, fresh-login, clean-machine or live-cloud
+acceptance is claimed. Phase 9 remains Implementation complete — acceptance
+pending; Phase 10 is not started.
+
 ## Last transfer result per saved profile — 2026-10-26
 
 Profile status, counters and details now use an independent indexed lookup,

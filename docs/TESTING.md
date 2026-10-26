@@ -1,5 +1,97 @@
 # Verification
 
+## Development/build dependency security updates
+
+Review problem 6 (2026-10-26) upgrades filelock 4.1.1 to 4.2.1,
+setuptools 84.0.0 to 84.1.0 and virtualenv 21.14.9 to 21.14.10. Resolver
+constraints keep future resolutions above those security floors. These packages
+enter through the development/build toolchain (pre-commit, python-discovery,
+virtualenv and PyInstaller); the audit findings do not by themselves establish
+an exploitable GUI workflow. No audit finding is ignored or suppressed.
+
+Upstream patched-version references:
+[filelock Windows SQLite side files](https://github.com/tox-dev/filelock/security/advisories/GHSA-9vhv-jxww-xfm5),
+[setuptools wheel namespace paths](https://github.com/pypa/setuptools/security/advisories/GHSA-xmj3-9gf7-h52w),
+[virtualenv temporary seed links](https://github.com/pypa/virtualenv/security/advisories/GHSA-4f8h-vr72-p32c).
+The filelock update also covers the other five filelock findings in the original
+audit. The earlier virtualenv and certifi security constraints remain effective.
+
+The initial package smoke built successfully and passed EN/DE startup, catalog
+fallback, configuration/helper and desktop/mount checks, then timed out waiting
+for a transfer result. Its isolated history retained a successful REVIEW with no
+error or mutating run. The driver did not wait for the asynchronous preview list
+to enable Start; an early native click can be ignored while disabled.
+`verify_transfer_package.start_review` now uses the existing
+bounded `wait_for` to require the native enabled state before clicking. No sleep,
+retry, forced enablement, test timeout extension or production change is added.
+The second package run completed the formerly blocked transfer, then exposed
+another driver construction race in the German case: the dialog window existed
+before its native Edit child, causing StopIteration. Both summary lookup and
+Start lookup now wait for actual native controls, and dialog discovery requires
+the review to be visible. Six regressions cover delayed
+summary creation, summary timeout, two Start captions, disabled Start and
+missing Start; unavailable controls never produce a click. The failed builds
+and their build.incomplete markers remain in
+`dist/security-dependencies-2026-10-26` and
+`dist/security-dependencies-2026-10-26-verified`.
+
+Executed locked-environment commands (PowerShell, repository root):
+
+```powershell
+$env:UV_PYTHON = (Resolve-Path .venv/Scripts/python.exe).Path
+$env:UV_PYTHON_DOWNLOADS = 'never'
+uv sync --locked
+uv lock --check
+uv run --locked pip-audit --skip-editable --format json --output target/security-dependencies-2026-10-26.json
+uv run --locked python scripts/check.py --quick --tests tests/test_entrypoint.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/security-dependencies-2026-10-26-final
+uv run --locked python scripts/package.py --check-only dist/security-dependencies-2026-10-26-final/btClone
+```
+
+Package output must be new; choose another fresh directory for a later rerun.
+
+The explicit interpreter selection records a host limitation, not a runtime-pin
+change: the installed interpreter reports CPython 3.15.1 x64, while
+`.python-version` remains 3.15.0. An initial ordinary uv resolution attempted a
+3.15.0 download and failed to find its expected minor-version-link target.
+Additional Python downloads were disabled for the successful commands above.
+
+Results: 101 audited distributions, zero known vulnerabilities; lock consistency
+passed; 1,974 fast tests and eight selected native startup cases passed. The
+combined quick gate also passed Ruff lint/format, strict Pyright, rclone policy,
+all 782 catalog messages/compilation and Bandit (zero medium/high findings,
+15 low). A parsed before/after lockfile comparison confirmed that only the
+three intended package records changed; all other runtime/build versions remain.
+
+An additional isolated toolchain smoke used disposable directories under target.
+A second interpreter timed out when the first held a real native FileLock, then
+acquired it successfully after release. `python -I -m virtualenv --no-download
+--no-periodic-update --app-data <private-test-cache> --python <project-python>
+<new-test-environment>` created a working environment without package downloads;
+its own interpreter successfully imported seeded pip 26.2.1. The local evidence
+is `target/security-toolchain-smoke-2026-10-26.json`.
+
+The final fresh `dist/security-dependencies-2026-10-26-final` build passed the
+complete package smoke and the independent check-only command: 1,985 files,
+two EN/DE starts and three corrupt/missing-catalog recovery cases. Packaged
+configuration checks passed four plaintext/four encrypted starts, helper
+rejection/cross-identity delivery and four remote metadata/identity-restart
+probes. Desktop checks passed both-mode login-mount activation, restore, exact
+write/readback and safe Exit. All four packaged transfer cases passed (both
+languages and protection modes, covering copy, move and one-way sync), with
+native explicit review, exact payload readback and durable history. The final
+build manifest records all three patched versions and the current lock hash;
+no incomplete marker remains. The portable candidate ZIP was created and
+validated. `dist/security-dependencies-2026-10-26-final/package-evidence.json`
+links the detailed disposable configuration, desktop and transfer evidence.
+
+`git diff --check` passed. No full-suite/coverage or physical accessibility
+acceptance is inferred from these focused and package checks.
+
+These focused checks do not establish full-suite coverage, physical NVDA/JAWS,
+fresh-login, clean-machine or live-cloud acceptance. Application logic, UI and
+English/German strings are unchanged; Phase 9 acceptance remains pending.
+
 ## Last result per transfer profile
 
 ```powershell
