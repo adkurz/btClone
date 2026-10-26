@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 16:55+0100\n"
+"POT-Creation-Date: 2026-10-26 18:24+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3414,8 +3414,8 @@ msgid "Contains changes"
 msgstr "Enthält Änderungen"
 
 #: ui/preview_text.py:23
-msgid "Update directory properties"
-msgstr "Verzeichniseigenschaften aktualisieren"
+msgid "Update properties"
+msgstr "Eigenschaften aktualisieren"
 
 #: ui/preview_text.py:32
 msgid "File"
@@ -3463,13 +3463,21 @@ msgstr ""
 
 #: ui/preview_text.py:76
 msgid ""
+"rclone reports a planned change to file properties, such as its "
+"modification time."
+msgstr ""
+"rclone meldet eine geplante Änderung der Dateieigenschaften, etwa "
+"des Änderungszeitpunkts."
+
+#: ui/preview_text.py:80
+msgid ""
 "rclone reports a planned change to directory properties, such as its "
 "modification time."
 msgstr ""
 "rclone meldet eine geplante Änderung der Verzeichniseigenschaften, etwa "
 "des Änderungszeitpunkts."
 
-#: ui/preview_text.py:80
+#: ui/preview_text.py:84
 #, python-format
 msgid ""
 "Name: %(name)s\n"

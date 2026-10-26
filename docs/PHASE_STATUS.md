@@ -1,5 +1,30 @@
 # Phase status
 
+## File properties in transfer previews — 2026-10-26
+
+File modification-time and metadata dry-run events now appear as destination
+Update properties rows even for equal-content comparisons. Property rows use
+their own structured size evidence, independent of copied content and old
+backups; unknown/conflicting sizes stay unknown. Bidirectional evidence/row
+validation refuses omitted file-property rows or the wrong side/type before
+Start. English/German captions cover both files and directories, with explicit
+item-specific selectable explanations. No durable history schema/counters,
+configuration/credential policy or automatic execution changes are introduced.
+See [the exact command and evidence](TESTING.md#file-property-changes-in-transfer-previews).
+
+The documented combined quick gate passed Ruff lint/format, strict Pyright,
+rclone policy, 782-message catalog validation/compilation, 1,947 fast tests and
+all 23 selected integration/native cases. These include six new real timestamp
+pairs (copy and sync in each), the existing six preview pairs, new EN/DE property
+rows/details and existing native review/list checks. Bandit reported zero
+medium/high findings (15 low), and `git diff --check` passed. Thirty new fast
+regressions cover evidence, sizes, ordering and invalid paths. Both original
+empty-list regressions failed before the correction. Actual runtime was CPython
+3.15.1 x64/wxPython 4.3.2; the 3.15.0 pin remains unchanged. No fresh full gate,
+coverage, dependency audit, package, physical NVDA/JAWS or live-cloud acceptance
+is claimed. Phase 9 remains Implementation complete — acceptance pending;
+other review findings and Phase 10 remain outside this focused correction.
+
 ## Configuration journal capacity — 2026-10-26
 
 SQLite now enforces the existing 16-MiB configuration database bound during

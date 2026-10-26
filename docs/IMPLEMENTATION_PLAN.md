@@ -1077,8 +1077,11 @@ started by this implementation.
   virtual list with Name as the first column and explicit affected Source or
   Destination for every operation. Filter/sort without GUI-thread I/O and expose
   selectable per-item details. Show affected directory groups separately from
-  actual directory operations reported by rclone. Bound private temporary disk
-  storage, validate structured operation evidence and refuse incomplete lists.
+  actual directory operations reported by rclone. Include reported file
+  modification-time and metadata updates even when content compares equal;
+  distinguish file and directory property changes in the item details. Require
+  matching property evidence and rows before execution. Bound private temporary
+  disk storage, validate structured operation evidence and refuse incomplete lists.
   Expired previews remain readable; explicit refresh runs a new dry-run and
   requires fresh confirmation. This does not introduce bidirectional sync.
 - **Preview file sizes (user clarification, 2026-10-24):** add a Size column to

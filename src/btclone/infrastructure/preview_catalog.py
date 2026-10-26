@@ -186,7 +186,7 @@ class PreviewCatalog:
                 ((path,) for path, _, _ in self.pending_evidence),
             )
             self.evidence_count += self.db.total_changes - before
-            # Keep transfer-content sizes separate from old destination/backup sizes.
+            # Keep content, old destination/backup and property sizes separate.
             # Conflicting observations remain unknown; never choose an arbitrary size.
             # -1 retains a missing observation even beside a known backup size.
             self.db.executemany(
@@ -230,7 +230,8 @@ class PreviewCatalog:
                     self.db.execute(
                         "UPDATE changes SET size=(SELECT CASE WHEN low=high AND low>=0 THEN low END "
                         "FROM sizes WHERE sizes.path=changes.path AND purpose="
-                        "CASE WHEN action='delete' THEN 'removal' "
+                        "CASE WHEN action='metadata' THEN 'metadata' "
+                        "WHEN action='delete' THEN 'removal' "
                         "WHEN action='remove_source' AND NOT EXISTS "
                         "(SELECT 1 FROM sizes s WHERE s.path=changes.path AND s.purpose='transfer') "
                         "THEN 'removal' ELSE 'transfer' END) WHERE kind='file'"
@@ -249,9 +250,22 @@ class PreviewCatalog:
 
     def _consistent(self, run: TransferRun) -> bool:
         missing = self.db.execute(
-            "SELECT 1 FROM changes c WHERE kind='file' AND NOT EXISTS (SELECT 1 FROM evidence e WHERE e.path=c.path) LIMIT 1"
+            "SELECT 1 FROM changes c WHERE kind='file' AND "
+            "(NOT EXISTS (SELECT 1 FROM evidence e WHERE e.path=c.path) "
+            "OR (action='metadata' AND (side!='destination' OR NOT EXISTS "
+            "(SELECT 1 FROM sizes s WHERE s.path=c.path AND s.purpose='metadata')))) LIMIT 1"
         ).fetchone()
         if missing:
+            return False
+        # Property changes have no added/changed combined-report counter. Check
+        # their structured evidence in both directions so omitted rows cannot
+        # turn an incomplete property list into an executable review.
+        omitted_metadata = self.db.execute(
+            "SELECT 1 FROM sizes s WHERE purpose='metadata' AND NOT EXISTS "
+            "(SELECT 1 FROM changes c WHERE c.path=s.path AND c.side='destination' "
+            "AND c.action='metadata' AND c.kind='file') LIMIT 1"
+        ).fetchone()
+        if omitted_metadata:
             return False
         counts = {
             (side, action): count

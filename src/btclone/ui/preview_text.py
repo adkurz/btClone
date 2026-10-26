@@ -20,7 +20,7 @@ def action_text(action: PreviewAction, _: Callable[[str], str]) -> str:
         PreviewAction.DELETE: _("Delete"),
         PreviewAction.REMOVE_SOURCE: _("Remove after successful transfer"),
         PreviewAction.CONTAINS: _("Contains changes"),
-        PreviewAction.METADATA: _("Update directory properties"),
+        PreviewAction.METADATA: _("Update properties"),
     }[action]
 
 
@@ -73,6 +73,10 @@ def entry_details(
             "This directory contains affected items. This row does not mean the directory itself will be created or deleted."
         ),
         PreviewAction.METADATA: _(
+            "rclone reports a planned change to file properties, such as its modification time."
+        )
+        if entry.kind == PreviewType.FILE
+        else _(
             "rclone reports a planned change to directory properties, such as its modification time."
         ),
     }[entry.action]

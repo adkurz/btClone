@@ -3,6 +3,30 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## File property changes in preview — 2026-10-26
+
+Structured `update modification time` and `set metadata` dry-run events create
+file-typed destination Update properties rows. A combined `= path` means equal
+content and can still accompany a property change. Metadata rows therefore do
+not increment the added/overwritten/deleted content counters. Directory property
+rows retain their directory type, while ancestor rows remain Contains changes.
+The shared English/German action caption now covers both item types; selectable
+details explain the reported file or directory property change explicitly.
+
+File property evidence uses its own size aggregate, independent of transfer and
+removal/backup sizes. Finalization joins only that aggregate to property rows;
+missing, invalid or conflicting sizes stay unknown. Each evidence path may now
+have at most three aggregates under the unchanged catalog page/work limits.
+Before executable review, require both a corresponding destination file row for
+every property-evidence path and property evidence for every file property row.
+Missing rows, wrong side/type and unrelated copy evidence cannot authorize Start.
+Duplicate events coalesce per path/action/type. Stream ordering does not matter.
+
+All records remain private, disposable preview data. No durable run counter,
+history schema, credential/configuration policy or automatic execution changes.
+See [file property verification](../TESTING.md#file-property-changes-in-transfer-previews)
+for the real source/protection matrix, native EN/DE checks and acceptance limits.
+
 ## Ordinary local namespaces through wrappers — 2026-10-26
 
 The effective local roots of direct endpoints and configured alias/Crypt/chunker
@@ -53,7 +77,7 @@ unknown. Missing sizes are Unknown; directories have an empty size cell without
 an inferred recursive total. Copy/sync backup `move` events cannot supply incoming
 sizes. For Move with overwrite backups, rclone can emit indistinguishable `move`
 events for old and new content: conflicting sizes therefore remain Unknown.
-At most two indexed size aggregates per evidence
+At most three indexed size aggregates per evidence
 path share the catalog's existing disk cap and batch limits. Finalization joins
 sizes on the worker; native callbacks only format cached values. No durable
 settings/history migration or additional remote listing is required.

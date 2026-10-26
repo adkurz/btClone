@@ -59,9 +59,13 @@ def directory_report(
         size = raw.get("size")
         # rclone's structured size is a byte count; missing/hostile values stay unknown.
         size = size if type(size) is int and 0 <= size <= 2**63 - 1 else None
+        # Property evidence describes the destination file, not copied content.
+        metadata = operation in {"update modification time", "set metadata"}
         # In copy/sync, "move" describes a backup of old destination content.
         purpose = (
-            "transfer"
+            "metadata"
+            if metadata
+            else "transfer"
             if operation == "copy"
             or (operation == "move" and kind == TransferKind.MOVE)
             else "removal"
@@ -69,6 +73,8 @@ def directory_report(
             else ""
         )
         catalog.file_evidence(path, size, purpose)
+        if metadata:
+            catalog.add(PreviewEntry(path, Side.DESTINATION, Action.METADATA))
         return
     actions = {
         "make directory": Action.CREATE,

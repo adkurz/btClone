@@ -1,5 +1,16 @@
 # Changelog
 
+## Show file property changes in transfer previews — 2026-10-26
+
+- Include rclone's planned file modification-time and metadata updates as
+  destination-side property rows, even when file content compares equal.
+  Keep directory grouping, filtering and explicit review/start behavior.
+- Require matching property evidence and rows before a preview can authorize
+  execution. Keep property sizes separate from copied content and old backups;
+  missing or conflicting observations remain unknown.
+- Use English/German Update properties captions with file- or directory-specific
+  selectable explanations. No durable history schema or counter changes.
+
 ## Bound configuration journal writes safely — 2026-10-26
 
 - Enforce the existing 16-MiB configuration database limit inside SQLite on

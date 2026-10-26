@@ -1,5 +1,47 @@
 # Verification
 
+## File property changes in transfer previews
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_preview_metadata_integration.py tests/test_preview_integration.py tests/test_preview_metadata_native.py tests/test_preview_native.py tests/test_preview_table_native.py
+```
+
+Fast regressions cover modification-time and generic metadata events for
+copy/sync/move, independent stdout/stderr ordering, duplicate events, ancestor
+groups, file/action filtering, missing/invalid/conflicting sizes and separation
+from copied content/backup sizes. Missing rows/evidence, wrong side/type and
+malformed paths must refuse complete executable review. The new matched-file
+test and the real default/plaintext timestamp test both failed before the
+correction: each found an empty list incorrectly marked complete.
+
+The real rclone matrix covers all three sources and both protection modes.
+Copy and sync compare identical file contents with different timestamps. A
+visible destination file-property row is required; dry-run preserves bytes and
+timestamps, and only explicitly confirmed execution updates the timestamp.
+Plaintext fixtures forbid keyring access. Original configuration bytes/binding,
+source data and path-free durable history remain checked. Native EN/DE tests
+cover property columns, item-specific selectable details, labels and retained
+focus; the existing real review matrix covers search, expiry, refresh, Cancel
+and explicit Start. Physical NVDA/JAWS, packaged/live-cloud acceptance and the
+full release/coverage gate remain separate checks.
+
+On 2026-10-26 the documented combined quick command passed Ruff lint/format,
+strict Pyright, rclone policy, 782-message catalog validation/compilation,
+1,947 fast tests and all 23 selected cases (391.61 seconds for the selection).
+The fast set contains 30 new file-property regressions. The selection includes
+all six new real timestamp source/protection pairs, six existing preview pairs,
+two new EN/DE native property cases and nine existing native review/table cases.
+An earlier focused run of the new fast cases, existing catalog tests and new
+real timestamp matrix passed all 91 cases in 93.99 seconds. Before production
+changes, the targeted fast and real default/plaintext regressions each failed
+on `complete=True` with zero file-property rows. A prior sandbox-only attempt
+could not create pytest temporary storage; that setup failure is not regression
+evidence. Bandit reported zero medium/high findings (15 low); `git diff --check`
+passed. Runtime was actual CPython 3.15.1 x64 and wxPython 4.3.2, while the 3.15.0
+repository pin remains unchanged. No fresh full gate/coverage, dependency audit,
+package, physical NVDA/JAWS or live-cloud acceptance is claimed. Phase 9 remains
+Implementation complete — acceptance pending.
+
 ## Configuration journal capacity
 
 ```powershell
