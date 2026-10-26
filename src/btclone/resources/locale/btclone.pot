@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-26 18:24+0100\n"
+"POT-Creation-Date: 2026-10-26 19:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3391,7 +3391,7 @@ msgstr ""
 
 #: ui/transfer_controller.py:92 ui/transfer_history.py:86
 #: ui/transfers_panel.py:134
-msgid "Not run"
+msgid "No recorded run"
 msgstr ""
 
 #: ui/transfer_controller.py:95 ui/transfers_panel.py:49
@@ -3401,23 +3401,23 @@ msgid ""
 "additional start confirmation."
 msgstr ""
 
-#: ui/transfer_controller.py:265
+#: ui/transfer_controller.py:264
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:267
+#: ui/transfer_controller.py:266
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:345
+#: ui/transfer_controller.py:344
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:394
+#: ui/transfer_controller.py:393
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."

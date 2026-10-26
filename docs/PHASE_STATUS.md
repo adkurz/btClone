@@ -1,5 +1,29 @@
 # Phase status
 
+## Last transfer result per saved profile — 2026-10-26
+
+Profile status, counters and details now use an independent indexed lookup,
+retaining each saved profile's last run beyond the newest 200 global records.
+Paging, profile rename and size-unit changes preserve those results. Startup
+also revokes old retained reviews outside the newest page. A backed-up additive
+schema-v1 to v2 upgrade preserves all run/profile payloads; failed migrations
+retain readable v1 data and backups. English/German No recorded run wording
+avoids implying that already pruned historical runs never happened.
+See [the verification selection](TESTING.md#last-result-per-transfer-profile).
+The final documented combined quick gate passed Ruff lint/format, strict
+Pyright, rclone policy, 782-message catalog validation/compilation, 1,968 fast
+tests and all 23 selected integration/native cases. The fast set includes 21
+new regressions; the selection includes six new real source/protection pairs
+and two new native EN/DE cases. Bandit reported zero medium/high findings
+(15 low), and `git diff --check` passed. The initial combined run passed both
+test stages but failed Bandit on constant-part SQL construction; fully static
+SQL corrected that finding and the complete same selection passed again.
+Actual runtime was CPython 3.15.1 x64/wxPython 4.3.2; the 3.15.0 pin remains.
+No fresh full gate/coverage, dependency audit, package, physical NVDA/JAWS,
+fresh-login or live-cloud acceptance is claimed. Phase 9 remains Implementation
+complete — acceptance pending; other review findings and Phase 10 are outside
+this focused correction.
+
 ## File properties in transfer previews — 2026-10-26
 
 File modification-time and metadata dry-run events now appear as destination

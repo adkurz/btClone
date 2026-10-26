@@ -131,7 +131,7 @@ class TransfersPanel(wx.Panel):
                 state = (
                     run_state_text(run, self._)
                     if isinstance(item, TransferProfile) and run
-                    else self._("Not run")
+                    else self._("No recorded run")
                     if isinstance(item, TransferProfile)
                     else self.translation.time(datetime.fromisoformat(item.started_at))
                 )

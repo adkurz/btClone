@@ -83,5 +83,5 @@ class TransferHistory:
                 if run
                 else profile_text(selected, ui._, ui.view.translation.language)
                 + "\n\n"
-                + ui._("Not run"),
+                + ui._("No recorded run"),
             )

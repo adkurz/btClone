@@ -301,15 +301,32 @@ clarification, history reads at most 200 rows per page using a parameterized
 rowid cursor. Older failed, interrupted, cancelled, active or diagnostic-bearing
 records are exempt from automatic pruning, including records whose detailed
 messages were omitted at the safe-output boundary. Only clean successful runs
-and clean reviews outside the newest 200 rows are removed. The database may
+and clean reviews outside the newest 200 rows are removed, except the last run
+of each saved profile (2026-10-26 correction). The database may
 therefore grow with retained failures; this user-requested retention supersedes
-the former 200-row storage cap. Startup recovery still reads only the newest
-page, which contains the serialized launch intent. Profile payloads
+the former 200-row storage cap. Startup recovery reads the newest page and the
+last run of each saved profile, at most 328 distinct records, so old retained
+reviews lose their session authority too. Profile payloads
 are limited to 128 KiB and run payloads to 256 KiB in UTF-8. Encoding
 limits are enforced before writes, with run headroom; oversized Unicode filters
 cannot poison otherwise readable state. Unpaired surrogates are rejected.
 It stores profile snapshots, safe endpoint/config paths, timestamps, counters and
 safe result codes.
+
+Schema v2 adds an expression index on the profile UUID inside each history
+payload. The latest-result query performs one indexed reverse-rowid seek per
+saved profile and returns at most 128 rows. Rowid remains launch order; polling
+updates and clock changes never reorder runs. History paging stays independent.
+Profile rows, status/details and preference-driven size reformatting use these
+worker-loaded results. Missing indexes, malformed results and mismatched IDs
+fail closed, with completed results retained for retry delivery.
+The additive v1 upgrade first keeps a complete private SQLite backup; backup
+and index construction each have ten-second work budgets. Migration failures
+roll back schema changes, preserve all original payloads and retain the backup.
+Five retained upgrade attempts require explicit inspection rather than automatic
+backup deletion. No config/credential access, run replay or payload migration is
+introduced. Results pruned before this upgrade cannot be reconstructed; the
+English/German empty status therefore says No recorded run.
 Redacted errors are stored in each run's existing JSON payload without a schema
 rewrite. Older records default to no diagnostics and remain readable; no old
 error text can be reconstructed. Startup recovery retains existing diagnostics.

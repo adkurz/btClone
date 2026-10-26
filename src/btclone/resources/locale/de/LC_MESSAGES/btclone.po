@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-26 18:24+0100\n"
+"POT-Creation-Date: 2026-10-26 19:25+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3466,8 +3466,8 @@ msgid ""
 "rclone reports a planned change to file properties, such as its "
 "modification time."
 msgstr ""
-"rclone meldet eine geplante Änderung der Dateieigenschaften, etwa "
-"des Änderungszeitpunkts."
+"rclone meldet eine geplante Änderung der Dateieigenschaften, etwa des "
+"Änderungszeitpunkts."
 
 #: ui/preview_text.py:80
 msgid ""
@@ -4223,8 +4223,8 @@ msgstr ""
 
 #: ui/transfer_controller.py:92 ui/transfer_history.py:86
 #: ui/transfers_panel.py:134
-msgid "Not run"
-msgstr "Nicht ausgeführt"
+msgid "No recorded run"
+msgstr "Kein gespeicherter Lauf"
 
 #: ui/transfer_controller.py:95 ui/transfers_panel.py:49
 msgid ""
@@ -4237,11 +4237,11 @@ msgstr ""
 "Übertragung; laufende Einbindungen erfordern eine zusätzliche "
 "Startbestätigung."
 
-#: ui/transfer_controller.py:265
+#: ui/transfer_controller.py:264
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:267
+#: ui/transfer_controller.py:266
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -4249,7 +4249,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:345
+#: ui/transfer_controller.py:344
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -4257,7 +4257,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:394
+#: ui/transfer_controller.py:393
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -5393,3 +5393,6 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "&Remove profile..."
 #~ msgstr "Profil &entfernen..."
+
+#~ msgid "Not run"
+#~ msgstr "Nicht ausgeführt"

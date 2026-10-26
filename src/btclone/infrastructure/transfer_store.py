@@ -20,6 +20,16 @@ from btclone.domain.transfers import (
 )
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.transfer_migration import PROFILE_INDEX, migrate
+
+# Each saved profile performs one indexed reverse-rowid seek, independent of
+# global pagination and timestamps. Updates to an old run never make it newest.
+_LATEST = (
+    "SELECT h.id,h.value,p.id FROM profiles p JOIN history h ON h.rowid = "
+    "(SELECT rowid FROM history INDEXED BY history_profile "
+    "WHERE json_extract(value, '$.profile.profile_id') = p.id "
+    "ORDER BY rowid DESC LIMIT 1) ORDER BY h.rowid DESC LIMIT 129"
+)
 
 
 def encode(value: TransferProfile | TransferRun, limit: int) -> str:
@@ -91,12 +101,15 @@ class TransferStore:
                 db.execute(
                     "CREATE TABLE history (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
-                db.execute("PRAGMA user_version=1")
+                db.execute(PROFILE_INDEX)
+                db.execute("PRAGMA user_version=2")
                 db.execute("PRAGMA application_id=1112818516")
-            elif (version, app_id) != (1, 1112818516):
+            elif version not in {1, 2} or app_id != 1112818516:
                 raise OperationError(Issue.STATE_STORAGE)
             if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
+            if version == 1:
+                migrate(db, self.path)
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -157,11 +170,33 @@ class TransferStore:
             db.execute(
                 "DELETE FROM history WHERE rowid NOT IN "
                 "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+                "AND rowid NOT IN (SELECT h.rowid FROM profiles p JOIN history h "
+                "ON h.rowid=(SELECT rowid FROM history INDEXED BY history_profile "
+                "WHERE json_extract(value, '$.profile.profile_id')=p.id "
+                "ORDER BY rowid DESC LIMIT 1)) "
                 "AND json_extract(value, '$.state') IN ('review', 'succeeded') "
                 "AND json_extract(value, '$.issue') = 'none' "
                 "AND COALESCE(json_array_length(value, '$.diagnostics'), 0) = 0 "
                 "AND COALESCE(json_extract(value, '$.diagnostics_truncated'), 0) = 0"
             )
+
+    def latest(self) -> tuple[TransferRun, ...]:
+        """Read at most one validated run per saved profile (at most 128).
+
+        No history-page walk or GUI-thread I/O is needed, even when failures
+        accumulate. Missing indexes and mismatched identities fail closed.
+        """
+        with self.connect() as db:
+            rows = db.execute(_LATEST).fetchall()
+        result = tuple(decode(row[1], run=True) for row in rows)
+        if len(rows) > 128 or any(
+            not isinstance(r, TransferRun)
+            or r.run_id != row[0]
+            or r.profile.profile_id != row[2]
+            for r, row in zip(result, rows, strict=True)
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        return tuple(r for r in result if isinstance(r, TransferRun))
 
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         """Read at most 200 rows; older failures are never automatically purged."""
@@ -184,9 +219,10 @@ class TransferStore:
         """Startup only: keep partial counters; never replay an interrupted write."""
         from dataclasses import replace
 
-        # Serialized launch intent is always in the newest page. Do not scan an
-        # ever-growing failure archive on startup or replay any archived work.
-        for run in self.history():
+        # Include old per-profile reviews retained outside the global page. The
+        # union is bounded at 200 + 128; never scan the growing failure archive.
+        runs = {r.run_id: r for r in (*self.history(), *self.latest())}
+        for run in runs.values():
             if (
                 run.state.active
                 or run.state == TransferState.REVIEW

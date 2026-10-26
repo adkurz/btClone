@@ -89,7 +89,7 @@ class TransferController:
             message = (
                 run_status_text(run, self._)
                 if run
-                else self._("Not run")
+                else self._("No recorded run")
                 if profile
                 else self._(
                     "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; running mounts require an additional start confirmation."
@@ -143,12 +143,11 @@ class TransferController:
         def work():
             run = self.service.poll()
             try:
-                history = self.service.history(before)
                 return (
                     run,
                     self.service.profiles(),
-                    history,
-                    self.service.history() if before else history,
+                    self.service.history(before),
+                    self.service.latest(),
                 )
             except Exception:
                 if run is not None:

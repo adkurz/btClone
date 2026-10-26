@@ -1,5 +1,48 @@
 # Verification
 
+## Last result per transfer profile
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_latest_integration.py tests/test_transfer_latest_native.py tests/test_transfer_failures_native.py tests/test_size_unit_native.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history tests/test_transfers_native.py::test_native_start_failure_refreshes_durable_history_without_f5
+```
+
+Fast regressions cover independent page/profile reads, clean last-run retention,
+older failures/cancellations/interruptions, UUID-based profile rename/removal,
+clock changes and in-place run updates. Corrupt results, missing indexes, excess
+profiles and failed result reads must fail closed without losing completed
+results. SQLite migration tests verify exact v1 payloads/private backups,
+idempotent reopen, index-backed seeks and rollback on backup/deadline/index
+failure; quota exhaustion preserves all backups. The three original controller
+and clean-retention regressions failed before the correction.
+
+The six real source/protection pairs create an actual completed rclone copy
+and preparation failure, add explicitly test-only newer history records, then
+verify paging, a v1 upgrade and service restart. Source/configuration bytes and
+binding remain exact; plaintext fixtures prohibit keyring. Native EN/DE cases
+verify old profile states/counters, selectable labeled error details, preserved
+selection/focus, and the honest empty-record wording. Existing size preferences
+must preserve independent latest results after Apply/OK. Existing real native
+transfer cases cover worker delivery, review/start/cancel and launch failure.
+No physical NVDA/JAWS, packaged/live-cloud, dependency-audit or full coverage/
+release acceptance follows from this focused selection.
+
+On 2026-10-26 the final documented combined quick command passed Ruff lint/
+format, strict Pyright, rclone policy, 782-message catalog validation/compilation,
+1,968 fast tests and all 23 selected cases (221.39 seconds for the selection).
+The fast set includes 21 new regressions; selected cases include six new real
+source/protection pairs, two new EN/DE native cases and 15 existing native cases.
+Bandit reported zero medium/high findings (15 low), and `git diff --check` passed.
+The initial combined command passed both test stages but failed Bandit B608 on
+SQL assembled from constant parts. Rewriting both queries as static SQL removed
+the finding without suppression; the identical complete quick command passed
+again. Before the correction, all three initial controller/retention cases failed.
+An earlier sandbox attempt could not create pytest temporary storage, and direct
+Pyright invocation lacked the uv dependency-resolution context; the documented
+uv checks outside the sandbox passed. Runtime was actual CPython 3.15.1 x64 and
+wxPython 4.3.2, while the 3.15.0 pin remains unchanged. No fresh full gate/coverage,
+dependency audit, package, physical NVDA/JAWS, fresh-login or live-cloud acceptance
+is claimed. Phase 9 remains Implementation complete — acceptance pending.
+
 ## File property changes in transfer previews
 
 ```powershell

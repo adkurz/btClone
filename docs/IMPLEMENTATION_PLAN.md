@@ -1106,6 +1106,12 @@ started by this implementation.
   Preserve redacted errors across retries, profile removal, restart and history
   pruning. Page older retained errors with bounded reads; clean successful runs
   may still be pruned. Keep secret redaction and diagnostic bounds explicit.
+- **Last profile result (2026-10-26 correction):** resolve each saved profile's
+  latest run independently of history pagination and retain it through pruning.
+  Preserve native status/counters/details and selection during paging and size
+  preference updates. Recover retained old previews on restart without replay.
+  Back up additive storage upgrades and show No recorded run when historical
+  results are unavailable, including records already pruned by earlier versions.
 - **Automatic configuration checks (user clarification, 2026-10-23):** remove
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation

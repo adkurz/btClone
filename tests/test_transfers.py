@@ -320,11 +320,11 @@ def test_store_corruption_schema_limits_and_id_mismatch(workspace):
     store = TransferStore(workspace)
     p = profile()
     with store.connect() as db:
-        db.execute("PRAGMA user_version=2")
+        db.execute("PRAGMA user_version=3")
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
         TransferStore(workspace)
     with store.connect() as db:
-        db.execute("PRAGMA user_version=1")
+        db.execute("PRAGMA user_version=2")
         db.execute(
             "INSERT INTO profiles VALUES (?,?)", ("wrong", json.dumps(asdict(p)))
         )

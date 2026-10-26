@@ -1,5 +1,16 @@
 # Changelog
 
+## Keep the last transfer result for every profile — 2026-10-26
+
+- Resolve profile status, counters and details independently of the displayed
+  200-row history page. Retain the last run of every saved profile, including
+  clean successful runs, while preserving all existing error retention rules.
+- Add an indexed, backed-up schema-v1 to v2 upgrade without rewriting payloads.
+  Recover old retained previews on restart, preserve results after size-unit
+  changes, and keep all database work on the worker.
+- Use English/German No recorded run wording when no retained result exists;
+  already pruned historical results cannot be reconstructed.
+
 ## Show file property changes in transfer previews — 2026-10-26
 
 - Include rclone's planned file modification-time and metadata updates as

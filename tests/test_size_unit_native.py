@@ -22,7 +22,8 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
     measured = run(
         metrics=TransferMetrics(bytes=1_234_567, total=2_000_000_000, speed=500_000)
     )
-    panel.render((measured.profile,), (measured,))
+    # The profile's last result may lie outside the displayed history page.
+    panel.render((measured.profile,), (), (measured,))
     panel.table.Select(0)
     panel.table.Focus(0)
 
@@ -56,6 +57,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
             yield lambda: not view.pending
             assert view.IsModal() and not view.apply.IsEnabled()
             assert panel.size_unit == owner.service.settings.size_unit == unit
+            assert panel.latest_runs == (measured,) and not panel.runs
             assert [panel.table.GetItemText(0, i) for i in (3, 4, 5)] == [
                 byte_size(1_234_567, panel.translation.language, unit),
                 byte_size(2_000_000_000, panel.translation.language, unit),

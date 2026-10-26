@@ -101,6 +101,10 @@ class TransferService:
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         return self.store.history(before)
 
+    def latest(self) -> tuple[TransferRun, ...]:
+        """Return the last retained run of each saved profile on the worker."""
+        return self.store.latest()
+
     def recheck_configuration(self) -> ConfigView:
         """Read-only recovery; preserve source identity and revoke review."""
         if self.active():

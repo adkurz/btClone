@@ -1,0 +1,148 @@
+"""EN/DE profile states and selectable details stay independent of history pages."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+import wx
+from test_native import app as app
+from test_transfers import profile, run
+
+from btclone.domain.models import Issue, Language
+from btclone.domain.transfers import TransferMetrics, TransferState
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.transfer_diagnostics import retain
+from btclone.infrastructure.transfer_store import TransferStore
+from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_history import TransferHistory
+from btclone.ui.transfer_text import run_state_text
+from btclone.ui.transfers_panel import TransfersPanel
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_old_profile_status_and_details_survive_paging(
+    app, workspace, language, monkeypatch
+):
+    def load():
+        store = TransferStore(workspace)
+        p = profile()
+        records = tuple(
+            run(
+                profile=replace(p, profile_id=str(uuid4()), name=state.value),
+                state=state,
+                preview=False,
+                issue=Issue.TRANSFER_FAILED
+                if state == TransferState.FAILED
+                else Issue.NONE,
+                metrics=TransferMetrics(bytes=1234),
+            )
+            for state in (
+                TransferState.SUCCEEDED,
+                TransferState.FAILED,
+                TransferState.CANCELLED,
+            )
+        )
+        records = tuple(
+            retain(r, "Failed to copy: 423 Locked")
+            if r.state == TransferState.FAILED
+            else r
+            for r in records
+        )
+        never = replace(p, profile_id=str(uuid4()), name="No retained history")
+        other = replace(p, profile_id=str(uuid4()), name="Frequent")
+        for item in (*(r.profile for r in records), never, other):
+            store.save(item)
+        for r in records:
+            store.record(r)
+        for _ in range(201):
+            store.record(
+                run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+            )
+        newest = store.history()
+        return (
+            store.profiles(),
+            newest,
+            store.history(newest[-1].run_id),
+            store.latest(),
+            records,
+            never,
+        )
+
+    # Disk operations precede GUI rendering and stay off the GUI thread.
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        profiles, newest, older, latest, records, never = worker.submit(load).result(
+            timeout=20
+        )
+    frame = wx.Frame(None)
+    view = TransfersPanel(frame, Translation(language))
+    ui = SimpleNamespace(
+        view=view,
+        owner=SimpleNamespace(
+            frame=frame,
+            busy=False,
+            closing=False,
+            remotes=SimpleNamespace(ready=True, config_id=profiles[0].config_id),
+        ),
+        loaded=True,
+        _=view._,
+        reload=MagicMock(),
+        enable=MagicMock(),
+        service=SimpleNamespace(active=lambda: False),
+        preparing=False,
+    )
+    history = TransferHistory(ui)
+    errors = []
+    original_show = wx.Dialog.ShowModal
+
+    def show(dialog):
+        def inspect():
+            try:
+                fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+                assert len(fields) == 1
+                field = fields[0]
+                assert isinstance(field.GetPrevSibling(), wx.StaticText)
+                assert not field.IsEditable() and "423 Locked" in field.GetValue()
+                field.SelectAll()
+                assert field.GetStringSelection() == field.GetValue()
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                dialog.EndModal(wx.ID_OK)
+
+        wx.CallAfter(inspect)
+        return original_show(dialog)
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", show)
+    try:
+        frame.Show()
+        view.render(profiles, newest, latest)
+        for r in records:
+            row = profiles.index(r.profile)
+            assert view.table.GetItemText(row, 2) == run_state_text(r, view._)
+            assert view.table.GetItemText(row, 3) != view._("Unknown")
+        assert view.table.GetItemText(profiles.index(never), 2) == view._(
+            "No recorded run"
+        )
+        failed = records[1]
+        row = profiles.index(failed.profile)
+        view.table.Select(row)
+        view.table.Focus(row)
+        view.table.SetFocus()
+        app.Yield()
+        for page in (older, newest):
+            view.render(profiles, page, latest)
+            TransferController.selection_changed(ui)
+            assert view.selected() == failed.profile
+            assert view.table.GetFocusedItem() == row
+            assert wx.Window.FindFocus() == view.table
+            assert view._("Failed / partial results possible") in view.status.text
+        history.details()
+        assert not errors, errors
+        assert wx.Window.FindFocus() == view.table
+    finally:
+        frame.Destroy()
+        app.Yield()
