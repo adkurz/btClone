@@ -45,6 +45,24 @@ adapters retain their separate checks, and explicitly approved external
 configuration links retain the direct-use policy above. No ACL rewrite, migration
 or credential change is introduced. See [verification](../STORAGE_LEAF_VALIDATION.md).
 
+Metadata capacity correction (2026-10-26): enforce the existing 16-MiB opening
+bound through SQLite's `max_page_count` on every repository connection, using
+the database's actual page size. A growing transaction fails with `SQLITE_FULL`
+and rolls back instead of committing a database that the next read/startup
+rejects. The usual safe `STATE_STORAGE` presentation applies; no exception
+details or new credential access cross the UI boundary.
+
+Finalization and explicit abandonment move the exact pending JSON into history
+inside one transaction: delete the pending row with `RETURNING`, then insert its
+unchanged bytes. SQLite can reuse the released payload pages. An insertion or
+other transaction failure restores the pending row and prior active/remote
+identities; no journal, remote-update snapshot or credential generation is pruned.
+Capacity exhaustion can still require evidence-led maintenance, but valid
+within-bound state remains readable and retained intent remains discoverable.
+Existing oversized, foreign or corrupt databases remain preserved and refused;
+this change neither raises their limit nor introduces automatic repair, a schema
+migration or history deletion. See [capacity verification](../TESTING.md#configuration-journal-capacity).
+
 Plaintext never imports/probes keyring, generates an unlock password or invokes
 the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
 `persist=2` (same user, this computer), a fixed username and UUID-derived service.

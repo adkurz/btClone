@@ -1,5 +1,15 @@
 # Changelog
 
+## Bound configuration journal writes safely — 2026-10-26
+
+- Enforce the existing 16-MiB configuration database limit inside SQLite on
+  every connection. Capacity exhaustion rolls back growing writes while keeping
+  active bindings, pending recovery intent and retained history readable.
+- Move complete pending journal bytes into history in one transaction, reusing
+  their pages instead of allocating a second payload copy. Preserve all remote
+  identity snapshots and required credential generations; never prune recovery
+  material or automatically repair an already oversized database.
+
 ## Isolate source password-helper imports — 2026-10-26
 
 - Start the source password helper in Python isolated mode so configuration

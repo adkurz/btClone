@@ -22,6 +22,8 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 
+MAX_DATABASE_BYTES = 16 * 1024 * 1024
+
 
 def binding_from(value: dict[str, Any]) -> ConfigBinding:
     observation = value.pop("observation")
@@ -68,6 +70,23 @@ def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
     finally:
         destination.close()
     return path
+
+
+def _archive_pending(connection: sqlite3.Connection) -> None:
+    """Move exact journal bytes atomically, reusing their occupied SQLite pages.
+
+    Inserting before deleting needs a second payload's worth of free space.
+    The caller's transaction restores pending if archival fails; no recovery
+    record or remote-identity snapshot is pruned or rewritten.
+    """
+    rows = connection.execute(
+        "DELETE FROM pending WHERE id=1 RETURNING value"
+    ).fetchall()
+    for (value,) in rows:
+        connection.execute(
+            "INSERT INTO history VALUES(json_extract(?, '$.operation_id'), ?)",
+            (value, value),
+        )
 
 
 class ConfigRepository:
@@ -122,12 +141,24 @@ class ConfigRepository:
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
         verify_leaf(self.path)
-        if self.path.exists() and self.path.stat().st_size > 16 * 1024 * 1024:
+        if self.path.exists() and self.path.stat().st_size > MAX_DATABASE_BYTES:
             raise OperationError(Issue.STATE_STORAGE)
         connection = sqlite3.connect(self.path, timeout=2)
         try:
             connection.execute("PRAGMA trusted_schema=OFF")
             connection.execute("PRAGMA synchronous=FULL")
+            # Enforce the opening bound inside SQLite too. SQLITE_FULL rolls
+            # back a growing write instead of committing an unreadable database.
+            # Use its actual page size, including existing schema-v1 databases.
+            pages = (
+                MAX_DATABASE_BYTES
+                // connection.execute("PRAGMA page_size").fetchone()[0]
+            )
+            if (
+                connection.execute(f"PRAGMA max_page_count={pages}").fetchone()[0]
+                != pages
+            ):
+                raise OperationError(Issue.STATE_STORAGE)
             with connection:
                 yield connection
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
@@ -198,10 +229,7 @@ class ConfigRepository:
                         binding.config_id,
                         tuple(tuple(row) for row in updates),
                     )
-                connection.execute(
-                    "INSERT INTO history SELECT json_extract(value,'$.operation_id'),value FROM pending"
-                )
-                connection.execute("DELETE FROM pending")
+                _archive_pending(connection)
 
     def pending(self) -> PendingConfig | None:
         with self.connect() as connection:
@@ -235,10 +263,7 @@ class ConfigRepository:
 
     def abandon(self) -> None:
         with self.connect() as connection:
-            connection.execute(
-                "INSERT INTO history SELECT json_extract(value,'$.operation_id'),value FROM pending"
-            )
-            connection.execute("DELETE FROM pending")
+            _archive_pending(connection)
 
     def retain_reference(self, reference: CredentialReference) -> None:
         with self.connect() as connection:

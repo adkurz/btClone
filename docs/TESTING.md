@@ -1,5 +1,50 @@
 # Verification
 
+## Configuration journal capacity
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_config_storage_integration.py tests/test_config_metadata.py tests/test_config_recovery.py tests/test_remote_repository.py::test_real_v1_migration_preserves_bindings_backups_and_new_ids tests/test_ui_errors.py
+```
+
+Fast storage regressions reproduce the original 16-MiB overflow with complete
+4,096-remote journal snapshots. Real SQLite capacity failures cover begin,
+update, identity writes and finalization, with 1/4/64-KiB database pages. Reopen
+checks require retained bindings, exact history/pending bytes, remote identities
+and required credential references. Tight-capacity completion/abandonment must
+reuse journal pages; failed archival must restore the exact pending record.
+
+The real rclone matrix covers all three configuration sources and both protection
+modes. Exhaustion at remote publication blocks the live write, preserves exact
+file bytes, identity, credentials and candidate, and publishes recovery state.
+Explicit reconciliation then archives the retained intent within the same quota
+without replaying a file write. Archival can still need B-tree/index pages;
+when these cannot fit, its failure must preserve exact readable pending/history
+until capacity is available. A migration-capacity regression retains schema v1
+and its private backup. Plaintext fixtures forbid keyring access.
+Existing metadata, interrupted-write, migration and selectable EN/DE native
+error cases cover the shared boundary. No UI/catalog or schema changes are
+introduced. Full release coverage, packaged and physical NVDA/JAWS acceptance
+remain separate; already oversized production state is not automatically repaired.
+
+On 2026-10-26 the documented combined quick command passed Ruff lint/format,
+strict Pyright, rclone policy, 781-message catalog validation/compilation,
+1,917 fast tests and all 32 selected cases (86.73 seconds for the selection).
+The fast set includes 17 new real-SQLite storage regressions; the selection
+includes all six source/protection capacity cases, existing metadata/recovery
+and v1 migration integration, plus seven native error cases with EN/DE delivery.
+Bandit reported zero medium/high findings (15 low), and `git diff --check` passed.
+Actual runtime was CPython 3.15.1 x64, SQLite 3.53.4 and wxPython 4.3.2; the
+repository's 3.15.0 pin remains unchanged. No fresh full gate/coverage, dependency
+audit, package, physical NVDA/JAWS, fresh-login or live-cloud acceptance is claimed.
+
+Before the production change, the original large-journal regression failed at
+17,092,608 committed bytes. The first new matrix run passed 17 cases and failed
+four because its artificial quota equaled the current file length, leaving no
+B-tree/index-page headroom. Corrected tests leave 64 KiB of bounded headroom while
+still requiring actual `SQLITE_FULL` for the prospective large identity payload.
+A separate zero-headroom regression proves failed archival preserves exact
+readable recovery intent. Those initial failures are not acceptance evidence.
+
 ## Password-helper import isolation
 
 ```powershell

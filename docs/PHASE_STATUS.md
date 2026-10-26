@@ -1,5 +1,30 @@
 # Phase status
 
+## Configuration journal capacity — 2026-10-26
+
+SQLite now enforces the existing 16-MiB configuration database bound during
+writes, preventing a successful growing transaction from poisoning subsequent
+reads/startup. Completion and explicit abandonment move exact pending journal
+bytes into history in one transaction, reusing payload pages. Actual capacity
+and archival failures retain readable bindings, pending intent, full history,
+remote identities and required credential generations. No history pruning,
+schema migration, credential/UI/catalog change or automatic oversized-state
+repair is introduced. See [the exact command and evidence](TESTING.md#configuration-journal-capacity).
+
+The combined quick gate passed Ruff lint/format, strict Pyright, rclone policy,
+781-message catalog validation/compilation, 1,917 fast tests and all 32 selected
+cases. These include 17 new SQLite regressions, six real source/protection
+capacity/reconciliation pairs, metadata/interruption/migration integration and
+seven native error cases with EN/DE delivery. Bandit reported zero medium/high
+findings (15 low); `git diff --check` passed. The original overflow regression
+failed before the correction. The initial artificial zero-headroom matrix
+assumption and its corrected/negative coverage are recorded in the evidence.
+Actual runtime was CPython 3.15.1 x64, SQLite 3.53.4 and wxPython 4.3.2; the
+3.15.0 pin remains. No fresh full gate/coverage, dependency audit, package,
+physical NVDA/JAWS, fresh-login or live-cloud acceptance is claimed. Phase 9
+remains Implementation complete — acceptance pending. Other review findings
+and Phase 10 remain outside this focused correction.
+
 ## Source password-helper import isolation — 2026-10-26
 
 Source password helpers now use the installed interpreter's isolated mode.
