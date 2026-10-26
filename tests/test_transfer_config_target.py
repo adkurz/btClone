@@ -12,7 +12,12 @@ from transfer_link_helpers import junction
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferProfile,
+    TransferState,
+)
 from btclone.infrastructure import transfer_process
 from btclone.infrastructure.config_environment import location_context
 from btclone.infrastructure.config_files import observe, write_private
@@ -98,7 +103,13 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
                         history = service.history()
                         with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
                             service.preview(candidate.profile_id)
-                        assert service.history() == history and not service.active()
+                        failure, *older = service.history()
+                        assert tuple(older) == history
+                        assert failure.profile == candidate and failure.preview
+                        assert failure.state == TransferState.FAILED
+                        assert failure.issue == Issue.TRANSFER_INPUT
+                        assert failure.finished_at and failure.exit_code is None
+                        assert not service.active()
             launch.assert_not_called()
 
         for role, kind in zip(
@@ -110,9 +121,18 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
             candidate = replace(profile, kind=kind, **{role: Endpoint(str(actual))})
             service.store.save(candidate)
             history = service.history()
-            with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
                 service.execute(review.run_id, confirmed=True)
-            assert service.history() == history and service.review is None
+            # A changed saved profile revokes review before any new path launch.
+            assert service.history() == (
+                replace(
+                    history[0],
+                    state=TransferState.INTERRUPTED,
+                    issue=Issue.TRANSFER_REVIEW,
+                ),
+                *history[1:],
+            )
+            assert service.review is None
             assert not service.active()
 
         # Protect the file, not every sibling directory: linked configuration
@@ -135,7 +155,7 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
     changed.mkdir()
     write_private(changed / target.name, original)
     with junction(link, changed):
-        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
             service.execute(review.run_id, confirmed=True)
         assert not service.active() and service.review is None
         assert config.repository.active() == binding

@@ -15,7 +15,11 @@ from btclone.domain.remotes import remote_name
 from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
 from btclone.domain.transfers import Endpoint, TransferProfile
 from btclone.infrastructure.config_files import observe
-from btclone.infrastructure.transfer_local import require_local_options, validate_trees
+from btclone.infrastructure.transfer_local import (
+    local_root,
+    require_local_options,
+    validate_trees,
+)
 
 
 @dataclass(frozen=True)
@@ -31,7 +35,7 @@ class PreparedTransfer:
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
-    path = Path(value)
+    path = local_root(value)
     try:
         for parent in (*reversed(path.parents), path):
             try:
@@ -40,7 +44,7 @@ def local_path(value: str, protected: tuple[str, ...]) -> str:
                 continue
             if attributes & 0x400:
                 raise OperationError(Issue.TRANSFER_INPUT)
-        resolved = str(path.resolve())
+        resolved = str(local_root(str(path.resolve())))
         if any(overlap(resolved, item) for item in protected):
             raise OperationError(Issue.TRANSFER_INPUT)
         if path.exists() and not path.is_dir():
@@ -107,7 +111,9 @@ def prepare(
                 if graph.edges[node] is None:
                     return (
                         name + ":" + endpoint.path,
-                        local(str(Path(target) / suffix)),
+                        # Check before joining too: an absolute wrapper suffix
+                        # can discard a drive/namespace in pathlib's join.
+                        local(str(local_root(target, allow_drive_root=True) / suffix)),
                         transformed,
                     )
                 suffix = "/".join(

@@ -6,12 +6,36 @@ import threading
 import time
 from pathlib import Path
 
+import pywintypes
+
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import validate_components
+from btclone.infrastructure.dependencies import local_absolute
 
 MAX_ENTRIES = 250_000
 MAX_PENDING = 4096
 MAX_DEPTH = 256
 SCAN_SECONDS = 30
+
+
+def local_root(value: str, *, allow_drive_root: bool = False) -> Path:
+    """Require the ordinary local namespace for direct and wrapped endpoints.
+
+    Extended/device/UNC paths must not reach filesystem inspection or lexical
+    containment checks: an extended path can name protected ordinary storage
+    while comparing as disjoint. Reuse the existing local-drive/component policy
+    without stripping prefixes or rewriting an externally owned configuration.
+    A configured backing drive root may be joined to a subdirectory; effective
+    transfer roots must always remain below that drive root.
+    """
+    try:
+        path = local_absolute(value)
+        validate_components(path)
+        if (not allow_drive_root and path == Path(path.anchor)) or ".." in path.parts:
+            raise OperationError(Issue.TRANSFER_INPUT)
+        return path
+    except (OperationError, ValueError, OSError, pywintypes.error) as exc:
+        raise OperationError(Issue.TRANSFER_INPUT) from exc
 
 
 def require_local_options(fields: dict[str, str]) -> None:
@@ -44,7 +68,7 @@ def validate_trees(
     try:
         for value in dict.fromkeys(roots):
             check()
-            root = Path(value)
+            root = local_root(value)
             # Missing destinations/backups are allowed, but not beneath a
             # dangling or newly introduced reparse ancestor.
             for ancestor in (*reversed(root.parents), root):

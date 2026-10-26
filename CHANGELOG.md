@@ -1,5 +1,15 @@
 # Changelog
 
+## Reject wrapped Windows namespaces in transfers — 2026-10-26
+
+- Apply the existing ordinary local-drive and path-component policy to effective
+  transfer roots, including existing alias/Crypt/chunker and local remotes.
+  Reject extended, device and UNC namespaces before filesystem inspection so
+  prefixes cannot hide protected configuration/application storage or overlap.
+- Recheck resolved roots and repeat the policy in the final scan before launch.
+  Preserve external configuration contents, protection, credentials and ordinary
+  disjoint local transfers. Reuse the selectable English/German input error.
+
 ## Resolve transfer history access-key collision — 2026-10-25
 
 - Use Alt+W for English Newest runs so Alt+N continues to open the

@@ -12,7 +12,12 @@ from transfer_link_helpers import junction
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferProfile,
+    TransferState,
+)
 from btclone.infrastructure import transfer_process
 
 
@@ -55,7 +60,12 @@ def test_junctions_block_save_existing_preview_and_late_execution(
                 history = service.history()
                 with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
                     service.preview(profile.profile_id)
-                assert service.history() == history and not service.active()
+                failure, *older = service.history()
+                assert tuple(older) == history
+                assert failure.profile == profile and failure.preview
+                assert failure.state == TransferState.FAILED
+                assert failure.issue == Issue.TRANSFER_INPUT and failure.finished_at
+                assert not service.active()
         service.save(profile)
         service.preview(profile.profile_id)
         review = wait(service)
@@ -63,7 +73,12 @@ def test_junctions_block_save_existing_preview_and_late_execution(
             history = service.history()
             with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
                 service.execute(review.run_id, confirmed=True)
-            assert service.history() == history and service.review is None
+            failure, *older = service.history()
+            assert tuple(older) == history
+            assert failure.profile == profile and not failure.preview
+            assert failure.state == TransferState.FAILED
+            assert failure.issue == Issue.TRANSFER_INPUT and failure.finished_at
+            assert service.review is None
         assert (outside / "content.txt").read_bytes() == original
         assert (src / "nested" / "content.txt").read_bytes() == b"new payload"
     # Normal copy/move/sync and same-filesystem backups remain real and usable.
@@ -118,9 +133,11 @@ def test_local_backend_link_options_and_final_launch_check(
         service.store.save(profile)
         with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
             service.preview(profile.profile_id)
-        assert (
-            not service.active() and not service.history() and not tuple(dst.iterdir())
-        )
+        (failure,) = service.history()
+        assert failure.profile == profile and failure.preview
+        assert failure.state == TransferState.FAILED
+        assert failure.issue == Issue.TRANSFER_INPUT and failure.finished_at
+        assert not service.active() and not tuple(dst.iterdir())
     assert Path(binding.path).read_bytes() == original
     # Inject a link after application preflight/durable intent, immediately before
     # the real process adapter. Neither preview nor execution may create a child.

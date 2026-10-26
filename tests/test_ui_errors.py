@@ -8,6 +8,7 @@ import wx
 from transfer_link_helpers import junction
 
 from btclone.application.services import PreferencesService
+from btclone.application.transfer_safety import local_path
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -28,6 +29,8 @@ from btclone.ui.messages import issue_text
         (Language.GERMAN, Issue.MOUNT_IDENTITY),
         (Language.ENGLISH, Issue.STATE_STORAGE),
         (Language.GERMAN, Issue.STATE_STORAGE),
+        (Language.ENGLISH, Issue.TRANSFER_INPUT),
+        (Language.GERMAN, Issue.TRANSFER_INPUT),
     ],
 )
 def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
@@ -61,6 +64,9 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
     try:
 
         def failed():
+            if issue == Issue.TRANSFER_INPUT:
+                local_path("\\\\?\\" + str(workspace), ())
+                pytest.fail("Unsupported namespace reached the success path")
             if issue == Issue.STATE_STORAGE:
                 target = workspace / "outside"
                 target.mkdir()

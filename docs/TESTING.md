@@ -1,5 +1,50 @@
 # Verification
 
+## Wrapped transfer namespace protection
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_transfer_namespace_integration.py "tests/test_transfer_config_target.py::test_linked_configuration_target_blocks_save_preview_and_execution[rclone_default-plaintext]"
+uv run --locked pytest -q --no-cov tests/test_transfer_namespace_integration.py tests/test_ui_errors.py
+uv run --locked pytest -q --no-cov --maxfail=1 tests/test_transfer_config_target.py tests/test_transfer_links_integration.py
+```
+
+Fast regressions reject extended/device/UNC spellings before filesystem
+inspection, retain local-drive/component restrictions, check post-resolution
+namespaces and stop an unsafe final process scan before Popen. Nested
+alias/Crypt/chunker and local-remote cases cover source/destination roots hiding
+approved/physical configuration paths, state and private storage.
+An absolute wrapper suffix cannot hide a configured namespace during joining;
+an ordinary configured drive root with a safe relative subdirectory stays usable.
+The real rclone matrix covers all three sources and both protection modes:
+reject Save, preview of an older persisted unsafe profile, and Start after a
+dependency changes; retain safe terminal errors and preserve the source bytes,
+UUID, protection and credential generation. An ordinary alias still copies a
+real disposable payload afterward. Plaintext fixtures forbid keyring access.
+Linked config and descendant-link regressions preserve the existing exclusions.
+Native EN/DE error tests deliver an actual namespace rejection through the
+existing selectable dialog and restore focus. No new UI/catalog strings or
+database migration are required. Physical NVDA/JAWS, packaged/live-cloud checks
+and the full release gate remain separate acceptance evidence.
+The new protected-config alias regression fails as expected with the unchanged
+`4dd089a` implementations loaded only in an isolated test process. An initial linked
+config test also reproduced an obsolete no-history assertion with those baseline
+implementations. The affected older tests now require retained terminal failures
+and revoked review for changed profiles, preserving child-launch and exact-file
+protection assertions.
+
+On 2026-10-26 the final quick command passed Ruff lint/format, strict Pyright,
+rclone policy, 781-message catalog validation/compilation, 1,899 fast tests,
+seven selected real integration cases and Bandit (zero medium/high findings).
+The seven cases repeat all six source/protection namespace pairs and the linked
+default/plaintext configuration case after the final pre-join guard. Earlier,
+the second command passed six real namespace and seven native cases; the third
+passed all 18 linked-config/descendant-link cases before the final pre-join
+hardening. The HEAD comparisons above intentionally failed and are not green
+acceptance runs. `git diff --check` passed. Actual runtime was CPython 3.15.1 x64
+with wxPython 4.3.2; the repository's 3.15.0 pin was not changed or re-established.
+No fresh full gate/coverage, dependency audit, package, physical screen-reader
+or live-cloud acceptance is claimed.
+
 ## Transfer configuration renewal
 
 ```powershell

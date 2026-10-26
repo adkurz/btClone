@@ -3,6 +3,33 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## Ordinary local namespaces through wrappers — 2026-10-26
+
+The effective local roots of direct endpoints and configured alias/Crypt/chunker
+chains must pass the same ordinary local-drive and component policy. Windows
+extended (`\\?\`), device (`\\.\`) and UNC paths are refused before filesystem
+inspection, including alternate separator spellings. Do not remove a namespace
+prefix to make a path acceptable: it can change Windows path semantics, and a
+prefixed spelling had bypassed lexical containment against protected ordinary
+configuration/state paths. Drive roots, parent traversal, ADS and special
+components remain unavailable through wrappers too.
+
+`transfer_local.local_root` reuses the existing local-drive/component validators
+and maps rejection or native inspection failures to the safe TRANSFER_INPUT
+issue. Preflight checks configured local targets before joining wrapper paths,
+as an absolute wrapper suffix can discard a namespace during a pathlib join.
+A configured drive root may supply a subdirectory; the effective transfer root
+must remain below the drive root. Check both the joined input and resolved root,
+then apply the existing protected-path and overlap checks. The bounded descendant scan repeats
+the policy under the executable lease before the final config observation and
+Popen. This namespace check neither rewrites configuration values nor accesses
+credentials; it adds no scan/launch race guarantee. Ordinary disjoint aliases and both
+configuration protection modes retain real transfers. The existing selectable
+English/German error needs no new catalog messages.
+
+See [namespace verification](../TESTING.md#wrapped-transfer-namespace-protection)
+for regression coverage and acceptance limits.
+
 ## Searchable preview catalog — 2026-10-24
 
 Review now offers Summary and Planned changes tabs. A native virtual ListCtrl

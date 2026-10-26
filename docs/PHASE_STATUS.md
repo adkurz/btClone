@@ -1,5 +1,30 @@
 # Phase status
 
+## Wrapped transfer namespace protection — 2026-10-26
+
+Effective local transfer roots now reject extended/device/UNC namespaces through
+direct and configured wrapper paths before filesystem inspection. The existing
+local-drive/component policy applies before and after resolution and again in
+the final process scan. Configuration/state containment, descendant-link guards,
+source identity, protection and explicit review/start remain. No external file,
+credential, UI string or database schema is changed by this validation.
+The final documented quick command passed Ruff lint/format, strict Pyright,
+rclone policy, 781-message catalog validation/compilation, 1,899 fast tests,
+seven selected real cases and Bandit (zero medium/high findings). It repeats all
+six source/protection pairs and a linked default/plaintext configuration case
+after the final pre-join check. Earlier wider checks passed 18 linked-config/
+descendant-link cases and seven native error cases; see
+[exact commands and evidence](TESTING.md#wrapped-transfer-namespace-protection).
+The initial linked-config failure was an obsolete no-history expectation,
+reproduced with the unchanged 4dd089a modules. Updated tests require retained
+failures and revoked stale review without weakening child/file protection.
+The new alias regression also fails as expected against those baseline modules.
+Tests ran on actual CPython 3.15.1 x64/wxPython 4.3.2, while the repository still
+pins 3.15.0. No fresh full gate/coverage, dependency audit, package, physical
+NVDA/JAWS or live-cloud acceptance is claimed. `git diff --check` passed.
+Phase 9 remains Implementation complete — acceptance pending. This correction
+does not resolve the other separately reported review findings.
+
 ## Transfer history access-key collision — 2026-10-25
 
 English Newest runs now uses Alt+W, leaving Alt+N for the Transfer menu.
