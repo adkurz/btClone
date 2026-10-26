@@ -1,5 +1,66 @@
 # Phase status
 
+## Stable dependency refresh — 2026-10-26
+
+The authorized dependency refresh pins CPython 3.15.2 x64 and Hatchling 1.32.4,
+updates 22 external lock records and refreshes the reviewed missing-dependency
+rclone offer to 1.75.2. All 103 external lock records match the current stable
+PyPI releases. wxPython 4.3.2 and PyInstaller 6.22.3 remain current. The existing
+external rclone 1.75.2 and WinFsp 2.1.25156.0 installations already match upstream
+stable releases and were not modified. Historical 1.75.1 mount-upgrade fixtures
+remain independent of the current offer, preserving real version/hash changes.
+See [versions, setup, provenance and verification](TESTING.md#stable-dependency-refresh).
+
+Lock consistency, installed compatibility, the isolated sdist/wheel build and
+the independent audit passed (100 audited external distributions, zero known
+vulnerabilities; the editable application is skipped). The separate five-package
+isolated Hatchling backend audit also reports zero known vulnerabilities. Both
+reviewed external downloads passed hash/size checks; GPG verified rclone's signed
+checksum and the existing native trust policy verified the WinFsp MSI. No
+installer was executed.
+A real cross-process file-lock contention/reacquisition check and offline
+virtualenv creation with Python 3.15.2/seeded pip 26.2.2 also passed.
+All 14 selected manifest/current-installation/real retained-write upgrade cases
+passed. The initial 1,990-file standalone build/check-only and portable ZIP
+passed; that build records zero GUI smoke runs, separately from native tests.
+Six additional real SFTP/TLS cases passed in both protection modes. Independent
+Bandit reported zero medium/high findings (15 low).
+
+The full run completed **3,179 passed, nine failed and nine native-symlink skips
+(Windows privilege 1314), in 3:07:50**. Three native driver/worker timeouts passed
+unchanged in an isolated three-case coverage run. Six stale WebDAV expectations
+were corrected to verify the existing durable safe failure history and immutable
+review guard without allowing a child; all 23 overlap/failure-history cases then
+passed. The final quick gate passed all 1,980 fast tests and static/catalog/
+security stages. These checks do not turn the original full run green.
+Independent full-report coverage is 95.64% overall, but preview_catalog (89.01%)
+and preview_report (93.02%) miss the 95% per-module requirement. Those production
+modules are unchanged. Full-run timing failures, coverage gaps and a fresh
+successful full gate remain open acceptance evidence; thresholds are unchanged.
+
+The final fresh Onedir/portable ZIP and independent check-only gate passed
+(1,990 files), including EN/DE starts/catalog recovery, both-mode configuration/
+helper checks, desktop/mount workflows and four packaged transfers with native
+review, exact readback and durable history. Runtime, lock hash and embedded
+dependency-offer bytes match the current source; no incomplete marker remains.
+Package success does not close the full-suite timing or coverage items above.
+The closing check also refreshed the development-only jsonpointer record from
+3.5 to the newly available 3.6. Direct pointer/schema-format probes and the
+renewed audit passed; final package evidence uses the final 3.6 lock. Earlier
+full-run evidence retains its actual 3.5 environment.
+The first 3.6-lock package attempt exposed an invalid native sibling handle in
+the transfer smoke driver. The driver now observes the complete label/table
+pair with the unchanged bounded wait, retries only absent/expired handles and
+retains wrong-association/other-error refusal. All twelve driver regressions
+passed, including six new negative/readiness cases. The incomplete attempt is
+retained; current verified package evidence uses a fresh output root.
+
+Application logic, configuration/credential handling, native UI and all 782
+English/German messages remain unchanged. Fresh physical NVDA/JAWS, scaling/high
+contrast, fresh-login, clean-machine installation and live-cloud acceptance are
+not established by automated checks. Phase 9 remains Implementation complete —
+acceptance pending; Phase 10 is not started.
+
 ## Development/build dependency security updates — 2026-10-26
 
 Review problem 6 updates only filelock (4.2.1), setuptools (84.1.0) and

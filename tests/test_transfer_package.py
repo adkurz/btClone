@@ -108,3 +108,104 @@ def test_package_review_missing_summary_times_out(transfer_package, monkeypatch)
     monkeypatch.setattr(module, "wait_for", timeout)
     with pytest.raises(ValueError, match="Construction timeout"):
         module.review_text_control(1)
+
+
+def test_package_transfer_table_waits_for_label_and_sibling(
+    transfer_package, monkeypatch
+):
+    module = transfer_package
+    label_ready = table_ready = False
+    monkeypatch.setattr(module, "children", lambda frame: [10] if label_ready else [])
+    monkeypatch.setattr(module.win32gui, "GetWindowText", lambda handle: "Profiles")
+    monkeypatch.setattr(
+        module.win32gui, "GetWindow", lambda *args: 20 if table_ready else 0
+    )
+
+    def class_name(handle):
+        assert table_ready and handle == 20
+        return "SysListView32"
+
+    def wait(predicate):
+        nonlocal label_ready, table_ready
+        assert predicate() is None
+        label_ready = True
+        assert predicate() is None
+        table_ready = True
+        return predicate()
+
+    monkeypatch.setattr(module.win32gui, "GetClassName", class_name)
+    monkeypatch.setattr(module, "wait_for", wait)
+    assert module.transfer_table(1, "Profiles") == 20
+
+
+@pytest.mark.parametrize("operation", ["GetWindow", "GetClassName"])
+def test_package_transfer_table_reobserves_expired_handles(
+    transfer_package, monkeypatch, operation
+):
+    module = transfer_package
+    monkeypatch.setattr(module, "children", lambda frame: [10])
+    monkeypatch.setattr(module.win32gui, "GetWindowText", lambda handle: "Profiles")
+    monkeypatch.setattr(module.win32gui, "GetWindow", lambda *args: 20)
+    monkeypatch.setattr(module.win32gui, "GetClassName", lambda handle: "SysListView32")
+    original = getattr(module.win32gui, operation)
+    expired = True
+
+    def inspect(*args):
+        nonlocal expired
+        if expired:
+            expired = False
+            raise module.pywintypes.error(1400, operation, "expired fixture handle")
+        return original(*args)
+
+    def wait(predicate):
+        assert predicate() is None
+        return predicate()
+
+    monkeypatch.setattr(module.win32gui, operation, inspect)
+    monkeypatch.setattr(module, "wait_for", wait)
+    assert module.transfer_table(1, "Profiles") == 20
+
+
+def test_package_transfer_table_refuses_wrong_label_association(
+    transfer_package, monkeypatch
+):
+    module = transfer_package
+    monkeypatch.setattr(module, "children", lambda frame: [10])
+    monkeypatch.setattr(module.win32gui, "GetWindowText", lambda handle: "Profiles")
+    monkeypatch.setattr(module.win32gui, "GetWindow", lambda *args: 20)
+    monkeypatch.setattr(module.win32gui, "GetClassName", lambda handle: "Button")
+    monkeypatch.setattr(module, "wait_for", lambda predicate: predicate())
+    with pytest.raises(ValueError, match="label association is invalid"):
+        module.transfer_table(1, "Profiles")
+
+
+def test_package_transfer_table_preserves_other_native_errors(
+    transfer_package, monkeypatch
+):
+    module = transfer_package
+    monkeypatch.setattr(module, "children", lambda frame: [10])
+    monkeypatch.setattr(module.win32gui, "GetWindowText", lambda handle: "Profiles")
+
+    def denied(*args):
+        raise module.pywintypes.error(5, "GetWindow", "denied fixture access")
+
+    monkeypatch.setattr(module.win32gui, "GetWindow", denied)
+    monkeypatch.setattr(module, "wait_for", lambda predicate: predicate())
+    with pytest.raises(module.pywintypes.error) as failure:
+        module.transfer_table(1, "Profiles")
+    assert failure.value.winerror == 5
+
+
+def test_package_transfer_table_keeps_construction_deadline(
+    transfer_package, monkeypatch
+):
+    module = transfer_package
+    monkeypatch.setattr(module, "children", lambda frame: [])
+
+    def timeout(predicate):
+        assert predicate() is None
+        raise ValueError("Construction timeout")
+
+    monkeypatch.setattr(module, "wait_for", timeout)
+    with pytest.raises(ValueError, match="Construction timeout"):
+        module.transfer_table(1, "Profiles")

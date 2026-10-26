@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+import pywintypes
 import win32con
 import win32gui
 from verify_desktop_package import wait_for, windows
@@ -41,6 +42,32 @@ def children(parent: int) -> list[int]:
     found: list[int] = []
     win32gui.EnumChildWindows(parent, lambda handle, _: found.append(handle), None)
     return found
+
+
+def transfer_table(frame: int, caption: str) -> int:
+    """Observe the native label/table pair after both controls are constructed."""
+
+    def observe() -> int | None:
+        try:
+            label = next(
+                (h for h in children(frame) if win32gui.GetWindowText(h) == caption),
+                None,
+            )
+            if label is None:
+                return None
+            table = win32gui.GetWindow(label, win32con.GW_HWNDNEXT)
+            if not table:
+                return None
+            if win32gui.GetClassName(table) != "SysListView32":
+                raise ValueError("Native transfer label association is invalid")
+            return table
+        except pywintypes.error as error:
+            # Native handles can expire between enumeration and inspection.
+            if error.winerror != 1400:
+                raise
+            return None
+
+    return wait_for(observe)
 
 
 def review_text_control(dialog: int) -> int:
@@ -158,19 +185,7 @@ def verify(package: Path) -> Path:
                     )
                 )
                 _ = Translation(language).gettext
-                label = wait_for(
-                    lambda frame=frame, _=_: next(
-                        (
-                            h
-                            for h in children(frame)
-                            if win32gui.GetWindowText(h) == _("Transfer profiles")
-                        ),
-                        None,
-                    )
-                )
-                table = win32gui.GetWindow(label, win32con.GW_HWNDNEXT)
-                if win32gui.GetClassName(table) != "SysListView32":
-                    raise ValueError("Native transfer label association is invalid")
+                table = transfer_table(frame, _("Transfer profiles"))
                 wait_for(
                     lambda table=table: win32gui.SendMessage(table, 0x1004, 0, 0) == 1
                 )

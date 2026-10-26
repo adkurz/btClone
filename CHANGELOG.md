@@ -1,5 +1,25 @@
 # Changelog
 
+## Refresh stable dependencies and Python — 2026-10-26
+
+- Pin CPython 3.15.2 x64, require its security fixes, and update 22 locked
+  runtime/development/build dependencies to their latest stable versions.
+  Pin the isolated Hatchling build backend to 1.32.4. Retain wxPython 4.3.2,
+  PyInstaller 6.22.3 and the current stable HTTPX series; exclude prereleases.
+- Refresh the missing-dependency rclone offer to 1.75.2 with a verified signed
+  release checksum, archive size and member list. Keep the current stable
+  WinFsp 2.1.25156 offer. Existing local rclone 1.75.2 and WinFsp 2.1.25156.0
+  already match those releases; no external installation is overwritten.
+- Key reviewed integration-test artifact caches by approved versions, preserving
+  old review evidence and explicit cache overrides. Keep native UI, credentials,
+  configuration and English/German messages unchanged.
+- Align the WebDAV overlap regression with existing durable preparation-error
+  history and immutable review invalidation. Assert retained safe error details
+  and forbid launching an unsafe or changed reviewed transfer.
+- Wait for the complete native label/table pair in the package smoke, including
+  missing/expired handles. Preserve the exact label association, other native
+  errors and the existing deadline; add six negative/readiness regressions.
+
 ## Patch development and build dependencies — 2026-10-26
 
 - Update filelock to 4.2.1, setuptools to 84.1.0 and virtualenv to 21.14.10

@@ -224,9 +224,11 @@ def test_reviewed_rclone_real_extract_probe_commit_and_restart(
         lambda artifact, target, progress: shutil.copyfile(archive, target),
     )
     events = []
-    result = backend.install(backend.offer(Dependency.RCLONE), events.append)
+    offer = backend.offer(Dependency.RCLONE)
+    result = backend.install(offer, events.append)
     assert (
-        result.assessment.state == State.READY and result.assessment.version == "1.75.1"
+        result.assessment.state == State.READY
+        and result.assessment.version == offer.artifact.version
     )
     assert result.record.ownership == "app_assisted"
     assert Path(result.record.path).is_file()

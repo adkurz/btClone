@@ -10,9 +10,12 @@ Historical private-config/bundled-rclone designs do not apply.
 
 ## Decision
 
-Use wxPython 4.3.2 on CPython 3.15.0 Windows x64 and the exact uv lock, following
-the user's runtime update request on 2026-10-15. This supersedes the original
+Use wxPython 4.3.2 on CPython 3.15.2 Windows x64 and the exact uv lock, following
+the user's runtime update request on 2026-10-15 and stable-dependency refresh
+on 2026-10-26. The latter advances the 3.15.0 pin to the 3.15.2 security release;
+wxPython 4.3.2 remains current. This supersedes the original
 CPython 3.14.7/wxPython 4.3.1 baseline; dated Phase 1 evidence remains historical.
+See [current dependency verification](../TESTING.md#stable-dependency-refresh).
 Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
 

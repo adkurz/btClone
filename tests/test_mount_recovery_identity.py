@@ -18,13 +18,11 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.installation import Dependency
 from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import MountProfile, MountState, VfsSettings
 from btclone.infrastructure.archives import extract_rclone
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.dependencies import WindowsDependencies
-from btclone.infrastructure.manifest import approved_artifacts
 from btclone.infrastructure.paths import prepare_directory
 
 
@@ -173,13 +171,13 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("legacy", [False, True], ids=["schema-v2", "schema-v1"])
 def test_real_in_place_rclone_update_resumes_retained_writes(
-    configs, monkeypatch, reviewed_rclone, mode, legacy
+    configs, monkeypatch, reviewed_previous_rclone, mode, legacy
 ):
     config, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
     current = config.executable
-    artifact = approved_artifacts()[Dependency.RCLONE]
+    artifact, reviewed_rclone = reviewed_previous_rclone
     assert artifact.version == "1.75.1"
     with reviewed_rclone.open("rb") as stream:
         assert hashlib.file_digest(stream, "sha256").hexdigest() == artifact.sha256

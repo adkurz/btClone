@@ -101,7 +101,7 @@ A smaller working application is acceptable between phases. An application that 
 
 | Area | Decision |
 |---|---|
-| Language/runtime | **CPython 3.15 x64**, with 3.15.0 pinned in `.python-version` |
+| Language/runtime | **CPython 3.15 x64**, with 3.15.2 pinned in `.python-version` |
 | GUI | **wxPython 4.3.2**, pinned in `uv.lock` as requested on 2026-10-15 |
 | Python project/dependency management | `pyproject.toml`, `uv` with committed lockfile and hash-verified distribution process |
 | Dependency boundaries | Domain interfaces via `typing.Protocol`; dataclasses / enums for models; no heavy dependency-injection framework |
@@ -117,7 +117,7 @@ A smaller working application is acceptable between phases. An application that 
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
 
-**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The installed CPython is 3.15.0; [PyPI](https://pypi.org/project/wxPython/4.3.2/) lists the corresponding CPython 3.15 Windows x64 wheel, verified on that date. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update.
+**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update. See [the current dependency verification](TESTING.md#stable-dependency-refresh).
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 

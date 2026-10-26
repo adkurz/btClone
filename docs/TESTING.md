@@ -1,5 +1,246 @@
 # Verification
 
+## Stable dependency refresh
+
+The authorized 2026-10-26 refresh covers runtime, development, isolated build
+backend and external dependency offers. All 103 external lock records were
+compared against PyPI's current stable release metadata; all now match. The
+installed-environment `uv pip list --outdated --format json` returned `[]`.
+Prereleases were excluded, including HTTPX 1.0 development releases and
+Python 3.16 alphas. wxPython 4.3.2, PyInstaller 6.22.3, cryptography 50.0.2 and
+uv 0.13.5 were already current. The isolated build backend is now pinned to
+Hatchling 1.32.4, replacing the unbounded build requirement.
+
+| Locked distribution | Before | After |
+|---|---|---|
+| certifi | 2026.10.19 | 2026.10.23 |
+| chardet | 7.6.0 | 7.7.0 |
+| coverage | 7.16.2 | 7.17.0 |
+| distlib | 0.4.3 | 0.4.4 |
+| filelock | 4.2.1 | 4.2.4 |
+| hypothesis | 6.169.0 | 6.170.12 |
+| jsonpointer | 3.2.1 | 3.6 |
+| more-itertools | 11.1.0 | 11.2.1 |
+| msgpack | 1.2.3 | 1.2.4 |
+| paramiko | 5.0.0 | 5.1.0 |
+| pip | 26.2.1 | 26.2.2 |
+| platformdirs | 4.13.0 | 4.13.5 |
+| pluggy | 1.6.0 | 1.7.0 |
+| pycparser | 3.11 | 3.12 |
+| pyinstaller-hooks-contrib | 2026.8 | 2026.9 |
+| pytest-mock | 3.16.0 | 3.17.0 |
+| python-dateutil | 2.9.0.post0 | 3.0.0 |
+| python-discovery | 1.6.2 | 1.6.4 |
+| ruff | 0.17.0 | 0.17.2 |
+| setuptools | 84.1.0 | 84.2.1 |
+| types-pywin32 | 312.0.0.20261006 | 312.0.0.20261024 |
+| virtualenv | 21.14.10 | 21.14.13 |
+
+The [Python 3.15.2 security release](https://www.python.org/downloads/release/python-3152/)
+replaces the 3.15.0 repository pin and the previously used 3.15.1 interpreter.
+Because uv's download catalog did not yet contain 3.15.2, the official Python
+install manager 26.3 verified its signed release index and extracted the x64
+runtime into a new independent directory. It did not replace the existing
+Python installation or register new global aliases. Actual verification runtime
+is CPython 3.15.2 x64, wxPython 4.3.2/wxWidgets 3.3.4, OpenSSL 3.5.9 and
+SQLite 3.53.4. Ordinary `uv run --locked` now selects the matching project venv
+without a persistent interpreter override.
+
+Executed setup, resolution and independent checks (PowerShell, repository root):
+
+```powershell
+py install --target "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2" 3.15.2-64
+$env:UV_PYTHON = "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2/python.exe"
+$env:UV_PYTHON_DOWNLOADS = 'never'
+uv lock --upgrade
+uv sync --locked
+Remove-Item Env:UV_PYTHON
+uv lock --check
+uv pip check
+uv pip list --outdated --format json
+uv run --locked pip-audit --skip-editable --format json --output target/dependency-refresh-audit-2026-10-26.json
+Set-Content -LiteralPath target/dependency-build-requirements-2026-10-26.txt -Value 'hatchling==1.32.4' -Encoding utf8
+uv run --locked pip-audit --requirement target/dependency-build-requirements-2026-10-26.txt --format json --output target/dependency-build-audit-2026-10-26.json
+uv build --no-sources --out-dir dist/dependencies-2026-10-26-python-distributions
+uv run --locked python scripts/verify_dependency_sources.py --download-dir target/dependency-review-1.75.2-2.1.25156
+```
+
+The audit reports zero known vulnerabilities across 100 audited external
+distributions; the editable application is explicitly skipped. `uv pip check`
+finds all 101 installed distributions compatible. Lock consistency, the isolated
+sdist/wheel build and both official artifact download/hash/trust checks passed.
+The separate isolated-backend audit also reports zero known vulnerabilities:
+Hatchling 1.32.4, pathspec 1.1.1, pluggy 1.7.0, tomlkit 0.15.2 and
+trove-classifiers 2026.9.21.13. These five resolved build requirements are
+audited separately from the project's installed environment.
+The closing outdated-package check found jsonpointer 3.6, newer than the 3.5
+available during the first resolution. A targeted lock refresh updates that one
+record without changing application dependencies. Real JSON Pointer escape/
+array lookup, mutation, missing/out-of-range rejection and JSON Schema format
+validation passed. The renewed installed-environment audit reports zero known
+vulnerabilities in `target/dependency-refresh-audit-2026-10-26-final.json`.
+The long full run below used jsonpointer 3.5; the final isolated-build/package
+evidence is regenerated against the final 3.6 lock. This is a development-tool
+transitive dependency; no application module imports it.
+Local before/after inventory and audit evidence live under target with the
+`dependency-inventory-2026-10-26-*` and `dependency-refresh-audit-2026-10-26`
+names. These checks do not substitute for the full regression/package results.
+
+A disposable toolchain experiment also passed real cross-process FileLock
+contention and reacquisition with filelock 4.2.4. Running virtualenv 21.14.13
+with `--no-download --no-periodic-update --app-data <private-cache> --python
+<project-python> <disposable-environment>` produced an independent CPython
+3.15.2 environment whose interpreter imported seeded pip 26.2.2. Evidence is
+`target/dependency-toolchain-smoke-2026-10-26.json`.
+
+The installed external rclone binary reports 1.75.2 amd64, despite its older
+WinGet directory name, and the installed WinFsp x64 DLL reports 2.1.25156.0.
+These match the current stable [rclone release](https://rclone.org/downloads/)
+and [WinFsp release](https://github.com/winfsp/winfsp/releases/tag/v2.1);
+no reinstall, update, PATH change or elevation was needed.
+The missing-dependency rclone offer now selects 1.75.2. Its official ZIP has
+31,634,900 bytes and SHA-256
+`8a9db2bad1dc79a65b3348fd857069598e2aab7cf4d118b77b1df23055aff818`.
+Git's GPG verified the upstream clearsigned SHA256SUMS using the independently
+checked [official release-signing fingerprint](https://rclone.org/release_signing/)
+`FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`; the ZIP digest and six-member allowlist
+were checked before refreshing the manifest. WinFsp's offer/hash stay unchanged,
+and its downloaded MSI passed the existing Windows publisher/trust validation.
+Neither installer was executed. Old caches are retained; default integration
+fixtures now select a cache named for both approved versions, retaining the
+explicit `BTCLONE_REVIEW_DIR` override. Real extraction checks derive the expected
+version from the approved offer rather than a stale test constant. Retained-write
+upgrade regressions separately retain the signed/reviewed historical 1.75.1 ZIP
+and require a genuinely different version/hash before exercising in-place
+replacement with 1.75.2 in both protection modes and journal schemas. That fixture
+defaults to `target/phase2-review/rclone.zip`; `BTCLONE_PREVIOUS_RCLONE_ZIP` can
+select another copy with the same pinned hash. Missing historical bytes skip
+those four cases explicitly. An initial full run was interrupted during the
+early configuration cases to separate this historical fixture before validation.
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_install_manifest.py tests/test_installations.py::test_reviewed_rclone_real_extract_probe_commit_and_restart tests/test_mount_recovery_identity.py::test_real_in_place_rclone_update_resumes_retained_writes
+uv run --locked pytest -q --no-cov tests/test_remote_connections.py -k '(sftp and EXPLICIT_PATH) or untrusted_https'
+uv run --locked bandit -r src -ll
+uv run --locked python scripts/package.py --output-dir dist/dependency-refresh-2026-10-26-build
+uv run --locked python scripts/package.py --check-only dist/dependency-refresh-2026-10-26-build/btClone
+```
+
+The focused selection passed all 14 cases in 132.94 seconds: nine malformed
+policy rejections, actual current-archive installation/probe/journal restart,
+and four real retained-write upgrades across protection modes/journal schemas.
+The additional six SFTP/TLS cases passed in 66.49 seconds (20 deselected):
+real password/key authentication, incorrect credentials, changed host trust and
+untrusted HTTPS certificate rejection in both protection modes. Paramiko 5.1.0
+therefore works with the disposable protocol servers; this establishes no live
+provider-account acceptance. Independent Bandit passed with zero medium/high
+findings (15 low); nothing is suppressed.
+The initial standalone build and independent check-only command passed with
+1,990 files, a matching Python 3.15.2/lock manifest, SBOM/license notices and a
+verified portable ZIP. This initial build deliberately records zero GUI smoke
+runs; package GUI verification must run separately from the full suite's native
+focus tests.
+
+The unchanged full command `uv run --locked python scripts/check.py` completed
+its pytest stage with **3,179 passed, nine failed and nine skipped in 11,270.16
+seconds (3:07:50)**. Its early Ruff/format, strict Pyright, policy and catalog
+stages passed. The script stopped after pytest; subsequent full-script coverage,
+Bandit and audit stages were not run. The independent security results above
+remain separate. Final diagnostics and coverage console output are retained in
+`target/dependency-full-gate-tail-2026-10-26.log`; its early console portion is
+not captured. The nine skips are native symlink cases requiring unavailable
+Windows privilege 1314 (one direct-use case and eight storage-leaf cases).
+
+Three native failures were timeouts: German preferences arrow-navigation
+(10-second modal driver) and both token/path encrypted-default transfer
+completion cases (eight-second fixture worker wait during profile setup).
+All three passed unchanged under the same coverage instrumentation in a fresh
+isolated process: **three passed in 68.26 seconds**. Separate coverage storage
+preserves the full report. No timeout, assertion, focus rule or production
+behavior was changed; the full-run timing failures remain unclosed acceptance
+evidence rather than a demonstrated dependency incompatibility.
+
+```powershell
+$env:COVERAGE_FILE = (Join-Path (Get-Location) 'target/dependency-native-investigation.coverage')
+uv run --locked pytest -q --cov --cov-report=term --cov-report=json:target/dependency-native-investigation-coverage.json 'tests/test_preferences_native.py::test_notebook_arrow_navigation_keeps_tab_header_focus[de]' 'tests/test_transfer_completion_native.py::test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths[token-rclone_default-encrypted-de]' 'tests/test_transfer_completion_native.py::test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths[path-rclone_default-encrypted-de]'
+Remove-Item Env:COVERAGE_FILE
+uv run --locked python scripts/check_coverage.py
+uv run --locked pytest -q --no-cov -rs tests/test_config_safety.py::test_real_link_preserved_through_direct_use_and_protection_change
+uv run --locked pytest -q --no-cov tests/test_transfer_overlap_integration.py tests/test_transfer_failures.py
+uv run --locked python scripts/check.py --quick
+```
+
+The six WebDAV failures already rejected every unsafe save/preview before
+launch, but asserted an empty history. Existing services intentionally retain
+safe preparation failures, as covered by the failure-history regressions. The
+overlap test now verifies the exact failed profile, issue, preview flag,
+completion, absent child exit code, empty path-bearing fields and unchanged
+older history. Its final profile-edit scenario expects the existing immutable
+review guard's `transfer_review` refusal and explicitly forbids a child launch.
+No production guard or service changed. An intermediate focused run was stopped
+after exposing that second stale review expectation. The corrected six-mode
+WebDAV matrix and existing failure-history tests passed **23 cases in 206.95
+seconds**. This also exercises actual safe sibling copy/sync and exact readback.
+The quick gate at that point passed all **1,974 fast tests**, Ruff/format (452 files),
+strict Pyright, policy, all 782 catalog checks/compilation and Bandit (zero
+medium/high, 15 low). The WebDAV corrections do not retroactively make the
+original full run pass.
+
+Independent validation of the full report measures **11,318/11,834 lines
+(95.64%) overall**, but fails the per-module 95% requirement for
+`infrastructure/preview_catalog.py` (170/191, 89.01%) and
+`infrastructure/preview_report.py` (40/43, 93.02%). These production modules are
+unchanged by this refresh. The report is retained as `target/coverage.json`
+and `coverage.xml`; quick/isolated runs do not replace it. No threshold or
+coverage inventory is weakened. A successful full gate and resolution of
+these coverage gaps remain open.
+
+```powershell
+uv lock --upgrade-package jsonpointer
+uv sync --locked
+uv run --locked pip-audit --skip-editable --format json --output target/dependency-refresh-audit-2026-10-26-final.json
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov tests/test_transfer_package.py
+uv run --locked python scripts/package.py --smoke --output-dir dist/dependency-refresh-2026-10-26-verified
+uv run --locked python scripts/package.py --check-only dist/dependency-refresh-2026-10-26-verified/btClone
+```
+
+The first jsonpointer-3.6 package passed build/start/catalog/configuration/
+desktop stages but its transfer driver queried an invalid sibling handle
+immediately after detecting the label (GetClassName, Windows error 1400).
+`transfer_table` now observes the label and its native sibling together through
+the existing bounded wait. An absent sibling or an expired handle (1400 only)
+requires a new observation; a wrong native class still fails label association,
+and all other native errors propagate. No timeout extension, sleep, forced UI
+state or production change is added. Six new regressions cover delayed label/
+sibling construction, expiration during either sibling/class lookup, wrong
+association, access denial and the existing construction deadline. All twelve
+package-driver tests passed (0.46 seconds), and the final quick gate passed all
+**1,980 fast tests** in 66.80 seconds plus the unchanged static/catalog/security
+stages. The failed `dist/dependency-refresh-2026-10-26-jsonpointer36` output and
+its incomplete marker are retained; the final package uses a fresh directory.
+
+The final fresh Onedir and portable ZIP passed the complete package smoke and
+independent check-only gate with **1,990 files**. Evidence includes two EN/DE
+starts, three missing/corrupt-catalog recovery cases, four plaintext/four
+encrypted starts, helper rejection/cross-identity delivery, four metadata probes
+and four identity restarts. Both-mode desktop checks passed login-mount
+activation, hidden restore, second-instance activation, exact payload and safe
+Exit. All four packaged transfers passed native explicit review, exact readback
+and durable history (EN/plain copy, DE/plain sync, EN/encrypted move and
+DE/encrypted sync). Runtime, lock hash and embedded dependency-offer bytes match
+the current source; no incomplete marker remains. External binaries are excluded.
+`dist/dependency-refresh-2026-10-26-verified/package-evidence.json` links all detailed
+configuration/desktop/transfer evidence. These successful package checks do not
+close the full-suite timing/coverage items above or constitute release acceptance.
+The earlier `dist/dependency-refresh-2026-10-26-final` smoke also passed but
+describes the preceding jsonpointer-3.5 lock; it is retained as earlier evidence.
+
+No application UI or gettext messages changed. Fresh physical NVDA/JAWS,
+scaling/high contrast, fresh-login, clean-machine installation and live-cloud
+acceptance remain separate. Phase 9 remains Implementation complete — acceptance
+pending; Phase 10 is not started.
+
 ## Development/build dependency security updates
 
 Review problem 6 (2026-10-26) upgrades filelock 4.1.1 to 4.2.1,
@@ -1443,7 +1684,8 @@ uv run --locked python scripts/package.py --smoke --output-dir dist/phase2-next
 ```
 
 `BTCLONE_REVIEW_DIR` is a test-only fixture location. Without it, tests
-look under `target/phase2-review`; missing artifacts skip the affected real
+look under `target/dependency-review-<rclone-version>-<winfsp-version>` using the
+approved manifest versions; missing artifacts skip the affected real
 integration tests and must be reported as unrun. Both cache/build roots refuse
 existing outputs. Never include these caches in application artifacts.
 

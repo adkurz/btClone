@@ -65,12 +65,18 @@ def test_real_overlapping_webdav_roots_block_save_preview_and_execution(
                     assert not service.profiles()
                     # Existing persisted profiles must be checked before launch too.
                     service.store.save(unsafe)
+                    previous = service.history()
                     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
                         service.preview(unsafe.profile_id)
+                    assert not service.active() and service.review is None
+                    failed, *retained = service.history()
+                    assert tuple(retained) == previous
+                    assert failed.profile == unsafe and failed.preview
+                    assert failed.state == TransferState.FAILED
+                    assert failed.issue == Issue.TRANSFER_INPUT and failed.finished_at
+                    assert failed.exit_code is None
                     assert (
-                        not service.active()
-                        and service.review is None
-                        and not service.history()
+                        failed.source == failed.destination == failed.config_path == ""
                     )
                     service.delete(unsafe.profile_id)
             unsafe = replace(
@@ -106,8 +112,14 @@ def test_real_overlapping_webdav_roots_block_save_preview_and_execution(
         review = wait(service)
         assert review.state == TransferState.REVIEW
         service.store.save(replace(safe, source=Endpoint("", rows["outer"].remote_id)))
-        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-            service.execute(review.run_id, confirmed=True)
+        # Editing a reviewed profile revokes its immutable review before launch.
+        with monkeypatch.context() as guard:
+            guard.setattr(
+                "btclone.infrastructure.transfer_process.TransferProcess.start",
+                lambda *a, **kw: pytest.fail("Changed review launched a child"),
+            )
+            with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+                service.execute(review.run_id, confirmed=True)
         assert not service.active() and service.review is None
         assert Path(binding.path).read_bytes() == original
         assert (child / "source-data.txt").read_bytes() == payload

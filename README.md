@@ -48,9 +48,23 @@ See [product identity verification](docs/RENAME_VALIDATION.md).
 
 ## Run from source
 
-Requirements: Windows x64, CPython 3.15.0, wxPython 4.3.2 (installed by uv), and uv.
+Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and uv.
 Neither rclone nor WinFsp is bundled or automatically installed. The application
 remains usable without them.
+
+If CPython 3.15.2 is not yet installed, the official Python install manager can
+extract an independent development runtime without replacing another Python:
+
+```powershell
+py install --target "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2" 3.15.2-64
+$env:UV_PYTHON = "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2/python.exe"
+uv sync --locked
+Remove-Item Env:UV_PYTHON
+```
+
+Run the extraction once into a new directory. This also works while uv's Python
+download catalog does not yet list this patch release. After synchronization,
+the project environment satisfies `.python-version` without the override.
 
 ```powershell
 uv sync --locked
