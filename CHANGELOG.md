@@ -1,5 +1,15 @@
 # Changelog
 
+## Isolate source password-helper imports — 2026-10-26
+
+- Start the source password helper in Python isolated mode so configuration
+  directories, user-site packages and Python import overrides cannot replace
+  its code or dependencies. Keep the approved rclone working directory and
+  installed application environment.
+- Preserve private-pipe credential delivery, old/new password generations,
+  plaintext operation without a helper and packaged helper dispatch. Add
+  shadow-module regressions and real source/protection read/rotation checks.
+
 ## Reject wrapped Windows namespaces in transfers — 2026-10-26
 
 - Apply the existing ordinary local-drive and path-component policy to effective

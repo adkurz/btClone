@@ -1,5 +1,43 @@
 # Verification
 
+## Password-helper import isolation
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_password_helper_isolation.py tests/test_config_credentials.py tests/test_config_helpers.py tests/test_configurations.py tests/test_config_copy.py tests/test_transfers_integration.py::test_real_transfer_matrix tests/test_mount_native.py::test_native_mount_profile_worker_and_exit
+```
+
+The source helper must use the installed Python environment independently of the
+configuration working directory. Harmless `btclone.py`, `btclone/`, `sqlite3.py`
+and `sitecustomize.py` fixtures detect imports by an exact marker; unregistered
+references fail silently without stdout/stderr. Separate subprocesses poison
+`PYTHONPATH` and `PYTHONHOME`. The frozen-command test retains application
+`--config-password` dispatch and Windows/Go quoting with Unicode/spaced paths.
+
+Real RC and CLI reads preserve exact file bytes, identities and references in
+all three source modes and both protection modes despite a shadow package in
+the approved cwd. Encrypted cases rotate to a new generation under the same
+attack directory; plaintext fixtures forbid helper and keyring access. Existing
+pipe/refusal, wrong/missing credential, import/export, transfer and native mount
+cases cover the shared launch policy and EN/DE delivery. Only isolated test
+credentials and disposable files are used. Physical NVDA/JAWS, a fresh packaged
+build, live cloud accounts and full release coverage remain separate checks.
+
+Before the production correction, the four-case cwd subprocess regression
+intentionally failed three cases (`btclone.py`, `btclone/`, `sqlite3.py`): each
+executed its harmless marker code. The startup fixture already passed. These
+failures establish the original defect and are not passing acceptance evidence.
+
+On 2026-10-26 the documented combined quick command passed Ruff lint/format,
+strict Pyright, rclone policy, 781-message catalog validation/compilation,
+1,900 fast tests and all 48 selected cases (552.98 seconds for that selection).
+The selection includes all 13 isolation cases, actual credential/pipe and
+configuration copy/recovery operations, all six transfer pairs and all six
+native mount source/protection pairs with English/German delivery. Bandit found
+zero medium/high findings (15 low); `git diff --check` passed. Actual runtime was
+CPython 3.15.1 x64 with wxPython 4.3.2; the 3.15.0 repository pin remains unchanged.
+No fresh full gate/coverage, dependency audit, packaged, physical screen-reader,
+fresh-login or live-cloud acceptance is claimed.
+
 ## Wrapped transfer namespace protection
 
 ```powershell

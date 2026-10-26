@@ -1,5 +1,26 @@
 # Phase status
 
+## Source password-helper import isolation — 2026-10-26
+
+Source password helpers now use the installed interpreter's isolated mode.
+Configuration working directories, user-site packages and Python import/runtime
+overrides cannot supply helper code. Rclone keeps the approved cwd, while
+private-pipe secret delivery, immutable old/new generations and packaged helper
+dispatch retain their existing policy. Plaintext still invokes neither helper
+nor keyring. There are no UI/catalog strings, schema changes or dependency updates.
+See [the exact verification command and scope](TESTING.md#password-helper-import-isolation).
+The combined quick gate passed Ruff lint/format, strict Pyright, rclone policy,
+781-message catalog validation/compilation, 1,900 fast tests and all 48 selected
+cases, including the 13 isolation regressions, real credential/rotation/copy
+operations, six transfer pairs and six native mount pairs with EN/DE delivery.
+Bandit reported zero medium/high findings (15 low), and `git diff --check` passed.
+Before the correction, three cwd shadow regressions failed as expected by
+executing harmless marker code. Actual runtime was CPython 3.15.1 x64/wxPython
+4.3.2; the repository still pins 3.15.0. No fresh full gate/coverage, dependency
+audit, package, physical NVDA/JAWS, fresh-login or live-cloud acceptance is claimed.
+Phase 9 remains Implementation complete — acceptance pending. Other separately
+reported review findings and Phase 10 are outside this focused correction.
+
 ## Wrapped transfer namespace protection — 2026-10-26
 
 Effective local transfer roots now reject extended/device/UNC namespaces through

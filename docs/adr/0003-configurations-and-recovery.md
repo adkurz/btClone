@@ -66,6 +66,18 @@ routes separate old/new UUIDs and generations using rclone's
 never removes encryption as an intermediate step. Python cannot guarantee that
 every in-memory secret copy is zeroized.
 
+Source-helper import isolation (2026-10-26): invoke the installed interpreter as
+`python -I -m btclone.password_helper`. Rclone retains the approved configuration
+working directory for backend path semantics, so it must not become a Python
+module search root. Isolated mode excludes that directory, the user site and
+`PYTHON*` import/runtime overrides while retaining the installed environment's
+btClone and dependency packages. Do not add a cwd/PYTHONPATH fallback when an
+installation is incomplete; the helper must fail closed. The packaged executable
+keeps its existing `--config-password` dispatch. Rclone's non-Python
+`RCLONE_PASSWORD_CHANGE` signal still selects the authorized generation. Tests
+exercise harmless shadow packages/modules and real RC/CLI reads and rotations
+across all source/protection pairs; see [verification](../TESTING.md#password-helper-import-isolation).
+
 Each RC controller uses OS-assigned loopback binding, a random 256-bit credential,
 restricted temporary htpasswd and authenticated JSON. No secret config dump is
 logged or sent to widgets; only remote names/backend types cross the GUI boundary.

@@ -77,10 +77,13 @@ def helper_command(
     reference = old or new
     if reference is None:
         raise ValueError("Plaintext operations cannot invoke the helper")
+    # Rclone inherits the configuration's working directory. Isolate source
+    # imports from that untrusted directory, user site and PYTHON* overrides.
+    # The installed environment still supplies btClone and its dependencies.
     prefix = (
         [sys.executable, "--config-password"]
         if getattr(sys, "frozen", False)
-        else [sys.executable, "-m", "btclone.password_helper"]
+        else [sys.executable, "-I", "-m", "btclone.password_helper"]
     )
     parts = [
         *prefix,
