@@ -11,13 +11,30 @@ deferred release scenarios are not inferred to have passed. The candidate is
 Use the existing single application worker, `TransferService` and real adapters.
 No second engine, Windows scheduled task or shell is introduced. The application
 must run, including in the tray. One schedule per profile supports interval,
-daily IANA wall time, Windows login or newly successful real-transfer events.
+daily local Windows wall time, Windows login or newly successful real-transfer
+events.
 Events never come from scanning old history. One coalescing event slot per
 schedule supports bounded serial fan-out; cycles/self-dependencies are rejected.
 Pending event slots are discarded on restart. Missed time periods produce one
-fresh preview, with the next interval measured from dispatch. Daily fold=0 runs
-repeated clock times once; nonexistent spring times are skipped. The existing
-locked tzdata version becomes a direct runtime dependency included in packages.
+fresh preview, with the next interval measured from dispatch. Daily earliest-UTC
+candidates run repeated clock times once; nonexistent spring times are skipped.
+Windows provides yearly rules through GetDynamicTimeZoneInformation,
+GetTimeZoneInformationForYear and native UTC-to-local conversions. No IANA
+mapping or Python/environment TZ cache chooses schedule rules. Disabled dynamic
+DST uses the supplied fixed transition dates (zero dates mean no DST). The locked
+tzdata dependency remains for validating legacy IANA payloads.
+
+The 2026-10-27 local-time clarification removes the zone input. Persist a hash
+of the Windows rule snapshot beside UTC deadlines. At idle dispatch, a changed
+snapshot rebases each enabled daily schedule to its next future local occurrence,
+including after restart. Legacy zone payloads retain HH:MM/profile/state/consent
+but discard the retired zone and deadline; the next idle dispatch writes the new
+format. No stale deadline is dispatched during rebasing. History and durable UTC
+claim identities remain intact. Interval/login/event semantics are unchanged.
+Native API failures prevent dispatch with a localized clock-settings error; there
+is no UTC fallback. All rule reads occur on the worker.
+API contracts: [yearly rules](https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/nf-timezoneapi-gettimezoneinformationforyear),
+[dynamic settings and disabled DST](https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/ns-timezoneapi-dynamic_time_zone_information).
 
 Login pairs the Windows token AuthenticationId with measured WMI boot identity:
 a token LUID may repeat after reboot. Logoff/login changes the pair, application

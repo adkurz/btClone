@@ -1,5 +1,39 @@
 # Verification
 
+## Local Windows schedule time
+
+The 2026-10-27 change removes the native zone field and uses read-only Windows
+dynamic/yearly rules for daily HH:MM. Regression cases cover gaps/folds, northern
+and southern DST, fractional offsets, year boundaries, disabled DST/fixed rules,
+API failures without UTC fallback, legacy migration, changed-zone rebasing and
+restart deduplication. Real daily copies cover all three source modes and both
+protection modes with unchanged config bytes; plaintext fixtures forbid keyring.
+Native EN/DE tests check labels, removed controls, validation, disabling, pending
+Save and real worker dispatch. Windows timezone settings are never modified.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-local-windows-schedule-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_windows_clock.py tests/test_phase10_native.py tests/test_scheduling_integration.py::test_real_daily_windows_time_and_restart
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-local-windows-schedule-final'
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+The initial restricted run could not create pytest's default temporary folder;
+using a repository basetemp resolved that issue. The restricted quick run then
+passed 1,996 fast tests but failed 76 existing Windows access/link/process cases.
+The ordinary-host rerun passed 2,072 fast tests and all **23 selected cases**.
+The final quick gate, including the last migration/error regressions, passed
+**2,077 fast tests**, Ruff lint/format, strict Pyright (zero errors/warnings),
+rclone policy and validation/compilation of **798 active German messages**.
+Bandit reports zero medium/high findings (14 low). `git diff --check` passed.
+Evidence: `target/local-windows-schedule-quality.log`,
+`target/local-windows-schedule-host.log`, `target/local-windows-schedule-final.log`.
+Full coverage/dependency audit, package rebuilding and physical NVDA/JAWS,
+scaling/high-contrast acceptance are separate and were not rerun for this fix.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Neutral German schedule wording
 
 The 2026-10-27 wording correction removes informal direct address from the German

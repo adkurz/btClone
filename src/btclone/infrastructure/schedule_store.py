@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfoNotFoundError
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from btclone.domain.configuration import ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
@@ -17,6 +17,7 @@ from btclone.domain.scheduling import (
     Schedule,
     ScheduleState,
     Trigger,
+    utc,
 )
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
@@ -35,6 +36,18 @@ def schedule_from(value: str) -> Schedule:
         if len(value) > 262144:
             raise ValueError("Oversized schedule")
         raw: dict[str, Any] = json.loads(value)
+        # Keep the entered HH:MM, discard the old zone/deadline. The next idle
+        # dispatch calculates a future occurrence under current Windows rules.
+        if "timezone" in raw:
+            zone = raw.pop("timezone")
+            if type(zone) is not str or len(zone) > 128:
+                raise ValueError("Invalid legacy timezone")
+            ZoneInfo(zone)
+            raw["clock_key"] = ""
+            if raw["trigger"] == Trigger.DAILY:
+                if raw["next_at"]:
+                    utc(raw["next_at"])
+                raw["next_at"] = ""
         # The former additions-only opt-in never grants the broader authority
         # to overwrite, move or delete. Keep the trigger/profile for re-enabling.
         if "automatic_copy" in raw:

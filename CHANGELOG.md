@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-27 — Local Windows schedule time
+
+- Remove the time-zone field; daily schedules use current Windows time and DST rules.
+- Rebase legacy and changed-zone deadlines without immediately replaying old times.
+- Display local next-due labels and update English/German guidance and regressions.
+
 ## 2026-10-27 — Neutral German schedule wording
 
 - Replace informal direct address in the schedule information and validation

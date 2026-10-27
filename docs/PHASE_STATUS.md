@@ -1,5 +1,16 @@
 # Phase status
 
+## Local Windows schedule time — 2026-10-27
+
+Daily schedules now use Windows local time with native yearly/DST rules. The
+zone field is removed; legacy schedules retain HH:MM and authority while their
+next deadline is recalculated. Changed Windows settings rebase on idle dispatch
+without replaying stale deadlines. Verification: [Testing](TESTING.md#local-windows-schedule-time).
+The final quick gate passed 2,077 fast tests and static/catalog/security checks;
+all 23 selected Windows-clock, native EN/DE and real daily-transfer cases passed.
+Package rebuilding and physical screen-reader acceptance were not rerun.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Neutral German schedule wording — 2026-10-27
 
 The German schedule information and validation messages now use neutral wording

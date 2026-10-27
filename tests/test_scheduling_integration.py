@@ -13,13 +13,20 @@ from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.scheduling import OccurrenceState, Schedule, ScheduleState
+from btclone.domain.scheduling import (
+    OccurrenceState,
+    Schedule,
+    ScheduleState,
+    Trigger,
+    utc,
+)
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
     TransferProfile,
     TransferState,
 )
+from btclone.infrastructure.windows_clock import WindowsClock
 
 
 def configured(configs, monkeypatch, source, mode):
@@ -46,6 +53,34 @@ def configured(configs, monkeypatch, source, mode):
     )
     scheduler.save(schedule, NOW)
     return scheduler, service, schedule, src, dst, config
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_daily_windows_time_and_restart(configs, monkeypatch, source, mode):
+    scheduler, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    clock = WindowsClock()
+    wall = clock.local(NOW + timedelta(hours=2)).strftime("%H:%M")
+    scheduler.save(replace(schedule, trigger=Trigger.DAILY, local_time=wall), NOW)
+    saved = scheduler.store.schedules()[0]
+    assert saved.clock_key == clock.key
+    assert clock.local(utc(saved.next_at)).strftime("%H:%M") == wall
+    before = Path(schedule.path).read_bytes()
+    assert scheduler.tick(NOW) is None
+    due = utc(saved.next_at)
+    assert scheduler.tick(due)
+    assert scheduler.advance(wait(service))
+    completed = wait(service)
+    scheduler.advance(completed)
+    assert completed.state == TransferState.SUCCEEDED
+    assert (dst / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert Path(schedule.path).read_bytes() == before
+    restarted = Scheduler(TransferService(config))
+    assert restarted.tick(due) is None
+    assert restarted.store.schedules()[0].next_at == saved.following(due, clock)
 
 
 @pytest.mark.integration

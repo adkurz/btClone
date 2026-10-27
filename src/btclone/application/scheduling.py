@@ -15,6 +15,7 @@ from btclone.domain.scheduling import (
 )
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.infrastructure.schedule_store import ScheduleStore
+from btclone.infrastructure.windows_clock import WindowsClock
 
 
 class Scheduler:
@@ -107,12 +108,14 @@ class Scheduler:
             if following is None:
                 break
             cursor = following
+        clock = WindowsClock() if schedule.trigger == Trigger.DAILY else None
         self.store.save(
             replace(
                 schedule,
                 issue=Issue.NONE,
                 event_run="",
-                next_at=schedule.following(now or datetime.now(UTC)),
+                next_at=schedule.following(now or datetime.now(UTC), clock),
+                clock_key=clock.key if clock else "",
             )
         )
         if self.current is None:
@@ -172,6 +175,7 @@ class Scheduler:
             return None
         now = (now or datetime.now(UTC)).astimezone(UTC)
         self.reconcile_profiles()
+        clock = None
         for schedule in sorted(
             self.store.schedules(),
             key=lambda s: (
@@ -181,6 +185,23 @@ class Scheduler:
         ):
             if schedule.state != ScheduleState.ENABLED:
                 continue
+            if schedule.trigger == Trigger.DAILY:
+                try:
+                    clock = clock or WindowsClock()
+                    if schedule.clock_key != clock.key:
+                        # Never dispatch a deadline belonging to former Windows
+                        # rules (or a legacy selected zone), even after restart.
+                        self.store.save(
+                            replace(
+                                schedule,
+                                clock_key=clock.key,
+                                next_at=schedule.following(now, clock),
+                            )
+                        )
+                        continue
+                except OperationError as exc:
+                    self.pause(schedule, exc.issue)
+                    raise
             key = ""
             if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
                 if schedule.next_at and utc(schedule.next_at) <= now:
@@ -194,9 +215,14 @@ class Scheduler:
             occurrence = Occurrence(
                 schedule.schedule_id, key, now.isoformat(), OccurrenceState.PREVIEW
             )
+            try:
+                next_at = schedule.following(now, clock)
+            except OperationError as exc:
+                self.pause(schedule, exc.issue)
+                raise
             after = replace(
                 schedule,
-                next_at=schedule.following(now),
+                next_at=next_at,
                 last_event=schedule.event_run or schedule.last_event,
                 event_run="",
             )

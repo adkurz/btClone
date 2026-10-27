@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from zoneinfo import ZoneInfo
+from typing import Protocol
 
 from btclone.domain.configuration import ConfigSourceMode
 from btclone.domain.models import Issue
@@ -40,6 +40,21 @@ def utc(value: str) -> datetime:
     return stamp.astimezone(UTC)
 
 
+class LocalClock(Protocol):
+    """One immutable snapshot of the operating system's local clock rules."""
+
+    @property
+    def key(self) -> str: ...
+
+    def local(self, value: datetime) -> datetime:
+        """Convert an aware UTC instant to a naive local wall time."""
+        ...
+
+    def candidates(self, wall: datetime) -> tuple[datetime, ...]:
+        """Return sorted UTC instants; gaps have none, repeated times have two."""
+        ...
+
+
 @dataclass(frozen=True)
 class Schedule:
     profile: TransferProfile
@@ -50,7 +65,7 @@ class Schedule:
     trigger: Trigger = Trigger.INTERVAL
     interval_s: int = 3600
     local_time: str = "09:00"
-    timezone: str = "UTC"
+    clock_key: str = ""
     after_profile: str = ""
     automatic_run: bool = False
     state: ScheduleState = ScheduleState.DISABLED
@@ -98,9 +113,7 @@ class Schedule:
         for key, value in self.location_context:
             text(key, 32)
             text(value, 32768, empty=True)
-        if len(self.timezone) > 128:
-            raise ValueError("Invalid timezone")
-        ZoneInfo(self.timezone)
+        text(self.clock_key, 128, empty=True)
         parts = self.local_time.split(":")
         if (
             len(parts) != 2
@@ -125,11 +138,12 @@ class Schedule:
     def schedule_id(self) -> str:
         return self.profile.profile_id
 
-    def following(self, now: datetime) -> str:
+    def following(self, now: datetime, clock: LocalClock | None = None) -> str:
         """Skip missed intervals, spring gaps and the second fall-back occurrence.
 
-        Daily schedules use fold=0. A nonexistent wall time is skipped for that
-        day; a repeated wall time runs once. No catch-up loop launches children.
+        Daily schedules use the earliest UTC candidate. A nonexistent wall time
+        is skipped for that day; a repeated wall time runs once. No catch-up loop
+        launches children.
         """
         if now.tzinfo is None:
             raise ValueError("Expected aware time")
@@ -138,18 +152,16 @@ class Schedule:
             return (now + timedelta(seconds=self.interval_s)).isoformat()
         if self.trigger != Trigger.DAILY:
             return ""
-        zone = ZoneInfo(self.timezone)
+        if clock is None:
+            raise ValueError("Daily schedules require local clock rules")
         hour, minute = map(int, self.local_time.split(":"))
-        day = now.astimezone(zone).date()
+        day = clock.local(now).date()
         for offset in range(3):
             wall = datetime.combine(day + timedelta(days=offset), datetime.min.time())
             wall = wall.replace(hour=hour, minute=minute)
-            candidate = wall.replace(tzinfo=zone, fold=0).astimezone(UTC)
-            if (
-                candidate > now
-                and candidate.astimezone(zone).replace(tzinfo=None) == wall
-            ):
-                return candidate.isoformat()
+            candidates = clock.candidates(wall)
+            if candidates and candidates[0] > now:
+                return candidates[0].isoformat()
         raise ValueError("No valid daily occurrence")
 
 

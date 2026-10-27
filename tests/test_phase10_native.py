@@ -26,6 +26,9 @@ from btclone.ui.transfer_controller import TransferController
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, language):
+    schedule = replace(
+        schedule, next_at=datetime(2026, 10, 28, 9, tzinfo=UTC).isoformat()
+    )
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     native_locale = wx.Locale(
@@ -58,7 +61,6 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
             dialog.trigger,
             dialog.interval,
             dialog.wall,
-            dialog.zone,
             dialog.after,
             dialog.profile_details,
             dialog.rules,
@@ -68,10 +70,20 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
             assert isinstance(siblings[siblings.index(control) - 1], wx.StaticText)
             assert control.GetName()
         assert not dialog.history.IsEditable()
+        assert not hasattr(dialog, "zone")
         assert not dialog.profile_details.IsEditable() and not dialog.rules.IsEditable()
         assert schedule.profile.source.path in dialog.profile_details.GetValue()
         assert schedule.profile.destination.path in dialog.profile_details.GetValue()
         assert dialog.rules.GetValue() and dialog.automatic.GetLabel()
+        if language == Language.GERMAN:
+            assert (
+                "Tägliche Zeitpläne verwenden die lokale Windows-Zeit."
+                in dialog.rules.GetValue()
+            )
+            assert "Nächster Termin (lokale Windows-Zeit):" in dialog.history.GetValue()
+        else:
+            assert "Daily schedules use local Windows time." in dialog.rules.GetValue()
+            assert "Next due (local Windows time):" in dialog.history.GetValue()
         expected = (
             "Übertragungen automatisch ohne &Rückfrage ausführen"
             if language == Language.GERMAN
@@ -83,23 +95,15 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         dialog.automatic.SetValue(True)
         dialog.trigger.SetSelection(list(Trigger).index(Trigger.DAILY))
         dialog.update()
-        assert (
-            dialog.wall.IsEnabled()
-            and dialog.zone.IsEnabled()
-            and not dialog.interval.IsEnabled()
-        )
-        dialog.zone.SetValue("Unknown/Zone")
+        assert dialog.wall.IsEnabled() and not dialog.interval.IsEnabled()
+        dialog.wall.SetValue("25:00")
         dialog.save()
         assert not submissions and dialog.status.text
-        dialog.zone.SetValue("Europe/Berlin")
         dialog.wall.SetValue("02:30")
         dialog.save()
         assert len(submissions) == 1
         assert submissions[0].automatic_run
-        assert (
-            submissions[0].timezone == "Europe/Berlin"
-            and submissions[0].local_time == "02:30"
-        )
+        assert submissions[0].local_time == "02:30"
         assert dialog.pending and not dialog.enabled.IsEnabled()
         dialog.cancel()
         assert dialog.pending
@@ -139,14 +143,12 @@ def test_missing_predecessor_is_not_replaced_by_first_available_profile(
         dialog.save()
         assert not submissions and dialog.status.text and not dialog.pending
         dialog.enabled.SetValue(False)
-        dialog.zone.SetValue("Invalid/edited-zone")
         dialog.wall.SetValue("invalid edited time")
         dialog.save()
         assert dialog.pending and len(submissions) == 1
         disabled = submissions[0][0]
         assert disabled.state == ScheduleState.DISABLED
         assert disabled.after_profile == missing
-        assert disabled.timezone == original.timezone
         assert disabled.local_time == original.local_time
     finally:
         dialog.Destroy()

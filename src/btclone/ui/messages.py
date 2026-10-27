@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.SCHEDULE_CLOCK: _(
+            "Windows local time settings could not be read. Check the Windows date and time settings, then try again. No transfer was started."
+        ),
         Issue.SCHEDULE_INPUT: _(
             "The schedule has a missing preceding profile or a circular event dependency. Choose an existing preceding profile and remove the cycle, then explicitly enable the schedule again. No transfer was started."
         ),

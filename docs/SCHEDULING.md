@@ -4,7 +4,7 @@ Select a transfer profile, then **Transfer > Schedule** (also right-click,
 Shift+F10 or Menu key). Enable one trigger:
 
 - Interval: one minute to one year, measured from actual dispatch.
-- Daily: `HH:MM` with an IANA zone, for example `Europe/Berlin` or `UTC`.
+- Daily: `HH:MM` in the local Windows time zone. There is no separate zone setting.
 - Windows login: also enable **Preferences > Start btClone at Windows login**.
 - After successful transfer: another saved profile; only newly completed real
   transfers trigger it, never previews or old history.
@@ -14,6 +14,13 @@ task/service runs jobs afterward. Busy time triggers wait. Event fan-out is seri
 with one coalescing slot per schedule: the latest pending event replaces earlier
 pending events. Restart discards pending events. Missed time periods cause at most
 one run. Spring clock gaps are skipped; repeated autumn times run once.
+Windows supplies the yearly rules, including its setting for disabled daylight
+saving time. Changes to the Windows time zone or DST setting recalculate the next
+future daily deadline on the next idle dispatch (also after restart), without
+launching an overdue deadline from the previous settings. Existing schedules
+retain their entered `HH:MM`, profile, state and automatic-execution consent;
+the retired zone and UTC deadline are replaced the same way. Interval, login and
+success-event triggers keep their existing semantics.
 
 Enable **Run transfers automatically without confirmation** to run the saved
 profile unattended. This covers COPY with overwrites, MOVE with removal from the
@@ -55,7 +62,7 @@ and transfer history. Interrupted metadata cleanup is reconciled on startup or
 the next idle dispatch. Removing an event's preceding profile pauses that event
 schedule; choose a new predecessor explicitly. An unavailable former predecessor
 is never silently replaced by the first profile in the dropdown. Next due times
-in the editor are explicitly shown in UTC.
+in the editor are shown in local Windows time.
 Disabling preserves the last saved rules and ignores edited trigger fields, so
 invalid draft input or a missing predecessor cannot prevent revoking automation.
 

@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-from test_scheduling import NOW, occurrence
+from test_scheduling import NOW, ZoneClock, occurrence
 from test_scheduling import schedule as schedule
 from test_transfers import run
 
@@ -16,6 +16,7 @@ from btclone.application.scheduling import Scheduler
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfers import TransferKind, TransferState
+from btclone.infrastructure.schedule_store import encode
 
 
 @pytest.fixture
@@ -52,6 +53,67 @@ def test_busy_does_not_claim(scheduler, schedule, guard):
         scheduler.suspended = True
     assert scheduler.tick(NOW + timedelta(days=2)) is None
     assert scheduler.store.history() == ()
+
+
+def test_daily_windows_zone_change_rebases_without_old_deadline_or_replay(
+    scheduler, schedule, monkeypatch
+):
+    clock = ZoneClock("UTC")
+    monkeypatch.setattr("btclone.application.scheduling.WindowsClock", lambda: clock)
+    scheduler.save(replace(schedule, trigger=Trigger.DAILY, local_time="12:00"), NOW)
+    assert scheduler.store.schedules()[0].next_at == "2026-10-27T12:00:00+00:00"
+    clock = ZoneClock("Europe/Berlin")
+    # Even an overdue old deadline cannot launch on a changed Windows clock.
+    later = NOW.replace(hour=13)
+    assert scheduler.tick(later) is None
+    saved = scheduler.store.schedules()[0]
+    assert saved.clock_key == clock.key
+    assert saved.next_at == "2026-10-28T11:00:00+00:00"
+    restarted = Scheduler(scheduler.transfers)
+    assert restarted.tick(later) is None
+    started = restarted.tick(NOW + timedelta(days=1, hours=1))
+    assert started
+    restarted.advance(replace(started, state=TransferState.SUCCEEDED, preview=False))
+    assert restarted.tick(NOW + timedelta(days=1, hours=1)) is None
+
+
+def test_legacy_daily_rebases_once_and_writes_new_format(
+    scheduler, schedule, monkeypatch
+):
+    monkeypatch.setattr("btclone.application.scheduling.WindowsClock", ZoneClock)
+    raw = json.loads(
+        encode(replace(schedule, trigger=Trigger.DAILY, next_at=NOW.isoformat()))
+    )
+    del raw["clock_key"]
+    raw["timezone"] = "UTC"
+    with scheduler.store.connect() as db:
+        db.execute("UPDATE schedules SET value=?", (json.dumps(raw),))
+    assert scheduler.tick(NOW) is None
+    saved = scheduler.store.schedules()[0]
+    assert saved.next_at == "2026-10-28T08:00:00+00:00"
+    assert saved.clock_key == "Europe/Berlin"
+    with scheduler.store.connect() as db:
+        assert "timezone" not in json.loads(
+            db.execute("SELECT value FROM schedules").fetchone()[0]
+        )
+
+
+def test_windows_clock_failure_never_launches_or_uses_utc(
+    scheduler, schedule, monkeypatch
+):
+    scheduler.store.save(
+        replace(schedule, trigger=Trigger.DAILY, next_at=NOW.isoformat())
+    )
+
+    def failed():
+        raise OperationError(Issue.SCHEDULE_CLOCK)
+
+    monkeypatch.setattr("btclone.application.scheduling.WindowsClock", failed)
+    with pytest.raises(OperationError, match="schedule_clock"):
+        scheduler.tick(NOW)
+    scheduler.transfers.preview.assert_not_called()
+    assert not scheduler.store.history()
+    assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
 
 
 def test_disabled_missing_deadline_and_duplicate_occurrence(scheduler, schedule):

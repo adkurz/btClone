@@ -6,6 +6,7 @@ from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -29,6 +30,23 @@ from btclone.infrastructure.schedule_store import (
 )
 
 NOW = datetime(2026, 10, 27, 10, tzinfo=UTC)
+
+
+class ZoneClock:
+    """Deterministic test-only replacement for the Windows clock snapshot."""
+
+    def __init__(self, key="Europe/Berlin"):
+        self.key = key
+        self.zone = ZoneInfo(key)
+
+    def local(self, value):
+        return value.astimezone(self.zone).replace(tzinfo=None)
+
+    def candidates(self, wall):
+        possible = {
+            wall.replace(tzinfo=self.zone, fold=f).astimezone(UTC) for f in (0, 1)
+        }
+        return tuple(sorted(t for t in possible if self.local(t) == wall))
 
 
 @pytest.fixture
@@ -78,7 +96,7 @@ def test_utc_rejects_naive_and_non_utc():
         {"local_time": "24:00"},
         {"local_time": "09:60"},
         {"local_time": "０９:００"},
-        {"timezone": "x" * 129},
+        {"clock_key": "x" * 129},
         {"after_profile": "invalid"},
         {"trigger": Trigger.SUCCESS},
         {"next_at": "invalid"},
@@ -129,23 +147,22 @@ def test_invalid_occurrence(schedule, values):
 
 
 def test_dst_gap_skipped_and_fold_occurs_once(schedule):
-    s = replace(
-        schedule, trigger=Trigger.DAILY, local_time="02:30", timezone="Europe/Berlin"
-    )
+    s = replace(schedule, trigger=Trigger.DAILY, local_time="02:30")
+    clock = ZoneClock()
     assert (
-        s.following(datetime(2026, 3, 28, 23, tzinfo=UTC))
+        s.following(datetime(2026, 3, 28, 23, tzinfo=UTC), clock)
         == "2026-03-30T00:30:00+00:00"
     )
     assert (
-        s.following(datetime(2026, 10, 24, 22, tzinfo=UTC))
+        s.following(datetime(2026, 10, 24, 22, tzinfo=UTC), clock)
         == "2026-10-25T00:30:00+00:00"
     )
     assert (
-        s.following(datetime(2026, 10, 25, 0, 31, tzinfo=UTC))
+        s.following(datetime(2026, 10, 25, 0, 31, tzinfo=UTC), clock)
         == "2026-10-26T01:30:00+00:00"
     )
     assert (
-        s.following(datetime(2026, 10, 25, 1, 15, tzinfo=UTC))
+        s.following(datetime(2026, 10, 25, 1, 15, tzinfo=UTC), clock)
         == "2026-10-26T01:30:00+00:00"
     )
 
@@ -153,9 +170,37 @@ def test_dst_gap_skipped_and_fold_occurs_once(schedule):
 def test_following_skips_missed_intervals_and_event_has_no_deadline(schedule):
     assert utc(schedule.following(NOW)) == NOW + timedelta(hours=1)
     assert replace(schedule, trigger=Trigger.LOGIN).following(NOW) == ""
-    daily = replace(schedule, trigger=Trigger.DAILY, timezone="UTC")
-    assert daily.following(NOW) == "2026-10-28T09:00:00+00:00"
-    assert daily.following(NOW.replace(hour=8)) == "2026-10-27T09:00:00+00:00"
+    daily = replace(schedule, trigger=Trigger.DAILY)
+    clock = ZoneClock("UTC")
+    assert daily.following(NOW, clock) == "2026-10-28T09:00:00+00:00"
+    assert daily.following(NOW.replace(hour=8), clock) == "2026-10-27T09:00:00+00:00"
+    with pytest.raises(ValueError, match="local clock"):
+        daily.following(NOW)
+    with pytest.raises(ValueError, match="aware"):
+        daily.following(NOW.replace(tzinfo=None), clock)
+
+
+@pytest.mark.parametrize("zone", ["UTC", "Europe/Berlin", "Pacific/Auckland"])
+@pytest.mark.parametrize("trigger", list(Trigger))
+def test_legacy_timezone_migration_preserves_rules_and_authority(
+    schedule, zone, trigger
+):
+    original = replace(
+        schedule,
+        trigger=trigger,
+        next_at=NOW.isoformat(),
+        after_profile=str(uuid4()),
+        automatic_run=True,
+    )
+    raw = json.loads(encode(original))
+    del raw["clock_key"]
+    raw["timezone"] = zone
+    migrated = schedule_from(json.dumps(raw))
+    assert migrated == replace(
+        original, next_at="" if trigger == Trigger.DAILY else original.next_at
+    )
+    assert "timezone" not in json.loads(encode(migrated))
+    assert schedule_from(encode(migrated)) == migrated
 
 
 def test_private_store_atomic_claim_collision_and_restart(workspace, schedule):
@@ -254,6 +299,21 @@ def test_unknown_zone_and_malformed_profile_rejected(schedule):
                 ),
             )
         )
+
+
+@pytest.mark.parametrize("bad", [None, 1, "x" * 129, "Unknown/Zone"])
+def test_malformed_legacy_timezone_rejected(schedule, bad):
+    raw = json.loads(encode(schedule))
+    raw["timezone"] = bad
+    with pytest.raises(OperationError, match="state_storage"):
+        schedule_from(json.dumps(raw))
+
+
+def test_legacy_daily_invalid_deadline_is_not_silently_repaired(schedule):
+    raw = json.loads(encode(replace(schedule, trigger=Trigger.DAILY)))
+    raw.update(timezone="UTC", next_at="invalid")
+    with pytest.raises(OperationError, match="state_storage"):
+        schedule_from(json.dumps(raw))
 
 
 @pytest.mark.parametrize(

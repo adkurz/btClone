@@ -39,6 +39,7 @@ class State(StrEnum):
 
 class Issue(StrEnum):
     SCHEDULE_INPUT = "schedule_input"
+    SCHEDULE_CLOCK = "schedule_clock"
     TRANSFER_INPUT = "transfer_input"
     TRANSFER_DEFAULTS = "transfer_defaults"
     TRANSFER_BUSY = "transfer_busy"

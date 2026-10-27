@@ -2,8 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, datetime
-from zoneinfo import ZoneInfoNotFoundError
+from datetime import datetime
 
 import wx
 import wx.lib.scrolledpanel as scrolled
@@ -83,10 +82,6 @@ class ScheduleDialog(wx.Dialog):
             _("Local t&ime (HH:MM)"),
             lambda: wx.TextCtrl(panel, value=schedule.local_time),
         )
-        self.zone = field(
-            _("Time &zone (IANA, for example Europe/Berlin or UTC)"),
-            lambda: wx.TextCtrl(panel, value=schedule.timezone),
-        )
         self.predecessors = [
             p for p in profiles if p.profile_id != schedule.schedule_id
         ]
@@ -125,7 +120,7 @@ class ScheduleDialog(wx.Dialog):
             lambda: wx.TextCtrl(
                 panel,
                 value=_(
-                    "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run. Without automatic execution, each run waits for your review.\n\nbtClone must stay running, including in the notification area. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Login requires Windows login startup. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
+                    "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run. Without automatic execution, each run waits for your review.\n\nDaily schedules use local Windows time. btClone must stay running, including in the notification area. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Login requires Windows login startup. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
                 ),
                 style=wx.TE_MULTILINE | wx.TE_READONLY,
             ),
@@ -133,7 +128,7 @@ class ScheduleDialog(wx.Dialog):
         self.rules.SetMinSize(self.FromDIP((-1, 160)))
         details = state_text(schedule.state, _) + "\n" + issue_text(schedule.issue, _)
         if schedule.next_at:
-            details += "\n" + _("Next due (UTC): %(time)s") % {
+            details += "\n" + _("Next due (local Windows time): %(time)s") % {
                 "time": translation.time(datetime.fromisoformat(schedule.next_at))
             }
         for item in history:
@@ -183,8 +178,7 @@ class ScheduleDialog(wx.Dialog):
     def update(self, event: wx.Event | None = None) -> None:
         trigger = list(Trigger)[self.trigger.GetSelection()]
         self.interval.Enable(not self.pending and trigger == Trigger.INTERVAL)
-        for control in (self.wall, self.zone):
-            control.Enable(not self.pending and trigger == Trigger.DAILY)
+        self.wall.Enable(not self.pending and trigger == Trigger.DAILY)
         self.after.Enable(not self.pending and trigger == Trigger.SUCCESS)
         for control in (self.enabled, self.trigger, self.automatic):
             control.Enable(not self.pending)
@@ -216,7 +210,6 @@ class ScheduleDialog(wx.Dialog):
                 trigger=list(Trigger)[self.trigger.GetSelection()],
                 interval_s=self.interval.GetValue() * 60,
                 local_time=self.wall.GetValue(),
-                timezone=self.zone.GetValue(),
                 after_profile=self.predecessors[selection].profile_id
                 if selection >= 0
                 else "",
@@ -225,11 +218,10 @@ class ScheduleDialog(wx.Dialog):
                 next_at="",
                 issue=Issue.NONE,
             )
-            result.following(datetime.now(UTC))
-        except ValueError, ZoneInfoNotFoundError:
+        except ValueError:
             self.status.set_text(
                 self._(
-                    "Enter a valid trigger, interval, time zone and time. Event schedules need a different preceding profile."
+                    "Enter a valid trigger, interval and time. Event schedules need a different preceding profile."
                 )
             )
             return
