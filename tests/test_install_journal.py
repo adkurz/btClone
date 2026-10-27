@@ -3,14 +3,13 @@
 import os
 from dataclasses import replace
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
-from btclone.domain.installation import Dependency, InstallRecord, Offer, Stage
+from btclone.domain.installation import Dependency, InstallRecord, InstallRun, Stage
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.installation_files import InstallationFiles
 from btclone.infrastructure.installation_store import InstallationStore
-from btclone.infrastructure.manifest import approved_artifacts
 from btclone.infrastructure.owned_files import (
     dispose_leaf,
     held_directory,
@@ -20,20 +19,27 @@ from btclone.infrastructure.settings import SqliteSettings
 
 
 def setup(workspace):
+    """Write a legacy journal fixture without an installer or installation files."""
     store = InstallationStore(workspace)
-    files = InstallationFiles(workspace, workspace / "programs")
-    artifact = approved_artifacts()[Dependency.RCLONE]
-    run = files.prepare(
-        Offer(artifact, str(files.destination(artifact.version) / "rclone.exe"))
+    directory = workspace / "legacy-staging" / str(uuid4())
+    directory.mkdir(parents=True)
+    destination = workspace / "programs/rclone.exe"
+    destination.parent.mkdir()
+    run = InstallRun(
+        str(uuid4()),
+        Dependency.RCLONE,
+        Stage.CHECKING,
+        str(directory),
+        str(destination),
     )
     store.save_run(run)
-    return store, files, run
+    return store, None, run
 
 
 def test_journal_serializes_runs_and_does_not_migrate_preferences(workspace):
     preferences = SqliteSettings(workspace)
     before = preferences.path.read_bytes()
-    store, files, run = setup(workspace)
+    store, _, run = setup(workspace)
     assert InstallationStore(workspace).runs() == (run,)
     second = replace(run, id="other-run")
     with pytest.raises(OperationError) as failure:
@@ -47,36 +53,10 @@ def test_journal_serializes_runs_and_does_not_migrate_preferences(workspace):
     store.finish(replace(run, stage=Stage.READY), record)
     assert store.runs() == () and store.records() == (record,)
     assert preferences.path.read_bytes() == before
-    files.cleanup(run)
-
-
-def test_cleanup_rejects_unknown_files_and_destination_substitution(workspace):
-    store, files, run = setup(workspace)
-    directory = Path(run.directory)
-    unknown = directory / "user-data"
-    unknown.write_bytes(b"preserve")
-    with pytest.raises(OperationError):
-        files.cleanup(run)
-    assert unknown.read_bytes() == b"preserve"
-    with pytest.raises(OperationError):
-        files.cleanup(replace(run, directory=str(workspace)))
-    assert store.runs() == (run,)
-
-
-def test_cleanup_deletes_only_fixed_opened_leaves(workspace):
-    _, files, run = setup(workspace)
-    directory = Path(run.directory)
-    (directory / "artifact.part").write_bytes(b"partial")
-    committed = Path(run.destination).parent
-    committed.mkdir()
-    (committed / "keep.txt").write_bytes(b"external")
-    files.cleanup(run)
-    assert not directory.exists()
-    assert (committed / "keep.txt").read_bytes() == b"external"
 
 
 def test_held_handles_reject_replacement_hardlinks_and_nonempty_delete(workspace):
-    _, files, run = setup(workspace)
+    _, _, run = setup(workspace)
     directory = Path(run.directory)
     target = directory / "artifact.bin"
     target.write_bytes(b"original")
@@ -106,3 +86,49 @@ def test_finish_missing_run_rolls_back_record(workspace):
     with pytest.raises(OperationError):
         store.finish(replace(run, id="missing"), record)
     assert store.records() == ()
+
+
+@pytest.mark.integration
+def test_legacy_discovery_preserves_pending_runs_and_executable(
+    workspace, external_rclone, monkeypatch
+):
+    import shutil
+    import threading
+
+    from btclone.infrastructure.dependencies import WindowsDependencies
+
+    store, _, run = setup(workspace)
+    executable = Path(run.destination)
+    shutil.copyfile(external_rclone, executable)
+    record = InstallRecord(
+        Dependency.RCLONE, "legacy-version", str(executable), "app_assisted", "a" * 64
+    )
+    store.finish(replace(run, stage=Stage.READY), record)
+    pending = replace(run, id=str(uuid4()), stage=Stage.UNKNOWN)
+    store.save_run(pending)
+    marker = Path(run.directory) / "keep-staging"
+    marker.write_bytes(b"retained installer evidence")
+    before = store.path.read_bytes()
+    stat = executable.stat()
+    legacy = InstallationStore(workspace, read_only=True)
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
+    )
+    probe = WindowsDependencies(threading.Event(), legacy)
+    assert probe.candidates() == (str(executable),)
+    assert probe.rclone(str(executable)).state.value == "ready"
+    assert legacy.runs() == (pending,)
+    assert store.path.read_bytes() == before
+    assert executable.stat().st_mtime_ns == stat.st_mtime_ns
+    assert marker.read_bytes() == b"retained installer evidence"
+    with pytest.raises(OperationError, match="state_storage"):
+        legacy.save_run(replace(pending, stage=Stage.READY))
+    assert store.path.read_bytes() == before
+
+
+def test_readonly_legacy_store_never_creates_a_database(workspace):
+    workspace.mkdir(parents=True)
+    with pytest.raises(OperationError, match="state_storage"):
+        InstallationStore(workspace, read_only=True)
+    assert not (workspace / "dependency-installations.sqlite3").exists()

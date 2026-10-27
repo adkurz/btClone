@@ -1,5 +1,67 @@
 # Verification
 
+## Dependency detection only
+
+The 2026-10-27 focused change removes all product rclone/WinFsp installation,
+update/maintenance/rollback actions and installer helpers. The scope is detection,
+validation, selection of an existing rclone, native file browsing and rechecking.
+Legacy installation records are read-only discovery hints. Regression tests cover
+multiple actual executables, selection/restart, invalid/missing candidates,
+file-picker cancellation and focus in English/German, unknown legacy installer
+runs/staging preservation, fresh startup without installation databases, removed
+CLI helper flags, unchanged boot observation and configuration workflows.
+The native tests inject only file-picker choices and keep the actual worker,
+settings, file validation and external rclone. No dependency installer is run.
+
+Commands:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-dependency-host-final'
+uv run --locked python scripts/check.py --quick --tests tests/test_dependencies.py tests/test_services.py tests/test_native.py tests/test_ui_layout.py tests/test_entrypoint.py tests/test_install_journal.py tests/test_logon.py tests/test_config_native.py
+uv run --locked python scripts/package.py --output-dir "$PWD/dist/dependency-detection-20261027"
+uv run --locked python scripts/package.py --check-only "$PWD/dist/dependency-detection-20261027/btClone"
+uv run --locked python scripts/verify_config_package.py --package "$PWD/dist/dependency-detection-20261027/btClone"
+git diff --check
+```
+
+The final quick stage passed **2,051 fast tests**, Ruff lint/format, strict Pyright,
+compatibility policy and validation/compilation of **801** active German messages.
+All **57 selected cases passed** (106.32 seconds), including
+real rclone/WinFsp, both-language native selection and configuration/protection
+flows, restart and legacy-evidence preservation. Bandit reported zero medium/high
+findings (14 low). A final Ruff lint/format and catalog check also passed after
+a test-format-only cleanup.
+An initial quick run exposed two outdated package-fixture file-count expectations:
+removing the installation-source manifest reduces those counts by one. Corrected
+expectations preserve all package resource, hash and forbidden-payload checks.
+The initial restricted run was stopped after sandbox file-access/hardlink failures;
+actual Windows checks use local host rights and disposable repository test paths.
+
+A fresh **1,990-file onedir and verified portable ZIP** was built without `--smoke`.
+Separate targeted package checks passed English/German startup/discovery with an
+empty PATH, no new installation database or staging, no installer Activity, and
+module-archive inspection: all 17 removed installer/developer-fixture modules are
+absent while the encrypted password helper and boot-observation module remain.
+No installer/source manifest is included. The unchanged
+`verify_config_package.py` also passed with real rclone 1.75.2: four plaintext and
+four encrypted starts, four metadata probes and four identity restarts, private
+helper delivery and cross-identity routing, rejection of a deleted credential,
+and the unlock-secret disk scan. Only this run's isolated credential references
+were created and cleaned. Evidence:
+`target/dependency-detection-check-final.log`,
+`target/dependency-detection-package.log`,
+`target/dependency-detection-package-smoke.json`,
+`target/dependency-detection-package-config.log`,
+`target/phase3-package-3b91719f-3e93-4c6a-b005-ef23fdae6231/package-config-evidence.json` and
+`dist/dependency-detection-20261027/package-evidence.json`.
+
+The unchanged full coverage/dependency-audit gate, full packaged release probes,
+physical NVDA/JAWS, scaling/high contrast, actual Windows login and clean-machine
+portable acceptance were not rerun for this focused removal. Historical installer/
+UAC/driver/reboot acceptance is outside the revised product scope. Phase 10 remains
+**Implementation complete — acceptance pending**. No commit or publication.
+
 ## Unattended schedule execution
 
 The 2026-10-27 focused change replaces additions-only consent with automatic

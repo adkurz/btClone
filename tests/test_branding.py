@@ -13,7 +13,6 @@ from btclone.domain.configuration import CredentialReference
 from btclone.domain.models import Issue, Language, OperationError
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
-from btclone.infrastructure.installation_files import InstallationFiles
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.paths import application_directory, prepare_directory
 
@@ -108,18 +107,6 @@ def test_product_vault_references_survive_repository_round_trip(workspace, monke
     assert CredentialReference.new(
         reference.config_id, service.namespace
     ).service.startswith("btClone/config/")
-
-
-def test_dependency_root_uses_product_name(workspace, monkeypatch):
-    prepare_directory(workspace)
-    monkeypatch.setattr(
-        "btclone.infrastructure.installation_files.state_directory",
-        lambda: workspace / "btClone",
-    )
-    files = InstallationFiles(workspace)
-    assert files.program_root == workspace / "Programs/btCloneDependencies"
-    assert files.destination("1.75.2") == files.program_root / "rclone/1.75.2"
-    assert not files.program_root.exists()
 
 
 def test_windows_version_resource_names():

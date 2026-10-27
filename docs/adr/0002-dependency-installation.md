@@ -1,92 +1,37 @@
-# 0002: Verified external dependency installation
+# 0002: External dependency detection and selection
 
-Status: Accepted implementation decision. Date: 2026-10-13. Phase: 2.
+Status: Accepted scope revision. Date: 2026-10-27. Phases: 1, 2, 10.
+Supersedes the 2026-10-13 assisted-installation decision at this path.
 
 ## Decision
 
-Keep dependency installation explicit and independent of configuration/settings.
-An immutable consent offer contains the reviewed version, HTTPS URL, hash and
-destination. Runtime never fetches a latest version or new trust policy.
-`resources/dependency_sources.json` records the reviewed artifacts and provenance.
-Rclone hashes originate from upstream signed checksums; GPG is a maintenance
-tool, not a runtime prerequisite. WinFsp additionally requires native Windows
-trust, the exact reviewed publisher and SHA-256 of the leaf certificate.
+At the user's request, btClone only detects external rclone and WinFsp. Keep
+safe PATH/registry/legacy-record discovery, validation, explicit selection of a
+detected rclone installation, browsing for an existing executable, and rechecking.
+The native selector retains labelled paths/versions/states, selectable Details,
+keyboard/context actions and focus restoration in English and German.
 
-Use a single bounded worker, streamed 64 KiB chunks, exact approved byte limits,
-5-second socket/connect timeouts, a 180-second download deadline and constrained
-redirects. TLS is required. Disable environment proxies/TLS overrides; do not
-fall back to an unsigned hash, other host, different version or weaker verifier.
-Verify every ZIP entry before extraction: fixed reviewed members, bounds,
-Windows aliases/ADS, traversal, encryption, case duplicates and links. Files are
-created exclusively, flushed and fsynced. CRC/read failures are real failures.
+Remove installation/download consent and progress, installer workers and launch
+helpers, MSI/UAC execution, rclone update/rollback and WinFsp maintenance actions.
+Missing dependencies require external setup followed by Check again. Help retains
+official instructions. Missing WinFsp blocks mounting only; a detected runtime is
+not proof of mount readiness. All normal app/rclone operations stay unelevated.
 
-Install rclone under the user's separate local Programs hierarchy. Probe the
-private candidate's real PE/version/hash, persist commit intent, then rename the
-directory without overwriting an existing destination. Re-probe before reporting
-success. Record app-assisted external ownership; explicit user selection remains
-a separate existing PreferencesService operation. Existing/manual/package-manager
-installations block assisted installation and remain their owner's responsibility.
+Preserve selected executables, configurations, credentials, caches, legacy
+journals and staging. Open an existing installation journal read-only for rclone
+path hints; create no journal on a fresh start, resume no old operation and perform
+no installer reconciliation/cleanup. Every hinted executable still passes normal
+validation and must be explicitly selected. No global PATH changes or bundling.
 
-WinFsp uses the official MSI with full UI and normal UAC. Validate hash, MSI
-format and WinVerifyTrust first. Trust uses chain revocation excluding the root;
-the normal Windows Authenticode timestamp policy applies. Do not disable
-revocation, accept expired untimestamped signatures or claim offline trust.
-Bound native trust to 30 seconds in a no-GUI child; failure blocks execution.
-Keep the MSI and its ancestors held against replacement through launch/wait.
+Reviewed download/hash/archive/trust utilities retained for developer fixtures
+are not product installation paths and are absent from the portable runtime.
+Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md
+keeps its date and original scope. Installer/UAC/reboot acceptance is no longer
+required by this product; current discovery/selection, packaged keyboard/NVDA,
+clean-machine and actual mount checks remain required.
 
-An unelevated no-GUI launch helper initializes COM and calls ShellExecuteExW
-`runas` for the absolute **system** msiexec with `/i <held-MSI> /norestart`.
-It writes exact PID/creation time to the independent journal after launch and
-waits at most 20 minutes. The parent bounds the entire UAC/helper operation to
-1,210 seconds. Parent cancellation kills only its helper; it never terminates
-Windows Installer. A detached/timed-out launch becomes unknown, not cancelled.
-Once installation begins, the original installer owns Cancel and license review.
-Only exit 0/3010 plus exact runtime re-detection establish success; 3010 retains
-restart-required evidence. 1602 is actual installer cancellation. Unexpected
-restart code 1641 and missing/changed runtime retain uncertainty.
+## Verification
 
-Store nonsecret ownership and runs in a separate SQLite database with application
-ID/schema version, synchronous transactions and one nonterminal operation. Keep
-unknown operations and bound terminal history to 100 entries. Never migrate or
-restore preferences/configurations as part of installation. After a crash,
-reconcile exact rclone destination/hash or original MSI PID/creation/boot state;
-do not repeat installation. A proven reboot and exact WinFsp runtime resolve an
-unknown launch; confirmed absence after reboot resolves it as failure. Missing
-authority preserves evidence and keeps new installation blocked.
-
-Use native held ancestor/target handles throughout installation and cleanup.
-Attribute-only directory handles do not block Windows renames; include
-FILE_LIST_DIRECTORY. Cleanup accepts only this run's fixed UUID directories and
-known leaves, deletes opened identities and refuses links/hardlinks/unknown files.
-No recursive cleanup, committed-program deletion, shared WinFsp uninstall or PATH
-modification is implemented.
-
-## Consequences and evidence
-
-Native literal English messages/German translations cover consent, progress,
-errors, repair and restart. Native labels precede inputs; ordinary status is
-wrapping native static text with selectable evidence available through Details,
-and background updates never steal focus. Startup opens the selector only for an
-absent choice or failed saved-executable revalidation; valid choices are checked
-in the background. Missing WinFsp alone does not open it. The dialog remains
-available through Tools; see [UI refinement](../UI_LAYOUT.md).
-Byte counts are actual measurements, and an
-unknown total stays unknown. MSI is an independently accessible external UI;
-its acceptance must be checked directly, including UAC and license review.
-
-Real HTTPS downloads, native trust, isolated rclone extraction/commit/probing,
-native controls and windowed packaged helper validation ran. Full MSI/driver/
-UAC/reboot and screen-reader acceptance require disposable Windows environments
-and remain pending; see [validation](../PHASE2_VALIDATION.md).
-
-Subsequent close-out: the user accepted accessibility and explicitly deferred
-the disposable installer/UAC/reboot acceptance because no VM is available.
-Both implementation phases are complete under that agreed scope; deferred tests
-remain unverified. See [current completion](../PHASE1_2_COMPLETION.md).
-
-Primary references: [rclone release signing](https://rclone.org/release_signing/),
-[WinFsp reviewed release](https://github.com/winfsp/winfsp/releases/tag/v2.1),
-[WinVerifyTrust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust),
-[ShellExecuteExW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shellexecuteexw),
-[COM initialization](https://learn.microsoft.com/en-us/windows/win32/learnwin32/initializing-the-com-library),
-[Windows Installer options](https://learn.microsoft.com/en-us/windows/win32/msi/standard-installer-command-line-options).
+See [current testing](../TESTING.md#dependency-detection-only) and
+[phase status](../PHASE_STATUS.md). No historical installer or package pass
+certifies the revised application.

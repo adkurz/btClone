@@ -1,20 +1,12 @@
-"""No-GUI helper dispatch and installer intent are validated before execution."""
+"""Password-helper dispatch and developer-only read-only trust verification."""
 
 import ctypes as c
-from contextlib import nullcontext
 from ctypes import wintypes as w
-from dataclasses import replace
-from pathlib import Path
 
 import pytest
 from native_faults import library
 
-from btclone import main, msi_helper, trust_helper
-from btclone.domain.installation import Dependency, Offer, Stage
-from btclone.domain.models import Issue
-from btclone.infrastructure.installation_files import InstallationFiles
-from btclone.infrastructure.installation_store import InstallationStore
-from btclone.infrastructure.manifest import approved_artifacts
+from btclone import main, trust_helper
 
 
 @pytest.mark.parametrize("fault", ["verify", "write", "short", "success"])
@@ -47,66 +39,6 @@ def test_trust_helper_redacted_failure_and_complete_pipe_delivery(monkeypatch, f
 
 
 @pytest.mark.parametrize(
-    "fault",
-    ["invalid_id", "wrong_stage", "bad_hash", "missing_process_identity", "success"],
-)
-def test_msi_helper_requires_exact_durable_launch_intent(workspace, monkeypatch, fault):
-    store = InstallationStore(workspace)
-    files = InstallationFiles(workspace, workspace / "programs")
-    run = files.prepare(
-        Offer(approved_artifacts()[Dependency.WINFSP], "Windows Installer")
-    )
-    run = replace(
-        run,
-        stage=Stage.CHECKING if fault == "wrong_stage" else Stage.INSTALLING,
-        boot="observed-test-boot",
-    )
-    store.save_run(run)
-    artifact = Path(run.directory) / "artifact.bin"
-    artifact.write_bytes(b"fixture-not-an-installer")
-    results, launched = [], []
-    monkeypatch.setattr(
-        msi_helper, "write_result", lambda result: results.append(result) or 0
-    )
-    monkeypatch.setattr(msi_helper, "shell_apartment", lambda: nullcontext())
-    if fault != "bad_hash":
-        monkeypatch.setattr(msi_helper, "verify_hash", lambda *args: None)
-
-    def launch(path, started, *args):
-        launched.append(path)
-        started(
-            0 if fault == "missing_process_identity" else 77,
-            "" if fault == "missing_process_identity" else "observed-creation",
-        )
-        assert InstallationStore(workspace).runs()[0].pid == 77
-        return 3010
-
-    monkeypatch.setattr(msi_helper, "launch_msi", launch)
-    assert (
-        msi_helper.main(
-            str(workspace),
-            "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA" if fault == "invalid_id" else run.id,
-        )
-        == 0
-    )
-    if fault == "success":
-        assert results == [{"code": 3010}]
-        assert store.runs()[0].pid == 77
-    else:
-        issue = (
-            Issue.HASH
-            if fault == "bad_hash"
-            else Issue.OUTCOME_UNKNOWN
-            if fault == "missing_process_identity"
-            else Issue.INSTALLER
-        )
-        assert results == [{"issue": issue.value}]
-        assert store.runs()[0] == run
-    assert bool(launched) == (fault in {"success", "missing_process_identity"})
-    assert artifact.read_bytes() == b"fixture-not-an-installer"
-
-
-@pytest.mark.parametrize(
     "flag,arguments,module",
     [
         (
@@ -114,8 +46,6 @@ def test_msi_helper_requires_exact_durable_launch_intent(workspace, monkeypatch,
             ["id", "new", "old", "generation", "namespace", "state"],
             "password_helper",
         ),
-        ("--verify-installer", ["C:/fixture.msi"], "trust_helper"),
-        ("--launch-installer", ["C:/fixture-state", "id"], "msi_helper"),
         ("--verify-configuration", ["C:/fixture-state"], "config_verification"),
     ],
 )
@@ -171,3 +101,20 @@ def test_source_trust_helper_entrypoint_writes_only_pipe_result(monkeypatch):
         runpy.run_module("btclone.trust_helper", run_name="__main__")
     assert result.value.code == 0
     assert b'"status": -1' in writes[0]
+
+
+@pytest.mark.parametrize(
+    "flag,args",
+    [
+        ("--launch-installer", ["C:/fixture-state", "id"]),
+        ("--verify-installer", ["C:/fixture.msi"]),
+    ],
+)
+def test_removed_installer_flags_fail_before_application_start(monkeypatch, flag, args):
+    monkeypatch.setattr("sys.argv", ["btclone", flag, *args])
+    monkeypatch.setattr(
+        main.wx, "App", lambda *args: pytest.fail("Unexpected GUI start")
+    )
+    with pytest.raises(SystemExit) as failure:
+        main.main()
+    assert failure.value.code == 2

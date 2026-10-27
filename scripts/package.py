@@ -64,11 +64,18 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--exclude-module=keyring.backends.kwallet",
         "--exclude-module=keyring.backends.libsecret",
         "--exclude-module=keyring.backends.SecretService",
+        # Reviewed artifact tooling is for local fixtures only. The application
+        # detects/selects existing dependencies and never downloads or installs.
+        "--exclude-module=btclone.infrastructure.download",
+        "--exclude-module=btclone.infrastructure.archives",
+        "--exclude-module=btclone.infrastructure.manifest",
+        "--exclude-module=btclone.infrastructure.installer_trust",
+        "--exclude-module=btclone.infrastructure.windows_trust",
+        "--exclude-module=btclone.trust_helper",
         "--collect-data=babel",
         "--collect-data=wx",
         "--collect-data=tzdata",
         f"--add-data={ROOT / 'src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo'}:btclone/resources/locale/de/LC_MESSAGES",
-        f"--add-data={ROOT / 'src/btclone/resources/dependency_sources.json'}:btclone/resources",
         str(ROOT / "src/btclone/__main__.py"),
     ]
 
@@ -102,7 +109,6 @@ def check_artifact(
         directory / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         directory / "_internal/python315.dll",
         directory / "_internal/base_library.zip",
-        directory / "_internal/btclone/resources/dependency_sources.json",
         directory / "_internal/win32/win32cred.pyd",
         directory / "_internal/wx/_core.cp315-win_amd64.pyd",
         directory / "compatibility/rclone.json",

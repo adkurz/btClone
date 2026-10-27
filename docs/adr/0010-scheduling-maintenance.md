@@ -101,7 +101,7 @@ API contract reference: [official rclone RC documentation](https://rclone.org/rc
 Native Transfer menu and row context menu expose Schedule, with persistent labels,
 validation, pending-save exclusion, cancellation without writes and selectable
 history. The table exposes schedule state without modals. Mount menus expose VFS
-diagnosis/forget; Tools exposes maintenance/rollback. Notification preferences are
+diagnosis/forget; Tools exposes dependency detection and existing-rclone selection. Notification preferences are
 errors (default), completion and errors, or quiet (status/history only). Quiet
 suppresses automated transfer modals, never explicit validation/consent. Completion
 uses status and the native tray balloon where available, limited by a monotonic
@@ -111,22 +111,11 @@ together. Automated native tests do not establish physical screen-reader accepta
 
 ## Maintenance and portable upgrades
 
-Only a recorded app-assisted rclone in its exact owned version directory is an
-automatic maintenance target. The explicit reviewed manifest offer must be newer.
-Normal missing-dependency preflight remains unchanged. User/package-manager copies
-and WinFsp are never overwritten. Install the checked archive into a fresh version
-directory through existing download/hash/archive/probe/journal code; retain the
-old copy. Private independent `maintenance.sqlite3` records intent before install.
-
-Before selection, probe real mount/RC/copy APIs, read the current configuration
-through authenticated RC with its encrypted-only helper, and reject changed default
-discovery/revisions. Source bindings, profiles, backups and credentials remain.
-Failures retain the original selection, side-by-side copies and interrupted install
-journals. Nothing repeats automatically. Explicit rollback verifies the old owned
-path/hash and current config compatibility; a different current selection blocks it.
-Rollback changes selection, not cloud/config contents. No cleanup deletes old
-executables, drivers, credentials or caches. WinFsp repair/update stays with its
-external owner, with closed-writer/UAC/reboot/post-install guidance.
+Dependency installation, updates, repair and maintenance/rollback were removed
+from product scope on 2026-10-27; see ADR 0002. Only detection, rechecking and
+explicit existing-executable selection remain. Existing binaries, journals and
+staging are preserved; installation work is never resumed. Historical both-mode
+maintenance results in Phase 10 validation describe the previous implementation.
 
 Portable upgrade uses a new folder and existing state/config/cache locations,
 preserving stable identities. Only preferences migrate: a private original backup

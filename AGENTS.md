@@ -47,8 +47,8 @@ Use standard native wx controls, dialogs, menus, and file pickers. Do not replac
 ## 6. External rclone and WinFsp
 
 - Never bundle rclone or WinFsp in application artifacts. Discover and validate an existing compatible rclone executable, support manual selection, and use its confirmed absolute path. Revalidate executable changes without silently switching versions or disrupting existing mounts.
-- When missing, offer genuine consent-based installation, retry/selection, and cancellation as specified in the plan. Verify approved downloads, hashes, archive paths, and installer trust before execution; verify installation afterward. Do not silently update existing installations or modify global `PATH`.
-- Detect WinFsp separately. Its absence blocks mounting, not configuration management or non-mount transfers. Keep the app and rclone unelevated; elevate only the authorized external installer when required. Preserve externally owned installations during cleanup and uninstall.
+- Only detect dependencies and offer selection of detected rclone installations, browsing for an existing rclone executable, and rechecking. Dependencies are installed and maintained outside btClone. Do not implement dependency downloads, installation, update, repair, rollback, installer elevation, or global `PATH` changes. Preserve old binaries and installation evidence; legacy records are discovery hints only, never resumed installer work.
+- Detect WinFsp separately. Its absence blocks mounting, not configuration management or non-mount transfers. Keep the app and rclone unelevated; never launch or elevate an external installer. Preserve externally owned installations during cleanup and uninstall.
 
 ## 7. Existing configuration files and source identity
 
@@ -91,7 +91,7 @@ Use the repository's documented commands and locked environment. Run relevant Ru
 
 - For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection and English/German cases; see `docs/TESTING.md`. Run the unchanged full `scripts/check.py` gate for final phase/release evidence, broad refactors, or changes whose impact cannot be bounded. Quick results do not establish full coverage, dependency-audit, package, or manual acceptance.
 
-- Add regression and negative-path tests with each functional change. Use disposable files, isolated credential namespaces, and test backends, never production configurations or cloud data. Dependency/driver installation tests need disposable Windows environments.
+- Add regression and negative-path tests with each functional change. Use disposable files, isolated credential namespaces, and test backends, never production configurations or cloud data. Dependency/driver installation is outside product scope; test detection/selection without modifying existing components.
 - From Phase 3 onward, cover applicable source modes and both protection modes, including direct-use preservation, external changes, missing credentials, and plaintext operation without keyring. Every phase requires real integration evidence appropriate to its scope, not only mocks.
 - Record actual checks separately from unrun Windows, NVDA/JAWS, live-account, and packaging checks. Missing environments do not excuse fake implementations. Use `Implementation complete — acceptance pending` only when implementation is complete but required acceptance remains unverified. Known security, data-loss, or critical accessibility defects block acceptance.
 - Update `CHANGELOG.md`, phase status, relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.

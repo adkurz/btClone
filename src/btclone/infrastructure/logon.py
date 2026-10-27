@@ -8,7 +8,7 @@ import win32con
 import win32security
 
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.msi import boot_identity
+from btclone.infrastructure.windows_boot import boot_identity
 
 
 def logon_identity(cancel: threading.Event | None = None) -> str:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 15:55+0100\n"
+"POT-Creation-Date: 2026-10-27 20:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,17 +17,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:202 ui/controller.py:629 ui/transfer_form.py:289
+#: main.py:182 ui/controller.py:604 ui/transfer_form.py:289
 msgid "Error"
 msgstr ""
 
-#: main.py:205
+#: main.py:185
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
 msgstr ""
 
-#: main.py:207 ui/controller.py:632 ui/transfer_form.py:292
+#: main.py:187 ui/controller.py:607 ui/transfer_form.py:292
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -338,7 +338,7 @@ msgstr ""
 msgid "Backend"
 msgstr ""
 
-#: ui/config_dialog.py:111 ui/dependencies_dialog.py:62
+#: ui/config_dialog.py:111 ui/dependencies_dialog.py:53
 msgid "&Close"
 msgstr ""
 
@@ -582,56 +582,58 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:236 ui/desktop.py:253
+#: ui/controller.py:221 ui/desktop.py:253
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:357 ui/controller.py:376 ui/frame.py:151
+#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:148
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:480
+#: ui/controller.py:456
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:514
+#: ui/controller.py:489
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:537
+#: ui/controller.py:512
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:538
+#: ui/controller.py:513
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:557
+#: ui/controller.py:532
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:558
+#: ui/controller.py:533
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:631 ui/transfer_form.py:291
+#: ui/controller.py:606 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:652
+#: ui/controller.py:627
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:654
+#: ui/controller.py:629
 msgid ""
-"Use Tools > Installations to select rclone or install missing "
-"dependencies. Installation details are available from the overview. Use "
-"Preferences to save the interface language. Activity keeps recent results"
-" and errors."
+"Use Tools > Installations to select an existing rclone installation, "
+"browse for rclone.exe, or check dependencies again. WinFsp is detected "
+"separately and is required only for mounting. Install dependencies "
+"outside btClone. Installation details are available from the overview. "
+"Use Preferences to save the interface language. Activity keeps recent "
+"results and errors."
 msgstr ""
 
-#: ui/controller.py:657
+#: ui/controller.py:632
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -641,11 +643,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:659 ui/preferences_dialog.py:40
+#: ui/controller.py:634 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:688
+#: ui/controller.py:661
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -715,98 +717,14 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:176
+#: ui/dependencies_dialog.py:44 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:46
-msgid "WinFsp is required only for mounting."
-msgstr ""
-
-#: ui/dependencies_dialog.py:50
-msgid "Install rclone..."
-msgstr ""
-
-#: ui/dependencies_dialog.py:51
-msgid "Install WinFsp..."
-msgstr ""
-
-#: ui/dependencies_dialog.py:52
-msgid "Cancel download"
-msgstr ""
-
-#: ui/dependency_maintenance.py:85
-#, python-format
+#: ui/dependencies_dialog.py:49
 msgid ""
-"Rclone %(version)s is selected after compatibility checks. The previous "
-"version is retained for rollback."
-msgstr ""
-
-#: ui/dependency_maintenance.py:94
-msgid "Maintain app-assisted rclone"
-msgstr ""
-
-#: ui/dependency_maintenance.py:96
-#, python-format
-msgid ""
-"Install the reviewed rclone %(version)s in a separate directory and "
-"select it after compatibility checks?\n"
-"\n"
-"Current executable: %(old)s\n"
-"New executable: %(new)s\n"
-"Download: %(url)s\n"
-"SHA-256: %(hash)s\n"
-"\n"
-"Stop all workloads first. The previous version remains available for "
-"explicit rollback. External configurations, caches, passwords and user-"
-"owned installations are preserved. No global PATH change is made."
-msgstr ""
-
-#: ui/dependency_maintenance.py:165
-msgid "Rclone maintenance"
-msgstr ""
-
-#: ui/dependency_maintenance.py:167
-msgid ""
-"No newer approved update is available for the selected app-assisted "
-"installation, or this installation belongs to another owner. User-"
-"selected and package-manager installations must be updated by their "
-"owner. Recheck the installation or choose an existing executable "
-"explicitly."
-msgstr ""
-
-#: ui/dependency_maintenance.py:184 ui/dependency_maintenance.py:191
-msgid "Rclone rollback"
-msgstr ""
-
-#: ui/dependency_maintenance.py:186
-msgid "No application-managed maintenance transaction is recorded."
-msgstr ""
-
-#: ui/dependency_maintenance.py:193
-#, python-format
-msgid ""
-"Select the previously verified executable %(path)s? Stop all workloads "
-"first. The executable and current configuration must still pass "
-"compatibility checks. Configuration contents, cloud files and credentials"
-" will not be rolled back."
-msgstr ""
-
-#: ui/dependency_maintenance.py:208
-msgid "WinFsp maintenance"
-msgstr ""
-
-#: ui/dependency_maintenance.py:210
-msgid ""
-"WinFsp is a shared external driver. btClone does not overwrite or "
-"uninstall it. Stop all mounts and transfers and close applications using "
-"them before repairing or updating WinFsp through Windows Installed apps "
-"or its official installer. Preserve retained VFS caches. Use Help > "
-"WinFsp instructions for the official source. Review the publisher and "
-"installer prompt, allow only the requested installer to elevate, and "
-"restart Windows if requested. Then use Tools > Check again to verify the "
-"installed runtime. A detected runtime alone does not prove that mounting "
-"works."
+"WinFsp is required only for mounting. Install dependencies outside "
+"btClone, then check again."
 msgstr ""
 
 #: ui/dependency_text.py:12
@@ -966,7 +884,7 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:68 ui/frame.py:127
+#: ui/frame.py:68 ui/frame.py:124
 msgid "&Mount"
 msgstr ""
 
@@ -1083,78 +1001,68 @@ msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
 #: ui/frame.py:109
-msgid "Review rclone &maintenance..."
-msgstr ""
-
-#: ui/frame.py:110
-msgid "Roll &back rclone selection..."
-msgstr ""
-
-#: ui/frame.py:111
-msgid "WinFsp maintenance &guidance..."
-msgstr ""
-
-#: ui/frame.py:112
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:113 ui/frame.py:190
+#: ui/frame.py:110 ui/frame.py:187
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:118
+#: ui/frame.py:115
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:119
+#: ui/frame.py:116
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:123
+#: ui/frame.py:120
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:125
+#: ui/frame.py:122
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:126 ui/mount_form.py:58
+#: ui/frame.py:123 ui/mount_form.py:58
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:128
+#: ui/frame.py:125
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:129
+#: ui/frame.py:126
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:130
+#: ui/frame.py:127
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:131
+#: ui/frame.py:128
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:172
+#: ui/frame.py:169
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:175
+#: ui/frame.py:172
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:186
-msgid "Manage installed dependencies through Tools > Installations."
+#: ui/frame.py:182
+msgid ""
+"Detect dependencies and select an existing rclone through Tools > "
+"Installations."
 msgstr ""
 
-#: ui/frame.py:195
+#: ui/frame.py:192
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:210
+#: ui/frame.py:203
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -1276,119 +1184,6 @@ msgstr ""
 msgid "Scroll Lock"
 msgstr ""
 
-#: ui/installation_controller.py:68
-msgid "Checking installation evidence..."
-msgstr ""
-
-#: ui/installation_controller.py:69
-msgid "Downloading..."
-msgstr ""
-
-#: ui/installation_controller.py:70
-msgid "Verifying hash and installer trust..."
-msgstr ""
-
-#: ui/installation_controller.py:71
-msgid "Validating and extracting the archive..."
-msgstr ""
-
-#: ui/installation_controller.py:73
-msgid ""
-"Installing. For WinFsp, respond to UAC and use Cancel in the Windows "
-"installer if needed."
-msgstr ""
-
-#: ui/installation_controller.py:76
-msgid "Cancellation requested; waiting for the download to stop..."
-msgstr ""
-
-#: ui/installation_controller.py:79
-msgid ""
-"Installation cancelled. Existing installations and preferences were "
-"preserved."
-msgstr ""
-
-#: ui/installation_controller.py:82
-msgid ""
-"WinFsp installation requires a Windows restart. Restart when convenient, "
-"then check again. Mounting remains unavailable."
-msgstr ""
-
-#: ui/installation_controller.py:85
-msgid ""
-"Installation verified. Select the installed rclone explicitly; mounting "
-"has not been tested."
-msgstr ""
-
-#: ui/installation_controller.py:88
-msgid ""
-"Installation failed. Review Activity for the safe error and recovery "
-"steps."
-msgstr ""
-
-#: ui/installation_controller.py:91
-msgid ""
-"Installation outcome is unknown. Staging and journal evidence were "
-"retained. Finish the Windows installer, restart Windows if required, then"
-" check again. No installation will be repeated automatically."
-msgstr ""
-
-#: ui/installation_controller.py:99
-#, python-format
-msgid "Downloaded %(bytes)s bytes; total unknown."
-msgstr ""
-
-#: ui/installation_controller.py:101
-#, python-format
-msgid "Downloaded %(bytes)s of %(total)s bytes."
-msgstr ""
-
-#: ui/installation_dialog.py:13
-msgid "Review dependency installation"
-msgstr ""
-
-#: ui/installation_dialog.py:21
-msgid ""
-"Installation requires your consent. The application stays unelevated and "
-"does not change the global PATH. Existing installations are preserved."
-msgstr ""
-
-#: ui/installation_dialog.py:27
-msgid "Version, source and destination"
-msgstr ""
-
-#: ui/installation_dialog.py:35
-#, python-format
-msgid ""
-"Dependency: %(dependency)s\n"
-"Version: %(version)s\n"
-"Download source: %(source)s\n"
-"Destination: %(destination)s\n"
-"SHA-256: %(hash)s"
-msgstr ""
-
-#: ui/installation_dialog.py:49
-msgid ""
-"WinFsp uses the signed Windows installer with its full interface and a "
-"UAC prompt. Review its license and cancel there if needed. Windows may "
-"require a restart; this application will not restart it automatically."
-msgstr ""
-
-#: ui/installation_dialog.py:53
-msgid ""
-"Rclone will be installed separately in your local Programs directory. "
-"Download cancellation preserves existing installations. After "
-"installation, explicitly select the verified executable."
-msgstr ""
-
-#: ui/installation_dialog.py:59
-msgid "Download and install"
-msgstr ""
-
-#: ui/installation_dialog.py:60
-msgid "Not now"
-msgstr ""
-
 #: ui/messages.py:11
 msgid ""
 "The schedule has a missing preceding profile or a circular event "
@@ -1495,8 +1290,9 @@ msgstr ""
 
 #: ui/messages.py:56
 msgid ""
-"WinFsp is unavailable. Use Tools > Installations to review or install it,"
-" then retry mounting. Configuration management remains available."
+"WinFsp is unavailable. Install it outside btClone, then use Tools > "
+"Installations to check again and retry mounting. Configuration management"
+" and non-mount transfers remain available."
 msgstr ""
 
 #: ui/messages.py:59
@@ -1772,9 +1568,8 @@ msgstr ""
 
 #: ui/messages.py:183
 msgid ""
-"The installation destination already exists or could not be used safely. "
-"It was not overwritten. Browse for an existing executable or check "
-"directory permissions."
+"The destination could not be used safely. It was not overwritten. Check "
+"the path and directory permissions."
 msgstr ""
 
 #: ui/messages.py:186
@@ -1799,17 +1594,15 @@ msgstr ""
 
 #: ui/messages.py:195
 msgid ""
-"The installation outcome is unknown. Evidence was retained and automatic "
-"installation is blocked. Finish the original Windows installer and "
-"restart Windows if needed, then check again. Preserve staging and the "
-"installation journal for recovery."
+"The operation outcome is unknown. Evidence was retained. Review its "
+"details and resolve the interrupted operation before retrying."
 msgstr ""
 
 #: ui/messages.py:198
 msgid ""
-"Owned staging could not be cleaned safely. It was retained. Close other "
-"programs using it, preserve the installation journal, and check again; do"
-" not delete unrelated files."
+"Temporary operation files could not be cleaned safely. They were "
+"retained. Close other programs using them and review the operation "
+"details; do not delete unrelated files."
 msgstr ""
 
 #: ui/messages.py:206
@@ -3654,23 +3447,23 @@ msgid ""
 "additional start confirmation."
 msgstr ""
 
-#: ui/transfer_controller.py:292
+#: ui/transfer_controller.py:299
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:294
+#: ui/transfer_controller.py:301
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:378
+#: ui/transfer_controller.py:385
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:427
+#: ui/transfer_controller.py:434
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."

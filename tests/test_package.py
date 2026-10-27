@@ -29,7 +29,6 @@ def artifact(tmp_path):
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
-        "_internal/btclone/resources/dependency_sources.json",
     ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,7 +44,7 @@ def artifact(tmp_path):
 
 
 def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
-    assert packager.check_artifact(artifact) == {"files": 8}
+    assert packager.check_artifact(artifact) == {"files": 7}
 
 
 def test_package_policy_is_bound_to_manifest_and_preserved_on_mismatch(
@@ -64,7 +63,7 @@ def test_package_policy_is_bound_to_manifest_and_preserved_on_mismatch(
         ),
         encoding="utf-8",
     )
-    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 9}
+    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 8}
     changed = policy.read_bytes() + b"\n"
     policy.write_bytes(changed)
     with pytest.raises(ValueError, match="build manifest"):
@@ -298,3 +297,15 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
     assert any(
         item.startswith("--add-data=") and "btclone.mo" in item for item in command
     )
+    assert not any("dependency_sources.json" in item for item in command)
+    assert {
+        "--exclude-module=btclone.infrastructure." + name
+        for name in (
+            "download",
+            "archives",
+            "manifest",
+            "installer_trust",
+            "windows_trust",
+        )
+    } <= set(command)
+    assert "--exclude-module=btclone.trust_helper" in command

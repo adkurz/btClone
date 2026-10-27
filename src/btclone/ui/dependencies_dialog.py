@@ -1,4 +1,4 @@
-"""Reusable modeless installation selector; hiding it never cancels a worker."""
+"""Read-only dependency discovery with explicit selection of existing rclone."""
 
 import wx
 
@@ -43,22 +43,13 @@ class DependenciesDialog(wx.Dialog):
         layout.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.ALL, margin)
         self.winfsp = Summary(self, _("WinFsp: checking..."))
         layout.Add(self.winfsp, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        notice = Summary(self, _("WinFsp is required only for mounting."))
+        notice = Summary(
+            self,
+            _(
+                "WinFsp is required only for mounting. Install dependencies outside btClone, then check again."
+            ),
+        )
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
-        row = wx.WrapSizer(wx.HORIZONTAL)
-        for key, label in (
-            ("install_rclone", _("Install rclone...")),
-            ("install_winfsp", _("Install WinFsp...")),
-            ("cancel_install", _("Cancel download")),
-        ):
-            button = wx.Button(self, label=label)
-            button.Disable()
-            button.Hide()
-            self.buttons[key] = button
-            row.Add(button, 0, wx.ALL, self.FromDIP(4))
-        layout.Add(row, 0, wx.LEFT | wx.RIGHT, self.FromDIP(8))
-        self.installation_status = Summary(self)
-        layout.Add(self.installation_status, 0, wx.EXPAND | wx.ALL, margin)
         close = wx.Button(self, wx.ID_CANCEL, _("&Close"))
         close.Bind(wx.EVT_BUTTON, self._hide)
         layout.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, margin)

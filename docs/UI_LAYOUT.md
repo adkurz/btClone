@@ -1,5 +1,17 @@
 # Compact installation UI
 
+## Dependency detection only (2026-10-27)
+
+This revision supersedes older installation/maintenance UI descriptions below.
+Tools > Installations contains the labelled native rclone path/version/state list,
+Use selected rclone, Browse, Check again, Details, independent WinFsp status and
+Close. Browse uses the native file picker. No install, download, cancel-download,
+update, rollback or WinFsp maintenance controls remain. Setup happens outside
+btClone; rechecking refreshes actual observations. Missing WinFsp blocks mounting
+only. Keep asynchronous checks, selectable details, keyboard/context actions and
+focus restoration in both languages. Legacy installer journals are not resumed.
+Packaged physical NVDA/JAWS acceptance remains separate from native test results.
+
 ## Separate preferences dialog (2026-10-21)
 
 The current main notebook contains Remotes, Mounts, Transfers, Overview and Activity.

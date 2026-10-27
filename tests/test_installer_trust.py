@@ -11,8 +11,6 @@ from btclone.domain.installation import Dependency
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.installer_trust import verify_msi
 from btclone.infrastructure.manifest import approved_artifacts
-from btclone.infrastructure.msi import boot_identity, installer_running
-from btclone.infrastructure.msi_process import run_installer
 from btclone.infrastructure.owned_files import held_file
 
 
@@ -62,29 +60,6 @@ def test_bad_hash_never_calls_windows_trust(tmp_path, monkeypatch):
     assert failure.value.issue == Issue.HASH
 
 
-@pytest.mark.parametrize(
-    "issue,expected",
-    [
-        (Issue.CANCELLED, Issue.OUTCOME_UNKNOWN),
-        (Issue.TIMEOUT, Issue.OUTCOME_UNKNOWN),
-        (Issue.ELEVATION, Issue.ELEVATION),
-        (Issue.INSTALLER, Issue.INSTALLER),
-    ],
-)
-def test_owned_launch_helper_cancellation_cannot_claim_msi_cancel(
-    monkeypatch, tmp_path, issue, expected
-):
-    def run(*args, **kwargs):
-        if issue in {Issue.ELEVATION, Issue.INSTALLER}:
-            return json.dumps({"issue": issue.value}).encode()
-        raise OperationError(issue)
-
-    monkeypatch.setattr("btclone.infrastructure.msi_process.run_probe", run)
-    with pytest.raises(OperationError) as failure:
-        run_installer(tmp_path, "test-only", threading.Event())
-    assert failure.value.issue == expected
-
-
 @pytest.mark.integration
 def test_official_msi_windows_trust_readonly(reviewed_winfsp):
     path = reviewed_winfsp
@@ -107,8 +82,21 @@ def test_real_unsigned_artifact_is_rejected(tmp_path):
     assert failure.value.issue == Issue.SIGNATURE
 
 
-@pytest.mark.integration
-def test_boot_observation_stable_and_no_arbitrary_process_control():
-    cancel = threading.Event()
-    assert boot_identity(cancel) == boot_identity(cancel)
-    assert installer_running(0xFFFFFFFE, "missing-test-process") is False
+def test_frozen_runtime_has_no_installer_verifier_route(tmp_path, monkeypatch):
+    import sys
+
+    path = tmp_path / "fixture.msi"
+    data = bytes.fromhex("d0cf11e0a1b11ae1") + b"fixture"
+    path.write_bytes(data)
+    artifact = replace(
+        approved_artifacts()[Dependency.WINFSP],
+        size=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
+    )
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(
+        "btclone.infrastructure.installer_trust.run_probe",
+        lambda *args, **kwargs: pytest.fail("Removed frozen helper route"),
+    )
+    with pytest.raises(OperationError, match="trust_unavailable"):
+        verify_msi(artifact, path, threading.Event())

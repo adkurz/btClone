@@ -3,8 +3,8 @@ btClone 1.0.0rc1 - portable candidate / portabler Kandidat
 ENGLISH
 Extract the entire ZIP to a local folder. Keep btClone.exe and _internal together.
 Run btClone.exe without administrator privileges. Rclone and WinFsp are external
-dependencies; Tools > Installations discovers existing installations and offers
-verified installation with consent. Neither dependency is included in this ZIP.
+dependencies; Tools > Installations detects them and lets you select an existing
+rclone or browse for rclone.exe. Install dependencies outside btClone, then recheck. Neither dependency is included in this ZIP.
 Use existing plaintext or encrypted configurations in place through Tools >
 Configuration. Private creation/import is optional. Never move or edit retained
 VFS caches as a repair shortcut.
@@ -64,7 +64,9 @@ DEUTSCH
 Das gesamte ZIP in einen lokalen Ordner entpacken. btClone.exe und _internal
 müssen zusammenbleiben. btClone.exe ohne Administratorrechte starten. Rclone und
 WinFsp bleiben externe Installationen. Extras > Installationen erkennt vorhandene
-Abhängigkeiten und bietet eine geprüfte Installation mit Zustimmung an.
+Abhängigkeiten und ermöglicht die Auswahl eines vorhandenen rclone oder die
+Dateisuche nach rclone.exe. Abhängigkeiten außerhalb von btClone installieren
+und anschließend erneut prüfen.
 Vorhandene unverschlüsselte oder verschlüsselte Konfigurationen über Extras >
 Konfiguration direkt verwenden. Private Erstellung und Import sind optional.
 Zurückgehaltene VFS-Caches niemals als Reparaturmaßnahme verschieben oder löschen.

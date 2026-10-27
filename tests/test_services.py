@@ -38,3 +38,38 @@ def test_invalid_selection_preserves_previous_settings(workspace):
     with pytest.raises(OperationError):
         service.select(r"C:\nonexistent-fixture.exe")
     assert store.load() == before
+
+
+@pytest.mark.integration
+def test_multiple_existing_installations_are_explicitly_selected(
+    workspace, external_rclone, monkeypatch
+):
+    import os
+    import shutil
+
+    store = SqliteSettings(workspace)
+    paths = []
+    for name in ("first existing installation", "second installation ä"):
+        directory = workspace / name
+        directory.mkdir()
+        path = directory / "rclone.exe"
+        shutil.copyfile(external_rclone, path)
+        paths.append(path)
+    monkeypatch.setenv("PATH", os.pathsep.join(str(p.parent) for p in paths))
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
+    )
+    service = PreferencesService(store, WindowsDependencies(threading.Event()))
+    discovery = service.discover()
+    assert {c.path for c in discovery.candidates} == {str(p) for p in paths}
+    assert all(c.state == State.READY for c in discovery.candidates)
+    assert discovery.selected is None
+    selected = service.select(str(paths[1]))
+    assert selected.path == str(paths[1])
+    with pytest.raises(OperationError):
+        service.select(str(workspace / "missing.exe"))
+    assert store.load().selected == selected
+    restarted = PreferencesService(
+        SqliteSettings(workspace), WindowsDependencies(threading.Event())
+    )
+    assert restarted.discover().selected.path == str(paths[1])

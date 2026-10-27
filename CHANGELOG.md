@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-27 — Dependency detection and existing-rclone selection only
+
+- Remove rclone/WinFsp installation, download/progress dialogs, installer helpers,
+  elevation and dependency update/maintenance/rollback actions. Dependencies are
+  installed and maintained outside btClone.
+- Keep detection, validation, selection of detected rclone installations, native
+  file browsing and rechecks. Missing WinFsp still blocks only mounting.
+- Preserve old executables, installer evidence, configurations, credentials and
+  caches. Existing installation records are read-only discovery hints; fresh
+  startup creates no installation journal and never resumes installer work.
+- Update the ten-phase implementation plan, repository rules, ADRs, user guidance
+  and English/German resources. Current verification is in TESTING.md.
+
 ## Run scheduled transfers without confirmation — 2026-10-27
 
 - Replace the additions-only checkbox with **Run transfers automatically without

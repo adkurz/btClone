@@ -106,9 +106,6 @@ class MainFrame(wx.Frame):
             (tools_menu, "configuration", _("Con&figuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
-            (tools_menu, "maintenance", _("Review rclone &maintenance...")),
-            (tools_menu, "rollback", _("Roll &back rclone selection...")),
-            (tools_menu, "winfsp_maintenance", _("WinFsp maintenance &guidance...")),
             (view_menu, "activity", _("&Activity\tCtrl+L")),
             (view_menu, "details", _("Installation &details...")),
         ):
@@ -174,16 +171,16 @@ class MainFrame(wx.Frame):
         layout.Add(heading, 0, wx.ALL, margin)
         self.rclone_status = Summary(self.overview, _("Rclone: checking..."))
         self.winfsp_status = Summary(self.overview, _("WinFsp: checking..."))
-        self.installation_status = Summary(self.overview)
         for control in (
             self.rclone_status,
             self.winfsp_status,
-            self.installation_status,
         ):
             layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         notice = Summary(
             self.overview,
-            _("Manage installed dependencies through Tools > Installations."),
+            _(
+                "Detect dependencies and select an existing rclone through Tools > Installations."
+            ),
         )
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
         self.summary_details = wx.Button(
@@ -197,10 +194,6 @@ class MainFrame(wx.Frame):
         layout.Add(self.config_status, 0, wx.EXPAND | wx.ALL, margin)
         layout.AddStretchSpacer()
         self.overview.SetSizer(layout)
-
-    def set_installation_status(self, message: str) -> None:
-        self.installation_status.set_text(message)
-        self.installation_window.installation_status.set_text(message)
 
     def _activity(self, _: Callable[[str], str]) -> None:
         layout = wx.BoxSizer(wx.VERTICAL)

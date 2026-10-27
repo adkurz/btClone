@@ -29,15 +29,10 @@ def verify_msi(artifact: Artifact, path: Path, cancel: threading.Event) -> None:
     with path.open("rb") as stream:
         if stream.read(8) != bytes.fromhex("d0cf11e0a1b11ae1"):
             raise OperationError(Issue.SIGNATURE)
-    arguments = (
-        ("--verify-installer", str(path))
-        if getattr(sys, "frozen", False)
-        else (
-            "-m",
-            "btclone.trust_helper",
-            str(path),
-        )
-    )
+    # Source-only developer fixture verification; no packaged installer helper.
+    if getattr(sys, "frozen", False):
+        raise OperationError(Issue.TRUST_UNAVAILABLE)
+    arguments = ("-m", "btclone.trust_helper", str(path))
     try:
         raw = run_probe(
             Path(sys.executable), arguments, cancel, timeout=30, output_limit=2048

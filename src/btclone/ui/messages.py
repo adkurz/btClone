@@ -53,7 +53,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "An active mount or transfer, reserved target or referenced profile blocks this operation. Stop workloads before changing the configuration; remove referencing profiles before removing a remote. No process or cache was removed."
         ),
         Issue.MOUNT_DEPENDENCY: _(
-            "WinFsp is unavailable. Use Tools > Installations to review or install it, then retry mounting. Configuration management remains available."
+            "WinFsp is unavailable. Install it outside btClone, then use Tools > Installations to check again and retry mounting. Configuration management and non-mount transfers remain available."
         ),
         Issue.MOUNT_START: _(
             "The mount could not be verified. Review mount details and the selected executable, configuration and target. A live process remains owned for safe stopping; caches are preserved."
@@ -180,7 +180,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Windows could not establish installer trust or revocation status. The installer was not started. Check network access and Windows certificate services, then retry."
         ),
         Issue.DESTINATION: _(
-            "The installation destination already exists or could not be used safely. It was not overwritten. Browse for an existing executable or check directory permissions."
+            "The destination could not be used safely. It was not overwritten. Check the path and directory permissions."
         ),
         Issue.ALREADY_INSTALLED: _(
             "An existing installation or uncertain dependency state prevents assisted installation. Select the existing executable or use its original installer or package manager for repair."
@@ -192,10 +192,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Windows Installer did not complete successfully. Review its own message and check dependencies again. Existing installations and preferences were not overwritten by the manager."
         ),
         Issue.OUTCOME_UNKNOWN: _(
-            "The installation outcome is unknown. Evidence was retained and automatic installation is blocked. Finish the original Windows installer and restart Windows if needed, then check again. Preserve staging and the installation journal for recovery."
+            "The operation outcome is unknown. Evidence was retained. Review its details and resolve the interrupted operation before retrying."
         ),
         Issue.CLEANUP: _(
-            "Owned staging could not be cleaned safely. It was retained. Close other programs using it, preserve the installation journal, and check again; do not delete unrelated files."
+            "Temporary operation files could not be cleaned safely. They were retained. Close other programs using them and review the operation details; do not delete unrelated files."
         ),
     }
     return messages[issue]

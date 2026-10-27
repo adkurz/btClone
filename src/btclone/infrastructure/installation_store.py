@@ -1,4 +1,4 @@
-"""Independent nonsecret install journal; preferences/configs are never migrated."""
+"""Legacy nonsecret installation metadata, retained for existing-path discovery."""
 
 import json
 import sqlite3
@@ -21,8 +21,15 @@ APP_ID = 0x52434932
 
 
 class InstallationStore:
-    def __init__(self, directory: Path) -> None:
-        prepare_directory(directory)
+    def __init__(self, directory: Path, *, read_only: bool = False) -> None:
+        """Read existing records without creating or reconciling installations.
+
+        Writable access remains for legacy-format fixtures and recovery tools;
+        the application opens an existing database read-only for discovery only.
+        """
+        self.read_only = read_only
+        if not read_only:
+            prepare_directory(directory)
         self.path = directory / "dependency-installations.sqlite3"
         with self.connection() as connection:
             app_id = connection.execute("PRAGMA application_id").fetchone()[0]
@@ -30,7 +37,7 @@ class InstallationStore:
             tables = connection.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()
-            if app_id == 0 and version == 0 and not tables:
+            if app_id == 0 and version == 0 and not tables and not read_only:
                 connection.execute("BEGIN IMMEDIATE")
                 connection.execute(
                     "CREATE TABLE records (dependency TEXT PRIMARY KEY, payload TEXT NOT NULL)"
@@ -52,7 +59,11 @@ class InstallationStore:
             verify_leaf(self.path)
             if self.path.exists() and self.path.stat().st_size > 8 * 1024 * 1024:
                 raise OperationError(Issue.STATE_STORAGE)
-            connection = sqlite3.connect(self.path, timeout=2)
+            connection = sqlite3.connect(
+                self.path.as_uri() + "?mode=ro" if self.read_only else self.path,
+                timeout=2,
+                uri=self.read_only,
+            )
             connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA trusted_schema=OFF")
             connection.execute("PRAGMA synchronous=FULL")

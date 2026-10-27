@@ -8,8 +8,7 @@ import winreg
 def rclone_locations(cancel: threading.Event) -> tuple[str, ...]:
     """Uninstall metadata is a discovery hint, never executable trust evidence.
 
-    App-assisted installations will add their own explicit records in Phase 2.
-    Here, accept only rclone's named entry and a string InstallLocation; every
+    Accept only rclone's named entry and a string InstallLocation; every
     resulting executable still goes through the real PE/version/identity probe.
     """
     locations: dict[str, str] = {}

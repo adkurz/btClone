@@ -1,11 +1,9 @@
-"""Typed installation contracts; consent freezes a reviewed artifact and target."""
+"""Legacy installation metadata and developer-only reviewed fixture contracts."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
-
-from btclone.domain.models import Assessment
 
 
 class Dependency(StrEnum):
@@ -40,12 +38,6 @@ class Artifact:
 
 
 @dataclass(frozen=True)
-class Offer:
-    artifact: Artifact
-    destination: str
-
-
-@dataclass(frozen=True)
 class Progress:
     dependency: Dependency
     stage: Stage
@@ -77,24 +69,10 @@ class InstallRun:
     executable_sha256: str = ""
 
 
-@dataclass(frozen=True)
-class InstallResult:
-    record: InstallRecord
-    assessment: Assessment
-    restart_required: bool = False
-
-
 ProgressSink = Callable[[Progress], None]
 
 
 class InstallationRepository(Protocol):
+    """Existing installation records are hints, with no mutation capability."""
+
     def records(self) -> tuple[InstallRecord, ...]: ...
-    def runs(self) -> tuple[InstallRun, ...]: ...
-    def save_run(self, run: InstallRun) -> None: ...
-    def finish(self, run: InstallRun, record: InstallRecord) -> None: ...
-
-
-class InstallBackend(Protocol):
-    def offer(self, dependency: Dependency) -> Offer: ...
-    def install(self, offer: Offer, progress: ProgressSink) -> InstallResult: ...
-    def reconcile(self, progress: ProgressSink) -> None: ...

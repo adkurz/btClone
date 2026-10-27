@@ -28,7 +28,6 @@ PHASE10 = PHASE6 | {
     "transfers",
     "scheduling",
     "vfs_diagnostics",
-    "dependency_maintenance",
 }
 
 

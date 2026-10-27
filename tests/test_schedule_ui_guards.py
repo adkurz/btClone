@@ -10,7 +10,6 @@ from test_scheduling import schedule as schedule
 from test_transfers import profile
 
 from btclone.domain.models import OperationError
-from btclone.ui.dependency_maintenance import MaintenanceController
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 
@@ -67,20 +66,6 @@ def test_schedule_action_uses_foreground_queue_during_background_work(
     parent = SimpleNamespace(owner=owner, view=MagicMock())
     controller = SchedulingController(parent, MagicMock())
     controller.open()
-    assert owner.submit.called is submitted
-
-
-@pytest.mark.parametrize("action", ["review", "rollback"])
-@pytest.mark.parametrize("background,submitted", [(True, True), (False, False)])
-def test_maintenance_actions_use_foreground_queue_during_background_work(
-    action, background, submitted
-):
-    owner = MagicMock()
-    owner.busy = True
-    owner.background = background
-    owner.closing = False
-    controller = MaintenanceController(owner, MagicMock())
-    getattr(controller, action)()
     assert owner.submit.called is submitted
 
 

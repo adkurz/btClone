@@ -8,8 +8,6 @@ from pathlib import Path
 import wx
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.dependency_maintenance import DependencyMaintenance
-from btclone.application.installations import InstallationService
 from btclone.application.mounts import MountService
 from btclone.application.scheduling import Scheduler
 from btclone.application.services import PreferencesService
@@ -19,11 +17,9 @@ from btclone.infrastructure.activity import activity_logger, history, record
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.dependencies import WindowsDependencies
-from btclone.infrastructure.dependency_installer import DependencyInstaller
 from btclone.infrastructure.frozen_runtime import (
     prepare_external_program_runtime,
 )
-from btclone.infrastructure.installation_files import InstallationFiles
 from btclone.infrastructure.installation_store import InstallationStore
 from btclone.infrastructure.instance import SingleInstance
 from btclone.infrastructure.localization import Translation
@@ -51,8 +47,6 @@ def main() -> int:
         action="store_true",
         help="Apply saved login automount preferences once",
     )
-    parser.add_argument("--verify-installer", help=argparse.SUPPRESS)
-    parser.add_argument("--launch-installer", nargs=2, help=argparse.SUPPRESS)
     parser.add_argument("--config-password", nargs=6, help=argparse.SUPPRESS)
     parser.add_argument("--verify-configuration", help=argparse.SUPPRESS)
     parser.add_argument("--verify-remotes", help=argparse.SUPPRESS)
@@ -83,16 +77,6 @@ def main() -> int:
 
         prepare_external_program_runtime()
         return password_helper(args.config_password)
-    if args.verify_installer:
-        from btclone.trust_helper import main as verify_installer
-
-        prepare_external_program_runtime()
-        return verify_installer(args.verify_installer)
-    if args.launch_installer:
-        from btclone.msi_helper import main as launch_installer
-
-        prepare_external_program_runtime()
-        return launch_installer(*args.launch_installer)
     if os.name != "nt":
         parser.error("Windows is required")
     cancel = threading.Event()
@@ -112,15 +96,14 @@ def main() -> int:
                 raise OperationError(Issue.ACTIVATION)
             return 0
         store = SqliteSettings(directory)
-        installations = InstallationStore(directory)
-        probe = WindowsDependencies(cancel, installations)
-        install_cancel = threading.Event()
-        installer = DependencyInstaller(
-            installations,
-            WindowsDependencies(install_cancel, installations),
-            InstallationFiles(directory),
-            install_cancel,
+        # Existing records remain discovery hints only. Never create a new
+        # installation journal or resume an old installer operation at startup.
+        installations = (
+            InstallationStore(directory, read_only=True)
+            if (directory / "dependency-installations.sqlite3").exists()
+            else None
         )
+        probe = WindowsDependencies(cancel, installations)
         service = PreferencesService(store, probe)
         translation = Translation(
             Language(args.language) if args.language else service.settings.language
@@ -163,15 +146,12 @@ def main() -> int:
             logger,
             cancel,
             events,
-            InstallationService(installer),
-            install_cancel,
-            configurations,
-            mounts,
-            WindowsLoginStartup(directory),
-            args.login,
-            transfers,
-            scheduler,
-            DependencyMaintenance(installer, service, configurations),
+            configurations=configurations,
+            mounts=mounts,
+            registration=WindowsLoginStartup(directory),
+            login=args.login,
+            transfers=transfers,
+            scheduler=scheduler,
         )
         instance.listen(
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None

@@ -41,8 +41,8 @@ open separately. Phase 9 adds real reviewed directory copy/move/one-way sync,
 measured progress, cancellation and durable history. See [transfer usage](docs/TRANSFERS.md)
 and [Phase 9 verification](docs/PHASE9_VALIDATION.md). The user confirmed preceding
 acceptance on 2026-10-27. Phase 10 adds persistent in-process schedules, optional
-automatic copy/move/sync execution with explicit saved consent, VFS diagnostics and controlled side-by-side dependency
-maintenance. See [scheduling, maintenance and portable upgrades](docs/SCHEDULING.md)
+automatic copy/move/sync execution with explicit saved consent, VFS diagnostics and portable upgrade preservation. Dependency setup is limited to
+detection and selection of existing rclone executables. See [scheduling and portable upgrades](docs/SCHEDULING.md)
 and [current candidate verification](docs/PHASE10_VALIDATION.md). **1.0.0rc1** is a
 candidate; final packaged release acceptance remains a separate requirement.
 
@@ -54,7 +54,7 @@ See [product identity verification](docs/RENAME_VALIDATION.md).
 ## Run from source
 
 Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and uv.
-Neither rclone nor WinFsp is bundled or automatically installed. The application
+Neither rclone nor WinFsp is bundled or installed by btClone. The application
 remains usable without them.
 
 If CPython 3.15.2 is not yet installed, the official Python install manager can
@@ -83,22 +83,15 @@ without opening a dialog. Reopen selection through **Tools > Installations**.
 Browse for an existing rclone executable or explicitly use a verified candidate.
 Check again revalidates the saved path without reopening the selector. An invalid/missing
 selection is never silently replaced. WinFsp's installed runtime is checked
-separately; this does not prove mounting works. When a dependency is missing,
-review its installation offer (version, official source and destination) and
-choose Download and install or Not now. Existing installations are never updated
-or overwritten by this flow. Instructions are available through Help; browsing
-and Check again remain available in the selector. Installation buttons appear
-for missing dependencies, and download cancellation appears during installation.
-
-Assisted rclone installations live separately under
-`%LOCALAPPDATA%/Programs/btCloneDependencies/rclone/<version>`. Explicitly
-select the verified executable after installation. WinFsp uses its signed MSI,
-full Windows Installer interface and normal UAC; the manager remains unelevated.
-Cancel downloads in the manager and an already started MSI in its own interface.
-Restart-required and uncertain outcomes remain reviewable. After finishing the
-installer/restarting Windows, use Check again; no installation is repeated
-automatically. Preserve the installation journal and retained staging when an
-outcome cannot be established. See [dependency recovery](docs/PHASE2_VALIDATION.md).
+separately; this does not prove mounting works. If a dependency is missing, install it outside btClone and use **Check again**.
+The selector provides **Use selected rclone**, **Browse**, **Check again** and
+**Details**. Browse opens a native file picker for an existing rclone executable;
+its path, x64 architecture, version and identity are checked before selection.
+Official instructions remain in Help. Missing WinFsp blocks mounting only;
+configuration management and non-mount transfers remain available with rclone.
+No dependency download, installer, update, repair or rollback action is provided.
+Previously app-assisted binaries and installation evidence are preserved; existing
+records remain discovery hints only, with no resumed installation or cleanup.
 
 Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
 Windows login startup and closing to the notification area on General. The
@@ -122,9 +115,9 @@ through Installation details. Error and Activity text can be selected and copied
 Nonsecret settings and bounded Activity files live in the Windows known
 LocalAppData folder under `btClone`. The application refuses unsafe storage
 and damaged/incompatible databases; it preserves their contents and reports
-recovery guidance. A separate `dependency-installations.sqlite3`
-stores nonsecret ownership, installer identity and restart evidence without
-migrating settings. A second launch activates the existing window for
+recovery guidance. An existing legacy `dependency-installations.sqlite3` is opened read-only for
+rclone discovery hints. Fresh startup creates no such journal; historical
+installer runs and staging remain untouched. A second launch activates the existing window for
 the same user, state directory, and interactive Windows session.
 
 ## Configuration workflows

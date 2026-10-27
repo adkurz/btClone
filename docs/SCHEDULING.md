@@ -1,4 +1,4 @@
-# Scheduling and maintenance
+# Scheduling and portable upgrades
 
 Select a transfer profile, then **Transfer > Schedule** (also right-click,
 Shift+F10 or Menu key). Enable one trigger:
@@ -68,19 +68,15 @@ consent and fresh clear-write evidence. Pending/failed/unknown writes block it.
 File contents, disk cache and uploads remain. Existing **Refresh root directory**
 performs a nonrecursive refresh. Neither action provides offline synchronization.
 
-## Maintenance
+## External dependency detection
 
-**Tools > Review rclone maintenance** offers a newer approved version only for
-an app-assisted installation. User/package-manager copies remain with their owner.
-The checked copy goes into a separate version directory; actual APIs and current
-configuration must pass before selection changes. The old version remains.
-
-**Tools > Roll back rclone selection** revalidates the previous exact copy and
-current config. Stop workloads first. Replaced executables/incompatible configs
-block rollback. Only selection changes; cloud/config contents and credentials
-are not restored. Unknown install journals stay for ordinary installation checking;
-no installer repeats silently. **Tools > WinFsp maintenance guidance** explains
-external repair/update, closed writers, UAC, reboot and actual post-install checks.
+Dependency installation and maintenance were removed on 2026-10-27.
+**Tools > Installations** only detects dependencies, selects a detected rclone,
+browses for an existing executable and checks again. Install/update/repair rclone
+and WinFsp outside btClone, then recheck. Existing binaries, configurations,
+credentials, caches and old installation/maintenance journals are preserved;
+legacy runs are never resumed. To use a previous existing rclone, select its
+executable through the ordinary validated selection flow after stopping workloads.
 
 ## Portable application upgrade
 

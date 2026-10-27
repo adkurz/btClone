@@ -11,8 +11,6 @@ from typing import TypeVar
 import wx
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.dependency_maintenance import DependencyMaintenance
-from btclone.application.installations import InstallationService
 from btclone.application.login_mounts import LoginResult
 from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
@@ -33,7 +31,6 @@ from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.config_controller import ConfigurationController
-from btclone.ui.dependency_maintenance import MaintenanceController
 from btclone.ui.dependency_text import (
     rclone_details,
     rclone_summary,
@@ -43,7 +40,6 @@ from btclone.ui.dependency_text import (
 from btclone.ui.desktop import DesktopIntegration
 from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.frame import MainFrame
-from btclone.ui.installation_controller import InstallationController
 from btclone.ui.messages import activity_text, issue_text, state_text
 from btclone.ui.mount_controller import MountController
 from btclone.ui.remote_controller import RemoteController
@@ -60,15 +56,12 @@ class Controller:
         logger: Logger,
         cancel: threading.Event,
         events: tuple[Activity, ...],
-        installations: InstallationService | None = None,
-        install_cancel: threading.Event | None = None,
         configurations: ConfigBindingService | None = None,
         mounts: MountService | None = None,
         registration: LoginRegistration | None = None,
         login: bool = False,
         transfers: TransferService | None = None,
         scheduler: Scheduler | None = None,
-        maintenance: DependencyMaintenance | None = None,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
@@ -140,13 +133,6 @@ class Controller:
             id=frame.actions["winfsp_help"],
         )
         self.render_activity()
-        self.installations = (
-            InstallationController(
-                self, installations, install_cancel or threading.Event()
-            )
-            if installations
-            else None
-        )
         self.configuration = (
             ConfigurationController(self, configurations) if configurations else None
         )
@@ -169,7 +155,6 @@ class Controller:
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None
         )
-        self.maintenance = MaintenanceController(self, maintenance)
         if not self.transfers:
             for key in frame.transfer_captions:
                 frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
@@ -338,8 +323,6 @@ class Controller:
             self.submit(lambda: None, lambda _: None, "desktop", background=True)
         if not self.closing:
             self.desktop.poll()
-        if self.installations and not self.closing:
-            self.installations.poll()
         if self.mounts and not self.closing:
             self.mounts.poll()
         if self.transfers and not self.closing:
@@ -382,8 +365,6 @@ class Controller:
         self.frame.preferences_window.available = enabled
         self.frame.preferences_window.update_buttons()
         self._row(None)
-        if self.installations:
-            self.installations.enable()
         if self.configuration:
             self.configuration.enable()
         if self.remotes:
@@ -392,7 +373,6 @@ class Controller:
             self.mounts.enable()
         if self.transfers:
             self.transfers.enable()
-        self.maintenance.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
         if (
@@ -419,8 +399,6 @@ class Controller:
 
         def work() -> Discovery:
             self.desktop.check_registration()
-            if self.installations:
-                self.installations.service.check(self.installations.publish)
             return self.service.discover()
 
         self.submit(work, self.discovered, "discovery")
@@ -429,8 +407,6 @@ class Controller:
         self.desktop.render_registration()
         self.candidates = discovery.candidates
         self.selected = discovery.selected
-        if self.installations:
-            self.installations.discovered(discovery)
         table = self.view.rclone_list
         table.DeleteAllItems()
         for index, candidate in enumerate(self.candidates):
@@ -484,7 +460,6 @@ class Controller:
                     (
                         rclone_details(self.selected, self._),
                         self.winfsp_details,
-                        self.frame.installation_status.text,
                     ),
                 )
             ),
@@ -651,7 +626,7 @@ class Controller:
             self.view if self.view.IsShown() else self.frame,
             self._("Help"),
             self._(
-                "Use Tools > Installations to select rclone or install missing dependencies. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
+                "Use Tools > Installations to select an existing rclone installation, browse for rclone.exe, or check dependencies again. WinFsp is detected separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
             ),
             self._(
                 "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
@@ -680,8 +655,6 @@ class Controller:
             return
         self.closing = True
         self.cancel.set()
-        if self.installations:
-            self.installations.cancel.set()
         if self.busy and event.CanVeto():
             event.Veto()
             self.frame.SetStatusText(

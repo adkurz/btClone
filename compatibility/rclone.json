@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "scope": "Windows amd64 controlled integration through Phase 10; final portable manual release acceptance remains pending",
+  "scope": "Windows amd64 controlled integration through Phase 10; dependency discovery/selection only since 2026-10-27; final portable manual release acceptance remains pending",
   "minimum_api_version": "1.75.2",
   "minimum_api_version_meaning": "Lowest recorded version with the complete Phase 10 controlled-fixture capability set; not a numeric runtime cutoff or accepted first release.",
   "runtime_policy": "Validate the selected executable and the actual operation/protection prerequisites. A recorded version never bypasses probes; an unlisted, older or newer version is not automatically rejected. Never switch, update or downgrade the selected executable implicitly.",
@@ -26,8 +26,7 @@
     "mounting",
     "transfers",
     "scheduling",
-    "vfs_diagnostics",
-    "dependency_maintenance"
+    "vfs_diagnostics"
   ],
   "capability_expectations": {
     "executable_discovery": "Bounded version invocation, Windows amd64 PE/platform validation and held executable/hash revalidation; a version probe alone establishes no configuration capability or provenance.",
@@ -44,8 +43,7 @@
     "mounting": "Real WinFsp fixed/network drive and fixed-folder mounts with independent owned foreground processes, immutable original config paths and mode-correct helpers; local, WebDAV and Crypt content round trips; source/protection matrix; authenticated loopback rejection; native English/German profiles and Exit; pending/cache-handle stop rejection and forced-cache retention. Packaged Explorer/NVDA/JAWS, scaling/high contrast, clean-machine and Phase 7 retry/reboot reconciliation remain unverified.",
     "transfers": "Real reviewed copy/move/sync, measured progress, deletion caps, retained failures and version backups across source/protection modes; existing Phase 9 acceptance plus current scheduler native/CLI additions checks. No unattended deletion authority.",
     "scheduling": "Real in-process interval/daily/login/success-event rules, durable claims/restart pause and deduplication, IANA/DST tests, current protection conversions and missing-credential pause; six source/protection CLI cases and native EN/DE worker execution. Physical final-package release acceptance remains pending.",
-    "vfs_diagnostics": "Actual authenticated rc/list, vfs/queue, vfs/stats and operations/fsinfo; all six source/protection live WinFsp queue/pending-write/metadata-forget/exact-payload cases. Missing APIs remain unknown; no disk-cache purge.",
-    "dependency_maintenance": "Both protection modes: reviewed 1.75.1 to 1.75.2 side-by-side archive install, real API/current-config probes, selection and guarded rollback. Tampered old copy refused; external copies/drivers/configs/credentials are not overwritten."
+    "vfs_diagnostics": "Actual authenticated rc/list, vfs/queue, vfs/stats and operations/fsinfo; all six source/protection live WinFsp queue/pending-write/metadata-forget/exact-payload cases. Missing APIs remain unknown; no disk-cache purge."
   },
   "tested_versions": [
     {
@@ -82,8 +80,7 @@
         "mounting",
         "transfers",
         "scheduling",
-        "vfs_diagnostics",
-        "dependency_maintenance"
+        "vfs_diagnostics"
       ],
       "evidence": [
         "docs/PHASE3_VALIDATION.md",
@@ -120,8 +117,7 @@
         "tests/test_scheduling_integration.py",
         "tests/test_scheduler_service.py",
         "tests/test_phase10_native.py",
-        "tests/test_phase10_vfs_integration.py",
-        "tests/test_dependency_maintenance_integration.py"
+        "tests/test_phase10_vfs_integration.py"
       ],
       "source_modes": [
         "rclone_default",
@@ -132,8 +128,8 @@
         "plaintext",
         "encrypted"
       ],
-      "acceptance": "Implementation complete — acceptance pending",
-      "notes": "Current source controlled integration includes all source/protection pairs, native English/German scheduling, actual VFS pending uploads and both-mode reviewed side-by-side maintenance. Phase 9 user acceptance confirmed on 2026-10-27. Final packaged physical accessibility, Windows login and disposable clean-machine release gates remain separate."
+      "acceptance": "Implementation complete \u2014 acceptance pending",
+      "notes": "Current source controlled integration includes all source/protection pairs, native English/German scheduling, actual VFS pending uploads and current dependency detection/selection scope. Phase 9 user acceptance confirmed on 2026-10-27. Final packaged physical accessibility, Windows login and disposable clean-machine release gates remain separate."
     }
   ],
   "capabilities_not_verified": [
@@ -142,10 +138,9 @@
   "acceptance_pending": [
     "Final 1.0.0rc1 packaged physical NVDA/JAWS, keyboard, German expansion, scaling and high contrast",
     "Actual Windows login, other-user/computer recovery and clean-machine portable upgrade",
-    "Disposable Windows external dependency install/UAC denial/cancel/reboot/post-install checks",
     "Native symlink success requiring Windows privilege",
     "Independent live-provider OAuth refresh and full release matrix outcomes not recorded by controlled peers"
   ],
   "bundled_executable": false,
-  "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity. Reviewed assisted-install artifact provenance belongs to resources/dependency_sources.json."
+  "hash_policy": "Observed SHA-256 detects change; it does not prove upstream authenticity. Developer-only reviewed fixture records are not runtime installation offers."
 }

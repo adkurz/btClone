@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 15:55+0100\n"
+"POT-Creation-Date: 2026-10-27 20:39+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:202 ui/controller.py:629 ui/transfer_form.py:289
+#: main.py:182 ui/controller.py:604 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:205
+#: main.py:185
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:207 ui/controller.py:632 ui/transfer_form.py:292
+#: main.py:187 ui/controller.py:607 ui/transfer_form.py:292
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -409,7 +409,7 @@ msgstr "Verbindung"
 msgid "Backend"
 msgstr "Verbindungstyp"
 
-#: ui/config_dialog.py:111 ui/dependencies_dialog.py:62
+#: ui/config_dialog.py:111 ui/dependencies_dialog.py:53
 msgid "&Close"
 msgstr "&Schließen"
 
@@ -698,60 +698,65 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:236 ui/desktop.py:253
+#: ui/controller.py:221 ui/desktop.py:253
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:357 ui/controller.py:376 ui/frame.py:151
+#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:148
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:480
+#: ui/controller.py:456
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:514
+#: ui/controller.py:489
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:537
+#: ui/controller.py:512
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:538
+#: ui/controller.py:513
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:557
+#: ui/controller.py:532
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:558
+#: ui/controller.py:533
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:631 ui/transfer_form.py:291
+#: ui/controller.py:606 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:652
+#: ui/controller.py:627
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:654
+#: ui/controller.py:629
 msgid ""
-"Use Tools > Installations to select rclone or install missing "
-"dependencies. Installation details are available from the overview. Use "
-"Preferences to save the interface language. Activity keeps recent results"
-" and errors."
+"Use Tools > Installations to select an existing rclone installation, "
+"browse for rclone.exe, or check dependencies again. WinFsp is detected "
+"separately and is required only for mounting. Install dependencies "
+"outside btClone. Installation details are available from the overview. "
+"Use Preferences to save the interface language. Activity keeps recent "
+"results and errors."
 msgstr ""
-"Wählen Sie unter Extras > Installationen rclone aus oder installieren Sie"
-" fehlende Abhängigkeiten. Installationsdetails sind über die Übersicht "
-"erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
-"enthält die letzten Ergebnisse und Fehler."
+"Wählen Sie über Extras > Installationen eine vorhandene rclone-"
+"Installation aus, suchen Sie nach rclone.exe oder prüfen Sie "
+"Abhängigkeiten erneut. WinFsp wird separat erkannt und nur zum Einhängen "
+"benötigt. Installieren Sie Abhängigkeiten außerhalb von btClone. "
+"Installationsdetails sind in der Übersicht verfügbar. Speichern Sie die "
+"Oberflächensprache in den Einstellungen. Aktivitäten enthält aktuelle "
+"Ergebnisse und Fehler."
 
-#: ui/controller.py:657
+#: ui/controller.py:632
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -767,11 +772,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:659 ui/preferences_dialog.py:40
+#: ui/controller.py:634 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:688
+#: ui/controller.py:661
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -848,135 +853,17 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:176
+#: ui/dependencies_dialog.py:44 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
-#: ui/dependencies_dialog.py:46
-msgid "WinFsp is required only for mounting."
-msgstr "WinFsp wird nur zum Einhängen benötigt."
-
-#: ui/dependencies_dialog.py:50
-msgid "Install rclone..."
-msgstr "rclone installieren..."
-
-#: ui/dependencies_dialog.py:51
-msgid "Install WinFsp..."
-msgstr "WinFsp installieren..."
-
-#: ui/dependencies_dialog.py:52
-msgid "Cancel download"
-msgstr "Download abbrechen"
-
-#: ui/dependency_maintenance.py:85
-#, python-format
+#: ui/dependencies_dialog.py:49
 msgid ""
-"Rclone %(version)s is selected after compatibility checks. The previous "
-"version is retained for rollback."
+"WinFsp is required only for mounting. Install dependencies outside "
+"btClone, then check again."
 msgstr ""
-"Rclone %(version)s ist nach der Kompatibilitätsprüfung ausgewählt. Die "
-"vorherige Version bleibt für das Zurückwechseln erhalten."
-
-#: ui/dependency_maintenance.py:94
-msgid "Maintain app-assisted rclone"
-msgstr "Mit btClone installiertes rclone warten"
-
-#: ui/dependency_maintenance.py:96
-#, python-format
-msgid ""
-"Install the reviewed rclone %(version)s in a separate directory and "
-"select it after compatibility checks?\n"
-"\n"
-"Current executable: %(old)s\n"
-"New executable: %(new)s\n"
-"Download: %(url)s\n"
-"SHA-256: %(hash)s\n"
-"\n"
-"Stop all workloads first. The previous version remains available for "
-"explicit rollback. External configurations, caches, passwords and user-"
-"owned installations are preserved. No global PATH change is made."
-msgstr ""
-"Das geprüfte rclone %(version)s in einem separaten Ordner installieren "
-"und nach Kompatibilitätsprüfungen auswählen?\n"
-"\n"
-"Aktuelle Programmdatei: %(old)s\n"
-"Neue Programmdatei: %(new)s\n"
-"Download: %(url)s\n"
-"SHA-256: %(hash)s\n"
-"\n"
-"Beende vorher alle laufenden Vorgänge. Die bisherige Version bleibt zur "
-"ausdrücklichen Rückkehr verfügbar. Externe Konfigurationen, Caches, "
-"Passwörter und selbst verwaltete Installationen bleiben erhalten. Der "
-"globale PATH wird nicht geändert."
-
-#: ui/dependency_maintenance.py:165
-msgid "Rclone maintenance"
-msgstr "Rclone-Wartung"
-
-#: ui/dependency_maintenance.py:167
-msgid ""
-"No newer approved update is available for the selected app-assisted "
-"installation, or this installation belongs to another owner. User-"
-"selected and package-manager installations must be updated by their "
-"owner. Recheck the installation or choose an existing executable "
-"explicitly."
-msgstr ""
-"Für die ausgewählte, mit btClone eingerichtete Installation ist keine "
-"neuere freigegebene Aktualisierung verfügbar, oder die Installation wird "
-"anderweitig verwaltet. Selbst gewählte und durch Paketmanager verwaltete "
-"Installationen müssen über ihre jeweilige Verwaltung aktualisiert werden."
-" Prüfe die Installation erneut oder wähle ausdrücklich eine vorhandene "
-"Programmdatei aus."
-
-#: ui/dependency_maintenance.py:184 ui/dependency_maintenance.py:191
-msgid "Rclone rollback"
-msgstr "Zur bisherigen rclone-Auswahl zurückkehren"
-
-#: ui/dependency_maintenance.py:186
-msgid "No application-managed maintenance transaction is recorded."
-msgstr "Es ist kein von btClone verwalteter Wartungsvorgang gespeichert."
-
-#: ui/dependency_maintenance.py:193
-#, python-format
-msgid ""
-"Select the previously verified executable %(path)s? Stop all workloads "
-"first. The executable and current configuration must still pass "
-"compatibility checks. Configuration contents, cloud files and credentials"
-" will not be rolled back."
-msgstr ""
-"Die zuvor geprüfte Programmdatei %(path)s auswählen? Beende vorher alle "
-"laufenden Vorgänge. Die Programmdatei und die aktuelle Konfiguration "
-"müssen die Kompatibilitätsprüfungen weiterhin bestehen. "
-"Konfigurationsinhalte, Cloud-Dateien und Anmeldedaten werden nicht "
-"zurückgesetzt."
-
-#: ui/dependency_maintenance.py:208
-msgid "WinFsp maintenance"
-msgstr "WinFsp-Wartung"
-
-#: ui/dependency_maintenance.py:210
-msgid ""
-"WinFsp is a shared external driver. btClone does not overwrite or "
-"uninstall it. Stop all mounts and transfers and close applications using "
-"them before repairing or updating WinFsp through Windows Installed apps "
-"or its official installer. Preserve retained VFS caches. Use Help > "
-"WinFsp instructions for the official source. Review the publisher and "
-"installer prompt, allow only the requested installer to elevate, and "
-"restart Windows if requested. Then use Tools > Check again to verify the "
-"installed runtime. A detected runtime alone does not prove that mounting "
-"works."
-msgstr ""
-"WinFsp ist ein gemeinsam genutzter externer Treiber. btClone überschreibt"
-" und deinstalliert ihn nicht. Beende alle Einbindungen und Übertragungen "
-"und schließe darauf zugreifende Anwendungen, bevor du WinFsp über die "
-"installierten Apps in Windows oder sein offizielles Installationsprogramm"
-" reparierst oder aktualisierst. Bewahre zurückbehaltene VFS-Caches auf. "
-"Die offizielle Quelle erreichst du über Hilfe > WinFsp-Anleitung. Prüfe "
-"den Herausgeber und die Installationsabfrage, erlaube nur dem "
-"angeforderten Installationsprogramm erhöhte Rechte und starte Windows bei"
-" Aufforderung neu. Prüfe die installierte Laufzeit anschließend über "
-"Extras > Erneut prüfen. Die Erkennung der Laufzeit allein belegt keine "
-"funktionierende Einbindung."
+"WinFsp wird nur zum Einhängen benötigt. Installieren Sie Abhängigkeiten "
+"außerhalb von btClone und prüfen Sie anschließend erneut."
 
 #: ui/dependency_text.py:12
 msgid ""
@@ -1180,7 +1067,7 @@ msgstr "&Zeitplan…"
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:68 ui/frame.py:127
+#: ui/frame.py:68 ui/frame.py:124
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1297,78 +1184,70 @@ msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
 #: ui/frame.py:109
-msgid "Review rclone &maintenance..."
-msgstr "Rclone-&Wartung prüfen…"
-
-#: ui/frame.py:110
-msgid "Roll &back rclone selection..."
-msgstr "Zur &bisherigen rclone-Auswahl…"
-
-#: ui/frame.py:111
-msgid "WinFsp maintenance &guidance..."
-msgstr "WinFsp-Wartungs&hinweise…"
-
-#: ui/frame.py:112
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:113 ui/frame.py:190
+#: ui/frame.py:110 ui/frame.py:187
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:118
+#: ui/frame.py:115
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:119
+#: ui/frame.py:116
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:123
+#: ui/frame.py:120
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:125
+#: ui/frame.py:122
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:126 ui/mount_form.py:58
+#: ui/frame.py:123 ui/mount_form.py:58
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:128
+#: ui/frame.py:125
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:129
+#: ui/frame.py:126
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:130
+#: ui/frame.py:127
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:131
+#: ui/frame.py:128
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:172
+#: ui/frame.py:169
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:175
+#: ui/frame.py:172
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:186
-msgid "Manage installed dependencies through Tools > Installations."
-msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
+#: ui/frame.py:182
+msgid ""
+"Detect dependencies and select an existing rclone through Tools > "
+"Installations."
+msgstr ""
+"Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
+"Extras > Installationen aus."
 
-#: ui/frame.py:195
+#: ui/frame.py:192
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:210
+#: ui/frame.py:203
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -1492,152 +1371,6 @@ msgstr "Num"
 #: ui/hotkey_text.py:35
 msgid "Scroll Lock"
 msgstr "Rollen"
-
-#: ui/installation_controller.py:68
-msgid "Checking installation evidence..."
-msgstr "Installationsnachweise werden geprüft..."
-
-#: ui/installation_controller.py:69
-msgid "Downloading..."
-msgstr "Download läuft..."
-
-#: ui/installation_controller.py:70
-msgid "Verifying hash and installer trust..."
-msgstr ""
-"Prüfsumme und Vertrauenswürdigkeit des Installationsprogramms werden "
-"geprüft..."
-
-#: ui/installation_controller.py:71
-msgid "Validating and extracting the archive..."
-msgstr "Archiv wird geprüft und entpackt..."
-
-#: ui/installation_controller.py:73
-msgid ""
-"Installing. For WinFsp, respond to UAC and use Cancel in the Windows "
-"installer if needed."
-msgstr ""
-"Installation läuft. Beantworten Sie bei WinFsp die UAC-Abfrage und "
-"verwenden Sie bei Bedarf Abbrechen im Windows-Installationsprogramm."
-
-#: ui/installation_controller.py:76
-msgid "Cancellation requested; waiting for the download to stop..."
-msgstr "Abbruch angefordert; es wird auf das Ende des Downloads gewartet..."
-
-#: ui/installation_controller.py:79
-msgid ""
-"Installation cancelled. Existing installations and preferences were "
-"preserved."
-msgstr ""
-"Installation abgebrochen. Vorhandene Installationen und Einstellungen "
-"wurden beibehalten."
-
-#: ui/installation_controller.py:82
-msgid ""
-"WinFsp installation requires a Windows restart. Restart when convenient, "
-"then check again. Mounting remains unavailable."
-msgstr ""
-"Die WinFsp-Installation erfordert einen Windows-Neustart. Starten Sie zu "
-"einem geeigneten Zeitpunkt neu und prüfen Sie anschließend erneut. "
-"Einhängen bleibt nicht verfügbar."
-
-#: ui/installation_controller.py:85
-msgid ""
-"Installation verified. Select the installed rclone explicitly; mounting "
-"has not been tested."
-msgstr ""
-"Installation geprüft. Wählen Sie das installierte rclone ausdrücklich "
-"aus; Einhängen wurde noch nicht getestet."
-
-#: ui/installation_controller.py:88
-msgid ""
-"Installation failed. Review Activity for the safe error and recovery "
-"steps."
-msgstr ""
-"Installation fehlgeschlagen. Unter Aktivitäten finden Sie den sicheren "
-"Fehlerhinweis und die Wiederherstellungsschritte."
-
-#: ui/installation_controller.py:91
-msgid ""
-"Installation outcome is unknown. Staging and journal evidence were "
-"retained. Finish the Windows installer, restart Windows if required, then"
-" check again. No installation will be repeated automatically."
-msgstr ""
-"Installationsergebnis unbekannt. Arbeitsdateien und Journalnachweise "
-"wurden beibehalten. Schließen Sie das Windows-Installationsprogramm ab, "
-"starten Sie Windows bei Bedarf neu und prüfen Sie erneut. Die "
-"Installation wird nicht automatisch wiederholt."
-
-#: ui/installation_controller.py:99
-#, python-format
-msgid "Downloaded %(bytes)s bytes; total unknown."
-msgstr "%(bytes)s Bytes heruntergeladen; Gesamtgröße unbekannt."
-
-#: ui/installation_controller.py:101
-#, python-format
-msgid "Downloaded %(bytes)s of %(total)s bytes."
-msgstr "%(bytes)s von %(total)s Bytes heruntergeladen."
-
-#: ui/installation_dialog.py:13
-msgid "Review dependency installation"
-msgstr "Installation der Abhängigkeit prüfen"
-
-#: ui/installation_dialog.py:21
-msgid ""
-"Installation requires your consent. The application stays unelevated and "
-"does not change the global PATH. Existing installations are preserved."
-msgstr ""
-"Die Installation erfordert Ihre Zustimmung. Die Anwendung läuft weiterhin"
-" ohne Administratorrechte und ändert den globalen PATH nicht. Vorhandene "
-"Installationen werden beibehalten."
-
-#: ui/installation_dialog.py:27
-msgid "Version, source and destination"
-msgstr "Version, Quelle und Ziel"
-
-#: ui/installation_dialog.py:35
-#, python-format
-msgid ""
-"Dependency: %(dependency)s\n"
-"Version: %(version)s\n"
-"Download source: %(source)s\n"
-"Destination: %(destination)s\n"
-"SHA-256: %(hash)s"
-msgstr ""
-"Abhängigkeit: %(dependency)s\n"
-"Version: %(version)s\n"
-"Downloadquelle: %(source)s\n"
-"Ziel: %(destination)s\n"
-"SHA-256: %(hash)s"
-
-#: ui/installation_dialog.py:49
-msgid ""
-"WinFsp uses the signed Windows installer with its full interface and a "
-"UAC prompt. Review its license and cancel there if needed. Windows may "
-"require a restart; this application will not restart it automatically."
-msgstr ""
-"WinFsp verwendet das signierte Windows-Installationsprogramm mit "
-"vollständiger Oberfläche und UAC-Abfrage. Prüfen Sie die Lizenz und "
-"brechen Sie bei Bedarf dort ab. Windows kann einen Neustart erfordern; "
-"diese Anwendung startet es nicht automatisch neu."
-
-#: ui/installation_dialog.py:53
-msgid ""
-"Rclone will be installed separately in your local Programs directory. "
-"Download cancellation preserves existing installations. After "
-"installation, explicitly select the verified executable."
-msgstr ""
-"Rclone wird separat in Ihrem lokalen Programs-Verzeichnis installiert. "
-"Beim Downloadabbruch bleiben vorhandene Installationen erhalten. Wählen "
-"Sie nach der Installation die geprüfte ausführbare Datei ausdrücklich "
-"aus."
-
-#: ui/installation_dialog.py:59
-msgid "Download and install"
-msgstr "Herunterladen und installieren"
-
-#: ui/installation_dialog.py:60
-msgid "Not now"
-msgstr "Jetzt nicht"
 
 #: ui/messages.py:11
 msgid ""
@@ -1805,12 +1538,14 @@ msgstr ""
 
 #: ui/messages.py:56
 msgid ""
-"WinFsp is unavailable. Use Tools > Installations to review or install it,"
-" then retry mounting. Configuration management remains available."
+"WinFsp is unavailable. Install it outside btClone, then use Tools > "
+"Installations to check again and retry mounting. Configuration management"
+" and non-mount transfers remain available."
 msgstr ""
-"WinFsp ist nicht verfügbar. Prüfen oder installieren Sie es unter Extras "
-"> Installationen und versuchen Sie die Einbindung erneut. Die "
-"Konfigurationsverwaltung bleibt verfügbar."
+"WinFsp ist nicht verfügbar. Installieren Sie es außerhalb von btClone, "
+"prüfen Sie anschließend über Extras > Installationen erneut und versuchen"
+" Sie das Einhängen nochmals. Konfigurationsverwaltung und Übertragungen "
+"ohne Einhängen bleiben verfügbar."
 
 #: ui/messages.py:59
 msgid ""
@@ -2222,14 +1957,11 @@ msgstr ""
 
 #: ui/messages.py:183
 msgid ""
-"The installation destination already exists or could not be used safely. "
-"It was not overwritten. Browse for an existing executable or check "
-"directory permissions."
+"The destination could not be used safely. It was not overwritten. Check "
+"the path and directory permissions."
 msgstr ""
-"Das Installationsziel ist bereits vorhanden oder konnte nicht sicher "
-"verwendet werden. Es wurde nicht überschrieben. Wählen Sie eine "
-"vorhandene ausführbare Datei oder prüfen Sie die "
-"Verzeichnisberechtigungen."
+"Das Ziel konnte nicht sicher verwendet werden. Es wurde nicht "
+"überschrieben. Prüfen Sie den Pfad und die Verzeichnisberechtigungen."
 
 #: ui/messages.py:186
 msgid ""
@@ -2264,27 +1996,23 @@ msgstr ""
 
 #: ui/messages.py:195
 msgid ""
-"The installation outcome is unknown. Evidence was retained and automatic "
-"installation is blocked. Finish the original Windows installer and "
-"restart Windows if needed, then check again. Preserve staging and the "
-"installation journal for recovery."
+"The operation outcome is unknown. Evidence was retained. Review its "
+"details and resolve the interrupted operation before retrying."
 msgstr ""
-"Das Installationsergebnis ist unbekannt. Nachweise wurden beibehalten und"
-" die automatische Installation ist gesperrt. Schließen Sie das "
-"ursprüngliche Windows-Installationsprogramm ab und starten Sie Windows "
-"bei Bedarf neu. Prüfen Sie anschließend erneut. Bewahren Sie "
-"Arbeitsdateien und das Installationsjournal zur Wiederherstellung auf."
+"Das Ergebnis des Vorgangs ist unbekannt. Nachweise wurden aufbewahrt. "
+"Prüfen Sie die Details und klären Sie den unterbrochenen Vorgang vor "
+"einem erneuten Versuch."
 
 #: ui/messages.py:198
 msgid ""
-"Owned staging could not be cleaned safely. It was retained. Close other "
-"programs using it, preserve the installation journal, and check again; do"
-" not delete unrelated files."
+"Temporary operation files could not be cleaned safely. They were "
+"retained. Close other programs using them and review the operation "
+"details; do not delete unrelated files."
 msgstr ""
-"Die eigenen Arbeitsdateien konnten nicht sicher bereinigt werden und "
-"wurden beibehalten. Schließen Sie andere Programme, die darauf zugreifen,"
-" bewahren Sie das Installationsjournal auf und prüfen Sie erneut; löschen"
-" Sie keine fremden Dateien."
+"Temporäre Vorgangsdateien konnten nicht sicher bereinigt werden. Sie "
+"wurden aufbewahrt. Schließen Sie andere Programme, die diese Dateien "
+"verwenden, und prüfen Sie die Vorgangsdetails. Löschen Sie keine "
+"unbeteiligten Dateien."
 
 #: ui/messages.py:206
 msgid "Not checked"
@@ -4547,11 +4275,11 @@ msgstr ""
 "Übertragung; laufende Einbindungen erfordern eine zusätzliche "
 "Startbestätigung."
 
-#: ui/transfer_controller.py:292
+#: ui/transfer_controller.py:299
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:294
+#: ui/transfer_controller.py:301
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -4559,7 +4287,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:378
+#: ui/transfer_controller.py:385
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -4567,7 +4295,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:427
+#: ui/transfer_controller.py:434
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -5854,3 +5582,328 @@ msgstr ""
 
 #~ msgid "Automatically copy &new files (exclusive destination required)"
 #~ msgstr "Automatisch &neue Dateien kopieren (exklusives Ziel erforderlich)"
+
+#~ msgid "WinFsp is required only for mounting."
+#~ msgstr "WinFsp wird nur zum Einhängen benötigt."
+
+#~ msgid "Install rclone..."
+#~ msgstr "rclone installieren..."
+
+#~ msgid "Install WinFsp..."
+#~ msgstr "WinFsp installieren..."
+
+#~ msgid "Cancel download"
+#~ msgstr "Download abbrechen"
+
+#~ msgid ""
+#~ "Rclone %(version)s is selected after "
+#~ "compatibility checks. The previous version "
+#~ "is retained for rollback."
+#~ msgstr ""
+#~ "Rclone %(version)s ist nach der "
+#~ "Kompatibilitätsprüfung ausgewählt. Die vorherige "
+#~ "Version bleibt für das Zurückwechseln "
+#~ "erhalten."
+
+#~ msgid "Maintain app-assisted rclone"
+#~ msgstr "Mit btClone installiertes rclone warten"
+
+#~ msgid ""
+#~ "Install the reviewed rclone %(version)s "
+#~ "in a separate directory and select "
+#~ "it after compatibility checks?\n"
+#~ "\n"
+#~ "Current executable: %(old)s\n"
+#~ "New executable: %(new)s\n"
+#~ "Download: %(url)s\n"
+#~ "SHA-256: %(hash)s\n"
+#~ "\n"
+#~ "Stop all workloads first. The previous"
+#~ " version remains available for explicit "
+#~ "rollback. External configurations, caches, "
+#~ "passwords and user-owned installations "
+#~ "are preserved. No global PATH change "
+#~ "is made."
+#~ msgstr ""
+#~ "Das geprüfte rclone %(version)s in einem"
+#~ " separaten Ordner installieren und nach "
+#~ "Kompatibilitätsprüfungen auswählen?\n"
+#~ "\n"
+#~ "Aktuelle Programmdatei: %(old)s\n"
+#~ "Neue Programmdatei: %(new)s\n"
+#~ "Download: %(url)s\n"
+#~ "SHA-256: %(hash)s\n"
+#~ "\n"
+#~ "Beende vorher alle laufenden Vorgänge. "
+#~ "Die bisherige Version bleibt zur "
+#~ "ausdrücklichen Rückkehr verfügbar. Externe "
+#~ "Konfigurationen, Caches, Passwörter und selbst"
+#~ " verwaltete Installationen bleiben erhalten. "
+#~ "Der globale PATH wird nicht geändert."
+
+#~ msgid "Rclone maintenance"
+#~ msgstr "Rclone-Wartung"
+
+#~ msgid ""
+#~ "No newer approved update is available"
+#~ " for the selected app-assisted "
+#~ "installation, or this installation belongs "
+#~ "to another owner. User-selected and "
+#~ "package-manager installations must be "
+#~ "updated by their owner. Recheck the "
+#~ "installation or choose an existing "
+#~ "executable explicitly."
+#~ msgstr ""
+#~ "Für die ausgewählte, mit btClone "
+#~ "eingerichtete Installation ist keine neuere"
+#~ " freigegebene Aktualisierung verfügbar, oder "
+#~ "die Installation wird anderweitig verwaltet."
+#~ " Selbst gewählte und durch Paketmanager "
+#~ "verwaltete Installationen müssen über ihre "
+#~ "jeweilige Verwaltung aktualisiert werden. "
+#~ "Prüfe die Installation erneut oder wähle"
+#~ " ausdrücklich eine vorhandene Programmdatei "
+#~ "aus."
+
+#~ msgid "Rclone rollback"
+#~ msgstr "Zur bisherigen rclone-Auswahl zurückkehren"
+
+#~ msgid "No application-managed maintenance transaction is recorded."
+#~ msgstr "Es ist kein von btClone verwalteter Wartungsvorgang gespeichert."
+
+#~ msgid ""
+#~ "Select the previously verified executable "
+#~ "%(path)s? Stop all workloads first. The"
+#~ " executable and current configuration must"
+#~ " still pass compatibility checks. "
+#~ "Configuration contents, cloud files and "
+#~ "credentials will not be rolled back."
+#~ msgstr ""
+#~ "Die zuvor geprüfte Programmdatei %(path)s "
+#~ "auswählen? Beende vorher alle laufenden "
+#~ "Vorgänge. Die Programmdatei und die "
+#~ "aktuelle Konfiguration müssen die "
+#~ "Kompatibilitätsprüfungen weiterhin bestehen. "
+#~ "Konfigurationsinhalte, Cloud-Dateien und "
+#~ "Anmeldedaten werden nicht zurückgesetzt."
+
+#~ msgid "WinFsp maintenance"
+#~ msgstr "WinFsp-Wartung"
+
+#~ msgid ""
+#~ "WinFsp is a shared external driver. "
+#~ "btClone does not overwrite or uninstall"
+#~ " it. Stop all mounts and transfers"
+#~ " and close applications using them "
+#~ "before repairing or updating WinFsp "
+#~ "through Windows Installed apps or its"
+#~ " official installer. Preserve retained VFS"
+#~ " caches. Use Help > WinFsp "
+#~ "instructions for the official source. "
+#~ "Review the publisher and installer "
+#~ "prompt, allow only the requested "
+#~ "installer to elevate, and restart "
+#~ "Windows if requested. Then use Tools "
+#~ "> Check again to verify the "
+#~ "installed runtime. A detected runtime "
+#~ "alone does not prove that mounting "
+#~ "works."
+#~ msgstr ""
+#~ "WinFsp ist ein gemeinsam genutzter "
+#~ "externer Treiber. btClone überschreibt und "
+#~ "deinstalliert ihn nicht. Beende alle "
+#~ "Einbindungen und Übertragungen und schließe"
+#~ " darauf zugreifende Anwendungen, bevor du"
+#~ " WinFsp über die installierten Apps "
+#~ "in Windows oder sein offizielles "
+#~ "Installationsprogramm reparierst oder aktualisierst."
+#~ " Bewahre zurückbehaltene VFS-Caches auf."
+#~ " Die offizielle Quelle erreichst du "
+#~ "über Hilfe > WinFsp-Anleitung. Prüfe "
+#~ "den Herausgeber und die Installationsabfrage,"
+#~ " erlaube nur dem angeforderten "
+#~ "Installationsprogramm erhöhte Rechte und "
+#~ "starte Windows bei Aufforderung neu. "
+#~ "Prüfe die installierte Laufzeit anschließend"
+#~ " über Extras > Erneut prüfen. Die "
+#~ "Erkennung der Laufzeit allein belegt "
+#~ "keine funktionierende Einbindung."
+
+#~ msgid "Review rclone &maintenance..."
+#~ msgstr "Rclone-&Wartung prüfen…"
+
+#~ msgid "Roll &back rclone selection..."
+#~ msgstr "Zur &bisherigen rclone-Auswahl…"
+
+#~ msgid "WinFsp maintenance &guidance..."
+#~ msgstr "WinFsp-Wartungs&hinweise…"
+
+#~ msgid "Checking installation evidence..."
+#~ msgstr "Installationsnachweise werden geprüft..."
+
+#~ msgid "Downloading..."
+#~ msgstr "Download läuft..."
+
+#~ msgid "Verifying hash and installer trust..."
+#~ msgstr ""
+#~ "Prüfsumme und Vertrauenswürdigkeit des "
+#~ "Installationsprogramms werden geprüft..."
+
+#~ msgid "Validating and extracting the archive..."
+#~ msgstr "Archiv wird geprüft und entpackt..."
+
+#~ msgid ""
+#~ "Installing. For WinFsp, respond to UAC"
+#~ " and use Cancel in the Windows "
+#~ "installer if needed."
+#~ msgstr ""
+#~ "Installation läuft. Beantworten Sie bei "
+#~ "WinFsp die UAC-Abfrage und verwenden "
+#~ "Sie bei Bedarf Abbrechen im Windows-"
+#~ "Installationsprogramm."
+
+#~ msgid "Cancellation requested; waiting for the download to stop..."
+#~ msgstr "Abbruch angefordert; es wird auf das Ende des Downloads gewartet..."
+
+#~ msgid ""
+#~ "Installation cancelled. Existing installations "
+#~ "and preferences were preserved."
+#~ msgstr ""
+#~ "Installation abgebrochen. Vorhandene Installationen"
+#~ " und Einstellungen wurden beibehalten."
+
+#~ msgid ""
+#~ "WinFsp installation requires a Windows "
+#~ "restart. Restart when convenient, then "
+#~ "check again. Mounting remains unavailable."
+#~ msgstr ""
+#~ "Die WinFsp-Installation erfordert einen "
+#~ "Windows-Neustart. Starten Sie zu einem "
+#~ "geeigneten Zeitpunkt neu und prüfen Sie"
+#~ " anschließend erneut. Einhängen bleibt "
+#~ "nicht verfügbar."
+
+#~ msgid ""
+#~ "Installation verified. Select the installed"
+#~ " rclone explicitly; mounting has not "
+#~ "been tested."
+#~ msgstr ""
+#~ "Installation geprüft. Wählen Sie das "
+#~ "installierte rclone ausdrücklich aus; "
+#~ "Einhängen wurde noch nicht getestet."
+
+#~ msgid ""
+#~ "Installation failed. Review Activity for "
+#~ "the safe error and recovery steps."
+#~ msgstr ""
+#~ "Installation fehlgeschlagen. Unter Aktivitäten "
+#~ "finden Sie den sicheren Fehlerhinweis "
+#~ "und die Wiederherstellungsschritte."
+
+#~ msgid ""
+#~ "Installation outcome is unknown. Staging "
+#~ "and journal evidence were retained. "
+#~ "Finish the Windows installer, restart "
+#~ "Windows if required, then check again."
+#~ " No installation will be repeated "
+#~ "automatically."
+#~ msgstr ""
+#~ "Installationsergebnis unbekannt. Arbeitsdateien und"
+#~ " Journalnachweise wurden beibehalten. Schließen"
+#~ " Sie das Windows-Installationsprogramm ab,"
+#~ " starten Sie Windows bei Bedarf neu"
+#~ " und prüfen Sie erneut. Die "
+#~ "Installation wird nicht automatisch "
+#~ "wiederholt."
+
+#~ msgid "Downloaded %(bytes)s bytes; total unknown."
+#~ msgstr "%(bytes)s Bytes heruntergeladen; Gesamtgröße unbekannt."
+
+#~ msgid "Downloaded %(bytes)s of %(total)s bytes."
+#~ msgstr "%(bytes)s von %(total)s Bytes heruntergeladen."
+
+#~ msgid "Review dependency installation"
+#~ msgstr "Installation der Abhängigkeit prüfen"
+
+#~ msgid ""
+#~ "Installation requires your consent. The "
+#~ "application stays unelevated and does "
+#~ "not change the global PATH. Existing "
+#~ "installations are preserved."
+#~ msgstr ""
+#~ "Die Installation erfordert Ihre Zustimmung."
+#~ " Die Anwendung läuft weiterhin ohne "
+#~ "Administratorrechte und ändert den globalen"
+#~ " PATH nicht. Vorhandene Installationen "
+#~ "werden beibehalten."
+
+#~ msgid "Version, source and destination"
+#~ msgstr "Version, Quelle und Ziel"
+
+#~ msgid ""
+#~ "Dependency: %(dependency)s\n"
+#~ "Version: %(version)s\n"
+#~ "Download source: %(source)s\n"
+#~ "Destination: %(destination)s\n"
+#~ "SHA-256: %(hash)s"
+#~ msgstr ""
+#~ "Abhängigkeit: %(dependency)s\n"
+#~ "Version: %(version)s\n"
+#~ "Downloadquelle: %(source)s\n"
+#~ "Ziel: %(destination)s\n"
+#~ "SHA-256: %(hash)s"
+
+#~ msgid ""
+#~ "WinFsp uses the signed Windows installer"
+#~ " with its full interface and a "
+#~ "UAC prompt. Review its license and "
+#~ "cancel there if needed. Windows may "
+#~ "require a restart; this application will"
+#~ " not restart it automatically."
+#~ msgstr ""
+#~ "WinFsp verwendet das signierte Windows-"
+#~ "Installationsprogramm mit vollständiger Oberfläche"
+#~ " und UAC-Abfrage. Prüfen Sie die "
+#~ "Lizenz und brechen Sie bei Bedarf "
+#~ "dort ab. Windows kann einen Neustart "
+#~ "erfordern; diese Anwendung startet es "
+#~ "nicht automatisch neu."
+
+#~ msgid ""
+#~ "Rclone will be installed separately in"
+#~ " your local Programs directory. Download"
+#~ " cancellation preserves existing installations."
+#~ " After installation, explicitly select the"
+#~ " verified executable."
+#~ msgstr ""
+#~ "Rclone wird separat in Ihrem lokalen "
+#~ "Programs-Verzeichnis installiert. Beim "
+#~ "Downloadabbruch bleiben vorhandene Installationen"
+#~ " erhalten. Wählen Sie nach der "
+#~ "Installation die geprüfte ausführbare Datei"
+#~ " ausdrücklich aus."
+
+#~ msgid "Download and install"
+#~ msgstr "Herunterladen und installieren"
+
+#~ msgid "Not now"
+#~ msgstr "Jetzt nicht"
+
+#~ msgid ""
+#~ "The installation outcome is unknown. "
+#~ "Evidence was retained and automatic "
+#~ "installation is blocked. Finish the "
+#~ "original Windows installer and restart "
+#~ "Windows if needed, then check again. "
+#~ "Preserve staging and the installation "
+#~ "journal for recovery."
+#~ msgstr ""
+#~ "Das Installationsergebnis ist unbekannt. "
+#~ "Nachweise wurden beibehalten und die "
+#~ "automatische Installation ist gesperrt. "
+#~ "Schließen Sie das ursprüngliche Windows-"
+#~ "Installationsprogramm ab und starten Sie "
+#~ "Windows bei Bedarf neu. Prüfen Sie "
+#~ "anschließend erneut. Bewahren Sie "
+#~ "Arbeitsdateien und das Installationsjournal "
+#~ "zur Wiederherstellung auf."
