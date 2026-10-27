@@ -238,6 +238,9 @@ class MountProcess:
                 "vfs/stats",
                 "vfs/queue",
                 "vfs/refresh",
+                "vfs/forget",
+                "rc/list",
+                "operations/fsinfo",
                 "vfs/poll-interval",
                 "config/dump",
             }

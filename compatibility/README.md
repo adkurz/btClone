@@ -1,5 +1,13 @@
 # External rclone compatibility evidence
 
+The current registry includes the measured Phase 10 controlled-fixture scope:
+real transfers/schedules, VFS queue/cache/capability reads and both-mode side-by-side
+1.75.1 to 1.75.2 maintenance/rollback. See [Phase 10 results](../docs/PHASE10_VALIDATION.md).
+This supersedes older pending-implementation statements below. Final packaged
+physical accessibility, actual login and clean-machine release acceptance remain
+separate. The proven full controlled baseline is still 1.75.2, without imposing
+a numeric runtime cutoff or bypassing operation/executable checks.
+
 Current correction and actual local/package results:
 [validation report](../docs/COMPATIBILITY_VALIDATION.md).
 Phase 5 extends that historical baseline with real Crypt content, dependency
@@ -12,10 +20,10 @@ the globally recorded capability scope from each version's actual evidence.
 | Actual version | Recorded integration scope | Evidence |
 |---|---|---|
 | 1.75.1 | Dependency discovery/PE/version checks and isolated assisted installation | [Phase 1](../docs/PHASE1_VALIDATION.md), [Phase 2](../docs/PHASE2_VALIDATION.md) |
-| 1.75.2 | Phase 3 configurations, Phase 4 dynamic CRUD and Phase 5 Crypt content, dependency graphs and controlled OAuth peers | [Phase 3](../docs/PHASE3_VALIDATION.md), [Phase 4](../docs/PHASE4_VALIDATION.md), [Phase 5](../docs/PHASE5_VALIDATION.md) |
+| 1.75.2 | Controlled integration through Phase 10: configurations, remote/OAuth-peer/Crypt workflows, mounts, reviewed transfers, schedules, VFS diagnostics and side-by-side maintenance | [Current Phase 10](../docs/PHASE10_VALIDATION.md), retained Phase 3–9 evidence in the registry |
 
 `minimum_api_version = "1.75.2"` means the lowest **recorded and fully verified
-Phase 5 controlled-fixture baseline**. It does not identify the first upstream release implementing
+Phase 10 controlled-fixture baseline**. It does not identify the first upstream release implementing
 these APIs or impose a numeric runtime cutoff. Versions below, above or absent
 from the registry still require the existing executable/operation checks. A
 tested version never bypasses those checks. No selected executable is silently
@@ -34,8 +42,10 @@ and real local/WebDAV/FTP/SFTP password/key fixtures across all source/protectio
 modes. The user accepted Phase 4 NVDA behavior on 2026-10-14. Phase 5 proves real
 Crypt local/WebDAV content and OAuth exchanges with controlled test peers, with
 separate source/protection, cancellation and recovery evidence. Live provider-account
-OAuth refresh, new Phase 5 manual acceptance, mounts, transfers and schedules remain
-explicitly unverified; this registry does not close those gates. The separate
+OAuth refresh and final packaged physical accessibility, login and clean-machine
+release acceptance remain separate from controlled-fixture proof; the registry
+does not close those release gates. Later mount/transfer/schedule evidence is
+included in the current scope above. The separate
 [security coverage follow-up](../docs/SECURITY_COVERAGE_VALIDATION.md) meets and
 enforces the 95% per-module target without changing the runtime version policy.
 

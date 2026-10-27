@@ -3,6 +3,7 @@
 import argparse
 import ast
 import sys
+import tomllib
 from pathlib import Path
 
 from babel.messages.catalog import Catalog
@@ -18,7 +19,8 @@ PO = LOCALE / "de" / "LC_MESSAGES" / "btclone.po"
 
 
 def extracted() -> Catalog:
-    catalog = Catalog(project="btClone", version="0.1.0")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    catalog = Catalog(project="btClone", version=project["project"]["version"])
     for name, line, message, comments, context in extract_from_dir(
         str(SOURCE),
         method_map=[("**.py", "python")],

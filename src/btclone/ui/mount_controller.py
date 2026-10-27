@@ -12,6 +12,7 @@ from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.mount_activity import MountActivity, MountActivityResult
+from btclone.ui import vfs_diagnostics
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
@@ -51,6 +52,8 @@ class MountController:
             "stop": self.stop,
             "remount": self.remount,
             "refresh": self.refresh,
+            "vfs": lambda event: vfs_diagnostics.show(self, event),
+            "forget": lambda event: vfs_diagnostics.forget(self, event),
             "open": self.open,
             "details": self.details,
             "resolve": MountActions(self).show,
@@ -136,12 +139,18 @@ class MountController:
                         and profile.config_id == self.owner.remotes.config_id
                     )
                 )
-            if key in {"stop", "remount", "force", "refresh", "open"}:
+            if key in {"stop", "remount", "force", "refresh", "open", "vfs", "forget"}:
                 enabled = enabled and active
             if key in {"open", "refresh"}:
                 enabled = enabled and bool(observation and observation.ready)
             if key == "refresh":
                 enabled = enabled and bool(observation and observation.rc)
+            if key in {"vfs", "forget"}:
+                enabled = enabled and bool(observation and observation.rc)
+            if key == "forget":
+                enabled = enabled and bool(
+                    observation and observation.ready and observation.writes.clear
+                )
             if key == "cancel":
                 enabled = self.owner.busy and self.starting
             if key == "retry":

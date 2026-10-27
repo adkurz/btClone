@@ -23,6 +23,12 @@ class SizeUnit(StrEnum):
     GB = "gb"
 
 
+class NotificationMode(StrEnum):
+    ERRORS = "errors"
+    ALL = "all"
+    QUIET = "quiet"
+
+
 class State(StrEnum):
     NOT_CHECKED = "not_checked"
     MISSING = "missing"
@@ -32,6 +38,7 @@ class State(StrEnum):
 
 
 class Issue(StrEnum):
+    SCHEDULE_INPUT = "schedule_input"
     TRANSFER_INPUT = "transfer_input"
     TRANSFER_DEFAULTS = "transfer_defaults"
     TRANSFER_BUSY = "transfer_busy"
@@ -119,6 +126,7 @@ class Settings:
     close_to_tray: bool = False
     toggle_window_hotkey: str = DEFAULT_TOGGLE_HOTKEY
     size_unit: SizeUnit = SizeUnit.AUTOMATIC
+    notifications: NotificationMode = NotificationMode.ERRORS
 
 
 @dataclass(frozen=True)

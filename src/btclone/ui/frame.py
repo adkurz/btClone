@@ -55,6 +55,7 @@ class MainFrame(wx.Frame):
             "start": _("Review and &start..."),
             "cancel": _("&Cancel transfer"),
             "details": _("Transfer &details..."),
+            "schedule": _("Sc&hedule..."),
         }
         for key, caption in self.transfer_captions.items():
             self.actions["transfer_" + key] = transfer_menu.Append(
@@ -68,6 +69,8 @@ class MainFrame(wx.Frame):
             "stop": _("&Unmount..."),
             "remount": _("Mount a&gain..."),
             "refresh": _("Refresh root dire&ctory"),
+            "vfs": _("VFS &queue and capabilities..."),
+            "forget": _("Forget d&irectory metadata..."),
             "open": _("Open in E&xplorer"),
             "details": _("Mount &details..."),
             "resolve": _("Resolve &problem..."),
@@ -103,6 +106,9 @@ class MainFrame(wx.Frame):
             (tools_menu, "configuration", _("Con&figuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
+            (tools_menu, "maintenance", _("Review rclone &maintenance...")),
+            (tools_menu, "rollback", _("Roll &back rclone selection...")),
+            (tools_menu, "winfsp_maintenance", _("WinFsp maintenance &guidance...")),
             (view_menu, "activity", _("&Activity\tCtrl+L")),
             (view_menu, "details", _("Installation &details...")),
         ):

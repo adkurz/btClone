@@ -10,7 +10,12 @@ import pytest
 import wx
 
 from btclone.domain.models import Issue, Language
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
@@ -106,7 +111,7 @@ def menu_ui(app, request, monkeypatch):
             Issue.NONE,
             False,
             False,
-            {*ACTIVE_ACTIONS, "open", "refresh"},
+            {*ACTIVE_ACTIONS, "open", "refresh", "vfs"},
         ),
         (
             MountState.DEGRADED,
@@ -136,7 +141,7 @@ def menu_ui(app, request, monkeypatch):
             Issue.MOUNT_WRITES,
             False,
             False,
-            {*ACTIVE_ACTIONS, "open", "refresh"},
+            {*ACTIVE_ACTIONS, "open", "refresh", "vfs"},
         ),
         (
             MountState.FAILED,
@@ -540,3 +545,39 @@ def test_problem_action_visibility_tracks_measured_issue(menu_ui, state):
         ]
         assert ui.view.selected() == profile
         assert wx.Window.FindFocus() == ui.view.table
+
+
+@pytest.mark.parametrize(
+    "ready,rc,writes,forget",
+    [
+        (True, True, WriteStatus(0, 0, 0, 0, False), True),
+        (True, True, WriteStatus(), False),
+        (True, True, WriteStatus(1, 0, 0, 0, False), False),
+        (True, True, WriteStatus(0, 1, 0, 0, False), False),
+        (True, True, WriteStatus(0, 0, 1, 0, False), False),
+        (True, True, WriteStatus(0, 0, 0, 1, False), False),
+        (True, True, WriteStatus(0, 0, 0, 0, True), False),
+        (False, True, WriteStatus(0, 0, 0, 0, False), False),
+        (True, False, WriteStatus(0, 0, 0, 0, False), False),
+    ],
+)
+def test_vfs_actions_require_live_control_and_observed_clear_writes(
+    menu_ui, ready, rc, writes, forget
+):
+    ui, owner, profile, captured = menu_ui
+    ui.view.observations[profile.profile_id] = MountObservation(
+        profile.profile_id,
+        MountState.MOUNTED,
+        pid=123,
+        ready=ready,
+        rc=rc,
+        writes=writes,
+    )
+    ui.context(wx.ContextMenuEvent())
+    context = {identity: enabled for identity, enabled, _ in captured}
+    for action, expected in (("vfs", rc), ("forget", forget)):
+        identity = owner.frame.actions["mount_" + action]
+        assert (identity in context) == expected
+        assert context.get(identity, False) == expected
+        assert owner.frame.GetMenuBar().IsEnabled(identity) == expected
+    assert wx.Window.FindFocus() == ui.view.table

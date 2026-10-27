@@ -11,6 +11,7 @@ from btclone.domain.models import (
     Assessment,
     Issue,
     Language,
+    NotificationMode,
     OperationError,
     Settings,
     SizeUnit,
@@ -62,18 +63,19 @@ class SqliteSettings:
                         "close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1)), "
                         "toggle_window_hotkey TEXT NOT NULL DEFAULT 'CTRL+SHIFT+ALT+C', "
                         "size_unit TEXT NOT NULL DEFAULT 'automatic' "
-                        "CHECK(size_unit IN ('automatic','bytes','kb','mb','gb')))"
+                        "CHECK(size_unit IN ('automatic','bytes','kb','mb','gb')), "
+                        "notifications TEXT NOT NULL DEFAULT 'errors' CHECK(notifications IN ('errors','all','quiet')))"
                     )
                     connection.execute(
                         "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
-                    connection.execute("PRAGMA user_version=4")
-                elif app_id != APPLICATION_ID or version not in {1, 2, 3, 4}:
+                    connection.execute("PRAGMA user_version=5")
+                elif app_id != APPLICATION_ID or version not in {1, 2, 3, 4, 5}:
                     raise OperationError(Issue.STATE_STORAGE)
                 if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise OperationError(Issue.STATE_STORAGE)
-                if app_id == APPLICATION_ID and version in {1, 2, 3}:
+                if app_id == APPLICATION_ID and version in {1, 2, 3, 4}:
                     migrate(connection, self.path)
         except (sqlite3.Error, OperationError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -86,7 +88,7 @@ class SqliteSettings:
         try:
             with self._connect() as connection:
                 row = connection.execute(
-                    "SELECT language, selected, revision, login_startup, close_to_tray, toggle_window_hotkey, size_unit FROM settings WHERE id=1"
+                    "SELECT language, selected, revision, login_startup, close_to_tray, toggle_window_hotkey, size_unit, notifications FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -112,6 +114,7 @@ class SqliteSettings:
                     bool(row[4]),
                     str(Hotkey.parse(row[5])),
                     SizeUnit(row[6]),
+                    NotificationMode(row[7]),
                 )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -127,6 +130,7 @@ class SqliteSettings:
                 type(settings.login_startup) is not bool
                 or type(settings.close_to_tray) is not bool
                 or type(settings.size_unit) is not SizeUnit
+                or type(settings.notifications) is not NotificationMode
             ):
                 raise OperationError(Issue.STATE_STORAGE)
             selected = (
@@ -134,7 +138,7 @@ class SqliteSettings:
             )
             with self._connect() as connection:
                 cursor = connection.execute(
-                    "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, toggle_window_hotkey=?, size_unit=?, revision=revision+1 "
+                    "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, toggle_window_hotkey=?, size_unit=?, notifications=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
                         settings.language.value,
@@ -143,6 +147,7 @@ class SqliteSettings:
                         settings.close_to_tray,
                         hotkey,
                         settings.size_unit.value,
+                        settings.notifications.value,
                         settings.revision,
                     ),
                 )

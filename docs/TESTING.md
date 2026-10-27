@@ -1,5 +1,32 @@
 # Verification
 
+## Phase 10 scheduling and maintenance
+
+Use the locked CPython 3.15.2 / wxPython 4.3.2 environment. Public production
+services prepare all disposable sources, profiles and schedules; package probes
+start the ordinary executable, without scheduler verification switches.
+
+```powershell
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q tests/test_scheduling.py tests/test_scheduler_service.py tests/test_schedule_ui_guards.py tests/test_notification_settings.py tests/test_dependency_maintenance.py tests/test_maintenance_ui.py tests/test_vfs_diagnostics.py tests/test_logon.py tests/test_preview_release_faults.py
+uv run --locked pytest -q tests/test_scheduling_integration.py tests/test_dependency_maintenance_integration.py tests/test_phase10_vfs_integration.py tests/test_phase10_native.py tests/test_maintenance_native.py
+uv run --locked python scripts/check.py
+uv run --locked python scripts/package.py --smoke --output-dir "dist/phase10-1.0.0rc1-final"
+uv run --locked python scripts/verify_scheduling_package.py --package "dist/phase10-1.0.0rc1-final/btClone"
+uv build --no-sources
+git diff --check
+```
+
+The final standalone verifier is for rechecking retained packages; `--smoke`
+already includes it. It covers the full source/protection matrix with both
+languages, actual additions, restart without replay, native schedule status/history
+and unchanged configuration bytes. Existing config/helper/desktop/transfer probes
+remain. Runtime tzdata resources are included. Reviewed maintenance uses the
+existing disposable 1.75.1/1.75.2 archives, never production program directories.
+VFS cases observe real pending uploads and verify blocked/clear metadata actions.
+Native processes run sequentially. Exact current results and separate physical
+screen-reader/login/clean-machine release gates: [Phase 10](PHASE10_VALIDATION.md).
+
 ## Stable dependency refresh
 
 The authorized 2026-10-26 refresh covers runtime, development, isolated build

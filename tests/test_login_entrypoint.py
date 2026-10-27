@@ -1,11 +1,50 @@
 """Actual source composition: quiet duplicate login and hidden activation pipe."""
 
+import json
 import os
 import subprocess
 import sys
 import time
 
 import pytest
+
+
+@pytest.mark.native
+def test_missing_logon_evidence_keeps_plaintext_supervisor_available(workspace):
+    code = """
+import sys
+import btclone.main as entry
+from btclone.domain.models import Issue, OperationError
+def unavailable(cancel):
+    raise OperationError(Issue.LOGIN_STARTUP)
+entry.logon_identity = unavailable
+entry.show_error = lambda *args: (_ for _ in ()).throw(AssertionError('GUI startup blocked'))
+assert entry.main() == 0
+assert not any(name.startswith('keyring') for name in sys.modules)
+"""
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            code,
+            "--login",
+            "--state-dir",
+            str(workspace),
+            "--smoke-seconds",
+            "1",
+        ],
+        env=dict(os.environ, PATH=""),
+        check=True,
+        timeout=20,
+    )
+    records = [
+        json.loads(line)
+        for line in (workspace / "activity.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert any(r["code"] == "login" and r["issue"] == "login_startup" for r in records)
+    assert any(r["code"] == "discovery" for r in records)
 
 
 @pytest.mark.native

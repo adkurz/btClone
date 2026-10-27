@@ -8,7 +8,7 @@ import pytest
 import wx
 from test_transfers import run
 
-from btclone.domain.models import Issue, Language
+from btclone.domain.models import Issue, Language, Settings
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.transfer_diagnostics import retain
@@ -31,7 +31,12 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
     app.Yield()
     ui = SimpleNamespace(
         view=view,
-        owner=SimpleNamespace(frame=frame, busy=False, closing=False),
+        owner=SimpleNamespace(
+            frame=frame,
+            busy=False,
+            closing=False,
+            service=SimpleNamespace(settings=Settings()),
+        ),
         loaded=True,
         _=view._,
         reload=MagicMock(),

@@ -217,6 +217,7 @@ def test_history_query_failure_preserves_completed_result_for_redelivery():
         service=service,
         owner=MagicMock(),
         history=MagicMock(before="cursor"),
+        scheduling=SimpleNamespace(service=None),
         render=MagicMock(),
         failed=MagicMock(),
     )

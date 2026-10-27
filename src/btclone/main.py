@@ -8,8 +8,10 @@ from pathlib import Path
 import wx
 
 from btclone.application.configurations import ConfigBindingService
+from btclone.application.dependency_maintenance import DependencyMaintenance
 from btclone.application.installations import InstallationService
 from btclone.application.mounts import MountService
+from btclone.application.scheduling import Scheduler
 from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, Language, OperationError
@@ -25,6 +27,7 @@ from btclone.infrastructure.installation_files import InstallationFiles
 from btclone.infrastructure.installation_store import InstallationStore
 from btclone.infrastructure.instance import SingleInstance
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.logon import logon_identity
 from btclone.infrastructure.paths import (
     prepare_directory,
     private_config_directory,
@@ -137,6 +140,15 @@ def main() -> int:
         )
         mounts = MountService(configurations)
         transfers = TransferService(configurations)
+        login_key = ""
+        if args.login:
+            try:
+                login_key = logon_identity(cancel)
+            except OperationError:
+                # Missing logon evidence disables that trigger, not the GUI,
+                # ordinary schedules, plaintext operation or safe supervision.
+                events += (record(logger, "login", Issue.LOGIN_STARTUP),)
+        scheduler = Scheduler(transfers, login_key=login_key)
         mounts.transfer_workloads = transfers.active
         app = wx.App(False)
         app.SetAppName("btClone")
@@ -158,6 +170,8 @@ def main() -> int:
             WindowsLoginStartup(directory),
             args.login,
             transfers,
+            scheduler,
+            DependencyMaintenance(installer, service, configurations),
         )
         instance.listen(
             lambda: wx.CallAfter(frame.activate) if not controller.closing else None

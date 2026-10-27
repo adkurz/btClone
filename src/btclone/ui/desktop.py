@@ -6,7 +6,7 @@ import wx
 
 from btclone.application.login_mounts import LoginMounts, LoginResult
 from btclone.domain.configuration import ConfigView
-from btclone.domain.models import Issue, OperationError, Settings
+from btclone.domain.models import Issue, NotificationMode, OperationError, Settings
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.dialogs import show_details
@@ -236,7 +236,12 @@ class DesktopIntegration:
             or (owner.busy and not owner.background)
         ):
             return
-        if view.values() == view.baseline and not view.repair:
+        notifications = list(NotificationMode)[view.notifications.GetSelection()]
+        if (
+            view.values() == view.baseline
+            and not view.repair
+            and notifications == view.notification_baseline
+        ):
             if close:
                 view.EndModal(wx.ID_OK)
             return
@@ -251,7 +256,13 @@ class DesktopIntegration:
         def work() -> Settings:
             try:
                 return owner.service.desktop(
-                    language, login, close_to_tray, self.registration, hotkey, size_unit
+                    language,
+                    login,
+                    close_to_tray,
+                    self.registration,
+                    hotkey,
+                    size_unit,
+                    notifications,
                 )
             finally:
                 self.check_registration()

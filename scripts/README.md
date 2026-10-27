@@ -7,7 +7,7 @@
 - `check_coverage.py`: require the complete measured production inventory,
   95% per non-UI security/domain module and 85% overall after the fresh full
   pytest run; reject missing or invalid evidence without coverage exclusions.
-- `rclone_policy.py`: validate recorded per-version Phase 3 compatibility scope,
+- `rclone_policy.py`: validate recorded per-version Phase 10 compatibility scope,
   numeric proven baseline, pending acceptance and repository evidence references;
   no dependency launch, installation or version-only authorization.
 - `translations.py`: extract/update/check/compile Babel resources; check rejects
@@ -20,6 +20,9 @@
   real both-mode mount read/write and native safe Exit on disposable data.
 - `portable.py`: exclusive release manifest/ZIP creation and complete SHA-256
   member validation; not a signature or a replacement for release acceptance.
+- `verify_scheduling_package.py --package <application-directory>`: ordinary
+  packaged scheduler in six source/protection cases, actual additions, restart
+  deduplication and native EN/DE schedule history; included by `package.py --smoke`.
 - `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
   HTTPS downloads/hash/native trust checks into a fresh private test cache;
   never executes an installer or modifies existing dependencies.

@@ -1,9 +1,11 @@
 """Paged history and one selectable notification per completed failed run."""
 
+from time import monotonic
 from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.domain.models import NotificationMode
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.transfer_text import detail_text, profile_text, run_state_text
@@ -17,6 +19,7 @@ class TransferHistory:
         self.controller = controller
         self.before = ""
         self.notified = ""
+        self.balloon_after = 0.0
         view = controller.view
         view.older.Bind(wx.EVT_BUTTON, self.older)
         view.newest.Bind(wx.EVT_BUTTON, self.newest)
@@ -42,10 +45,29 @@ class TransferHistory:
 
     def notify(self, run: TransferRun) -> None:
         """Mark before entering a nested modal loop so polling cannot repeat it."""
-        if run.state != TransferState.FAILED or self.notified == run.run_id:
+        if run.state.active or self.notified == run.run_id:
             return
         self.notified = run.run_id
         ui, owner = self.controller, self.controller.owner
+        mode = owner.service.settings.notifications
+        if mode == NotificationMode.QUIET:
+            return
+        if run.state != TransferState.FAILED:
+            if (
+                mode == NotificationMode.ALL
+                and not run.preview
+                and run.state == TransferState.SUCCEEDED
+            ):
+                owner.frame.SetStatusText(
+                    ui._("Transfer completed: %(name)s") % {"name": run.profile.name}
+                )
+                now = monotonic()
+                if owner.desktop.tray.installed and now >= self.balloon_after:
+                    self.balloon_after = now + 30
+                    owner.desktop.tray.ShowBalloon(
+                        ui._("Transfer completed"), run.profile.name
+                    )
+            return
         focus = wx.Window.FindFocus()
         try:
             show_error(

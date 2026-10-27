@@ -159,7 +159,12 @@ class TransferService:
             self.launching = False
 
     def execute(
-        self, run_id: str, *, confirmed: bool = False, mounts_confirmed: bool = False
+        self,
+        run_id: str,
+        *,
+        confirmed: bool = False,
+        mounts_confirmed: bool = False,
+        additions_only: bool = False,
     ) -> TransferRun:
         self.idle()
         if self.running_mounts() and not mounts_confirmed:
@@ -174,6 +179,8 @@ class TransferService:
             raise OperationError(Issue.TRANSFER_REVIEW)
         run, previous, _ = review
         run.require_review()
+        if additions_only and (run.profile.kind.value != "copy" or run.changed):
+            raise OperationError(Issue.TRANSFER_REVIEW)
         if (
             self.preview_catalog is None
             or not self.preview_catalog.complete
@@ -201,12 +208,19 @@ class TransferService:
                 self._record_failure(run.profile, False, exc)
                 raise
             self.discard_preview()
-            return self._launch(profile, prepared, preview=False)
+            return self._launch(
+                profile, prepared, preview=False, additions_only=additions_only
+            )
         finally:
             self.launching = False
 
     def _launch(
-        self, profile: TransferProfile, prepared: PreparedTransfer, *, preview: bool
+        self,
+        profile: TransferProfile,
+        prepared: PreparedTransfer,
+        *,
+        preview: bool,
+        additions_only: bool = False,
     ) -> TransferRun:
         if self.cancel.is_set() or self.configurations.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
@@ -219,6 +233,7 @@ class TransferService:
             source=prepared.source,
             destination=prepared.destination,
             config_path=prepared.context.binding.path,
+            additions_only=additions_only,
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(prepared.context, run, prepared.local_roots)

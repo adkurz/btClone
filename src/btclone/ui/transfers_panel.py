@@ -6,8 +6,10 @@ import wx
 from babel.numbers import format_decimal
 
 from btclone.domain.models import SizeUnit
+from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
+from btclone.ui.schedule_dialog import state_text as schedule_state_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
 from btclone.ui.transfer_text import detail_text as detail_text
@@ -27,6 +29,7 @@ class TransfersPanel(wx.Panel):
         self.rows: tuple[TransferProfile, ...] = ()
         self.runs: tuple[TransferRun, ...] = ()
         self.latest_runs: tuple[TransferRun, ...] = ()
+        self.schedules: tuple[Schedule, ...] = ()
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(self, label=_("Transfer profiles")), 0, wx.ALL, 8)
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
@@ -39,6 +42,7 @@ class TransfersPanel(wx.Panel):
                 _("Total"),
                 _("Speed"),
                 _("ETA seconds"),
+                _("Schedule"),
             )
         ):
             self.table.InsertColumn(i, caption, width=self.FromDIP(220))
@@ -74,6 +78,7 @@ class TransfersPanel(wx.Panel):
         rows: tuple[TransferProfile, ...],
         runs: tuple[TransferRun, ...],
         latest: tuple[TransferRun, ...] | None = None,
+        schedules: tuple[Schedule, ...] | None = None,
     ) -> None:
         selection = self.selected()
         history_row = self.history.GetFirstSelected()
@@ -92,6 +97,8 @@ class TransfersPanel(wx.Panel):
                 )
         self.rows, self.runs = rows, runs
         self.latest_runs = runs if latest is None else latest
+        if schedules is not None:
+            self.schedules = schedules
         # Update stable native rows in place so polling does not steal focus or
         # recreate the accessibility tree every second.
         for table, values in ((self.table, rows), (self.history, runs)):
@@ -139,6 +146,17 @@ class TransfersPanel(wx.Panel):
                     if table.GetItemText(i, column) != text:
                         table.SetItem(i, column, text)
                 if isinstance(item, TransferProfile):
+                    schedule = next(
+                        (s for s in self.schedules if s.schedule_id == item.profile_id),
+                        None,
+                    )
+                    schedule_text = (
+                        schedule_state_text(schedule.state, self._)
+                        if schedule
+                        else self._("Disabled")
+                    )
+                    if table.GetItemText(i, 7) != schedule_text:
+                        table.SetItem(i, 7, schedule_text)
                     for column, metric in enumerate(
                         ("bytes", "total", "speed", "eta"), 3
                     ):

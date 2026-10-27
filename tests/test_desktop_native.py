@@ -51,7 +51,15 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         tools = menu_bar.GetMenu(tools_index)
         assert [item.GetId() for item in tools.GetMenuItems()] == [
             frame.actions[key]
-            for key in ("installations", "configuration", "refresh", "preferences")
+            for key in (
+                "installations",
+                "configuration",
+                "refresh",
+                "preferences",
+                "maintenance",
+                "rollback",
+                "winfsp_maintenance",
+            )
         ]
         assert frame.GetMenuBar().FindItemById(
             frame.actions["exit"]

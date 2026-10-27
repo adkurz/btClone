@@ -1,0 +1,127 @@
+# 0010: Durable schedules and side-by-side dependency maintenance
+
+Date: 2026-10-27. Evidence: [Phase 10](../PHASE10_VALIDATION.md).
+
+The user accepted the preceding phase and authorized Phase 10. Individual earlier
+deferred release scenarios are not inferred to have passed. The candidate is
+1.0.0rc1; the first accepted 1.0 release requires current final-build acceptance.
+
+## Scheduling authority
+
+Use the existing single application worker, `TransferService` and real adapters.
+No second engine, Windows scheduled task or shell is introduced. The application
+must run, including in the tray. One schedule per profile supports interval,
+daily IANA wall time, Windows login or newly successful real-transfer events.
+Events never come from scanning old history. One coalescing event slot per
+schedule supports bounded serial fan-out; cycles/self-dependencies are rejected.
+Pending event slots are discarded on restart. Missed time periods produce one
+fresh preview, with the next interval measured from dispatch. Daily fold=0 runs
+repeated clock times once; nonexistent spring times are skipped. The existing
+locked tzdata version becomes a direct runtime dependency included in packages.
+
+Login pairs the Windows token AuthenticationId with measured WMI boot identity:
+a token LUID may repeat after reboot. Logoff/login changes the pair, application
+restart does not. Missing evidence disables only login scheduling, records an
+actionable Activity issue and keeps the normal supervisor available.
+Only `--login` enables this trigger. The existing
+primary-instance guard excludes a second supervisor; a login launch while one is
+already running conservatively skips login work until the next login.
+
+Private `schedules.sqlite3` contains exact profile snapshots, public source UUID,
+path/cwd/location context, trigger rules, UTC deadlines, safe issues and occurrence
+identities. It contains no definitions, passwords or copied credentials. An
+IMMEDIATE transaction advances the cursor and inserts a unique occurrence before
+even a dry-run child. A partial unique index admits one active occurrence; the
+transfer service independently excludes manual overlap. Busy jobs defer time
+work. Event slots coalesce bursts rather than creating an unbounded queue.
+
+No expiring lease replays uncertain work. Startup marks unfinished intent
+Interrupted and pauses its schedule. Failures, source/profile changes, live mounts
+and missing credentials also pause. Explicit re-enablement prepares a new deadline.
+If storage fails around a live child, retain process ownership and suspend dispatch.
+Observe/cancel the child, resolve storage and restart. Successful/review history
+is bounded; unresolved failures and login deduplication records are retained.
+History reads are limited to 200 rows and schedules to 128.
+
+Removing a profile revokes/removes its idle trigger metadata, retaining occurrence
+history. Startup/idle/Save reconciliation removes orphan triggers after partial
+cross-database deletion, preventing execution and lifetime quota exhaustion. An
+unreadable profile store raises instead of being treated as empty. A deleted
+event predecessor pauses dependent schedules; the editor requires a new explicit
+selection rather than choosing another predecessor silently.
+
+Every start verifies the bound UUID/path/cwd/location inputs and exact profile,
+then uses existing executable, remote UUID/graph, physical-link/overlap/trust,
+revision, native reservation and local-root checks. Changed defaults never redirect
+jobs. Current verified protection/credentials are resolved at execution, allowing
+explicit conversions without pinning an obsolete generation. Plaintext remains
+credential-free. Serialization excludes configuration transactions; native modal
+workflows defer dispatch. All I/O stays on the worker.
+
+Enabling a schedule authorizes fresh previews. A separate explicit opt-in permits
+only COPY additions to an exclusively controlled destination with no independent
+writers, after a complete successful preview without known overwrites. The
+native editor exposes the immutable profile and conditions before this opt-in.
+Actual children use `--ignore-existing` to skip observed existing files; this
+does not provide atomic create-if-absent. The selected upstream
+[NeedTransfer check](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/fs/operations/operations.go)
+and [copy implementation](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/fs/operations/copy.go)
+separate observation from the later write/rename. The
+[local backend](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/backend/local/local.go)
+can replace a concurrently created destination. A private real 1.75.2 copy
+experiment also observed this: a file created during the partial upload was
+replaced at completion. No independent-writer atomicity is claimed. Leave the
+opt-in off where exclusivity cannot be ensured. MOVE, SYNC and known overwrites pause for a new human
+Review and start. Live mounts retain per-start interactive confirmation. No
+unattended MOVE/SYNC or approval for previewed overwrites is stored.
+
+## VFS and notifications
+
+Read authenticated `rc/list`, `vfs/queue`, `vfs/stats` and `operations/fsinfo` from
+the owned mount through its bounded client. Validate names/counters/rates and
+whitelist public capabilities. Missing data, including cache-off's empty object,
+is Unknown, never a synthesized empty queue. Queue names appear only in requested
+selectable details; they are ephemeral, unlogged and absent from SQLite/exports.
+
+Supported `vfs/forget` forgets directory metadata only, after explicit closed-writer
+consent and fresh verified ready/clear writes. It never deletes disk-cache contents,
+uploads or backend files. Existing nonrecursive root refresh remains. Unknown,
+failed or pending writes block forgetting. No purge or arbitrary RC is exposed.
+API contract reference: [official rclone RC documentation](https://rclone.org/rc/).
+
+Native Transfer menu and row context menu expose Schedule, with persistent labels,
+validation, pending-save exclusion, cancellation without writes and selectable
+history. The table exposes schedule state without modals. Mount menus expose VFS
+diagnosis/forget; Tools exposes maintenance/rollback. Notification preferences are
+errors (default), completion and errors, or quiet (status/history only). Quiet
+suppresses automated transfer modals, never explicit validation/consent. Completion
+uses status and the native tray balloon where available, limited by a monotonic
+30-second deadline without a notification queue. All results stay in history.
+English/German texts ship
+together. Automated native tests do not establish physical screen-reader acceptance.
+
+## Maintenance and portable upgrades
+
+Only a recorded app-assisted rclone in its exact owned version directory is an
+automatic maintenance target. The explicit reviewed manifest offer must be newer.
+Normal missing-dependency preflight remains unchanged. User/package-manager copies
+and WinFsp are never overwritten. Install the checked archive into a fresh version
+directory through existing download/hash/archive/probe/journal code; retain the
+old copy. Private independent `maintenance.sqlite3` records intent before install.
+
+Before selection, probe real mount/RC/copy APIs, read the current configuration
+through authenticated RC with its encrypted-only helper, and reject changed default
+discovery/revisions. Source bindings, profiles, backups and credentials remain.
+Failures retain the original selection, side-by-side copies and interrupted install
+journals. Nothing repeats automatically. Explicit rollback verifies the old owned
+path/hash and current config compatibility; a different current selection blocks it.
+Rollback changes selection, not cloud/config contents. No cleanup deletes old
+executables, drivers, credentials or caches. WinFsp repair/update stays with its
+external owner, with closed-writer/UAC/reboot/post-install guidance.
+
+Portable upgrade uses a new folder and existing state/config/cache locations,
+preserving stable identities. Only preferences migrate: a private original backup
+precedes additive v1–v4 to v5 notification schema changes. Config/remote/mount/
+transfer stores are not rewritten. Re-register login explicitly after moving the
+portable executable. Never overlay a running package or restore stale databases
+over independently newer config/cloud activity. Keep passwords needed by recovery.

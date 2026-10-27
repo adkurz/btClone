@@ -31,12 +31,19 @@ def test_controller_loads_profile_results_independently_of_history_page(before):
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=before),
+        scheduling=SimpleNamespace(service=None),
         render=MagicMock(),
         failed=MagicMock(),
     )
     TransferController.reload(ui)
     result = ui.owner.submit.call_args.args[0]()
-    assert result == (None, service.profiles.return_value, (newest,), (newest, failed))
+    assert result == (
+        None,
+        service.profiles.return_value,
+        (newest,),
+        (newest, failed),
+        (),
+    )
     service.history.assert_called_once_with(before)
     service.latest.assert_called_once_with()
 
@@ -242,6 +249,7 @@ def test_latest_read_failure_retains_completed_result_for_retry():
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
+        scheduling=SimpleNamespace(service=None),
         render=MagicMock(),
         failed=MagicMock(),
     )

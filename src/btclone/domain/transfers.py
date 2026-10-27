@@ -210,6 +210,7 @@ class TransferRun:
     config_path: str = ""
     diagnostics: tuple[str, ...] = ()
     diagnostics_truncated: bool = False
+    additions_only: bool = False
 
     def __post_init__(self) -> None:
         identity(self.run_id)
@@ -234,6 +235,11 @@ class TransferRun:
             type(self.state) is not TransferState
             or type(self.issue) is not Issue
             or type(self.preview) is not bool
+            or type(self.additions_only) is not bool
+            or (
+                self.additions_only
+                and (self.preview or self.profile.kind != TransferKind.COPY)
+            )
         ):
             raise ValueError("Invalid transfer state")
         for stamp in (self.started_at, self.finished_at):

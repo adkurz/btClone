@@ -1,0 +1,317 @@
+"""Worker-owned scheduler reusing the real transfer preflight, preview and history."""
+
+from dataclasses import replace
+from datetime import UTC, datetime
+
+from btclone.application.transfers import TransferService
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.scheduling import (
+    Occurrence,
+    OccurrenceState,
+    Schedule,
+    ScheduleState,
+    Trigger,
+    utc,
+)
+from btclone.domain.transfers import TransferKind, TransferRun, TransferState
+from btclone.infrastructure.schedule_store import ScheduleStore
+
+
+class Scheduler:
+    """Only the serialized application worker may call this service.
+
+    An enabled schedule is consent to fresh previews. Automatic copies require
+    exclusive destination access; they reject previewed overwrites, MOVE/SYNC,
+    live owned mounts and stale review authority. Other results pause for review.
+    A paused schedule must be explicitly saved again against the current source.
+    """
+
+    def __init__(self, transfers: TransferService, *, login_key: str = "") -> None:
+        self.transfers = transfers
+        self.store = ScheduleStore(transfers.configurations.repository.directory)
+        self.store.recover()
+        self.current: Occurrence | None = None
+        self.login_key = login_key
+        self.suspended = False
+        self.reconcile_profiles()
+
+    def reconcile_profiles(self) -> None:
+        """A deleted profile revokes its trigger, without deleting run history.
+
+        Cross-database deletion may fail after the profile commit. Reconcile on
+        startup, idle dispatch and Save so the orphan cannot run or occupy quota.
+        An unreadable profile store raises instead of guessing an empty set.
+        """
+        profiles = {p.profile_id for p in self.transfers.profiles()}
+        for schedule in self.store.schedules():
+            if schedule.schedule_id not in profiles:
+                self.store.remove(schedule.schedule_id)
+            elif (
+                schedule.trigger == Trigger.SUCCESS
+                and schedule.after_profile not in profiles
+                and schedule.state == ScheduleState.ENABLED
+            ):
+                self.pause(schedule, Issue.SCHEDULE_INPUT)
+
+    def save(self, schedule: Schedule, now: datetime | None = None) -> None:
+        self.transfers.idle()
+        if schedule.state == ScheduleState.DISABLED:
+            previous = next(
+                (
+                    s
+                    for s in self.store.schedules()
+                    if s.schedule_id == schedule.schedule_id
+                ),
+                schedule,
+            )
+            # Revoking automation must work even if its original source or
+            # encrypted credential is currently unavailable. It grants no launch.
+            self.store.save(
+                replace(
+                    previous,
+                    state=ScheduleState.DISABLED,
+                    next_at="",
+                    event_run="",
+                    issue=Issue.NONE,
+                )
+            )
+            return
+        binding = self.transfers.configurations.verified_active()
+        if self.transfers.profile(
+            schedule.schedule_id
+        ) != schedule.profile or not self.matches(
+            schedule,
+            binding.config_id,
+            binding.path,
+            binding.cwd,
+            binding.source,
+            binding.location_context,
+        ):
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        self.reconcile_profiles()
+        schedules = {s.schedule_id: s for s in self.store.schedules()}
+        schedules[schedule.schedule_id] = schedule
+        # Reject event cycles, even through disabled entries, before persisting.
+        visited: set[str] = set()
+        cursor = schedule
+        while cursor.trigger == Trigger.SUCCESS:
+            if cursor.schedule_id in visited:
+                raise OperationError(Issue.SCHEDULE_INPUT)
+            visited.add(cursor.schedule_id)
+            if not any(
+                p.profile_id == cursor.after_profile for p in self.transfers.profiles()
+            ):
+                raise OperationError(Issue.SCHEDULE_INPUT)
+            following = schedules.get(cursor.after_profile)
+            if following is None:
+                break
+            cursor = following
+        self.store.save(
+            replace(
+                schedule,
+                issue=Issue.NONE,
+                event_run="",
+                next_at=schedule.following(now or datetime.now(UTC)),
+            )
+        )
+        if self.current is None:
+            self.suspended = False
+
+    @staticmethod
+    def matches(
+        schedule: Schedule,
+        config: str,
+        path: str,
+        cwd: str,
+        source: object,
+        location: tuple[tuple[str, str], ...],
+    ) -> bool:
+        return (
+            schedule.profile.config_id,
+            schedule.path,
+            schedule.cwd,
+            schedule.source,
+            schedule.location_context,
+        ) == (config, path, cwd, source, location)
+
+    def pause(self, schedule: Schedule, issue: Issue) -> None:
+        self.store.save(replace(schedule, state=ScheduleState.PAUSED, issue=issue))
+
+    def tick(
+        self,
+        now: datetime | None = None,
+        event: TransferRun | None = None,
+        *,
+        dispatch: bool = True,
+    ) -> TransferRun | None:
+        """Coalesce overdue time triggers; busy supervisors defer without a queue.
+
+        Event triggers consume only newly observed successful real runs, never
+        replay old history after restart. Login keys identify the Windows logon,
+        so restarting the application cannot repeat login work in that logon.
+        """
+        if event and not event.preview and event.state == TransferState.SUCCEEDED:
+            for schedule in self.store.schedules():
+                if (
+                    schedule.state == ScheduleState.ENABLED
+                    and schedule.trigger == Trigger.SUCCESS
+                    and schedule.after_profile == event.profile.profile_id
+                    and event.run_id not in {schedule.last_event, schedule.event_run}
+                ):
+                    # One coalescing event slot per schedule, bounded by 128
+                    # profiles. Fan-out is serialized rather than silently lost.
+                    self.store.save(replace(schedule, event_run=event.run_id))
+        if (
+            not dispatch
+            or self.suspended
+            or self.current
+            or self.transfers.active()
+            or self.transfers.review
+        ):
+            return None
+        now = (now or datetime.now(UTC)).astimezone(UTC)
+        self.reconcile_profiles()
+        for schedule in sorted(
+            self.store.schedules(),
+            key=lambda s: (
+                utc(s.next_at) if s.next_at else datetime.min.replace(tzinfo=UTC),
+                s.schedule_id,
+            ),
+        ):
+            if schedule.state != ScheduleState.ENABLED:
+                continue
+            key = ""
+            if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
+                if schedule.next_at and utc(schedule.next_at) <= now:
+                    key = "time:" + schedule.next_at
+            elif schedule.trigger == Trigger.LOGIN and self.login_key:
+                key = "login:" + self.login_key
+            elif schedule.trigger == Trigger.SUCCESS and schedule.event_run:
+                key = "event:" + schedule.event_run
+            if not key:
+                continue
+            occurrence = Occurrence(
+                schedule.schedule_id, key, now.isoformat(), OccurrenceState.PREVIEW
+            )
+            after = replace(
+                schedule,
+                next_at=schedule.following(now),
+                last_event=schedule.event_run or schedule.last_event,
+                event_run="",
+            )
+            if not self.store.claim(schedule, after, occurrence):
+                continue
+            self.current = occurrence
+            try:
+                self.validate(schedule)
+                run = self.transfers.preview(schedule.schedule_id)
+                self.current = replace(occurrence, run_id=run.run_id)
+                self.store.record(self.current)
+                return run
+            except Exception as exc:
+                self.fail(schedule, exc)
+                raise
+        return None
+
+    def validate(self, schedule: Schedule) -> None:
+        """Resolve the current protection through the existing verified adapters."""
+        configs = self.transfers.configurations
+        binding = configs.verified_active()
+        if not self.matches(
+            schedule,
+            binding.config_id,
+            binding.path,
+            binding.cwd,
+            binding.source,
+            binding.location_context,
+        ):
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        if self.transfers.profile(schedule.schedule_id) != schedule.profile:
+            raise OperationError(Issue.TRANSFER_REVIEW)
+        if self.transfers.running_mounts():
+            raise OperationError(Issue.TRANSFER_MOUNTS)
+        # preview/execute additionally validate executable/source, current remote
+        # UUIDs and definitions, links, credentials, paths and native reservations.
+
+    def advance(
+        self, run: TransferRun | None, *, allow_launch: bool = True
+    ) -> TransferRun | None:
+        """Persist each observed transition; return a real automatic child if any."""
+        occurrence = self.current
+        if run is None or occurrence is None or run.run_id != occurrence.run_id:
+            return run
+        if run.state.active:
+            return run
+        schedule = next(
+            (
+                s
+                for s in self.store.schedules()
+                if s.schedule_id == occurrence.schedule_id
+            ),
+            None,
+        )
+        if schedule is None:
+            raise OperationError(Issue.STATE_STORAGE)
+        try:
+            if run.state == TransferState.REVIEW:
+                self.validate(schedule)
+                safe_copy = (
+                    schedule.automatic_copy
+                    and run.profile.kind == TransferKind.COPY
+                    and run.changed == 0
+                    and run.report_errors == 0
+                )
+                if safe_copy and not self.suspended and allow_launch:
+                    # The stored exact profile and clearly scoped user opt-in
+                    # authorize additions only. The existing final revalidation
+                    # still runs. ignore-existing skips observed destinations;
+                    # it is not atomic create-if-absent against other writers.
+                    started = self.transfers.execute(
+                        run.run_id, confirmed=True, additions_only=True
+                    )
+                    self.current = replace(
+                        occurrence, state=OccurrenceState.RUNNING, run_id=started.run_id
+                    )
+                    self.store.record(self.current)
+                    return started
+                self.current = replace(
+                    occurrence,
+                    state=OccurrenceState.REVIEW,
+                    issue=Issue.TRANSFER_REVIEW,
+                )
+            else:
+                self.current = replace(
+                    occurrence,
+                    state=OccurrenceState.SUCCEEDED
+                    if run.state == TransferState.SUCCEEDED
+                    else OccurrenceState.FAILED,
+                    issue=run.issue,
+                )
+            self.store.record(self.current)
+            if self.current.state != OccurrenceState.SUCCEEDED or self.suspended:
+                self.pause(
+                    schedule,
+                    Issue.STATE_STORAGE
+                    if self.suspended
+                    else self.current.issue
+                    if self.current.issue != Issue.NONE
+                    else Issue.TRANSFER_REVIEW,
+                )
+                self.transfers.review = None
+            self.current = None
+            return run
+        except Exception as exc:
+            self.fail(schedule, exc)
+            raise
+
+    def fail(self, schedule: Schedule, error: Exception) -> None:
+        """Keep ownership on uncertain child outcomes; stop all further dispatch."""
+        issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
+        self.transfers.review = None
+        if self.current is not None and not self.transfers.active():
+            failed = replace(self.current, state=OccurrenceState.FAILED, issue=issue)
+            self.store.record(failed)
+            self.pause(schedule, issue)
+            self.current = None
+        else:
+            self.suspended = True

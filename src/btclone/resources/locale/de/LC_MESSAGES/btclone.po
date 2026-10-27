@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-26 19:25+0100\n"
+"POT-Creation-Date: 2026-10-27 05:37+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:188 ui/controller.py:620 ui/transfer_form.py:289
+#: main.py:202 ui/controller.py:629 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:191
+#: main.py:205
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,8 +31,8 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:193 ui/controller.py:623 ui/transfer_form.py:292
-#: ui/transfer_history.py:56
+#: main.py:207 ui/controller.py:632 ui/transfer_form.py:292
+#: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
 
@@ -698,48 +698,48 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:228 ui/desktop.py:248
+#: ui/controller.py:236 ui/desktop.py:253
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:349 ui/controller.py:368 ui/frame.py:145
+#: ui/controller.py:357 ui/controller.py:376 ui/frame.py:151
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:471
+#: ui/controller.py:480
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:505
+#: ui/controller.py:514
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:528
+#: ui/controller.py:537
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:529
+#: ui/controller.py:538
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:548
+#: ui/controller.py:557
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:549
+#: ui/controller.py:558
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:622 ui/transfer_form.py:291
+#: ui/controller.py:631 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:643
+#: ui/controller.py:652
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:645
+#: ui/controller.py:654
 msgid ""
 "Use Tools > Installations to select rclone or install missing "
 "dependencies. Installation details are available from the overview. Use "
@@ -751,7 +751,7 @@ msgstr ""
 "erreichbar. Speichern Sie die Sprache unter Einstellungen. Aktivitäten "
 "enthält die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:648
+#: ui/controller.py:657
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -767,11 +767,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:650 ui/preferences_dialog.py:40
+#: ui/controller.py:659 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:679
+#: ui/controller.py:688
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -823,8 +823,8 @@ msgstr "Programmpfad"
 msgid "Version"
 msgstr "Version"
 
-#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:37
-#: ui/transfers_panel.py:57
+#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:40
+#: ui/transfers_panel.py:61
 msgid "State"
 msgstr "Status"
 
@@ -840,7 +840,7 @@ msgstr "S&uchen..."
 msgid "Check &again"
 msgstr "Erneut &prüfen"
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:93 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:35 ui/frame.py:96 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr "Detai&ls..."
 
@@ -848,7 +848,7 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:170
+#: ui/dependencies_dialog.py:44 ui/frame.py:176
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -867,6 +867,116 @@ msgstr "WinFsp installieren..."
 #: ui/dependencies_dialog.py:52
 msgid "Cancel download"
 msgstr "Download abbrechen"
+
+#: ui/dependency_maintenance.py:85
+#, python-format
+msgid ""
+"Rclone %(version)s is selected after compatibility checks. The previous "
+"version is retained for rollback."
+msgstr ""
+"Rclone %(version)s ist nach der Kompatibilitätsprüfung ausgewählt. Die "
+"vorherige Version bleibt für das Zurückwechseln erhalten."
+
+#: ui/dependency_maintenance.py:94
+msgid "Maintain app-assisted rclone"
+msgstr "Mit btClone installiertes rclone warten"
+
+#: ui/dependency_maintenance.py:96
+#, python-format
+msgid ""
+"Install the reviewed rclone %(version)s in a separate directory and "
+"select it after compatibility checks?\n"
+"\n"
+"Current executable: %(old)s\n"
+"New executable: %(new)s\n"
+"Download: %(url)s\n"
+"SHA-256: %(hash)s\n"
+"\n"
+"Stop all workloads first. The previous version remains available for "
+"explicit rollback. External configurations, caches, passwords and user-"
+"owned installations are preserved. No global PATH change is made."
+msgstr ""
+"Das geprüfte rclone %(version)s in einem separaten Ordner installieren "
+"und nach Kompatibilitätsprüfungen auswählen?\n"
+"\n"
+"Aktuelle Programmdatei: %(old)s\n"
+"Neue Programmdatei: %(new)s\n"
+"Download: %(url)s\n"
+"SHA-256: %(hash)s\n"
+"\n"
+"Beende vorher alle laufenden Vorgänge. Die bisherige Version bleibt zur "
+"ausdrücklichen Rückkehr verfügbar. Externe Konfigurationen, Caches, "
+"Passwörter und selbst verwaltete Installationen bleiben erhalten. Der "
+"globale PATH wird nicht geändert."
+
+#: ui/dependency_maintenance.py:157
+msgid "Rclone maintenance"
+msgstr "Rclone-Wartung"
+
+#: ui/dependency_maintenance.py:159
+msgid ""
+"No newer approved update is available for the selected app-assisted "
+"installation, or this installation belongs to another owner. User-"
+"selected and package-manager installations must be updated by their "
+"owner. Recheck the installation or choose an existing executable "
+"explicitly."
+msgstr ""
+"Für die ausgewählte, mit btClone eingerichtete Installation ist keine "
+"neuere freigegebene Aktualisierung verfügbar, oder die Installation wird "
+"anderweitig verwaltet. Selbst gewählte und durch Paketmanager verwaltete "
+"Installationen müssen über ihre jeweilige Verwaltung aktualisiert werden."
+" Prüfe die Installation erneut oder wähle ausdrücklich eine vorhandene "
+"Programmdatei aus."
+
+#: ui/dependency_maintenance.py:176 ui/dependency_maintenance.py:183
+msgid "Rclone rollback"
+msgstr "Zur bisherigen rclone-Auswahl zurückkehren"
+
+#: ui/dependency_maintenance.py:178
+msgid "No application-managed maintenance transaction is recorded."
+msgstr "Es ist kein von btClone verwalteter Wartungsvorgang gespeichert."
+
+#: ui/dependency_maintenance.py:185
+#, python-format
+msgid ""
+"Select the previously verified executable %(path)s? Stop all workloads "
+"first. The executable and current configuration must still pass "
+"compatibility checks. Configuration contents, cloud files and credentials"
+" will not be rolled back."
+msgstr ""
+"Die zuvor geprüfte Programmdatei %(path)s auswählen? Beende vorher alle "
+"laufenden Vorgänge. Die Programmdatei und die aktuelle Konfiguration "
+"müssen die Kompatibilitätsprüfungen weiterhin bestehen. "
+"Konfigurationsinhalte, Cloud-Dateien und Anmeldedaten werden nicht "
+"zurückgesetzt."
+
+#: ui/dependency_maintenance.py:200
+msgid "WinFsp maintenance"
+msgstr "WinFsp-Wartung"
+
+#: ui/dependency_maintenance.py:202
+msgid ""
+"WinFsp is a shared external driver. btClone does not overwrite or "
+"uninstall it. Stop all mounts and transfers and close applications using "
+"them before repairing or updating WinFsp through Windows Installed apps "
+"or its official installer. Preserve retained VFS caches. Use Help > "
+"WinFsp instructions for the official source. Review the publisher and "
+"installer prompt, allow only the requested installer to elevate, and "
+"restart Windows if requested. Then use Tools > Check again to verify the "
+"installed runtime. A detected runtime alone does not prove that mounting "
+"works."
+msgstr ""
+"WinFsp ist ein gemeinsam genutzter externer Treiber. btClone überschreibt"
+" und deinstalliert ihn nicht. Beende alle Einbindungen und Übertragungen "
+"und schließe darauf zugreifende Anwendungen, bevor du WinFsp über die "
+"installierten Apps in Windows oder sein offizielles Installationsprogramm"
+" reparierst oder aktualisierst. Bewahre zurückbehaltene VFS-Caches auf. "
+"Die offizielle Quelle erreichst du über Hilfe > WinFsp-Anleitung. Prüfe "
+"den Herausgeber und die Installationsabfrage, erlaube nur dem "
+"angeforderten Installationsprogramm erhöhte Rechte und starte Windows bei"
+" Aufforderung neu. Prüfe die installierte Laufzeit anschließend über "
+"Extras > Erneut prüfen. Die Erkennung der Laufzeit allein belegt keine "
+"funktionierende Einbindung."
 
 #: ui/dependency_text.py:12
 msgid ""
@@ -915,9 +1025,10 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:427 ui/mounts_panel.py:96 ui/mounts_panel.py:128
+#: ui/mount_controller.py:436 ui/mounts_panel.py:96 ui/mounts_panel.py:128
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:67
-#: ui/transfer_text.py:130 ui/transfers_panel.py:147
+#: ui/transfer_text.py:130 ui/transfers_panel.py:165 ui/vfs_diagnostics.py:20
+#: ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -946,7 +1057,7 @@ msgstr ""
 "öffnet im Infobereich, sofern verfügbar. Wählen Sie automatisches "
 "Einhängen gesondert in jedem Profil."
 
-#: ui/desktop.py:188 ui/messages.py:218
+#: ui/desktop.py:188 ui/messages.py:221
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -955,7 +1066,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:266
+#: ui/desktop.py:279
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
@@ -963,7 +1074,7 @@ msgstr ""
 "Einstellungen gespeichert. Wählen Sie Anwendung beenden und öffnen Sie "
 "sie erneut, um die Sprache anzuwenden."
 
-#: ui/desktop.py:287
+#: ui/desktop.py:300
 msgid ""
 "Hide keeps this supervisor and its mounts running. Use Show btClone in "
 "the notification area or open btClone again to restore it. Exit "
@@ -1009,7 +1120,7 @@ msgstr ""
 "möglicherweise aktualisiert werden. Der VFS-Cache ist keine Offline-"
 "Synchronisierung."
 
-#: ui/desktop.py:289
+#: ui/desktop.py:302
 msgid "Desktop and recovery guidance"
 msgstr "Hinweise zu Desktop und Wiederherstellung"
 
@@ -1041,11 +1152,11 @@ msgstr "Übertragungen"
 msgid "&Add transfer..."
 msgstr "Übertragung &hinzufügen..."
 
-#: ui/frame.py:53 ui/frame.py:65
+#: ui/frame.py:53 ui/frame.py:66
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:54 ui/frame.py:66 ui/frame.py:92
+#: ui/frame.py:54 ui/frame.py:67 ui/frame.py:95
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -1061,179 +1172,203 @@ msgstr "Übertragung &abbrechen"
 msgid "Transfer &details..."
 msgstr "Übertragungs&details..."
 
-#: ui/frame.py:64
+#: ui/frame.py:58
+msgid "Sc&hedule..."
+msgstr "&Zeitplan…"
+
+#: ui/frame.py:65
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:67 ui/frame.py:121
+#: ui/frame.py:68 ui/frame.py:127
 msgid "&Mount"
 msgstr "&Einhängen"
 
-#: ui/frame.py:68
+#: ui/frame.py:69
 msgid "&Unmount..."
 msgstr "&Aushängen..."
 
-#: ui/frame.py:69
+#: ui/frame.py:70
 msgid "Mount a&gain..."
 msgstr "Erneut einb&inden..."
 
-#: ui/frame.py:70
+#: ui/frame.py:71
 msgid "Refresh root dire&ctory"
 msgstr "Stammverzeichnis a&ktualisieren"
 
-#: ui/frame.py:71
+#: ui/frame.py:72
+msgid "VFS &queue and capabilities..."
+msgstr "VF&S-Warteschlange und Fähigkeiten…"
+
+#: ui/frame.py:73
+msgid "Forget d&irectory metadata..."
+msgstr "Verzeichnis-&Metadaten verwerfen…"
+
+#: ui/frame.py:74
 msgid "Open in E&xplorer"
 msgstr "Im E&xplorer öffnen"
 
-#: ui/frame.py:72
+#: ui/frame.py:75
 msgid "Mount &details..."
 msgstr "Einbindungs&details..."
 
-#: ui/frame.py:73
+#: ui/frame.py:76
 msgid "Resolve &problem..."
 msgstr "&Problem beheben..."
 
-#: ui/frame.py:74
+#: ui/frame.py:77
 msgid "&Force stop..."
 msgstr "Stoppen er&zwingen..."
 
-#: ui/frame.py:75
+#: ui/frame.py:78
 msgid "Cancel &start"
 msgstr "Start abbre&chen"
 
-#: ui/frame.py:76 ui/mount_actions.py:67
+#: ui/frame.py:79 ui/mount_actions.py:67
 msgid "Review and retr&y..."
 msgstr "P&rüfen und erneut versuchen..."
 
-#: ui/frame.py:77
+#: ui/frame.py:80
 msgid "Enable automatic rec&overy..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
-#: ui/frame.py:78
+#: ui/frame.py:81
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/frame.py:85
+#: ui/frame.py:88
 msgid "&Add...\tCtrl+N"
 msgstr "Verbindung &Hinzufügen...\tCtrl+N"
 
-#: ui/frame.py:86
+#: ui/frame.py:89
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/frame.py:87
+#: ui/frame.py:90
 msgid "&Test..."
 msgstr "&Testen..."
 
-#: ui/frame.py:88
+#: ui/frame.py:91
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:89
+#: ui/frame.py:92
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:90
+#: ui/frame.py:93
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:91
+#: ui/frame.py:94
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:94
+#: ui/frame.py:97
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:99
+#: ui/frame.py:102
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:100
+#: ui/frame.py:103
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:101
+#: ui/frame.py:104
 msgid "Desktop and &recovery guidance..."
 msgstr "Hinweise zu Desktop und &Wiederherstellung..."
 
-#: ui/frame.py:102 ui/mount_actions.py:76
+#: ui/frame.py:105 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:103 ui/mount_actions.py:74
+#: ui/frame.py:106 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:104
+#: ui/frame.py:107
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:105
+#: ui/frame.py:108
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:106
+#: ui/frame.py:109
+msgid "Review rclone &maintenance..."
+msgstr "Rclone-&Wartung prüfen…"
+
+#: ui/frame.py:110
+msgid "Roll &back rclone selection..."
+msgstr "Zur &bisherigen rclone-Auswahl…"
+
+#: ui/frame.py:111
+msgid "WinFsp maintenance &guidance..."
+msgstr "WinFsp-Wartungs&hinweise…"
+
+#: ui/frame.py:112
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:107 ui/frame.py:184
+#: ui/frame.py:113 ui/frame.py:190
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:112
+#: ui/frame.py:118
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:113
+#: ui/frame.py:119
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:117
+#: ui/frame.py:123
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:119
+#: ui/frame.py:125
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:120 ui/mount_form.py:58
+#: ui/frame.py:126 ui/mount_form.py:58
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:122
+#: ui/frame.py:128
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:123
+#: ui/frame.py:129
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:124
+#: ui/frame.py:130
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:125
+#: ui/frame.py:131
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:166
+#: ui/frame.py:172
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:169
+#: ui/frame.py:175
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:180
+#: ui/frame.py:186
 msgid "Manage installed dependencies through Tools > Installations."
 msgstr "Verwalten Sie installierte Abhängigkeiten unter Extras > Installationen."
 
-#: ui/frame.py:189
+#: ui/frame.py:195
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:204
+#: ui/frame.py:210
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -1506,6 +1641,17 @@ msgstr "Jetzt nicht"
 
 #: ui/messages.py:11
 msgid ""
+"The schedule has a missing preceding profile or a circular event "
+"dependency. Choose an existing preceding profile and remove the cycle, "
+"then explicitly enable the schedule again. No transfer was started."
+msgstr ""
+"Im Zeitplan fehlt das vorherige Profil oder die Ereignisse bilden einen "
+"Kreis. Wähle ein vorhandenes vorheriges Profil und löse den Kreis auf. "
+"Aktiviere den Zeitplan anschließend ausdrücklich erneut. Es wurde keine "
+"Übertragung gestartet."
+
+#: ui/messages.py:14
+msgid ""
 "The selected rclone did not provide supported transfer defaults. Recheck "
 "its installation and compatibility. No replacement defaults were assumed."
 msgstr ""
@@ -1513,7 +1659,7 @@ msgstr ""
 "Übertragungen bereitgestellt. Prüfen Sie seine Installation und "
 "Kompatibilität erneut. Es wurden keine Ersatzwerte angenommen."
 
-#: ui/messages.py:14
+#: ui/messages.py:17
 msgid ""
 "The transfer directories or options are unsafe or overlap. Use separate "
 "directories, avoid links and application/configuration storage, and "
@@ -1524,7 +1670,7 @@ msgstr ""
 "Verknüpfungen sowie Anwendungs- und Konfigurationsspeicher und prüfen Sie"
 " die Grenzwerte."
 
-#: ui/messages.py:17
+#: ui/messages.py:20
 msgid ""
 "Another transfer is active. Wait for it to finish before starting a "
 "transfer or a new mount."
@@ -1532,7 +1678,7 @@ msgstr ""
 "Eine andere Übertragung läuft. Warten Sie auf deren Abschluss, bevor Sie "
 "eine Übertragung oder eine neue Einbindung starten."
 
-#: ui/messages.py:20
+#: ui/messages.py:23
 msgid ""
 "A mount started before the transfer could launch. Choose Review and start"
 " again and confirm the running-mount warning. No transfer was started."
@@ -1541,7 +1687,7 @@ msgstr ""
 " erneut Prüfen und starten und bestätigen Sie die Warnung zu laufenden "
 "Einbindungen. Es wurde keine Übertragung gestartet."
 
-#: ui/messages.py:23
+#: ui/messages.py:26
 msgid ""
 "A new transfer preview is required. The settings, configuration or "
 "executable changed, the preview expired, or its deletion limit was "
@@ -1552,7 +1698,7 @@ msgstr ""
 "abgelaufen oder die Löschgrenze wurde überschritten. Prüfen Sie das "
 "Profil und erstellen Sie erneut eine Vorschau."
 
-#: ui/messages.py:26
+#: ui/messages.py:29
 msgid ""
 "The transfer failed; some changes may already be complete. Review the "
 "measured result and destination. Correct network access, permissions or "
@@ -1566,7 +1712,7 @@ msgstr ""
 " Ungefilterte Anbieterfehler werden zum Schutz der Zugangsdaten nicht "
 "angezeigt."
 
-#: ui/messages.py:29
+#: ui/messages.py:32
 msgid ""
 "Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C."
 " F12 is reserved. You can also record a shortcut."
@@ -1575,7 +1721,7 @@ msgstr ""
 "STRG+UMSCHALT+ALT+C. F12 ist reserviert. Sie können eine "
 "Tastenkombination auch aufzeichnen."
 
-#: ui/messages.py:32
+#: ui/messages.py:35
 msgid ""
 "The global shortcut could not be registered. It may be reserved or used "
 "by another application. Choose another shortcut in Preferences, or close "
@@ -1586,7 +1732,7 @@ msgstr ""
 "verwendet. Wählen Sie in den Einstellungen eine andere Kombination oder "
 "schließen Sie die andere Anwendung und klicken Sie erneut auf Übernehmen."
 
-#: ui/messages.py:35
+#: ui/messages.py:38
 msgid ""
 "Windows login startup could not be saved or verified. Review Preferences "
 "and the application location. If you moved the portable folder, save "
@@ -1599,7 +1745,7 @@ msgstr ""
 "Prüfen Sie auch, ob Windows die Anwendung in den Autostart-Einstellungen "
 "deaktiviert hat."
 
-#: ui/messages.py:38
+#: ui/messages.py:41
 msgid ""
 "The notification icon is unavailable. The window remains accessible; "
 "closing it uses the normal safe Exit workflow."
@@ -1608,7 +1754,7 @@ msgstr ""
 "zugänglich. Beim Schließen wird der gewöhnliche sichere Ablauf zum "
 "Beenden verwendet."
 
-#: ui/messages.py:41
+#: ui/messages.py:44
 msgid ""
 "The VFS cache has insufficient free space. Free space on its volume "
 "without deleting retained cache files, then inspect the mount again. "
@@ -1619,7 +1765,7 @@ msgstr ""
 " löschen, und prüfen Sie die Einhängung erneut. Ausstehende "
 "Schreibvorgänge und der laufende Prozess bleiben erhalten."
 
-#: ui/messages.py:44
+#: ui/messages.py:47
 msgid ""
 "Activity could not be saved completely. Operation results and recovery "
 "data remain available. Check free disk space and permissions for the "
@@ -1633,7 +1779,7 @@ msgstr ""
 "werden erneut geschrieben, solange die Anwendung geöffnet bleibt; nach "
 "einem Neustart können Einträge fehlen."
 
-#: ui/messages.py:47
+#: ui/messages.py:50
 msgid ""
 "The mount profile or target is invalid. Choose a free drive letter from "
 "D: to Z: or a nonexistent folder on local NTFS. Folder mounts require "
@@ -1644,7 +1790,7 @@ msgstr ""
 "Ordner auf einem lokalen NTFS-Laufwerk. Ordnereinbindungen erfordern den "
 "Festplattenmodus. Prüfen Sie die numerischen VFS-Einstellungen."
 
-#: ui/messages.py:50
+#: ui/messages.py:53
 msgid ""
 "An active mount or transfer, reserved target or referenced profile blocks"
 " this operation. Stop workloads before changing the configuration; remove"
@@ -1657,7 +1803,7 @@ msgstr ""
 "referenzierende Profile vor dem Entfernen einer Verbindung. Kein Prozess "
 "oder Cache wurde entfernt."
 
-#: ui/messages.py:53
+#: ui/messages.py:56
 msgid ""
 "WinFsp is unavailable. Use Tools > Installations to review or install it,"
 " then retry mounting. Configuration management remains available."
@@ -1666,7 +1812,7 @@ msgstr ""
 "> Installationen und versuchen Sie die Einbindung erneut. Die "
 "Konfigurationsverwaltung bleibt verfügbar."
 
-#: ui/messages.py:56
+#: ui/messages.py:59
 msgid ""
 "The mount could not be verified. Review mount details and the selected "
 "executable, configuration and target. A live process remains owned for "
@@ -1677,7 +1823,7 @@ msgstr ""
 "Ziel. Ein laufender eigener Prozess bleibt für kontrolliertes Stoppen "
 "erhalten; Zwischenspeicher bleiben erhalten."
 
-#: ui/messages.py:59
+#: ui/messages.py:62
 msgid ""
 "Unmount is blocked by pending, failed or unknown write-back. Close files "
 "and applications, wait for uploads and check again. Force stop is a "
@@ -1688,7 +1834,7 @@ msgstr ""
 "Hochladen und prüfen Sie erneut. Erzwungenes Stoppen ist eine separate "
 "Aktion mit einer Warnung vor Datenverlust."
 
-#: ui/messages.py:62
+#: ui/messages.py:65
 msgid ""
 "The previous mount was interrupted or forced to stop. Its profile, cache "
 "and launch record are preserved. Select Mount to review the current "
@@ -1703,7 +1849,7 @@ msgstr ""
 "und Cache müssen frei sein. Profiländerungen und Entfernen bleiben bis "
 "zum ordnungsgemäßen Aushängen gesperrt."
 
-#: ui/messages.py:65
+#: ui/messages.py:68
 msgid ""
 "A retained mount still needs its original rclone cache. Complete recovery"
 " before renaming its remote. If cache locations are missing, changed or "
@@ -1717,7 +1863,7 @@ msgstr ""
 "erhaltenen Cache vor einem erneuten Versuch wieder bereit. Cache-Dateien "
 "und Startdatensatz bleiben erhalten."
 
-#: ui/messages.py:68
+#: ui/messages.py:71
 msgid ""
 "Mounting requires an unelevated Windows session. Close this elevated "
 "application and reopen it normally so drives are visible to your usual "
@@ -1728,7 +1874,7 @@ msgstr ""
 " sie normal, damit Laufwerke in Ihrer üblichen Explorer-Sitzung sichtbar "
 "sind."
 
-#: ui/messages.py:71
+#: ui/messages.py:74
 msgid ""
 "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review"
 " relative configuration references before testing. The original "
@@ -1738,7 +1884,7 @@ msgstr ""
 "ändern. Prüfen Sie vor dem Test relative Konfigurationsverweise. Die "
 "Originalkonfiguration wurde erhalten."
 
-#: ui/messages.py:74
+#: ui/messages.py:77
 msgid ""
 "The read-only remote test failed. Review its result, timestamp and "
 "configuration revision in Remotes. Provider errors and credentials are "
@@ -1749,7 +1895,7 @@ msgstr ""
 "Anbietermeldungen und Zugangsdaten werden aus der Diagnose "
 "ausgeschlossen."
 
-#: ui/messages.py:77
+#: ui/messages.py:80
 msgid ""
 "A remote name or option is invalid. Review required values, secure "
 "transport, choices, ports and SSH host verification. No unsafe fallback "
@@ -1759,7 +1905,7 @@ msgstr ""
 "Pflichtwerte, sicheren Transport, Auswahlwerte, Ports und die SSH-"
 "Hostprüfung. Es wurde keine unsichere Ersatzlösung verwendet."
 
-#: ui/messages.py:80
+#: ui/messages.py:83
 msgid ""
 "The selected rclone returned unsupported provider metadata. Reload or "
 "select a compatible executable; no provider list was invented."
@@ -1768,7 +1914,7 @@ msgstr ""
 " Sie neu oder wählen Sie eine kompatible Programmdatei; es wurde keine "
 "Anbieterliste erfunden."
 
-#: ui/messages.py:83
+#: ui/messages.py:86
 msgid ""
 "This operation is blocked by dependent remotes, a cycle, a missing target"
 " or unknown wrapper semantics. Remote tests require verified underlying "
@@ -1781,7 +1927,7 @@ msgstr ""
 " Entfernen Sie Abhängigkeiten vor dem Entfernen. Beim unterstützten "
 "Umbenennen werden die Verweise gemeinsam aktualisiert."
 
-#: ui/messages.py:86
+#: ui/messages.py:89
 msgid ""
 "Crypt creation or changes to keys, paths, filename settings or "
 "content/integrity protection require confirmation. Review the Crypt "
@@ -1792,7 +1938,7 @@ msgstr ""
 " erfordern eine Bestätigung. Lesen Sie vor dem Fortfahren den Warnhinweis"
 " zur Crypt-Konfiguration."
 
-#: ui/messages.py:89
+#: ui/messages.py:92
 msgid ""
 "The selected backend or rclone API does not support this operation "
 "safely. External-command setup and unknown dependency semantics remain "
@@ -1803,7 +1949,7 @@ msgstr ""
 "Abhängigkeiten bleiben gesperrt. Die ursprüngliche Konfiguration wurde "
 "beibehalten."
 
-#: ui/messages.py:92
+#: ui/messages.py:95
 msgid ""
 "Backend setup could not be validated. The original configuration is "
 "preserved; reconcile any retained transaction before retrying."
@@ -1812,7 +1958,7 @@ msgstr ""
 "Originalkonfiguration bleibt erhalten; gleichen Sie eine aufbewahrte "
 "Transaktion vor einem neuen Versuch ab."
 
-#: ui/messages.py:95
+#: ui/messages.py:98
 msgid ""
 "The selected remote belongs to another configuration or an earlier file "
 "revision. Reload remotes and review the current selection before changing"
@@ -1822,7 +1968,7 @@ msgstr ""
 "früheren Dateistand. Laden Sie die Verbindungen neu und prüfen Sie die "
 "aktuelle Auswahl vor einer Änderung."
 
-#: ui/messages.py:98
+#: ui/messages.py:101
 msgid ""
 "This private copy would change configuration-directory references. Use "
 "the original in place, or review and explicitly adjust those references "
@@ -1833,7 +1979,7 @@ msgstr ""
 "diese Verweise ausdrücklich in rclone vor dem Import. Die Quelle bleibt "
 "erhalten."
 
-#: ui/messages.py:101
+#: ui/messages.py:104
 msgid ""
 "The configuration file is missing. Preserve its binding and backups; "
 "choose another existing file or restore a verified backup. No empty "
@@ -1843,7 +1989,7 @@ msgstr ""
 "wählen Sie eine andere vorhandene Datei oder stellen Sie eine geprüfte "
 "Sicherung wieder her. Es wurde keine leere Ersatzdatei erstellt."
 
-#: ui/messages.py:104
+#: ui/messages.py:107
 msgid ""
 "The configuration format or rclone validation failed. A failed unlock "
 "does not prove plaintext. Preserve the file, check the existing password "
@@ -1854,7 +2000,7 @@ msgstr ""
 "die Datei auf, prüfen Sie das bestehende Passwort und das ausgewählte "
 "rclone oder stellen Sie eine geprüfte Sicherung wieder her."
 
-#: ui/messages.py:107
+#: ui/messages.py:110
 msgid ""
 "The encrypted configuration could not be unlocked. Recover or register "
 "its existing password; the file and protection have been preserved."
@@ -1863,7 +2009,7 @@ msgstr ""
 "Sie das vorhandene Passwort wieder her oder registrieren Sie es; Datei "
 "und Schutz bleiben erhalten."
 
-#: ui/messages.py:110
+#: ui/messages.py:113
 msgid ""
 "The configuration, source path or transaction candidate changed. Reload "
 "and review it before retrying. Newer bytes have not been rolled back."
@@ -1872,7 +2018,7 @@ msgstr ""
 "prüfen Sie vor einem erneuten Versuch. Neuere Dateiinhalte wurden nicht "
 "zurückgesetzt."
 
-#: ui/messages.py:113
+#: ui/messages.py:116
 msgid ""
 "Configuration access failed or its path is unsafe. Check local file and "
 "directory permissions, close independent writers, or choose an optional "
@@ -1883,7 +2029,7 @@ msgstr ""
 "Schreiber oder wählen Sie optional eine private Kopie. Bestehende "
 "Berechtigungen wurden nicht geändert."
 
-#: ui/messages.py:116
+#: ui/messages.py:119
 msgid ""
 "Rclone reported a memory-only or unsupported configuration location. "
 "Choose a persistent existing local file explicitly; shell profiles are "
@@ -1893,7 +2039,7 @@ msgstr ""
 "Konfigurationsspeicherort. Wählen Sie ausdrücklich eine vorhandene lokale"
 " Datei; Shell-Profile werden für die Suche nicht ausgeführt."
 
-#: ui/messages.py:119
+#: ui/messages.py:122
 msgid ""
 "Configuration recovery is required. Preserve configurations.sqlite3, "
 "config-backups and config-transactions. Reconcile the transaction or "
@@ -1906,7 +2052,7 @@ msgstr ""
 "geprüfte Manager-Sicherung wieder her; Schreibvorgänge werden nicht "
 "automatisch wiederholt."
 
-#: ui/messages.py:122
+#: ui/messages.py:125
 msgid ""
 "Windows Credential Manager could not complete the requested operation. "
 "Repair same-user access and retry or register the existing password. No "
@@ -1919,7 +2065,7 @@ msgstr ""
 " wird kein alternatives Backend und keine Passwortdatei verwendet; "
 "Klartextbetrieb bleibt verfügbar."
 
-#: ui/messages.py:125
+#: ui/messages.py:128
 msgid ""
 "The authenticated local rclone controller failed. Check the selected "
 "compatible executable and configuration, then retry. No unauthenticated "
@@ -1929,11 +2075,11 @@ msgstr ""
 "Sie die ausgewählte kompatible Programmdatei und Konfiguration; versuchen"
 " Sie es dann erneut. Es wurde kein unauthentifizierter Ersatz gestartet."
 
-#: ui/messages.py:127
+#: ui/messages.py:130
 msgid "No error."
 msgstr "Kein Fehler."
 
-#: ui/messages.py:129
+#: ui/messages.py:132
 msgid ""
 "The dependency is missing. Browse for rclone or open the official "
 "instructions, then check again."
@@ -1941,7 +2087,7 @@ msgstr ""
 "Die Abhängigkeit fehlt. Suchen Sie rclone oder öffnen Sie die offizielle "
 "Anleitung und prüfen Sie anschließend erneut."
 
-#: ui/messages.py:132
+#: ui/messages.py:135
 msgid ""
 "Choose an absolute local path to an existing executable. Network paths "
 "are not supported."
@@ -1949,13 +2095,13 @@ msgstr ""
 "Wählen Sie einen absoluten lokalen Pfad zu einer vorhandenen "
 "Programmdatei. Netzwerkpfade werden nicht unterstützt."
 
-#: ui/messages.py:135
+#: ui/messages.py:138
 msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
 msgstr ""
 "Die Datei ist kein Windows-x64-Programm. Wählen Sie die "
 "Windows-x64-Version."
 
-#: ui/messages.py:138
+#: ui/messages.py:141
 msgid ""
 "The program did not report a valid Windows x64 rclone version. Choose "
 "another executable."
@@ -1963,13 +2109,13 @@ msgstr ""
 "Das Programm hat keine gültige Windows-x64-rclone-Version gemeldet. "
 "Wählen Sie eine andere Programmdatei."
 
-#: ui/messages.py:141
+#: ui/messages.py:144
 msgid "The dependency check timed out. Check the executable and try again."
 msgstr ""
 "Die Abhängigkeitsprüfung hat das Zeitlimit überschritten. Prüfen Sie die "
 "Programmdatei und versuchen Sie es erneut."
 
-#: ui/messages.py:144
+#: ui/messages.py:147
 msgid ""
 "The operation was cancelled. Existing installations and preferences were "
 "preserved."
@@ -1977,19 +2123,19 @@ msgstr ""
 "Der Vorgang wurde abgebrochen. Vorhandene Installationen und "
 "Einstellungen wurden beibehalten."
 
-#: ui/messages.py:147
+#: ui/messages.py:150
 msgid "The program produced too much output. Choose a valid rclone executable."
 msgstr ""
 "Das Programm hat zu viele Ausgaben erzeugt. Wählen Sie eine gültige "
 "rclone-Programmdatei."
 
-#: ui/messages.py:150
+#: ui/messages.py:153
 msgid "The executable changed during verification. Check again before using it."
 msgstr ""
 "Die Programmdatei wurde während der Prüfung verändert. Prüfen Sie sie vor"
 " der Verwendung erneut."
 
-#: ui/messages.py:153
+#: ui/messages.py:156
 msgid ""
 "The dependency could not be checked. Verify file access and installation,"
 " then try again."
@@ -1997,7 +2143,7 @@ msgstr ""
 "Die Abhängigkeit konnte nicht geprüft werden. Prüfen Sie Dateizugriff und"
 " Installation und versuchen Sie es erneut."
 
-#: ui/messages.py:156
+#: ui/messages.py:159
 msgid ""
 "Settings could not be read or saved safely. Preserve the settings "
 "directory and backups; check permissions or restore a known-good copy "
@@ -2008,13 +2154,13 @@ msgstr ""
 "die Berechtigungen oder stellen Sie bei geschlossener Anwendung eine "
 "intakte Kopie wieder her."
 
-#: ui/messages.py:159
+#: ui/messages.py:162
 msgid "The operation failed unexpectedly. Review Activity and try again."
 msgstr ""
 "Der Vorgang ist unerwartet fehlgeschlagen. Prüfen Sie Aktivitäten und "
 "versuchen Sie es erneut."
 
-#: ui/messages.py:162
+#: ui/messages.py:165
 msgid ""
 "The running application could not be activated. Check its window or wait "
 "for it to finish starting, then try again. A second instance has not been"
@@ -2024,7 +2170,7 @@ msgstr ""
 "Fenster oder warten Sie, bis sie gestartet ist, und versuchen Sie es "
 "erneut. Es wurde keine zweite Instanz geöffnet."
 
-#: ui/messages.py:165
+#: ui/messages.py:168
 msgid ""
 "The verified download could not complete. Check your connection or use an"
 " existing installation. No installer was started; retry when ready."
@@ -2033,7 +2179,7 @@ msgstr ""
 "Verbindung oder verwenden Sie eine vorhandene Installation. Es wurde kein"
 " Installationsprogramm gestartet; versuchen Sie es später erneut."
 
-#: ui/messages.py:168
+#: ui/messages.py:171
 msgid ""
 "The artifact or source manifest failed verification. No installer was "
 "started. Preserve the safe error code and obtain a reviewed application "
@@ -2044,7 +2190,7 @@ msgstr ""
 "Fehlercode auf und beziehen Sie ein geprüftes Anwendungsupdate; umgehen "
 "Sie die Prüfung nicht."
 
-#: ui/messages.py:171
+#: ui/messages.py:174
 msgid ""
 "The archive contains an invalid or unsafe layout. No executable was "
 "installed. Use an existing verified installation or a reviewed "
@@ -2054,7 +2200,7 @@ msgstr ""
 " ausführbare Datei installiert. Verwenden Sie eine vorhandene geprüfte "
 "Installation oder ein geprüftes Anwendungsupdate."
 
-#: ui/messages.py:174
+#: ui/messages.py:177
 msgid ""
 "The installer signature or publisher failed verification. The installer "
 "was not started. Use only the reviewed official release."
@@ -2063,7 +2209,7 @@ msgstr ""
 "Prüfung nicht bestanden. Das Installationsprogramm wurde nicht gestartet."
 " Verwenden Sie ausschließlich die geprüfte offizielle Veröffentlichung."
 
-#: ui/messages.py:177
+#: ui/messages.py:180
 msgid ""
 "Windows could not establish installer trust or revocation status. The "
 "installer was not started. Check network access and Windows certificate "
@@ -2074,7 +2220,7 @@ msgstr ""
 "Prüfen Sie den Netzwerkzugriff und die Windows-Zertifikatsdienste und "
 "versuchen Sie es erneut."
 
-#: ui/messages.py:180
+#: ui/messages.py:183
 msgid ""
 "The installation destination already exists or could not be used safely. "
 "It was not overwritten. Browse for an existing executable or check "
@@ -2085,7 +2231,7 @@ msgstr ""
 "vorhandene ausführbare Datei oder prüfen Sie die "
 "Verzeichnisberechtigungen."
 
-#: ui/messages.py:183
+#: ui/messages.py:186
 msgid ""
 "An existing installation or uncertain dependency state prevents assisted "
 "installation. Select the existing executable or use its original "
@@ -2096,7 +2242,7 @@ msgstr ""
 "ausführbare Datei oder verwenden Sie das ursprüngliche "
 "Installationsprogramm beziehungsweise den Paketmanager zur Reparatur."
 
-#: ui/messages.py:186
+#: ui/messages.py:189
 msgid ""
 "Windows elevation was declined. The installer was not started. Try again "
 "only when you want to authorize the official installer."
@@ -2106,7 +2252,7 @@ msgstr ""
 "erneut, wenn Sie das offizielle Installationsprogramm autorisieren "
 "möchten."
 
-#: ui/messages.py:189
+#: ui/messages.py:192
 msgid ""
 "Windows Installer did not complete successfully. Review its own message "
 "and check dependencies again. Existing installations and preferences were"
@@ -2116,7 +2262,7 @@ msgstr ""
 " Meldung und anschließend die Abhängigkeiten erneut. Der Manager hat "
 "vorhandene Installationen und Einstellungen nicht überschrieben."
 
-#: ui/messages.py:192
+#: ui/messages.py:195
 msgid ""
 "The installation outcome is unknown. Evidence was retained and automatic "
 "installation is blocked. Finish the original Windows installer and "
@@ -2129,7 +2275,7 @@ msgstr ""
 "bei Bedarf neu. Prüfen Sie anschließend erneut. Bewahren Sie "
 "Arbeitsdateien und das Installationsjournal zur Wiederherstellung auf."
 
-#: ui/messages.py:195
+#: ui/messages.py:198
 msgid ""
 "Owned staging could not be cleaned safely. It was retained. Close other "
 "programs using it, preserve the installation journal, and check again; do"
@@ -2140,31 +2286,31 @@ msgstr ""
 " bewahren Sie das Installationsjournal auf und prüfen Sie erneut; löschen"
 " Sie keine fremden Dateien."
 
-#: ui/messages.py:203
+#: ui/messages.py:206
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: ui/messages.py:204
+#: ui/messages.py:207
 msgid "Missing"
 msgstr "Fehlt"
 
-#: ui/messages.py:205
+#: ui/messages.py:208
 msgid "Verified for dependency discovery"
 msgstr "Für Abhängigkeitserkennung geprüft"
 
-#: ui/messages.py:206
+#: ui/messages.py:209
 msgid "Invalid"
 msgstr "Ungültig"
 
-#: ui/messages.py:207
+#: ui/messages.py:210
 msgid "Check failed"
 msgstr "Prüfung fehlgeschlagen"
 
-#: ui/messages.py:213
+#: ui/messages.py:216
 msgid "Application started."
 msgstr "Anwendung gestartet."
 
-#: ui/messages.py:215
+#: ui/messages.py:218
 msgid ""
 "A transfer operation was recorded. Review Transfers for its measured "
 "progress, result and history."
@@ -2172,13 +2318,13 @@ msgstr ""
 "Ein Übertragungsvorgang wurde erfasst. Prüfen Sie unter Übertragungen den"
 " gemessenen Fortschritt, das Ergebnis und den Verlauf."
 
-#: ui/messages.py:221
+#: ui/messages.py:224
 msgid "Desktop integration needs attention. Review Preferences and Activity."
 msgstr ""
 "Die Desktop-Integration erfordert eine Prüfung. Prüfen Sie Einstellungen "
 "und Aktivitäten."
 
-#: ui/messages.py:224
+#: ui/messages.py:227
 msgid ""
 "A mount operation completed. Review Mounts for measured state and write-"
 "back status."
@@ -2186,7 +2332,7 @@ msgstr ""
 "Ein Einbindungsvorgang wurde abgeschlossen. Prüfen Sie unter Einbindungen"
 " den ermittelten Zustand und Schreibstatus."
 
-#: ui/messages.py:227
+#: ui/messages.py:230
 msgid ""
 "A mount needs attention. Review Mounts and mount details for its measured"
 " state and recovery options."
@@ -2195,7 +2341,7 @@ msgstr ""
 "Einbindungen und in den Einbindungsdetails den ermittelten Zustand und "
 "die Wiederherstellungsoptionen."
 
-#: ui/messages.py:230
+#: ui/messages.py:233
 msgid ""
 "A mount's status checks succeeded again. Review Mounts for current write-"
 "back status."
@@ -2203,23 +2349,23 @@ msgstr ""
 "Die Statusprüfungen einer Einbindung waren wieder erfolgreich. Prüfen Sie"
 " unter Einbindungen den aktuellen Schreibstatus."
 
-#: ui/messages.py:232
+#: ui/messages.py:235
 msgid "Dependency check completed."
 msgstr "Abhängigkeitsprüfung abgeschlossen."
 
-#: ui/messages.py:233
+#: ui/messages.py:236
 msgid "The verified rclone selection was saved."
 msgstr "Die geprüfte rclone-Auswahl wurde gespeichert."
 
-#: ui/messages.py:234
+#: ui/messages.py:237
 msgid "The dependency installation offer was reviewed."
 msgstr "Das Installationsangebot für die Abhängigkeit wurde geprüft."
 
-#: ui/messages.py:235
+#: ui/messages.py:238
 msgid "Dependency installation completed and was verified."
 msgstr "Die Installation der Abhängigkeit wurde abgeschlossen und geprüft."
 
-#: ui/messages.py:237
+#: ui/messages.py:240
 msgid ""
 "Preferences saved. Language changes apply after you exit and restart the "
 "application."
@@ -2227,11 +2373,11 @@ msgstr ""
 "Einstellungen gespeichert. Sprachänderungen gelten, nachdem Sie die "
 "Anwendung beenden und erneut starten."
 
-#: ui/messages.py:239
+#: ui/messages.py:242
 msgid "An operation failed."
 msgstr "Ein Vorgang ist fehlgeschlagen."
 
-#: ui/messages.py:241
+#: ui/messages.py:244
 msgid ""
 "The German catalog is missing or damaged. English is being used. Repair "
 "the application resources."
@@ -2239,7 +2385,7 @@ msgstr ""
 "Der deutsche Katalog fehlt oder ist beschädigt. Englisch wird verwendet. "
 "Reparieren Sie die Anwendungsressourcen."
 
-#: ui/messages.py:244
+#: ui/messages.py:247
 msgid ""
 "A configuration operation completed. Review Configuration for its current"
 " source, protection and recovery status."
@@ -2272,21 +2418,21 @@ msgstr "Profil b&earbeiten..."
 msgid "&Remotes"
 msgstr "&Verbindungen"
 
-#: ui/mount_controller.py:270
+#: ui/mount_controller.py:279
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:272
+#: ui/mount_controller.py:281
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:311
+#: ui/mount_controller.py:320
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:313
+#: ui/mount_controller.py:322
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2309,23 +2455,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:345 ui/mounts_panel.py:109
+#: ui/mount_controller.py:354 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:347 ui/mounts_panel.py:111
+#: ui/mount_controller.py:356 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:372
+#: ui/mount_controller.py:381
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:374
+#: ui/mount_controller.py:383
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2344,7 +2490,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:395
+#: ui/mount_controller.py:404
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2352,7 +2498,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:425
+#: ui/mount_controller.py:434
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2361,11 +2507,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:440
+#: ui/mount_controller.py:449
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:442
+#: ui/mount_controller.py:451
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2378,11 +2524,11 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:469
+#: ui/mount_controller.py:478
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:471
+#: ui/mount_controller.py:480
 msgid ""
 "Force stop this mount? Changes that have not been uploaded may be lost. "
 "Locally cached files are kept for recovery."
@@ -2391,15 +2537,15 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:516
+#: ui/mount_controller.py:525
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:521
+#: ui/mount_controller.py:530
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:536
+#: ui/mount_controller.py:545
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2407,11 +2553,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:542
+#: ui/mount_controller.py:551
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:544
+#: ui/mount_controller.py:553
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2425,7 +2571,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:560
+#: ui/mount_controller.py:569
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3009,10 +3155,12 @@ msgstr ""
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
 #: ui/mounts_panel.py:130 ui/option_input.py:67 ui/transfer_text.py:96
+#: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
 #: ui/mounts_panel.py:132 ui/option_input.py:69 ui/transfer_text.py:96
+#: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
@@ -3127,7 +3275,7 @@ msgstr ""
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:93 ui/remote_form.py:136
+#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:110 ui/remote_form.py:136
 #: ui/transfer_preview.py:37 ui/transfer_review.py:122
 #: ui/transfer_review_dialog.py:54
 msgid "&Cancel"
@@ -3272,11 +3420,27 @@ msgstr "btClone bei der Windows-Anmeldung s&tarten"
 msgid "Close window to &notification area"
 msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
+#: ui/preferences_dialog.py:84
+msgid "&Transfer notifications"
+msgstr "Übertragungsbe&nachrichtigungen"
+
 #: ui/preferences_dialog.py:92
+msgid "Errors only"
+msgstr "Nur Fehler"
+
+#: ui/preferences_dialog.py:93
+msgid "Completion and errors"
+msgstr "Abschluss und Fehler"
+
+#: ui/preferences_dialog.py:94
+msgid "Quiet — status and history only"
+msgstr "Ruhemodus — nur Status und Verlauf"
+
+#: ui/preferences_dialog.py:109
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:94
+#: ui/preferences_dialog.py:111
 msgid "&Apply"
 msgstr "Ü&bernehmen"
 
@@ -4211,7 +4375,168 @@ msgstr "Crypt (siehe Einstellungen)"
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
 
-#: ui/transfer_controller.py:78
+#: ui/schedule_dialog.py:22
+msgid "Enabled"
+msgstr "Aktiviert"
+
+#: ui/schedule_dialog.py:23 ui/transfer_text.py:83 ui/transfers_panel.py:156
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: ui/schedule_dialog.py:24
+msgid "Paused — review required"
+msgstr "Pausiert — Prüfung erforderlich"
+
+#: ui/schedule_dialog.py:43
+msgid "Transfer schedule"
+msgstr "Übertragungszeitplan"
+
+#: ui/schedule_dialog.py:60
+msgid "&Enable this schedule"
+msgstr "Diesen Zeitplan a&ktivieren"
+
+#: ui/schedule_dialog.py:64
+msgid "&Trigger"
+msgstr "Aus&löser"
+
+#: ui/schedule_dialog.py:68
+msgid "Interval"
+msgstr "Intervall"
+
+#: ui/schedule_dialog.py:69
+msgid "Daily at a local time"
+msgstr "Täglich zur Ortszeit"
+
+#: ui/schedule_dialog.py:70
+msgid "Windows login"
+msgstr "Windows-Anmeldung"
+
+#: ui/schedule_dialog.py:71
+msgid "After a successful transfer"
+msgstr "Nach einer erfolgreichen Übertragung"
+
+#: ui/schedule_dialog.py:77
+msgid "Interval in &minutes"
+msgstr "Intervall in &Minuten"
+
+#: ui/schedule_dialog.py:83
+msgid "Local t&ime (HH:MM)"
+msgstr "&Uhrzeit vor Ort (HH:MM)"
+
+#: ui/schedule_dialog.py:87
+msgid "Time &zone (IANA, for example Europe/Berlin or UTC)"
+msgstr "Zeit&zone (IANA, zum Beispiel Europe/Berlin oder UTC)"
+
+#: ui/schedule_dialog.py:94
+msgid "Preceding &profile"
+msgstr "Vorheriges &Profil"
+
+#: ui/schedule_dialog.py:108
+msgid "Saved transfer profile"
+msgstr "Gespeichertes Übertragungsprofil"
+
+#: ui/schedule_dialog.py:117
+msgid "Schedule rules and automatic copy conditions"
+msgstr "Zeitplanregeln und Bedingungen für automatische Kopien"
+
+#: ui/schedule_dialog.py:121
+msgid ""
+"Schedules run only while btClone is running, including in the "
+"notification area. Missed times produce at most one run. Invalid local "
+"times during daylight-saving changes are skipped; repeated times run "
+"once. Event triggers use newly completed transfers only. Login requires "
+"Windows login startup.\n"
+"\n"
+"Automatic copying requires a destination you exclusively control, with no"
+" independent writers during any run. rclone skips files it observes as "
+"existing; another writer's concurrently created file may still be "
+"overwritten. Leave automatic copying disabled if you cannot ensure "
+"exclusive access. Overwrites found in the preview, moves and syncs pause "
+"for a fresh review and confirmation. Running mounts, changed profiles or "
+"sources, missing credentials and failures pause the schedule. Re-enable "
+"explicitly after resolving the problem. No interrupted run is retried "
+"automatically."
+msgstr ""
+"Zeitpläne laufen nur, während btClone ausgeführt wird, auch im "
+"Infobereich. Verpasste Termine führen höchstens zu einem Lauf. Ungültige "
+"Ortszeiten bei der Zeitumstellung werden übersprungen; doppelte Uhrzeiten"
+" laufen einmal. Ereignisauslöser berücksichtigen nur neu abgeschlossene "
+"Übertragungen. Anmeldezeitpläne benötigen den Start mit Windows.\n"
+"\n"
+"Automatisches Kopieren erfordert ein Ziel, das ausschließlich du "
+"kontrollierst und auf das während keines Laufs unabhängige Schreiber "
+"zugreifen. rclone überspringt Dateien, die es als vorhanden erkennt; eine"
+" gleichzeitig von einem anderen Schreiber erstellte Datei kann dennoch "
+"überschrieben werden. Lass automatisches Kopieren deaktiviert, wenn du "
+"exklusiven Zugriff nicht sicherstellen kannst. In der Vorschau erkannte "
+"Überschreibungen, Verschieben und Synchronisieren halten für eine neue "
+"Prüfung und Bestätigung an. Laufende Einbindungen, geänderte Profile oder"
+" Quellen, fehlende Anmeldedaten und Fehler pausieren den Zeitplan. "
+"Aktiviere ihn nach Beheben des Problems ausdrücklich erneut. "
+"Unterbrochene Läufe werden nicht automatisch wiederholt."
+
+#: ui/schedule_dialog.py:129
+msgid "Automatically copy &new files (exclusive destination required)"
+msgstr "Automatisch &neue Dateien kopieren (exklusives Ziel erforderlich)"
+
+#: ui/schedule_dialog.py:135
+#, python-format
+msgid "Next due (UTC): %(time)s"
+msgstr "Nächster Termin (UTC): %(time)s"
+
+#: ui/schedule_dialog.py:141
+#, python-format
+msgid ""
+"%(time)s · %(state)s\n"
+"%(issue)s\n"
+"Transfer run: %(run)s"
+msgstr ""
+"%(time)s · %(state)s\n"
+"%(issue)s\n"
+"Übertragungslauf: %(run)s"
+
+#: ui/schedule_dialog.py:147 ui/transfer_text.py:21
+msgid "Preparing preview"
+msgstr "Vorschau wird erstellt"
+
+#: ui/schedule_dialog.py:148 ui/transfer_text.py:23
+msgid "Running"
+msgstr "Wird ausgeführt"
+
+#: ui/schedule_dialog.py:149
+msgid "Review required"
+msgstr "Prüfung erforderlich"
+
+#: ui/schedule_dialog.py:150 ui/transfer_text.py:25
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+#: ui/schedule_dialog.py:151 ui/transfer_text.py:26
+msgid "Failed / partial results possible"
+msgstr "Fehlgeschlagen / Teilergebnisse möglich"
+
+#: ui/schedule_dialog.py:152 ui/transfer_text.py:28
+msgid "Interrupted / review required"
+msgstr "Unterbrochen / Prüfung erforderlich"
+
+#: ui/schedule_dialog.py:155 ui/transfer_controller.py:101
+#: ui/transfer_history.py:108 ui/transfers_panel.py:141
+msgid "No recorded run"
+msgstr "Kein gespeicherter Lauf"
+
+#: ui/schedule_dialog.py:158
+msgid "Schedule status and &history (latest 200 occurrences)"
+msgstr "Zeitplanstatus und &Verlauf (letzte 200 Ausführungen)"
+
+#: ui/schedule_dialog.py:231
+msgid ""
+"Enter a valid trigger, interval, time zone and time. Event schedules need"
+" a different preceding profile."
+msgstr ""
+"Gib einen gültigen Auslöser, ein Intervall, eine Zeitzone und eine "
+"Uhrzeit an. Ereigniszeitpläne benötigen ein anderes vorheriges Profil."
+
+#: ui/transfer_controller.py:87
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
@@ -4221,12 +4546,7 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:92 ui/transfer_history.py:86
-#: ui/transfers_panel.py:134
-msgid "No recorded run"
-msgstr "Kein gespeicherter Lauf"
-
-#: ui/transfer_controller.py:95 ui/transfers_panel.py:49
+#: ui/transfer_controller.py:104 ui/transfers_panel.py:53
 msgid ""
 "Use Transfer > Add to prepare a real job. Preview is required before "
 "every start. Only one transfer runs at a time; running mounts require an "
@@ -4237,11 +4557,11 @@ msgstr ""
 "Übertragung; laufende Einbindungen erfordern eine zusätzliche "
 "Startbestätigung."
 
-#: ui/transfer_controller.py:264
+#: ui/transfer_controller.py:292
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:266
+#: ui/transfer_controller.py:294
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -4249,7 +4569,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:344
+#: ui/transfer_controller.py:378
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -4257,7 +4577,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:393
+#: ui/transfer_controller.py:427
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -4273,7 +4593,7 @@ msgstr "Übertragungsprofil"
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:74 ui/transfer_text.py:52 ui/transfers_panel.py:124
+#: ui/transfer_form.py:74 ui/transfer_text.py:52 ui/transfers_panel.py:131
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -4414,15 +4734,24 @@ msgstr ""
 "Prüfen Sie den Profilnamen, die Verzeichnisse, Filter und numerischen "
 "Grenzwerte. Quelle und Ziel müssen sich unterscheiden."
 
-#: ui/transfer_history.py:53
+#: ui/transfer_history.py:62
+#, python-format
+msgid "Transfer completed: %(name)s"
+msgstr "Übertragung abgeschlossen: %(name)s"
+
+#: ui/transfer_history.py:68
+msgid "Transfer completed"
+msgstr "Übertragung abgeschlossen"
+
+#: ui/transfer_history.py:75
 msgid "Preview failed"
 msgstr "Vorschau fehlgeschlagen"
 
-#: ui/transfer_history.py:53
+#: ui/transfer_history.py:75
 msgid "Transfer failed"
 msgstr "Übertragung fehlgeschlagen"
 
-#: ui/transfer_history.py:81
+#: ui/transfer_history.py:103
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
 
@@ -4495,7 +4824,10 @@ msgid ""
 "key opens row actions. Running mounts require an additional Yes/No "
 "confirmation before each transfer; No is the default. Parallel access can"
 " conflict with pending uploads or open files and delay visible changes. "
-"Scheduling is not available in this phase."
+"Transfer > Schedule provides interval, daily, login and successful-"
+"transfer triggers. Automatic copying requires an exclusively controlled "
+"destination without independent writers. Known overwrites, move and sync "
+"require a fresh interactive review."
 msgstr ""
 "Erstellen oder bearbeiten Sie ein Profil im Menü Übertragung. Prüfen und "
 "Starten erstellt eine neue Vorschau mit einem abbrechbaren "
@@ -4518,8 +4850,12 @@ msgstr ""
 "Einbindungen erfordern vor jeder Übertragung eine zusätzliche Ja/Nein-"
 "Bestätigung; Nein ist die Vorgabe. Paralleler Zugriff kann mit "
 "ausstehenden Uploads oder geöffneten Dateien in Konflikt geraten und "
-"sichtbare Änderungen verzögern. Zeitplanung ist in dieser Phase nicht "
-"verfügbar."
+"sichtbare Änderungen verzögern. Übertragung > Zeitplan bietet Auslöser "
+"für Intervalle, tägliche Termine, die Anmeldung und erfolgreiche "
+"Übertragungen. Automatisches Kopieren erfordert ein exklusiv "
+"kontrolliertes Ziel ohne unabhängige Schreiber. Bekannte "
+"Überschreibungen, Verschieben und Synchronisieren erfordern eine neue "
+"interaktive Prüfung."
 
 #: ui/transfer_recovery.py:141
 msgid ""
@@ -4604,37 +4940,17 @@ msgstr ""
 "Diese Vorschau ist abgelaufen. Sie können sie weiterhin lesen. "
 "Aktualisieren Sie die Vorschau vor dem Start."
 
-#: ui/transfer_text.py:21
-msgid "Preparing preview"
-msgstr "Vorschau wird erstellt"
-
 #: ui/transfer_text.py:22
 msgid "Ready to transfer"
 msgstr "Bereit zur Übertragung"
-
-#: ui/transfer_text.py:23
-msgid "Running"
-msgstr "Wird ausgeführt"
 
 #: ui/transfer_text.py:24
 msgid "Cancelling"
 msgstr "Wird abgebrochen"
 
-#: ui/transfer_text.py:25
-msgid "Completed"
-msgstr "Abgeschlossen"
-
-#: ui/transfer_text.py:26
-msgid "Failed / partial results possible"
-msgstr "Fehlgeschlagen / Teilergebnisse möglich"
-
 #: ui/transfer_text.py:27
 msgid "Cancelled / partial results possible"
 msgstr "Abgebrochen / Teilergebnisse möglich"
-
-#: ui/transfer_text.py:28
-msgid "Interrupted / review required"
-msgstr "Unterbrochen / Prüfung erforderlich"
 
 #: ui/transfer_text.py:35
 msgid "New preview required"
@@ -4646,11 +4962,11 @@ msgstr ""
 "Öffnen Sie Übertragung > Details, um die aufgezeichneten Fehlermeldungen "
 "zu lesen."
 
-#: ui/transfer_text.py:53 ui/transfers_panel.py:125
+#: ui/transfer_text.py:53 ui/transfers_panel.py:132
 msgid "Move"
 msgstr "Verschieben"
 
-#: ui/transfer_text.py:54 ui/transfers_panel.py:126
+#: ui/transfer_text.py:54 ui/transfers_panel.py:133
 msgid "One-way sync"
 msgstr "Einseitig synchronisieren"
 
@@ -4670,10 +4986,6 @@ msgstr "Gesperrt (0)"
 #, python-format
 msgid "%(rate)s MB/s"
 msgstr "%(rate)s MB/s"
-
-#: ui/transfer_text.py:83
-msgid "Disabled"
-msgstr "Deaktiviert"
 
 #: ui/transfer_text.py:87
 #, python-format
@@ -4744,6 +5056,16 @@ msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
 #: ui/transfer_text.py:168
+msgid ""
+"Scheduled copy skips observed existing files. Exclusive destination "
+"access is required; files created by concurrent writers can still be "
+"overwritten."
+msgstr ""
+"Geplantes Kopieren überspringt erkannte vorhandene Dateien. Exklusiver "
+"Zielzugriff ist erforderlich; Dateien, die andere Anwendungen "
+"gleichzeitig erstellen, können dennoch überschrieben werden."
+
+#: ui/transfer_text.py:174
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -4760,12 +5082,12 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:182
+#: ui/transfer_text.py:188
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:187
+#: ui/transfer_text.py:193
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4774,7 +5096,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:196
+#: ui/transfer_text.py:202
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -4785,7 +5107,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:208
+#: ui/transfer_text.py:214
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -4797,12 +5119,12 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:213 ui/transfers_panel.py:156
+#: ui/transfer_text.py:219 ui/transfers_panel.py:174
 #, python-format
 msgid "%(size)s/s"
 msgstr "%(size)s/s"
 
-#: ui/transfer_text.py:226
+#: ui/transfer_text.py:232
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -4813,16 +5135,16 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:233
+#: ui/transfer_text.py:239
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr "Rückgabecode: %(exit)s"
 
-#: ui/transfer_text.py:237
+#: ui/transfer_text.py:243
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr "rclone-Fehlermeldungen (sensible Angaben entfernt; Originalsprache):"
 
-#: ui/transfer_text.py:244
+#: ui/transfer_text.py:250
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
@@ -4830,13 +5152,13 @@ msgstr ""
 "rclone wurde erfolgreich beendet. btClone konnte das Ergebnis nicht "
 "prüfen. Beachten Sie die Meldung oben."
 
-#: ui/transfer_text.py:247
+#: ui/transfer_text.py:253
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
 "aufgezeichnet."
 
-#: ui/transfer_text.py:252
+#: ui/transfer_text.py:258
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
@@ -4844,7 +5166,7 @@ msgstr ""
 "Einige Fehlermeldungen oder Teile davon wurden wegen der "
 "Diagnosebegrenzungen ausgelassen."
 
-#: ui/transfer_text.py:268
+#: ui/transfer_text.py:274
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -4860,47 +5182,51 @@ msgstr ""
 "Änderungen nicht rückgängig. Fehlgeschlagene Übertragungen werden nicht "
 "automatisch wiederholt."
 
-#: ui/transfers_panel.py:31
+#: ui/transfers_panel.py:34
 msgid "Transfer profiles"
 msgstr "Übertragungsprofile"
 
-#: ui/transfers_panel.py:35 ui/transfers_panel.py:57
+#: ui/transfers_panel.py:38 ui/transfers_panel.py:61
 msgid "Profile"
 msgstr "Profil"
 
-#: ui/transfers_panel.py:36
+#: ui/transfers_panel.py:39
 msgid "Operation"
 msgstr "Vorgang"
 
-#: ui/transfers_panel.py:38
+#: ui/transfers_panel.py:41
 msgid "Transferred"
 msgstr "Übertragen"
 
-#: ui/transfers_panel.py:39
+#: ui/transfers_panel.py:42
 msgid "Total"
 msgstr "Gesamtgröße"
 
-#: ui/transfers_panel.py:40
+#: ui/transfers_panel.py:43
 msgid "Speed"
 msgstr "Geschwindigkeit"
 
-#: ui/transfers_panel.py:41
+#: ui/transfers_panel.py:44
 msgid "ETA seconds"
 msgstr "Restzeit in Sekunden"
 
-#: ui/transfers_panel.py:54
+#: ui/transfers_panel.py:45
+msgid "Schedule"
+msgstr "Zeitplan"
+
+#: ui/transfers_panel.py:58
 msgid "Run history (newest first)"
 msgstr "Ausführungsverlauf (neueste zuerst)"
 
-#: ui/transfers_panel.py:57
+#: ui/transfers_panel.py:61
 msgid "Started"
 msgstr "Gestartet"
 
-#: ui/transfers_panel.py:61
+#: ui/transfers_panel.py:65
 msgid "Ne&west runs"
 msgstr "&Neueste Läufe"
 
-#: ui/transfers_panel.py:62
+#: ui/transfers_panel.py:66
 msgid "&Older runs"
 msgstr "Ä&ltere Läufe"
 
@@ -4926,6 +5252,69 @@ msgstr "&Einstellungen..."
 #: ui/tray.py:89
 msgid "E&xit application"
 msgstr "Anwendung &beenden"
+
+#: ui/vfs_diagnostics.py:24
+#, python-format
+msgid ""
+"Observed: %(time)s\n"
+"Cache bytes: %(bytes)s; cached files: %(files)s\n"
+"Out of space: %(space)s"
+msgstr ""
+"Beobachtet: %(time)s\n"
+"Cache-Bytes: %(bytes)s; zwischengespeicherte Dateien: %(files)s\n"
+"Speicherplatz erschöpft: %(space)s"
+
+#: ui/vfs_diagnostics.py:38
+#, python-format
+msgid "Supported control operations: %(routes)s"
+msgstr "Unterstützte Steuerungsoperationen: %(routes)s"
+
+#: ui/vfs_diagnostics.py:46
+#, python-format
+msgid "Backend capabilities: %(features)s"
+msgstr "Backend-Fähigkeiten: %(features)s"
+
+#: ui/vfs_diagnostics.py:58
+msgid "Upload queue unavailable. This does not mean that it is empty."
+msgstr ""
+"Die Upload-Warteschlange ist nicht verfügbar. Das bedeutet nicht, dass "
+"sie leer ist."
+
+#: ui/vfs_diagnostics.py:62
+#, python-format
+msgid "Observed upload queue — entries: %(count)s"
+msgstr "Beobachtete Upload-Warteschlange — Einträge: %(count)s"
+
+#: ui/vfs_diagnostics.py:68
+#, python-format
+msgid ""
+"%(name)s\n"
+"Bytes: %(size)s; attempts: %(tries)s; eligible in seconds: %(expiry)s; "
+"uploading: %(uploading)s"
+msgstr ""
+"%(name)s\n"
+"Bytes: %(size)s; Versuche: %(tries)s; frühester Upload in Sekunden: "
+"%(expiry)s; Upload läuft: %(uploading)s"
+
+#: ui/vfs_diagnostics.py:89 ui/vfs_diagnostics.py:111
+msgid "VFS queue and capabilities"
+msgstr "VFS-Warteschlange und Fähigkeiten"
+
+#: ui/vfs_diagnostics.py:100
+msgid "Forget directory metadata"
+msgstr "Verzeichnis-Metadaten verwerfen"
+
+#: ui/vfs_diagnostics.py:102
+msgid ""
+"Close applications using this mount. Forget its cached directory listings"
+" so that rclone reads them again? Pending, failed or unknown writes block"
+" this action. Cached file contents and upload data are preserved."
+msgstr ""
+"Schließe Anwendungen, die diese Einbindung verwenden. Die "
+"zwischengespeicherten Verzeichnislisten verwerfen, damit rclone sie "
+"erneut einliest? Ausstehende, fehlgeschlagene oder unbekannte "
+"Schreibvorgänge blockieren diese Aktion. Zwischengespeicherte "
+"Dateiinhalte und Upload-Daten bleiben erhalten."
 
 #~ msgid "The check was cancelled."
 #~ msgstr "Die Prüfung wurde abgebrochen."
@@ -5396,3 +5785,19 @@ msgstr "Anwendung &beenden"
 
 #~ msgid "Not run"
 #~ msgstr "Nicht ausgeführt"
+
+#~ msgid ""
+#~ "Scheduled copy: existing destination files "
+#~ "are skipped, including files created "
+#~ "after the preview."
+#~ msgstr ""
+#~ "Geplante Kopie: Vorhandene Zieldateien werden"
+#~ " übersprungen, auch nach der Vorschau "
+#~ "erstellte Dateien."
+
+#~ msgid ""
+#~ "Scheduled copy skips observed existing "
+#~ "files. Exclusive destination access is "
+#~ "required; concurrent writers can still "
+#~ "be overwritten."
+#~ msgstr ""

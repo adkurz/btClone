@@ -1,0 +1,272 @@
+"""Independent restricted database; durable claims precede all scheduled children."""
+
+import json
+import sqlite3
+from collections.abc import Generator
+from contextlib import contextmanager
+from dataclasses import asdict, replace
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfoNotFoundError
+
+from btclone.domain.configuration import ConfigSourceMode
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.scheduling import (
+    Occurrence,
+    OccurrenceState,
+    Schedule,
+    ScheduleState,
+    Trigger,
+)
+from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.transfer_store import profile_from
+
+
+def encode(value: Schedule | Occurrence) -> str:
+    result = json.dumps(asdict(value), ensure_ascii=False, allow_nan=False)
+    if len(result.encode("utf-8")) > 262144:
+        raise OperationError(Issue.STATE_STORAGE)
+    return result
+
+
+def schedule_from(value: str) -> Schedule:
+    try:
+        if len(value) > 262144:
+            raise ValueError("Oversized schedule")
+        raw: dict[str, Any] = json.loads(value)
+        raw["profile"] = profile_from(raw["profile"])
+        raw["source"] = ConfigSourceMode(raw["source"])
+        raw["trigger"] = Trigger(raw["trigger"])
+        raw["state"] = ScheduleState(raw["state"])
+        raw["issue"] = Issue(raw["issue"])
+        raw["location_context"] = tuple(tuple(p) for p in raw["location_context"])
+        return Schedule(**raw)
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        ZoneInfoNotFoundError,
+    ) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def occurrence_from(value: str) -> Occurrence:
+    try:
+        if len(value) > 4096:
+            raise ValueError("Oversized occurrence")
+        raw: dict[str, Any] = json.loads(value)
+        raw["state"] = OccurrenceState(raw["state"])
+        raw["issue"] = Issue(raw["issue"])
+        return Occurrence(**raw)
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+class ScheduleStore:
+    """At most 128 schedules and 500 successful/review history entries.
+
+    Unresolved failures are retained. The current cursor plus unique occurrence
+    keys prevent replay; one global partial index excludes overlapping claims.
+    Never open this store from the GUI thread.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        prepare_directory(directory)
+        self.path = directory / "schedules.sqlite3"
+        verify_leaf(self.path)
+        if not self.path.exists():
+            write_private(self.path, b"")
+        with self.connect() as db:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            app = db.execute("PRAGMA application_id").fetchone()[0]
+            tables = db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+            if (version, app, tables) == (0, 0, []):
+                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "CREATE TABLE schedules (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
+                )
+                db.execute(
+                    "CREATE TABLE occurrences (schedule TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)), PRIMARY KEY(schedule,key))"
+                )
+                db.execute(
+                    "CREATE UNIQUE INDEX single_active ON occurrences(active) WHERE active=1"
+                )
+                db.execute("PRAGMA application_id=1112818515")
+                db.execute("PRAGMA user_version=1")
+            elif (version, app) != (1, 1112818515):
+                raise OperationError(Issue.STATE_STORAGE)
+            if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise OperationError(Issue.STATE_STORAGE)
+
+    @contextmanager
+    def connect(self) -> Generator[sqlite3.Connection]:
+        db = None
+        try:
+            verify_leaf(self.path)
+            db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=2)
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA synchronous=FULL")
+            with db:
+                yield db
+        except (sqlite3.Error, OSError) as exc:
+            raise OperationError(Issue.STATE_STORAGE) from exc
+        finally:
+            if db is not None:
+                db.close()
+
+    def schedules(self) -> tuple[Schedule, ...]:
+        with self.connect() as db:
+            rows = db.execute(
+                "SELECT id,value FROM schedules ORDER BY id LIMIT 129"
+            ).fetchall()
+        result = tuple(schedule_from(r[1]) for r in rows)
+        if len(rows) > 128 or any(
+            s.schedule_id != r[0] for s, r in zip(result, rows, strict=True)
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        return result
+
+    def save(self, schedule: Schedule) -> None:
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute(
+                "SELECT 1 FROM occurrences WHERE schedule=? AND active=1",
+                (schedule.schedule_id,),
+            ).fetchone():
+                raise OperationError(Issue.TRANSFER_BUSY)
+            if (
+                db.execute(
+                    "SELECT count(*) FROM schedules WHERE id!=?",
+                    (schedule.schedule_id,),
+                ).fetchone()[0]
+                >= 128
+            ):
+                raise OperationError(Issue.TRANSFER_BUSY)
+            db.execute(
+                "INSERT INTO schedules VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
+                (schedule.schedule_id, encode(schedule)),
+            )
+
+    def remove(self, schedule_id: str) -> None:
+        """Remove only idle trigger metadata; all occurrence history is retained."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute(
+                "SELECT 1 FROM occurrences WHERE schedule=? AND active=1",
+                (schedule_id,),
+            ).fetchone():
+                raise OperationError(Issue.TRANSFER_BUSY)
+            db.execute("DELETE FROM schedules WHERE id=?", (schedule_id,))
+
+    def claim(self, before: Schedule, after: Schedule, occurrence: Occurrence) -> bool:
+        """Atomically advance the cursor and reserve the launch; no expiring lease."""
+        if (
+            before.schedule_id != after.schedule_id
+            or before.schedule_id != occurrence.schedule_id
+            or occurrence.state != OccurrenceState.PREVIEW
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT value FROM schedules WHERE id=?", (before.schedule_id,)
+            ).fetchone()
+            if (
+                row is None
+                or schedule_from(row[0]) != before
+                or before.state != ScheduleState.ENABLED
+            ):
+                return False
+            if db.execute(
+                "SELECT 1 FROM occurrences WHERE active=1 OR (schedule=? AND key=?)",
+                (before.schedule_id, occurrence.key),
+            ).fetchone():
+                return False
+            db.execute(
+                "INSERT INTO occurrences VALUES (?,?,?,1)",
+                (before.schedule_id, occurrence.key, encode(occurrence)),
+            )
+            db.execute(
+                "UPDATE schedules SET value=? WHERE id=?",
+                (encode(after), before.schedule_id),
+            )
+        return True
+
+    def record(self, occurrence: Occurrence) -> None:
+        active = occurrence.state in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            changed = db.execute(
+                "UPDATE occurrences SET value=?,active=? WHERE schedule=? AND key=?",
+                (
+                    encode(occurrence),
+                    int(active),
+                    occurrence.schedule_id,
+                    occurrence.key,
+                ),
+            )
+            if changed.rowcount != 1:
+                raise OperationError(Issue.STATE_STORAGE)
+            db.execute(
+                "DELETE FROM occurrences WHERE active=0 AND json_extract(value,'$.state') IN ('succeeded','review') AND rowid NOT IN (SELECT rowid FROM occurrences ORDER BY rowid DESC LIMIT 500) AND key NOT LIKE 'login:%'"
+            )
+
+    def history(self) -> tuple[Occurrence, ...]:
+        with self.connect() as db:
+            rows = db.execute(
+                "SELECT schedule,key,value FROM occurrences ORDER BY rowid DESC LIMIT 200"
+            ).fetchall()
+        result = tuple(occurrence_from(r[2]) for r in rows)
+        if any(
+            (o.schedule_id, o.key) != (r[0], r[1])
+            for o, r in zip(result, rows, strict=True)
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        return result
+
+    def recover(self) -> None:
+        """Startup-only: interrupted intent pauses its schedule, never repeats it."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            rows = db.execute(
+                "SELECT value FROM occurrences WHERE active=1 LIMIT 2"
+            ).fetchall()
+            if len(rows) > 1:
+                raise OperationError(Issue.STATE_STORAGE)
+            for row in rows:
+                o = occurrence_from(row[0])
+                stopped = replace(
+                    o, state=OccurrenceState.INTERRUPTED, issue=Issue.OUTCOME_UNKNOWN
+                )
+                db.execute(
+                    "UPDATE occurrences SET value=?,active=0 WHERE schedule=? AND key=?",
+                    (encode(stopped), o.schedule_id, o.key),
+                )
+                saved = db.execute(
+                    "SELECT value FROM schedules WHERE id=?", (o.schedule_id,)
+                ).fetchone()
+                if saved is None:
+                    raise OperationError(Issue.STATE_STORAGE)
+                s = replace(
+                    schedule_from(saved[0]),
+                    state=ScheduleState.PAUSED,
+                    issue=Issue.OUTCOME_UNKNOWN,
+                )
+                db.execute(
+                    "UPDATE schedules SET value=? WHERE id=?",
+                    (encode(s), o.schedule_id),
+                )
+            # A queued event is skipped after restart, never replayed from history.
+            for identifier, value in db.execute(
+                "SELECT id,value FROM schedules LIMIT 129"
+            ).fetchall():
+                schedule = schedule_from(value)
+                if schedule.event_run:
+                    db.execute(
+                        "UPDATE schedules SET value=? WHERE id=?",
+                        (encode(replace(schedule, event_run="")), identifier),
+                    )

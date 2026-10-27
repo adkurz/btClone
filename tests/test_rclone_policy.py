@@ -65,7 +65,7 @@ def test_contradictory_claims_are_rejected(policy_checker, policy, tmp_path, dam
     elif damage == "missing_expectation":
         del policy["capability_expectations"]["authenticated_rc"]
     elif damage == "unknown_capability":
-        record["capabilities_verified"].append("scheduling")
+        record["capabilities_verified"].append("bidirectional_sync")
     elif damage == "unproven_baseline":
         policy["minimum_api_version"] = "1.75.1"
     elif damage == "duplicate_version":

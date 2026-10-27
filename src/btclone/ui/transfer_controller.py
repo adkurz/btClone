@@ -5,8 +5,9 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, NotificationMode
 from btclone.domain.transfers import (
     TransferDefaults,
     TransferProfile,
@@ -15,6 +16,7 @@ from btclone.domain.transfers import (
 )
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.messages import issue_text
+from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_preview import TransferPreviewDialog
@@ -30,7 +32,12 @@ if TYPE_CHECKING:
 
 
 class TransferController:
-    def __init__(self, owner: Controller, service: TransferService) -> None:
+    def __init__(
+        self,
+        owner: Controller,
+        service: TransferService,
+        scheduler: Scheduler | None = None,
+    ) -> None:
         self.owner, self.service, self.view, self._ = (
             owner,
             service,
@@ -46,6 +53,7 @@ class TransferController:
         self.recovery = TransferRecovery(self)
         self.history = TransferHistory(self)
         self.poll_issue = Issue.NONE
+        self.scheduling = SchedulingController(self, scheduler)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -53,6 +61,7 @@ class TransferController:
             "start": self.start,
             "cancel": self.cancel,
             "details": self.details,
+            "schedule": self.scheduling.open,
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(
@@ -118,6 +127,7 @@ class TransferController:
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
             "start": idle and ready and correct,
+            "schedule": idle and bool(selected) and self.scheduling.service is not None,
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
             "details": bool(selected or self.view.history.GetFirstSelected() >= 0),
@@ -131,23 +141,40 @@ class TransferController:
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
             return
+        if self.scheduling.opened and not self.service.active():
+            return
         if self.recovery.poll():
             return
         if not self.loaded or self.service.active():
             self.next_poll = time.monotonic() + 1
             self.reload()
+        else:
+            self.scheduling.poll()
 
     def reload(self) -> None:
         before = self.history.before
+        allow_schedule = self.scheduling.service is not None and not any(
+            isinstance(w, wx.Dialog) and w.IsModal() for w in wx.GetTopLevelWindows()
+        )
 
         def work():
             run = self.service.poll()
+            if self.scheduling.service:
+                run = self.scheduling.service.advance(run, allow_launch=allow_schedule)
+                if run and not run.state.active:
+                    started = self.scheduling.service.tick(
+                        event=run, dispatch=allow_schedule
+                    )
+                    run = started or run
             try:
                 return (
                     run,
                     self.service.profiles(),
                     self.service.history(before),
                     self.service.latest(),
+                    self.scheduling.service.store.schedules()
+                    if self.scheduling.service
+                    else (),
                 )
             except Exception:
                 if run is not None:
@@ -160,10 +187,10 @@ class TransferController:
         self.history.enable()
 
     def render(self, result) -> None:
-        run, profiles, history, latest = result
+        run, profiles, history, latest, *schedules = result
         self.loaded = True
         self.poll_issue = Issue.NONE
-        self.view.render(profiles, history, latest)
+        self.view.render(profiles, history, latest, schedules[0] if schedules else None)
         if run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
@@ -194,7 +221,8 @@ class TransferController:
         self.enable()
         if self.owner.background and self.poll_issue != issue:
             self.poll_issue = issue
-            self.owner.error(issue)
+            if self.owner.service.settings.notifications != NotificationMode.QUIET:
+                self.owner.error(issue)
 
     def create(self, event=None) -> None:
         self.form()
@@ -267,8 +295,14 @@ class TransferController:
             ),
         ):
             self.review_id = ""
+
+            def work():
+                self.service.delete(profile.profile_id)
+                if self.scheduling.service:
+                    self.scheduling.service.reconcile_profiles()
+
             self.owner.submit(
-                lambda: self.service.delete(profile.profile_id),
+                work,
                 lambda _: self.reload(),
                 "transfer",
             )

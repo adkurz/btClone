@@ -1,4 +1,4 @@
-btClone - portable 1.0 candidate / portabler 1.0-Kandidat
+btClone 1.0.0rc1 - portable candidate / portabler Kandidat
 
 ENGLISH
 Extract the entire ZIP to a local folder. Keep btClone.exe and _internal together.
@@ -40,7 +40,17 @@ or a positive number to cap them; saved limits are preserved. A preview is not a
 snapshot. Cancellation cannot undo completed changes. Interrupted transfers never
 restart automatically.
 Review progress and history in Transfers. Exit waits for an active transfer to
-stop. Scheduling is not included in this development milestone.
+stop. Transfer > Schedule adds interval/daily/login/success-event scheduling while
+btClone runs. Opt-in automatic copies require an exclusively controlled destination
+without independent writers during any run. Observed existing files are skipped;
+this is not atomic protection against concurrent writers. Previewed overwrites
+and move/sync require fresh interactive review. Interrupted jobs are not replayed. Schedule
+status/history, VFS queue/capabilities and controlled dependency maintenance are
+available in native menus. Preferences includes transfer quiet mode. See the
+included SCHEDULING.md for trigger, protection, maintenance and upgrade rules.
+Upgrade by extracting to a new folder, preserving existing state/configs/caches
+and password generations. Keep the old folder until acceptance; never overlay
+a running copy or restore stale databases over newer configuration/cloud state.
 
 The build-environment SBOM includes development tools; it is not a shipped-module
 inventory. release-manifest.json hashes every shipped file except itself. The ZIP
@@ -81,15 +91,29 @@ Geänderte Standardquellen werden niemals stillschweigend übernommen. Eine expl
 Dateiauswahl kann eine nur in der Terminalumgebung festgelegte Datei fest zuordnen.
 
 Übertragungen unterstützt Kopieren, Verschieben und einseitiges Synchronisieren
-von Verzeichnisinhalten. Zuerst Laufwerke aushängen, dann ein Übertragungsprofil
-anlegen und vor Prüfen und starten eine Vorschau ausführen. Kopieren kann Dateien
+von Verzeichnisinhalten. Ein Profil anlegen und Prüfen und starten für eine neue
+Vorschau wählen. Laufende Einbindungen benötigen vor jeder Übertragung eine
+zusätzliche Bestätigung mit voreingestelltem Nein. Kopieren kann Dateien
 überschreiben, Verschieben entfernt Quelldateien und Synchronisieren kann nur am
-Ziel vorhandene Dateien löschen. Standardmäßig sind keine Löschungen erlaubt.
+Ziel vorhandene Dateien löschen. Der rclone-Standard ist -1 (unbegrenzt); 0 sperrt
+Löschungen, ein positiver Wert begrenzt sie. Gespeicherte Grenzen bleiben erhalten.
 Eine Vorschau ist keine Momentaufnahme. Ein Abbruch macht abgeschlossene
 Änderungen nicht rückgängig. Unterbrochene Übertragungen starten niemals automatisch
 erneut. Fortschritt und Verlauf stehen unter Übertragungen. Beenden wartet auf
-das Ende aktiver Übertragungen. Zeitplanung ist in diesem Entwicklungsstand nicht
-enthalten.
+das Ende aktiver Übertragungen. Übertragung > Zeitplan bietet Intervall-, Tages-,
+Anmelde- und Erfolgsereignis-Auslöser, solange btClone läuft. Ausdrücklich aktivierte
+automatische Kopien erfordern ein ausschließlich kontrolliertes Ziel ohne andere
+Schreiber während jedes Laufs. Als vorhanden erkannte Dateien werden übersprungen;
+dies schützt nicht atomar vor gleichzeitigen Schreibern. In der Vorschau erkannte
+Überschreibungen, Verschieben und Synchronisieren benötigen eine neue interaktive
+Prüfung. Unterbrochene Läufe werden nicht wiederholt.
+Status/Verlauf, VFS-Warteschlange/Fähigkeiten und kontrollierte Abhängigkeitswartung
+sind über native Menüs erreichbar. Die Einstellungen bieten einen Ruhemodus.
+SCHEDULING.md beschreibt Zeitplanung, Schutzmodi, Wartung und portable Upgrades.
+Für Upgrades in einen neuen Ordner entpacken und vorhandene Einstellungen,
+Konfigurationen, Caches und Passwortgenerationen bewahren. Den alten Ordner bis
+zur Abnahme behalten. Laufende Kopien nicht überlagern und keine veralteten
+Datenbanken über neuere Konfigurations- oder Cloud-Änderungen zurückspielen.
 
 Die SBOM beschreibt auch Entwicklungswerkzeuge. release-manifest.json enthält
 Prüfsummen der ausgelieferten Dateien außer sich selbst. Die ZIP-Prüfsumme erkennt

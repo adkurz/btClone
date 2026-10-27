@@ -66,6 +66,7 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--exclude-module=keyring.backends.SecretService",
         "--collect-data=babel",
         "--collect-data=wx",
+        "--collect-data=tzdata",
         f"--add-data={ROOT / 'src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo'}:btclone/resources/locale/de/LC_MESSAGES",
         f"--add-data={ROOT / 'src/btclone/resources/dependency_sources.json'}:btclone/resources",
         str(ROOT / "src/btclone/__main__.py"),
@@ -220,7 +221,8 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "btClone",
-        "phase": 9,
+        "application_version": importlib.metadata.version("btclone"),
+        "phase": 10,
         "release_target": "1.0",
         "release_acceptance": "pending",
         "packager": {
@@ -285,6 +287,7 @@ def main() -> int:
     shutil.copyfile(
         ROOT / "docs/PORTABLE_README.txt", directory / "PORTABLE_README.txt"
     )
+    shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
     seal(directory)
     evidence = check_artifact(directory, require_manifest=True)
     evidence["smoke_runs"] = 0
@@ -326,8 +329,14 @@ def main() -> int:
         from verify_transfer_package import verify as verify_transfers
 
         evidence["transfer_smoke_evidence"] = str(verify_transfers(directory))
+        from verify_scheduling_package import verify as verify_schedules
+
+        evidence["schedule_smoke_evidence"] = str(verify_schedules(directory))
     evidence["portable_zip"] = str(
-        create_portable(directory, output / "btClone-1.0-candidate-windows-x64.zip")
+        create_portable(
+            directory,
+            output / f"btClone-{importlib.metadata.version('btclone')}-windows-x64.zip",
+        )
     )
     (output / "package-evidence.json").write_text(
         json.dumps(evidence, indent=2), encoding="utf-8"

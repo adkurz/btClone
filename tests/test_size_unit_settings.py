@@ -50,7 +50,7 @@ def test_v3_upgrade_preserves_every_saved_value_and_original_backup(legacy_v3):
     assert saved.toggle_window_hotkey == "CTRL+ALT+F23" and saved.selected == selected
     assert saved.size_unit == SizeUnit.AUTOMATIC
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (4,)
+        assert db.execute("PRAGMA user_version").fetchone() == (5,)
     backup = next(path.parent.glob("settings-v3-*.sqlite3"))
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (3,)
@@ -85,7 +85,7 @@ def test_v3_failed_migration_preserves_original(legacy_v3, monkeypatch, failure)
                 self.connection.backup(destination, **kwargs)
 
             def execute(self, sql):
-                if "PRAGMA user_version=4" in sql:
+                if "PRAGMA user_version=5" in sql:
                     raise sqlite3.OperationalError("injected failure after ALTER")
                 return self.connection.execute(sql)
 

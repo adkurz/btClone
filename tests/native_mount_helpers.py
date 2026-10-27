@@ -68,7 +68,9 @@ class NativeMount:
             return work()
 
         self.owner.submit(checked, found.append, "configuration")
-        pump(self.app, lambda: not self.owner.busy)
+        # A fresh background poll can start before MainLoop finishes exiting.
+        # Wait for this request's own delivery, not a transient global idle bit.
+        pump(self.app, lambda: bool(found) or bool(self.errors))
         assert len(found) == 1 and not self.errors
         return found[0]
 

@@ -9,6 +9,7 @@ from btclone.domain.models import (
     Discovery,
     Issue,
     Language,
+    NotificationMode,
     OperationError,
     Settings,
     SettingsRepository,
@@ -58,6 +59,7 @@ class PreferencesService:
         registration: LoginRegistration | None,
         toggle_window_hotkey: str | None = None,
         size_unit: SizeUnit | None = None,
+        notifications: NotificationMode | None = None,
     ) -> Settings:
         """Save explicit consent and compensate failed OS/database updates.
 
@@ -86,6 +88,9 @@ class PreferencesService:
                 close_to_tray=close_to_tray,
                 toggle_window_hotkey=hotkey,
                 size_unit=size_unit if size_unit is not None else original.size_unit,
+                notifications=notifications
+                if notifications is not None
+                else original.notifications,
             )
         )
         self.settings = saved

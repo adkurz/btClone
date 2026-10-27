@@ -4,7 +4,7 @@ import wx
 import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
-from btclone.domain.models import Language, Settings, SizeUnit
+from btclone.domain.models import Language, NotificationMode, Settings, SizeUnit
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
@@ -80,6 +80,23 @@ class PreferencesDialog(wx.Dialog):
             self.panel, label=_("Close window to &notification area")
         )
         content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        content.Add(
+            wx.StaticText(self.panel, label=_("&Transfer notifications")),
+            0,
+            wx.ALL,
+            margin,
+        )
+        self.notifications = wx.Choice(
+            self.panel,
+            choices=[
+                _("Errors only"),
+                _("Completion and errors"),
+                _("Quiet — status and history only"),
+            ],
+        )
+        self.notifications.SetSelection(0)
+        self.notification_baseline = NotificationMode.ERRORS
+        content.Add(self.notifications, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         self.desktop_status = Summary(self.panel)
         content.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
         self.panel.SetSizer(content)
@@ -108,6 +125,7 @@ class PreferencesDialog(wx.Dialog):
         self.SetMinSize(self.FromDIP((480, 340)))
         self.language.Bind(wx.EVT_CHOICE, self._changed)
         self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
+        self.notifications.Bind(wx.EVT_CHOICE, self._changed)
         for control in (self.login_startup, self.close_to_tray):
             control.Bind(wx.EVT_CHECKBOX, self._changed)
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
@@ -141,6 +159,10 @@ class PreferencesDialog(wx.Dialog):
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.language.SetSelection(list(Language).index(settings.language))
         self.size_unit.SetSelection(list(SizeUnit).index(settings.size_unit))
+        self.notifications.SetSelection(
+            list(NotificationMode).index(settings.notifications)
+        )
+        self.notification_baseline = settings.notifications
         self.login_startup.SetValue(settings.login_startup)
         self.close_to_tray.SetValue(settings.close_to_tray)
         self.hotkey.load(settings.toggle_window_hotkey)
@@ -155,10 +177,19 @@ class PreferencesDialog(wx.Dialog):
     def update_buttons(self) -> None:
         enabled = self.available and not self.pending
         self.ok.Enable(enabled)
-        self.apply.Enable(enabled and (self.values() != self.baseline or self.repair))
+        self.apply.Enable(
+            enabled
+            and (
+                self.values() != self.baseline
+                or self.repair
+                or list(NotificationMode)[self.notifications.GetSelection()]
+                != self.notification_baseline
+            )
+        )
         self.cancel.Enable(not self.pending)
         self.language.Enable(not self.pending)
         self.size_unit.Enable(not self.pending)
+        self.notifications.Enable(not self.pending)
         self.close_to_tray.Enable(not self.pending)
         self.login_startup.Enable(not self.pending and self.startup_available)
         self.hotkey.enable(not self.pending)

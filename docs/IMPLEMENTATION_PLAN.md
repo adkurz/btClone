@@ -1029,9 +1029,9 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 
 **Priority:** P2. **Prerequisite:** accepted Phase 8 (confirmed by the user on 2026-10-21). This is required development before the first release, not post-release work.
 
-**Status:** Implementation complete — acceptance pending (2026-10-22). See
-[verification and remaining acceptance](PHASE9_VALIDATION.md). Phase 10 is not
-started by this implementation.
+**Status:** Accepted by the user on 2026-10-27; preceding acceptance tests reported
+passed. Historical [verification](PHASE9_VALIDATION.md) retains its original scope.
+Unrecorded deferred release scenarios remain separate from phase acceptance.
 
 **Working outcome:** real copy, move, and one-way sync jobs can be prepared, reviewed, executed, monitored, cancelled, and inspected afterward.
 
@@ -1130,6 +1130,13 @@ started by this implementation.
 **Boundary:** no scheduler or bidirectional sync in this phase. No simulated job progression when a backend cannot report a total.
 
 ### Phase 10 — Scheduling, controlled maintenance, and first accepted 1.0 release
+
+**Current implementation:** [Phase 10 candidate evidence](PHASE10_VALIDATION.md),
+[ADR 0010](adr/0010-scheduling-maintenance.md), [usage](SCHEDULING.md).
+Candidate 1.0.0rc1 does not certify or publish the first 1.0 release.
+Implementation is complete; the final full automated gate and fresh portable
+package checks passed. Final manual release acceptance remains pending, as
+recorded in the candidate evidence.
 
 **Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** first release, version 1.0, only after this phase is complete and all blocking release gates pass.
 

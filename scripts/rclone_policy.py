@@ -24,6 +24,12 @@ PHASE5 = PHASE4 | {
     "oauth_candidate_workflows",
 }
 PHASE6 = PHASE5 | {"mounting"}
+PHASE10 = PHASE6 | {
+    "transfers",
+    "scheduling",
+    "vfs_diagnostics",
+    "dependency_maintenance",
+}
 
 
 def unique_strings(value: Any) -> set[str]:
@@ -63,7 +69,7 @@ def load_policy(
     verified = unique_strings(policy.get("capabilities_verified"))
     pending = unique_strings(policy.get("capabilities_not_verified"))
     if (
-        verified not in (PHASE4, PHASE5, PHASE6)
+        verified not in (PHASE4, PHASE5, PHASE6, PHASE10)
         or verified & pending
         or "mounting" not in verified | pending
     ):

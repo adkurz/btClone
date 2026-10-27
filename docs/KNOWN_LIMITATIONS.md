@@ -1,5 +1,54 @@
 # Known limitations
 
+## Current Phase 10 candidate
+
+The user accepted the preceding phase on 2026-10-27. Current candidate evidence
+and remaining first-release checks are tracked in [Phase 10](PHASE10_VALIDATION.md).
+The dated notes below retain their historical results, not the current gate state.
+The current unchanged full quality gate passed (3,412 passed, nine native-link
+skips, 95.73% overall coverage and all required module thresholds); static,
+catalog, security and audit checks passed. The fresh final onedir/ZIP passed all
+package probes and the independent structure check. Earlier automated failures
+and coverage deficits are closed by this new evidence. Physical release
+acceptance and the skipped native-link success paths remain separate.
+
+- Schedules run only in the running application/tray, not after Exit or while
+  Windows is logged out. No Windows Task Scheduler job or service is installed.
+  A login trigger requires the existing startup registration and measured boot/
+  logon identity. Missing identity disables that trigger and records an issue;
+  normal supervision stays available.
+- Time triggers coalesce missed periods. Daily nonexistent local times are
+  skipped and repeated times use the first occurrence. Intervals use persisted
+  UTC deadlines: a backward system-clock change can delay the next occurrence.
+  Events have one coalescing pending slot per schedule and are skipped on restart.
+- Unattended COPY requires explicit opt-in to an exclusively controlled
+  destination without independent writers. `--ignore-existing` skips files
+  rclone observes as existing; it does not provide atomic create-if-absent.
+  Another writer's concurrently created file can be overwritten. A private real
+  1.75.2 partial-upload experiment confirmed this upstream limitation. Keep
+  automatic copying off when exclusivity cannot be ensured. Known previewed
+  overwrites, MOVE, SYNC and live mounts require a fresh interactive review.
+  Changed/missing sources, profiles and credentials pause instead of retargeting
+  or downgrading. A saved schedule can still be disabled without its source.
+- VFS diagnostic APIs can be unavailable. Unknown is never evidence of an empty
+  upload queue. Metadata forgetting is guarded and does not delete disk-cache
+  contents or provide offline synchronization. Queue names stay out of logs.
+- rclone maintenance offers a strictly newer reviewed repository-manifest version
+  for exact recorded app-assisted copies. It does not fetch arbitrary latest
+  versions or overwrite user/package-manager installations. Old copies remain;
+  rollback selects a revalidated binary and does not undo cloud/config changes.
+  WinFsp repair/update remains with its external owner and installer.
+- Portable upgrades use a new directory and preserve existing state/config/cache
+  locations. Login registration needs explicit updating after a move. Windows
+  credentials stay local to the same user/computer; retain existing passwords and
+  generations for encrypted backups/recovery. The candidate is unsigned and is
+  not an accepted/published first 1.0 release.
+- Final packaged physical NVDA/JAWS, scaling/high contrast, actual login and
+  disposable clean-machine/UAC/driver/reboot acceptance remain separate from
+  automated native/integration checks. See [the acceptance procedure](PHASE10_VALIDATION.md#remaining-release-acceptance).
+
+## Historical verification notes
+
 Preview/transfer failures now open a selectable native dialog and their sanitized
 history records are exempt from automatic pruning. History pages remain bounded
 to 200 rows, but retained failures can grow the database over time. Existing

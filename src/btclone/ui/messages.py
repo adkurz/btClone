@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.SCHEDULE_INPUT: _(
+            "The schedule has a missing preceding profile or a circular event dependency. Choose an existing preceding profile and remove the cycle, then explicitly enable the schedule again. No transfer was started."
+        ),
         Issue.TRANSFER_DEFAULTS: _(
             "The selected rclone did not provide supported transfer defaults. Recheck its installation and compatibility. No replacement defaults were assumed."
         ),

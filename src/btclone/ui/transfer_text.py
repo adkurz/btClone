@@ -162,6 +162,12 @@ def detail_text(
         }
     else:
         deletions = _("Actual deletions: %(deletes)s") % {"deletes": value(m.deletes)}
+    if run.additions_only:
+        sections.append(
+            _(
+                "Scheduled copy skips observed existing files. Exclusive destination access is required; files created by concurrent writers can still be overwritten."
+            )
+        )
     if run.preview:
         sections.append(
             _(

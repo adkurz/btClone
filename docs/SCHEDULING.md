@@ -1,0 +1,96 @@
+# Scheduling and maintenance
+
+Select a transfer profile, then **Transfer > Schedule** (also right-click,
+Shift+F10 or Menu key). Enable one trigger:
+
+- Interval: one minute to one year, measured from actual dispatch.
+- Daily: `HH:MM` with an IANA zone, for example `Europe/Berlin` or `UTC`.
+- Windows login: also enable **Preferences > Start btClone at Windows login**.
+- After successful transfer: another saved profile; only newly completed real
+  transfers trigger it, never previews or old history.
+
+btClone must stay running, including in the tray. Exit stops scheduling; no Windows
+task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
+with one coalescing slot per schedule: the latest pending event replaces earlier
+pending events. Restart discards pending events. Missed time periods cause at most
+one run. Spring clock gaps are skipped; repeated autumn times run once.
+
+Every start requires a fresh real preview. **Automatically copy new files**
+requires a destination you exclusively control, with no independent writers
+during any run. The editor shows the exact saved profile and these conditions
+before this opt-in. The child uses `--ignore-existing` to skip destinations it
+observes as existing. This is not atomic create-if-absent: a concurrent writer
+can create a file after that check and have it overwritten. Leave automatic
+copying disabled when exclusive access cannot be ensured. Previewed overwrites, MOVE and SYNC
+pause for **Review and start**, which creates a new preview and retains final
+confirmation. Scheduling never grants unattended MOVE/SYNC or approval to
+overwrite a destination already identified in the preview.
+
+Changed profiles/sources, live mounts, missing credentials and failures pause the
+schedule. Correct the problem, reopen Schedule and explicitly enable it. The
+original configuration stays bound; another same-named remote cannot redirect it.
+Explicit protection conversion takes effect at next execution. Plaintext needs no
+unlock store; encrypted failures require recovery, never a plaintext fallback.
+
+The Schedule column shows enabled/disabled/paused. Open Schedule for next due time
+and latest occurrence history. Transfer history retains measured results/errors.
+Interrupted/uncertain runs never retry automatically. If storage fails around an
+active child, supervision/cancellation retain ownership and dispatch suspends.
+Resolve storage and restart after the child stops, then re-enable deliberately.
+
+**Preferences > Transfer notifications** offers errors (default), completion and
+errors, or quiet. Quiet keeps status/history without automated failure dialogs
+or completion balloons. User-requested errors and confirmations stay actionable.
+Completion balloons are limited to one per 30 seconds; results remain in history.
+
+Removing a transfer profile also revokes its schedule while preserving occurrence
+and transfer history. Interrupted metadata cleanup is reconciled on startup or
+the next idle dispatch. Removing an event's preceding profile pauses that event
+schedule; choose a new predecessor explicitly. An unavailable former predecessor
+is never silently replaced by the first profile in the dropdown. Next due times
+in the editor are explicitly shown in UTC.
+Disabling preserves the last saved rules and ignores edited trigger fields, so
+invalid draft input or a missing predecessor cannot prevent revoking automation.
+
+## VFS diagnosis
+
+For a live mount, **Mount > VFS queue and capabilities** shows actual uploads,
+cache use and supported operations. Unknown is not zero. Queue names stay out of
+Activity. **Forget directory metadata** forgets listings, after closed-writer
+consent and fresh clear-write evidence. Pending/failed/unknown writes block it.
+File contents, disk cache and uploads remain. Existing **Refresh root directory**
+performs a nonrecursive refresh. Neither action provides offline synchronization.
+
+## Maintenance
+
+**Tools > Review rclone maintenance** offers a newer approved version only for
+an app-assisted installation. User/package-manager copies remain with their owner.
+The checked copy goes into a separate version directory; actual APIs and current
+configuration must pass before selection changes. The old version remains.
+
+**Tools > Roll back rclone selection** revalidates the previous exact copy and
+current config. Stop workloads first. Replaced executables/incompatible configs
+block rollback. Only selection changes; cloud/config contents and credentials
+are not restored. Unknown install journals stay for ordinary installation checking;
+no installer repeats silently. **Tools > WinFsp maintenance guidance** explains
+external repair/update, closed writers, UAC, reboot and actual post-install checks.
+
+## Portable application upgrade
+
+1. Cancel/finish transfers and safely unmount. Retain interrupted-write caches,
+   backups and the existing portable folder. Exit btClone.
+2. Check the new ZIP's SHA-256 and extract into a **new** directory. Keep all of
+   `btClone`, including `_internal`. Never overlay a running copy.
+3. Start as the same unelevated Windows user. Existing state, source paths,
+   profiles and credential references remain in their established locations.
+   Notification migration first creates a private original-state database backup.
+4. Review configuration, profiles and recovery. If login startup was enabled,
+   save it again from the new portable location to update Windows explicitly.
+5. Keep the old folder and backups until acceptance. Application downgrade needs
+   schema review and a consistent complete backup after stopping writers. Never
+   replace newer independent config/cloud state with stale database metadata;
+   retain password generations and caches needed for recovery.
+
+Another Windows user/computer must register the existing encrypted password in
+their local vault. Plaintext needs no unlock credential. The ZIP contains no
+rclone/WinFsp, user databases/configs or saved credentials.

@@ -11,10 +11,12 @@ from typing import TypeVar
 import wx
 
 from btclone.application.configurations import ConfigBindingService
+from btclone.application.dependency_maintenance import DependencyMaintenance
 from btclone.application.installations import InstallationService
 from btclone.application.login_mounts import LoginResult
 from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
+from btclone.application.scheduling import Scheduler
 from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigState, ConfigView
@@ -31,6 +33,7 @@ from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.config_controller import ConfigurationController
+from btclone.ui.dependency_maintenance import MaintenanceController
 from btclone.ui.dependency_text import (
     rclone_details,
     rclone_summary,
@@ -64,6 +67,8 @@ class Controller:
         registration: LoginRegistration | None = None,
         login: bool = False,
         transfers: TransferService | None = None,
+        scheduler: Scheduler | None = None,
+        maintenance: DependencyMaintenance | None = None,
     ) -> None:
         self.frame = frame
         self.view = frame.installation_window
@@ -161,7 +166,10 @@ class Controller:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
             frame.mount_menu.Remove(frame.actions["mount_resolve"])
         self.desktop = DesktopIntegration(self, registration, login)
-        self.transfers = TransferController(self, transfers) if transfers else None
+        self.transfers = (
+            TransferController(self, transfers, scheduler) if transfers else None
+        )
+        self.maintenance = MaintenanceController(self, maintenance)
         if not self.transfers:
             for key in frame.transfer_captions:
                 frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
@@ -384,6 +392,7 @@ class Controller:
             self.mounts.enable()
         if self.transfers:
             self.transfers.enable()
+        self.maintenance.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
         if (

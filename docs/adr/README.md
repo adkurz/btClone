@@ -11,6 +11,7 @@
 - [0007: Bounded mount recovery and coordinated configuration maintenance](0007-mount-resilience.md)
 - [0008: Desktop lifetime, login mounts and reviewable Activity](0008-desktop-integration.md)
 - [0009: Explicitly reviewed rclone directory transfers](0009-transfers.md)
+- [0010: Durable schedules and side-by-side maintenance](0010-scheduling-maintenance.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

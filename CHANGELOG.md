@@ -1,5 +1,29 @@
 # Changelog
 
+## Phase 10 candidate: scheduling and controlled maintenance — 2026-10-27
+
+- Persist interval/daily IANA-time/login/success-event schedules, bounded serial
+  event fan-out, deduplication, restart/missed-run policy and exact source/profile
+  binding. Pause unknown, interrupted, failed or changed jobs.
+- Require fresh previews; optionally copy additions using `--ignore-existing`.
+  Explicit opt-in requires exclusive destination access: independent writers
+  can race with rclone's existence check. Show the exact profile and conditions.
+  Known overwrites, move/sync and running mounts retain interactive review. Use current
+  verified protection without a plaintext vault prerequisite.
+- Add native English/German schedule editing/history/state and backed-up additive
+  notification preferences with quiet mode and rate-limited completion balloons.
+- Show real VFS queue/cache/capabilities. Forget supported directory metadata only
+  after consent and fresh clear-write evidence. Retain all content/upload/cache
+  data; queue names stay out of logs.
+- Maintain app-assisted rclone through explicit checked side-by-side installs,
+  current-config/API probes and guarded selection rollback. Preserve external
+  ownership, WinFsp, configurations and credentials.
+  Expose native progress/cancellation and publish selection success only after
+  compatibility and commit; retain safe terminal failure status and focus.
+- Prepare portable **1.0.0rc1** with runtime time-zone data and upgrade/rollback/
+  acceptance procedures. Actual evidence and pending release gates are recorded
+  in `docs/PHASE10_VALIDATION.md`; no release acceptance/publication is implied.
+
 ## Refresh stable dependencies and Python — 2026-10-26
 
 - Pin CPython 3.15.2 x64, require its security fixes, and update 22 locked

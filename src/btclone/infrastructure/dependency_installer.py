@@ -50,27 +50,45 @@ class DependencyInstaller:
         )
         return Offer(artifact, destination)
 
-    def _preflight(self, offer: Offer) -> None:
+    def _preflight(self, offer: Offer, previous: InstallRecord | None = None) -> None:
         if offer != self.offer(offer.artifact.dependency):
             raise OperationError(Issue.HASH)
         if self.store.runs():
             raise OperationError(Issue.OUTCOME_UNKNOWN)
         if offer.artifact.dependency == Dependency.RCLONE:
-            if any(
+            if previous is not None:
+                if (
+                    previous not in self.store.records()
+                    or previous.dependency != Dependency.RCLONE
+                    or previous.ownership != "app_assisted"
+                    or Path(previous.path)
+                    != self.files.destination(previous.version) / "rclone.exe"
+                    or self.probe.rclone(previous.path).state != State.READY
+                    or tuple(map(int, offer.artifact.version.split(".")))
+                    <= tuple(map(int, previous.version.split(".")))
+                ):
+                    raise OperationError(Issue.ALREADY_INSTALLED)
+            elif any(
                 self.probe.rclone(path).state == State.READY
                 for path in self.probe.candidates()
             ):
                 raise OperationError(Issue.ALREADY_INSTALLED)
             if Path(offer.destination).parent.exists():
                 raise OperationError(Issue.DESTINATION)
-        elif self.probe.winfsp().state != State.MISSING:
+        elif previous is not None or self.probe.winfsp().state != State.MISSING:
             # Presence/check failure is not permission to reinstall/upgrade a
             # shared component. Route the user to its owner/manual repair.
             raise OperationError(Issue.ALREADY_INSTALLED)
         self._check_cancel()
 
-    def install(self, offer: Offer, progress: ProgressSink) -> InstallResult:
-        self._preflight(offer)
+    def install(
+        self,
+        offer: Offer,
+        progress: ProgressSink,
+        *,
+        previous: InstallRecord | None = None,
+    ) -> InstallResult:
+        self._preflight(offer, previous)
         run = self.files.prepare(offer)
         try:
             self.store.save_run(run)
