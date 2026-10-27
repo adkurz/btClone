@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 20:39+0100\n"
+"POT-Creation-Date: 2026-10-27 22:20+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -698,11 +698,11 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:221 ui/desktop.py:253
+#: ui/controller.py:221 ui/desktop.py:251
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:148
+#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:147
 msgid "Ready"
 msgstr "Bereit"
 
@@ -853,7 +853,7 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:173
+#: ui/dependencies_dialog.py:44 ui/frame.py:172
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -933,7 +933,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed (mounting not tested)"
 msgstr "Installiert (Einbindung nicht getestet)"
 
-#: ui/desktop.py:73
+#: ui/desktop.py:71
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel. Login startup opens in the notification"
@@ -944,7 +944,7 @@ msgstr ""
 "öffnet im Infobereich, sofern verfügbar. Wählen Sie automatisches "
 "Einhängen gesondert in jedem Profil."
 
-#: ui/desktop.py:188 ui/messages.py:221
+#: ui/desktop.py:186 ui/messages.py:221
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -953,63 +953,13 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:279
+#: ui/desktop.py:277
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language."
 msgstr ""
 "Einstellungen gespeichert. Wählen Sie Anwendung beenden und öffnen Sie "
 "sie erneut, um die Sprache anzuwenden."
-
-#: ui/desktop.py:300
-msgid ""
-"Hide keeps this supervisor and its mounts running. Use Show btClone in "
-"the notification area or open btClone again to restore it. Exit "
-"application asks to stop owned mounts; pending or unknown writes keep it "
-"open. Windows shutdown or a crash can interrupt writes and requires "
-"reviewed recovery.\n"
-"\n"
-"Login startup uses this Windows user's current environment. If a shell-"
-"only RCLONE_CONFIG is unavailable at login, use Tools > Configuration > "
-"Choose configuration file to pin that file explicitly. Changed or missing"
-" sources never switch automatically. Interrupted mounts require review "
-"even with automount enabled.\n"
-"\n"
-"Portable describes deployment. Windows credentials remain local to this "
-"user and computer. On another machine, encrypted configurations need "
-"their existing password registered locally; plaintext configurations need"
-" no unlock credential. Preserve backups, settings and VFS caches for "
-"recovery. Remote polling depends on backend support; cached directories "
-"may need refresh. VFS caching is not offline synchronization."
-msgstr ""
-"Ausblenden lässt diese Überwachung und ihre Einhängungen weiterlaufen. "
-"Stellen Sie das Fenster über btClone anzeigen im Infobereich oder durch "
-"erneutes Öffnen von btClone wieder her. Anwendung beenden fordert das "
-"Aushängen der eigenen Einhängungen an. Ausstehende oder unbekannte "
-"Schreibvorgänge halten die Anwendung offen. Herunterfahren oder ein "
-"Absturz kann Schreibvorgänge unterbrechen und erfordert eine geprüfte "
-"Wiederherstellung.\n"
-"\n"
-"Der Anmeldestart verwendet die aktuelle Umgebung dieses Windows-"
-"Benutzers. Wenn RCLONE_CONFIG nur in einer Terminalumgebung verfügbar "
-"ist, wählen Sie Extras > Konfiguration > Konfigurationsdatei auswählen, "
-"um die Datei ausdrücklich fest zuzuordnen. Geänderte oder fehlende "
-"Quellen werden niemals automatisch gewechselt. Unterbrochene Einhängungen"
-" müssen auch bei aktiviertem automatischem Einhängen geprüft werden.\n"
-"\n"
-"Portabel bezeichnet die Bereitstellung. Windows-Zugangsdaten bleiben an "
-"diesen Benutzer und Computer gebunden. Auf einem anderen Computer muss "
-"das bisherige Passwort verschlüsselter Konfigurationen lokal registriert "
-"werden. Unverschlüsselte Konfigurationen benötigen keine Entsperr-"
-"Zugangsdaten. Bewahren Sie Sicherungen, Einstellungen und VFS-Caches für "
-"die Wiederherstellung auf. Das Abfragen entfernter Änderungen hängt vom "
-"Verbindungstyp ab. Zwischengespeicherte Verzeichnisse müssen "
-"möglicherweise aktualisiert werden. Der VFS-Cache ist keine Offline-"
-"Synchronisierung."
-
-#: ui/desktop.py:302
-msgid "Desktop and recovery guidance"
-msgstr "Hinweise zu Desktop und Wiederherstellung"
 
 #: ui/frame.py:20
 msgid "btClone"
@@ -1067,7 +1017,7 @@ msgstr "&Zeitplan…"
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:68 ui/frame.py:124
+#: ui/frame.py:68 ui/frame.py:123
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1163,79 +1113,75 @@ msgstr "Anwendung &beenden\tCtrl+Q"
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:104
-msgid "Desktop and &recovery guidance..."
-msgstr "Hinweise zu Desktop und &Wiederherstellung..."
-
-#: ui/frame.py:105 ui/mount_actions.py:76
+#: ui/frame.py:104 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:106 ui/mount_actions.py:74
+#: ui/frame.py:105 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:107
+#: ui/frame.py:106
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:108
+#: ui/frame.py:107
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:109
+#: ui/frame.py:108
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:110 ui/frame.py:187
+#: ui/frame.py:109 ui/frame.py:186
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:115
+#: ui/frame.py:114
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:116
+#: ui/frame.py:115
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:120
+#: ui/frame.py:119
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:122
+#: ui/frame.py:121
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:123 ui/mount_form.py:58
+#: ui/frame.py:122 ui/mount_form.py:58
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:125
+#: ui/frame.py:124
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:126
+#: ui/frame.py:125
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:127
+#: ui/frame.py:126
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:128
+#: ui/frame.py:127
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:169
+#: ui/frame.py:168
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:172
+#: ui/frame.py:171
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:182
+#: ui/frame.py:181
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1243,11 +1189,11 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/frame.py:192
+#: ui/frame.py:191
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:203
+#: ui/frame.py:202
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 

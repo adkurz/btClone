@@ -1,5 +1,33 @@
 # Verification
 
+## Desktop and recovery help removal
+
+The 2026-10-27 focused removal deletes the separate Help entry, event binding,
+dialog and its three English/German messages, including obsolete PO copies.
+The existing native EN/DE desktop regression checks the remaining Help menu and
+continues to cover tray restoration, preferences and safe window lifetime.
+Its Tools expectation also reflects the already removed maintenance commands.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-remove-desktop-help-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_desktop_native.py tests/test_native.py
+git diff --check
+```
+
+The local host run passed **2,051 fast tests and all 11 selected native tests**,
+Ruff lint/format, strict Pyright, rclone policy, validation/compilation of all
+**798** active German messages and Bandit (zero medium/high findings).
+`git diff --check` passed after normalizing catalog final newlines.
+Evidence: `target/remove-desktop-help-host-check.log`. The initial restricted
+run encountered 76 sandbox file-access/link failures; its static checks passed,
+and the complete same selection then passed with ordinary local host rights.
+
+No configuration, credential, mount or recovery-service behavior changes.
+Packaging, the full coverage/dependency-audit gate and physical NVDA/JAWS checks
+are not rerun for this removal. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Dependency detection only
 
 The 2026-10-27 focused change removes all product rclone/WinFsp installation,

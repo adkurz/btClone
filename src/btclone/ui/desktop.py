@@ -1,4 +1,4 @@
-"""Desktop lifetime, explicit preferences, login continuation and recovery guidance."""
+"""Desktop lifetime, explicit preferences and login continuation."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +9,6 @@ from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, NotificationMode, OperationError, Settings
 from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.desktop_hotkey import DesktopHotkey
-from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.tray import TrayIcon
@@ -37,7 +36,6 @@ class DesktopIntegration:
         self._bind_preferences()
         self.hotkey = DesktopHotkey(self)
         frame.Bind(wx.EVT_MENU, lambda event: self.hide(), id=frame.actions["hide"])
-        frame.Bind(wx.EVT_MENU, self.guidance, id=frame.actions["desktop_help"])
         if not self.tray.installed:
             frame.GetMenuBar().Enable(frame.actions["hide"], False)
             frame.preferences_window.desktop_status.set_text(
@@ -293,13 +291,6 @@ class DesktopIntegration:
             self.render_registration()
 
         owner.submit(work, complete, "preferences", failed=failed)
-
-    def guidance(self, event: wx.Event | None = None) -> None:
-        owner = self.owner
-        message = owner._(
-            "Hide keeps this supervisor and its mounts running. Use Show btClone in the notification area or open btClone again to restore it. Exit application asks to stop owned mounts; pending or unknown writes keep it open. Windows shutdown or a crash can interrupt writes and requires reviewed recovery.\n\nLogin startup uses this Windows user's current environment. If a shell-only RCLONE_CONFIG is unavailable at login, use Tools > Configuration > Choose configuration file to pin that file explicitly. Changed or missing sources never switch automatically. Interrupted mounts require review even with automount enabled.\n\nPortable describes deployment. Windows credentials remain local to this user and computer. On another machine, encrypted configurations need their existing password registered locally; plaintext configurations need no unlock credential. Preserve backups, settings and VFS caches for recovery. Remote polling depends on backend support; cached directories may need refresh. VFS caching is not offline synchronization."
-        )
-        show_details(owner.frame, owner._("Desktop and recovery guidance"), message)
 
     def reload_activity(self) -> None:
         owner = self.owner

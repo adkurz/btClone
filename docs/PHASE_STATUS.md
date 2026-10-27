@@ -1,5 +1,12 @@
 # Phase status
 
+## Desktop and recovery help removal — 2026-10-27
+
+Removed the separate Help entry, dialog and associated English/German resources
+at the user's request. The remaining native Help commands are unchanged.
+Focused verification is recorded in [Testing](TESTING.md#desktop-and-recovery-help-removal).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Dependency detection only — 2026-10-27
 
 At the user's request, dependency installation and maintenance are removed.

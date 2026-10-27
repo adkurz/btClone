@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Remove desktop and recovery help
+
+- Remove the Desktop and recovery guidance Help entry, its dialog and the
+  associated English/German texts from the application resources.
+
 ## 2026-10-27 — Dependency detection and existing-rclone selection only
 
 - Remove rclone/WinFsp installation, download/progress dialogs, installer helpers,

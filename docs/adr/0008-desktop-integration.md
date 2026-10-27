@@ -3,6 +3,10 @@
 Status: Accepted by the user on 2026-10-21; first-release acceptance belongs to
 Phase 10. Original decision date: 2026-10-20. Phase: 8.
 
+User-directed revision (2026-10-27): remove the separate Desktop and recovery
+guidance Help entry, dialog and associated English/German application texts.
+The remaining Help commands and operational recovery workflows stay available.
+
 Release revision (2026-10-21): the user accepted the current Phase 8 and moved
 the first release to completion and release acceptance of Phase 10 as version
 1.0. Phase 8 portable packages are development artifacts. Retain historical

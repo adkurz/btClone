@@ -101,7 +101,6 @@ class MainFrame(wx.Frame):
         for menu, key, caption in (
             (file_menu, "exit", _("E&xit application\tCtrl+Q")),
             (view_menu, "hide", _("Hide to notification a&rea")),
-            (help_menu, "desktop_help", _("Desktop and &recovery guidance...")),
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("Con&figuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),

@@ -41,7 +41,12 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     try:
         assert tray.installed, "A real Windows notification area is required"
         assert "diagnostics" not in frame.actions
+        assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
+        help_menu = menu_bar.GetMenu(menu_bar.GetMenuCount() - 1)
+        assert [item.GetId() for item in help_menu.GetMenuItems()] == [
+            frame.actions[key] for key in ("rclone_help", "winfsp_help", "help")
+        ]
         tools_index = next(
             i
             for i in range(menu_bar.GetMenuCount())
@@ -56,9 +61,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
                 "configuration",
                 "refresh",
                 "preferences",
-                "maintenance",
-                "rollback",
-                "winfsp_maintenance",
             )
         ]
         assert frame.GetMenuBar().FindItemById(
@@ -93,17 +95,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert not errors and not frame.IsShown()
         assert frame.GetStatusBar().GetStatusText()
         owner.desktop.restore()
-        captured = []
-        monkeypatch.setattr(
-            "btclone.ui.desktop.show_details",
-            lambda parent, title, message: captured.append((title, message)),
-        )
-        owner.desktop.guidance()
-        assert captured[-1][0] == frame.translation.gettext(
-            "Desktop and recovery guidance"
-        )
-        assert "RCLONE_CONFIG" in captured[-1][1]
-        assert "\n\n{" not in captured[-1][1]
         assert wx.Window.FindFocus() == frame.summary_details
         frame.Close()
         app.Yield()
