@@ -41,10 +41,12 @@ snapshot. Cancellation cannot undo completed changes. Interrupted transfers neve
 restart automatically.
 Review progress and history in Transfers. Exit waits for an active transfer to
 stop. Transfer > Schedule adds interval/daily/login/success-event scheduling while
-btClone runs. Opt-in automatic copies require an exclusively controlled destination
-without independent writers during any run. Observed existing files are skipped;
-this is not atomic protection against concurrent writers. Previewed overwrites
-and move/sync require fresh interactive review. Interrupted jobs are not replayed. Schedule
+btClone runs. Enable "Run transfers automatically without confirmation" to run
+the saved copy/move/sync profile without further approval. Files may be overwritten,
+moved or deleted. Avoid concurrent edits through other programs or mounts.
+Background checks and deletion limits remain active; errors pause the schedule.
+Old additions-only consent does not enable this broader option. Interrupted jobs
+are not replayed. Schedule
 status/history, VFS queue/capabilities and controlled dependency maintenance are
 available in native menus. Preferences includes transfer quiet mode. See the
 included SCHEDULING.md for trigger, protection, maintenance and upgrade rules.
@@ -101,12 +103,14 @@ Eine Vorschau ist keine Momentaufnahme. Ein Abbruch macht abgeschlossene
 Änderungen nicht rückgängig. Unterbrochene Übertragungen starten niemals automatisch
 erneut. Fortschritt und Verlauf stehen unter Übertragungen. Beenden wartet auf
 das Ende aktiver Übertragungen. Übertragung > Zeitplan bietet Intervall-, Tages-,
-Anmelde- und Erfolgsereignis-Auslöser, solange btClone läuft. Ausdrücklich aktivierte
-automatische Kopien erfordern ein ausschließlich kontrolliertes Ziel ohne andere
-Schreiber während jedes Laufs. Als vorhanden erkannte Dateien werden übersprungen;
-dies schützt nicht atomar vor gleichzeitigen Schreibern. In der Vorschau erkannte
-Überschreibungen, Verschieben und Synchronisieren benötigen eine neue interaktive
-Prüfung. Unterbrochene Läufe werden nicht wiederholt.
+Anmelde- und Erfolgsereignis-Auslöser, solange btClone läuft. Aktiviere
+"Übertragungen automatisch ohne Rückfrage ausführen", damit das gespeicherte
+Kopier-, Verschiebe- oder Synchronisierungsprofil ohne weitere Freigabe läuft.
+Dabei können Dateien überschrieben, verschoben oder gelöscht werden. Vermeide
+gleichzeitige Änderungen über andere Programme oder Einbindungen. Technische
+Prüfungen und Löschlimits bleiben aktiv; Fehler pausieren den Zeitplan.
+Die bisherige Freigabe nur für neue Dateien aktiviert die neue Option nicht.
+Unterbrochene Läufe werden nicht wiederholt.
 Status/Verlauf, VFS-Warteschlange/Fähigkeiten und kontrollierte Abhängigkeitswartung
 sind über native Menüs erreichbar. Die Einstellungen bieten einen Ruhemodus.
 SCHEDULING.md beschreibt Zeitplanung, Schutzmodi, Wartung und portable Upgrades.

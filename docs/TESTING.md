@@ -1,5 +1,48 @@
 # Verification
 
+## Unattended schedule execution
+
+The 2026-10-27 focused change replaces additions-only consent with automatic
+COPY/MOVE/SYNC execution of the exact saved profile. Regression cases cover
+overwrites, source removal and destination deletion, continued enabled state,
+restart without replay, legacy consent, modal deferral, error pausing, deletion
+limits, absent consent, source/profile conflicts, protection conversion and
+missing credentials. Native EN/DE checks cover the checkbox label, accessible
+name, mnemonic uniqueness, saved value, worker execution and focus preservation.
+
+Commands (the local cache/temp paths keep test artifacts in the repository):
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-quality'
+uv run --locked python scripts/check.py --quick --tests tests/test_scheduling_integration.py tests/test_phase10_native.py tests/test_transfer_mounts.py
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-final-quick'
+uv run --locked python scripts/check.py --quick
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-final-integration'
+uv run --locked pytest -q --no-cov tests/test_scheduling_integration.py tests/test_phase10_native.py tests/test_transfer_mounts.py
+git diff --check
+```
+
+The final quick run passed **2,162 fast tests**, Ruff lint/format, strict Pyright,
+rclone policy, all **838** catalog messages and MO compilation, and Bandit with
+zero medium/high findings. An earlier focused run passed 101 scheduler/UI-guard
+cases. The corrected real deletion-limit and modal-deferral cases also passed
+in isolation (two tests). The initial combined run stopped after 39 selected
+passes and one deletion-limit test-setup failure: the extra destination file
+was created before preview and was correctly rejected by the preview limit.
+The revised case creates it after preview to verify the real child's limit.
+The final selected run passed **41 tests in 392.29 seconds**, including the full
+real source/protection COPY/MOVE/SYNC matrix, error and deferral cases, six native
+EN/DE cases and the four unchanged manual mount-consent regressions. Evidence:
+`target/schedule-final-quick.log` and `target/schedule-final-integration.log`.
+Initial sandbox-only attempts could not use uv's default cache/temp locations
+or validate the real external executable; successful local checks ran outside
+that sandbox with disposable test configurations and credential namespaces.
+Full coverage/dependency audit, a rebuilt package, physical NVDA/JAWS,
+scaling/high contrast, actual login and live-account checks were not rerun for
+this focused change. Historical full-gate/package evidence predates it. Phase 10
+remains **Implementation complete — acceptance pending**.
+
 ## Phase 10 scheduling and maintenance
 
 Use the locked CPython 3.15.2 / wxPython 4.3.2 environment. Public production

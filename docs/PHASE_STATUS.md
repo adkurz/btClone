@@ -1,5 +1,19 @@
 # Phase status
 
+## Unattended schedule execution — 2026-10-27
+
+The user's focused clarification replaces additions-only automation with explicit
+automatic execution of the saved COPY/MOVE/SYNC profile, including overwrites,
+deletions and execution alongside mounts. A short native EN/DE checkbox and note
+explain the effects. Fresh previews and validation remain in the background;
+successful runs need no review. Errors, interruptions and invalidated settings
+pause the schedule. Legacy additions-only consent never enables broader authority.
+Verification is recorded in [Testing](TESTING.md#unattended-schedule-execution).
+The final quick gate passed 2,162 fast tests, static/catalog/security checks;
+the selected real integration/native/manual-mount regressions passed all 41 cases.
+Phase 10 remains **Implementation complete — acceptance pending**; historical
+full-gate/package results below predate this change and do not certify it.
+
 ## Phase 10 implementation complete — acceptance pending — 2026-10-27
 
 The user confirmed preceding acceptance and authorized the next phase. Phase 9

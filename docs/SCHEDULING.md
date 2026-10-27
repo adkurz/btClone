@@ -15,18 +15,25 @@ with one coalescing slot per schedule: the latest pending event replaces earlier
 pending events. Restart discards pending events. Missed time periods cause at most
 one run. Spring clock gaps are skipped; repeated autumn times run once.
 
-Every start requires a fresh real preview. **Automatically copy new files**
-requires a destination you exclusively control, with no independent writers
-during any run. The editor shows the exact saved profile and these conditions
-before this opt-in. The child uses `--ignore-existing` to skip destinations it
-observes as existing. This is not atomic create-if-absent: a concurrent writer
-can create a file after that check and have it overwritten. Leave automatic
-copying disabled when exclusive access cannot be ensured. Previewed overwrites, MOVE and SYNC
-pause for **Review and start**, which creates a new preview and retains final
-confirmation. Scheduling never grants unattended MOVE/SYNC or approval to
-overwrite a destination already identified in the preview.
+Enable **Run transfers automatically without confirmation** to run the saved
+profile unattended. This covers COPY with overwrites, MOVE with removal from the
+source, and SYNC with deletion of extra destination files. The editor shows the
+saved profile and a short explanation of these effects. The option also permits
+execution while mounts run; avoid concurrent edits through mounts or other apps.
+Profile filters, backups and deletion limits still apply. Existing destination
+files are updated normally; automatic jobs no longer use `--ignore-existing`.
 
-Changed profiles/sources, live mounts, missing credentials and failures pause the
+Fresh previews and source/path/credential checks happen in the background and
+require no user approval. Without the option, a successful preview pauses for
+**Review and start**. Only errors, interruptions or invalidated source/profile
+settings require intervention for an automatic schedule. Old schedules retain
+their trigger and profile, but the former additions-only consent does not enable
+the broader option: select it explicitly once in the editor.
+An open dialog temporarily defers automatic execution; closing it resumes the
+pending validated preview without a new confirmation. Expired or invalidated
+previews remain errors rather than permission to use stale data.
+
+Changed profiles/sources, missing credentials and failures pause the
 schedule. Correct the problem, reopen Schedule and explicitly enable it. The
 original configuration stays bound; another same-named remote cannot redirect it.
 Explicit protection conversion takes effect at next execution. Plaintext needs no

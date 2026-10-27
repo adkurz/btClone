@@ -1,5 +1,17 @@
 # Changelog
 
+## Run scheduled transfers without confirmation — 2026-10-27
+
+- Replace the additions-only checkbox with **Run transfers automatically without
+  confirmation**, with a concise English/German note about profile-dependent
+  overwrites, moves and deletions. Automatic COPY/MOVE/SYNC jobs run without
+  approval, also while mounts are running. Background validation and profile
+  limits remain; errors and interruptions pause without automatic retries.
+  An open dialog defers an automatic start without requesting manual review.
+- Preserve existing schedules without extending their former additions-only
+  consent. The new option needs explicit activation once. Manual transfers and
+  schedules without automatic execution keep their existing review behavior.
+
 ## Phase 10 candidate: scheduling and controlled maintenance — 2026-10-27
 
 - Persist interval/daily IANA-time/login/success-event schedules, bounded serial

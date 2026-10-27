@@ -35,6 +35,27 @@ def test_new_schedule_requires_its_profiles_active_binding():
     service.store.save.assert_not_called()
 
 
+def test_pending_automatic_preview_is_polled_again_after_modal_deferral():
+    parent = SimpleNamespace(
+        owner=SimpleNamespace(busy=False, closing=False),
+        next_poll=0,
+        recovery=MagicMock(),
+        loaded=True,
+        service=MagicMock(),
+        scheduling=SimpleNamespace(
+            opened=False,
+            service=SimpleNamespace(pending_preview=object()),
+            poll=MagicMock(),
+        ),
+        reload=MagicMock(),
+    )
+    parent.recovery.poll.return_value = False
+    parent.service.active.return_value = False
+    TransferController.poll(parent)
+    parent.reload.assert_called_once_with()
+    parent.scheduling.poll.assert_not_called()
+
+
 @pytest.mark.parametrize("background,submitted", [(True, True), (False, False)])
 def test_schedule_action_uses_foreground_queue_during_background_work(
     background, submitted

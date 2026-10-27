@@ -69,7 +69,7 @@ def test_utc_rejects_naive_and_non_utc():
         {"state": "enabled"},
         {"source": "explicit_path"},
         {"issue": "none"},
-        {"automatic_copy": 1},
+        {"automatic_run": 1},
         {"path": "relative"},
         {"cwd": "relative"},
         {"path": "C:\\bad\nfile"},
@@ -92,6 +92,24 @@ def test_invalid_schedule(schedule, values):
 def test_self_event_rejected(schedule):
     with pytest.raises(ValueError):
         replace(schedule, trigger=Trigger.SUCCESS, after_profile=schedule.schedule_id)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_legacy_additions_consent_does_not_authorize_full_transfers(schedule, legacy):
+    raw = json.loads(encode(replace(schedule, automatic_run=True)))
+    del raw["automatic_run"]
+    raw["automatic_copy"] = legacy
+    migrated = schedule_from(json.dumps(raw))
+    assert migrated == replace(schedule, automatic_run=False)
+    assert "automatic_copy" not in json.loads(encode(migrated))
+    assert schedule_from(encode(replace(migrated, automatic_run=True))).automatic_run
+
+
+def test_invalid_legacy_consent_is_rejected(schedule):
+    raw = json.loads(encode(schedule))
+    raw["automatic_copy"] = 1
+    with pytest.raises(OperationError, match="state_storage"):
+        schedule_from(json.dumps(raw))
 
 
 @pytest.mark.parametrize(

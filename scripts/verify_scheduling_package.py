@@ -117,7 +117,7 @@ def verify(package: Path) -> Path:
                             binding.path,
                             binding.cwd,
                             binding.location_context,
-                            automatic_copy=True,
+                            automatic_run=True,
                             timezone="Europe/Berlin",
                             state=ScheduleState.ENABLED,
                         ),

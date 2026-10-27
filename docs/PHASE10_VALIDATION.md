@@ -5,6 +5,13 @@
 No commit/push/tag/release is created. [Design](adr/0010-scheduling-maintenance.md),
 [usage and rollback](SCHEDULING.md).
 
+The subsequent 2026-10-27 automatic-execution clarification supersedes the
+additions-only scheduling behavior in the historical evidence below. Current
+focused checks are recorded in [Testing](TESTING.md#unattended-schedule-execution).
+The full quality gate and packaged artifacts recorded here predate that change;
+they do not certify the revised scheduling behavior. The release procedure below
+has been updated to the new explicit unattended COPY/MOVE/SYNC consent.
+
 ## Automated evidence
 
 ### Final unchanged quality gate — passed
@@ -219,9 +226,12 @@ These steps are a procedure, not a report that they have passed:
    conditions, trigger changes, error text, next due UTC, selectable history,
    cancellation without writes and focus restoration. Check text expansion at
    the required Windows scaling and high-contrast settings.
-3. With an exclusively controlled disposable destination, opt into COPY
-   additions, observe an actual interval run and exact readback. Require a new
-   interactive review for MOVE, SYNC, previewed overwrites and live mounts.
+3. Using disposable data, enable **Run transfers automatically without
+   confirmation** and observe COPY overwrites, MOVE source removal and SYNC
+   destination deletion without another prompt, also while a mount runs.
+   Check the brief risk note, saved authorization, deletion limits and exact
+   readback. Open a dialog during preview and verify execution waits, then
+   continues without manual review. With the option off, require manual review.
    Change/remove the bound profile/source or remove its test credential: observe
    a paused schedule, never another source or a plaintext fallback. Disable a
    saved schedule while its source is unavailable; restart and verify the saved

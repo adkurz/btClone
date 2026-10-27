@@ -145,7 +145,14 @@ class TransferController:
             return
         if self.recovery.poll():
             return
-        if not self.loaded or self.service.active():
+        if (
+            not self.loaded
+            or self.service.active()
+            or (
+                self.scheduling.service is not None
+                and self.scheduling.service.pending_preview is not None
+            )
+        ):
             self.next_poll = time.monotonic() + 1
             self.reload()
         else:

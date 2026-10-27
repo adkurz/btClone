@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 05:37+0100\n"
+"POT-Creation-Date: 2026-10-27 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -762,11 +762,11 @@ msgid ""
 "owned installations are preserved. No global PATH change is made."
 msgstr ""
 
-#: ui/dependency_maintenance.py:157
+#: ui/dependency_maintenance.py:165
 msgid "Rclone maintenance"
 msgstr ""
 
-#: ui/dependency_maintenance.py:159
+#: ui/dependency_maintenance.py:167
 msgid ""
 "No newer approved update is available for the selected app-assisted "
 "installation, or this installation belongs to another owner. User-"
@@ -775,15 +775,15 @@ msgid ""
 "explicitly."
 msgstr ""
 
-#: ui/dependency_maintenance.py:176 ui/dependency_maintenance.py:183
+#: ui/dependency_maintenance.py:184 ui/dependency_maintenance.py:191
 msgid "Rclone rollback"
 msgstr ""
 
-#: ui/dependency_maintenance.py:178
+#: ui/dependency_maintenance.py:186
 msgid "No application-managed maintenance transaction is recorded."
 msgstr ""
 
-#: ui/dependency_maintenance.py:185
+#: ui/dependency_maintenance.py:193
 #, python-format
 msgid ""
 "Select the previously verified executable %(path)s? Stop all workloads "
@@ -792,11 +792,11 @@ msgid ""
 " will not be rolled back."
 msgstr ""
 
-#: ui/dependency_maintenance.py:200
+#: ui/dependency_maintenance.py:208
 msgid "WinFsp maintenance"
 msgstr ""
 
-#: ui/dependency_maintenance.py:202
+#: ui/dependency_maintenance.py:210
 msgid ""
 "WinFsp is a shared external driver. btClone does not overwrite or "
 "uninstall it. Stop all mounts and transfers and close applications using "
@@ -3566,39 +3566,34 @@ msgstr ""
 msgid "Saved transfer profile"
 msgstr ""
 
-#: ui/schedule_dialog.py:117
-msgid "Schedule rules and automatic copy conditions"
+#: ui/schedule_dialog.py:118
+msgid "&Run transfers automatically without confirmation"
 msgstr ""
 
-#: ui/schedule_dialog.py:121
+#: ui/schedule_dialog.py:124
+msgid "Schedule information"
+msgstr ""
+
+#: ui/schedule_dialog.py:128
 msgid ""
-"Schedules run only while btClone is running, including in the "
-"notification area. Missed times produce at most one run. Invalid local "
-"times during daylight-saving changes are skipped; repeated times run "
-"once. Event triggers use newly completed transfers only. Login requires "
-"Windows login startup.\n"
+"Automatic transfers follow the saved profile: files may be overwritten, "
+"moved or deleted. Avoid editing the same files through other programs or "
+"mounts during a run. Without automatic execution, each run waits for your"
+" review.\n"
 "\n"
-"Automatic copying requires a destination you exclusively control, with no"
-" independent writers during any run. rclone skips files it observes as "
-"existing; another writer's concurrently created file may still be "
-"overwritten. Leave automatic copying disabled if you cannot ensure "
-"exclusive access. Overwrites found in the preview, moves and syncs pause "
-"for a fresh review and confirmation. Running mounts, changed profiles or "
-"sources, missing credentials and failures pause the schedule. Re-enable "
-"explicitly after resolving the problem. No interrupted run is retried "
-"automatically."
+"btClone must stay running, including in the notification area. Missed "
+"times produce at most one run. Invalid daylight-saving times are skipped;"
+" repeated times run once. Login requires Windows login startup. Errors, "
+"interruptions or changed profiles or sources pause the schedule; resolve "
+"the problem and enable it again."
 msgstr ""
 
-#: ui/schedule_dialog.py:129
-msgid "Automatically copy &new files (exclusive destination required)"
-msgstr ""
-
-#: ui/schedule_dialog.py:135
+#: ui/schedule_dialog.py:136
 #, python-format
 msgid "Next due (UTC): %(time)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:141
+#: ui/schedule_dialog.py:142
 #, python-format
 msgid ""
 "%(time)s · %(state)s\n"
@@ -3606,40 +3601,40 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:147 ui/transfer_text.py:21
+#: ui/schedule_dialog.py:148 ui/transfer_text.py:21
 msgid "Preparing preview"
 msgstr ""
 
-#: ui/schedule_dialog.py:148 ui/transfer_text.py:23
+#: ui/schedule_dialog.py:149 ui/transfer_text.py:23
 msgid "Running"
 msgstr ""
 
-#: ui/schedule_dialog.py:149
+#: ui/schedule_dialog.py:150
 msgid "Review required"
 msgstr ""
 
-#: ui/schedule_dialog.py:150 ui/transfer_text.py:25
+#: ui/schedule_dialog.py:151 ui/transfer_text.py:25
 msgid "Completed"
 msgstr ""
 
-#: ui/schedule_dialog.py:151 ui/transfer_text.py:26
+#: ui/schedule_dialog.py:152 ui/transfer_text.py:26
 msgid "Failed / partial results possible"
 msgstr ""
 
-#: ui/schedule_dialog.py:152 ui/transfer_text.py:28
+#: ui/schedule_dialog.py:153 ui/transfer_text.py:28
 msgid "Interrupted / review required"
 msgstr ""
 
-#: ui/schedule_dialog.py:155 ui/transfer_controller.py:101
+#: ui/schedule_dialog.py:156 ui/transfer_controller.py:101
 #: ui/transfer_history.py:108 ui/transfers_panel.py:141
 msgid "No recorded run"
 msgstr ""
 
-#: ui/schedule_dialog.py:158
+#: ui/schedule_dialog.py:159
 msgid "Schedule status and &history (latest 200 occurrences)"
 msgstr ""
 
-#: ui/schedule_dialog.py:231
+#: ui/schedule_dialog.py:232
 msgid ""
 "Enter a valid trigger, interval, time zone and time. Event schedules need"
 " a different preceding profile."

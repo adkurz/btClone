@@ -72,6 +72,15 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         assert schedule.profile.source.path in dialog.profile_details.GetValue()
         assert schedule.profile.destination.path in dialog.profile_details.GetValue()
         assert dialog.rules.GetValue() and dialog.automatic.GetLabel()
+        expected = (
+            "Übertragungen automatisch ohne &Rückfrage ausführen"
+            if language == Language.GERMAN
+            else "&Run transfers automatically without confirmation"
+        )
+        assert dialog.automatic.GetLabel() == expected
+        assert dialog.automatic.GetName() == expected.replace("&", "")
+        assert not dialog.automatic.GetValue()
+        dialog.automatic.SetValue(True)
         dialog.trigger.SetSelection(list(Trigger).index(Trigger.DAILY))
         dialog.update()
         assert (
@@ -86,6 +95,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         dialog.wall.SetValue("02:30")
         dialog.save()
         assert len(submissions) == 1
+        assert submissions[0].automatic_run
         assert (
             submissions[0].timezone == "Europe/Berlin"
             and submissions[0].local_time == "02:30"
@@ -188,7 +198,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
             binding.path,
             binding.cwd,
             binding.location_context,
-            automatic_copy=True,
+            automatic_run=True,
             state=ScheduleState.ENABLED,
         )
         scheduler.save(schedule, datetime.now(UTC) - timedelta(hours=2))

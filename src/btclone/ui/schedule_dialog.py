@@ -113,23 +113,24 @@ class ScheduleDialog(wx.Dialog):
             ),
         )
         self.profile_details.SetMinSize(self.FromDIP((-1, 100)))
+        self.automatic = wx.CheckBox(
+            panel,
+            label=_("&Run transfers automatically without confirmation"),
+        )
+        self.automatic.SetValue(schedule.automatic_run)
+        self.automatic.SetName(self.automatic.GetLabel().replace("&", ""))
+        content.Add(self.automatic, 0, wx.ALL, 6)
         self.rules = field(
-            _("Schedule rules and automatic copy conditions"),
+            _("Schedule information"),
             lambda: wx.TextCtrl(
                 panel,
                 value=_(
-                    "Schedules run only while btClone is running, including in the notification area. Missed times produce at most one run. Invalid local times during daylight-saving changes are skipped; repeated times run once. Event triggers use newly completed transfers only. Login requires Windows login startup.\n\nAutomatic copying requires a destination you exclusively control, with no independent writers during any run. rclone skips files it observes as existing; another writer's concurrently created file may still be overwritten. Leave automatic copying disabled if you cannot ensure exclusive access. Overwrites found in the preview, moves and syncs pause for a fresh review and confirmation. Running mounts, changed profiles or sources, missing credentials and failures pause the schedule. Re-enable explicitly after resolving the problem. No interrupted run is retried automatically."
+                    "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run. Without automatic execution, each run waits for your review.\n\nbtClone must stay running, including in the notification area. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Login requires Windows login startup. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
                 ),
                 style=wx.TE_MULTILINE | wx.TE_READONLY,
             ),
         )
         self.rules.SetMinSize(self.FromDIP((-1, 160)))
-        self.automatic = wx.CheckBox(
-            panel,
-            label=_("Automatically copy &new files (exclusive destination required)"),
-        )
-        self.automatic.SetValue(schedule.automatic_copy)
-        content.Add(self.automatic, 0, wx.ALL, 6)
         details = state_text(schedule.state, _) + "\n" + issue_text(schedule.issue, _)
         if schedule.next_at:
             details += "\n" + _("Next due (UTC): %(time)s") % {
@@ -219,7 +220,7 @@ class ScheduleDialog(wx.Dialog):
                 after_profile=self.predecessors[selection].profile_id
                 if selection >= 0
                 else "",
-                automatic_copy=self.automatic.GetValue(),
+                automatic_run=self.automatic.GetValue(),
                 state=ScheduleState.ENABLED,
                 next_at="",
                 issue=Issue.NONE,

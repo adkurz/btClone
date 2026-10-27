@@ -36,7 +36,7 @@ transfer service independently excludes manual overlap. Busy jobs defer time
 work. Event slots coalesce bursts rather than creating an unbounded queue.
 
 No expiring lease replays uncertain work. Startup marks unfinished intent
-Interrupted and pauses its schedule. Failures, source/profile changes, live mounts
+Interrupted and pauses its schedule. Failures, source/profile changes
 and missing credentials also pause. Explicit re-enablement prepares a new deadline.
 If storage fails around a live child, retain process ownership and suspend dispatch.
 Observe/cancel the child, resolve storage and restart. Successful/review history
@@ -58,22 +58,31 @@ explicit conversions without pinning an obsolete generation. Plaintext remains
 credential-free. Serialization excludes configuration transactions; native modal
 workflows defer dispatch. All I/O stays on the worker.
 
-Enabling a schedule authorizes fresh previews. A separate explicit opt-in permits
-only COPY additions to an exclusively controlled destination with no independent
-writers, after a complete successful preview without known overwrites. The
-native editor exposes the immutable profile and conditions before this opt-in.
-Actual children use `--ignore-existing` to skip observed existing files; this
-does not provide atomic create-if-absent. The selected upstream
-[NeedTransfer check](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/fs/operations/operations.go)
-and [copy implementation](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/fs/operations/copy.go)
-separate observation from the later write/rename. The
-[local backend](https://raw.githubusercontent.com/rclone/rclone/v1.75.2/backend/local/local.go)
-can replace a concurrently created destination. A private real 1.75.2 copy
-experiment also observed this: a file created during the partial upload was
-replaced at completion. No independent-writer atomicity is claimed. Leave the
-opt-in off where exclusivity cannot be ensured. MOVE, SYNC and known overwrites pause for a new human
-Review and start. Live mounts retain per-start interactive confirmation. No
-unattended MOVE/SYNC or approval for previewed overwrites is stored.
+### Automatic execution clarification — 2026-10-27
+
+The user explicitly replaced additions-only consent with **Run transfers
+without confirmation**. Enabling that option authorizes the exact saved
+COPY/MOVE/SYNC profile, including overwrites, source removals and destination
+cleanup, and permits execution alongside live mounts. The native EN/DE checkbox
+and concise adjacent note explain the effects and recommend avoiding concurrent
+edits. The worker retains real previews, complete catalog validation and final
+source/executable/identity/reservation checks in the background. No successful
+automatic occurrence requires a new human review. Errors, interruptions and
+invalidated profiles/sources pause; uncertain runs never retry automatically.
+Without the option, successful previews still pause for manual review.
+If a modal workflow temporarily blocks dispatch, keep the completed real preview
+in memory and poll it again after the dialog closes, retaining its original
+expiry. Deferral alone neither pauses the schedule nor requests user approval.
+
+Persist `automatic_run` separately from the retired `automatic_copy` flag.
+Reading legacy payloads preserves profile, trigger and history, but grants no
+broader authority: the new checkbox starts unchecked. The next deliberate Save
+writes the new field through the existing restricted transaction. Unknown or
+invalid legacy flag types remain storage errors. A changed profile resets the
+authorization in the editor. Source bindings and credential policies are unchanged.
+Automatic execution uses the ordinary execute path with the schedule's explicit
+confirmation and mount consent; it does not use `--ignore-existing` or bypass
+profile filters, backups or deletion limits. Manual per-start consent is unchanged.
 
 ## VFS and notifications
 

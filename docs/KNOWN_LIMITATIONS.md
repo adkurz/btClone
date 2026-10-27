@@ -21,13 +21,12 @@ acceptance and the skipped native-link success paths remain separate.
   skipped and repeated times use the first occurrence. Intervals use persisted
   UTC deadlines: a backward system-clock change can delay the next occurrence.
   Events have one coalescing pending slot per schedule and are skipped on restart.
-- Unattended COPY requires explicit opt-in to an exclusively controlled
-  destination without independent writers. `--ignore-existing` skips files
-  rclone observes as existing; it does not provide atomic create-if-absent.
-  Another writer's concurrently created file can be overwritten. A private real
-  1.75.2 partial-upload experiment confirmed this upstream limitation. Keep
-  automatic copying off when exclusivity cannot be ensured. Known previewed
-  overwrites, MOVE, SYNC and live mounts require a fresh interactive review.
+- Automatic execution requires explicit **Run transfers automatically without
+  confirmation** consent for the exact saved profile. COPY overwrites, MOVE and
+  SYNC deletions then run without manual review, including while mounts run.
+  Avoid concurrent edits to the same files; no lock excludes independent writers.
+  Background validation, filters, backups and deletion limits remain effective.
+  Old additions-only consent does not enable this broader option automatically.
   Changed/missing sources, profiles and credentials pause instead of retargeting
   or downgrading. A saved schedule can still be disabled without its source.
 - VFS diagnostic APIs can be unavailable. Unknown is never evidence of an empty

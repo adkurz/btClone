@@ -35,6 +35,13 @@ def schedule_from(value: str) -> Schedule:
         if len(value) > 262144:
             raise ValueError("Oversized schedule")
         raw: dict[str, Any] = json.loads(value)
+        # The former additions-only opt-in never grants the broader authority
+        # to overwrite, move or delete. Keep the trigger/profile for re-enabling.
+        if "automatic_copy" in raw:
+            legacy = raw.pop("automatic_copy")
+            if type(legacy) is not bool:
+                raise ValueError("Invalid legacy automation flag")
+            raw["automatic_run"] = False
         raw["profile"] = profile_from(raw["profile"])
         raw["source"] = ConfigSourceMode(raw["source"])
         raw["trigger"] = Trigger(raw["trigger"])

@@ -84,7 +84,7 @@ class SchedulingController:
                     existing,
                     profile=profile,
                     state=ScheduleState.DISABLED,
-                    automatic_copy=False,
+                    automatic_run=False,
                     next_at="",
                     event_run="",
                 )

@@ -41,7 +41,7 @@ open separately. Phase 9 adds real reviewed directory copy/move/one-way sync,
 measured progress, cancellation and durable history. See [transfer usage](docs/TRANSFERS.md)
 and [Phase 9 verification](docs/PHASE9_VALIDATION.md). The user confirmed preceding
 acceptance on 2026-10-27. Phase 10 adds persistent in-process schedules, optional
-automatic copies to exclusively controlled destinations, VFS diagnostics and controlled side-by-side dependency
+automatic copy/move/sync execution with explicit saved consent, VFS diagnostics and controlled side-by-side dependency
 maintenance. See [scheduling, maintenance and portable upgrades](docs/SCHEDULING.md)
 and [current candidate verification](docs/PHASE10_VALIDATION.md). **1.0.0rc1** is a
 candidate; final packaged release acceptance remains a separate requirement.

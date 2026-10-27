@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 05:37+0100\n"
+"POT-Creation-Date: 2026-10-27 15:55+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -909,11 +909,11 @@ msgstr ""
 "Passwörter und selbst verwaltete Installationen bleiben erhalten. Der "
 "globale PATH wird nicht geändert."
 
-#: ui/dependency_maintenance.py:157
+#: ui/dependency_maintenance.py:165
 msgid "Rclone maintenance"
 msgstr "Rclone-Wartung"
 
-#: ui/dependency_maintenance.py:159
+#: ui/dependency_maintenance.py:167
 msgid ""
 "No newer approved update is available for the selected app-assisted "
 "installation, or this installation belongs to another owner. User-"
@@ -928,15 +928,15 @@ msgstr ""
 " Prüfe die Installation erneut oder wähle ausdrücklich eine vorhandene "
 "Programmdatei aus."
 
-#: ui/dependency_maintenance.py:176 ui/dependency_maintenance.py:183
+#: ui/dependency_maintenance.py:184 ui/dependency_maintenance.py:191
 msgid "Rclone rollback"
 msgstr "Zur bisherigen rclone-Auswahl zurückkehren"
 
-#: ui/dependency_maintenance.py:178
+#: ui/dependency_maintenance.py:186
 msgid "No application-managed maintenance transaction is recorded."
 msgstr "Es ist kein von btClone verwalteter Wartungsvorgang gespeichert."
 
-#: ui/dependency_maintenance.py:185
+#: ui/dependency_maintenance.py:193
 #, python-format
 msgid ""
 "Select the previously verified executable %(path)s? Stop all workloads "
@@ -950,11 +950,11 @@ msgstr ""
 "Konfigurationsinhalte, Cloud-Dateien und Anmeldedaten werden nicht "
 "zurückgesetzt."
 
-#: ui/dependency_maintenance.py:200
+#: ui/dependency_maintenance.py:208
 msgid "WinFsp maintenance"
 msgstr "WinFsp-Wartung"
 
-#: ui/dependency_maintenance.py:202
+#: ui/dependency_maintenance.py:210
 msgid ""
 "WinFsp is a shared external driver. btClone does not overwrite or "
 "uninstall it. Stop all mounts and transfers and close applications using "
@@ -4435,56 +4435,46 @@ msgstr "Vorheriges &Profil"
 msgid "Saved transfer profile"
 msgstr "Gespeichertes Übertragungsprofil"
 
-#: ui/schedule_dialog.py:117
-msgid "Schedule rules and automatic copy conditions"
-msgstr "Zeitplanregeln und Bedingungen für automatische Kopien"
+#: ui/schedule_dialog.py:118
+msgid "&Run transfers automatically without confirmation"
+msgstr "Übertragungen automatisch ohne &Rückfrage ausführen"
 
-#: ui/schedule_dialog.py:121
+#: ui/schedule_dialog.py:124
+msgid "Schedule information"
+msgstr "Hinweise zum Zeitplan"
+
+#: ui/schedule_dialog.py:128
 msgid ""
-"Schedules run only while btClone is running, including in the "
-"notification area. Missed times produce at most one run. Invalid local "
-"times during daylight-saving changes are skipped; repeated times run "
-"once. Event triggers use newly completed transfers only. Login requires "
-"Windows login startup.\n"
+"Automatic transfers follow the saved profile: files may be overwritten, "
+"moved or deleted. Avoid editing the same files through other programs or "
+"mounts during a run. Without automatic execution, each run waits for your"
+" review.\n"
 "\n"
-"Automatic copying requires a destination you exclusively control, with no"
-" independent writers during any run. rclone skips files it observes as "
-"existing; another writer's concurrently created file may still be "
-"overwritten. Leave automatic copying disabled if you cannot ensure "
-"exclusive access. Overwrites found in the preview, moves and syncs pause "
-"for a fresh review and confirmation. Running mounts, changed profiles or "
-"sources, missing credentials and failures pause the schedule. Re-enable "
-"explicitly after resolving the problem. No interrupted run is retried "
-"automatically."
+"btClone must stay running, including in the notification area. Missed "
+"times produce at most one run. Invalid daylight-saving times are skipped;"
+" repeated times run once. Login requires Windows login startup. Errors, "
+"interruptions or changed profiles or sources pause the schedule; resolve "
+"the problem and enable it again."
 msgstr ""
-"Zeitpläne laufen nur, während btClone ausgeführt wird, auch im "
-"Infobereich. Verpasste Termine führen höchstens zu einem Lauf. Ungültige "
-"Ortszeiten bei der Zeitumstellung werden übersprungen; doppelte Uhrzeiten"
-" laufen einmal. Ereignisauslöser berücksichtigen nur neu abgeschlossene "
-"Übertragungen. Anmeldezeitpläne benötigen den Start mit Windows.\n"
+"Automatische Übertragungen verwenden das gespeicherte Profil: Dabei "
+"können Dateien überschrieben, verschoben oder gelöscht werden. Vermeide "
+"während eines Laufs gleichzeitige Änderungen an denselben Dateien über "
+"andere Programme oder Einbindungen. Ohne automatische Ausführung wartet "
+"jeder Lauf auf deine Freigabe.\n"
 "\n"
-"Automatisches Kopieren erfordert ein Ziel, das ausschließlich du "
-"kontrollierst und auf das während keines Laufs unabhängige Schreiber "
-"zugreifen. rclone überspringt Dateien, die es als vorhanden erkennt; eine"
-" gleichzeitig von einem anderen Schreiber erstellte Datei kann dennoch "
-"überschrieben werden. Lass automatisches Kopieren deaktiviert, wenn du "
-"exklusiven Zugriff nicht sicherstellen kannst. In der Vorschau erkannte "
-"Überschreibungen, Verschieben und Synchronisieren halten für eine neue "
-"Prüfung und Bestätigung an. Laufende Einbindungen, geänderte Profile oder"
-" Quellen, fehlende Anmeldedaten und Fehler pausieren den Zeitplan. "
-"Aktiviere ihn nach Beheben des Problems ausdrücklich erneut. "
-"Unterbrochene Läufe werden nicht automatisch wiederholt."
+"btClone muss geöffnet bleiben, auch im Infobereich. Verpasste Termine "
+"führen höchstens zu einem Lauf. Bei der Zeitumstellung entfallende "
+"Uhrzeiten werden übersprungen, doppelte Uhrzeiten nur einmal ausgeführt. "
+"Für den Anmeldestart muss der Start mit Windows aktiviert sein. Fehler, "
+"Unterbrechungen oder geänderte Profile oder Konfigurationsquellen "
+"pausieren den Zeitplan. Behebe das Problem und aktiviere ihn erneut."
 
-#: ui/schedule_dialog.py:129
-msgid "Automatically copy &new files (exclusive destination required)"
-msgstr "Automatisch &neue Dateien kopieren (exklusives Ziel erforderlich)"
-
-#: ui/schedule_dialog.py:135
+#: ui/schedule_dialog.py:136
 #, python-format
 msgid "Next due (UTC): %(time)s"
 msgstr "Nächster Termin (UTC): %(time)s"
 
-#: ui/schedule_dialog.py:141
+#: ui/schedule_dialog.py:142
 #, python-format
 msgid ""
 "%(time)s · %(state)s\n"
@@ -4495,40 +4485,40 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:147 ui/transfer_text.py:21
+#: ui/schedule_dialog.py:148 ui/transfer_text.py:21
 msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
-#: ui/schedule_dialog.py:148 ui/transfer_text.py:23
+#: ui/schedule_dialog.py:149 ui/transfer_text.py:23
 msgid "Running"
 msgstr "Wird ausgeführt"
 
-#: ui/schedule_dialog.py:149
+#: ui/schedule_dialog.py:150
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:150 ui/transfer_text.py:25
+#: ui/schedule_dialog.py:151 ui/transfer_text.py:25
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: ui/schedule_dialog.py:151 ui/transfer_text.py:26
+#: ui/schedule_dialog.py:152 ui/transfer_text.py:26
 msgid "Failed / partial results possible"
 msgstr "Fehlgeschlagen / Teilergebnisse möglich"
 
-#: ui/schedule_dialog.py:152 ui/transfer_text.py:28
+#: ui/schedule_dialog.py:153 ui/transfer_text.py:28
 msgid "Interrupted / review required"
 msgstr "Unterbrochen / Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:155 ui/transfer_controller.py:101
+#: ui/schedule_dialog.py:156 ui/transfer_controller.py:101
 #: ui/transfer_history.py:108 ui/transfers_panel.py:141
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
 
-#: ui/schedule_dialog.py:158
+#: ui/schedule_dialog.py:159
 msgid "Schedule status and &history (latest 200 occurrences)"
 msgstr "Zeitplanstatus und &Verlauf (letzte 200 Ausführungen)"
 
-#: ui/schedule_dialog.py:231
+#: ui/schedule_dialog.py:232
 msgid ""
 "Enter a valid trigger, interval, time zone and time. Event schedules need"
 " a different preceding profile."
@@ -5801,3 +5791,66 @@ msgstr ""
 #~ "required; concurrent writers can still "
 #~ "be overwritten."
 #~ msgstr ""
+
+#~ msgid "Schedule rules and automatic copy conditions"
+#~ msgstr "Zeitplanregeln und Bedingungen für automatische Kopien"
+
+#~ msgid ""
+#~ "Schedules run only while btClone is "
+#~ "running, including in the notification "
+#~ "area. Missed times produce at most "
+#~ "one run. Invalid local times during "
+#~ "daylight-saving changes are skipped; "
+#~ "repeated times run once. Event triggers"
+#~ " use newly completed transfers only. "
+#~ "Login requires Windows login startup.\n"
+#~ "\n"
+#~ "Automatic copying requires a destination "
+#~ "you exclusively control, with no "
+#~ "independent writers during any run. "
+#~ "rclone skips files it observes as "
+#~ "existing; another writer's concurrently "
+#~ "created file may still be overwritten."
+#~ " Leave automatic copying disabled if "
+#~ "you cannot ensure exclusive access. "
+#~ "Overwrites found in the preview, moves"
+#~ " and syncs pause for a fresh "
+#~ "review and confirmation. Running mounts, "
+#~ "changed profiles or sources, missing "
+#~ "credentials and failures pause the "
+#~ "schedule. Re-enable explicitly after "
+#~ "resolving the problem. No interrupted "
+#~ "run is retried automatically."
+#~ msgstr ""
+#~ "Zeitpläne laufen nur, während btClone "
+#~ "ausgeführt wird, auch im Infobereich. "
+#~ "Verpasste Termine führen höchstens zu "
+#~ "einem Lauf. Ungültige Ortszeiten bei der"
+#~ " Zeitumstellung werden übersprungen; doppelte "
+#~ "Uhrzeiten laufen einmal. Ereignisauslöser "
+#~ "berücksichtigen nur neu abgeschlossene "
+#~ "Übertragungen. Anmeldezeitpläne benötigen den "
+#~ "Start mit Windows.\n"
+#~ "\n"
+#~ "Automatisches Kopieren erfordert ein Ziel, "
+#~ "das ausschließlich du kontrollierst und "
+#~ "auf das während keines Laufs unabhängige"
+#~ " Schreiber zugreifen. rclone überspringt "
+#~ "Dateien, die es als vorhanden erkennt;"
+#~ " eine gleichzeitig von einem anderen "
+#~ "Schreiber erstellte Datei kann dennoch "
+#~ "überschrieben werden. Lass automatisches "
+#~ "Kopieren deaktiviert, wenn du exklusiven "
+#~ "Zugriff nicht sicherstellen kannst. In "
+#~ "der Vorschau erkannte Überschreibungen, "
+#~ "Verschieben und Synchronisieren halten für "
+#~ "eine neue Prüfung und Bestätigung an."
+#~ " Laufende Einbindungen, geänderte Profile "
+#~ "oder Quellen, fehlende Anmeldedaten und "
+#~ "Fehler pausieren den Zeitplan. Aktiviere "
+#~ "ihn nach Beheben des Problems "
+#~ "ausdrücklich erneut. Unterbrochene Läufe "
+#~ "werden nicht automatisch wiederholt."
+
+#~ msgid "Automatically copy &new files (exclusive destination required)"
+#~ msgstr "Automatisch &neue Dateien kopieren (exklusives Ziel erforderlich)"

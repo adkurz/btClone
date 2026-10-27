@@ -3,6 +3,10 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+The 2026-10-27 [scheduling clarification](0010-scheduling-maintenance.md#automatic-execution-clarification--2026-10-27)
+adds persisted consent for automatic schedules. The per-start interactive review
+and mount warning described below continue to apply to manual transfers.
+
 ## File property changes in preview — 2026-10-26
 
 Structured `update modification time` and `set metadata` dry-run events create

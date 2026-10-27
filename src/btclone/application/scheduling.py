@@ -13,16 +13,16 @@ from btclone.domain.scheduling import (
     Trigger,
     utc,
 )
-from btclone.domain.transfers import TransferKind, TransferRun, TransferState
+from btclone.domain.transfers import TransferRun, TransferState
 from btclone.infrastructure.schedule_store import ScheduleStore
 
 
 class Scheduler:
     """Only the serialized application worker may call this service.
 
-    An enabled schedule is consent to fresh previews. Automatic copies require
-    exclusive destination access; they reject previewed overwrites, MOVE/SYNC,
-    live owned mounts and stale review authority. Other results pause for review.
+    An enabled schedule is consent to fresh previews. Automatic execution also
+    authorizes the saved profile's overwrites, moves and deletions, including
+    while owned mounts run. Background validation still rejects stale authority.
     A paused schedule must be explicitly saved again against the current source.
     """
 
@@ -31,6 +31,7 @@ class Scheduler:
         self.store = ScheduleStore(transfers.configurations.repository.directory)
         self.store.recover()
         self.current: Occurrence | None = None
+        self.pending_preview: TransferRun | None = None
         self.login_key = login_key
         self.suspended = False
         self.reconcile_profiles()
@@ -228,7 +229,7 @@ class Scheduler:
             raise OperationError(Issue.CONFIG_CONFLICT)
         if self.transfers.profile(schedule.schedule_id) != schedule.profile:
             raise OperationError(Issue.TRANSFER_REVIEW)
-        if self.transfers.running_mounts():
+        if not schedule.automatic_run and self.transfers.running_mounts():
             raise OperationError(Issue.TRANSFER_MOUNTS)
         # preview/execute additionally validate executable/source, current remote
         # UUIDs and definitions, links, credentials, paths and native reservations.
@@ -237,6 +238,8 @@ class Scheduler:
         self, run: TransferRun | None, *, allow_launch: bool = True
     ) -> TransferRun | None:
         """Persist each observed transition; return a real automatic child if any."""
+        if run is None:
+            run = self.pending_preview
         occurrence = self.current
         if run is None or occurrence is None or run.run_id != occurrence.run_id:
             return run
@@ -255,23 +258,22 @@ class Scheduler:
         try:
             if run.state == TransferState.REVIEW:
                 self.validate(schedule)
-                safe_copy = (
-                    schedule.automatic_copy
-                    and run.profile.kind == TransferKind.COPY
-                    and run.changed == 0
-                    and run.report_errors == 0
-                )
-                if safe_copy and not self.suspended and allow_launch:
-                    # The stored exact profile and clearly scoped user opt-in
-                    # authorize additions only. The existing final revalidation
-                    # still runs. ignore-existing skips observed destinations;
-                    # it is not atomic create-if-absent against other writers.
+                if schedule.automatic_run and not self.suspended and not allow_launch:
+                    # A modal workflow defers dispatch without revoking consent.
+                    # Keep the real preview and its original expiry in memory.
+                    self.pending_preview = run
+                    return None
+                if schedule.automatic_run and not self.suspended and allow_launch:
+                    # Explicit opt-in authorizes this exact saved profile, also
+                    # with live mounts. execute still requires a complete fresh
+                    # preview and revalidates source, identities and reservations.
                     started = self.transfers.execute(
-                        run.run_id, confirmed=True, additions_only=True
+                        run.run_id, confirmed=True, mounts_confirmed=True
                     )
                     self.current = replace(
                         occurrence, state=OccurrenceState.RUNNING, run_id=started.run_id
                     )
+                    self.pending_preview = None
                     self.store.record(self.current)
                     return started
                 self.current = replace(
@@ -299,6 +301,7 @@ class Scheduler:
                 )
                 self.transfers.review = None
             self.current = None
+            self.pending_preview = None
             return run
         except Exception as exc:
             self.fail(schedule, exc)
@@ -308,6 +311,7 @@ class Scheduler:
         """Keep ownership on uncertain child outcomes; stop all further dispatch."""
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
         self.transfers.review = None
+        self.pending_preview = None
         if self.current is not None and not self.transfers.active():
             failed = replace(self.current, state=OccurrenceState.FAILED, issue=issue)
             self.store.record(failed)

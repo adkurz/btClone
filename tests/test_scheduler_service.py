@@ -1,5 +1,6 @@
 """Fault injection at scheduler boundaries supplements the real CLI matrix."""
 
+import json
 from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
@@ -14,7 +15,7 @@ from test_transfers import run
 from btclone.application.scheduling import Scheduler
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import TransferKind, TransferState
 
 
 @pytest.fixture
@@ -119,20 +120,49 @@ def test_unexpected_child_retains_ownership_and_suspends(scheduler, schedule):
     assert scheduler.store.history()[0].state == OccurrenceState.PREVIEW
 
 
-def test_automatic_addition_and_completion(scheduler):
+def test_legacy_schedule_keeps_trigger_but_cannot_execute(scheduler):
     original = scheduler.store.schedules()[0]
-    scheduler.save(replace(original, automatic_copy=True), NOW)
+    with scheduler.store.connect() as db:
+        raw = json.loads(db.execute("SELECT value FROM schedules").fetchone()[0])
+        del raw["automatic_run"]
+        raw["automatic_copy"] = True
+        db.execute("UPDATE schedules SET value=?", (json.dumps(raw),))
+    restarted = Scheduler(scheduler.transfers)
+    assert restarted.store.schedules() == (original,)
+    preview = restarted.tick(NOW + timedelta(days=1))
+    assert preview
+    restarted.advance(replace(preview, state=TransferState.REVIEW))
+    assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
+    assert restarted.store.history()[0].state == OccurrenceState.REVIEW
+    restarted.transfers.execute.assert_not_called()
+
+
+@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize("mounts", [False, True])
+def test_automatic_transfer_and_completion(scheduler, kind, mounts):
+    original = scheduler.store.schedules()[0]
+    profile = replace(original.profile, kind=kind)
+    original = replace(original, profile=profile)
+    scheduler.transfers.profile.return_value = profile
+    scheduler.transfers.profiles.return_value = (profile,)
+    scheduler.transfers.preview.return_value = run(profile=profile)
+    scheduler.transfers.running_mounts.return_value = mounts
+    scheduler.save(replace(original, automatic_run=True), NOW)
     preview = scheduler.tick(NOW + timedelta(days=1))
     execution = run(
         profile=original.profile,
         state=TransferState.RUNNING,
         preview=False,
-        additions_only=True,
     )
     scheduler.transfers.execute.return_value = execution
-    assert scheduler.advance(replace(preview, state=TransferState.REVIEW)) == execution
+    assert (
+        scheduler.advance(
+            replace(preview, state=TransferState.REVIEW, changed=1, removed=1)
+        )
+        == execution
+    )
     scheduler.transfers.execute.assert_called_once_with(
-        preview.run_id, confirmed=True, additions_only=True
+        preview.run_id, confirmed=True, mounts_confirmed=True
     )
     assert scheduler.store.history()[0].state == OccurrenceState.RUNNING
     assert (
@@ -154,16 +184,46 @@ def test_automatic_addition_and_completion(scheduler):
         TransferState.REVIEW,
     ],
 )
-def test_terminal_non_success_pauses(scheduler, state):
+@pytest.mark.parametrize("automatic", [False, True])
+def test_terminal_non_success_pauses(scheduler, state, automatic):
+    original = scheduler.store.schedules()[0]
+    scheduler.save(replace(original, automatic_run=automatic), NOW)
     preview = scheduler.tick(NOW + timedelta(days=1))
-    scheduler.advance(replace(preview, state=state))
+    if state == TransferState.REVIEW and automatic:
+        # Storage suspension still revokes launch authority.
+        scheduler.suspended = True
+        scheduler.advance(replace(preview, state=state))
+    else:
+        scheduler.advance(replace(preview, state=state))
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
     assert scheduler.transfers.review is None
+    scheduler.transfers.execute.assert_not_called()
+
+
+def test_modal_workflow_defers_automatic_run_without_pausing(scheduler):
+    original = scheduler.store.schedules()[0]
+    scheduler.save(replace(original, automatic_run=True), NOW)
+    preview = scheduler.tick(NOW + timedelta(days=1))
+    reviewed = replace(preview, state=TransferState.REVIEW)
+    assert scheduler.advance(reviewed, allow_launch=False) is None
+    assert scheduler.advance(None, allow_launch=False) is None
+    scheduler.transfers.execute.assert_not_called()
+    assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
+    assert scheduler.current is not None and scheduler.pending_preview == reviewed
+    execution = run(
+        profile=original.profile, preview=False, state=TransferState.RUNNING
+    )
+    scheduler.transfers.execute.return_value = execution
+    assert scheduler.advance(None) == execution
+    assert scheduler.pending_preview is None
+    scheduler.transfers.execute.assert_called_once_with(
+        reviewed.run_id, confirmed=True, mounts_confirmed=True
+    )
 
 
 def test_failed_execute_and_missing_schedule_are_retained(scheduler):
     original = scheduler.store.schedules()[0]
-    scheduler.save(replace(original, automatic_copy=True), NOW)
+    scheduler.save(replace(original, automatic_run=True), NOW)
     preview = scheduler.tick(NOW + timedelta(days=1))
     scheduler.transfers.execute.side_effect = OperationError(Issue.CREDENTIAL)
     with pytest.raises(OperationError, match="credential"):
