@@ -1,5 +1,13 @@
 # Phase status
 
+## Neutral German schedule wording — 2026-10-27
+
+The German schedule information and validation messages now use neutral wording
+without direct address. Execution, security and native control behavior are
+unchanged. Verification is recorded in
+[Testing](TESTING.md#neutral-german-schedule-wording).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Desktop and recovery help removal — 2026-10-27
 
 Removed the separate Help entry, dialog and associated English/German resources

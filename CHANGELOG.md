@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Neutral German schedule wording
+
+- Replace informal direct address in the schedule information and validation
+  messages with neutral wording, preserving all execution and recovery guidance.
+
 ## 2026-10-27 — Remove desktop and recovery help
 
 - Remove the Desktop and recovery guidance Help entry, its dialog and the

@@ -1,5 +1,32 @@
 # Verification
 
+## Neutral German schedule wording
+
+The 2026-10-27 wording correction removes informal direct address from the German
+schedule information, input validation and missing/circular-predecessor guidance.
+The source message IDs and POT remain unchanged. Catalog validation checks
+extraction drift, missing/fuzzy entries and placeholders; compilation updates
+the generated runtime MO. Native controls and security behavior are unchanged.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-wording-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_phase10_native.py::test_schedule_form_native_labels_validation_cancel_and_pending tests/test_phase10_native.py::test_missing_predecessor_is_not_replaced_by_first_available_profile
+uv run --locked pytest -q --no-cov tests/test_localization.py tests/test_phase10_native.py::test_schedule_form_native_labels_validation_cancel_and_pending tests/test_phase10_native.py::test_missing_predecessor_is_not_replaced_by_first_available_profile
+git diff --check
+```
+
+The local host quick gate passed **2,051 fast tests and all four selected native
+EN/DE cases**, Ruff lint/format, strict Pyright, rclone policy, validation and
+compilation of **798** active German messages and Bandit (zero medium/high).
+The initial restricted run failed 76 Windows file/link/process-access cases;
+the same selection passed with ordinary local host rights. Evidence:
+`target/schedule-wording-check.log` and `target/schedule-wording-host-check.log`.
+The separate focused localization/native selection passed all **19 tests**.
+Full coverage/dependency audit, packaging and physical NVDA/JAWS acceptance were
+not rerun for this text-only correction. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Desktop and recovery help removal
 
 The 2026-10-27 focused removal deletes the separate Help entry, event binding,
