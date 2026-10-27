@@ -1,5 +1,14 @@
 # Phase status
 
+## Contextual schedule information — 2026-10-27
+
+The native schedule editor now explains only the selected trigger and execution
+mode, updating on selection and checkbox changes without moving focus. The text
+remains labelled, read-only and selectable in English/German; scheduling authority,
+persistence and execution behavior are unchanged. Verification is recorded in
+[Testing](TESTING.md#contextual-schedule-information).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Local Windows schedule time — 2026-10-27
 
 Daily schedules now use Windows local time with native yearly/DST rules. The

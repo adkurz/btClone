@@ -24,6 +24,42 @@ def state_text(state: ScheduleState, _: Callable[[str], str]) -> str:
     }[state]
 
 
+def schedule_information(
+    trigger: Trigger, automatic: bool, _: Callable[[str], str]
+) -> str:
+    """Describe only the selected trigger and execution authority."""
+    timing = {
+        Trigger.INTERVAL: _(
+            "Interval schedules wait the selected number of minutes before the first run. Each following interval starts when a run is dispatched. Missed intervals produce at most one run."
+        ),
+        Trigger.DAILY: _(
+            "Daily schedules use local Windows time at the selected HH:MM. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Changes to Windows time-zone settings recalculate the next future run."
+        ),
+        Trigger.LOGIN: _(
+            "Login schedules run when btClone starts at Windows login. Enable Start btClone at Windows login in Preferences. Restarting btClone during the same login does not repeat the run."
+        ),
+        Trigger.SUCCESS: _(
+            "This schedule runs after a newly completed successful transfer of the selected preceding profile. Previews and old history do not trigger it. Pending events are discarded when btClone exits."
+        ),
+    }[trigger]
+    execution = (
+        _(
+            "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run."
+        )
+        if automatic
+        else _("Without automatic execution, each run waits for your review.")
+    )
+    return "\n\n".join(
+        (
+            timing,
+            execution,
+            _(
+                "btClone must stay running, including in the notification area. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
+            ),
+        )
+    )
+
+
 class ScheduleDialog(wx.Dialog):
     """No I/O in widgets; Cancel keeps the complete original schedule untouched."""
 
@@ -119,9 +155,6 @@ class ScheduleDialog(wx.Dialog):
             _("Schedule information"),
             lambda: wx.TextCtrl(
                 panel,
-                value=_(
-                    "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run. Without automatic execution, each run waits for your review.\n\nDaily schedules use local Windows time. btClone must stay running, including in the notification area. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Login requires Windows login startup. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
-                ),
                 style=wx.TE_MULTILINE | wx.TE_READONLY,
             ),
         )
@@ -171,12 +204,16 @@ class ScheduleDialog(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.cancel, id=wx.ID_CANCEL)
         self.Bind(wx.EVT_CLOSE, self.close)
         self.trigger.Bind(wx.EVT_CHOICE, self.update)
+        self.automatic.Bind(wx.EVT_CHECKBOX, self.update)
         self.update()
         self.enabled.SetFocus()
         self.CentreOnParent()
 
     def update(self, event: wx.Event | None = None) -> None:
         trigger = list(Trigger)[self.trigger.GetSelection()]
+        information = schedule_information(trigger, self.automatic.GetValue(), self._)
+        if self.rules.GetValue() != information:
+            self.rules.ChangeValue(information)
         self.interval.Enable(not self.pending and trigger == Trigger.INTERVAL)
         self.wall.Enable(not self.pending and trigger == Trigger.DAILY)
         self.after.Enable(not self.pending and trigger == Trigger.SUCCESS)

@@ -76,13 +76,10 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         assert schedule.profile.destination.path in dialog.profile_details.GetValue()
         assert dialog.rules.GetValue() and dialog.automatic.GetLabel()
         if language == Language.GERMAN:
-            assert (
-                "Tägliche Zeitpläne verwenden die lokale Windows-Zeit."
-                in dialog.rules.GetValue()
-            )
+            assert "Intervallzeitpläne" in dialog.rules.GetValue()
             assert "Nächster Termin (lokale Windows-Zeit):" in dialog.history.GetValue()
         else:
-            assert "Daily schedules use local Windows time." in dialog.rules.GetValue()
+            assert "Interval schedules" in dialog.rules.GetValue()
             assert "Next due (local Windows time):" in dialog.history.GetValue()
         expected = (
             "Übertragungen automatisch ohne &Rückfrage ausführen"
@@ -110,6 +107,87 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
     finally:
         dialog.Destroy()
         frame.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("trigger", list(Trigger))
+@pytest.mark.parametrize("automatic", [False, True])
+def test_schedule_information_follows_selection(schedule, language, trigger, automatic):
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    preceding = replace(
+        schedule.profile, profile_id="00000000-0000-4000-8000-000000000001"
+    )
+    original = replace(
+        schedule,
+        trigger=trigger,
+        automatic_run=automatic,
+        after_profile=preceding.profile_id,
+    )
+    submissions = []
+    dialog = ScheduleDialog(
+        parent,
+        Translation(language),
+        original,
+        (schedule.profile, preceding),
+        (),
+        lambda *args: submissions.append(args),
+    )
+    markers = (
+        (
+            "Intervallzeitpläne",
+            "Tägliche Zeitpläne",
+            "Anmeldezeitpläne",
+            "vorangehenden Profils",
+        )
+        if language == Language.GERMAN
+        else (
+            "Interval schedules",
+            "Daily schedules",
+            "Login schedules",
+            "preceding profile",
+        )
+    )
+    automatic_marker, manual_marker = (
+        ("Dateien können überschrieben", "Ohne automatische Ausführung")
+        if language == Language.GERMAN
+        else ("files may be overwritten", "Without automatic execution")
+    )
+
+    def assert_information(selected, is_automatic):
+        text = dialog.rules.GetValue()
+        for candidate, marker in zip(Trigger, markers, strict=True):
+            assert (marker in text) == (candidate == selected)
+        assert (automatic_marker in text) == is_automatic
+        assert (manual_marker in text) != is_automatic
+        assert not dialog.rules.IsEditable() and dialog.rules.IsEnabled()
+        assert dialog.rules.GetName()
+
+    try:
+        dialog.Show()
+        app.Yield()
+        assert_information(trigger, automatic)
+        dialog.trigger.SetFocus()
+        app.Yield()
+        # Exercise the native event bindings, not just the update method.
+        for selected in Trigger:
+            dialog.trigger.SetSelection(list(Trigger).index(selected))
+            event = wx.CommandEvent(wx.EVT_CHOICE.typeId, dialog.trigger.GetId())
+            dialog.trigger.GetEventHandler().ProcessEvent(event)
+            assert_information(selected, automatic)
+            assert dialog.trigger.HasFocus()
+        dialog.automatic.SetValue(not automatic)
+        event = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, dialog.automatic.GetId())
+        dialog.automatic.GetEventHandler().ProcessEvent(event)
+        assert_information(Trigger.SUCCESS, not automatic)
+        assert not submissions and dialog.original == original
+    finally:
+        dialog.Destroy()
+        parent.Destroy()
         app.Yield()
         app.Destroy()
 

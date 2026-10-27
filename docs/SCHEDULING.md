@@ -9,6 +9,11 @@ Shift+F10 or Menu key). Enable one trigger:
 - After successful transfer: another saved profile; only newly completed real
   transfers trigger it, never previews or old history.
 
+The editor's **Schedule information** field explains only the selected trigger.
+Changing the trigger or automatic-execution checkbox updates the selectable
+English/German text immediately without moving keyboard focus. Common runtime
+and recovery guidance remains available for every trigger.
+
 btClone must stay running, including in the tray. Exit stops scheduling; no Windows
 task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
 with one coalescing slot per schedule: the latest pending event replaces earlier

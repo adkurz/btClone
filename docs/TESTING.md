@@ -1,5 +1,38 @@
 # Verification
 
+## Contextual schedule information
+
+The 2026-10-27 schedule-editor change limits trigger explanations to the current
+selection and shows the applicable automatic/manual execution guidance. Native
+regressions cover all four initial triggers, both checkbox states and EN/DE,
+choice/checkbox event bindings, removal of unrelated text, read-only labelled
+controls, focus preservation and no save caused by changing the selection.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-information-focused'
+uv run --locked pytest -q --no-cov tests/test_phase10_native.py::test_schedule_information_follows_selection tests/test_phase10_native.py::test_schedule_form_native_labels_validation_cancel_and_pending tests/test_phase10_native.py::test_missing_predecessor_is_not_replaced_by_first_available_profile
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-information-quick'
+uv run --locked python scripts/check.py --quick --tests tests/test_phase10_native.py
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-schedule-information-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_phase10_native.py
+git diff --check
+```
+
+The focused native selection passed **20 cases**. Babel extraction/update and
+compilation validated **804 active German messages**, with neutral German wording.
+The restricted quick run passed 2,001 fast tests but failed 76 existing Windows
+file/link/process-access cases. The same gate with ordinary local host rights
+passed **2,077 fast tests and all 22 selected native/integration cases**, including
+real transfers with explicit-path/plaintext and managed-private/encrypted sources.
+Ruff lint/format, strict Pyright, rclone policy, catalog checks and Bandit
+(zero medium/high findings) passed. `git diff --check` passed. Evidence:
+`target/schedule-information-check.log` and
+`target/schedule-information-host-check.log`.
+Full coverage/dependency audit, package rebuilding and physical NVDA/JAWS,
+scaling/high-contrast checks were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Local Windows schedule time
 
 The 2026-10-27 change removes the native zone field and uses read-only Windows

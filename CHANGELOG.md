@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-27 — Contextual schedule information
+
+- Show only the selected interval, daily, Windows-login or successful-transfer
+  explanation in the schedule editor, updating immediately when the trigger changes.
+- Match automatic/manual execution guidance to the checkbox. Keep the native
+  selectable information field, keyboard focus and neutral German translations.
+
 ## 2026-10-27 — Local Windows schedule time
 
 - Remove the time-zone field; daily schedules use current Windows time and DST rules.

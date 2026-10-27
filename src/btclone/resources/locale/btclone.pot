@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 22:39+0100\n"
+"POT-Creation-Date: 2026-10-27 23:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3287,79 +3287,111 @@ msgstr ""
 msgid "Paused — review required"
 msgstr ""
 
+#: ui/schedule_dialog.py:33
+msgid ""
+"Interval schedules wait the selected number of minutes before the first "
+"run. Each following interval starts when a run is dispatched. Missed "
+"intervals produce at most one run."
+msgstr ""
+
+#: ui/schedule_dialog.py:36
+msgid ""
+"Daily schedules use local Windows time at the selected HH:MM. Missed "
+"times produce at most one run. Invalid daylight-saving times are skipped;"
+" repeated times run once. Changes to Windows time-zone settings "
+"recalculate the next future run."
+msgstr ""
+
+#: ui/schedule_dialog.py:39
+msgid ""
+"Login schedules run when btClone starts at Windows login. Enable Start "
+"btClone at Windows login in Preferences. Restarting btClone during the "
+"same login does not repeat the run."
+msgstr ""
+
 #: ui/schedule_dialog.py:42
-msgid "Transfer schedule"
+msgid ""
+"This schedule runs after a newly completed successful transfer of the "
+"selected preceding profile. Previews and old history do not trigger it. "
+"Pending events are discarded when btClone exits."
 msgstr ""
 
-#: ui/schedule_dialog.py:59
-msgid "&Enable this schedule"
-msgstr ""
-
-#: ui/schedule_dialog.py:63
-msgid "&Trigger"
-msgstr ""
-
-#: ui/schedule_dialog.py:67
-msgid "Interval"
-msgstr ""
-
-#: ui/schedule_dialog.py:68
-msgid "Daily at a local time"
-msgstr ""
-
-#: ui/schedule_dialog.py:69
-msgid "Windows login"
-msgstr ""
-
-#: ui/schedule_dialog.py:70
-msgid "After a successful transfer"
-msgstr ""
-
-#: ui/schedule_dialog.py:76
-msgid "Interval in &minutes"
-msgstr ""
-
-#: ui/schedule_dialog.py:82
-msgid "Local t&ime (HH:MM)"
-msgstr ""
-
-#: ui/schedule_dialog.py:89
-msgid "Preceding &profile"
-msgstr ""
-
-#: ui/schedule_dialog.py:103
-msgid "Saved transfer profile"
-msgstr ""
-
-#: ui/schedule_dialog.py:113
-msgid "&Run transfers automatically without confirmation"
-msgstr ""
-
-#: ui/schedule_dialog.py:119
-msgid "Schedule information"
-msgstr ""
-
-#: ui/schedule_dialog.py:123
+#: ui/schedule_dialog.py:47
 msgid ""
 "Automatic transfers follow the saved profile: files may be overwritten, "
 "moved or deleted. Avoid editing the same files through other programs or "
-"mounts during a run. Without automatic execution, each run waits for your"
-" review.\n"
-"\n"
-"Daily schedules use local Windows time. btClone must stay running, "
-"including in the notification area. Missed times produce at most one run."
-" Invalid daylight-saving times are skipped; repeated times run once. "
-"Login requires Windows login startup. Errors, interruptions or changed "
-"profiles or sources pause the schedule; resolve the problem and enable it"
-" again."
+"mounts during a run."
 msgstr ""
 
-#: ui/schedule_dialog.py:131
+#: ui/schedule_dialog.py:50
+msgid "Without automatic execution, each run waits for your review."
+msgstr ""
+
+#: ui/schedule_dialog.py:57
+msgid ""
+"btClone must stay running, including in the notification area. Errors, "
+"interruptions or changed profiles or sources pause the schedule; resolve "
+"the problem and enable it again."
+msgstr ""
+
+#: ui/schedule_dialog.py:78
+msgid "Transfer schedule"
+msgstr ""
+
+#: ui/schedule_dialog.py:95
+msgid "&Enable this schedule"
+msgstr ""
+
+#: ui/schedule_dialog.py:99
+msgid "&Trigger"
+msgstr ""
+
+#: ui/schedule_dialog.py:103
+msgid "Interval"
+msgstr ""
+
+#: ui/schedule_dialog.py:104
+msgid "Daily at a local time"
+msgstr ""
+
+#: ui/schedule_dialog.py:105
+msgid "Windows login"
+msgstr ""
+
+#: ui/schedule_dialog.py:106
+msgid "After a successful transfer"
+msgstr ""
+
+#: ui/schedule_dialog.py:112
+msgid "Interval in &minutes"
+msgstr ""
+
+#: ui/schedule_dialog.py:118
+msgid "Local t&ime (HH:MM)"
+msgstr ""
+
+#: ui/schedule_dialog.py:125
+msgid "Preceding &profile"
+msgstr ""
+
+#: ui/schedule_dialog.py:139
+msgid "Saved transfer profile"
+msgstr ""
+
+#: ui/schedule_dialog.py:149
+msgid "&Run transfers automatically without confirmation"
+msgstr ""
+
+#: ui/schedule_dialog.py:155
+msgid "Schedule information"
+msgstr ""
+
+#: ui/schedule_dialog.py:164
 #, python-format
 msgid "Next due (local Windows time): %(time)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:137
+#: ui/schedule_dialog.py:170
 #, python-format
 msgid ""
 "%(time)s · %(state)s\n"
@@ -3367,40 +3399,40 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:143 ui/transfer_text.py:21
+#: ui/schedule_dialog.py:176 ui/transfer_text.py:21
 msgid "Preparing preview"
 msgstr ""
 
-#: ui/schedule_dialog.py:144 ui/transfer_text.py:23
+#: ui/schedule_dialog.py:177 ui/transfer_text.py:23
 msgid "Running"
 msgstr ""
 
-#: ui/schedule_dialog.py:145
+#: ui/schedule_dialog.py:178
 msgid "Review required"
 msgstr ""
 
-#: ui/schedule_dialog.py:146 ui/transfer_text.py:25
+#: ui/schedule_dialog.py:179 ui/transfer_text.py:25
 msgid "Completed"
 msgstr ""
 
-#: ui/schedule_dialog.py:147 ui/transfer_text.py:26
+#: ui/schedule_dialog.py:180 ui/transfer_text.py:26
 msgid "Failed / partial results possible"
 msgstr ""
 
-#: ui/schedule_dialog.py:148 ui/transfer_text.py:28
+#: ui/schedule_dialog.py:181 ui/transfer_text.py:28
 msgid "Interrupted / review required"
 msgstr ""
 
-#: ui/schedule_dialog.py:151 ui/transfer_controller.py:101
+#: ui/schedule_dialog.py:184 ui/transfer_controller.py:101
 #: ui/transfer_history.py:108 ui/transfers_panel.py:141
 msgid "No recorded run"
 msgstr ""
 
-#: ui/schedule_dialog.py:154
+#: ui/schedule_dialog.py:187
 msgid "Schedule status and &history (latest 200 occurrences)"
 msgstr ""
 
-#: ui/schedule_dialog.py:224
+#: ui/schedule_dialog.py:261
 msgid ""
 "Enter a valid trigger, interval and time. Event schedules need a "
 "different preceding profile."

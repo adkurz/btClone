@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 22:39+0100\n"
+"POT-Creation-Date: 2026-10-27 23:17+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4070,93 +4070,134 @@ msgstr "Deaktiviert"
 msgid "Paused — review required"
 msgstr "Pausiert — Prüfung erforderlich"
 
+#: ui/schedule_dialog.py:33
+msgid ""
+"Interval schedules wait the selected number of minutes before the first "
+"run. Each following interval starts when a run is dispatched. Missed "
+"intervals produce at most one run."
+msgstr ""
+"Intervallzeitpläne warten vor dem ersten Lauf die gewählte Anzahl an "
+"Minuten. Jedes weitere Intervall beginnt mit dem Start eines Laufs. "
+"Verpasste Intervalle führen zu höchstens einem Lauf."
+
+#: ui/schedule_dialog.py:36
+msgid ""
+"Daily schedules use local Windows time at the selected HH:MM. Missed "
+"times produce at most one run. Invalid daylight-saving times are skipped;"
+" repeated times run once. Changes to Windows time-zone settings "
+"recalculate the next future run."
+msgstr ""
+"Tägliche Zeitpläne verwenden die lokale Windows-Zeit zur gewählten "
+"Uhrzeit (HH:MM). Verpasste Termine führen zu höchstens einem Lauf. "
+"Ungültige Sommerzeit-Termine werden übersprungen; doppelte Uhrzeiten "
+"laufen einmal. Bei Änderungen der Windows-Zeitzoneneinstellungen wird der"
+" nächste zukünftige Termin neu berechnet."
+
+#: ui/schedule_dialog.py:39
+msgid ""
+"Login schedules run when btClone starts at Windows login. Enable Start "
+"btClone at Windows login in Preferences. Restarting btClone during the "
+"same login does not repeat the run."
+msgstr ""
+"Anmeldezeitpläne laufen, wenn btClone bei der Windows-Anmeldung startet. "
+"Dafür muss „btClone bei der Windows-Anmeldung starten“ in den "
+"Einstellungen aktiviert sein. Ein Neustart von btClone während derselben "
+"Anmeldung wiederholt den Lauf nicht."
+
 #: ui/schedule_dialog.py:42
-msgid "Transfer schedule"
-msgstr "Übertragungszeitplan"
+msgid ""
+"This schedule runs after a newly completed successful transfer of the "
+"selected preceding profile. Previews and old history do not trigger it. "
+"Pending events are discarded when btClone exits."
+msgstr ""
+"Dieser Zeitplan läuft nach einer neu abgeschlossenen erfolgreichen "
+"Übertragung des gewählten vorangehenden Profils. Vorschauen und alte "
+"Verlaufseinträge lösen ihn nicht aus. Ausstehende Ereignisse werden beim "
+"Beenden von btClone verworfen."
 
-#: ui/schedule_dialog.py:59
-msgid "&Enable this schedule"
-msgstr "Diesen Zeitplan a&ktivieren"
-
-#: ui/schedule_dialog.py:63
-msgid "&Trigger"
-msgstr "Aus&löser"
-
-#: ui/schedule_dialog.py:67
-msgid "Interval"
-msgstr "Intervall"
-
-#: ui/schedule_dialog.py:68
-msgid "Daily at a local time"
-msgstr "Täglich zur Ortszeit"
-
-#: ui/schedule_dialog.py:69
-msgid "Windows login"
-msgstr "Windows-Anmeldung"
-
-#: ui/schedule_dialog.py:70
-msgid "After a successful transfer"
-msgstr "Nach einer erfolgreichen Übertragung"
-
-#: ui/schedule_dialog.py:76
-msgid "Interval in &minutes"
-msgstr "Intervall in &Minuten"
-
-#: ui/schedule_dialog.py:82
-msgid "Local t&ime (HH:MM)"
-msgstr "&Uhrzeit vor Ort (HH:MM)"
-
-#: ui/schedule_dialog.py:89
-msgid "Preceding &profile"
-msgstr "Vorheriges &Profil"
-
-#: ui/schedule_dialog.py:103
-msgid "Saved transfer profile"
-msgstr "Gespeichertes Übertragungsprofil"
-
-#: ui/schedule_dialog.py:113
-msgid "&Run transfers automatically without confirmation"
-msgstr "Übertragungen automatisch ohne &Rückfrage ausführen"
-
-#: ui/schedule_dialog.py:119
-msgid "Schedule information"
-msgstr "Hinweise zum Zeitplan"
-
-#: ui/schedule_dialog.py:123
+#: ui/schedule_dialog.py:47
 msgid ""
 "Automatic transfers follow the saved profile: files may be overwritten, "
 "moved or deleted. Avoid editing the same files through other programs or "
-"mounts during a run. Without automatic execution, each run waits for your"
-" review.\n"
-"\n"
-"Daily schedules use local Windows time. btClone must stay running, "
-"including in the notification area. Missed times produce at most one run."
-" Invalid daylight-saving times are skipped; repeated times run once. "
-"Login requires Windows login startup. Errors, interruptions or changed "
-"profiles or sources pause the schedule; resolve the problem and enable it"
-" again."
+"mounts during a run."
 msgstr ""
-"Automatische Übertragungen verwenden das gespeicherte Profil: Dabei "
-"können Dateien überschrieben, verschoben oder gelöscht werden. Während "
-"eines Laufs gleichzeitige Änderungen an denselben Dateien über andere "
-"Programme oder Einbindungen vermeiden. Ohne automatische Ausführung "
-"wartet jeder Lauf auf eine Freigabe.\n"
-"\n"
-"Tägliche Zeitpläne verwenden die lokale Windows-Zeit. btClone muss "
-"geöffnet bleiben, auch im Infobereich. Verpasste Termine führen höchstens"
-" zu einem Lauf. Bei der Zeitumstellung entfallende Uhrzeiten werden "
-"übersprungen, doppelte Uhrzeiten nur einmal ausgeführt. Für den "
-"Anmeldestart muss der Start mit Windows aktiviert sein. Fehler, "
-"Unterbrechungen oder geänderte Profile oder Konfigurationsquellen "
-"pausieren den Zeitplan. Das Problem beheben und den Zeitplan erneut "
-"aktivieren."
+"Automatische Übertragungen folgen dem gespeicherten Profil: Dateien "
+"können überschrieben, verschoben oder gelöscht werden. Während eines "
+"Laufs sollten dieselben Dateien nicht über andere Programme oder "
+"Einbindungen bearbeitet werden."
 
-#: ui/schedule_dialog.py:131
+#: ui/schedule_dialog.py:50
+msgid "Without automatic execution, each run waits for your review."
+msgstr "Ohne automatische Ausführung wartet jeder Lauf auf eine Prüfung."
+
+#: ui/schedule_dialog.py:57
+msgid ""
+"btClone must stay running, including in the notification area. Errors, "
+"interruptions or changed profiles or sources pause the schedule; resolve "
+"the problem and enable it again."
+msgstr ""
+"btClone muss weiterlaufen, auch im Infobereich. Fehler, Unterbrechungen "
+"oder geänderte Profile oder Quellen pausieren den Zeitplan. Nach Behebung"
+" des Problems muss der Zeitplan erneut aktiviert werden."
+
+#: ui/schedule_dialog.py:78
+msgid "Transfer schedule"
+msgstr "Übertragungszeitplan"
+
+#: ui/schedule_dialog.py:95
+msgid "&Enable this schedule"
+msgstr "Diesen Zeitplan a&ktivieren"
+
+#: ui/schedule_dialog.py:99
+msgid "&Trigger"
+msgstr "Aus&löser"
+
+#: ui/schedule_dialog.py:103
+msgid "Interval"
+msgstr "Intervall"
+
+#: ui/schedule_dialog.py:104
+msgid "Daily at a local time"
+msgstr "Täglich zur Ortszeit"
+
+#: ui/schedule_dialog.py:105
+msgid "Windows login"
+msgstr "Windows-Anmeldung"
+
+#: ui/schedule_dialog.py:106
+msgid "After a successful transfer"
+msgstr "Nach einer erfolgreichen Übertragung"
+
+#: ui/schedule_dialog.py:112
+msgid "Interval in &minutes"
+msgstr "Intervall in &Minuten"
+
+#: ui/schedule_dialog.py:118
+msgid "Local t&ime (HH:MM)"
+msgstr "&Uhrzeit vor Ort (HH:MM)"
+
+#: ui/schedule_dialog.py:125
+msgid "Preceding &profile"
+msgstr "Vorheriges &Profil"
+
+#: ui/schedule_dialog.py:139
+msgid "Saved transfer profile"
+msgstr "Gespeichertes Übertragungsprofil"
+
+#: ui/schedule_dialog.py:149
+msgid "&Run transfers automatically without confirmation"
+msgstr "Übertragungen automatisch ohne &Rückfrage ausführen"
+
+#: ui/schedule_dialog.py:155
+msgid "Schedule information"
+msgstr "Hinweise zum Zeitplan"
+
+#: ui/schedule_dialog.py:164
 #, python-format
 msgid "Next due (local Windows time): %(time)s"
 msgstr "Nächster Termin (lokale Windows-Zeit): %(time)s"
 
-#: ui/schedule_dialog.py:137
+#: ui/schedule_dialog.py:170
 #, python-format
 msgid ""
 "%(time)s · %(state)s\n"
@@ -4167,40 +4208,40 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:143 ui/transfer_text.py:21
+#: ui/schedule_dialog.py:176 ui/transfer_text.py:21
 msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
-#: ui/schedule_dialog.py:144 ui/transfer_text.py:23
+#: ui/schedule_dialog.py:177 ui/transfer_text.py:23
 msgid "Running"
 msgstr "Wird ausgeführt"
 
-#: ui/schedule_dialog.py:145
+#: ui/schedule_dialog.py:178
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:146 ui/transfer_text.py:25
+#: ui/schedule_dialog.py:179 ui/transfer_text.py:25
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: ui/schedule_dialog.py:147 ui/transfer_text.py:26
+#: ui/schedule_dialog.py:180 ui/transfer_text.py:26
 msgid "Failed / partial results possible"
 msgstr "Fehlgeschlagen / Teilergebnisse möglich"
 
-#: ui/schedule_dialog.py:148 ui/transfer_text.py:28
+#: ui/schedule_dialog.py:181 ui/transfer_text.py:28
 msgid "Interrupted / review required"
 msgstr "Unterbrochen / Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:151 ui/transfer_controller.py:101
+#: ui/schedule_dialog.py:184 ui/transfer_controller.py:101
 #: ui/transfer_history.py:108 ui/transfers_panel.py:141
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
 
-#: ui/schedule_dialog.py:154
+#: ui/schedule_dialog.py:187
 msgid "Schedule status and &history (latest 200 occurrences)"
 msgstr "Zeitplanstatus und &Verlauf (letzte 200 Ausführungen)"
 
-#: ui/schedule_dialog.py:224
+#: ui/schedule_dialog.py:261
 msgid ""
 "Enter a valid trigger, interval and time. Event schedules need a "
 "different preceding profile."
@@ -5864,3 +5905,46 @@ msgstr ""
 
 #~ msgid "Time &zone (IANA, for example Europe/Berlin or UTC)"
 #~ msgstr "Zeit&zone (IANA, zum Beispiel Europe/Berlin oder UTC)"
+
+#~ msgid ""
+#~ "Automatic transfers follow the saved "
+#~ "profile: files may be overwritten, moved"
+#~ " or deleted. Avoid editing the same"
+#~ " files through other programs or "
+#~ "mounts during a run. Without automatic"
+#~ " execution, each run waits for your"
+#~ " review.\n"
+#~ "\n"
+#~ "Daily schedules use local Windows time."
+#~ " btClone must stay running, including "
+#~ "in the notification area. Missed times"
+#~ " produce at most one run. Invalid "
+#~ "daylight-saving times are skipped; "
+#~ "repeated times run once. Login requires"
+#~ " Windows login startup. Errors, "
+#~ "interruptions or changed profiles or "
+#~ "sources pause the schedule; resolve the"
+#~ " problem and enable it again."
+#~ msgstr ""
+#~ "Automatische Übertragungen verwenden das "
+#~ "gespeicherte Profil: Dabei können Dateien "
+#~ "überschrieben, verschoben oder gelöscht "
+#~ "werden. Während eines Laufs gleichzeitige "
+#~ "Änderungen an denselben Dateien über "
+#~ "andere Programme oder Einbindungen vermeiden."
+#~ " Ohne automatische Ausführung wartet jeder"
+#~ " Lauf auf eine Freigabe.\n"
+#~ "\n"
+#~ "Tägliche Zeitpläne verwenden die lokale "
+#~ "Windows-Zeit. btClone muss geöffnet "
+#~ "bleiben, auch im Infobereich. Verpasste "
+#~ "Termine führen höchstens zu einem Lauf."
+#~ " Bei der Zeitumstellung entfallende "
+#~ "Uhrzeiten werden übersprungen, doppelte "
+#~ "Uhrzeiten nur einmal ausgeführt. Für den"
+#~ " Anmeldestart muss der Start mit "
+#~ "Windows aktiviert sein. Fehler, "
+#~ "Unterbrechungen oder geänderte Profile oder"
+#~ " Konfigurationsquellen pausieren den Zeitplan."
+#~ " Das Problem beheben und den Zeitplan"
+#~ " erneut aktivieren."
