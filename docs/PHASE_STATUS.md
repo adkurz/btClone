@@ -1,5 +1,23 @@
 # Phase status
 
+## Scheduled remote authority — 2026-10-28
+
+The focused correction binds automatic consent to the complete selected remote
+dependency chains. Changed nested targets/grants/settings pause before automatic
+writes. Only an approved file revision persists; session evidence permits verified
+token renewals, unrelated edits and explicit protection conversions. Restart with
+an unverified changed revision requires reapproval. Existing automatic schedules
+need one explicit enable/Save; rules and history remain. EN/DE recovery is selectable.
+Verification: [Testing](TESTING.md#scheduled-remote-authority).
+The final quick gate passed 2,108 fast tests and static/catalog/security checks.
+All 82 selected real scheduling/native cases passed; the final focused Save/
+renewal/EN-DE selection passed 13 cases after the additional Save guard.
+
+This addresses audit problem 1 only. The separately reported terminal-result/pause
+atomicity defect still blocks release acceptance; the manual-review and clock
+blockades and stale transfer-help text are outside this focused correction.
+No full release/package or physical accessibility acceptance is inferred.
+
 ## Conditional overview guidance — 2026-10-28
 
 The overview setup hint now appears only for unselected/missing rclone or missing

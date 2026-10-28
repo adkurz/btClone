@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-28 — Pin scheduled remote execution authority
+
+- Bind unattended execution to the approved source/destination/backup remote
+  dependency settings. Retargeted aliases, changed account grants and wrapper
+  settings pause before an automatic write, even after configuration reload.
+- Persist only the approved configuration file revision; keep comparison
+  evidence in memory. Verified access-token renewals and unrelated edits retain
+  consent in the current session. A changed revision after restart requires
+  review instead of adopting current remote settings silently.
+- Existing automatic schedules require one deliberate reapproval after upgrade.
+  Preserve profiles, rules and history; add actionable English/German guidance.
+
 ## 2026-10-28 — Conditional dependency setup guidance
 
 - Show overview setup guidance only when rclone is unselected/missing or WinFsp

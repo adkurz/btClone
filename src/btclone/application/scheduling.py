@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from btclone.application.schedule_authority import ScheduleAuthority
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import (
@@ -35,6 +36,7 @@ class Scheduler:
         self.pending_preview: TransferRun | None = None
         self.login_key = login_key
         self.suspended = False
+        self.authority = ScheduleAuthority(transfers)
         self.reconcile_profiles()
 
     def reconcile_profiles(self) -> None:
@@ -45,15 +47,22 @@ class Scheduler:
         An unreadable profile store raises instead of guessing an empty set.
         """
         profiles = {p.profile_id for p in self.transfers.profiles()}
+        retained: set[str] = set()
         for schedule in self.store.schedules():
             if schedule.schedule_id not in profiles:
                 self.store.remove(schedule.schedule_id)
+                continue
+            retained.add(schedule.schedule_id)
+            if schedule.automatic_run and not schedule.approval_revision:
+                if schedule.state == ScheduleState.ENABLED:
+                    self.pause(schedule, Issue.SCHEDULE_CHANGED)
             elif (
                 schedule.trigger == Trigger.SUCCESS
                 and schedule.after_profile not in profiles
                 and schedule.state == ScheduleState.ENABLED
             ):
                 self.pause(schedule, Issue.SCHEDULE_INPUT)
+        self.authority.retain(retained)
 
     def save(self, schedule: Schedule, now: datetime | None = None) -> None:
         self.transfers.idle()
@@ -77,6 +86,7 @@ class Scheduler:
                     issue=Issue.NONE,
                 )
             )
+            self.authority.forget(schedule.schedule_id)
             return
         binding = self.transfers.configurations.verified_active()
         if self.transfers.profile(
@@ -92,6 +102,22 @@ class Scheduler:
             raise OperationError(Issue.CONFIG_CONFLICT)
         self.reconcile_profiles()
         schedules = {s.schedule_id: s for s in self.store.schedules()}
+        previous = schedules.get(schedule.schedule_id)
+        if (
+            previous is not None
+            and previous.state == ScheduleState.ENABLED
+            and previous.automatic_run
+            and schedule.automatic_run
+            and previous.profile == schedule.profile
+        ):
+            # Saving timing alone cannot renew authority for hidden target edits.
+            # A revoked plan must be explicitly enabled again after the warning.
+            try:
+                self.validate(previous)
+            except OperationError as exc:
+                if exc.issue == Issue.SCHEDULE_CHANGED:
+                    self.pause(previous, exc.issue)
+                raise
         schedules[schedule.schedule_id] = schedule
         # Reject event cycles, even through disabled entries, before persisting.
         visited: set[str] = set()
@@ -109,6 +135,11 @@ class Scheduler:
                 break
             cursor = following
         clock = WindowsClock() if schedule.trigger == Trigger.DAILY else None
+        evidence = (
+            self.authority.capture(schedule, binding)
+            if schedule.automatic_run
+            else None
+        )
         self.store.save(
             replace(
                 schedule,
@@ -116,8 +147,13 @@ class Scheduler:
                 event_run="",
                 next_at=schedule.following(now or datetime.now(UTC), clock),
                 clock_key=clock.key if clock else "",
+                approval_revision=binding.observation.sha256 if evidence else "",
             )
         )
+        if evidence is not None:
+            self.authority.remember(schedule.schedule_id, evidence)
+        else:
+            self.authority.forget(schedule.schedule_id)
         if self.current is None:
             self.suspended = False
 
@@ -229,8 +265,9 @@ class Scheduler:
             if not self.store.claim(schedule, after, occurrence):
                 continue
             self.current = occurrence
+            schedule = after
             try:
-                self.validate(schedule)
+                schedule = self.validate(schedule)
                 run = self.transfers.preview(schedule.schedule_id)
                 self.current = replace(occurrence, run_id=run.run_id)
                 self.store.record(self.current)
@@ -240,7 +277,7 @@ class Scheduler:
                 raise
         return None
 
-    def validate(self, schedule: Schedule) -> None:
+    def validate(self, schedule: Schedule) -> Schedule:
         """Resolve the current protection through the existing verified adapters."""
         configs = self.transfers.configurations
         binding = configs.verified_active()
@@ -257,8 +294,13 @@ class Scheduler:
             raise OperationError(Issue.TRANSFER_REVIEW)
         if not schedule.automatic_run and self.transfers.running_mounts():
             raise OperationError(Issue.TRANSFER_MOUNTS)
+        if schedule.automatic_run:
+            revision = self.authority.check(schedule, binding)
+            if revision != schedule.approval_revision:
+                schedule = self.store.refresh_approval(schedule, revision)
         # preview/execute additionally validate executable/source, current remote
         # UUIDs and definitions, links, credentials, paths and native reservations.
+        return schedule
 
     def advance(
         self, run: TransferRun | None, *, allow_launch: bool = True
@@ -283,7 +325,7 @@ class Scheduler:
             raise OperationError(Issue.STATE_STORAGE)
         try:
             if run.state == TransferState.REVIEW:
-                self.validate(schedule)
+                schedule = self.validate(schedule)
                 if schedule.automatic_run and not self.suspended and not allow_launch:
                     # A modal workflow defers dispatch without revoking consent.
                     # Keep the real preview and its original expiry in memory.
@@ -308,6 +350,8 @@ class Scheduler:
                     issue=Issue.TRANSFER_REVIEW,
                 )
             else:
+                if run.state == TransferState.SUCCEEDED and schedule.automatic_run:
+                    schedule = self.validate(schedule)
                 self.current = replace(
                     occurrence,
                     state=OccurrenceState.SUCCEEDED

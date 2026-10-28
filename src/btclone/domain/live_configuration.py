@@ -56,6 +56,8 @@ class LiveConfiguration:
     Store only a randomly keyed MAC of the mounted dependency chain, never raw
     definitions or a persistent token/definition fingerprint. A completed transfer
     preview retains evidence only for its short, single-use explicit review.
+    A running scheduler may retain this comparison for approved dependencies;
+    its durable file-revision gate must pass before a new session captures it.
     Never use it to recover retained writes after exit/restart or executable updates.
     """
 

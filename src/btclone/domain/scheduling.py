@@ -1,5 +1,6 @@
 """Persistent trigger rules; UTC occurrence identities prevent DST duplicates."""
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -73,6 +74,7 @@ class Schedule:
     issue: Issue = Issue.NONE
     event_run: str = ""
     last_event: str = ""
+    approval_revision: str = ""
 
     def __post_init__(self) -> None:
         from pathlib import Path
@@ -114,6 +116,11 @@ class Schedule:
             text(key, 32)
             text(value, 32768, empty=True)
         text(self.clock_key, 128, empty=True)
+        if type(self.approval_revision) is not str or (
+            self.approval_revision
+            and re.fullmatch(r"[0-9a-f]{64}", self.approval_revision) is None
+        ):
+            raise ValueError("Invalid schedule approval revision")
         parts = self.local_time.split(":")
         if (
             len(parts) != 2

@@ -1,5 +1,40 @@
 # Verification
 
+## Scheduled remote authority
+
+The 2026-10-28 correction covers explicit approval, nested remote retargets through
+btClone/external rclone plus Reload, source/backup dependency changes, changes
+after preview, restart with changed/unchanged revisions, access-token renewal,
+unrelated edits, changed grants, timing-only Save and explicit reapproval. Unit
+tests additionally cover legacy plans, failed approval saves, CAS conflicts with active claims,
+bounded evidence and invalid persisted revisions. The native EN/DE warning is
+labelled/selectable and re-enablement is deliberate. Plaintext still fails tests
+if it accesses keyring. No production config/cloud data or Windows settings are used.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-authority-final-save'
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-authority-real tests/test_schedule_authority_integration.py tests/test_scheduling_integration.py tests/test_phase10_native.py tests/test_schedule_ui_guards.py --tb=short
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-authority-save-real tests/test_schedule_authority_integration.py::test_changed_targets_never_bootstrap_or_reuse_preview_authority tests/test_schedule_authority_integration.py::test_verified_renewals_survive_restart_but_new_grants_require_reapproval tests/test_schedule_authority_native.py tests/test_ui_errors.py --tb=short
+git diff --check
+```
+
+The final ordinary-host quick gate passed **2,108 fast tests** (62.22 seconds),
+Ruff lint/format, strict Pyright, rclone policy, validation/compilation of **805
+German messages**, and Bandit (zero medium/high; 14 low). The initial quick run
+stopped on the existing German connection-terminology rule; the new translation
+was corrected and all final checks passed. The real scheduling/native selection
+passed **82 cases** (719.94 seconds), including all three sources and both
+protection modes. After adding the timing-only Save guard, the focused final
+selection passed **13 cases** (55.39 seconds), covering restart/review/Save,
+verified renewal through completion and restart, changed grants, reapproval,
+native EN/DE checkbox reset and selectable errors. `git diff --check` passed.
+
+These are bounded development checks. Full coverage/dependency audit, a fresh portable package,
+physical NVDA/JAWS/scaling/high-contrast, live cloud accounts and actual Windows
+login acceptance are not established. Audit problems 2–5 are not corrected here.
+
 ## Conditional overview guidance
 
 The 2026-10-28 follow-up hides the generic dependency hint until discovery reports

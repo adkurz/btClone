@@ -101,6 +101,37 @@ Automatic execution uses the ordinary execute path with the schedule's explicit
 confirmation and mount consent; it does not use `--ignore-existing` or bypass
 profile filters, backups or deletion limits. Manual per-start consent is unchanged.
 
+### Approved remote dependencies — 2026-10-28
+
+Persist an additive `approval_revision` containing the already-public
+configuration observation SHA-256. Deliberate automatic Save performs the real
+transfer preflight and captures its complete selected source/destination/backup
+dependency chains using the existing randomly keyed, session-only
+`LiveConfiguration` comparison. Publish this new evidence only after Save commits.
+No definitions, passwords, token/definition fingerprints or comparison keys are
+persisted; the existing configuration and plaintext/keyring policies remain.
+Saving timing-only edits to an enabled automatic plan first checks its existing
+authority. A mismatch pauses and returns the actionable issue rather than
+recapturing changed definitions. The editor clears Enable on that issue, requiring
+deliberate re-enablement before a new approval can be saved.
+
+Before a scheduled preview, before automatic execution and after a successful
+actual run, require compatible selected dependencies. Keep access-token/expiry
+renewal under the same refresh grant and unrelated edits compatible. Reuse the
+current verified binding/protection. CAS-update only the equivalent revision in
+its own restricted transaction, including with an active occurrence; this grants
+no rule, state, cursor or consent change. This focused correction does not change
+the separately audited terminal-result/pause transaction behavior.
+
+An unchanged approved file revision can bootstrap fresh in-memory evidence after
+restart. A changed revision without that earlier evidence cannot prove unchanged
+semantics: pause and require explicit reapproval, even for an unobserved benign
+external edit. Existing automatic schedules without revision evidence pause on
+reconciliation and need one explicit enable/Save. Preserve their rules, profile,
+consent checkbox and history. Revocation remains configuration/credential-free.
+Prune session evidence with schedule reconciliation; at most 128 entries remain.
+The EN/DE selectable issue explains remote review and deliberate re-enablement.
+
 ## VFS and notifications
 
 Read authenticated `rc/list`, `vfs/queue`, `vfs/stats` and `operations/fsinfo` from

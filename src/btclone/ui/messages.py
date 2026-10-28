@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.SCHEDULE_CHANGED: _(
+            "The schedule's approved remote settings changed or could not be verified. Review the source, destination and backup remote settings, then explicitly enable and save the schedule again. Existing automatic schedules need this approval once after the upgrade."
+        ),
         Issue.SCHEDULE_CLOCK: _(
             "Windows local time settings could not be read. Check the Windows date and time settings, then try again. No transfer was started."
         ),

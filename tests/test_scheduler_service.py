@@ -13,6 +13,7 @@ from test_scheduling import schedule as schedule
 from test_transfers import run
 
 from btclone.application.scheduling import Scheduler
+from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfers import TransferKind, TransferState
@@ -20,7 +21,7 @@ from btclone.infrastructure.schedule_store import encode
 
 
 @pytest.fixture
-def scheduler(workspace, schedule):
+def scheduler(workspace, schedule, monkeypatch):
     transfers = MagicMock()
     transfers.configurations.repository.directory = workspace
     transfers.configurations.verified_active.return_value = SimpleNamespace(
@@ -29,7 +30,18 @@ def scheduler(workspace, schedule):
         cwd=schedule.cwd,
         source=schedule.source,
         location_context=schedule.location_context,
+        observation=SimpleNamespace(sha256="a" * 64),
     )
+    binding = transfers.configurations.verified_active.return_value
+    transfers.configurations.definitions.return_value = {}
+
+    def prepared(*args):
+        return SimpleNamespace(
+            context=SimpleNamespace(binding=binding),
+            configuration=LiveConfiguration.capture(binding, {}, ()),
+        )
+
+    monkeypatch.setattr("btclone.application.schedule_authority.prepare", prepared)
     transfers.active.return_value = False
     transfers.running_mounts.return_value = False
     transfers.profile.return_value = schedule.profile

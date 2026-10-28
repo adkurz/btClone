@@ -268,6 +268,8 @@ class ScheduleDialog(wx.Dialog):
 
     def failed(self, issue: Issue) -> None:
         self.pending = False
+        if issue == Issue.SCHEDULE_CHANGED:
+            self.enabled.SetValue(False)
         self.status.set_text(issue_text(issue, self._))
         self.update()
 
