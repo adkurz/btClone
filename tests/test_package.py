@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -241,6 +242,9 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
 ):
     output = tmp_path / "failed"
     monkeypatch.setattr(packager, "ROOT", tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
+    )
     (tmp_path / "compatibility").mkdir()
     (tmp_path / "compatibility/rclone.json").write_bytes(
         (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
@@ -281,6 +285,7 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         "--hidden-import=win32cred",
         "--hidden-import=win32timezone",
         "--copy-metadata=keyring",
+        f"--version-file={tmp_path / 'work ä/windows_version_info.txt'}",
     } <= set(command)
     assert not {"--onefile", "--noconfirm", "--clean", "--uac-admin"} & set(command)
     assert {
@@ -309,3 +314,71 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         )
     } <= set(command)
     assert "--exclude-module=btclone.trust_helper" in command
+
+
+def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
+    packager, artifact, tmp_path, monkeypatch
+):
+    from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
+
+    root = tmp_path / "source"
+    root.mkdir()
+    (root / "pyproject.toml").write_text(
+        '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
+    )
+    (root / "uv.lock").write_text("test-only lock snapshot", encoding="utf-8")
+    policy = root / "compatibility/rclone.json"
+    policy.parent.mkdir()
+    policy.write_bytes((artifact / "compatibility/rclone.json").read_bytes())
+    for record in json.loads(policy.read_text(encoding="utf-8"))["tested_versions"]:
+        for reference in record["evidence"]:
+            evidence = root / reference
+            evidence.parent.mkdir(parents=True, exist_ok=True)
+            evidence.write_text("Test-only policy evidence", encoding="utf-8")
+    (root / "docs").mkdir(exist_ok=True)
+    for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
+        (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
+    output = root / "dist/new"
+    monkeypatch.setattr(packager, "ROOT", root)
+    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
+    # Installed distribution metadata deliberately disagrees with the source.
+    monkeypatch.setattr(packager.importlib.metadata, "version", lambda name: "0.0.1")
+    monkeypatch.setattr(packager.importlib.metadata, "distributions", lambda: ())
+    observed = []
+
+    def run(command, **kwargs):
+        if "PyInstaller" in command:
+            version_file = Path(
+                next(
+                    item.split("=", 1)[1]
+                    for item in command
+                    if item.startswith("--version-file=")
+                )
+            )
+            native = load_version_info_from_text_file(str(version_file))
+            observed.extend(
+                item.val
+                for item in native.kids[0].kids[0].kids
+                if item.name in {"FileVersion", "ProductVersion"}
+            )
+            shutil.copytree(
+                artifact,
+                output / "btClone",
+                ignore=shutil.ignore_patterns("compatibility", "source"),
+            )
+        elif Path(command[0]).name == "cyclonedx-py.exe":
+            Path(command[-1]).write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(packager.subprocess, "run", run)
+    assert packager.main() == 0
+    assert observed == ["2.3.4rc2", "2.3.4rc2"]
+    directory = output / "btClone"
+    build = json.loads((directory / "build-manifest.json").read_text(encoding="utf-8"))
+    release = json.loads(
+        (directory / "release-manifest.json").read_text(encoding="utf-8")
+    )
+    assert build["application_version"] == "2.3.4rc2"
+    assert build["release_target"] == release["release_target"] == "2.3"
+    assert (output / "btClone-2.3.4rc2-windows-x64.zip").is_file()
+    assert (directory / "PORTABLE_README.txt").read_text() == "Preserve documentation"
+    assert not (output / "build.incomplete").exists()

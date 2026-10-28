@@ -1,6 +1,7 @@
 """Candidate manifest, archive inventory, checksums and overwrite refusal."""
 
 import hashlib
+import json
 import zipfile
 from pathlib import Path
 
@@ -14,10 +15,11 @@ def test_portable_integrity_and_failure_preservation(tmp_path, monkeypatch):
     directory = tmp_path / "app"
     directory.mkdir()
     (directory / "btClone.exe").write_bytes(b"test-only executable")
-    portable.seal(directory)
+    portable.seal(directory, release_target="2.3")
     original = (directory / "release-manifest.json").read_bytes()
+    assert json.loads(original)["release_target"] == "2.3"
     with pytest.raises(FileExistsError):
-        portable.seal(directory)
+        portable.seal(directory, release_target="2.3")
     assert (directory / "release-manifest.json").read_bytes() == original
     archive = portable.create(directory, tmp_path / "portable.zip")
     assert (

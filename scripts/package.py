@@ -17,6 +17,7 @@ from portable import create as create_portable
 from portable import seal
 from portable import verify as verify_portable
 from rclone_policy import load_policy
+from versioning import project_version, write_windows_version
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,7 +46,7 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--noupx",
         "--contents-directory=_internal",
         "--name=btClone",
-        f"--version-file={ROOT / 'src/btclone/resources/windows_version_info.txt'}",
+        f"--version-file={work / 'windows_version_info.txt'}",
         f"--distpath={output}",
         f"--workpath={work / 'work'}",
         f"--specpath={work}",
@@ -208,10 +209,13 @@ def main() -> int:
     if os.name != "nt" or sys.maxsize <= 2**32:
         raise ValueError("Packaging requires Windows x64")
     load_policy(ROOT / "compatibility/rclone.json", evidence_root=ROOT)
+    version = project_version(ROOT)
+    release_target = f"{version.major}.{version.minor}"
     output = args.output_dir.absolute()
     prepare_output(output)
     work = ROOT / "target" / f"package-{uuid.uuid4().hex}"
     work.mkdir(parents=True)
+    write_windows_version(work / "windows_version_info.txt", version)
     subprocess.run(
         [sys.executable, str(ROOT / "scripts/translations.py"), "compile"],
         cwd=ROOT,
@@ -227,9 +231,9 @@ def main() -> int:
     check_artifact(directory)
     manifest = {
         "application": "btClone",
-        "application_version": importlib.metadata.version("btclone"),
+        "application_version": str(version),
         "phase": 10,
-        "release_target": "1.0",
+        "release_target": release_target,
         "release_acceptance": "pending",
         "packager": {
             "name": "PyInstaller",
@@ -294,7 +298,7 @@ def main() -> int:
         ROOT / "docs/PORTABLE_README.txt", directory / "PORTABLE_README.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
-    seal(directory)
+    seal(directory, release_target=release_target)
     evidence = check_artifact(directory, require_manifest=True)
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
@@ -341,7 +345,7 @@ def main() -> int:
     evidence["portable_zip"] = str(
         create_portable(
             directory,
-            output / f"btClone-{importlib.metadata.version('btclone')}-windows-x64.zip",
+            output / f"btClone-{version}-windows-x64.zip",
         )
     )
     (output / "package-evidence.json").write_text(

@@ -109,13 +109,15 @@ def test_product_vault_references_survive_repository_round_trip(workspace, monke
     ).service.startswith("btClone/config/")
 
 
-def test_windows_version_resource_names():
+def test_windows_version_resource_names(tmp_path, monkeypatch):
     from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 
-    resource = (
-        Path(__file__).resolve().parents[1]
-        / "src/btclone/resources/windows_version_info.txt"
-    )
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    from versioning import project_version, write_windows_version
+
+    resource = tmp_path / "windows_version_info.txt"
+    write_windows_version(resource, project_version(root))
     version = load_version_info_from_text_file(str(resource))
     strings = version.kids[0].kids[0].kids
     values = {entry.name: entry.val for entry in strings}

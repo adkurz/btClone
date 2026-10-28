@@ -37,7 +37,8 @@ def validate(template: Path = POT, catalog_path: Path = PO) -> Catalog:
         template_catalog = read_po(stream)
     with catalog_path.open("rb") as stream:
         catalog = read_po(stream, locale="de", abort_invalid=True)
-    expected = {(item.id, item.context) for item in extracted() if item.id}
+    current = extracted()
+    expected = {(item.id, item.context) for item in current if item.id}
     actual = {(item.id, item.context) for item in template_catalog if item.id}
     if expected != actual:
         raise ValueError("Extraction drift: run extract and update the German catalog")
@@ -69,6 +70,10 @@ def validate(template: Path = POT, catalog_path: Path = PO) -> Catalog:
                     and not isinstance(node.args[0], ast.Constant)
                 ):
                     raise ValueError(f"Nonliteral translation at {path}:{node.lineno}")
+    # Headers in saved PO/POT files may predate a version-only project bump.
+    # Runtime catalogs always carry the current TOML version without requiring
+    # a manual edit or changing any translated message.
+    catalog.version = current.version
     return catalog
 
 
@@ -83,7 +88,9 @@ def main() -> int:
         elif args.command == "update":
             with PO.open("rb") as stream:
                 catalog = read_po(stream, locale="de")
-            catalog.update(extracted())
+            current = extracted()
+            catalog.update(current)
+            catalog.version = current.version
             with PO.open("wb") as stream:
                 write_po(stream, catalog)
         else:

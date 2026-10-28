@@ -143,3 +143,41 @@ def test_catalog_validator_rejects_untranslated_and_placeholders(tmp_path):
             write_po(stream, catalog)
         with pytest.raises(ValueError):
             module.validate(catalog_path=candidate)
+
+
+@pytest.mark.parametrize("command", ["extract", "update", "compile"])
+def test_catalog_headers_follow_toml_bump_without_manual_catalog_edits(
+    tmp_path, monkeypatch, command
+):
+    import gettext
+    import sys
+
+    from babel.messages.pofile import read_po
+
+    path = Path(__file__).resolve().parents[1] / "scripts/translations.py"
+    spec = importlib.util.spec_from_file_location("translations_bump", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    pot = tmp_path / "btclone.pot"
+    po = tmp_path / "btclone.po"
+    pot.write_bytes(module.POT.read_bytes())
+    po.write_bytes(module.PO.read_bytes())
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "POT", pot)
+    monkeypatch.setattr(module, "PO", po)
+    monkeypatch.setattr(sys, "argv", ["translations.py", command])
+    original = po.read_bytes()
+    assert module.main() == 0
+    if command == "compile":
+        with po.with_suffix(".mo").open("rb") as stream:
+            runtime = gettext.GNUTranslations(stream)
+        assert runtime.info()["project-id-version"] == "btClone 2.3.4rc2"
+        assert runtime.gettext("Preferences") == "Einstellungen"
+        assert po.read_bytes() == original
+    else:
+        with (pot if command == "extract" else po).open("rb") as stream:
+            catalog = read_po(stream)
+        assert catalog.version == "2.3.4rc2"

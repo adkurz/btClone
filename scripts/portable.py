@@ -21,11 +21,11 @@ def inventory(directory: Path) -> dict[str, dict[str, str | int]]:
     return result
 
 
-def seal(directory: Path) -> None:
+def seal(directory: Path, *, release_target: str) -> None:
     """Bind all shipped bytes, including SBOM, notices and compatibility evidence."""
     manifest = {
         "schema": 1,
-        "release_target": "1.0",
+        "release_target": release_target,
         "acceptance": "pending",
         "files": inventory(directory),
     }
