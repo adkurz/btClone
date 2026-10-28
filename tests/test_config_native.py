@@ -205,6 +205,8 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert thread_ids[0] != threading.get_ident()
         assert config.current.state == ConfigState.READY
         assert config.view.remotes.GetItemCount() == 1
+        assert config.view.status.text in frame.overview_text.GetValue()
+        assert "never-show-option-values" not in frame.overview_text.GetValue()
         assert "never-show-option-values" not in config.view.details.GetValue()
         assert wx.Window.FindFocus() == focus
         assert str(source) in config.view.details.GetValue()

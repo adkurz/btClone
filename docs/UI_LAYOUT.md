@@ -1,5 +1,7 @@
 # Compact installation UI
 
+Current overview behavior: [selectable overview information](#selectable-overview-information--2026-10-28).
+
 ## Dependency detection only (2026-10-27)
 
 This revision supersedes older installation/maintenance UI descriptions below.
@@ -237,3 +239,19 @@ the new packaged build. JAWS compatibility has not been tested. Native control
 and capture tests establish neither screen-reader behavior nor full DPI/theme
 acceptance. Disposable WinFsp/UAC/reboot and clean-machine integration remain
 deferred under the earlier agreed scope. This is an unsigned development package.
+## Selectable overview information — 2026-10-28
+
+The Overview tab now presents rclone/WinFsp status, dependency setup guidance
+and configuration status in one native multiline read-only edit field. The
+persistent Installation status label also supplies its English/German accessible
+name. Tab reaches the field before Installation details; text can be selected
+and copied like the details dialog. The field expands with the window and
+scrolls longer content. Background updates preserve focus and selection bounds
+and do not emit text-edit events; unchanged updates leave the field untouched.
+
+Detected WinFsp reads Installed/Installiert in summaries and details. This is
+installation presence only; actual mount readiness and failures remain governed
+by the existing checks. No configuration, credential or execution policy changes.
+This supersedes the historical static-text overview description below.
+See [focused verification](TESTING.md#selectable-overview-information); physical
+NVDA/JAWS, scaling/high contrast and fresh packaging remain separate.

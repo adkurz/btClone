@@ -1,6 +1,7 @@
 """Native remote/mount workflows, overview, activity and preferences."""
 
 from collections.abc import Callable
+from typing import Literal
 
 import wx
 
@@ -10,7 +11,6 @@ from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
-from btclone.ui.summary import Summary
 from btclone.ui.transfers_panel import TransfersPanel
 
 
@@ -168,31 +168,44 @@ class MainFrame(wx.Frame):
         heading = wx.StaticText(self.overview, label=_("Installation status"))
         heading.SetFont(heading.GetFont().Bold())
         layout.Add(heading, 0, wx.ALL, margin)
-        self.rclone_status = Summary(self.overview, _("Rclone: checking..."))
-        self.winfsp_status = Summary(self.overview, _("WinFsp: checking..."))
-        for control in (
-            self.rclone_status,
-            self.winfsp_status,
-        ):
-            layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        notice = Summary(
-            self.overview,
-            _(
+        self._overview_sections = {
+            "rclone": _("Rclone: checking..."),
+            "winfsp": _("WinFsp: checking..."),
+            "guidance": _(
                 "Detect dependencies and select an existing rclone through Tools > Installations."
             ),
+            "configuration": _(
+                "Use Tools > Configuration to select or create a configuration."
+            ),
+        }
+        self.overview_text = wx.TextCtrl(
+            self.overview,
+            value="\n\n".join(self._overview_sections.values()),
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        self.overview_text.SetName(_("Installation status"))
+        layout.Add(
+            self.overview_text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin
+        )
         self.summary_details = wx.Button(
             self.overview, label=_("Installation &details...")
         )
-        layout.Add(self.summary_details, 0, wx.LEFT | wx.RIGHT, margin)
-        self.config_status = Summary(
-            self.overview,
-            _("Use Tools > Configuration to select or create a configuration."),
-        )
-        layout.Add(self.config_status, 0, wx.EXPAND | wx.ALL, margin)
-        layout.AddStretchSpacer()
+        layout.Add(self.summary_details, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         self.overview.SetSizer(layout)
+
+    def set_overview_status(
+        self, section: Literal["rclone", "winfsp", "configuration"], text: str
+    ) -> None:
+        """Update reviewable status without moving focus or emitting edit events."""
+        if self._overview_sections[section] == text:
+            return
+        self._overview_sections[section] = text
+        selection = self.overview_text.GetSelection()
+        self.overview_text.ChangeValue("\n\n".join(self._overview_sections.values()))
+        length = self.overview_text.GetLastPosition()
+        self.overview_text.SetSelection(
+            *(min(position, length) for position in selection)
+        )
 
     def _activity(self, _: Callable[[str], str]) -> None:
         layout = wx.BoxSizer(wx.VERTICAL)

@@ -69,6 +69,7 @@ def test_real_views_preferences_background_discovery(
         for panel, control in (
             (frame.installation_window, frame.installation_window.rclone_list),
             (frame.activity, frame.activity_text),
+            (frame.overview, frame.overview_text),
         ):
             children = list(panel.GetChildren())
             label = children[children.index(control) - 1]
@@ -88,10 +89,8 @@ def test_real_views_preferences_background_discovery(
         assert frame.installation_window.rclone_list.GetItemCount() == 1
         assert frame.installation_window.buttons["select"].IsEnabled()
         assert controller.selected.path == external_rclone
-        assert controller.selected.version in frame.rclone_status.text
-        assert not any(
-            isinstance(child, wx.TextCtrl) for child in frame.overview.GetChildren()
-        )
+        assert controller.selected.version in frame.overview_text.GetValue()
+        assert not frame.overview_text.IsEditable()
         assert frame.activity_text.GetValue()
         assert frame.notebook.GetCurrentPage() == frame.overview
         assert wx.Window.FindFocus() == focus, focus_state(focus)

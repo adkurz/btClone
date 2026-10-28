@@ -1,5 +1,14 @@
 # Phase status
 
+## Selectable overview information — 2026-10-28
+
+Overview information now uses a labelled native read-only multiline field,
+including dependency and configuration updates without moving focus. Detected
+WinFsp is shown as Installed/Installiert without the mounting-not-tested notice;
+actual mount readiness and dependency failures remain separately checked.
+Verification: [Testing](TESTING.md#selectable-overview-information).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Contextual schedule information — 2026-10-27
 
 The native schedule editor now explains only the selected trigger and execution

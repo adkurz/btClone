@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 23:17+0100\n"
+"POT-Creation-Date: 2026-10-28 17:40+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -853,7 +853,7 @@ msgstr "Detai&ls..."
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:172
+#: ui/dependencies_dialog.py:44 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -930,8 +930,8 @@ msgid "WinFsp: %(state)s; %(version)s"
 msgstr "WinFsp: %(state)s; %(version)s"
 
 #: ui/dependency_text.py:55
-msgid "Installed (mounting not tested)"
-msgstr "Installiert (Einbindung nicht getestet)"
+msgid "Installed"
+msgstr "Installiert"
 
 #: ui/desktop.py:71
 msgid ""
@@ -1133,7 +1133,7 @@ msgstr "&Einstellungen...\tCtrl+,"
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:109 ui/frame.py:186
+#: ui/frame.py:109 ui/frame.py:191
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
@@ -1173,15 +1173,15 @@ msgstr "E&xtras"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:168
+#: ui/frame.py:168 ui/frame.py:186
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:171
+#: ui/frame.py:172
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:181
+#: ui/frame.py:175
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1189,11 +1189,11 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/frame.py:191
+#: ui/frame.py:178
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:202
+#: ui/frame.py:213
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 

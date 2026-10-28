@@ -59,9 +59,38 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         assert view.IsShown()
         pump(app, lambda: not owner.busy)
         assert not any(isinstance(child, wx.TextCtrl) for child in view.GetChildren())
-        assert not any(
-            isinstance(child, wx.TextCtrl) for child in frame.overview.GetChildren()
+        text = frame.overview_text
+        children = list(frame.overview.GetChildren())
+        label = children[children.index(text) - 1]
+        assert isinstance(label, wx.StaticText)
+        assert (
+            text.GetName()
+            == label.GetLabel()
+            == frame.translation.gettext("Installation status")
         )
+        assert text.GetWindowStyleFlag() & wx.TE_READONLY
+        assert text.IsMultiLine() and not text.IsEditable() and text.IsEnabled()
+        text.SetFocus()
+        text.SelectAll()
+        assert text.GetStringSelection() == text.GetValue()
+        assert "WinFsp:" in text.GetValue()
+        text.SetSelection(0, 6)
+        events = []
+        text.Bind(wx.EVT_TEXT, lambda event: events.append(event.GetString()))
+        owner.render_selected()
+        assert text.GetSelection() == (0, 6)
+        assert wx.Window.FindFocus() == text
+        config_status = frame.translation.gettext(
+            "Use Tools > Configuration to select or create a configuration."
+        )
+        assert config_status in text.GetValue()
+        frame.set_overview_status("configuration", "configuration fixture")
+        assert "configuration fixture" in text.GetValue()
+        assert config_status not in text.GetValue()
+        assert text.GetSelection() == (0, 6)
+        assert wx.Window.FindFocus() == text
+        assert not events
+        frame.summary_details.SetFocus()
         assert view.Close()
         app.Yield()
         assert not view.IsShown() and not cancel.is_set()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-28 — Selectable overview information
+
+- Present dependency status, setup guidance and configuration status in one
+  labelled native read-only multiline field, with keyboard selection/copying.
+- Show detected WinFsp as Installed/Installiert without the mounting-not-tested
+  notice in summaries and installation details. Mount readiness checks remain.
+
 ## 2026-10-27 — Contextual schedule information
 
 - Show only the selected interval, daily, Windows-login or successful-transfer

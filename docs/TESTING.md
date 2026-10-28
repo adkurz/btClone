@@ -1,5 +1,35 @@
 # Verification
 
+## Selectable overview information
+
+The 2026-10-28 change uses one labelled native read-only multiline field for
+overview information, preserving selection bounds and focus during updates.
+English/German regressions cover the native label/name, read-only state,
+selection, configuration updates, silent unchanged rendering, details dialog
+and focus restoration. WinFsp text tests cover every dependency state and retain
+failure evidence while removing the mounting-not-tested notice.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-overview-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_dependency_text.py tests/test_ui_layout.py tests/test_native.py tests/test_config_native.py
+git diff --check
+```
+
+The ordinary-host quick gate passed **2,087 fast tests** and all **33 selected
+cases** (59.91 seconds), including real native dependency discovery/selection,
+configuration/protection workflows and focus checks in both languages. Ruff
+lint/format, strict Pyright, rclone policy, validation/compilation of **804 German
+messages**, and Bandit passed (zero medium/high findings; 14 low). Evidence:
+`target/overview-host-check.log`. `git diff --check` passed. The first restricted
+focused run was stopped after native failures and a stall; it is not acceptance
+evidence. The ordinary-host run above completed the same selection plus the
+configuration cases successfully.
+
+Full coverage/dependency audit, a fresh package, physical NVDA/JAWS and
+scaling/high contrast were not rerun. No security or credential policy changes.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Contextual schedule information
 
 The 2026-10-27 schedule-editor change limits trigger explanations to the current

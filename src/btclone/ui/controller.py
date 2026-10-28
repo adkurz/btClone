@@ -422,7 +422,7 @@ class Controller:
         self.winfsp_ready = discovery.winfsp.state == State.READY
         message = winfsp_summary(discovery.winfsp, self._)
         self.view.winfsp.set_text(message)
-        self.frame.winfsp_status.set_text(message)
+        self.frame.set_overview_status("winfsp", message)
         if self.mounts:
             if not self.winfsp_ready:
                 self.frame.mounts.status.set_text(
@@ -447,7 +447,7 @@ class Controller:
 
     def render_selected(self) -> None:
         message = rclone_summary(self.selected, self._)
-        self.frame.rclone_status.set_text(message)
+        self.frame.set_overview_status("rclone", message)
         self.view.selected_status.set_text(message)
 
     def details(self, event: wx.Event | None = None) -> None:

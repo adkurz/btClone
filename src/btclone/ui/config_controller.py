@@ -99,7 +99,7 @@ class ConfigurationController:
                 "The selected rclone has no verified protection-change commands. Only unchanged protection is available; select a compatible executable for conversion."
             )
         self.view.render(view, extra)
-        self.owner.frame.config_status.set_text(self.view.status.text)
+        self.owner.frame.set_overview_status("configuration", self.view.status.text)
         if self.owner.remotes:
             self.owner.remotes.configuration_changed(view)
         if hasattr(self.owner, "transfers") and self.owner.transfers:

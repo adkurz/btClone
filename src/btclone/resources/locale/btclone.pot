@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-27 23:17+0100\n"
+"POT-Creation-Date: 2026-10-28 17:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -717,7 +717,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:172
+#: ui/dependencies_dialog.py:44 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -780,7 +780,7 @@ msgid "WinFsp: %(state)s; %(version)s"
 msgstr ""
 
 #: ui/dependency_text.py:55
-msgid "Installed (mounting not tested)"
+msgid "Installed"
 msgstr ""
 
 #: ui/desktop.py:71
@@ -974,7 +974,7 @@ msgstr ""
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:109 ui/frame.py:186
+#: ui/frame.py:109 ui/frame.py:191
 msgid "Installation &details..."
 msgstr ""
 
@@ -1014,25 +1014,25 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:168
+#: ui/frame.py:168 ui/frame.py:186
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:171
+#: ui/frame.py:172
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:181
+#: ui/frame.py:175
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/frame.py:191
+#: ui/frame.py:178
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:202
+#: ui/frame.py:213
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 

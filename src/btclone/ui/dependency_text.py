@@ -52,7 +52,7 @@ def winfsp_summary(assessment: Assessment, _: Callable[[str], str]) -> str:
 
 def _winfsp_state(assessment: Assessment, _: Callable[[str], str]) -> str:
     return (
-        _("Installed (mounting not tested)")
+        _("Installed")
         if assessment.state == State.READY
         else state_text(assessment.state, _)
     )
