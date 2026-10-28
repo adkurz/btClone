@@ -1,5 +1,20 @@
 # Phase status
 
+## Transfer help for automatic schedules — 2026-10-28
+
+Audit problem 5 is corrected: the reachable English/German transfer help now
+describes automatic copy/move/sync authority and its destructive effects,
+including execution alongside mounts. Manual confirmation, scheduled review,
+background safety checks and pause/recovery requirements are distinguished.
+The native selectable dialog and execution/credential policies are unchanged.
+Verification: [Testing](TESTING.md#transfer-help-for-automatic-schedules).
+The quick gate passed **2,186 fast tests** and all **18 selected native EN/DE
+cases**, including static/catalog/security checks. Direct native inspection of
+the production help-menu route passed in both languages with selection/focus
+checks. No execution, persistence or configuration migration is introduced.
+Phase 10 remains **Implementation complete — acceptance pending**; this text
+correction does not establish full release, package or screen-reader acceptance.
+
 ## Consumed schedule deadline recovery — 2026-10-28
 
 Audit problem 4 is corrected: interval/daily plans skip an already-used UTC

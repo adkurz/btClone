@@ -1,5 +1,44 @@
 # Verification
 
+## Transfer help for automatic schedules
+
+The 2026-10-28 correction for audit problem 5 aligns the reachable F1 transfer
+help in English and German with unattended copy/move/sync. Manual confirmation
+and mount consent are explicitly scoped to manual starts. Scheduled execution
+explains overwrites, source removals, extra destination deletions and permission
+to run alongside mounts, while retaining background previews/checks, filters,
+backups, deletion limits, manual scheduled review and pause/recovery guidance.
+The existing native read-only selectable dialog and execution policy are unchanged.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-transfer-help-quick'
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+# Review and translate the changed help message, then validate and compile.
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers_native.py::test_native_recorded_errors_are_selectable_after_history_reopen tests/test_phase10_native.py::test_schedule_information_follows_selection
+uv run --locked python target/verify_transfer_help.py
+git diff --check
+```
+
+The ordinary-host quick gate passed **2,186 fast tests** (71.77 seconds) and all
+**18 selected native EN/DE cases** (3.48 seconds). Ruff lint/format, strict
+Pyright, rclone policy, validation/compilation of **805 German messages** and
+Bandit passed (zero medium/high; 14 low). The temporary native inspection script
+under `target/verify_transfer_help.py` invoked the production help-menu route in
+both languages. It verified the revised manual/automatic authority text, absence
+of the former additions-only/mandatory-interactive claims, read-only selection,
+the preceding native label and focus restoration. No transfer, configuration,
+credential or Windows setting was changed by that inspection.
+
+Catalog generator trailing blank lines were normalized; `git diff --check`
+passed. No execution or persistence code changed. Full coverage/dependency audit,
+a fresh package, physical F1/keyboard/NVDA/JAWS/scaling/high-contrast, live accounts
+and actual Windows-login acceptance were not rerun; the previously recorded
+live-mount focus instability remains separate.
+
 ## Consumed schedule deadline recovery
 
 The 2026-10-28 focused correction for audit problem 4 advances a consumed time

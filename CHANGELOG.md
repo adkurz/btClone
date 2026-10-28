@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-28 — Correct transfer help for automatic schedules
+
+- Explain unattended copy, move and one-way sync in the English/German transfer
+  help, including overwrites, source removals, destination deletions and running
+  mounts. Retain background previews, safety checks, filters, backups and limits.
+- Scope per-start confirmation and mount consent to manual starts; describe
+  manual scheduled review, runtime requirements and pause/recovery behavior.
+- Preserve the selectable native help dialog and execution/credential policies.
+
 ## 2026-10-28 — Recover consumed schedule deadlines after clock corrections
 
 - Advance an already-used interval/daily deadline to its next future occurrence
