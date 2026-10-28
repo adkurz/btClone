@@ -1,5 +1,45 @@
 # Verification
 
+## Atomic schedule completion
+
+The 2026-10-28 focused fix for audit problem 2 commits terminal occurrence
+history and its required pause together. SQLite fault tests cover occurrence and
+schedule writes (including ignored updates), history pruning and COMMIT refusal,
+missing/mismatched schedule rows, preview/execution failures, preparation errors,
+and retained live-child ownership. A disposable Python child exits abruptly after
+the occurrence UPDATE and before the pause UPDATE; reopening the actual SQLite
+journal must preserve the active intent and recover it as Interrupted/Paused.
+Current approved revisions and rules are preserved; success remains enabled
+unless the supervisor is suspended. No production files or Windows settings are
+changed. No new UI or gettext messages are introduced; existing EN/DE storage
+and interrupted-result messages are reused.
+
+The real rclone regression uses SYNC with a deletion limit of zero and an extra
+destination file introduced after preview. All three source modes and both
+protection modes must fail safely, then survive an injected pause-write error
+and restart without another launch or loss of retained data. Plaintext fixtures
+reject keyring access. The existing remote-authority cases protect audit fix 1.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-atomic-quick'
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-atomic-real tests/test_schedule_atomicity_integration.py tests/test_scheduling_integration.py tests/test_schedule_authority_integration.py tests/test_phase10_native.py tests/test_schedule_authority_native.py tests/test_ui_errors.py --tb=short
+git diff --check
+```
+
+The ordinary-host quick gate passed **2,132 fast tests** (67.35 seconds), including
+24 atomicity/ownership/crash regressions. Ruff lint/format, strict Pyright, rclone
+policy, validation/compilation of **805 German messages** and Bandit passed
+(zero medium/high; 14 low). The real/native selection passed **92 cases**
+(802.80 seconds), including the six new SYNC/storage-failure source/protection
+pairs, existing scheduler and remote-authority regressions, and native EN/DE
+editing/status/reapproval. `git diff --check` passed.
+
+Full coverage/dependency audit, a fresh package, physical NVDA/JAWS/scaling/
+high-contrast, live cloud accounts and actual Windows login acceptance were not
+run. Audit problems 3–5 remain outside this correction.
+
 ## Scheduled remote authority
 
 The 2026-10-28 correction covers explicit approval, nested remote retargets through

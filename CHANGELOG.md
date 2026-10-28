@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-28 — Commit scheduled failure results and pauses atomically
+
+- Save terminal occurrence history, release its active reservation and pause
+  unsuccessful schedules in one SQLite transaction. Storage failures or process
+  exit between those writes retain recoverable intent instead of enabling an
+  unattended retry after restart.
+- Suspend dispatch if persisting the failure also fails; retain ownership of
+  live children. Preserve current approved remote revisions, rules and history.
+- Reuse existing English/German storage and interrupted-outcome messages; no
+  configuration, credential or schedule-schema migration is required.
+
 ## 2026-10-28 — Pin scheduled remote execution authority
 
 - Bind unattended execution to the approved source/destination/backup remote

@@ -1145,6 +1145,10 @@ recorded in the candidate evidence.
   settings or a changed revision without prior session evidence after restart
   require explicit reapproval. Verified access-token renewal and unrelated edits
   remain compatible in session; existing unsealed automatic plans pause once.
+- **Atomic completion correction, 2026-10-28:** terminal occurrence history,
+  active-claim release and required schedule pause commit in one SQLite
+  transaction. Failed writes retain unfinished intent for startup recovery;
+  failure-persistence errors suspend dispatch and retain process ownership.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references, and existing entries; they do not force a private copy or redirect an old private configuration to a new default. Retain passwords still needed by configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries.
 - Final portable onedir/ZIP release candidates covering all ten phases. Run the full regression/quality/security matrix, source/protection and migration/recovery checks, English/German packaged NVDA acceptance, JAWS smoke where available, scaling/high contrast, actual login, and clean-machine portable/dependency-discovery acceptance. Resolve recorded earlier failures and deferred release checks; historical phase acceptance and isolated counterchecks do not replace current successful release evidence. Refresh manifests, SBOM/licenses, compatibility evidence, known limitations and rollback guidance for the final artifacts.

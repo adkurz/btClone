@@ -273,7 +273,7 @@ class Scheduler:
                 self.store.record(self.current)
                 return run
             except Exception as exc:
-                self.fail(schedule, exc)
+                self.fail(exc)
                 raise
         return None
 
@@ -359,33 +359,31 @@ class Scheduler:
                     else OccurrenceState.FAILED,
                     issue=run.issue,
                 )
-            self.store.record(self.current)
+            self.store.record(
+                self.current,
+                pause_issue=Issue.STATE_STORAGE if self.suspended else None,
+            )
             if self.current.state != OccurrenceState.SUCCEEDED or self.suspended:
-                self.pause(
-                    schedule,
-                    Issue.STATE_STORAGE
-                    if self.suspended
-                    else self.current.issue
-                    if self.current.issue != Issue.NONE
-                    else Issue.TRANSFER_REVIEW,
-                )
                 self.transfers.review = None
             self.current = None
             self.pending_preview = None
             return run
         except Exception as exc:
-            self.fail(schedule, exc)
+            self.fail(exc)
             raise
 
-    def fail(self, schedule: Schedule, error: Exception) -> None:
+    def fail(self, error: Exception) -> None:
         """Keep ownership on uncertain child outcomes; stop all further dispatch."""
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
         self.transfers.review = None
         self.pending_preview = None
         if self.current is not None and not self.transfers.active():
             failed = replace(self.current, state=OccurrenceState.FAILED, issue=issue)
-            self.store.record(failed)
-            self.pause(schedule, issue)
+            try:
+                self.store.record(failed)
+            except Exception:
+                self.suspended = True
+                raise
             self.current = None
         else:
             self.suspended = True

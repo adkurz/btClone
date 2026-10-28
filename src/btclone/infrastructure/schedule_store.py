@@ -236,8 +236,27 @@ class ScheduleStore:
             )
         return True
 
-    def record(self, occurrence: Occurrence) -> None:
+    def record(
+        self, occurrence: Occurrence, *, pause_issue: Issue | None = None
+    ) -> None:
+        """Commit terminal history and required pause before releasing its claim.
+
+        Non-success results always pause. A suspended supervisor may also pause
+        a success. A failed transaction retains the active intent for startup
+        recovery; never publish a terminal row before its pause is durable.
+        Read the current schedule here so refreshed remote approval survives.
+        """
         active = occurrence.state in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
+        if pause_issue is not None and (
+            type(pause_issue) is not Issue or pause_issue == Issue.NONE or active
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        if not active and occurrence.state != OccurrenceState.SUCCEEDED:
+            pause_issue = pause_issue or (
+                occurrence.issue
+                if occurrence.issue != Issue.NONE
+                else Issue.TRANSFER_REVIEW
+            )
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             changed = db.execute(
@@ -251,6 +270,28 @@ class ScheduleStore:
             )
             if changed.rowcount != 1:
                 raise OperationError(Issue.STATE_STORAGE)
+            if pause_issue is not None:
+                row = db.execute(
+                    "SELECT value FROM schedules WHERE id=?", (occurrence.schedule_id,)
+                ).fetchone()
+                if row is None:
+                    raise OperationError(Issue.STATE_STORAGE)
+                schedule = schedule_from(row[0])
+                if schedule.schedule_id != occurrence.schedule_id:
+                    raise OperationError(Issue.STATE_STORAGE)
+                paused = db.execute(
+                    "UPDATE schedules SET value=? WHERE id=?",
+                    (
+                        encode(
+                            replace(
+                                schedule, state=ScheduleState.PAUSED, issue=pause_issue
+                            )
+                        ),
+                        occurrence.schedule_id,
+                    ),
+                )
+                if paused.rowcount != 1:
+                    raise OperationError(Issue.STATE_STORAGE)
             db.execute(
                 "DELETE FROM occurrences WHERE active=0 AND json_extract(value,'$.state') IN ('succeeded','review') AND rowid NOT IN (SELECT rowid FROM occurrences ORDER BY rowid DESC LIMIT 500) AND key NOT LIKE 'login:%'"
             )

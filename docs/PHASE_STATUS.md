@@ -1,5 +1,21 @@
 # Phase status
 
+## Atomic schedule completion — 2026-10-28
+
+Audit problem 2 is corrected: terminal occurrence history and the required pause
+commit together before releasing the active claim. Rollback preserves unfinished
+intent for startup recovery; an unpersistable failure suspends dispatch while
+retaining process ownership. Current remote approval, trigger rules and the
+existing EN/DE messages remain intact, without a schema migration.
+Verification: [Testing](TESTING.md#atomic-schedule-completion).
+The quick gate passed **2,132 fast tests** plus static/catalog/security checks;
+all **92 selected real/native/guard cases** passed, including the six new
+source/protection pairs and the existing remote-authority regression selection.
+The manual-review and clock blockades and stale transfer-help text (audit
+problems 3–5) remain outside this fix. Phase 10 remains **Implementation complete
+— acceptance pending**; this focused correction does not establish full release,
+package or physical accessibility acceptance.
+
 ## Scheduled remote authority — 2026-10-28
 
 The focused correction binds automatic consent to the complete selected remote
