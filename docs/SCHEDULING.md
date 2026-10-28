@@ -45,6 +45,14 @@ An open dialog temporarily defers automatic execution; closing it resumes the
 pending validated preview without a new confirmation. Expired or invalidated
 previews remain errors rather than permission to use stale data.
 
+Cancelling a manual transfer review releases its internal start authority on the
+worker; enabled schedules can then continue without restarting btClone. This
+also applies to Escape/window close and declined mount consent. An expired
+manual review cannot indefinitely block idle scheduling. A fresh manual review
+still defers schedules, and a deferred automatic preview retains its existing
+expiry and safety checks. Cancelling grants no transfer start and preserves
+preview/history details for reading.
+
 Changed profiles/sources, missing credentials and failures pause the
 schedule. Correct the problem, reopen Schedule and explicitly enable it. The
 original configuration stays bound; another same-named remote cannot redirect it.

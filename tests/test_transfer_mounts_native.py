@@ -2,11 +2,13 @@
 
 import threading
 from dataclasses import replace
+from pprint import pformat
 from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 import wx
+from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -97,7 +99,7 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
     assert len(warnings) == 1
     assert not state.read_on_worker(lambda: (state.root / "output").exists())
     assert all(r.preview for r in state.read_on_worker(service.history))
-    assert wx.Window.FindFocus() == ui.view.table
+    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
 
     answer = wx.ID_YES
     ui.start()
@@ -115,7 +117,7 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
         state.read_on_worker(lambda: state.config.repository.active())
         == original_config
     )
-    assert wx.Window.FindFocus() == ui.view.table
+    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
 
     # Upload through the same remote while its original mount remains alive.
     upload = replace(
@@ -158,4 +160,4 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
     assert len(warnings) == 4
     assert len([r for r in state.read_on_worker(service.history) if not r.preview]) == 3
     assert not state.errors
-    assert wx.Window.FindFocus() == ui.view.table
+    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))

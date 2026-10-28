@@ -1,5 +1,25 @@
 # Phase status
 
+## Manual review release — 2026-10-28
+
+Audit problem 3 is corrected: discarded manual authority is revoked for the
+matching run on the serialized worker, including native Cancel/Escape/close and
+declined or failed start checks. Idle dispatch releases expired manual authority;
+fresh reviews and deferred automatic previews retain their existing guards.
+Readable catalogs/history and EN/DE controls remain intact. The atomic
+completion correction for problem 2 is preserved; clock cursor handling and the
+stale transfer-help text (problems 4–5) are outside this focused fix.
+Verification: [Testing](TESTING.md#manual-review-release).
+The final quick gate passed **2,149 fast tests** plus static/catalog/security
+checks; the new native cancellation matrix passed all six source/protection
+cases, including focus restoration. The broader selection passed 50/51 cases;
+one live-mount focus failure also occurs with the prior review workflow. The
+isolated current-workflow rerun passed; root cause remains open, with evidence
+and privacy-safe diagnostics recorded in Testing. All six atomic-completion
+regressions for problem 2 passed.
+Phase 10 remains **Implementation complete — acceptance pending**; this change
+does not establish full release, package or physical accessibility acceptance.
+
 ## Atomic schedule completion — 2026-10-28
 
 Audit problem 2 is corrected: terminal occurrence history and the required pause

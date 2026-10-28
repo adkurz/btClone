@@ -109,7 +109,9 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     )
     assert finished.preview and finished.exit_code == 0 and finished.finished_at
     assert not service.active() and not ui.review_id
-    assert bool(service.review) == (change == "token")
+    # A compatible renewal can produce a review, but cancelling that review
+    # releases its authority too. Incompatible changes never grant it at all.
+    assert service.review is None
     assert frame.transfers.runs[0] == finished
     caption = run_state_text(finished, ui._)
     assert frame.transfers.table.GetItemText(0, 2) == caption

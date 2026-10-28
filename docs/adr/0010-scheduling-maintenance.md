@@ -52,6 +52,15 @@ even a dry-run child. A partial unique index admits one active occurrence; the
 transfer service independently excludes manual overlap. Busy jobs defer time
 work. Event slots coalesce bursts rather than creating an unbounded queue.
 
+The 2026-10-28 manual-review correction releases a discarded run's authority on
+the serialized worker before re-enabling manual actions. Match the run UUID so a
+delayed dismissal cannot revoke a newer review. Preview catalogs and durable
+history stay readable; dismissal grants no execution. Cancel/Escape/close,
+abandoned progress and declined/failed start checks release their own authority.
+Before idle dispatch, expire stale manual authority. An unexpired manual review
+continues to defer scheduling; an occurrence-owned automatic preview is guarded
+by the current claim and keeps its original expiry and intervention policy.
+
 No expiring lease replays uncertain work. Startup marks unfinished intent
 Interrupted and pauses its schedule. Failures, source/profile changes
 and missing credentials also pause. Explicit re-enablement prepares a new deadline.

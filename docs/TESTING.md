@@ -1,5 +1,66 @@
 # Verification
 
+## Manual review release
+
+The 2026-10-28 focused correction for audit problem 3 revokes only the discarded
+run's manual authority, on the serialized application worker. Unit regressions
+cover stale run IDs, empty/repeated revocation, retained preview catalogs,
+unexpired/expired review guards, deferred automatic previews, declined/cancelled
+mount consent, failed checks/starts and successful explicit execution.
+
+The new native real-rclone matrix covers all three configuration sources and
+both protection modes, with Cancel, native Escape dispatch and window close in
+EN/DE. Each case cancels one manual profile, verifies focus restoration, readable
+preview/history and invalid old authority without writes, then runs another
+enabled automatic profile through the real worker and verifies exact output.
+The real expiry matrix retains a fresh manual guard, ages only its session
+timestamp and completes a new scheduled preview/transfer. Plaintext fixtures
+reject keyring access. No production config/cloud data or Windows settings are
+changed. Existing review/refresh/confirmation and atomic-completion regressions
+remain part of the focused selection. There are no new messages or widgets;
+catalog references are refreshed and existing German resources compiled.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-review-release-quick-final'
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-review-release-native-smoke tests/test_transfer_review_release_native.py -x --tb=short
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-review-release-regressions tests/test_transfer_review_release_integration.py tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history tests/test_transfer_completion_native.py tests/test_preview_native.py::test_real_review_list_search_details_expiry_refresh_cancel_and_start tests/test_transfer_mounts_native.py tests/test_transfer_preview_native.py tests/test_scheduling_integration.py::test_completed_preview_waits_for_modal_then_runs_without_review tests/test_schedule_atomicity_integration.py --tb=short
+git diff --check
+```
+
+The final ordinary-host quick gate passed **2,149 fast tests** (67.63 seconds),
+including 17 new review-release regressions. Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of **805 German messages** and Bandit passed
+(zero medium/high; 14 low). The new native cancellation matrix passed all six
+source/protection cases (133.97 seconds). The broader real/native selection is
+**50 passed, one failed** (988.99 seconds): all six new expiry cases and all six
+existing atomic-completion cases passed, along with review refresh, confirmation,
+preview cancellation and deferred automatic execution. The encrypted/default/DE
+live-mount case lost native focus after declining consent (`FindFocus` returned
+None; Windows `SetFocus` reported error 87). Its unchanged assertions were kept.
+The isolated current-workflow rerun passed (67.73 seconds):
+
+```powershell
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-review-release-focus tests/test_transfer_mounts_native.py::test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning[rclone_default-encrypted-de] --tb=short
+```
+
+A temporary local plugin under `target/review_release_baseline_plugin.py`
+substituted only the committed review workflow from
+`d33d5e9792d35d423b5819ce49b4e42fd4ceee11`, without replacing working files.
+The same case also lost native focus with that earlier workflow, at its later
+post-unmount focus assertion (69.30 seconds). This demonstrates focus instability
+with the earlier workflow too; it does not establish its root cause or close
+accessibility acceptance. Failure-only metadata now records native handles and
+window state, never text/values. No focus assertion was weakened or skipped.
+`git diff --check` passed after normalizing the catalog generator's trailing
+blank lines.
+
+Full coverage/dependency audit, fresh packaging, physical NVDA/JAWS/scaling/
+high-contrast, live cloud accounts and actual Windows login acceptance were not
+run. The separate live-mount focus instability remains unresolved; audit problems
+4–5 remain outside this correction.
+
 ## Atomic schedule completion
 
 The 2026-10-28 focused fix for audit problem 2 commits terminal occurrence

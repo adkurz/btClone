@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-28 19:26+0100\n"
+"POT-Creation-Date: 2026-10-28 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2343,7 +2343,7 @@ msgid "&Open authorization in browser"
 msgstr ""
 
 #: ui/oauth_dialog.py:36 ui/preferences_dialog.py:110 ui/remote_form.py:136
-#: ui/transfer_preview.py:37 ui/transfer_review.py:122
+#: ui/transfer_preview.py:37 ui/transfer_review.py:163
 #: ui/transfer_review_dialog.py:54
 msgid "&Cancel"
 msgstr ""
@@ -3431,7 +3431,7 @@ msgstr ""
 msgid "Interrupted / review required"
 msgstr ""
 
-#: ui/schedule_dialog.py:184 ui/transfer_controller.py:101
+#: ui/schedule_dialog.py:184 ui/transfer_controller.py:105
 #: ui/transfer_history.py:108 ui/transfers_panel.py:141
 msgid "No recorded run"
 msgstr ""
@@ -3446,37 +3446,37 @@ msgid ""
 "different preceding profile."
 msgstr ""
 
-#: ui/transfer_controller.py:87
+#: ui/transfer_controller.py:91
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:104 ui/transfers_panel.py:53
+#: ui/transfer_controller.py:108 ui/transfers_panel.py:53
 msgid ""
 "Use Transfer > Add to prepare a real job. Preview is required before "
 "every start. Only one transfer runs at a time; running mounts require an "
 "additional start confirmation."
 msgstr ""
 
-#: ui/transfer_controller.py:299
+#: ui/transfer_controller.py:303
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:301
+#: ui/transfer_controller.py:305
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:385
+#: ui/transfer_controller.py:393
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:434
+#: ui/transfer_controller.py:442
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -3708,15 +3708,15 @@ msgid ""
 "lists cannot authorize a start."
 msgstr ""
 
-#: ui/transfer_review.py:26
+#: ui/transfer_review.py:47
 msgid "Review and start transfer"
 msgstr ""
 
-#: ui/transfer_review.py:61
+#: ui/transfer_review.py:85
 msgid "Transfer while mounts are running"
 msgstr ""
 
-#: ui/transfer_review.py:63
+#: ui/transfer_review.py:87
 msgid ""
 "At least one mount is running. Parallel transfers can conflict with open "
 "files or pending mount uploads. Overwrites, moves and deletions can cause"
@@ -3726,11 +3726,11 @@ msgid ""
 "Start this transfer anyway?"
 msgstr ""
 
-#: ui/transfer_review.py:110 ui/transfer_review_dialog.py:36
+#: ui/transfer_review.py:151 ui/transfer_review_dialog.py:36
 msgid "Review the operation and its possible changes"
 msgstr ""
 
-#: ui/transfer_review.py:121 ui/transfer_review_dialog.py:53
+#: ui/transfer_review.py:162 ui/transfer_review_dialog.py:53
 msgid "&Start this transfer"
 msgstr ""
 

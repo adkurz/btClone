@@ -201,13 +201,12 @@ class Scheduler:
                     # One coalescing event slot per schedule, bounded by 128
                     # profiles. Fan-out is serialized rather than silently lost.
                     self.store.save(replace(schedule, event_run=event.run_id))
-        if (
-            not dispatch
-            or self.suspended
-            or self.current
-            or self.transfers.active()
-            or self.transfers.review
-        ):
+        if not dispatch or self.suspended or self.current or self.transfers.active():
+            return None
+        # A deferred automatic preview belongs to current above. Only idle,
+        # expired manual authority can be released before considering dispatch.
+        self.transfers.expire_review()
+        if self.transfers.review:
             return None
         now = (now or datetime.now(UTC)).astimezone(UTC)
         self.reconcile_profiles()

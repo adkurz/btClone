@@ -1149,6 +1149,11 @@ recorded in the candidate evidence.
   active-claim release and required schedule pause commit in one SQLite
   transaction. Failed writes retain unfinished intent for startup recovery;
   failure-persistence errors suspend dispatch and retain process ownership.
+- **Manual review release correction, 2026-10-28:** discarded manual reviews
+  release only their matching run's authority on the worker, including declined
+  or failed start checks. Expired manual authority cannot block idle scheduling;
+  fresh reviews and occurrence-owned deferred automatic previews retain their
+  guards. Dismissal preserves readable preview/history data and never starts a job.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references, and existing entries; they do not force a private copy or redirect an old private configuration to a new default. Retain passwords still needed by configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries.
 - Final portable onedir/ZIP release candidates covering all ten phases. Run the full regression/quality/security matrix, source/protection and migration/recovery checks, English/German packaged NVDA acceptance, JAWS smoke where available, scaling/high contrast, actual login, and clean-machine portable/dependency-discovery acceptance. Resolve recorded earlier failures and deferred release checks; historical phase acceptance and isolated counterchecks do not replace current successful release evidence. Refresh manifests, SBOM/licenses, compatibility evidence, known limitations and rollback guidance for the final artifacts.

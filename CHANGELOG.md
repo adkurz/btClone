@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-28 — Release discarded manual transfer reviews
+
+- Revoke a cancelled manual review on the application worker so enabled schedules
+  can run again. Cover Cancel, Escape/window close, declined mount consent and
+  abandoned preparation/start checks; a delayed dismissal cannot revoke a newer run.
+- Expire stale manual authority before idle schedule dispatch, while retaining
+  active review guards and deferred automatic previews. Preview catalogs and
+  history remain readable; discarded reviews cannot authorize execution.
+- Preserve native focus restoration and existing English/German controls and
+  messages. No configuration, credential or database migration is required.
+
 ## 2026-10-28 — Commit scheduled failure results and pauses atomically
 
 - Save terminal occurrence history, release its active reservation and pause

@@ -13,12 +13,33 @@ if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
 
 
+def discard_review(controller: TransferController, run: TransferRun) -> None:
+    """Serialize dismissal before enabling another manual or scheduled launch."""
+    if controller.owner.closing:
+        controller.preparing = False
+        return
+    controller.preparing = True
+
+    def released(_: None) -> None:
+        controller.preparing = False
+        controller.next_poll = 0
+        controller.enable()
+
+    controller.owner.submit(
+        lambda: controller.service.revoke_review(run.run_id),
+        released,
+        "transfer",
+        failed=controller.failed,
+    )
+
+
 def review_and_start(
     controller: TransferController,
     run: TransferRun,
     confirm: Callable[..., bool | None],
 ) -> None:
     """End modal review ownership before beginning the asynchronous mount check."""
+    result = False
     try:
         controller.preparing = True
         result = confirm(
@@ -38,6 +59,8 @@ def review_and_start(
         controller.review_id = ""
         controller.view.table.SetFocus()
         controller.enable()
+        if result is False:
+            discard_review(controller, run)
     if result is None:
         wx.CallAfter(controller.start)
     elif result:
@@ -55,6 +78,7 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
                 controller.preparing = False
                 if not owner.closing:
                     controller.selection_changed()
+                discard_review(controller, run)
                 return
             if running and not confirmation(
                 owner.frame,
@@ -63,22 +87,39 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
                     "At least one mount is running. Parallel transfers can conflict with open files or pending mount uploads. Overwrites, moves and deletions can cause data loss, and changes may appear in the mount with a delay. Avoid changing the same files through the mount during this transfer.\n\nStart this transfer anyway?"
                 ),
             ):
-                controller.preparing = False
+                discard_review(controller, run)
                 return
             service.cancel.clear()
+
+            def execute() -> TransferRun:
+                try:
+                    return service.execute(
+                        run.run_id, confirmed=True, mounts_confirmed=running
+                    )
+                finally:
+                    service.revoke_review(run.run_id)
+
             owner.submit(
-                lambda: service.execute(
-                    run.run_id, confirmed=True, mounts_confirmed=running
-                ),
+                execute,
                 controller.started,
                 "transfer",
                 failed=controller.failed,
             )
+        except Exception:
+            discard_review(controller, run)
+            raise
         finally:
             controller.view.table.SetFocus()
             controller.enable()
 
-    owner.submit(service.running_mounts, checked, "transfer", failed=controller.failed)
+    def check_mounts() -> bool:
+        try:
+            return service.running_mounts()
+        except Exception:
+            service.revoke_review(run.run_id)
+            raise
+
+    owner.submit(check_mounts, checked, "transfer", failed=controller.failed)
 
 
 def confirm_transfer(

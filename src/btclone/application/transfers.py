@@ -128,6 +128,20 @@ class TransferService:
         if self.active():
             raise OperationError(Issue.TRANSFER_BUSY)
 
+    def revoke_review(self, run_id: str) -> None:
+        """Worker-only: release this run's authority, keeping its readable catalog.
+
+        A delayed dismissal must never revoke a newer manual or scheduled review.
+        Revocation performs no configuration, credential or history operation.
+        """
+        if self.review is not None and self.review[0].run_id == run_id:
+            self.review = None
+
+    def expire_review(self) -> None:
+        """Worker-only: expired authority cannot indefinitely block idle schedules."""
+        if self.review is not None and time.monotonic() - self.review[2] > 300:
+            self.revoke_review(self.review[0].run_id)
+
     def save(self, profile: TransferProfile) -> None:
         self.idle()
         prepare(self.remotes, profile)

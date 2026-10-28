@@ -21,7 +21,11 @@ from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_recovery import TransferRecovery
-from btclone.ui.transfer_review import confirm_transfer, review_and_start
+from btclone.ui.transfer_review import (
+    confirm_transfer,
+    discard_review,
+    review_and_start,
+)
 from btclone.ui.transfers_panel import (
     run_state_text,
     run_status_text,
@@ -343,6 +347,7 @@ class TransferController:
         dialog = self.preview_dialog = TransferPreviewDialog(
             self.owner.frame, self._, self.cancel
         )
+        abandoned: TransferRun | None = None
         try:
             self.owner.submit(
                 lambda: self.service.preview(profile.profile_id, reset_cancel=False),
@@ -367,6 +372,7 @@ class TransferController:
                 or (run.state == TransferState.REVIEW and self.review_id != run.run_id)
                 or self.view.selected() != run.profile
             ):
+                abandoned = run
                 return
         finally:
             self.preview_dialog = None
@@ -375,6 +381,8 @@ class TransferController:
             dialog.Destroy()
             self.view.table.SetFocus()
             self.enable()
+            if abandoned is not None and abandoned.state == TransferState.REVIEW:
+                discard_review(self, abandoned)
 
         review_and_start(self, run, confirm_transfer)
 

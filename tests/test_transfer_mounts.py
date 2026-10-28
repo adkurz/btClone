@@ -25,7 +25,10 @@ def test_cancelled_mount_check_never_warns_or_executes(closing, monkeypatch):
         submit=lambda *a, **k: pending.append(a),
     )
     service = SimpleNamespace(
-        cancel=threading.Event(), running_mounts=MagicMock(), execute=MagicMock()
+        cancel=threading.Event(),
+        running_mounts=MagicMock(),
+        execute=MagicMock(),
+        revoke_review=MagicMock(),
     )
     controller = SimpleNamespace(
         owner=owner,
@@ -43,7 +46,11 @@ def test_cancelled_mount_check_never_warns_or_executes(closing, monkeypatch):
     owner.closing = closing
     service.cancel.set()
     pending[0][1](True)
-    assert not controller.preparing and len(pending) == 1
+    if not closing:
+        assert controller.preparing and len(pending) == 2
+        pending[1][1](pending[1][0]())
+        service.revoke_review.assert_called_once()
+    assert not controller.preparing and len(pending) == (1 if closing else 2)
     warning.assert_not_called()
     service.execute.assert_not_called()
     assert controller.selection_changed.call_count == (0 if closing else 1)

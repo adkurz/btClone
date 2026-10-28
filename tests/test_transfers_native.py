@@ -167,8 +167,9 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         lambda *args: reviews.append(args[2]) or False,
     )
     ui.start()
-    app.Yield()
+    pump(app, lambda: not owner.busy and not ui.preparing)
     assert reviews and not ui.review_id
+    assert service.review is None
     assert ui.current.state == TransferState.REVIEW
     first_preview = ui.current.run_id
     assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
