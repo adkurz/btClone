@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-28 — Conditional dependency setup guidance
+
+- Show overview setup guidance only when rclone is unselected/missing or WinFsp
+  is missing. Hide it at startup while checking and when dependencies are ready.
+- Refresh the hint immediately after discovery or rclone selection; keep actual
+  dependency failures visible in the status text.
+
 ## 2026-10-28 — Selectable overview information
 
 - Present dependency status, setup guidance and configuration status in one

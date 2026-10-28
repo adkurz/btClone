@@ -171,16 +171,14 @@ class MainFrame(wx.Frame):
         self._overview_sections = {
             "rclone": _("Rclone: checking..."),
             "winfsp": _("WinFsp: checking..."),
-            "guidance": _(
-                "Detect dependencies and select an existing rclone through Tools > Installations."
-            ),
+            "guidance": "",
             "configuration": _(
                 "Use Tools > Configuration to select or create a configuration."
             ),
         }
         self.overview_text = wx.TextCtrl(
             self.overview,
-            value="\n\n".join(self._overview_sections.values()),
+            value="\n\n".join(filter(None, self._overview_sections.values())),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self.overview_text.SetName(_("Installation status"))
@@ -194,14 +192,18 @@ class MainFrame(wx.Frame):
         self.overview.SetSizer(layout)
 
     def set_overview_status(
-        self, section: Literal["rclone", "winfsp", "configuration"], text: str
+        self,
+        section: Literal["rclone", "winfsp", "guidance", "configuration"],
+        text: str,
     ) -> None:
         """Update reviewable status without moving focus or emitting edit events."""
         if self._overview_sections[section] == text:
             return
         self._overview_sections[section] = text
         selection = self.overview_text.GetSelection()
-        self.overview_text.ChangeValue("\n\n".join(self._overview_sections.values()))
+        self.overview_text.ChangeValue(
+            "\n\n".join(filter(None, self._overview_sections.values()))
+        )
         length = self.overview_text.GetLastPosition()
         self.overview_text.SetSelection(
             *(min(position, length) for position in selection)

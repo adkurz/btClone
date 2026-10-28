@@ -9,7 +9,7 @@ import pytest
 import wx
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Assessment, Issue, Language, State
+from btclone.domain.models import Assessment, Discovery, Issue, Language, State
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -30,6 +30,58 @@ def pump(app, condition):
     wx.CallLater(10, check)
     app.MainLoop()
     assert condition()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+def test_overview_setup_guidance_only_for_missing_dependencies(workspace, language):
+    cancel = threading.Event()
+    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    logger = activity_logger(workspace)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(frame, service, logger, cancel, ())
+    frame.Show()
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+    text = frame.overview_text
+    guidance = frame.translation.gettext(
+        "Detect dependencies and select an existing rclone through Tools > Installations."
+    )
+    try:
+        assert guidance not in text.GetValue()  # No missing evidence during startup.
+        text.SetFocus()
+        events = []
+        text.Bind(wx.EVT_TEXT, lambda event: events.append(event.GetString()))
+        for rclone_state in (None, *State):
+            selected = Assessment(rclone_state) if rclone_state is not None else None
+            for winfsp_state in State:
+                owner.discovered(Discovery((), Assessment(winfsp_state), selected))
+                expected = (
+                    rclone_state in (None, State.MISSING)
+                    or winfsp_state == State.MISSING
+                )
+                assert (guidance in text.GetValue()) == expected
+                assert "\n\n\n" not in text.GetValue()
+                assert wx.Window.FindFocus() == text
+        # Selecting an existing rclone resolves the hint immediately, without
+        # waiting for a second dependency discovery; missing WinFsp still counts.
+        for winfsp_state in (State.READY, State.MISSING):
+            owner.discovered(Discovery((), Assessment(winfsp_state), None))
+            assert guidance in text.GetValue()
+            owner.selected_result(Assessment(State.READY))
+            assert (guidance in text.GetValue()) == (winfsp_state == State.MISSING)
+            assert wx.Window.FindFocus() == text
+        assert not events
+    finally:
+        owner.timer.Stop()
+        owner.executor.shutdown(wait=True)
+        owner.desktop.tray.dispose()
+        frame.Destroy()
+        for handler in logger.handlers:
+            handler.close()
+        app.Yield()
+        app.Destroy()
 
 
 @pytest.mark.native

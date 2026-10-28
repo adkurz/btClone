@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-28 17:40+0100\n"
+"POT-Creation-Date: 2026-10-28 17:49+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:182 ui/controller.py:604 ui/transfer_form.py:289
+#: main.py:182 ui/controller.py:619 ui/transfer_form.py:289
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:187 ui/controller.py:607 ui/transfer_form.py:292
+#: main.py:187 ui/controller.py:622 ui/transfer_form.py:292
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -698,48 +698,56 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:221 ui/desktop.py:251
+#: ui/controller.py:222 ui/desktop.py:251
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:147
+#: ui/controller.py:341 ui/controller.py:360 ui/frame.py:147
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:456
+#: ui/controller.py:462
+msgid ""
+"Detect dependencies and select an existing rclone through Tools > "
+"Installations."
+msgstr ""
+"Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
+"Extras > Installationen aus."
+
+#: ui/controller.py:471
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:489
+#: ui/controller.py:504
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:512
+#: ui/controller.py:527
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:513
+#: ui/controller.py:528
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:532
+#: ui/controller.py:547
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:533
+#: ui/controller.py:548
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:606 ui/transfer_form.py:291
+#: ui/controller.py:621 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:627
+#: ui/controller.py:642
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:629
+#: ui/controller.py:644
 msgid ""
 "Use Tools > Installations to select an existing rclone installation, "
 "browse for rclone.exe, or check dependencies again. WinFsp is detected "
@@ -756,7 +764,7 @@ msgstr ""
 "Oberflächensprache in den Einstellungen. Aktivitäten enthält aktuelle "
 "Ergebnisse und Fehler."
 
-#: ui/controller.py:632
+#: ui/controller.py:647
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -772,11 +780,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:634 ui/preferences_dialog.py:40
+#: ui/controller.py:649 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:661
+#: ui/controller.py:676
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1133,7 +1141,7 @@ msgstr "&Einstellungen...\tCtrl+,"
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:109 ui/frame.py:191
+#: ui/frame.py:109 ui/frame.py:189
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
@@ -1173,7 +1181,7 @@ msgstr "E&xtras"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:168 ui/frame.py:186
+#: ui/frame.py:168 ui/frame.py:184
 msgid "Installation status"
 msgstr "Installationsstatus"
 
@@ -1181,19 +1189,11 @@ msgstr "Installationsstatus"
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:175
-msgid ""
-"Detect dependencies and select an existing rclone through Tools > "
-"Installations."
-msgstr ""
-"Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
-"Extras > Installationen aus."
-
-#: ui/frame.py:178
+#: ui/frame.py:176
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:213
+#: ui/frame.py:217
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 

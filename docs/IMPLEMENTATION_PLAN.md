@@ -293,6 +293,8 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   text field, as in Installation details. Preserve keyboard selection/copying
   and focus during background updates. Detected WinFsp reads Installed without
   the mounting-not-tested notice; actual mount readiness checks remain separate.
+  Show generic dependency setup guidance only for unselected/missing rclone or
+  missing WinFsp; omit it while initially checking and when both are ready.
 
 - **Preferences pages (2026-10-21 refinement):** place the global shortcut field,
   recording/default actions and shortcut status on a dedicated native

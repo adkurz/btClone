@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-28 17:40+0100\n"
+"POT-Creation-Date: 2026-10-28 17:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:182 ui/controller.py:604 ui/transfer_form.py:289
+#: main.py:182 ui/controller.py:619 ui/transfer_form.py:289
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:187 ui/controller.py:607 ui/transfer_form.py:292
+#: main.py:187 ui/controller.py:622 ui/transfer_form.py:292
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -582,48 +582,54 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:221 ui/desktop.py:251
+#: ui/controller.py:222 ui/desktop.py:251
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:340 ui/controller.py:359 ui/frame.py:147
+#: ui/controller.py:341 ui/controller.py:360 ui/frame.py:147
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:456
+#: ui/controller.py:462
+msgid ""
+"Detect dependencies and select an existing rclone through Tools > "
+"Installations."
+msgstr ""
+
+#: ui/controller.py:471
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:489
+#: ui/controller.py:504
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:512
+#: ui/controller.py:527
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:513
+#: ui/controller.py:528
 msgid "Use selected rclone"
 msgstr ""
 
-#: ui/controller.py:532
+#: ui/controller.py:547
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:533
+#: ui/controller.py:548
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:606 ui/transfer_form.py:291
+#: ui/controller.py:621 ui/transfer_form.py:291
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:627
+#: ui/controller.py:642
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:629
+#: ui/controller.py:644
 msgid ""
 "Use Tools > Installations to select an existing rclone installation, "
 "browse for rclone.exe, or check dependencies again. WinFsp is detected "
@@ -633,7 +639,7 @@ msgid ""
 "results and errors."
 msgstr ""
 
-#: ui/controller.py:632
+#: ui/controller.py:647
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -643,11 +649,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:634 ui/preferences_dialog.py:40
+#: ui/controller.py:649 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:661
+#: ui/controller.py:676
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -974,7 +980,7 @@ msgstr ""
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:109 ui/frame.py:191
+#: ui/frame.py:109 ui/frame.py:189
 msgid "Installation &details..."
 msgstr ""
 
@@ -1014,7 +1020,7 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:168 ui/frame.py:186
+#: ui/frame.py:168 ui/frame.py:184
 msgid "Installation status"
 msgstr ""
 
@@ -1022,17 +1028,11 @@ msgstr ""
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:175
-msgid ""
-"Detect dependencies and select an existing rclone through Tools > "
-"Installations."
-msgstr ""
-
-#: ui/frame.py:178
+#: ui/frame.py:176
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:213
+#: ui/frame.py:217
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 

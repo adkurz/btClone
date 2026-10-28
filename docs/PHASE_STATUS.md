@@ -1,5 +1,13 @@
 # Phase status
 
+## Conditional overview guidance — 2026-10-28
+
+The overview setup hint now appears only for unselected/missing rclone or missing
+WinFsp, updating after discovery and selection. Initial checks and a working
+installation omit it; other dependency failures retain their specific status.
+Verification: [Testing](TESTING.md#conditional-overview-guidance).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Selectable overview information — 2026-10-28
 
 Overview information now uses a labelled native read-only multiline field,

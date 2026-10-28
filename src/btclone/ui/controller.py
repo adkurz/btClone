@@ -69,6 +69,7 @@ class Controller:
         self.startup_discovery = False
         self.winfsp_details = ""
         self.winfsp_ready = False
+        self.winfsp_state = State.NOT_CHECKED
         self.service = service
         frame.transfers.size_unit = service.settings.size_unit
         self.logger = logger
@@ -417,6 +418,7 @@ class Controller:
         if self.candidates:
             table.Select(0)
             table.Focus(0)
+        self.winfsp_state = discovery.winfsp.state
         self.render_selected()
         self.winfsp_details = winfsp_details(discovery.winfsp, self._)
         self.winfsp_ready = discovery.winfsp.state == State.READY
@@ -449,6 +451,19 @@ class Controller:
         message = rclone_summary(self.selected, self._)
         self.frame.set_overview_status("rclone", message)
         self.view.selected_status.set_text(message)
+        needs_setup = (
+            self.selected is None
+            or self.selected.state == State.MISSING
+            or self.winfsp_state == State.MISSING
+        )
+        self.frame.set_overview_status(
+            "guidance",
+            self._(
+                "Detect dependencies and select an existing rclone through Tools > Installations."
+            )
+            if needs_setup
+            else "",
+        )
 
     def details(self, event: wx.Event | None = None) -> None:
         show_details(

@@ -248,6 +248,10 @@ name. Tab reaches the field before Installation details; text can be selected
 and copied like the details dialog. The field expands with the window and
 scrolls longer content. Background updates preserve focus and selection bounds
 and do not emit text-edit events; unchanged updates leave the field untouched.
+Setup guidance appears only when rclone is unselected/missing or WinFsp is
+missing. Initial checks and ready installations omit it, without empty paragraphs.
+Discovery and rclone selection update it immediately. Other dependency errors
+retain their specific status instead of implying a missing installation.
 
 Detected WinFsp reads Installed/Installiert in summaries and details. This is
 installation presence only; actual mount readiness and failures remain governed

@@ -1,5 +1,30 @@
 # Verification
 
+## Conditional overview guidance
+
+The 2026-10-28 follow-up hides the generic dependency hint until discovery reports
+unselected/missing rclone or missing WinFsp. Native EN/DE regressions cover every
+pair of dependency states, initial checking, immediate updates on rclone selection,
+missing WinFsp after selection, focus, silent updates and no blank placeholder.
+Specific invalid/failed statuses remain independent of the setup hint.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-overview-guidance-host'
+uv run --locked python scripts/check.py --quick --tests tests/test_ui_layout.py tests/test_native.py
+git diff --check
+```
+
+The ordinary-host quick gate passed **2,087 fast tests and all 21 selected native
+cases** (24.24 seconds), Ruff lint/format, strict Pyright, rclone policy, checks
+and compilation of **804 German messages**, and Bandit (zero medium/high; 14 low).
+`git diff --check` passed. Evidence: `target/overview-guidance-host-check.log`.
+Full coverage/dependency audit, fresh packaging and physical NVDA/JAWS/scaling/
+high-contrast acceptance were not rerun.
+No security or credential policy changes; existing English/German messages are
+reused and catalogs re-extracted, checked and compiled. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Selectable overview information
 
 The 2026-10-28 change uses one labelled native read-only multiline field for
