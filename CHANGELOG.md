@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-28 — Recover consumed schedule deadlines after clock corrections
+
+- Advance an already-used interval/daily deadline to its next future occurrence
+  after a backwards clock correction and re-enablement, including after restart.
+  Skip the consumed occurrence without launching another preview or transfer.
+- Persist the cursor within the existing claim transaction while retaining
+  history, automatic approval and rules. Active reservations, newer schedules
+  and duplicate login/event triggers keep their existing guards; failed writes
+  roll back the cursor and remain retryable.
+- No new UI, messages, configuration/credential access or database migration.
+
 ## 2026-10-28 — Release discarded manual transfer reviews
 
 - Revoke a cancelled manual review on the application worker so enabled schedules

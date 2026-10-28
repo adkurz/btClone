@@ -27,6 +27,13 @@ retain their entered `HH:MM`, profile, state and automatic-execution consent;
 the retired zone and UTC deadline are replaced the same way. Interval, login and
 success-event triggers keep their existing semantics.
 
+If the Windows clock is corrected backwards and a schedule is enabled/saved
+again, its next deadline can match an occurrence already in history. At that
+deadline, interval/daily schedules skip the consumed occurrence and persist the
+next future deadline from the current dispatch check. No duplicate preview or
+transfer starts and history remains intact. The corrected deadline survives
+restart. Busy work defers this correction; login/event deduplication is unchanged.
+
 Enable **Run transfers automatically without confirmation** to run the saved
 profile unattended. This covers COPY with overwrites, MOVE with removal from the
 source, and SYNC with deletion of extra destination files. The editor shows the

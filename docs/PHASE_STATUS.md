@@ -1,5 +1,22 @@
 # Phase status
 
+## Consumed schedule deadline recovery — 2026-10-28
+
+Audit problem 4 is corrected: interval/daily plans skip an already-used UTC
+deadline after a backwards clock correction and re-enablement, then persist the
+next future occurrence without replaying a preview or transfer. The existing
+claim transaction preserves history, rules and remote approval; busy/stale rows
+and login/event deduplication retain their guards. The corrections for problems
+1–3 are preserved; stale transfer-help text (problem 5) is outside this change.
+Verification: [Testing](TESTING.md#consumed-schedule-deadline-recovery).
+The quick gate passed **2,186 fast tests** plus static/catalog/security checks;
+all **12 new real source/protection cases** and **19 existing Windows-clock,
+native EN/DE and atomic-completion cases** passed. No UI/gettext messages,
+configuration/credential policy or schedule-schema changes are introduced.
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+correction does not establish full release, package or physical accessibility
+acceptance.
+
 ## Manual review release — 2026-10-28
 
 Audit problem 3 is corrected: discarded manual authority is revoked for the

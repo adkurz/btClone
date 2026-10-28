@@ -203,7 +203,11 @@ class ScheduleStore:
             db.execute("DELETE FROM schedules WHERE id=?", (schedule_id,))
 
     def claim(self, before: Schedule, after: Schedule, occurrence: Occurrence) -> bool:
-        """Atomically advance the cursor and reserve the launch; no expiring lease."""
+        """Reserve a fresh launch, or advance a consumed time without replay.
+
+        False can advance only an idle, unchanged time schedule's deadline.
+        Busy/stale claims and duplicate login/event keys leave it untouched.
+        """
         if (
             before.schedule_id != after.schedule_id
             or before.schedule_id != occurrence.schedule_id
@@ -221,20 +225,46 @@ class ScheduleStore:
                 or before.state != ScheduleState.ENABLED
             ):
                 return False
-            if db.execute(
-                "SELECT 1 FROM occurrences WHERE active=1 OR (schedule=? AND key=?)",
-                (before.schedule_id, occurrence.key),
-            ).fetchone():
+            if db.execute("SELECT 1 FROM occurrences WHERE active=1").fetchone():
                 return False
-            db.execute(
-                "INSERT INTO occurrences VALUES (?,?,?,1)",
-                (before.schedule_id, occurrence.key, encode(occurrence)),
-            )
-            db.execute(
+            duplicate = db.execute(
+                "SELECT value FROM occurrences WHERE schedule=? AND key=?",
+                (before.schedule_id, occurrence.key),
+            ).fetchone()
+            if duplicate is not None:
+                if (
+                    before.trigger not in {Trigger.INTERVAL, Trigger.DAILY}
+                    or not before.next_at
+                    or occurrence.key != "time:" + before.next_at
+                ):
+                    return False
+                previous = occurrence_from(duplicate[0])
+                if (
+                    (previous.schedule_id, previous.key)
+                    != (before.schedule_id, occurrence.key)
+                    or previous.state
+                    in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
+                    or not after.next_at
+                    or not utc(after.next_at)
+                    > utc(occurrence.started_at)
+                    >= utc(before.next_at)
+                ):
+                    raise OperationError(Issue.STATE_STORAGE)
+                # A clock correction/Save can regenerate an already-used UTC
+                # identity. Keep its history and authority; move only the cursor.
+                after = replace(before, next_at=after.next_at)
+            else:
+                db.execute(
+                    "INSERT INTO occurrences VALUES (?,?,?,1)",
+                    (before.schedule_id, occurrence.key, encode(occurrence)),
+                )
+            changed = db.execute(
                 "UPDATE schedules SET value=? WHERE id=?",
                 (encode(after), before.schedule_id),
             )
-        return True
+            if changed.rowcount != 1:
+                raise OperationError(Issue.STATE_STORAGE)
+        return duplicate is None
 
     def record(
         self, occurrence: Occurrence, *, pause_issue: Issue | None = None

@@ -1,5 +1,59 @@
 # Verification
 
+## Consumed schedule deadline recovery
+
+The 2026-10-28 focused correction for audit problem 4 advances a consumed time
+deadline inside the existing claim transaction. Interval/daily regressions first
+complete an occurrence, correct the supplied clock backwards and enable/Save
+again. They require no duplicate preview/transfer, a future persisted deadline
+and a genuine subsequent run, including restart before/after cursor recovery and
+late dispatch. The original two regression cases failed on the prior code at
+the unchanged deadline assertion, then passed with the correction.
+
+Real SQLite cases cover all retained terminal states, preserving history/rules/
+approval, active global reservations, stale or revoked schedules, mismatched
+keys, login/event deduplication, invalid future deadlines, corrupt retained
+occurrences, refused/ignored UPDATE and failed COMMIT. Failed transactions leave
+the original cursor/history and allow retry. Existing atomic-completion and
+manual-review-release regressions protect the preceding corrections.
+
+The real-rclone matrix covers both time triggers, all three configuration
+sources and both protection modes. A completed copy is followed by a clock
+rollback/Save/restart, a consumed deadline without new run history or writes,
+another restart and a real transfer of changed/new data at the next deadline.
+Configuration bytes/binding, occurrence history, actual results and authority
+must remain intact; normal startup still expires old preview authority.
+Plaintext fixtures reject keyring access. Only injected scheduler timestamps
+move: no Windows clock, login settings, production configurations or cloud data
+are changed. No new UI/gettext text or accessibility tree is introduced.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PYTEST_ADDOPTS = '--basetemp=target/pytest-clock-quick'
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-clock-real tests/test_schedule_clock_recovery_integration.py -x --tb=short
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-clock-guards tests/test_schedule_clock_recovery.py tests/test_scheduling.py tests/test_scheduler_service.py tests/test_schedule_atomicity.py tests/test_transfer_review_release.py --tb=short
+uv run --locked pytest -q --no-cov --basetemp=target/pytest-clock-existing tests/test_windows_clock.py tests/test_phase10_native.py::test_schedule_form_native_labels_validation_cancel_and_pending tests/test_schedule_atomicity_integration.py --tb=short
+git diff --check
+```
+
+The ordinary-host quick gate passed **2,186 fast tests** (70.26 seconds), including
+37 new clock-cursor regressions. Ruff lint/format, strict Pyright, rclone policy,
+validation/compilation of **805 German messages** and Bandit passed (zero
+medium/high; 14 low). The targeted scheduler/store/atomicity/manual-review unit
+selection passed **192 cases** (6.56 seconds). All **12 new real source/protection
+cases** passed (230.47 seconds), and all **19 existing Windows-clock/native
+EN-DE/atomic-completion cases** passed (71.52 seconds). The first real test run
+exposed an incorrect test expectation that old preview authority survived
+startup; the assertion now explicitly preserves the existing recovery behavior,
+then verifies no additional history mutation or child at the consumed deadline.
+No production assertion or safety check was weakened. `git diff --check` passed.
+
+Full coverage/dependency audit, a fresh package, physical NVDA/JAWS/scaling/
+high-contrast, live cloud accounts and actual Windows login acceptance are not
+established by these focused checks. The previously recorded live-mount focus
+instability remains separate; audit problem 5 is outside this correction.
+
 ## Manual review release
 
 The 2026-10-28 focused correction for audit problem 3 revokes only the discarded
