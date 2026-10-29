@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-29 — Accelerate local test execution with complete evidence
+
+- Run explicitly reviewed independent integration workflows with three bounded
+  pytest-xdist workers; keep native/OAuth/mount/shared-resource cases serial and
+  provide `--workers 1` for serial execution. Pin the development dependency.
+- Validate collection and exact completion inventories, combine only current
+  worker/subprocess/serial coverage, and retain per-step timings and JUnit reports.
+  Preserve full coverage thresholds, audit checks and honest failure handling.
+- Remove real rclone/vault preparation from mocked mount unit harnesses and batch
+  historical filler while retaining production boundary/pruning/recovery checks.
+- Keep production behavior, native accessibility and English/German messages intact.
+
 ## 2026-10-28 — Correct transfer help for automatic schedules
 
 - Explain unattended copy, move and one-way sync in the English/German transfer

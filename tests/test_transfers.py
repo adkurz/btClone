@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from history_helpers import seed_history
 
 from btclone.application import transfer_safety
 from btclone.application.transfers import TransferService
@@ -265,7 +266,8 @@ def test_store_roundtrip_retention_and_restart_no_replay(workspace):
     p = profile()
     store.save(p)
     assert TransferStore(workspace).profiles() == (p,)
-    for _ in range(202):
+    seed_history(store, (run(profile=p) for _ in range(198)))
+    for _ in range(4):
         store.record(run(profile=p))
     assert len(store.history()) == 200
     store.recover()

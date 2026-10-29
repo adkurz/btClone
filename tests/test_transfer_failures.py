@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from history_helpers import seed_history
 from test_transfers import profile, run
 
 from btclone.application.transfers import TransferService
@@ -168,7 +169,14 @@ def test_history_pages_keep_old_errors_after_success_retry_delete_and_recovery(
         issue=Issue.OUTCOME_UNKNOWN,
     )
     store.record(interrupted)
-    for _ in range(205):
+    seed_history(
+        store,
+        (
+            run(profile=p, state=TransferState.SUCCEEDED, preview=False)
+            for _ in range(198)
+        ),
+    )
+    for _ in range(7):
         store.record(run(profile=p, state=TransferState.SUCCEEDED, preview=False))
     store.delete(p.profile_id)
     store = TransferStore(workspace)
@@ -184,7 +192,8 @@ def test_history_pages_keep_old_errors_after_success_retry_delete_and_recovery(
         failed, run_id=run().run_id, state=TransferState.SUCCEEDED, issue=Issue.NONE
     )
     store.record(warned)
-    for _ in range(201):
+    seed_history(store, (run(state=TransferState.SUCCEEDED) for _ in range(198)))
+    for _ in range(3):
         store.record(run(state=TransferState.SUCCEEDED))
     assert warned in store.history(store.history()[-1].run_id)
 

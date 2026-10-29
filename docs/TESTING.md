@@ -1,5 +1,68 @@
 # Verification
 
+## Test runner performance
+
+The current local runner and commands are described in
+[Local test performance](TEST_PERFORMANCE.md). The full command still checks every
+test and the unchanged coverage/security thresholds; three workers run only
+reviewed independent integration functions. Native and unreviewed/shared-resource
+cases follow serially. Use `--workers 1` to run everything serially.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_test_runner_integration.py tests/test_remotes.py tests/test_configurations.py tests/test_phase10_native.py::test_schedule_information_follows_selection
+uv run --locked python scripts/test_runner.py --coverage --workers 3 --tests tests/test_remotes.py tests/test_configurations.py tests/test_preview_integration.py tests/test_preview_metadata_integration.py tests/test_scheduling_integration.py tests/test_schedule_atomicity_integration.py tests/test_schedule_clock_recovery_integration.py tests/test_transfer_review_release_integration.py tests/test_transfers_integration.py tests/test_test_runner_integration.py tests/test_phase10_native.py::test_schedule_information_follows_selection
+git diff --check
+```
+
+Regressions cover default/full/quick/explicit selection, worker bounds and serial
+fallback; malformed/duplicate inventories and missing/repeated completions;
+collection/test/worker/report failures and retained stale evidence; inherited
+pytest filter/coverage isolation; actual pytest workers followed by native-marked
+and new unreviewed serial cases; and merged worker, serial and Python child
+coverage with an intentionally unexecuted line remaining uncovered. History setup
+is compared with individual production writes, including rollback. Unexpected
+external process/vault work fails in the unit fixture. The dynamically generated
+uppercase-UUID validation input keeps its behavior with a stable test ID.
+
+Final verification completed on 2026-10-29:
+
+- The selected quick gate passed 2,244 quick tests, 10 real configuration/CRUD
+  cases on three workers and 20 subsequent serial runner/native EN/DE cases.
+  After adding the fixture classification guard, the final quick gate passed
+  **2,246 tests in 44.41 seconds**, versus the 2,205-test 69.03-second baseline.
+  The final quick runner including its collection/process overhead took 48.86s.
+  These measurements overlapped the separate coverage investigation and are
+  local observations, not a statistical full-suite speed guarantee.
+- The entire reviewed parallel list passed **110 real integration cases under
+  coverage in 626.21 seconds**, followed by **20 serial runner/native EN/DE cases
+  in 15.14 seconds**. The run verified exact completion of all 130 selected IDs
+  and produced combined worker, helper/subprocess and serial coverage reports.
+  An additional actual worker-crash regression passed separately in 5.04s,
+  verifying failure without restart, serial continuation or stale-report publication.
+- Ruff lint/format, strict Pyright (zero errors/warnings), lock consistency,
+  compatibility policy, validation/compilation of 805 German messages, Bandit
+  (zero medium/high findings) and pip-audit (no known vulnerabilities) passed.
+  The lock adds only pytest-xdist 3.8.0 and execnet 2.1.2; existing versions stay intact.
+- A full collection comparison retains all 3,575 original cases, normalizing only
+  the explicitly stabilized credential identity IDs. There are 46 additional
+  regression cases, for 3,621 collected tests in total.
+  Evidence: `target/test-speed-final-quick3-20261029.log`,
+  `target/checks/e862796207d64bf7b642ec4495056ad9`,
+  `target/test-speed-real-coverage-20261028`,
+  `target/test-speed-worker-crash-20261029.log` and
+  `target/test-speed-inventory-comparison-20261029.json`.
+
+The initial unit-fixture experiment exposed one remaining real capability probe,
+which is now explicitly test-only in that harness. The first runner quick attempt
+correctly rejected a stale random UUID parameter ID; explicit IDs fixed the
+collection instability without changing its values/assertions. Final runs passed.
+
+No production modules, application gettext messages or native UI changed. The
+complete release gate/coverage thresholds over all tests were not rerun; the
+full collection and focused coverage evidence above do not establish those
+thresholds. Package, live-account and physical keyboard/NVDA/JAWS acceptance
+remain separate. Phase 10 acceptance is unchanged.
+
 ## Transfer help for automatic schedules
 
 The 2026-10-28 correction for audit problem 5 aligns the reachable F1 transfer
@@ -1921,8 +1984,9 @@ Add the affected integration/native files or individual pytest node IDs explicit
 uv run --locked python scripts/check.py --quick --tests tests/test_configurations.py::test_direct_plaintext_rc_and_restart_no_keyring tests/test_config_native.py
 ```
 
-The selected tests run in a second pytest invocation without marker exclusions,
-after the fast test layer. Selected files run in full, including any fast cases
+The selected tests run in a second runner invocation without marker exclusions,
+after the fast test layer. Reviewed independent integration cases use the selected
+workers; native and other cases remain serial. Selected files run in full, including any fast cases
 already covered by the first invocation; use node IDs to narrow a selection.
 Both test invocations disable coverage. Paths are relative to the repository
 root, even when the script is launched by absolute path from another directory.
@@ -2051,7 +2115,11 @@ uv lock --check
 uv run --locked python scripts/check.py
 ```
 
-With no options, the project gate still fails on the first failing command and runs:
+With no options, the project gate still fails on the first failing command. It
+uses the [current test runner](TEST_PERFORMANCE.md) for complete selection, reviewed
+parallelism, serial fallback, combined current coverage and exact completion
+evidence. It checks that run's coverage JSON directly before Bandit and pip-audit.
+The equivalent individual serial verification commands remain available:
 
 ```powershell
 uv run --locked ruff check .

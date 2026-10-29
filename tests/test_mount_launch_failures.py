@@ -51,8 +51,8 @@ def arranged(configs, monkeypatch):
         "cancelled",
     ],
 )
-def test_preflight_blocks_before_process_creation(configs, monkeypatch, failure):
-    service, item, binding = arranged(configs, monkeypatch)
+def test_preflight_blocks_before_process_creation(unit_configs, monkeypatch, failure):
+    service, item, binding = arranged(unit_configs, monkeypatch)
     factory = MagicMock()
     monkeypatch.setattr("btclone.application.mounts.MountProcess", factory)
     if failure == "limit":
@@ -108,9 +108,9 @@ def test_preflight_blocks_before_process_creation(configs, monkeypatch, failure)
 )
 @pytest.mark.parametrize("automatic", [False, True])
 def test_partial_launch_owns_uncertainty_and_never_silently_retries(
-    configs, monkeypatch, failure, automatic
+    unit_configs, monkeypatch, failure, automatic
 ):
-    service, item, binding = arranged(configs, monkeypatch)
+    service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.set_automatic_recovery(item.profile_id, automatic)
     child = MagicMock()
     child.process = (
@@ -172,11 +172,11 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
 
 
 def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(
-    configs, monkeypatch
+    unit_configs, monkeypatch
 ):
     from btclone.application.remote_basics import basic
 
-    service, item, binding = arranged(configs, monkeypatch)
+    service, item, binding = arranged(unit_configs, monkeypatch)
     service.processes[item.profile_id] = MagicMock()
     with pytest.raises(OperationError, match="mount_busy"):
         service.configurations.require_quiescent()
@@ -190,8 +190,8 @@ def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(
         )
 
 
-def test_polling_capability_comes_from_selected_backend(configs, monkeypatch):
-    service, item, binding = arranged(configs, monkeypatch)
+def test_polling_capability_comes_from_selected_backend(unit_configs, monkeypatch):
+    service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.save(replace(item, vfs=VfsSettings(poll_s=60)))
     rc = MagicMock()
     rc.running.return_value.__enter__.return_value.call.return_value = {

@@ -1,5 +1,19 @@
 # Phase status
 
+## Local test performance — 2026-10-29
+
+The local gate now supports bounded reviewed integration workers, serial fallback,
+exact selection/completion evidence, fresh combined coverage and per-step timing.
+Mocked mount unit harnesses avoid real dependency/vault setup; history tests batch
+only filler and preserve real boundary/recovery assertions. No production UI,
+configuration/credential policy or gettext messages change. See
+[test performance](TEST_PERFORMANCE.md) and [verification](TESTING.md#test-runner-performance).
+Verification passed 2,246 quick tests, all 110 reviewed real parallel cases under
+coverage, 20 subsequent serial runner/native EN/DE cases, and an additional real
+worker-crash regression. Static/catalog/security and dependency audit checks passed.
+Phase 10 remains **Implementation complete — acceptance pending**; tooling
+verification does not itself establish release, package or screen-reader acceptance.
+
 ## Transfer help for automatic schedules — 2026-10-28
 
 Audit problem 5 is corrected: the reachable English/German transfer help now

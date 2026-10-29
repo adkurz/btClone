@@ -319,8 +319,8 @@ def mount_service(configs):
     return service, item, process
 
 
-def test_unknown_pending_and_failed_writes_retain_owned_process(configs):
-    service, item, process = mount_service(configs)
+def test_unknown_pending_and_failed_writes_retain_owned_process(unit_configs):
+    service, item, process = mount_service(unit_configs)
     with pytest.raises(OperationError, match="mount_writes"):
         service.stop(item.profile_id)
     process.call.side_effect = OperationError(Issue.RC)
@@ -333,8 +333,8 @@ def test_unknown_pending_and_failed_writes_retain_owned_process(configs):
     assert service.store.uncertain() == (item.profile_id,)
 
 
-def test_refresh_failure_does_not_invent_success(configs):
-    service, item, process = mount_service(configs)
+def test_refresh_failure_does_not_invent_success(unit_configs):
+    service, item, process = mount_service(unit_configs)
     assert service.refresh(item.profile_id).ready
     process.call.side_effect = lambda *args: {"result": {"": "private backend failure"}}
     with pytest.raises(OperationError, match="rc"):
@@ -346,15 +346,15 @@ def test_refresh_failure_does_not_invent_success(configs):
         service.refresh("missing")
 
 
-def test_force_and_unexpected_exit_preserve_recovery(configs):
-    service, item, process = mount_service(configs)
+def test_force_and_unexpected_exit_preserve_recovery(unit_configs):
+    service, item, process = mount_service(unit_configs)
     assert service.inspect(item.profile_id).writes.clear
     result = service.stop(item.profile_id, force=True)
     assert result.issue == Issue.MOUNT_RECOVERY and not service.active()
     assert not result.writes.clear and result.writes.cache_open is None
     process.dispose.assert_any_call(force=True)
     assert service.store.uncertain() == (item.profile_id,)
-    service, item, process = mount_service(configs)
+    service, item, process = mount_service(unit_configs)
     process.alive.return_value = False
     assert service.inspect(item.profile_id).state == MountState.FAILED
     assert not service.active() and item.profile_id in service.store.uncertain()
@@ -362,8 +362,10 @@ def test_force_and_unexpected_exit_preserve_recovery(configs):
     assert service.inspect(str(uuid4())).state == MountState.STOPPED
 
 
-def test_polling_unknown_pipe_failure_and_timeout_remain_visible(configs, monkeypatch):
-    service, item, process = mount_service(configs)
+def test_polling_unknown_pipe_failure_and_timeout_remain_visible(
+    unit_configs, monkeypatch
+):
+    service, item, process = mount_service(unit_configs)
     original = process.call.side_effect
     process.call.side_effect = lambda route, values=None: (
         (_ for _ in ()).throw(OperationError(Issue.RC))
@@ -383,8 +385,8 @@ def test_polling_unknown_pipe_failure_and_timeout_remain_visible(configs, monkey
     process.dispose.assert_not_called()
 
 
-def test_profile_source_ids_and_referenced_deletion(configs, monkeypatch):
-    service, item, process = mount_service(configs)
+def test_profile_source_ids_and_referenced_deletion(unit_configs, monkeypatch):
+    service, item, process = mount_service(unit_configs)
     assert service.configurations.remote_referenced(item.config_id, item.remote_id)
     monkeypatch.setattr(
         service.remotes,

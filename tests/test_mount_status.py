@@ -95,11 +95,11 @@ def test_handle_release_clears_stop_block_on_next_inspection(configs):
 
 @pytest.mark.parametrize("late_state", ["queued", "unknown", "rc_failure", "active"])
 def test_counters_are_rechecked_after_a_clear_handle_probe(
-    configs, monkeypatch, late_state
+    unit_configs, monkeypatch, late_state
 ):
     from btclone.domain.models import Issue, OperationError
 
-    service, item, process = mount_service(configs)
+    service, item, process = mount_service(unit_configs)
     original = process.call.side_effect
     probed = False
 

@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from history_helpers import seed_history
 from test_transfers import profile, run
 
 from btclone.domain.models import Issue, OperationError
@@ -56,7 +57,14 @@ def test_last_success_of_saved_profile_survives_unrelated_runs(workspace):
     store.save(other)
     completed = run(profile=p, state=TransferState.SUCCEEDED, preview=False)
     store.record(completed)
-    for _ in range(201):
+    seed_history(
+        store,
+        (
+            run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+            for _ in range(198)
+        ),
+    )
+    for _ in range(3):
         store.record(run(profile=other, state=TransferState.SUCCEEDED, preview=False))
     newest = store.history()
     assert len(newest) == 200 and completed not in newest
@@ -76,7 +84,14 @@ def test_old_profile_results_survive_pages_restart_rename_and_delete(workspace, 
         store.save(item)
     old = run(profile=p, state=state, preview=False, issue=Issue.TRANSFER_FAILED)
     store.record(old)
-    for _ in range(201):
+    seed_history(
+        store,
+        (
+            run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+            for _ in range(198)
+        ),
+    )
+    for _ in range(3):
         store.record(run(profile=other, state=TransferState.SUCCEEDED, preview=False))
     store = TransferStore(workspace)
     store.recover()
@@ -116,7 +131,14 @@ def test_startup_recovers_profile_results_older_than_newest_history_page(
     store.save(other)
     old = run(profile=p, state=state, preview=state == TransferState.REVIEW)
     store.record(old)
-    for _ in range(201):
+    seed_history(
+        store,
+        (
+            run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+            for _ in range(198)
+        ),
+    )
+    for _ in range(3):
         store.record(run(profile=other, state=TransferState.SUCCEEDED, preview=False))
     store = TransferStore(workspace)
     store.recover()
@@ -136,7 +158,14 @@ def test_newer_result_replaces_retention_of_old_clean_run(workspace):
     store.save(other)
     old = run(profile=p, state=TransferState.SUCCEEDED, preview=False)
     store.record(old)
-    for _ in range(201):
+    seed_history(
+        store,
+        (
+            run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+            for _ in range(198)
+        ),
+    )
+    for _ in range(3):
         store.record(run(profile=other, state=TransferState.SUCCEEDED, preview=False))
     failed = run(profile=p, state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED)
     store.record(failed)

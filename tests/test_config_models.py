@@ -25,7 +25,9 @@ def test_foreign_or_malformed_credential_namespaces_rejected(namespace):
         CredentialReference(str(uuid4()), str(uuid4()), namespace)
 
 
-@pytest.mark.parametrize("identity", ["not-a-uuid", str(uuid4()).upper()])
+@pytest.mark.parametrize(
+    "identity", ["not-a-uuid", str(uuid4()).upper()], ids=["malformed", "uppercase"]
+)
 def test_credential_identity_is_canonical_and_not_display_text(identity):
     with pytest.raises(ValueError):
         CredentialReference(identity, str(uuid4()))

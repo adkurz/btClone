@@ -18,9 +18,9 @@ from btclone.domain.mounts import MountState
 
 
 @pytest.fixture
-def unready_mount(configs, monkeypatch):
+def unready_mount(unit_configs, monkeypatch):
     """Use the real service/store/RC parser with a missing filesystem probe."""
-    service, profile, process = mount_service(configs)
+    service, profile, process = mount_service(unit_configs)
     process.context = SimpleNamespace(
         binding=SimpleNamespace(path=str(process.cache / "config"), observation="same")
     )

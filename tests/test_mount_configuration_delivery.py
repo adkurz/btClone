@@ -25,9 +25,9 @@ from btclone.ui.controller import Controller
 )
 @pytest.mark.parametrize("failure", [None, "reload", "continuation"])
 def test_final_stop_delivers_configuration_before_continuation_or_error(
-    configs, monkeypatch, state, failure
+    unit_configs, monkeypatch, state, failure
 ):
-    service, item, process = mount_service(configs)
+    service, item, process = mount_service(unit_configs)
     assert service.take_configuration_view() is None
     original_call = process.call.side_effect
 
@@ -98,9 +98,9 @@ def test_final_stop_delivers_configuration_before_continuation_or_error(
 
 @pytest.mark.parametrize("stop", ["blocked", "force", "another_active"])
 def test_nonfinal_or_unclean_stop_does_not_reload_configuration(
-    configs, monkeypatch, stop
+    unit_configs, monkeypatch, stop
 ):
-    service, item, process = mount_service(configs)
+    service, item, process = mount_service(unit_configs)
     reload = MagicMock()
     monkeypatch.setattr(service.configurations, "reload", reload)
     monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)

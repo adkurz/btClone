@@ -169,9 +169,9 @@ def test_real_manager_crash_resume_and_clean_restart(
     ],
 )
 def test_failed_resume_preserves_original_intent_and_cache(
-    configs, monkeypatch, failure
+    unit_configs, monkeypatch, failure
 ):
-    service, item, binding = arranged(configs, monkeypatch)
+    service, item, binding = arranged(unit_configs, monkeypatch)
     cache = service.store.path.parent / "mount-cache" / item.config_id / item.profile_id
     prepare_directory(cache.parent.parent)
     prepare_directory(cache.parent)
@@ -316,10 +316,12 @@ def test_deferred_resume_does_not_open_a_dialog_after_exit(monkeypatch):
     callback(value)  # No view/frame is accessed after the deferred shutdown.
 
 
-def test_clean_stop_survives_final_configuration_read_failure(configs, monkeypatch):
+def test_clean_stop_survives_final_configuration_read_failure(
+    unit_configs, monkeypatch
+):
     from test_mount_boundaries import mount_service
 
-    service, item, process = mount_service(configs)
+    service, item, process = mount_service(unit_configs)
     original_call = process.call.side_effect
 
     def call(route, values=None):

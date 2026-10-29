@@ -52,8 +52,8 @@ def test_missing_paths_never_authorize_clear_writes(stats, workspace):
         cache_paths(stats, workspace)
 
 
-def test_namespace_change_with_zero_counters_blocks_stop_and_retains_data(configs):
-    service, item, process = mount_service(configs)
+def test_namespace_change_with_zero_counters_blocks_stop_and_retains_data(unit_configs):
+    service, item, process = mount_service(unit_configs)
     marker = process.cache / "retained"
     marker.write_bytes(b"pending")
     assert service.inspect(item.profile_id).writes.clear
@@ -74,8 +74,10 @@ def test_namespace_change_with_zero_counters_blocks_stop_and_retains_data(config
     assert marker.read_bytes() == b"pending"
 
 
-def test_legacy_migration_preserves_runs_and_allows_normal_resume(configs, monkeypatch):
-    service, item, binding = arranged(configs, monkeypatch)
+def test_legacy_migration_preserves_runs_and_allows_normal_resume(
+    unit_configs, monkeypatch
+):
+    service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.launch(item.profile_id, item.target, "retained-cache")
     with service.store.connect() as connection:
         connection.execute("DROP TABLE run_identity")
