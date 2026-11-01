@@ -5,6 +5,12 @@ PIPE_TYPE_MESSAGE: int
 PIPE_READMODE_MESSAGE: int
 
 def CallNamedPipe(name: str, data: bytes, size: int, timeout: int) -> bytes: ...
+def SetNamedPipeHandleState(
+    handle: HANDLE, mode: int, count: None, timeout: None
+) -> None: ...
+def TransactNamedPipe(
+    handle: HANDLE, data: bytes, buffer: bytearray, overlapped: OVERLAPPED
+) -> tuple[int, bytearray]: ...
 def CreateNamedPipe(
     name: str,
     open_mode: int,

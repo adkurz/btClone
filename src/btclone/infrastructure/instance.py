@@ -19,6 +19,7 @@ import win32security
 import winerror
 
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.activation_pipe import exchange
 from btclone.infrastructure.paths import private_descriptor, user_sid
 
 
@@ -49,16 +50,8 @@ class SingleInstance:
         self.failed = threading.Event()
 
     def activate(self) -> bool:
-        deadline = time.monotonic() + 3
-        while time.monotonic() < deadline:
-            try:
-                result = win32pipe.CallNamedPipe(self.pipe_name, b"ACTIVATE", 16, 200)
-                return result == b"OK"
-            except pywintypes.error as exc:
-                if exc.winerror not in (2, 231, 121):
-                    return False
-                self.stop.wait(0.05)
-        return False
+        """Request a restore without waiting indefinitely for the primary UI."""
+        return exchange(self.pipe_name, b"ACTIVATE", self.stop) == b"OK"
 
     def listen(self, callback: Callable[[], None]) -> None:
         attributes = win32security.SECURITY_ATTRIBUTES()
@@ -97,8 +90,13 @@ class SingleInstance:
                     try:
                         connected = False
                         try:
-                            win32pipe.ConnectNamedPipe(pipe, pending)
-                            connected = wait_io(pending, time.monotonic() + 3600)
+                            status = win32pipe.ConnectNamedPipe(pipe, pending)
+                            # pywin32 returns ERROR_PIPE_CONNECTED rather than
+                            # raising when a client won the connect race. That
+                            # path does not signal this OVERLAPPED event.
+                            connected = status in (0, winerror.ERROR_PIPE_CONNECTED)
+                            if not connected:
+                                connected = wait_io(pending, time.monotonic() + 3600)
                         except pywintypes.error as exc:
                             if exc.winerror == winerror.ERROR_PIPE_CONNECTED:
                                 connected = True

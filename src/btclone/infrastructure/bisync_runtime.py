@@ -2,16 +2,47 @@
 
 import hashlib
 import json
+import threading
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferRun
+from btclone.infrastructure.owned_files import held_file
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.transfer_diagnostics import sanitize
 
 MAX_REPORT = 2 * 1024 * 1024
+
+
+def recovery_copies(directory: Path, cancel: threading.Event | None) -> None:
+    """Supply rclone's dry-run backup names without restoring actual listings.
+
+    Rclone redirects .lst to .lst-dry before looking for the corresponding -old
+    recovery pair. It copies current listings itself, but not those backups.
+    Hold each source against replacement/writes and create only disposable dry
+    leaves in the private work directory. A partial copy never starts a child;
+    the next preview retires it together with the other disposable dry files.
+    The caller pins the retained baseline before copying and rechecks it before
+    launch/review, so copying cannot silently approve a newer backup revision.
+    """
+    if any(directory.glob("*.lck")):
+        return
+    for source in directory.glob("*.lst-old"):
+        destination = source.with_name(source.name.removesuffix("-old") + "-dry-old")
+        with (
+            held_file(source),
+            source.open("rb") as reader,
+            destination.open("xb") as writer,
+        ):
+            while True:
+                if cancel is not None and cancel.is_set():
+                    raise OperationError(Issue.CANCELLED)
+                block = reader.read(65536)
+                if not block:
+                    break
+                writer.write(block)
 
 
 def baseline(directory: Path) -> tuple[tuple[str, str], ...]:

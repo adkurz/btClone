@@ -1,5 +1,74 @@
 # Verification
 
+## Bisync recovery preview correction
+
+The 2026-11-01 correction supplies private disposable dry recovery backups only
+for explicitly enabled recovery. The new real regression failed against the
+previous code (`FAILED` instead of `REVIEW`, 1 failed in 14.90s). Tests use all
+three source modes and both protection modes; plaintext cases reject keyring
+access. They cover absent current listings, preview refresh/dismissal, unchanged
+retained backups, changed review evidence and actual bidirectional recovery
+without resync. Negative cases cover absent/corrupt backup pairs, recovery not
+enabled, one missing current listing and a backup changed during preparation.
+File tests cover private copies, exclusive creation, cancellation before/during
+copy, stale-partial retirement, retained locks and hard-linked sources.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_recovery.py tests/test_bisync_integration.py tests/test_bisync_native.py
+git diff --check
+```
+
+The final command passed **2,331 quick tests** (including five new file-policy
+cases) and **33 selected real/native cases** (including eleven new recovery
+cases). Ruff lint/format, strict Pyright, rclone policy, validation/compilation of
+**855** German messages and Bandit (zero medium/high findings) passed. The real
+and native selection took 585.38 seconds. Evidence:
+`target/checks/2c71f3bda2dd4cf5b0528b051820b771`; console output:
+`target/bisync-recovery-final-check.log`. `git diff --check` also passed.
+No new UI or gettext text is introduced; native EN/DE review/options are covered.
+Full coverage/release gate, dependency audit, a fresh package, live cloud accounts
+and physical NVDA/JAWS/scaling/high-contrast acceptance were not rerun for this
+bounded correction. Audit problem 3 (check-only preview isolation) is separate.
+
+## Activation deadline correction
+
+The 2026-11-01 focused correction replaces the unbounded activation client
+transaction and handles the real pywin32 ERROR_PIPE_CONNECTED return path.
+Tests use isolated same-user/session pipe names and no production configuration,
+cloud data or credential entries. Real regressions cover a silent primary,
+cancellation, a client opened before ConnectNamedPipe, invalid/oversized replies,
+malformed requests and subsequent listener reuse. Fault tests retain native
+buffers when cancellation completion is delayed and prohibit further allocation
+until it is observed. Existing English/German desktop tests and actual hidden
+primary/quiet duplicate login/explicit secondary-start composition still pass.
+
+Executed with locked CPython 3.15.2, pywin32 and wxPython 4.3.2:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_activation_client.py tests/test_activation_boundaries.py tests/test_instance_errors.py tests/test_instance.py tests/test_desktop_native.py tests/test_login_entrypoint.py
+$env:COVERAGE_FILE = Join-Path $PWD 'target/activation-fix.coverage'
+uv run --locked pytest -q --cov=btclone.infrastructure.activation_pipe --cov=btclone.infrastructure.instance --cov-report=term-missing --cov-report=json:target/activation-fix-coverage.json tests/test_activation_client.py tests/test_activation_boundaries.py tests/test_instance_errors.py tests/test_instance.py
+git diff --check
+```
+
+The final quick gate passed **2,326 tests** and all **37 selected cases**, Ruff
+lint/format, strict Pyright, rclone policy, validation/compilation of **855**
+German messages and Bandit (zero medium/high findings). Evidence:
+`target/checks/85e795a3992f48158d2403db195cc945`, with console output in
+`target/activation-fix-final-check.log`. The selections overlap; do not sum them
+as distinct tests. The separate **33-test** focused coverage run passed and
+measured **79/80 statements** in activation_pipe.py and **100/101** in instance.py
+(98.75% and 99.01%). Its isolated coverage data/report does not replace the
+previous overall coverage evidence; output: `target/activation-fix-coverage.log`.
+
+The preceding audit's full gate hung in the old malformed-activation CallNamedPipe
+test and was stopped after stack capture. This focused verification fixes that
+client deadline and deterministically covers the listener's early-connect race;
+it does not claim a new complete full-gate result. Dependency audit, fresh package,
+physical NVDA/JAWS/scaling/high-contrast and release acceptance were not rerun.
+Existing same-user/session ACLs, focus restoration, selectable translated errors
+and plaintext-without-keyring startup behavior remain unchanged.
+
 ## Bisync
 
 The 2026-11-01 focused feature adds real Bisync to transfer profiles, preserving

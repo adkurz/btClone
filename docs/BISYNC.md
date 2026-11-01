@@ -73,6 +73,15 @@ recovery files and locks are never cleared as a repair. The worker fingerprints
 retained state before preview and refuses Start if it changed during review.
 This is a preflight check, not a lock against every independent writer.
 
+When **Recover** is explicitly enabled, a preview also creates private disposable
+dry-run copies of the retained `.lst-old` backups. This supplies rclone's dry-run
+recovery names without restoring or changing the actual comparison baseline.
+A valid pair can therefore be reviewed even when one or both current listings
+are missing. Missing/corrupt backups still fail; cancelling or refreshing does
+not authorize recovery. A changed retained backup revokes Start, and only the
+confirmed actual run performs recovery without resync. These copies follow the
+same session-lock and stale-dry-file policy above.
+
 Cancellation terminates only the owned process tree and waits for observed exit;
 completed changes cannot be undone. Rclone can retain a lock after forced
 termination. Inspect the recorded error and verify no other session is running

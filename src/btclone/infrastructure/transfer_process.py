@@ -21,6 +21,7 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.bisync_runtime import (
     BisyncPreview,
     baseline,
+    recovery_copies,
     work_directory,
 )
 from btclone.infrastructure.config_environment import (
@@ -197,6 +198,10 @@ class TransferProcess:
                 if isinstance(self.catalog, BisyncPreview):
                     self.catalog.directory = work
                     self.catalog.baseline = baseline(work)
+                    if self.run.profile.bisync.recover:
+                        recovery_copies(work, cancel)
+                        if baseline(work) != self.catalog.baseline:
+                            raise OperationError(Issue.TRANSFER_REVIEW)
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),

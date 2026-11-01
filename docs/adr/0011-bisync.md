@@ -44,6 +44,19 @@ are written by the scope key or preview evidence.
 The separate [Bisync safety specification](../BISYNC.md) covers initialization,
 conflicts, deletion guards, interruption recovery, backups and dry-run semantics.
 
+### Recovery preview correction — 2026-11-01
+
+For an explicitly enabled recovery preview, mirror retained `.lst-old` backups
+to disposable `.lst-dry-old` leaves after retiring stale dry files. Rclone 1.75.2
+switches to the dry listing names before looking for its recovery pair, but
+copies only current listings automatically. Leave validation and restoration to
+rclone; never populate actual `.lst` files or substitute resync to pass review.
+Pin the retained baseline before copying and recheck it before launch and Start,
+so newer backup data cannot silently become approved. Copies are exclusive,
+private, chunked and cancellable, with a held source identity. Partial copies
+cannot launch a child and are retired by the next preview. Existing session
+locks prevent dry-state retirement/seeding as before; locks are never removed.
+
 The existing TransferController retains a documented module-size exception for
 this bounded extension (444 nonblank lines). It remains the single GUI owner of
 the shared modal progress/review lifecycle, cancellation and deferred worker

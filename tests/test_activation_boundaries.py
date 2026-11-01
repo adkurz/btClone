@@ -28,9 +28,11 @@ def test_activation_failure_and_deadline_return_false(workspace, monkeypatch, fa
         calls.append(args)
         raise pywintypes.error(5 if fault == "fatal" else 2, "Pipe", "fixture")
 
-    monkeypatch.setattr(activation.win32pipe, "CallNamedPipe", call)
+    from btclone.infrastructure import activation_pipe
+
+    monkeypatch.setattr(activation_pipe.win32file, "CreateFile", call)
     ticks = iter((0, 0 if fault != "deadline" else 4, 4))
-    monkeypatch.setattr(activation.time, "monotonic", lambda: next(ticks))
+    monkeypatch.setattr(activation.time, "monotonic", lambda: next(ticks, 4))
     try:
         assert instance.activate() is False
         assert bool(calls) == (fault != "deadline")
@@ -43,6 +45,7 @@ def test_activation_failure_and_deadline_return_false(workspace, monkeypatch, fa
     [
         "connect",
         "connected_early",
+        "connected_immediately",
         "cancel_connect",
         "read",
         "cancel_read",
@@ -80,14 +83,15 @@ def test_listener_fault_closes_pipe_events_without_unauthorized_dispatch(
             return False
 
     def connect(*args):
-        if fault in {"connect", "connected_early"}:
-            raise pywintypes.error(
-                5 if fault == "connect" else winerror.ERROR_PIPE_CONNECTED,
-                "Connect",
-                "fixture",
-            )
+        if fault == "connect":
+            raise pywintypes.error(5, "Connect", "fixture")
+        if fault == "connected_early":
+            return winerror.ERROR_PIPE_CONNECTED
+        if fault == "connected_immediately":
+            return 0
         if fault == "cancel_connect":
             instance.stop.set()
+        return winerror.ERROR_IO_PENDING
 
     def read(pipe, buffer, pending):
         if fault == "read":

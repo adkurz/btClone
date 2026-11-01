@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-01 — Enable reviewed Bisync recovery from retained backups
+
+- Supply disposable dry-run copies of retained Bisync backup listings when
+  recovery is explicitly enabled, allowing a real preview before recovery
+  without selecting resync or restoring the actual baseline early.
+- Pin and recheck the retained backup revision before launch and Start;
+  preserve invalid/missing-state failures, cancellation and private-file checks.
+
+## 2026-11-01 — Bound second-instance activation
+
+- Bound pipe connection and the complete activation request/reply by a shared
+  three-second deadline, with cancellation and bounded native I/O cleanup.
+- Handle pywin32's returned already-connected status so an early client does
+  not leave the listener waiting for an event that will never be signalled.
+- Cover real silent peers, cancellation, early connections, malformed requests
+  and acknowledgements; keep same-user/session ACLs and existing EN/DE errors.
+
 ## 2026-11-01 — Add Bisync to transfer profiles
 
 - Add real bidirectional Bisync to profiles and schedules, with a separate

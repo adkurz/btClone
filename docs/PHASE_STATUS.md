@@ -1,5 +1,40 @@
 # Phase status
 
+## Bisync recovery preview correction — 2026-11-01
+
+Audit problem 2 is corrected: explicitly enabled Bisync recovery previews receive
+private disposable `.lst-dry-old` copies of retained `.lst-old` backups, matching
+the selected rclone's dry-run lookup. Actual recovery remains a separately
+reviewed execution, never an automatic resync. Retained backups are fingerprinted
+before copying and checked again before launch and Start. Chunked copying is
+cancellable and holds each source against writes/replacement; missing/corrupt
+backup pairs cannot grant a review. Existing lock handling remains unchanged.
+
+Verification passed **2,331 quick tests** and **33 selected real/native cases**,
+Ruff, strict Pyright, policy/catalog checks (855 German messages) and Bandit.
+See [Testing](TESTING.md#bisync-recovery-preview-correction).
+No configuration migration, credential/backend changes or new gettext messages.
+Phase 10 remains **Implementation complete — acceptance pending**; fresh package
+and physical screen-reader/release acceptance are separate.
+
+## Activation deadline correction — 2026-11-01
+
+Audit problem 1 is corrected: second-instance activation uses a bounded
+overlapped request/reply instead of CallNamedPipe's availability-only timeout.
+The listener also handles pywin32's returned already-connected status, including
+the deterministic early-client race that could strand the old listener.
+Pending client I/O is cancelled in its issuing thread; at most one delayed
+cancellation retains its native buffers, with further allocation blocked until
+completion. Same-user/session ACLs and existing accessible EN/DE errors remain.
+
+Verification passed 2,326 quick tests and all 37 selected pipe/desktop/real-start
+tests, including native EN/DE. A separate 33-test focused coverage run measured
+79/80 statements in activation_pipe.py and 100/101 in instance.py. See
+[verification](TESTING.md#activation-deadline-correction). No new gettext text,
+configuration migration, credential policy or external dependency changes.
+Phase 10 remains **Implementation complete — acceptance pending**; full-gate,
+fresh package and physical screen-reader/release acceptance were not rerun.
+
 ## Bisync transfer-profile extension — 2026-11-01
 
 User-authorized Bisync is implemented beyond the original ten-phase scope.

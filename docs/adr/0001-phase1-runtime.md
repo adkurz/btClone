@@ -86,6 +86,25 @@ manually invoked documented commands. No hosted workflow is required.
 Smoke/state-directory flags are documented isolated
 verification options; ordinary startup requires no fixtures/hidden-state edits.
 
+## Activation deadline correction — 2026-11-01
+
+CallNamedPipe's timeout bounds pipe availability, not the response transaction.
+Use an overlapped client handle and one TransactNamedPipe operation under a
+shared three-second monotonic deadline. Cancel pending I/O in its issuing thread
+and allow at most one second for observed cancellation before native cleanup.
+If cancellation completion is delayed, retain at most one native request and
+its buffers; reject new exchanges until its completion is observed. No blocking
+client reader or additional worker is introduced. Only the exact
+complete OK response authorizes successful activation; existing translated
+activation errors and the same-user/session/state-root namespace remain intact.
+
+pywin32 ConnectNamedPipe returns ERROR_PIPE_CONNECTED if the client connected
+before the server's call. Treat this and synchronous success as connected;
+wait on the OVERLAPPED event only for a pending connection. The already-connected
+case does not signal that event. Real deterministic early-connect and stalled
+response tests supplement the ordinary startup/activation tests. See
+[current verification](../TESTING.md#activation-deadline-correction).
+
 ## Validation
 
 Real Windows SQLite, rclone 1.75.1, WinFsp 2.1.25156.0, pipe activation, native
