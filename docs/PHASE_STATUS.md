@@ -1,5 +1,24 @@
 # Phase status
 
+## Bisync transfer-profile extension — 2026-11-01
+
+User-authorized Bisync is implemented beyond the original ten-phase scope.
+Profiles and ordinary schedules use real rclone defaults, with separate one-time
+resync, native dry-run review, conflict/deletion/recovery overrides and optional
+backups on both sides. Private comparison state survives restart/cancellation;
+stale dry listings and changed reviewed baselines cannot silently authorize work.
+Plaintext/keyring and encrypted scoped-helper policies remain intact.
+
+The final quick gate passed 2,316 tests and static/catalog/security checks;
+855 German messages validate/compile. The selected gate passed 74 real/native
+cases; subsequent local-root identity verification passed 83 Bisync cases and
+83 overlapping alias/configuration/namespace cases. Real source/protection,
+the final five-test native EN/DE rerun and existing transfer/schedule verification is detailed in
+[Testing](TESTING.md#bisync). See [usage/safety](BISYNC.md) and
+[ADR 0011](adr/0011-bisync.md). **Implementation complete — acceptance pending**:
+fresh package, physical screen-reader/scaling/high-contrast, live-account and
+clean-machine checks are unrun. Phase 10 release acceptance is unchanged.
+
 ## Local test performance — 2026-10-29
 
 The local gate now supports bounded reviewed integration workers, serial fallback,

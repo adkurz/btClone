@@ -67,7 +67,10 @@ def test_junctions_block_save_existing_preview_and_late_execution(
                 assert failure.issue == Issue.TRANSFER_INPUT and failure.finished_at
                 assert not service.active()
         service.save(profile)
-        service.preview(profile.profile_id)
+        service.preview(
+            profile.profile_id,
+            bisync_resync="default" if kind == TransferKind.BISYNC else "",
+        )
         review = wait(service)
         with junction(dst / "nested", outside):
             history = service.history()
@@ -84,7 +87,7 @@ def test_junctions_block_save_existing_preview_and_late_execution(
     # Normal copy/move/sync and same-filesystem backups remain real and usable.
     # Keep operations independent. The separately recorded matched-destination
     # move dry-run report defect predates R1; it is not changed by this fix.
-    for kind in TransferKind:
+    for kind in (TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC):
         clean_destination = root / ("clean-" + kind.value)
         clean_destination.mkdir()
         (clean_destination / "nested").mkdir()

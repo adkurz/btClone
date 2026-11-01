@@ -131,6 +131,7 @@ class TransfersPanel(wx.Panel):
                         TransferKind.COPY: self._("Copy"),
                         TransferKind.MOVE: self._("Move"),
                         TransferKind.SYNC: self._("One-way sync"),
+                        TransferKind.BISYNC: self._("Bisync"),
                     }[item.kind]
                     if isinstance(item, TransferProfile)
                     else run_state_text(item, self._)
@@ -160,7 +161,16 @@ class TransfersPanel(wx.Panel):
                     for column, metric in enumerate(
                         ("bytes", "total", "speed", "eta"), 3
                     ):
-                        value = getattr(run.metrics, metric) if run else None
+                        value = (
+                            getattr(run.metrics, metric)
+                            if run
+                            and not (
+                                run.preview
+                                and run.profile.kind == TransferKind.BISYNC
+                                and metric != "total"
+                            )
+                            else None
+                        )
                         display = (
                             self._("Unknown")
                             if value is None

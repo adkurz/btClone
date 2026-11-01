@@ -60,13 +60,13 @@ def run(**values):
         {"kind": "sync"},
         {"transfers": 0},
         {"transfers": True},
-        {"checkers": 33},
+        {"checkers": 2**63},
         {"checkers": "4"},
         {"bandwidth": -1},
         {"bandwidth": 1.5},
         {"max_delete": True},
         {"max_delete": -2},
-        {"max_delete": 1000001},
+        {"max_delete": 2**63},
         {"checksum": 1},
         {"includes": ("x",) * 101},
         {"excludes": ["x"]},
@@ -194,7 +194,10 @@ def test_default_transfer_delegates_tuning_to_rclone(kind, preview):
     ):
         assert flag not in args
     # Report safety is independent of user tuning: no automatic job replay.
-    assert args[args.index("--retries") + 1] == "1"
+    if kind == TransferKind.BISYNC:
+        assert "--retries" not in args and "--combined" not in args
+    else:
+        assert args[args.index("--retries") + 1] == "1"
 
 
 @pytest.mark.parametrize(

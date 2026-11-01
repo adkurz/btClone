@@ -14,10 +14,12 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
 from btclone.domain.transfers import (
     TransferDefaults,
+    TransferKind,
     TransferProfile,
     TransferRun,
     TransferState,
 )
+from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.transfer_defaults import parse_defaults
 from btclone.infrastructure.transfer_process import TransferProcess
@@ -55,7 +57,7 @@ class TransferService:
         self.store = TransferStore(configurations.repository.directory)
         self.store.recover()
         PreviewCatalog.cleanup(configurations.repository.directory)
-        self.preview_catalog: PreviewCatalog | None = None
+        self.preview_catalog: PreviewCatalog | BisyncPreview | None = None
         self.process: TransferProcess | None = None
         self.prepared: PreparedTransfer | None = None
         self.completed: TransferRun | None = None
@@ -71,7 +73,11 @@ class TransferService:
             or any(
                 p.config_id == config
                 and remote
-                in {e.remote_id for e in (p.source, p.destination, p.backup) if e}
+                in {
+                    e.remote_id
+                    for e in (p.source, p.destination, p.backup, p.source_backup)
+                    if e
+                }
                 for p in self.profiles()
             )
         )
@@ -153,7 +159,9 @@ class TransferService:
         self.store.delete(identity)
         self.review = None
 
-    def preview(self, identity: str, *, reset_cancel: bool = True) -> TransferRun:
+    def preview(
+        self, identity: str, *, reset_cancel: bool = True, bisync_resync: str = ""
+    ) -> TransferRun:
         self.idle()
         self.completed = None
         self.discard_preview()
@@ -168,7 +176,9 @@ class TransferService:
             except Exception as exc:
                 self._record_failure(profile, True, exc)
                 raise
-            return self._launch(profile, prepared, preview=True)
+            return self._launch(
+                profile, prepared, preview=True, bisync_resync=bisync_resync
+            )
         finally:
             self.launching = False
 
@@ -208,6 +218,8 @@ class TransferService:
                 profile = self.profile(run.profile.profile_id)
                 if profile != run.profile:
                     raise OperationError(Issue.TRANSFER_REVIEW)
+                if isinstance(self.preview_catalog, BisyncPreview):
+                    self.preview_catalog.verify_baseline()
                 prepared = revalidate(self.remotes, profile, previous, self.cancel)
             except Exception as exc:
                 if isinstance(exc, OperationError) and exc.issue in _REVIEW_CHANGES:
@@ -223,7 +235,11 @@ class TransferService:
                 raise
             self.discard_preview()
             return self._launch(
-                profile, prepared, preview=False, additions_only=additions_only
+                profile,
+                prepared,
+                preview=False,
+                additions_only=additions_only,
+                bisync_resync=run.bisync_resync,
             )
         finally:
             self.launching = False
@@ -235,6 +251,7 @@ class TransferService:
         *,
         preview: bool,
         additions_only: bool = False,
+        bisync_resync: str = "",
     ) -> TransferRun:
         if self.cancel.is_set() or self.configurations.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
@@ -248,15 +265,27 @@ class TransferService:
             destination=prepared.destination,
             config_path=prepared.context.binding.path,
             additions_only=additions_only,
+            bisync_resync=bisync_resync,
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(prepared.context, run, prepared.local_roots)
+        if profile.kind == TransferKind.BISYNC:
+            process.bisync_roots = prepared.bisync_roots
         self.process = process
         self.prepared = prepared
         try:
-            process.start(
-                prepared.source, prepared.destination, prepared.backup, self.cancel
-            )
+            if profile.kind == TransferKind.BISYNC:
+                process.start(
+                    prepared.source,
+                    prepared.destination,
+                    prepared.backup,
+                    self.cancel,
+                    source_backup=prepared.source_backup,
+                )
+            else:
+                process.start(
+                    prepared.source, prepared.destination, prepared.backup, self.cancel
+                )
         except Exception as exc:
             try:
                 self._record_failure(profile, preview, exc, process.run)
@@ -316,7 +345,7 @@ class TransferService:
     ) -> PreviewPage:
         """Expired catalogs remain readable; reading never grants start authority."""
         catalog = self.preview_catalog
-        if catalog is None or catalog.run_id != run_id:
+        if not isinstance(catalog, PreviewCatalog) or catalog.run_id != run_id:
             raise OperationError(Issue.TRANSFER_REVIEW)
         return catalog.page(query, offset)
 

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from btclone.domain.bisync import BisyncOptions
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import (
     Endpoint,
@@ -47,7 +48,16 @@ def profile_from(raw: dict[str, Any]) -> TransferProfile:
             k: v
             for k, v in raw.items()
             if k
-            not in {"source", "destination", "backup", "kind", "includes", "excludes"}
+            not in {
+                "source",
+                "destination",
+                "backup",
+                "kind",
+                "includes",
+                "excludes",
+                "bisync",
+                "source_backup",
+            }
         },
         source=Endpoint(**raw["source"]),
         destination=Endpoint(**raw["destination"]),
@@ -55,6 +65,10 @@ def profile_from(raw: dict[str, Any]) -> TransferProfile:
         kind=TransferKind(raw["kind"]),
         includes=tuple(raw["includes"]),
         excludes=tuple(raw["excludes"]),
+        bisync=BisyncOptions(**raw.get("bisync", {})),
+        source_backup=Endpoint(**raw["source_backup"])
+        if raw.get("source_backup")
+        else None,
     )
 
 

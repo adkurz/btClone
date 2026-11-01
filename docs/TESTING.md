@@ -1,5 +1,81 @@
 # Verification
 
+## Bisync
+
+The 2026-11-01 focused feature adds real Bisync to transfer profiles, preserving
+rclone behavior defaults and a separate one-time initialization/resync action.
+The [safety specification](BISYNC.md) and [ADR 0011](adr/0011-bisync.md) describe
+review, state isolation, conflict/deletion overrides, backups and recovery.
+
+Executed locally with CPython 3.15.2, wxPython 4.3.2 and the selected external
+rclone **1.75.2** (the executable's containing folder retains an older version
+name; the reported executable version is authoritative). All data/configuration
+tests use disposable roots and isolated credential namespaces. Plaintext source
+matrix cases fail if a credential backend is accessed.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+# Translate/review new messages, then validate/compile.
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_integration.py tests/test_bisync_native.py tests/test_transfers_integration.py tests/test_scheduling_integration.py tests/test_transfer_links_integration.py tests/test_transfer_config_target.py tests/test_transfers_native.py
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_integration.py tests/test_bisync_native.py tests/test_transfer_links_integration.py tests/test_transfer_config_target.py tests/test_transfers_native.py tests/test_scheduling_integration.py::test_without_automation_no_files_change
+uv run --locked pytest -q tests/test_bisync.py tests/test_bisync_integration.py --basetemp=target/pytest-bisync-scope-final
+uv run --locked pytest -q tests/test_bisync_integration.py::test_local_alias_repointing_never_reuses_the_old_baseline tests/test_transfer_configuration.py tests/test_transfer_namespace.py --basetemp=target/pytest-bisync-alias-identity-final
+uv run --locked pytest -q tests/test_bisync_native.py --basetemp=target/pytest-bisync-native-final --junitxml=target/bisync-native-final.xml
+git diff --check
+```
+
+Final quick checks passed **2,316 tests**, Ruff lint/format, strict Pyright,
+compatibility policy, validation/compilation of **855** German messages and Bandit
+with no medium/high findings. Evidence:
+`target/checks/2c0f3aff1bfa425a802e69c442c81b75`.
+The broader selected regression run passed 64 real transfer/schedule cases and
+found one incorrect newly expanded Bisync test fixture: changing its only
+baseline file correctly triggered rclone's all-files-changed guard. The test now
+retains an unchanged baseline file and keeps the production guard enabled.
+The remaining selected native/integration gate passed all **74 cases** (four
+reviewed parallel cases and 70 serial cases, including native EN/DE), plus its
+2,316 quick tests and static/catalog/security checks. Evidence:
+`target/checks/2ec4339e702b48acbc8b09e1f2c0ff7d`. This includes the corrected case
+and the existing local-link/configuration-target protection and native form,
+review, cancellation, focus and context-menu workflows. The final worker-only
+local-root binding correction then passed **83 tests** (66 Bisync unit and 17
+real Bisync cases). The stronger alias-repointing test with retained modification
+times and both protection modes, plus existing configuration/namespace unit
+regressions, passed another **83 tests**. These selections overlap; their totals
+are not added as unique coverage. Ruff and strict Pyright also passed after the
+local-root correction.
+The final native Bisync rerun passed **5 tests** in 51.45 seconds, including real
+EN/plaintext and DE/encrypted starts on the final local-root scope, selectable
+reports, cancellation, correction focus, wrapped German labels and preview-only
+statistics. JUnit evidence: `target/bisync-native-final.xml`. Final catalog,
+Ruff lint/format and `git diff --check` passed after these checks.
+
+New tests cover old/new profile/run decoding; every Bisync override and malformed
+options; native EN/DE labels, keyboard navigation and selectable reports; separate
+one-shot resync/review/cancel/start; actual source/protection initialization and
+two-way changes/deletions after restart; default conflicts keeping both versions;
+explicit resync preference; upstream deletion/all-files-changed guards and Force;
+changed filters; backups on both sides through aliases; state ACLs; invalid JSON;
+changed baseline revoking review; real cancellation without automatic resync; and
+scheduled initialization failure, pause/re-enable and ordinary automatic Bisync.
+Additional both-mode alias-repointing regressions bind the work scope to actual
+local source/destination trees while keeping backup selections out of that scope.
+
+Initial experiments also exposed stale rclone dry listings after a resync preview.
+Production now retires only disposable dry listings before fresh previews and
+the full source/protection matrix verifies an ordinary preview cannot bootstrap
+from them. Separate final alias/local backup checks passed both protection modes,
+and native report keyboard/state checks passed both languages.
+
+This is focused development evidence. The unchanged full coverage/dependency-
+audit gate, a fresh packaged build, physical NVDA/JAWS, scaling/high contrast,
+live-cloud-provider and clean-machine acceptance were not run for this extension.
+Phase 10 release acceptance remains unchanged.
+
 ## Test runner performance
 
 The current local runner and commands are described in

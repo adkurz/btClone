@@ -36,7 +36,10 @@ restart. Busy work defers this correction; login/event deduplication is unchange
 
 Enable **Run transfers automatically without confirmation** to run the saved
 profile unattended. This covers COPY with overwrites, MOVE with removal from the
-source, and SYNC with deletion of extra destination files. The editor shows the
+source, SYNC with deletion of extra destination files, and BISYNC with changes
+and deletions on both sides. Bisync initialization/resync is a separate manual
+one-time operation; schedules never choose it automatically. See [Bisync](BISYNC.md).
+The editor shows the
 saved profile and a short explanation of these effects. The option also permits
 execution while mounts run; avoid concurrent edits through mounts or other apps.
 Profile filters, backups and deletion limits still apply. Existing destination

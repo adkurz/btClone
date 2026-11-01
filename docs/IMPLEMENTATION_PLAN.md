@@ -6,6 +6,12 @@ gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
 **Document status:** implementation specification / authoritative project roadmap  
+**Bisync scope extension (2026-11-01):** explicitly authorized by the user in
+transfer profiles, using rclone defaults and the separate
+[Bisync safety specification](BISYNC.md) / [ADR 0011](adr/0011-bisync.md).
+This supersedes Bisync's deferred-P3 boundary below for this feature only;
+other P3 work and Phase 10 release acceptance remain separate.
+
 **Revised:** 2026-10-27 (rclone/WinFsp installation, updates and installer maintenance removed; dependency discovery and existing-rclone selection retained; first release remains version 1.0 after Phase 10)
 **Basis:** the user-supplied implementation plan dated 2026-10-08 and its 2026-10-13 revisions: ten complete phases, Windows Credential Manager through `keyring`, optional configuration encryption, and now direct use of existing configurations with default-path discovery delegated to rclone  
 **Primary platform:** Windows 11 x64 (Windows 11 24H2 is the initial test baseline)  

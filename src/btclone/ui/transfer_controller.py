@@ -10,6 +10,7 @@ from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, NotificationMode
 from btclone.domain.transfers import (
     TransferDefaults,
+    TransferKind,
     TransferProfile,
     TransferRun,
     TransferState,
@@ -63,6 +64,7 @@ class TransferController:
             "edit": self.edit,
             "delete": self.delete,
             "start": self.start,
+            "resync": self.resync,
             "cancel": self.cancel,
             "details": self.details,
             "schedule": self.scheduling.open,
@@ -131,6 +133,11 @@ class TransferController:
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
             "start": idle and ready and correct,
+            "resync": idle
+            and ready
+            and correct
+            and selected is not None
+            and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
@@ -325,7 +332,16 @@ class TransferController:
         self.view.status.set_text(run_state_text(run, self._))
         self.enable()
 
-    def start(self, event=None) -> None:
+    def resync(self, event=None) -> None:
+        from btclone.ui.bisync_options import choose_resync
+
+        profile = self.view.selected()
+        if profile and profile.kind == TransferKind.BISYNC:
+            mode = choose_resync(self.owner.frame, self._)
+            if mode:
+                self.start(bisync_resync=mode)
+
+    def start(self, event=None, *, bisync_resync="") -> None:
         """Prepare a fresh dry-run, then offer explicit review on the GUI thread."""
         profile = self.view.selected()
         if (
@@ -350,7 +366,11 @@ class TransferController:
         abandoned: TransferRun | None = None
         try:
             self.owner.submit(
-                lambda: self.service.preview(profile.profile_id, reset_cancel=False),
+                lambda: self.service.preview(
+                    profile.profile_id,
+                    reset_cancel=False,
+                    **({"bisync_resync": bisync_resync} if bisync_resync else {}),
+                ),
                 self.started,
                 "transfer",
                 failed=self.failed,

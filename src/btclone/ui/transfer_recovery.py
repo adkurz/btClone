@@ -138,6 +138,10 @@ class TransferRecovery:
             )
             + "\n\n"
             + ui._(
+                "Bisync synchronizes changes and deletions in both directions. Source is Path1 and destination is Path2. Initialize / resync Bisync performs a separate one-time baseline rebuild with a choice of winning version, followed by dry-run and review. Later manual and scheduled runs use ordinary Bisync. Missing listings, failures and interruptions never enable resync automatically. The Dry-run report tab contains rclone's sanitized report; directional counts and the one-way Planned changes list are unavailable for Bisync. Dry-run deletions may be apparent when a skipped copy would have created the file. Empty Bisync options preserve rclone defaults, including its deletion percentage, conflict handling and recovery policy. Force, recovery and conflict overrides are available in the profile. Optional version backups can be selected separately for each side. Private per-profile comparison state survives restart and profile deletion; changed paths or filters require a new baseline. After cancellation, rclone may retain a lock; verify that no job is running before using a deliberate lock-expiry override. Automatic schedules also authorize Bisync changes on both sides and pause on errors."
+            )
+            + "\n\n"
+            + ui._(
                 "The review includes Summary and Planned changes tabs. Ctrl+F opens the name/path search. Filter by action, item type or affected side; Name is the first column and Changes on identifies Source or Destination. Enter or Item details shows a selected entry. Directory grouping rows only mean Contains changes. Expired previews remain readable; Refresh preview creates a new dry-run and requires another explicit review. Incomplete lists cannot authorize a start."
             ),
         )

@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import wx
 
-from btclone.domain.transfers import TransferRun
+from btclone.domain.transfers import TransferKind, TransferRun
 
 
 class TransferPreviewDialog(wx.Dialog):
@@ -59,6 +59,13 @@ class TransferPreviewDialog(wx.Dialog):
 
     def update(self, run: TransferRun) -> None:
         _ = self._
+        if run.profile.kind == TransferKind.BISYNC:
+            text = _(
+                "Preparing the rclone Bisync dry-run report. Directional file counts are unavailable."
+            )
+            if self.metrics.GetValue() != text:
+                self.metrics.ChangeValue(text)
+            return
         text = _(
             "Checks: %(checks)s\nNew files: %(added)s\nDiffering files: %(changed)s\nDestination-only files: %(removed)s"
         ) % {

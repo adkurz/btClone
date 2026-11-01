@@ -1,0 +1,108 @@
+# Bisync transfer profiles
+
+Choose **Bisync (bidirectional synchronization)** in a transfer profile. Source
+means rclone Path1; destination means Path2. Both sides can receive copies,
+overwrites, renames and deletions. The same source/configuration UUID, remote
+UUID, transport trust, local-tree protection and encrypted/plaintext launch rules
+as other transfers apply. WinFsp is not required.
+
+For the first run, choose **Transfer > Initialize / resync Bisync** (also in the
+profile context menu, including Shift+F10/Menu). Choose the version preference,
+then read the summary and **Dry-run report** before explicitly starting. The
+default preference delegates to rclone; currently resync prefers Path1. Resync
+merges the trees and rebuilds the baseline; it can resurrect deleted files.
+It is a one-time property of that reviewed run, never a saved recurring option.
+Cancel starts nothing. Refreshing a resync preview preserves its selected mode.
+
+Use ordinary **Review and start** for subsequent runs. Schedules support ordinary
+Bisync with the existing explicit automatic-execution consent. They never run
+an initialization/resync automatically. Missing state, errors or interruption
+pause the schedule; review the error, recover deliberately and re-enable it.
+
+## Defaults and overrides
+
+Empty Bisync options are omitted from the command. btClone does not add a
+recommended Bisync preset or turn on Force, recovery, access tests, empty
+directories or automatic conflict resolution. Comparison, conflict handling,
+listing checks, deletion protection, lock expiry and retries use the selected
+rclone's defaults. In the tested rclone 1.75.2 these include size/modtime
+comparison, preservation of both conflicting versions, final listing checks,
+a 50-percent deletion guard and locks that never expire automatically.
+These are rclone defaults, not hard-coded btClone fallback values.
+
+The Bisync percentage input is separate from one-way sync's file-count limit.
+Leave it empty for the rclone default or explicitly select 0 through 100 percent.
+Force is available when you deliberately want to override rclone's deletion and
+all-files-changed checks. All supported conflict winners, loser actions, suffixes,
+comparison modes, listing-check modes, recovery/access/hash/empty-directory
+switches and lock expiry are exposed as typed options. Invalid combinations or
+durations are reported by rclone, not silently corrected by btClone.
+The former small transfer/checker concurrency ceilings are removed; positive
+signed-64-bit values are accepted, retaining native numeric validation.
+Bisync has no additional btClone whole-job duration limit; rclone's request
+timeouts and explicit user cancellation still apply.
+
+The existing version-backup directory is Path2's `--backup-dir2`. Bisync also
+offers a separate Path1 directory using `--backup-dir1`. Each must use its side's
+filesystem and remain disjoint from both transfer trees and the other backup.
+Actual runs place versions below their run UUID; backups are off by default.
+Different remote selections can refer to the same filesystem through aliases;
+rclone validates backup filesystem compatibility rather than btClone requiring
+equal endpoint UUIDs. The existing overlap and protected-path checks still run.
+
+## Comparison state and recovery
+
+btClone stores rclone's durable comparison files in private application state,
+isolated by configuration/profile UUID and endpoint/filter/comparison scope.
+This `--workdir` routing prevents distinct profiles/configurations from sharing
+baselines and protects listing filenames; it does not alter Bisync algorithms.
+Existing standalone rclone work directories are not imported or modified.
+State survives restart, cancellation and profile deletion. Changed endpoint
+paths or filters get a distinct scope and therefore require deliberate resync;
+effective local source/destination roots are included, so repointing a local
+alias or changing relative-path context cannot reuse another tree's listings.
+State in the previous scope is preserved. If an existing remote definition is
+repointed to different underlying data, review it and initialize a fresh baseline
+before treating it as the old tree, as with standalone rclone.
+
+Before each preview, only disposable `*.lst-dry*` files from previous previews
+are retired, and not when a session lock is present. This avoids a real rclone
+edge case: a resync preview can leave dry listings that make a later ordinary
+preview appear initialized despite absent actual listings. Real `.lst` files,
+recovery files and locks are never cleared as a repair. The worker fingerprints
+retained state before preview and refuses Start if it changed during review.
+This is a preflight check, not a lock against every independent writer.
+
+Cancellation terminates only the owned process tree and waits for observed exit;
+completed changes cannot be undone. Rclone can retain a lock after forced
+termination. Inspect the recorded error and verify no other session is running
+before deliberately using rclone's lock-expiry option (for example `2m`).
+Recovery/resilient flags remain opt-in. btClone never deletes a lock, automatically
+selects resync, blindly restarts uncertain work or discards recovery evidence.
+
+## Review and accessibility
+
+Rclone Bisync has no `--combined` logger. Its native selectable **Dry-run report**
+therefore replaces the directional Planned changes table. The report uses actual
+rclone JSON message/object fields with existing sensitive-value redaction;
+upstream English messages retain their original language. No artificial zero
+counts or inferred action directions are displayed. A successful rclone dry-run,
+fresh source/executable/profile validation and explicit manual consent authorize
+Start; an unrelated one-way catalog is never used as Bisync evidence.
+
+Read proposed deletions carefully: a skipped dry-run copy can cause a later
+apparent deletion that would not occur in the real operation. A preview remains
+an estimate; stop other writers to the same trees. Measured statistics stay scoped
+to the owned job. The report is session-only and bounded to 2 MiB of display text;
+visible truncation limits memory, not file counts or the transfer. Error history
+keeps only the existing bounded redacted diagnostics, never complete reports.
+Summary, keyboard actions, default Cancel and focus restoration remain native.
+All btClone labels and explanations are available in English and German.
+
+Manual packaged NVDA/JAWS, high-contrast/scaling and live cloud-account acceptance
+are separate from automated/native development tests. See [testing](TESTING.md#bisync).
+
+Upstream contracts: [Bisync manual](https://rclone.org/bisync/),
+[command options](https://rclone.org/commands/rclone_bisync/),
+[selected-version defaults](https://github.com/rclone/rclone/blob/v1.75.2/cmd/bisync/cmd.go),
+[dry listing handling](https://github.com/rclone/rclone/blob/v1.75.2/cmd/bisync/operations.go).

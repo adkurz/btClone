@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-01 — Add Bisync to transfer profiles
+
+- Add real bidirectional Bisync to profiles and schedules, with a separate
+  one-time initialize/resync action, preference selection, dry-run and review.
+- Delegate Bisync defaults to rclone; expose conflicts, percent deletion guards,
+  Force, recovery, access/hash/empty-directory options and backups on either side.
+  Remove the former small numeric transfer/checker ceilings.
+- Preserve private scoped comparison/recovery state across restart and
+  cancellation. Reject changed reviewed state and retire only disposable dry
+  listings to avoid apparent initialization after a resync preview.
+- Provide a native selectable sanitized Bisync report with honest unavailable
+  directional counts, English/German text and unchanged credential protection.
+  Never automatically resync missing/failed/interrupted sessions.
+
 ## 2026-10-29 — Accelerate local test execution with complete evidence
 
 - Run explicitly reviewed independent integration workflows with three bounded

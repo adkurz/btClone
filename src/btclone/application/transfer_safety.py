@@ -13,7 +13,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import remote_name
 from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
-from btclone.domain.transfers import Endpoint, TransferProfile
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.transfer_local import (
     local_root,
@@ -32,6 +32,8 @@ class PreparedTransfer:
     configuration: LiveConfiguration | None = field(
         default=None, compare=False, repr=False
     )
+    source_backup: str = ""
+    bisync_roots: tuple[str, ...] = ()
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
@@ -135,10 +137,18 @@ def prepare(
         return name + ":" + endpoint.path, remote_path(terminal, suffix), transformed
 
     source, destination = endpoint(profile.source), endpoint(profile.destination)
+    # A local alias may keep its remote UUID/name while being repointed. Bind
+    # retained Bisync listings to the effective data trees, excluding backups.
+    bisync_roots = tuple(local_roots) if profile.kind == TransferKind.BISYNC else ()
     backup = endpoint(profile.backup) if profile.backup else None
+    source_backup = endpoint(profile.source_backup) if profile.source_backup else None
     pairs = [(source, destination)]
     if backup:
         pairs.extend(((source, backup), (destination, backup)))
+    if source_backup:
+        pairs.extend(((source, source_backup), (destination, source_backup)))
+        if backup:
+            pairs.append((backup, source_backup))
     for a, b in pairs:
         if a[1].conflicts(b[1]):
             raise OperationError(Issue.TRANSFER_INPUT)
@@ -160,6 +170,8 @@ def prepare(
         backup[0] if backup else "",
         tuple(dict.fromkeys(local_roots)),
         LiveConfiguration.capture(binding, definitions, tuple(sorted(names))),
+        source_backup[0] if source_backup else "",
+        bisync_roots,
     )
 
 

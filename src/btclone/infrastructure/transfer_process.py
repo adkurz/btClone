@@ -18,6 +18,11 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
+from btclone.infrastructure.bisync_runtime import (
+    BisyncPreview,
+    baseline,
+    work_directory,
+)
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -59,7 +64,12 @@ def metrics(raw: dict[str, Any]) -> TransferMetrics:
 
 
 def arguments(
-    run: TransferRun, source: str, destination: str, backup: str
+    run: TransferRun,
+    source: str,
+    destination: str,
+    backup: str,
+    *,
+    source_backup: str = "",
 ) -> list[str]:
     """Only typed options; never accept a user-supplied command or backend override."""
     p = run.profile
@@ -67,8 +77,6 @@ def arguments(
         p.kind.value,
         source,
         destination,
-        "--combined",
-        "-",
         "--use-json-log",
         "--stats",
         "1s",
@@ -76,9 +84,17 @@ def arguments(
         "NOTICE",
         "--log-level",
         "NOTICE",
-        "--retries",
-        "1",
     ]
+    if p.kind == TransferKind.BISYNC:
+        result += p.bisync.arguments()
+        if run.bisync_resync:
+            result.append("--resync")
+            if run.bisync_resync != "default":
+                result += ["--resync-mode", run.bisync_resync]
+        if source_backup:
+            result += ["--backup-dir1", source_backup.rstrip("/\\") + "/" + run.run_id]
+    else:
+        result += ["--combined", "-", "--retries", "1"]
     # High-level replay duplicates combined reports and would bypass fresh review.
     # All tuning options are omitted unless the user explicitly saved a value.
     for flag, value in (("--transfers", p.transfers), ("--checkers", p.checkers)):
@@ -104,7 +120,10 @@ def arguments(
         result.append("--checksum=false")
     if backup:
         # A distinct directory for every actual run retains previous versions.
-        result += ["--backup-dir", backup.rstrip("/\\") + "/" + run.run_id]
+        result += [
+            "--backup-dir2" if p.kind == TransferKind.BISYNC else "--backup-dir",
+            backup.rstrip("/\\") + "/" + run.run_id,
+        ]
     for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
         for pattern in patterns:
             result += [flag, pattern]
@@ -127,6 +146,7 @@ class TransferProcess:
     ) -> None:
         self.context, self.run = context, run
         self.local_roots = local_roots
+        self.bisync_roots: tuple[str, ...] = ()
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
@@ -134,10 +154,16 @@ class TransferProcess:
         self.issue = Issue.NONE
         self.cancelled = False
         self.started = time.monotonic()
-        self.catalog: PreviewCatalog | None = None
+        self.catalog: PreviewCatalog | BisyncPreview | None = None
 
     def start(
-        self, source: str, destination: str, backup: str, cancel: threading.Event
+        self,
+        source: str,
+        destination: str,
+        backup: str,
+        cancel: threading.Event,
+        *,
+        source_backup: str = "",
     ) -> None:
         with verified_executable(self.context, cancel) as executable:
             if cancel.is_set():
@@ -149,13 +175,32 @@ class TransferProcess:
             ):
                 raise OperationError(Issue.CONFIG_CONFLICT)
             if self.run.preview:
-                self.catalog = PreviewCatalog(
-                    Path(self.context.state_directory), self.run.run_id
+                self.catalog = (
+                    BisyncPreview(self.run.run_id)
+                    if self.run.profile.kind == TransferKind.BISYNC
+                    else PreviewCatalog(
+                        Path(self.context.state_directory), self.run.run_id
+                    )
                 )
+            options = arguments(
+                self.run, source, destination, backup, source_backup=source_backup
+            )
+            if self.run.profile.kind == TransferKind.BISYNC:
+                work = work_directory(
+                    Path(self.context.state_directory),
+                    self.run,
+                    source,
+                    destination,
+                    local_roots=self.bisync_roots,
+                )
+                options += ["--workdir", str(work)]
+                if isinstance(self.catalog, BisyncPreview):
+                    self.catalog.directory = work
+                    self.catalog.baseline = baseline(work)
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),
-                    *arguments(self.run, source, destination, backup),
+                    *options,
                     *config_arguments(
                         Path(self.context.binding.path),
                         self.context.binding.credential,
@@ -209,7 +254,12 @@ class TransferProcess:
                     # Continue draining while the worker stops the owned child.
                     continue
                 with self.lock:
-                    if report:
+                    if report and self.run.profile.kind == TransferKind.BISYNC:
+                        # Bisync has no stdout report. Drain unexpected output
+                        # without interpreting it as one-way comparison evidence.
+                        if line.strip():
+                            self.issue = Issue.TRANSFER_FAILED
+                    elif report:
                         key = {
                             b"+ ": "added",
                             b"* ": "changed",
@@ -224,7 +274,7 @@ class TransferProcess:
                                 self.run,
                                 **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
                             )
-                            if self.catalog:
+                            if isinstance(self.catalog, PreviewCatalog):
                                 try:
                                     file_report(
                                         self.catalog, self.run.profile.kind, line
@@ -235,6 +285,11 @@ class TransferProcess:
                     else:
                         try:
                             raw = json.loads(line)
+                            if (
+                                self.run.profile.kind == TransferKind.BISYNC
+                                and not isinstance(raw, dict)
+                            ):
+                                self.issue = Issue.TRANSFER_FAILED
                             if isinstance(raw, dict) and isinstance(
                                 cast(dict[str, Any], raw).get("stats"), dict
                             ):
@@ -244,7 +299,9 @@ class TransferProcess:
                                 )
                             if isinstance(raw, dict):
                                 entry = cast(dict[str, Any], raw)
-                                if self.catalog:
+                                if isinstance(self.catalog, BisyncPreview):
+                                    self.catalog.add(entry)
+                                elif self.catalog:
                                     try:
                                         directory_report(
                                             self.catalog, self.run.profile.kind, entry
@@ -267,6 +324,8 @@ class TransferProcess:
                                         obj if isinstance(obj, str) else "",
                                     )
                         except ValueError, TypeError, OverflowError, RecursionError:
+                            if self.run.profile.kind == TransferKind.BISYNC:
+                                self.issue = Issue.TRANSFER_FAILED
                             # Early startup failures can precede JSON logging.
                             # Apply the same redaction; never store raw stderr.
                             self.run = retain_unstructured(
@@ -287,7 +346,13 @@ class TransferProcess:
         process = self.process
         if process is None:
             raise OperationError(Issue.TRANSFER_FAILED)
-        if self.issue != Issue.NONE or time.monotonic() - self.started > 86400:
+        # Bisync keeps rclone's unlimited whole-job duration. Request timeouts,
+        # bounded pipe reads and explicit cancellation still apply.
+        expired = (
+            self.run.profile.kind != TransferKind.BISYNC
+            and time.monotonic() - self.started > 86400
+        )
+        if self.issue != Issue.NONE or expired:
             if self.issue == Issue.NONE:
                 self.issue = Issue.TIMEOUT
             if self.tree:

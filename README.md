@@ -46,6 +46,11 @@ detection and selection of existing rclone executables. See [scheduling and port
 and [current candidate verification](docs/PHASE10_VALIDATION.md). **1.0.0rc1** is a
 candidate; final packaged release acceptance remains a separate requirement.
 
+The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
+schedules, preserving rclone behavior defaults with a separate one-time
+initialize/resync action. See the [Bisync safety and usage guide](docs/BISYNC.md)
+and [focused verification](docs/TESTING.md#bisync).
+
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
 Application directories, credentials and Windows process identities use btClone.

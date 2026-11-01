@@ -75,7 +75,9 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize(
+    "kind", [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
+)
 def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind):
     translation = Translation(language)
     _ = translation.gettext

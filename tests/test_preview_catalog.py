@@ -37,7 +37,9 @@ def catalog(workspace):
     value.close()
 
 
-@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize(
+    "kind", [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
+)
 def test_report_actions_have_independent_sides_and_no_copy_deletions(catalog, kind):
     for line in (
         b"+ folder/new.txt\n",

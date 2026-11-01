@@ -62,7 +62,10 @@ def review_and_start(
         if result is False:
             discard_review(controller, run)
     if result is None:
-        wx.CallAfter(controller.start)
+        wx.CallAfter(
+            controller.start,
+            **({"bisync_resync": run.bisync_resync} if run.bisync_resync else {}),
+        )
     elif result:
         start_reviewed(controller, run)
 

@@ -1,7 +1,10 @@
 # Transfers
 
+For initialization, two-way deletion/conflict rules, recovery and defaults, see
+the [Bisync safety and usage guide](BISYNC.md).
+
 Open **Transfers** and choose **Transfer > Add transfer**. Choose Copy, Move or
-One-way sync, an absolute local source/destination or an existing named remote,
+One-way sync or Bisync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. In the editor, `/test` and
 `test` both select its `test` directory; `/` or an empty remote directory selects

@@ -5,6 +5,8 @@ import time
 import wx
 
 from btclone.domain.models import OperationError
+from btclone.domain.transfers import TransferKind
+from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.ui.preview_browser import PreviewBrowser
 
 
@@ -45,8 +47,42 @@ class TransferReviewDialog(wx.Dialog):
         summary_layout.Add(self.summary, 1, wx.EXPAND | wx.ALL, 8)
         summary.SetSizer(summary_layout)
         self.notebook.AddPage(summary, _("Summary"))
-        self.browser = PreviewBrowser(self.notebook, controller, run)
-        self.notebook.AddPage(self.browser, _("Planned changes"))
+        self.browser = None
+        self.report = None
+        if run.profile.kind == TransferKind.BISYNC:
+            panel = wx.Panel(self.notebook)
+            report_layout = wx.BoxSizer(wx.VERTICAL)
+            report_layout.Add(
+                wx.StaticText(
+                    panel,
+                    label=_(
+                        "rclone Bisync dry-run report (sensitive details removed; original language)"
+                    ),
+                ),
+                0,
+                wx.ALL,
+                8,
+            )
+            catalog = controller.service.preview_catalog
+            self.report = catalog if isinstance(catalog, BisyncPreview) else None
+            text = (
+                self.report.text
+                if self.report
+                else _("No detailed rclone error was recorded for this run.")
+            )
+            if self.report and self.report.truncated:
+                text += "\n\n" + _(
+                    "The displayed Bisync report was shortened. This does not limit the transfer; review both directories and the settings before starting."
+                )
+            field = wx.TextCtrl(
+                panel, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL
+            )
+            report_layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+            panel.SetSizer(report_layout)
+            self.notebook.AddPage(panel, _("Dry-run report"))
+        else:
+            self.browser = PreviewBrowser(self.notebook, controller, run)
+            self.notebook.AddPage(self.browser, _("Planned changes"))
         layout.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.refresh = wx.Button(self, wx.ID_APPLY, label=_("&Refresh preview"))
@@ -85,12 +121,34 @@ class TransferReviewDialog(wx.Dialog):
             and review
             and review[0].run_id == self.run.run_id
             and time.monotonic() < self.expires
-            and not self.browser.error
-            and self.browser.ready
+            and (
+                (
+                    self.browser is not None
+                    and not self.browser.error
+                    and self.browser.ready
+                )
+                or (
+                    self.report is not None
+                    and self.report.run_id == self.run.run_id
+                    and self.report.complete
+                    and not self.report.closed
+                )
+            )
         )
 
     def update(self, event=None) -> None:
-        if not self.reviewable or self.browser.error:
+        if (
+            not self.reviewable
+            or (self.browser is not None and self.browser.error)
+            or (
+                self.browser is None
+                and (
+                    self.report is None
+                    or not self.report.complete
+                    or self.report.closed
+                )
+            )
+        ):
             message = self._(
                 "This preview cannot authorize a start. Review the summary and create a new preview after correcting the reported problem."
             )
@@ -120,7 +178,11 @@ class TransferReviewDialog(wx.Dialog):
             self.EndModal(wx.ID_APPLY)
 
     def key(self, event) -> None:
-        if event.ControlDown() and event.GetKeyCode() == ord("F"):
+        if (
+            self.browser is not None
+            and event.ControlDown()
+            and event.GetKeyCode() == ord("F")
+        ):
             self.notebook.SetSelection(1)
             self.browser.search.SetFocus()
         else:
@@ -129,4 +191,5 @@ class TransferReviewDialog(wx.Dialog):
     def stop(self) -> None:
         self.alive = False
         self.timer.Stop()
-        self.browser.stop()
+        if self.browser:
+            self.browser.stop()

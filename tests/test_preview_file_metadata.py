@@ -15,7 +15,9 @@ from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.preview_report import directory_report, file_report
 
 
-@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize(
+    "kind", [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
+)
 @pytest.mark.parametrize("operation", ["update modification time", "set metadata"])
 @pytest.mark.parametrize("evidence_first", [False, True])
 def test_matched_file_property_changes_are_visible(

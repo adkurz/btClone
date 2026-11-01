@@ -171,6 +171,14 @@ def test_without_automation_no_files_change(configs, monkeypatch, kind):
     )
     profile = replace(schedule.profile, kind=kind)
     service.save(profile)
+    if kind == TransferKind.BISYNC:
+        # Keep an unchanged baseline item so rclone's own all-files-changed
+        # safeguard does not intentionally abort this review-only scenario.
+        (src / "unchanged.txt").write_bytes(b"retained baseline")
+        service.preview(profile.profile_id, bisync_resync="default")
+        review = wait(service)
+        service.execute(review.run_id, confirmed=True)
+        assert wait(service).state == TransferState.SUCCEEDED
     scheduler.save(replace(schedule, profile=profile, automatic_run=False), NOW)
     (dst / "extra.txt").write_bytes(b"retain without consent")
     (dst / "new.txt").write_bytes(b"retain existing content")

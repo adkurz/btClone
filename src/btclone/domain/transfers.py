@@ -7,6 +7,7 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from uuid import UUID, uuid4
 
+from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
 from btclone.domain.models import Issue, OperationError
 
 MAX_DIAGNOSTICS = 12
@@ -18,6 +19,7 @@ class TransferKind(StrEnum):
     COPY = "copy"
     MOVE = "move"
     SYNC = "sync"
+    BISYNC = "bisync"
 
 
 class TransferState(StrEnum):
@@ -91,10 +93,10 @@ class TransferDefaults:
 
     def __post_init__(self) -> None:
         for value, minimum, maximum in (
-            (self.bandwidth, 0, 10**12),
-            (self.transfers, 1, 16),
-            (self.checkers, 1, 32),
-            (self.max_delete, -1, 1000000),
+            (self.bandwidth, 0, 2**63 - 1),
+            (self.transfers, 1, 2**63 - 1),
+            (self.checkers, 1, 2**63 - 1),
+            (self.max_delete, -1, 2**63 - 1),
         ):
             if type(value) is not int or not minimum <= value <= maximum:
                 raise ValueError("Unsupported rclone transfer default")
@@ -119,6 +121,8 @@ class TransferProfile:
     max_delete: int | None = None  # Minus one is unlimited; zero blocks deletions.
     checksum: bool = False
     backup: Endpoint | None = None
+    bisync: BisyncOptions = field(default_factory=BisyncOptions)
+    source_backup: Endpoint | None = None
 
     def __post_init__(self) -> None:
         identity(self.profile_id)
@@ -127,10 +131,10 @@ class TransferProfile:
         if type(self.kind) is not TransferKind or self.source == self.destination:
             raise ValueError("Invalid transfer operation")
         for value, minimum, maximum in (
-            (self.bandwidth, 0, 10**12),
-            (self.transfers, 1, 16),
-            (self.checkers, 1, 32),
-            (self.max_delete, -1, 1000000),
+            (self.bandwidth, 0, 2**63 - 1),
+            (self.transfers, 1, 2**63 - 1),
+            (self.checkers, 1, 2**63 - 1),
+            (self.max_delete, -1, 2**63 - 1),
         ):
             if value is not None and (
                 type(value) is not int or not minimum <= value <= maximum
@@ -143,8 +147,16 @@ class TransferProfile:
                 raise ValueError("Too many filters")
             for pattern in patterns:
                 text(pattern, 1024)
-        if self.backup and self.backup.remote_id != self.destination.remote_id:
+        if (
+            self.backup
+            and self.kind != TransferKind.BISYNC
+            and self.backup.remote_id != self.destination.remote_id
+        ):
             raise ValueError("Backup must use the destination filesystem")
+        if type(self.bisync) is not BisyncOptions:
+            raise ValueError("Invalid Bisync settings")
+        if self.source_backup and self.kind != TransferKind.BISYNC:
+            raise ValueError("Source backups require Bisync")
 
     @classmethod
     def new(
@@ -211,9 +223,19 @@ class TransferRun:
     diagnostics: tuple[str, ...] = ()
     diagnostics_truncated: bool = False
     additions_only: bool = False
+    # One reviewed run only. Never save initialization as a recurring profile flag.
+    bisync_resync: str = ""
 
     def __post_init__(self) -> None:
         identity(self.run_id)
+        if type(self.bisync_resync) is not str or (
+            self.bisync_resync
+            and (
+                self.profile.kind != TransferKind.BISYNC
+                or self.bisync_resync not in RESYNC_MODES
+            )
+        ):
+            raise ValueError("Invalid Bisync resync request")
         if (
             type(self.diagnostics) is not tuple
             or len(self.diagnostics) > MAX_DIAGNOSTICS

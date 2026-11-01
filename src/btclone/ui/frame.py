@@ -53,6 +53,7 @@ class MainFrame(wx.Frame):
             "edit": _("&Edit..."),
             "delete": _("&Remove..."),
             "start": _("Review and &start..."),
+            "resync": _("&Initialize / resync Bisync..."),
             "cancel": _("&Cancel transfer"),
             "details": _("Transfer &details..."),
             "schedule": _("Sc&hedule..."),

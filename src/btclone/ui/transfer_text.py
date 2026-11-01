@@ -52,6 +52,7 @@ def operation_text(kind: TransferKind, _: Callable[[str], str]) -> str:
         TransferKind.COPY: _("Copy"),
         TransferKind.MOVE: _("Move"),
         TransferKind.SYNC: _("One-way sync"),
+        TransferKind.BISYNC: _("Bisync"),
     }[kind]
 
 
@@ -85,7 +86,7 @@ def settings_text(
         backup = p.backup.path
         if p.backup.remote_id:
             backup = _("On the destination remote: %(path)s") % {"path": backup or "/"}
-    return _(
+    result = _(
         "Included files: %(includes)s\nExcluded files: %(excludes)s\nBandwidth: %(bandwidth)s\nParallel transfers: %(transfers)s; checks: %(checkers)s\nCompare checksums: %(checksum)s\nVersion backups: %(backup)s"
     ) % {
         "includes": "\n".join(p.includes) or _("All files"),
@@ -96,6 +97,26 @@ def settings_text(
         "checksum": _("Yes") if p.checksum else _("No"),
         "backup": backup,
     }
+    if p.kind == TransferKind.BISYNC:
+        result += "\n\n" + _(
+            "Bisync overrides: %(options)s\nPath1 version backups: %(backup)s"
+        ) % {
+            "options": " ".join(p.bisync.arguments()) or _("rclone default"),
+            "backup": p.source_backup.path if p.source_backup else _("Disabled"),
+        }
+    return result
+
+
+def profile_deletion_limit(p: TransferProfile, _: Callable[[str], str]) -> str:
+    if p.kind == TransferKind.BISYNC:
+        return _("Bisync deletion limit on either side: %(limit)s") % {
+            "limit": _("rclone default")
+            if p.bisync.max_delete is None
+            else str(p.bisync.max_delete) + "%"
+        }
+    return _("Sync deletion limit: %(limit)s") % {
+        "limit": deletion_limit(p.max_delete, _)
+    }
 
 
 def profile_text(
@@ -104,15 +125,16 @@ def profile_text(
     # An unrun profile has no resolved remote names or configuration path yet.
     return (
         _(
-            "Profile: %(name)s\nOperation: %(operation)s\nSource directory: %(source)s\nDestination directory: %(destination)s\nSync deletion limit: %(limit)s"
+            "Profile: %(name)s\nOperation: %(operation)s\nSource directory: %(source)s\nDestination directory: %(destination)s"
         )
         % {
             "name": p.name,
             "operation": operation_text(p.kind, _),
             "source": p.source.path or "/",
             "destination": p.destination.path or "/",
-            "limit": deletion_limit(p.max_delete, _),
         }
+        + "\n"
+        + profile_deletion_limit(p, _)
         + "\n\n"
         + settings_text(p, _, language)
     )
@@ -155,6 +177,23 @@ def detail_text(
             "state": run_state_text(run, _),
         }
     ]
+    if run.preview and p.kind == TransferKind.BISYNC:
+        sections.append(
+            _(
+                "Bisync can copy, overwrite, rename and delete on both sides. Source is Path1; destination is Path2. Review the rclone dry-run report. Directional file counts are unavailable. Dry-runs can show apparent deletions because skipped copies did not take place."
+            )
+        )
+    if run.bisync_resync:
+        sections.append(
+            _(
+                "One-time resync: %(mode)s. This rebuilds the baseline, can restore deleted files and is never repeated by schedules."
+            )
+            % {
+                "mode": _("rclone default")
+                if run.bisync_resync == "default"
+                else run.bisync_resync
+            }
+        )
     if run.preview:
         sections.append(_("Preview only — no files have been changed."))
         deletions = _("Reported deletions (preview): %(deletes)s") % {
@@ -168,7 +207,7 @@ def detail_text(
                 "Scheduled copy skips observed existing files. Exclusive destination access is required; files created by concurrent writers can still be overwritten."
             )
         )
-    if run.preview:
+    if run.preview and p.kind != TransferKind.BISYNC:
         sections.append(
             _(
                 "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
@@ -184,9 +223,9 @@ def detail_text(
             + "\n"
             + deletions
         )
-    sections.append(
-        _("Sync deletion limit: %(limit)s") % {"limit": deletion_limit(p.max_delete, _)}
-    )
+    sections.append(profile_deletion_limit(p, _))
+    if run.preview and p.kind == TransferKind.BISYNC:
+        sections.append(deletions)
     if run.issue != Issue.NONE:
         sections.append(issue_text(run.issue, _))
     sections.append(
@@ -203,7 +242,9 @@ def detail_text(
             )
             % {
                 "total": amount(m.total),
-                "files": run.added + run.changed,
+                "files": value(m.transfers)
+                if p.kind == TransferKind.BISYNC
+                else run.added + run.changed,
                 "checks": value(m.checks),
                 "errors": value(m.errors),
             }
@@ -267,6 +308,14 @@ def review_text(
     language: str = "en",
     size_unit: SizeUnit = SizeUnit.AUTOMATIC,
 ) -> str:
+    if run.profile.kind == TransferKind.BISYNC:
+        return (
+            detail_text(run, _, language, size_unit, show_exit_code=False)
+            + "\n\n"
+            + _(
+                "Start this Bisync operation? Changes and deletions propagate in both directions. Rclone's conflict and deletion rules apply unless overridden in this profile. Stop other writers. Cancellation cannot undo completed changes. Missing listings or errors never trigger an automatic resync."
+            )
+        )
     return (
         detail_text(run, _, language, size_unit, show_exit_code=False)
         + "\n\n"

@@ -1,5 +1,25 @@
 # Known limitations
 
+## Bisync extension — 2026-11-01
+
+- Bisync uses rclone's own algorithms and defaults. Read the
+  [safety/usage guide](BISYNC.md) before initialization or resync; resync can
+  restore deleted files and is never selected automatically by schedules.
+- Rclone exposes no directional combined report for Bisync. Review uses a
+  selectable sanitized upstream dry-run report; directional action counts/table
+  rows remain unavailable. Report display can be shortened without limiting the
+  operation. Dry-run skipped copies can lead to apparent proposed deletions.
+- Private per-profile comparison state is separate from standalone rclone's
+  default work directory. Standalone listings are not imported. State is
+  preserved on profile deletion; interrupted jobs can retain rclone locks.
+- Preflight observations do not exclude independent writers. Deliberately
+  repointing an existing remote requires review of the actual underlying data
+  and baseline before ordinary reuse, as in standalone rclone.
+- This extension has focused real/native development evidence. The full gate,
+  fresh package, physical NVDA/JAWS/scaling/high-contrast and live-account release
+  acceptance have not been established for the new feature. Historical Phase 10
+  package/coverage results below do not establish its acceptance.
+
 ## Current Phase 10 candidate
 
 The user accepted the preceding phase on 2026-10-27. Current candidate evidence

@@ -113,7 +113,9 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
             launch.assert_not_called()
 
         for role, kind in zip(
-            ("source", "destination", "backup"), TransferKind, strict=True
+            ("source", "destination", "backup"),
+            (TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC),
+            strict=True,
         ):
             service.save(profile)
             service.preview(profile.profile_id)
