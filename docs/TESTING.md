@@ -1,5 +1,66 @@
 # Verification
 
+## Foreground action queue
+
+The 2026-11-01 focused correction addresses code-review problem 2. Deterministic
+tests use production submit/result delivery with the existing controlled worker
+fixture. They verify three accepted requests in FIFO order, priority over later
+supervision, completion follow-ups, typed/unexpected failures and redaction,
+nested modal delivery and a modal Save waiting behind status work, eight-entry
+saturation with rejection cleanup, a nested overflow error loop and shutdown
+reference release. Existing failure/configuration delivery and fair-supervision
+regressions are retained.
+
+New native EN/DE cases use the actual worker, timer, native controls and isolated
+SQLite settings. Three queued saves must finish in order, including when the
+first fails; persisted settings, worker/GUI thread ownership and native focus are
+checked. Saturation presents a real selectable read-only error dialog and rejects
+only the ninth request, preserving every accepted request and its order.
+An additional real modal-loop case queues its own SQLite save behind background
+work while an older outer request waits; Save must close the modal before the
+outer request runs.
+
+Focused verification passed **40 deterministic/delivery/schedule cases**.
+The initial native smoke passed six cases; after adding modal-Save coverage,
+all **eight new native cases** passed in 5.41 seconds. Output:
+`target/foreground-queue-modal-smoke.log`. Commands:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked pytest -q --no-cov tests/test_foreground_queue.py tests/test_background_polling.py tests/test_operation_failure_delivery.py tests/test_schedule_ui_guards.py
+uv run --locked pytest -q --no-cov -o faulthandler_timeout=30 tests/test_foreground_queue_native.py
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_foreground_queue_native.py tests/test_mount_edit_native.py tests/test_desktop_native.py tests/test_remote_setup_native.py tests/test_background_polling_native.py tests/test_phase10_native.py::test_real_native_worker_schedule_copy_and_visible_status
+git diff --check
+```
+
+The new issue has complete English/German text; Babel extraction, catalog update,
+validation and compilation are performed with `scripts/translations.py`.
+No configuration/schema, credential policy or external dependency changes are
+introduced. Physical NVDA/JAWS, scaling/high contrast, fresh package and full
+release coverage/dependency-audit acceptance remain separate.
+
+An initial combined gate passed 2,364 quick tests, then was deliberately stopped
+before native results when review identified the modal-Save admission edge case.
+It is not final evidence. The depth-tagged queue and dedicated deterministic/
+native regression above cover that case; final gate evidence is recorded below.
+
+The final combined gate passed **2,365 quick tests** (38.86 seconds) and all
+**46 selected real/native cases** (595.82 seconds), including eight new native
+cases, six source/protection mount-editor cases, two desktop cases, 16 remote
+assistant cases, all 12 slow-supervision cases from problem 1 and two real native
+schedule cases. Ruff lint/format, strict Pyright, rclone policy,
+validation/compilation of **864 German messages** and Bandit (zero medium/high
+findings) passed. Final output: `target/foreground-queue-final-check.log`;
+evidence: `target/checks/79be9450d8234dc592076c9e06455f91`. These selections overlap
+the earlier unit/native smoke runs; do not add them as distinct tests.
+Final `git diff --check` passed. The full release gate, dependency audit, package
+and physical assistive-technology acceptance were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Fair mount and transfer supervision
 
 The 2026-11-01 focused correction addresses code-review problem 1. Deterministic

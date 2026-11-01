@@ -61,6 +61,7 @@ class Issue(StrEnum):
     CHECK_FAILED = "check_failed"
     STATE_STORAGE = "state_storage"
     ACTIVITY_STORAGE = "activity_storage"
+    WORK_QUEUE_FULL = "work_queue_full"
     UNEXPECTED = "unexpected"
     ACTIVATION = "activation"
     DOWNLOAD = "download"

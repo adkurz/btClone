@@ -1,5 +1,24 @@
 # Phase status
 
+## Foreground action queue — 2026-11-01
+
+Code-review problem 2 is corrected: foreground actions waiting behind a
+background check use a bounded eight-entry FIFO. A later request cannot replace
+an accepted action. Completion/failure callbacks remain associated with their
+own work; completion follow-ups and nested modal result delivery retain
+ownership before the next queued action. Overflow invokes the rejected action's
+failure cleanup and presents selectable English/German recovery guidance.
+Closing releases queued callbacks without executing them. The single worker,
+fair supervisor rotation from problem 1 and configuration/credential guards are
+preserved. Verification passed **2,365 quick tests** and all **46 selected
+real/native cases**, Ruff, strict Pyright, policy checks, validation/compilation
+of **864 German messages** and Bandit (zero medium/high findings). See
+[Testing](TESTING.md#foreground-action-queue).
+
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+fix does not establish fresh package, full release or physical screen-reader
+acceptance.
+
 ## Fair mount and transfer supervision — 2026-11-01
 
 Code-review problem 1 is corrected: ready mount and transfer supervisors

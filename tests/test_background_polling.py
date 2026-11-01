@@ -1,6 +1,7 @@
 """Slow supervision must not starve another owner of the serialized worker."""
 
 import queue
+from collections import deque
 from types import MethodType, SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -20,7 +21,8 @@ def polling(monkeypatch):
     monkeypatch.setattr("time.monotonic", lambda: clock.now)
     owner = Controller.__new__(Controller)
     owner.busy = owner.background = owner.closing = False
-    owner.after_background = None
+    owner.after_background = deque()
+    owner._delivering = 0
     owner._poll_transfers_first = False
     owner._ = lambda text: text
     owner.frame = MagicMock()

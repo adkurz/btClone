@@ -1,6 +1,7 @@
 """Failure cleanup keeps the original error and exact configuration delivery order."""
 
 import queue
+from collections import deque
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -42,7 +43,8 @@ def test_operation_callbacks_wait_for_configuration_and_preserve_errors(
     owner.transfers = None
     owner.busy = owner.background = deferred
     owner.closing = False
-    owner.after_background = None
+    owner.after_background = deque()
+    owner._delivering = 0
     owner._ = lambda text: text
     owner._enable = lambda enabled: None
     owner.frame = SimpleNamespace(SetStatusText=lambda text: None)
@@ -77,9 +79,9 @@ def test_operation_callbacks_wait_for_configuration_and_preserve_errors(
         failed=lambda issue: delivered.append(("failed", issue)),
     )
     if deferred:
-        assert owner.results.empty() and owner.after_background is not None
+        assert owner.results.empty() and owner.after_background
         owner.busy = owner.background = False
-        owner.after_background()
+        owner.after_background.popleft()[1]()
     assert not delivered and not owner.events
     owner.results.get_nowait()()
     if unexpected is None:
@@ -115,7 +117,8 @@ def test_logging_failure_keeps_actual_result_and_configuration_order(
     owner = Controller.__new__(Controller)
     owner.busy = owner.background = deferred
     owner.closing = False
-    owner.after_background = None
+    owner.after_background = deque()
+    owner._delivering = 0
     owner._ = lambda text: text
     owner._enable = lambda enabled: None
     owner.frame = SimpleNamespace(SetStatusText=lambda text: None)
@@ -155,9 +158,9 @@ def test_logging_failure_keeps_actual_result_and_configuration_order(
         failed=lambda issue: delivered.append(("failed", issue)),
     )
     if deferred:
-        assert owner.after_background is not None and not calls
+        assert owner.after_background and not calls
         owner.busy = owner.background = False
-        owner.after_background()
+        owner.after_background.popleft()[1]()
     assert calls == [True] and not delivered
     owner.results.get_nowait()()
     assert delivered[0] == ("configuration", view)

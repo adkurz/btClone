@@ -97,7 +97,7 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         pump(app, entered.is_set)
         assert owner.busy and owner.background
         ui.context(wx.ContextMenuEvent())
-        assert owner.after_background is not None and not editors
+        assert bool(owner.after_background) and not editors
     finally:
         release.set()
         # The free-letter query keeps the modal open across timer ticks. Wait

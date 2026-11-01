@@ -374,7 +374,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
                 "busy": state.owner.busy,
                 "background": state.owner.background,
                 "results": state.owner.results.qsize(),
-                "after_background": state.owner.after_background is not None,
+                "after_background": bool(state.owner.after_background),
                 "editor_owned": ui.scheduling.opened,
                 "loaded": ui.loaded,
                 "recovery": (ui.recovery.attempted, ui.recovery.pending),

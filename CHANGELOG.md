@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-01 — Preserve actions waiting behind background checks
+
+- Keep up to eight waiting user actions in FIFO order instead of replacing the
+  previous action. Preserve each completion/failure callback and run accepted
+  actions before further background supervision.
+- Let completion follow-ups and modal dialogs finish before taking the next
+  waiting action. Reject overflow explicitly with selectable English/German
+  guidance and failure cleanup; release waiting actions on application Exit.
+
 ## 2026-11-01 — Keep transfer supervision responsive during slow mount checks
 
 - Alternate worker access between ready mount and transfer supervisors, so a

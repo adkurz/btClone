@@ -46,6 +46,7 @@ from btclone.ui.remote_controller import RemoteController
 from btclone.ui.transfer_controller import TransferController
 
 T = TypeVar("T")
+MAX_PENDING_ACTIONS = 8
 
 
 class Controller:
@@ -83,7 +84,8 @@ class Controller:
         self.results: queue.Queue[Callable[[], None]] = queue.Queue(maxsize=4)
         self.busy = False
         self.background = False
-        self.after_background: Callable[[], None] | None = None
+        self.after_background: deque[tuple[int, Callable[[], None]]] = deque()
+        self._delivering = 0
         self._poll_transfers_first = False
         self.closing = False
         self.candidates: tuple[Assessment, ...] = ()
@@ -211,8 +213,22 @@ class Controller:
         if code not in CODES:
             raise ValueError("Unknown activity code")
         if self.busy and self.background and not background and not self.closing:
-            self.after_background = lambda: self.submit(
-                work, complete, code, failed=failed
+            if len(self.after_background) >= MAX_PENDING_ACTIONS:
+                # A rejected modal save needs its own failure cleanup. Hold
+                # accepted actions while the selectable error runs a modal loop.
+                self._delivering += 1
+                try:
+                    if failed is not None:
+                        failed(Issue.WORK_QUEUE_FULL)
+                    self.error(Issue.WORK_QUEUE_FULL)
+                finally:
+                    self._delivering -= 1
+                return
+            self.after_background.append(
+                (
+                    self._delivering,
+                    lambda: self.submit(work, complete, code, failed=failed),
+                )
             )
             return
         if self.busy or self.closing:
@@ -320,7 +336,22 @@ class Controller:
 
         self.executor.submit(run)
 
+    def _continue_foreground(self) -> None:
+        """Keep accepted FIFO work ahead of polls, after completion/modal owners.
+
+        A nested modal completion can queue its own Save behind a status poll.
+        Allow that continuation to finish its owner; older outer actions wait
+        until the modal callback returns. Entries at the same depth stay FIFO.
+        """
+        if self.after_background and not self.busy and not self.closing:
+            for index, (depth, action) in enumerate(self.after_background):
+                if depth >= self._delivering:
+                    del self.after_background[index]
+                    action()
+                    break
+
     def _drain(self, event: wx.TimerEvent) -> None:
+        self._continue_foreground()
         if not self.closing and not self.busy and self.operation_activity.retry_ready:
             self.submit(lambda: None, lambda _: None, "desktop", background=True)
         if not self.closing:
@@ -346,15 +377,16 @@ class Controller:
         if self.closing:
             self._dispose()
             return
-        if not self.background:
-            self._enable(True)
-            self.frame.SetStatusText(self._("Ready"))
-        callback()
-        self.render_activity()
-        if self.after_background:
-            pending = self.after_background
-            self.after_background = None
-            pending()
+        self._delivering += 1
+        try:
+            if not self.background:
+                self._enable(True)
+                self.frame.SetStatusText(self._("Ready"))
+            callback()
+            self.render_activity()
+        finally:
+            self._delivering -= 1
+            self._continue_foreground()
 
     def activity_status(self, issue: Issue) -> None:
         """Keep a separate, nonmodal warning without changing operation outcomes."""
@@ -689,6 +721,7 @@ class Controller:
         self._dispose()
 
     def _dispose(self) -> None:
+        self.after_background.clear()
         self.timer.Stop()
         self.desktop.tray.dispose()
         self.executor.shutdown(wait=False, cancel_futures=True)

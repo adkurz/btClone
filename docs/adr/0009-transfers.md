@@ -3,6 +3,33 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## Bounded foreground delivery — 2026-11-01
+
+Keep up to eight foreground requests received during background work in a
+GUI-owned FIFO beside Controller's existing worker/result lifecycle. Do not use
+a maxlen deque, which would silently evict an accepted request. Reject only the
+new request at capacity, invoke its failure continuation on the GUI thread and
+show the safe translated `work_queue_full` issue. No queued work, captured input
+or raw exception text is logged or persisted by admission/rejection.
+
+The same single worker executes accepted requests. Run a completion's explicit
+follow-up before taking another waiting request, and leave remaining entries
+untouched while busy. Tag requests with their result-delivery depth: a modal
+completion must be able to run its own Save queued behind a status check while
+older outer requests wait. At each eligible depth, keep FIFO order. Count nested
+delivery so an outer workflow cannot start inside the current completion/error
+dialog. When delivery owners have returned, queued work precedes supervision,
+Activity retry and desktop polling.
+Existing fair mount/transfer rotation remains in place after the FIFO drains.
+Exit releases queued references without executing them. Busy foreground actions
+retain their existing disabled-action behavior; this does not grant new launch
+authority or change service-side revalidation. See
+[verification](../TESTING.md#foreground-action-queue).
+
+The existing Controller module-size exception also covers this bounded queue
+correction: queue admission, nested completion ownership and single-worker
+delivery remain together, with no additional executor or queue framework.
+
 ## Fair supervisor dispatch — 2026-11-01
 
 The GUI timer offers the existing single worker to mount and transfer supervision

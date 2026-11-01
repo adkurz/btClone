@@ -7,6 +7,9 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.WORK_QUEUE_FULL: _(
+            "Too many actions are waiting. This action was not queued. Wait for the pending actions to finish, then try again. Previously queued actions are preserved."
+        ),
         Issue.SCHEDULE_CHANGED: _(
             "The schedule's approved remote settings changed or could not be verified. Review the source, destination and backup remote settings, then explicitly enable and save the schedule again. Existing automatic schedules need this approval once after the upgrade."
         ),
