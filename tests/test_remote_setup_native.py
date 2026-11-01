@@ -26,6 +26,7 @@ from btclone.domain.remotes import (
     RemoteEditor,
     RemoteResult,
 )
+from btclone.infrastructure.localization import Translation
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
 
@@ -148,6 +149,7 @@ def test_inline_oauth_real_source_protection_matrix(
 
 @pytest.mark.native
 @pytest.mark.integration
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize(
     "fault",
     [
@@ -161,10 +163,10 @@ def test_inline_oauth_real_source_protection_matrix(
     ],
 )
 def test_inline_oauth_original_preserved_and_selectable_failure(
-    app, native_setup, monkeypatch, fault
+    app, native_setup, monkeypatch, fault, language
 ):
     service, remotes, form, setup, closed = native_setup(
-        ConfigProtectionMode.PLAINTEXT, ConfigSourceMode.EXPLICIT_PATH
+        ConfigProtectionMode.PLAINTEXT, ConfigSourceMode.EXPLICIT_PATH, language
     )
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
@@ -229,7 +231,7 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
             assert "fixture-client-secret" not in setup.status.GetValue()
             assert "fixture-access-token" not in setup.status.GetValue()
             if fault == "expiry":
-                assert "Remote setup timed out" in setup.status.GetValue()
+                assert setup.status.GetValue() == setup.failure_message(Issue.TIMEOUT)
             click(setup.cancel)
             assert closed == [wx.ID_CANCEL]
         assert fixture_io(app, original.read_bytes) == before and remotes.setup is None
@@ -393,6 +395,48 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         assert "private-code" not in setup.status.GetValue()
         assert "could not be validated" in setup.status.GetValue()
         assert wx.Window.FindFocus() == setup.status
+    finally:
+        setup.dispose()
+        form.dispose()
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("poll_first", [False, True])
+def test_inline_commit_waits_for_outcome_without_cancelling(
+    app, monkeypatch, language, poll_first
+):
+    translation = Translation(language)
+    frame = wx.Frame(None)
+    form = RemoteForm(
+        frame,
+        RemoteEditor(None, Provider("unknown", "", ()), {}),
+        translation.gettext,
+    )
+    service = SimpleNamespace(
+        auth_committing=threading.Event(),
+        auth_cancel=threading.Event(),
+        auth_gate=threading.Lock(),
+    )
+    workflow = SimpleNamespace(service=service, owner=None, _=translation.gettext)
+    setup = RemoteSetup(form, workflow)
+    closed = []
+    monkeypatch.setattr(form, "EndModal", closed.append)
+    try:
+        form.Show()
+        setup.started = setup.busy = setup.authorizing = True
+        service.auth_committing.set()
+        if poll_first:
+            setup.poll(None)
+        setup.close(wx.CommandEvent())
+        assert not setup.cancel.IsEnabled() and not setup.open.IsEnabled()
+        assert setup.status.GetValue() == translation.gettext(
+            "Setup validation has finished and saving has started. Waiting for the verified save outcome; cancellation is no longer available."
+        )
+        assert not service.auth_cancel.is_set() and not setup.cancelled and not closed
+        assert setup.busy and form.IsShown()
     finally:
         setup.dispose()
         form.dispose()

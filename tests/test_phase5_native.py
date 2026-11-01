@@ -1,16 +1,11 @@
-"""Native crypt selector and OAuth progress with real services; injected decisions."""
+"""Native crypt and reauthorization choices with real services."""
 
-import queue
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import httpx
 import pytest
 import wx
-from phase5_servers import oauth_endpoint
 from test_native import app as app
 from test_native import pump
-from test_phase5_oauth import begin
 from test_phase5_remotes import ready
 
 from btclone.application.services import PreferencesService
@@ -23,7 +18,6 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
-from btclone.ui.oauth_dialog import OAuthDialog
 from btclone.ui.option_input import OptionInput
 from btclone.ui.remote_form import RemoteForm
 
@@ -235,74 +229,4 @@ def test_reauthorization_skips_refresh_confirmation_for_browser_choice(
         control.clear()
     finally:
         dialog.Destroy()
-        app.Yield()
-
-
-@pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
-@pytest.mark.parametrize("cancelled", [False, True])
-def test_native_oauth_progress_owned_cancel(
-    app, configs, monkeypatch, language, cancelled
-):
-    service, remotes, _ = ready(
-        configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.EXPLICIT_PATH,
-        monkeypatch,
-    )
-    frame = wx.Frame(None)
-    frame.Show()
-    translation = Translation(language)
-    launches = queue.Queue()
-    monkeypatch.setattr(
-        wx, "LaunchDefaultBrowser", lambda url: launches.put(url) or True
-    )
-    dialog = None
-    try:
-        with oauth_endpoint() as (endpoint, exchanges):
-            question = begin(remotes, endpoint)
-            dialog = OAuthDialog(frame, remotes, translation.gettext)
-            dialog.Show()
-            with ThreadPoolExecutor(max_workers=2) as workers:
-                future = workers.submit(remotes.answer, question, "true")
-                pump(app, lambda: not launches.empty() or future.done(), timeout=25)
-                assert not launches.empty()
-                url = launches.get_nowait()
-                assert (
-                    isinstance(dialog.status, wx.TextCtrl)
-                    and dialog.status.GetWindowStyle() & wx.TE_READONLY
-                )
-                assert dialog.open.IsEnabled()
-                if cancelled:
-                    dialog.request_cancel(wx.CommandEvent())
-                    assert (
-                        not dialog.cancel.IsEnabled() and remotes.auth_cancel.is_set()
-                    )
-                else:
-
-                    def browser():
-                        with httpx.Client(
-                            trust_env=False, follow_redirects=True, timeout=5
-                        ) as peer:
-                            assert peer.get(url).status_code == 200
-
-                    workers.submit(browser).result(timeout=10)
-                pump(app, future.done, timeout=25)
-                if cancelled:
-                    from btclone.domain.models import OperationError
-
-                    with pytest.raises(OperationError):
-                        future.result()
-                    assert not exchanges
-                else:
-                    assert future.result().question is None and len(exchanges) == 1
-                    pump(app, lambda: not dialog.cancel.IsEnabled())
-                    assert not dialog.cancel.IsEnabled() and not dialog.open.IsEnabled()
-                    dialog.request_cancel(wx.CommandEvent())
-                    assert not remotes.auth_cancel.is_set()
-    finally:
-        if dialog is not None:
-            dialog.dispose()
-            app.Yield()
-        frame.Destroy()
         app.Yield()

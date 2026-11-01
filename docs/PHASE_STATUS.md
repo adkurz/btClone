@@ -1,5 +1,25 @@
 # Phase status
 
+## Obsolete remote workflow cleanup — 2026-11-01
+
+Code-review problem 4 is corrected: the unused standalone OAuth dialog,
+superseded Phase 4 independence/setup helpers and unreachable remote-workflow
+handler are removed with their exclusive tests and three active catalog entries.
+The shared native setup assistant and RemoteGraph retain authorization and
+dependency safety. Current assistant failure cases now cover EN/DE, with explicit
+tests that publication waits for its outcome without accepting cancellation.
+Developer dependency-verification utilities and read-only legacy installation
+discovery remain in use under ADR 0002. No schema, credential, dependency or
+reachable UI workflow changes are introduced.
+Verification passed **2,444 quick tests**, all **59 selected real/native cases**,
+Ruff lint/format, strict Pyright, policy checks, validation/compilation of **863
+German messages** and Bandit with zero medium/high findings. The test-count
+reduction retires five unit cases exclusive to the removed helpers; active
+assistant coverage is expanded. See [Testing](TESTING.md#obsolete-remote-workflow-cleanup).
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+cleanup does not establish full release, fresh package or physical screen-reader
+acceptance.
+
 ## Visible Bisync preview files — 2026-11-01
 
 The initially focused Summary now includes the same bounded report as the

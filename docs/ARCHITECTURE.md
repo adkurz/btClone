@@ -114,8 +114,10 @@ owners below; mounts and transfers remain outside the current implementation.
 
 `domain/remotes.py` models typed provider/options and immutable config-scoped,
 revision-bound remote identities. `provider_metadata.py` validates actual RC
-metadata. `application/remotes.py`, `remote_basics.py` and `remote_safety.py`
-implement continuation, verified candidate CRUD and conservative dependencies.
+metadata. `application/remotes.py` and `remote_basics.py` implement continuation
+and verified candidate CRUD. `remote_safety.py` validates backend trust,
+command-execution boundaries and provider questions; dependency decisions use
+the Phase 5 graph below.
 `remote_testing.py` performs bounded real snapshot listings with sanitized outcomes.
 `remote_repository.py` shares the config database's connection owner and commits
 identities together with the config binding/journal. No option values enter it.
@@ -139,7 +141,9 @@ owner. Passwords from rclone's all-options continuation use its authenticated
 one owned async controller/job and discards child diagnostics. Rclone implements
 callback state checking and token exchange. A bounded URL mailbox and scoped
 cancellation event cross the worker boundary. `ui/remote_advanced.py`,
-`crypt_target.py` and `oauth_dialog.py` implement native review, selection and
-progress on the GUI thread. The browser is launched outside the owned child Job.
+`crypt_target.py` and the shared `remote_setup.py` assistant implement native
+review, selection and authorization progress on the GUI thread. The assistant
+owns browser reopening, cancellation and the transition to explicit Save. The
+browser is launched outside the owned child Job.
 No new worker pool, secret database, token log or provider OAuth framework exists.
 See [ADR 0005](adr/0005-crypt-oauth-and-dependencies.md).

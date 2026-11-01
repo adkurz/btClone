@@ -1,5 +1,55 @@
 # Verification
 
+## Obsolete remote workflow cleanup
+
+The 2026-11-01 correction removes code-review problem 4's unreachable OAuth
+dialog, Phase 4 independence/setup helpers and unused workflow handler. Their
+exclusive tests are retired; the active `RemoteGraph` uncertainty/cycle/reference
+tests and backend trust checks remain. The production setup assistant's seven
+negative paths now run in both English and German: cancel, window close, provider
+denial, external writes, expiry, manual-token choice and cancellation after login.
+Four native EN/DE cases check publication already in progress, both before and
+after timer delivery: Cancel cannot close the assistant or cancel the commit,
+and the labelled selectable status continues to await the actual outcome.
+Existing real OAuth creation and reauthorization cover all three configuration
+sources and both protection modes, including plaintext without keyring.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_remote_setup_native.py tests/test_remote_reauthorization_native.py tests/test_phase5_native.py tests/test_phase5_oauth.py
+git diff --check
+```
+
+Catalog regeneration retires three dialog-only messages (866 to 863 active
+German messages), retaining translations shared with the current assistant and
+compiling the MO resource. A catalog comparison confirms no added active messages
+and no changed surviving translations. Source-reference checks find no remaining imports or
+calls to the removed symbols. Developer download/hash/archive/trust utilities
+remain intentionally used by fixture scripts/tests and excluded from portable
+runtime collection under ADR 0002; legacy discovery still reads installation
+metadata without resuming work.
+
+The locked quick gate passed **2,444 tests** in **42.08 seconds** and all **59
+selected real/native cases** in **640.52 seconds**, outside the sandbox with
+isolated repository temporary roots and controlled local OAuth peers. Ruff
+lint/format, strict Pyright, rclone policy, validation/compilation of all **863
+German messages** and Bandit (zero medium/high findings) passed. Evidence:
+`target/checks/ffc80ed279fe401f8291ad4f891c4d76`; console output:
+`target/dead-remote-code-check.log`. The five-case quick-count reduction removes
+only tests of the obsolete independence helper; the provider-question boundary
+test remains. Four obsolete dialog-only native cases are replaced by four
+publication-state cases on the current assistant, and seven current failure
+cases gain German coverage. The final `git diff --check` passed.
+
+The unchanged full release gate, fresh packaging,
+live-provider and physical NVDA/JAWS/scaling/high-contrast acceptance are separate
+and were not rerun for this cleanup.
+
 ## Visible Bisync preview files
 
 The 2026-11-01 correction exposes the report in the initial Summary and preserves

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 21:58+0100\n"
+"POT-Creation-Date: 2026-11-01 22:19+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3228,62 +3228,6 @@ msgstr "Ein"
 msgid "Off"
 msgstr "Aus"
 
-#: ui/oauth_dialog.py:18
-msgid "Browser authorization"
-msgstr "Autorisierung im Browser"
-
-#: ui/oauth_dialog.py:24
-msgid "Authorization status"
-msgstr "Autorisierungsstatus"
-
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:341
-msgid ""
-"Waiting for rclone to start browser authorization. Complete the "
-"provider's sign-in in your browser, then return here. Provider pages may "
-"have their own accessibility limitations. The original configuration "
-"remains unchanged until validation and save finish."
-msgstr ""
-"Warten auf den Start der Browser-Autorisierung durch rclone. Melden Sie "
-"sich beim Anbieter in Ihrem Browser an und kehren Sie anschließend "
-"hierher zurück. Die Seiten des Anbieters können eigene Einschränkungen "
-"der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
-"zum Abschluss der Prüfung und Speicherung unverändert."
-
-#: ui/oauth_dialog.py:33 ui/remote_setup.py:68
-msgid "&Open authorization in browser"
-msgstr "Autorisierung im Browser &öffnen"
-
-#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:110 ui/remote_form.py:136
-#: ui/transfer_preview.py:37 ui/transfer_review.py:166
-#: ui/transfer_review_dialog.py:95
-msgid "&Cancel"
-msgstr "&Abbrechen"
-
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:360
-msgid ""
-"Cancellation requested. Waiting for the owned authorization process to "
-"stop."
-msgstr ""
-"Abbruch angefordert. Warten auf das Ende des gestarteten "
-"Autorisierungsprozesses."
-
-#: ui/oauth_dialog.py:61 ui/oauth_dialog.py:70
-msgid ""
-"Authorization has finished and saving has started. Waiting for the "
-"verified save outcome; cancellation is no longer available."
-msgstr ""
-"Die Autorisierung ist abgeschlossen und das Speichern hat begonnen. "
-"Warten auf das geprüfte Speicherergebnis; ein Abbruch ist nicht mehr "
-"möglich."
-
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:397
-msgid ""
-"Authorization is running. Complete sign-in in your browser. This setup "
-"expires ten minutes after it began."
-msgstr ""
-"Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
-" Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
-
 #: ui/option_input.py:33
 #, python-format
 msgid "%(field)s (required)"
@@ -3417,6 +3361,11 @@ msgstr "Ruhemodus — nur Status und Verlauf"
 #: ui/preferences_dialog.py:109
 msgid "&OK"
 msgstr "&OK"
+
+#: ui/preferences_dialog.py:110 ui/remote_form.py:136 ui/transfer_preview.py:37
+#: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
+msgid "&Cancel"
+msgstr "&Abbrechen"
 
 #: ui/preferences_dialog.py:111
 msgid "&Apply"
@@ -3903,6 +3852,10 @@ msgstr ""
 msgid "Use a token from another computer"
 msgstr "Token von einem anderen Computer verwenden"
 
+#: ui/remote_setup.py:68
+msgid "&Open authorization in browser"
+msgstr "Autorisierung im Browser &öffnen"
+
 #: ui/remote_setup.py:82
 msgid "Start browser sign-in automatically when available"
 msgstr "Browser-Anmeldung automatisch starten, wenn verfügbar"
@@ -4013,6 +3966,27 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
+#: ui/remote_setup.py:341
+msgid ""
+"Waiting for rclone to start browser authorization. Complete the "
+"provider's sign-in in your browser, then return here. Provider pages may "
+"have their own accessibility limitations. The original configuration "
+"remains unchanged until validation and save finish."
+msgstr ""
+"Warten auf den Start der Browser-Autorisierung durch rclone. Melden Sie "
+"sich beim Anbieter in Ihrem Browser an und kehren Sie anschließend "
+"hierher zurück. Die Seiten des Anbieters können eigene Einschränkungen "
+"der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
+"zum Abschluss der Prüfung und Speicherung unverändert."
+
+#: ui/remote_setup.py:360
+msgid ""
+"Cancellation requested. Waiting for the owned authorization process to "
+"stop."
+msgstr ""
+"Abbruch angefordert. Warten auf das Ende des gestarteten "
+"Autorisierungsprozesses."
+
 #: ui/remote_setup.py:368 ui/remote_setup.py:384
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
@@ -4020,6 +3994,14 @@ msgid ""
 msgstr ""
 "Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
 "Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
+
+#: ui/remote_setup.py:397
+msgid ""
+"Authorization is running. Complete sign-in in your browser. This setup "
+"expires ten minutes after it began."
+msgstr ""
+"Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
+" Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
 
 #: ui/remote_text.py:10
 msgid "Server host"
@@ -6413,3 +6395,20 @@ msgstr ""
 #~ " Installieren Sie Abhängigkeiten außerhalb "
 #~ "von btClone und prüfen Sie anschließend"
 #~ " erneut."
+
+#~ msgid "Browser authorization"
+#~ msgstr "Autorisierung im Browser"
+
+#~ msgid "Authorization status"
+#~ msgstr "Autorisierungsstatus"
+
+#~ msgid ""
+#~ "Authorization has finished and saving "
+#~ "has started. Waiting for the verified"
+#~ " save outcome; cancellation is no "
+#~ "longer available."
+#~ msgstr ""
+#~ "Die Autorisierung ist abgeschlossen und "
+#~ "das Speichern hat begonnen. Warten auf"
+#~ " das geprüfte Speicherergebnis; ein Abbruch"
+#~ " ist nicht mehr möglich."

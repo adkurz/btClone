@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-01 — Remove obsolete remote workflow code
+
+- Remove the unused standalone OAuth progress dialog, the superseded Phase 4
+  independence/setup helpers and an unreachable remote-workflow handler.
+- Retain the shared native setup assistant, dependency graph and trust checks.
+  Test authorization failures and cancellation in English and German through
+  the current assistant, including waiting for the outcome once saving begins.
+- Refresh EN/DE catalogs to retire three dialog-only messages. Preserve legacy
+  installation discovery and the developer-only dependency verification tools.
+
 ## 2026-11-01 — Show affected files directly in Bisync review
 
 - Include the bounded dry-run report in the initially focused Summary as well

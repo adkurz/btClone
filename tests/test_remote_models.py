@@ -6,10 +6,8 @@ from uuid import uuid4
 import pytest
 
 from btclone.application.remote_safety import (
-    independent,
     question_supported,
     secure_options,
-    setup_supported,
 )
 from btclone.domain.models import OperationError
 from btclone.domain.remotes import Option, Provider, Remote, remote_name
@@ -143,48 +141,12 @@ def test_malformed_providers(raw):
         providers(raw)
 
 
-@pytest.mark.parametrize(
-    "definitions",
-    [
-        {"target": {"type": "unknown"}},
-        {"target": {"type": "crypt"}},
-        {"target": {"type": "local"}, "other": {"type": "unknown"}},
-        {
-            "target": {"type": "local"},
-            "other": {"type": "local", "remote": "elsewhere:"},
-        },
-        {
-            "target": {"type": "local"},
-            "other": {"type": "local", "unknown_field": "target:dir"},
-        },
-    ],
-)
-def test_unknown_relationships_block(definitions):
-    with pytest.raises(OperationError):
-        independent(
-            "target",
-            definitions,
-            (
-                Provider("local", "Local", (), virtual=False),
-                Provider("crypt", "Crypt", (), virtual=True),
-            ),
-        )
-
-
-def test_independent_and_setup_boundary():
-    local = Provider("local", "Local", (), virtual=False)
-    independent(
-        "target", {"target": {"type": "local"}, "other": {"type": "local"}}, (local,)
-    )
-    setup_supported(local)
+def test_question_boundary():
     question_supported("ordinary-state", "port")
     for state, key in [("", "ordinary"), ("state", "")]:
         with pytest.raises(OperationError):
             question_supported(state, key)
-    setup_supported(Provider("crypt", "Crypt", ()))
     question_supported("*oauth", "config_is_local")
-    with pytest.raises(OperationError):
-        setup_supported(Provider("", "", ()))
 
 
 @pytest.mark.parametrize(

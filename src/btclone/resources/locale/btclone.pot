@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 21:58+0100\n"
+"POT-Creation-Date: 2026-11-01 22:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2552,50 +2552,6 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: ui/oauth_dialog.py:18
-msgid "Browser authorization"
-msgstr ""
-
-#: ui/oauth_dialog.py:24
-msgid "Authorization status"
-msgstr ""
-
-#: ui/oauth_dialog.py:28 ui/remote_setup.py:341
-msgid ""
-"Waiting for rclone to start browser authorization. Complete the "
-"provider's sign-in in your browser, then return here. Provider pages may "
-"have their own accessibility limitations. The original configuration "
-"remains unchanged until validation and save finish."
-msgstr ""
-
-#: ui/oauth_dialog.py:33 ui/remote_setup.py:68
-msgid "&Open authorization in browser"
-msgstr ""
-
-#: ui/oauth_dialog.py:36 ui/preferences_dialog.py:110 ui/remote_form.py:136
-#: ui/transfer_preview.py:37 ui/transfer_review.py:166
-#: ui/transfer_review_dialog.py:95
-msgid "&Cancel"
-msgstr ""
-
-#: ui/oauth_dialog.py:57 ui/remote_setup.py:360
-msgid ""
-"Cancellation requested. Waiting for the owned authorization process to "
-"stop."
-msgstr ""
-
-#: ui/oauth_dialog.py:61 ui/oauth_dialog.py:70
-msgid ""
-"Authorization has finished and saving has started. Waiting for the "
-"verified save outcome; cancellation is no longer available."
-msgstr ""
-
-#: ui/oauth_dialog.py:83 ui/remote_setup.py:397
-msgid ""
-"Authorization is running. Complete sign-in in your browser. This setup "
-"expires ten minutes after it began."
-msgstr ""
-
 #: ui/option_input.py:33
 #, python-format
 msgid "%(field)s (required)"
@@ -2721,6 +2677,11 @@ msgstr ""
 
 #: ui/preferences_dialog.py:109
 msgid "&OK"
+msgstr ""
+
+#: ui/preferences_dialog.py:110 ui/remote_form.py:136 ui/transfer_preview.py:37
+#: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
+msgid "&Cancel"
 msgstr ""
 
 #: ui/preferences_dialog.py:111
@@ -3136,6 +3097,10 @@ msgstr ""
 msgid "Use a token from another computer"
 msgstr ""
 
+#: ui/remote_setup.py:68
+msgid "&Open authorization in browser"
+msgstr ""
+
 #: ui/remote_setup.py:82
 msgid "Start browser sign-in automatically when available"
 msgstr ""
@@ -3213,10 +3178,30 @@ msgid ""
 "authorization on this computer when available."
 msgstr ""
 
+#: ui/remote_setup.py:341
+msgid ""
+"Waiting for rclone to start browser authorization. Complete the "
+"provider's sign-in in your browser, then return here. Provider pages may "
+"have their own accessibility limitations. The original configuration "
+"remains unchanged until validation and save finish."
+msgstr ""
+
+#: ui/remote_setup.py:360
+msgid ""
+"Cancellation requested. Waiting for the owned authorization process to "
+"stop."
+msgstr ""
+
 #: ui/remote_setup.py:368 ui/remote_setup.py:384
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
+msgstr ""
+
+#: ui/remote_setup.py:397
+msgid ""
+"Authorization is running. Complete sign-in in your browser. This setup "
+"expires ten minutes after it began."
 msgstr ""
 
 #: ui/remote_text.py:10

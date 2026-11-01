@@ -1,21 +1,9 @@
-"""Conservative wrapper detection and safe Phase 4 backend operation policy."""
+"""Backend trust, command-execution and provider-question safety policy."""
 
-import re
 from urllib.parse import urlsplit
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Provider
-
-WRAPPERS = {
-    "alias",
-    "cache",
-    "chunker",
-    "combine",
-    "compress",
-    "crypt",
-    "hasher",
-    "union",
-}
 
 
 def _boolean(fields: dict[str, str], key: str) -> bool:
@@ -27,37 +15,6 @@ def _boolean(fields: dict[str, str], key: str) -> bool:
         return False
     # Do not echo untrusted configuration values, which may contain secrets.
     raise OperationError(Issue.REMOTE_INPUT)
-
-
-def independent(
-    name: str, definitions: dict[str, dict[str, str]], providers: tuple[Provider, ...]
-) -> None:
-    """Unknown backends/relationship fields are uncertainty, never absence proof."""
-    registry = {p.name: p for p in providers}
-    for other, fields in definitions.items():
-        backend = fields.get("type", "")
-        provider = registry.get(backend)
-        if other == name:
-            if provider is None or provider.virtual is not False or backend in WRAPPERS:
-                raise OperationError(Issue.REMOTE_DEPENDENCY)
-            continue
-        if provider is None:
-            raise OperationError(Issue.REMOTE_DEPENDENCY)
-        relationships = {
-            key: value
-            for key, value in fields.items()
-            if key in {"remote", "remotes", "upstreams", "upstream"}
-            or key.endswith(("_remote", "_remotes"))
-        }
-        if backend in WRAPPERS or provider.virtual is not False or relationships:
-            # Phase 5 supplies full graph semantics. Even a wrapper apparently
-            # pointing elsewhere may contain embedded remotes or future fields.
-            raise OperationError(Issue.REMOTE_DEPENDENCY)
-        if any(
-            re.search(r"(?<![\w.+@-])" + re.escape(name) + r":", value, re.I)
-            for value in fields.values()
-        ):
-            raise OperationError(Issue.REMOTE_DEPENDENCY)
 
 
 def secure_options(
@@ -109,11 +66,6 @@ def secure_options(
             "::1",
         }:
             raise OperationError(Issue.REMOTE_INPUT)
-
-
-def setup_supported(provider: Provider) -> None:
-    if not provider.name:
-        raise OperationError(Issue.REMOTE_UNSUPPORTED)
 
 
 def question_supported(state: str, key: str) -> None:

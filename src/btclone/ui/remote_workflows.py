@@ -212,6 +212,3 @@ class RemoteWorkflows:
             completed,
             "configuration",
         )
-
-    def unavailable(self) -> None:
-        self.owner.error(Issue.REMOTE_UNSUPPORTED)
