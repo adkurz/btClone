@@ -246,6 +246,11 @@ Every phase's completion evidence includes English and German UI behavior, catal
 
 - Detect the presence, version and runtime files of WinFsp as specified in Section 2.2. Explain that a missing or invalid runtime must be installed/repaired outside btClone, then rechecked. Runtime detection is not a mount-readiness test.
 - Mount/unmount/remount individual remotes to free drive letters, automatically assigned letters, or valid local **folder mountpoints**.
+- For a manual drive-letter target, show a native list of currently free D:–Z:
+  letters instead of a text field. Refresh on entering this mode and on explicit
+  request, preserve still-free selections, and require a new choice when a saved
+  letter is unavailable. The list is a snapshot; mount preflight still checks
+  and reserves the target. Folder targets retain their path field and picker.
 - Support **disk/fixed-drive mode** and **network mode** for Windows drive-letter mounts. Folder mountpoints are **fixed-disk mode only**; the UI must disallow network mode for a folder mountpoint.
 - Check target collisions, reserved drives, path validation, duplicates, invalid characters, and permissions **before** attempting a mount.
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.

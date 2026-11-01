@@ -1,5 +1,24 @@
 # Phase status
 
+## Free drive-letter selection — 2026-11-01
+
+Manual mount targets now use a native list of free D:–Z: letters instead of text
+entry. A bounded background query checks logical-drive and DOS-device mappings;
+entering manual mode or pressing Refresh updates the snapshot. Still-free saved
+selections are retained; occupied saved letters require a new explicit choice.
+Folder path controls remain separate. Mount-time collision checks/reservations,
+configuration identity, credential policy and persistence formats are unchanged.
+New labels/status/errors are localized in English and German.
+
+Verification passed **2,346 quick tests**, **103 selected cases**, a separate
+**seven-case real/native rerun**, Ruff, strict Pyright, policy/catalog checks
+(863 German messages) and Bandit. Initial test-synchronization failures and the
+existing focus assertion's successful rerun are recorded in
+[Testing](TESTING.md#free-drive-letter-selection).
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+change does not establish full release, fresh package or physical screen-reader,
+scaling/high-contrast acceptance for the new native control.
+
 ## Bisync check-only preview isolation — 2026-11-01
 
 Audit problem 3 is corrected: `check_sync=only` previews use private disposable

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 16:56+0100\n"
+"POT-Creation-Date: 2026-11-01 18:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1166,7 +1166,7 @@ msgstr ""
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:123 ui/mount_form.py:58
+#: ui/frame.py:123 ui/mount_form.py:59
 msgid "&Remote"
 msgstr ""
 
@@ -1979,69 +1979,99 @@ msgid ""
 "remains open."
 msgstr ""
 
-#: ui/mount_form.py:33
+#: ui/mount_drive_choice.py:26
+msgid "Free &drive letter (D: to Z:)"
+msgstr ""
+
+#: ui/mount_drive_choice.py:29
+msgid "Refresh drive &letters"
+msgstr ""
+
+#: ui/mount_drive_choice.py:44
+msgid "Checking free drive letters..."
+msgstr ""
+
+#: ui/mount_drive_choice.py:58
+msgid "Drive letters could not be checked. Refresh to try again."
+msgstr ""
+
+#: ui/mount_drive_choice.py:62
+msgid "No free drive letters are available. Refresh to check again."
+msgstr ""
+
+#: ui/mount_drive_choice.py:65
+msgid "The previous drive letter is unavailable. Select a free letter."
+msgstr ""
+
+#: ui/mount_drive_choice.py:69
+msgid ""
+"Only currently free letters are listed. Availability is checked again "
+"when mounting."
+msgstr ""
+
+#: ui/mount_form.py:34
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:55 ui/transfer_form.py:72
+#: ui/mount_form.py:56 ui/transfer_form.py:72
 msgid "Profile &name"
 msgstr ""
 
-#: ui/mount_form.py:69
+#: ui/mount_form.py:70
 msgid "Remote &directory (empty for root)"
 msgstr ""
 
-#: ui/mount_form.py:72
+#: ui/mount_form.py:73
 msgid "Mount &target type"
 msgstr ""
 
-#: ui/mount_form.py:76
+#: ui/mount_form.py:77
 msgid "Automatic drive letter"
 msgstr ""
 
-#: ui/mount_form.py:77
+#: ui/mount_form.py:78
 msgid "Drive letter"
 msgstr ""
 
-#: ui/mount_form.py:78
+#: ui/mount_form.py:79
 msgid "Folder (must not exist)"
 msgstr ""
 
-#: ui/mount_form.py:91
-msgid "Target &path or drive letter (D: to Z:)"
+#: ui/mount_form.py:90
+msgid "Target &path"
 msgstr ""
 
-#: ui/mount_form.py:94
+#: ui/mount_form.py:106
 msgid "Choose parent &folder..."
 msgstr ""
 
-#: ui/mount_form.py:97
+#: ui/mount_form.py:109
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:231
+#: ui/mount_form.py:110 ui/mounts_panel.py:231
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:98 ui/mounts_panel.py:233
+#: ui/mount_form.py:110 ui/mounts_panel.py:233
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:102
+#: ui/mount_form.py:114
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
-#: ui/mount_form.py:110
+#: ui/mount_form.py:122
 msgid ""
 "Enable login startup in Preferences as well. Only this configuration's "
 "selected profiles start; interrupted mounts require review."
 msgstr ""
 
-#: ui/mount_form.py:117
+#: ui/mount_form.py:129
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:126
+#: ui/mount_form.py:138
 msgid ""
 "Save automatic recovery for this profile. Each regular mount or confirmed"
 " resume allows up to five recovery attempts with increasing delays. "
@@ -2050,94 +2080,100 @@ msgid ""
 "mount profiles at startup."
 msgstr ""
 
-#: ui/mount_form.py:133
+#: ui/mount_form.py:145
 msgid "VFS pre&set"
 msgstr ""
 
-#: ui/mount_form.py:137
+#: ui/mount_form.py:149
 msgid "Conservative"
 msgstr ""
 
-#: ui/mount_form.py:138
+#: ui/mount_form.py:150
 msgid "General purpose"
 msgstr ""
 
-#: ui/mount_form.py:139
+#: ui/mount_form.py:151
 msgid "Read-only"
 msgstr ""
 
-#: ui/mount_form.py:140
+#: ui/mount_form.py:152
 msgid "Custom"
 msgstr ""
 
-#: ui/mount_form.py:144
+#: ui/mount_form.py:156
 msgid "VFS cac&he mode"
 msgstr ""
 
-#: ui/mount_form.py:147
+#: ui/mount_form.py:159
 msgid "Read-onl&y filesystem"
 msgstr ""
 
-#: ui/mount_form.py:151
+#: ui/mount_form.py:163
 msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:155
+#: ui/mount_form.py:167
 msgid "Cache maximum size (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:156
+#: ui/mount_form.py:168
 msgid "Cache maximum age (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:157
+#: ui/mount_form.py:169
 msgid "Minimum free disk space (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:158
+#: ui/mount_form.py:170
 msgid "Cache cleanup interval (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:159
+#: ui/mount_form.py:171
 msgid "Write-back delay (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:160
+#: ui/mount_form.py:172
 msgid "Directory cache duration (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:161
+#: ui/mount_form.py:173
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr ""
 
-#: ui/mount_form.py:162
+#: ui/mount_form.py:174
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr ""
 
-#: ui/mount_form.py:163
+#: ui/mount_form.py:175
 msgid "Read ahead (MiB; full cache only)"
 msgstr ""
 
-#: ui/mount_form.py:181
+#: ui/mount_form.py:192
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:211
+#: ui/mount_form.py:230
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 
-#: ui/mount_form.py:284
+#: ui/mount_form.py:276
+msgid ""
+"Select a free drive letter. Wait for the check to finish or refresh the "
+"list."
+msgstr ""
+
+#: ui/mount_form.py:278 ui/mount_form.py:316
+msgid "Invalid mount profile"
+msgstr ""
+
+#: ui/mount_form.py:314
 msgid ""
 "Review the profile, target and numeric VFS settings. Folder targets "
 "require fixed disk mode. Values must be nonnegative integers; cache "
 "cleanup must be at least one second."
-msgstr ""
-
-#: ui/mount_form.py:286
-msgid "Invalid mount profile"
 msgstr ""
 
 #: ui/mount_guidance.py:15

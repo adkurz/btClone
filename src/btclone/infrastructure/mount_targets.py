@@ -33,17 +33,42 @@ def unelevated() -> None:
         token.Close()
 
 
+def _drive_free(target: str, logical_drives: int) -> None:
+    if logical_drives & (1 << (ord(target[0]) - ord("A"))):
+        raise OperationError(Issue.MOUNT_BUSY)
+    try:
+        win32file.QueryDosDevice(target)
+    except pywintypes.error as exc:
+        if exc.winerror != 2:
+            raise OperationError(Issue.MOUNT_BUSY) from exc
+    else:
+        raise OperationError(Issue.MOUNT_BUSY)
+
+
+def free_drive_letters() -> tuple[str, ...]:
+    """Snapshot usable D:–Z: targets without reserving or accessing a volume.
+
+    DOS mappings also exclude disconnected network drives and SUBST targets.
+    Unknown device-query results are treated as occupied, as at mount preflight.
+    """
+    try:
+        logical_drives = win32api.GetLogicalDrives()
+    except pywintypes.error as exc:
+        raise OperationError(Issue.MOUNT_BUSY) from exc
+    free: list[str] = []
+    for letter in range(ord("D"), ord("Z") + 1):
+        target = f"{chr(letter)}:"
+        try:
+            _drive_free(target, logical_drives)
+        except OperationError:
+            continue
+        free.append(target)
+    return tuple(free)
+
+
 def target_free(target: str) -> None:
     if re.fullmatch(r"[D-Z]:", target):
-        if win32api.GetLogicalDrives() & (1 << (ord(target[0]) - ord("A"))):
-            raise OperationError(Issue.MOUNT_BUSY)
-        try:
-            win32file.QueryDosDevice(target)
-        except pywintypes.error as exc:
-            if exc.winerror != 2:
-                raise OperationError(Issue.MOUNT_BUSY) from exc
-        else:
-            raise OperationError(Issue.MOUNT_BUSY)
+        _drive_free(target, win32api.GetLogicalDrives())
         return
     path = local_absolute(target)
     validate_components(path)

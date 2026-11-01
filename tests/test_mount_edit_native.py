@@ -64,8 +64,19 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         assert dialog.fields["name"].GetValue() == stopped.name
         dialog.fields["name"].ChangeValue("edited while another mount runs")
         dialog.fields["subpath"].ChangeValue(str(state.backend / "next"))
-        wx.CallAfter(dialog.save, wx.CommandEvent())
-        return modal(dialog)
+
+        def save_when_ready():
+            if dialog.drive.pending is None:
+                dialog.save(wx.CommandEvent())
+            else:
+                wx.CallLater(10, save_when_ready)
+
+        wx.CallAfter(save_when_ready)
+        deadline = wx.CallLater(8000, dialog.EndModal, wx.ID_CANCEL)
+        try:
+            return modal(dialog)
+        finally:
+            deadline.Stop()
 
     def observe():
         entered.set()
@@ -89,7 +100,18 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         assert owner.after_background is not None and not editors
     finally:
         release.set()
-        pump(app, lambda: not owner.busy)
+        # The free-letter query keeps the modal open across timer ticks. Wait
+        # for its saved row, not the idle gap immediately before the modal.
+        pump(
+            app,
+            lambda: (
+                not owner.busy
+                and any(
+                    p.name == "edited while another mount runs"
+                    for p in frame.mounts.rows
+                )
+            ),
+        )
     assert len(editors) == 1 and not state.errors
     saved = next(
         p for p in worker(service.profiles) if p.profile_id == stopped.profile_id

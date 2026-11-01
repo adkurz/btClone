@@ -1,5 +1,46 @@
 # Verification
 
+## Free drive-letter selection
+
+The 2026-11-01 focused UI change lists free D:–Z: letters in manual mount-target
+mode. Namespace tests cover logical-drive occupancy, disconnected DOS mappings,
+unknown device-query errors, all-free/all-occupied states and probe failure.
+Native EN/DE checks cover real namespace enumeration, modal save, labels,
+separate folder controls, selection preservation, occupied saved letters,
+refresh focus, empty/error recovery and closing during a pending bounded query.
+Existing mount form/preset and real profile-edit/mount workflows are included
+to check unchanged persistence and source/protection behavior.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_free_drive_letters.py tests/test_mount_boundaries.py tests/test_mount_drive_choice_native.py tests/test_mount_form_native.py tests/test_mount_presets_native.py
+uv run --locked pytest --no-cov -q -o faulthandler_timeout=30 tests/test_mount_edit_native.py 'tests/test_mount_native.py::test_native_mount_profile_worker_and_exit[rclone_default-encrypted-de]'
+git diff --check
+```
+
+The final quick gate passed **2,346 quick tests** and **103 selected cases**,
+Ruff lint/format, strict Pyright, rclone policy, validation/compilation of **863**
+German messages and Bandit (zero medium/high findings). Evidence:
+`target/checks/8aec682082bc4175aa1b32e1e1a74d34`; console output:
+`target/mount-letter-final-check.log`. The separate real/native rerun passed
+**seven cases** in 159.56 seconds: all six source/protection edit cases and the
+German encrypted-default live-mount case. Output:
+`target/mount-letter-edit-rerun.log`. These selections overlap quick tests;
+do not sum them as distinct coverage.
+
+The initial broader selection passed 109 cases and failed seven
+(`target/mount-letter-check.log`). Six failures came from the test's old
+synchronous modal timing: it now waits inside the modal for the background
+letter query and waits for the saved row before ending the outer event loop.
+One existing live-mount focus assertion failed initially and passed on the
+selected rerun; no production focus workaround was added. Intermediate hung
+retries were interrupted for stack capture and are not passing gate evidence.
+The other five real live-mount source/protection cases passed in the initial
+selection. The final `git diff --check` passed.
+
+Full release coverage, dependency audit, fresh package and physical
+NVDA/JAWS/scaling/high-contrast acceptance were not rerun. No production
+configuration, credential entry or cloud data is used by these regressions.
+
 ## Bisync check-only preview isolation
 
 The 2026-11-01 correction addresses audit problem 3 without changing the prior

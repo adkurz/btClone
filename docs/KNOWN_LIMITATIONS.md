@@ -1,5 +1,16 @@
 # Known limitations
 
+## Free drive-letter selection — 2026-11-01
+
+- The manual-letter list is a current-session snapshot, refreshed on entry to
+  manual mode or with Refresh drive letters. Another application can occupy a
+  letter afterward; the existing mount preflight and reservations remain
+  authoritative. A list entry does not reserve a drive.
+- A saved letter that is currently occupied is omitted; choose another free
+  letter or free the original letter and refresh before saving the profile.
+- Automated native EN/DE checks do not replace physical NVDA/JAWS,
+  scaling/high-contrast or fresh packaged-build acceptance for the new control.
+
 ## Bisync extension — 2026-11-01
 
 - Bisync uses rclone's own algorithms and defaults. Read the

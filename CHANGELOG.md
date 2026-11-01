@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-01 — Select free drive letters in mount profiles
+
+- Replace manual drive-letter text entry with a labelled native selection of
+  currently free D:–Z: letters, queried off the GUI thread. Refresh on entry to
+  manual mode or with the refresh button; retain a still-free saved selection.
+- Exclude occupied logical drives and DOS-device mappings, including disconnected
+  network mappings. Require a new selection if the saved letter is unavailable;
+  show English/German empty/error states without inventing available targets.
+- Keep folder target entry separate and preserve mount-time collision checks
+  and reservations; the displayed list does not reserve a letter.
+
 ## 2026-11-01 — Preserve retained state during Bisync check-only previews
 
 - Run `check_sync=only` previews against private disposable copies so rclone's

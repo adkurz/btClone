@@ -1,5 +1,17 @@
 # Phase 6 accessibility and localization
 
+The 2026-11-01 manual drive-letter selector uses a native `wx.Choice` with a
+persistent preceding label and keyboard-accessible refresh button. Only manual
+mode shows the letter list; folder mode shows its separate path field/picker.
+Background namespace queries deliver persistent localized status on the GUI
+thread without moving focus. An occupied saved letter requires explicit
+selection; empty/failed checks block saving with an actionable EN/DE message.
+Automated native label, focus, mode, refresh, save and failure checks are recorded
+in [Testing](TESTING.md#free-drive-letter-selection). Physical NVDA/JAWS,
+high-contrast/scaling and fresh packaged-build acceptance remain unrun for this
+control; the historical NVDA acceptance below does not cover it. Configurations,
+credential policy and secret handling are unchanged.
+
 The [start-failure correction](MOUNT_START_FAILURE_VALIDATION.md) closes A2:
 Cancel start ends on exceptions, existing English/German sanitized error text
 replaces the starting status, and an automatic worker readback updates recovery

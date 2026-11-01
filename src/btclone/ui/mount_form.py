@@ -16,6 +16,7 @@ from btclone.domain.mounts import (
 )
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
+from btclone.ui.mount_drive_choice import MountDriveChoice
 
 
 class MountForm(wx.Dialog):
@@ -86,14 +87,25 @@ class MountForm(wx.Dialog):
             else 2
         )
         layout.Add(self.target_type, 0, wx.EXPAND | wx.ALL, 10)
-        text(
-            "target",
-            _("Target &path or drive letter (D: to Z:)"),
-            "" if not profile or profile.target == "auto" else profile.target,
+        self.target_label = wx.StaticText(body, label=_("Target &path"))
+        layout.Add(self.target_label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10)
+        target = wx.TextCtrl(
+            body,
+            value=profile.target
+            if profile and len(profile.target) > 2 and profile.target != "auto"
+            else "",
         )
-        browse = wx.Button(body, label=_("Choose parent &folder..."))
-        layout.Add(browse, 0, wx.ALL, 10)
-        browse.Bind(wx.EVT_BUTTON, self.browse)
+        self.fields["target"] = target
+        layout.Add(target, 0, wx.EXPAND | wx.ALL, 10)
+        self.drive = MountDriveChoice(
+            body,
+            translation,
+            profile.target if profile and len(profile.target) == 2 else "",
+        )
+        layout.Add(self.drive, 0, wx.EXPAND | wx.ALL, 10)
+        self.browse_button = wx.Button(body, label=_("Choose parent &folder..."))
+        layout.Add(self.browse_button, 0, wx.ALL, 10)
+        self.browse_button.Bind(wx.EVT_BUTTON, self.browse)
         layout.Add(wx.StaticText(body, label=_("Mount &mode")), 0, wx.ALL, 10)
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
@@ -173,7 +185,6 @@ class MountForm(wx.Dialog):
         self.cache_mode.Bind(wx.EVT_CHOICE, lambda event: self.preset.SetSelection(3))
         self.read_only.Bind(wx.EVT_CHECKBOX, lambda event: self.preset.SetSelection(3))
         self.target_type.Bind(wx.EVT_CHOICE, self.target_changed)
-        self.target_changed()
         layout.Add(
             wx.StaticText(
                 body,
@@ -194,15 +205,23 @@ class MountForm(wx.Dialog):
         outer.Add(body, 1, wx.EXPAND)
         outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(outer)
+        self.target_changed()
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
         self.fields["name"].SetFocus()
 
     def target_changed(self, event: wx.Event | None = None) -> None:
         kind = self.target_type.GetSelection()
-        self.fields["target"].Enable(kind != 0)
+        self.target_label.Show(kind == 2)
+        self.fields["target"].Show(kind == 2)
+        self.browse_button.Show(kind == 2)
+        self.drive.Show(kind == 1)
+        if kind == 1:
+            self.drive.refresh()
         if kind == 2:
             self.mode.SetSelection(0)
         self.mode.Enable(kind != 2)
+        self.fields["target"].GetParent().Layout()
+        self.fields["target"].GetParent().FitInside()
 
     def browse(self, event: wx.Event) -> None:
         dialog = wx.DirDialog(
@@ -247,6 +266,20 @@ class MountForm(wx.Dialog):
             self.apply_vfs(tuple(PRESETS.values())[index])
 
     def save(self, event: wx.Event) -> None:
+        kind = self.target_type.GetSelection()
+        if kind == 1:
+            try:
+                self.drive.value()
+            except ValueError:
+                wx.MessageBox(
+                    self._(
+                        "Select a free drive letter. Wait for the check to finish or refresh the list."
+                    ),
+                    self._("Invalid mount profile"),
+                    wx.OK | wx.ICON_ERROR,
+                    self,
+                )
+                return
         try:
             remote = self.remotes[self.remote.GetSelection()]
             values = {
@@ -259,12 +292,9 @@ class MountForm(wx.Dialog):
                 read_only=self.read_only.GetValue(),
                 **values,
             )
-            kind = self.target_type.GetSelection()
             target = "auto" if kind == 0 else self.fields["target"].GetValue().strip()
             if kind == 1:
-                target = target.upper()
-                if len(target) != 2 or target[1] != ":":
-                    raise ValueError
+                target = self.drive.value()
             self.result = MountProfile(
                 self.profile.profile_id if self.profile else str(uuid4()),
                 remote.config_id,
