@@ -1,5 +1,182 @@
 # Verification
 
+## Bisync access-check guidance
+
+The 2026-11-01 correction explains the existing `--check-access` prerequisite in
+the native editor and failed-run details. Fifteen focused unit cases cover
+EN/DE, default/custom filenames, preview/execution history round-trips, retained
+critical diagnostics, and negative cases that must not receive this guidance.
+Original redacted diagnostics and saved safety options remain intact.
+
+Six real rclone 1.75.2 cases cover all three configuration sources and both
+protection modes, using disposable local/alias endpoints. Default `RCLONE_TEST`
+and custom `ACCESS_OK` files are tested. Initialization previews fail with no
+markers, only one side, mismatched relative locations and excluded markers;
+correctly placed visible markers allow reviewed initialization and actual copy.
+A later missing marker blocks ordinary sync without recreating it or requesting
+automatic resync. Configuration bytes remain unchanged throughout. Plaintext
+fixtures fail on credential-backend access. Existing native EN/DE editor/review/
+cancel and selectable-error-dialog tests also pass.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked pytest -q --no-cov tests/test_bisync_access.py tests/test_bisync.py tests/test_transfer_text.py --basetemp=target/bisync-access-unit-temp
+uv run --locked pytest -q --no-cov tests/test_bisync_access_integration.py --basetemp=target/bisync-access-real-unrestricted-temp
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_native.py tests/test_transfer_failures_native.py
+git diff --check
+```
+
+The focused unit selection passed **113 tests** in 1.83 seconds. The real matrix
+passed **six cases** in 147.68 seconds outside the sandbox, recorded in
+`target/bisync-access-real-unrestricted.log`. Its initial sandbox attempt failed
+all six cases during external-rclone validation, before exercising Bisync
+(`target/bisync-access-real.log`); that attempt is not passing evidence.
+The documented selected gate passed **2,411 quick tests** in 42.52 seconds and
+**nine native cases** in 53.98 seconds, Ruff lint/format, strict Pyright, rclone
+policy, validation/compilation of **866 German messages**, and Bandit with no
+medium/high findings. Evidence:
+`target/checks/3096b0523d264040b380375e1d63a5d0`, output:
+`target/bisync-access-check.log`. Catalog trailing blank lines were trimmed for
+the final diff check. No production configuration/data changes, full release
+gate, dependency audit, fresh packaging, live-cloud transfer or physical
+NVDA/JAWS acceptance are claimed by these checks.
+
+## Explicit rclone rediscovery
+
+The 2026-11-01 focused fix distinguishes startup revalidation of a saved rclone
+from a deliberate Installations recheck. Unit regressions cover ready, missing,
+invalid and failed selections, duplicate PATH results, rejected invalid choices,
+fresh results on each scan and explicit persistence. The new native matrix moves
+an isolated copy of the real rclone executable and exercises Check again with
+each underlying main-window tab in EN/DE. It verifies missing-path retention,
+new PATH discovery, stale-row removal, focus restoration, explicit adoption and
+restarted settings. Other tab services are isolated test doubles; executable
+discovery/validation, SQLite, worker delivery and native controls are real.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+# Expose the existing external installation only to this test process.
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked pytest -q --no-cov tests/test_services.py -m 'not integration' --basetemp=target/dependency-rescan-unit-temp
+uv run --locked pytest -q --no-cov tests/test_dependency_rescan_native.py -x --basetemp=target/dependency-rescan-native-focus-temp
+uv run --locked python scripts/check.py --quick --tests tests/test_dependency_rescan_native.py tests/test_services.py tests/test_dependencies.py tests/test_native.py tests/test_ui_layout.py tests/test_mnemonics_native.py
+git diff --check
+```
+
+The five focused unit cases passed in 0.61 seconds. The corrected eight-case
+native matrix passed in 24.03 seconds against installed rclone 1.75.2. The first
+sandbox native attempt could not launch its copied executable. An initial
+outside-sandbox run exposed an incomplete tab-service fixture; after completing
+that fixture, the focus assertion exposed a real recheck focus jump. Production
+completion now restores the initiating control while focus remains in the open
+selector. The standalone sandbox quick attempt was stopped after making no
+pytest progress; it is not passing gate evidence. The combined gate is run
+outside the sandbox to allow real executable probes.
+
+The combined gate passed **2,392 quick tests** in 44.02 seconds and **55 selected
+tests** in 50.54 seconds, including all eight relocation cases, saved-choice
+startup, browsing/cancellation, native layout and mnemonic checks. It also passed
+Ruff lint/format, strict Pyright, rclone policy, catalog validation/compilation
+and Bandit (zero medium/high findings). Evidence:
+`target/checks/9b2821b9a69c447894dc5ca71778e35b`; output:
+`target/dependency-rescan-selected.log`. The standalone eight-case pass overlaps
+the combined selection. Final catalog refresh/validation/compilation and
+`git diff --check` also passed.
+
+Catalog extraction/update, validation and compilation cover all 864 German
+messages, with one replaced EN/DE guidance message. No dependency, schema,
+configuration-protection or credential-policy change. Search uses the process's
+inherited PATH; it neither changes nor reloads Windows environment settings.
+Full release coverage/audit, fresh packaging, physical NVDA/JAWS, scaling and
+high-contrast acceptance remain separate and were not run for this fix.
+
+## Order-independent workload guards
+
+The 2026-11-01 focused correction addresses code-review problem 3. Deterministic
+tests construct the actual mount/transfer services in both orders with isolated
+SQLite stores. They cover active preparation and owned processes, real-vs-dead
+mount evidence, saved source/destination/both-backup references, retained mount
+recovery, configuration-ID isolation, owner replacement and query failures.
+Active same-kind reconstruction must fail before storage recovery/cleanup.
+Replaced idle instances must also reject new previews, execution and mount starts,
+so an old reference cannot launch work outside the current owner's observation.
+Existing native harnesses no longer inject a separate transfer-to-mount callback.
+
+The new real-rclone matrix covers both construction orders, all three source
+modes and both protection modes. An owned real dry-run blocks source/protection
+changes and mount starts without modifying configuration bytes or destination
+content. After child completion, saved profile references still block deleting
+the referenced remote; removing the profile permits the explicit remote deletion.
+Plaintext cases fail if the credential backend is accessed.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+# Make the existing external rclone installation available only to this test process.
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked pytest -q --no-cov tests/test_workload_guards.py tests/test_transfer_mounts.py tests/test_transfers.py tests/test_transfer_completion.py tests/test_transfer_failures.py tests/test_transfer_restart.py tests/test_preview_catalog.py --basetemp=target/workload-guards-unit-temp
+uv run --locked pytest -q --no-cov tests/test_workload_guards_integration.py --basetemp=target/workload-guards-real-installed-temp
+$env:COVERAGE_FILE = Join-Path $PWD 'target/workload-guards.coverage'
+uv run --locked pytest -q tests/test_workload_guards.py --basetemp=target/workload-guards-coverage-temp --cov=btclone.application.workload_guards --cov-report=term-missing --cov-report=json:target/workload-guards-coverage.json
+Remove-Item Env:COVERAGE_FILE
+uv run --locked python scripts/check.py --quick --tests tests/test_workload_guards_integration.py tests/test_transfer_mounts_native.py tests/test_transfers_integration.py::test_real_transfer_matrix tests/test_foreground_queue_native.py tests/test_login_entrypoint.py
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q --no-cov tests/test_workload_guards_integration.py --basetemp=target/workload-guards-final-matrix-temp
+git diff --check
+```
+
+The focused unit selection passed **192 tests** in 4.88 seconds outside the
+sandbox (`target/workload-guards-unit-rerun.log`). The initial sandbox attempt
+failed during temporary-directory setup (89 passed, 103 setup errors), and the
+first integration attempt skipped all 12 cases because rclone was absent from
+PATH. Neither attempt is passing integration evidence.
+The first real matrix then failed all 12 cases in 75.12 seconds because the new
+fixture incorrectly supplied an absolute Windows path as a remote-relative
+endpoint (`target/workload-guards-real-installed.log`). The fixture now uses a
+local alias rooted at the source and an empty relative endpoint; production path
+validation was preserved. The final selected gate below uses that correction.
+The separate **21-test** coverage run passed in 1.47 seconds and measured all
+**25/25 statements (100%)** in `application/workload_guards.py`; evidence:
+`target/workload-guards-coverage.log` and `target/workload-guards-coverage.json`.
+This focused report does not replace the full coverage gate.
+
+The final ownership checks add two more regression cases. An intermediate quick
+run exposed eight older `__new__`-based mount unit fixtures that had not registered
+their manually constructed owner (2,376 passed, eight failed, four skipped without
+the test rclone PATH). Those fixtures now supply the owner just as production
+construction does; all their existing safety assertions remain. A subsequent
+format check required trailing commas in the two modified fixtures. The final
+unchanged quick gate passed **2,388 tests** in 43.71 seconds, Ruff lint/format,
+strict Pyright, policy checks, validation/compilation of **864 German messages**
+and Bandit (zero medium/high findings). Output:
+`target/workload-guards-complete-quick.log`; evidence:
+`target/checks/9ebb65714db54f33b9809019414e9d31`.
+
+The broader selected run passed **34 real/native cases**: six existing transfer
+matrix cases in 93.40 seconds and 28 serial cases in 504.81 seconds. The latter
+include the 12 new construction-order/source/protection cases, six real WinFsp
+mount-consent cases with EN/DE focus checks, eight native foreground-queue cases
+from problem 2 and two real main-entry-point/login cases. Output:
+`target/workload-guards-final-check.log`; selected evidence:
+`target/checks/2780d478aa6d4a0c8fa8e3e38fc5b38e/focused`.
+Its quick stage passed 2,386 tests before the two stale-owner regression cases
+were added; the final 2,388-case quick run above includes those cases and the
+updated manual-owner unit fixtures. The twelve new real cases are repeated
+separately after the final owner checks; those results overlap this selection.
+That final repeat passed **all 12 cases** in 178.53 seconds with the installed
+external rclone 1.75.2 (`target/workload-guards-final-matrix.log`). It confirms the
+final source/protection/remote-delete behavior in both construction orders; do
+not count these cases again as distinct coverage. The final `git diff --check`
+passed.
+
+No new gettext messages, UI controls, schema changes or credential policies are
+introduced. Full release coverage/dependency audit, fresh packaging and physical
+NVDA/JAWS/scaling/high-contrast acceptance are separate.
+
 ## Foreground action queue
 
 The 2026-11-01 focused correction addresses code-review problem 2. Deterministic

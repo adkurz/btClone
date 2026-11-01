@@ -109,7 +109,6 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     defaults = state.read_on_worker(
         lambda: service.defaults(state.config.repository.active().config_id)
     )
-    state.mounts.transfer_workloads = service.active
     owner.transfers = ui = TransferController(owner, service)
     payload = b"x" * 1_234_567
     state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(payload))
@@ -499,7 +498,6 @@ def test_native_start_failure_refreshes_durable_history_without_f5(
 
     state, owner = native_mount, native_mount.owner
     service = state.read_on_worker(lambda: TransferService(state.config))
-    state.mounts.transfer_workloads = service.active
     owner.transfers = ui = TransferController(owner, service)
     state.read_on_worker(
         lambda: (state.backend / "payload").write_bytes(b"start failure fixture")

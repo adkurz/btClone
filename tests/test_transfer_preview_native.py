@@ -95,7 +95,6 @@ def test_cancel_during_preview_preparation_never_opens_review_or_launches(
     state, owner = native_mount, native_mount.owner
     service = state.read_on_worker(lambda: TransferService(state.config))
     owner.transfers = ui = TransferController(owner, service)
-    state.mounts.transfer_workloads = service.active
     p = TransferProfile.new(
         state.read_on_worker(lambda: state.config.repository.active().config_id),
         "cancel preparation",

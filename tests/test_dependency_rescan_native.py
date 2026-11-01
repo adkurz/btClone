@@ -1,0 +1,121 @@
+"""Real relocated rclone discovery through the native selector in EN/DE."""
+
+import shutil
+import threading
+from types import SimpleNamespace
+
+import pytest
+import wx
+from test_native import pump
+
+from btclone.application.services import PreferencesService
+from btclone.domain.models import Language, State
+from btclone.infrastructure.activity import activity_logger
+from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.controller import Controller
+from btclone.ui.frame import MainFrame
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("page", ["overview", "remotes", "mounts", "transfers"])
+def test_check_again_finds_relocated_rclone_without_switching(
+    workspace, external_rclone, language, page, monkeypatch
+):
+    workspace.mkdir(parents=True)
+    old = workspace / "old" / "rclone.exe"
+    old.parent.mkdir()
+    shutil.copyfile(external_rclone, old)
+    cancel = threading.Event()
+    store = SqliteSettings(workspace / "settings")
+    service = PreferencesService(store, WindowsDependencies(cancel))
+    original = service.select(str(old))
+    new = workspace / "new ä" / "rclone.exe"
+    new.parent.mkdir()
+    old.rename(new)
+    monkeypatch.setenv("PATH", str(old.parent))
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
+    )
+    logger = activity_logger(workspace)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(frame, service, logger, cancel, ())
+    frame.Show()
+    try:
+        owner.start()
+        pump(app, lambda: not owner.busy)
+        assert owner.view.IsShown()
+        assert owner.selected.state == State.MISSING
+        assert owner.candidates == (owner.selected,)
+        frame.notebook.SetSelection(frame.notebook.FindPage(getattr(frame, page)))
+
+        def wrong_refresh(*args):
+            pytest.fail("The selector recheck was routed to the underlying tab")
+
+        # Enable real production routing while isolating unrelated tab services.
+        owner.remotes = SimpleNamespace(refresh=wrong_refresh, enable=lambda: None)
+        owner.mounts = SimpleNamespace(
+            reload=wrong_refresh,
+            enable=lambda: None,
+            poll=lambda: None,
+            service=SimpleNamespace(take_configuration_view=lambda: None),
+        )
+        owner.transfers = SimpleNamespace(
+            recovery=SimpleNamespace(refresh=wrong_refresh),
+            enable=lambda: None,
+            poll=lambda: None,
+            service=SimpleNamespace(take_configuration_view=lambda: None),
+        )
+
+        def recheck():
+            button = owner.view.buttons["refresh"]
+            button.SetFocus()
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            button.GetEventHandler().ProcessEvent(event)
+            pump(app, lambda: not owner.busy)
+            assert wx.Window.FindFocus() == button
+
+        # The running process sees newly available PATH entries on every recheck.
+        monkeypatch.setenv("PATH", str(new.parent))
+        recheck()
+        assert [item.path for item in owner.candidates] == [str(old), str(new)]
+        assert [item.state for item in owner.candidates] == [State.MISSING, State.READY]
+        assert owner.selected.path == str(old)
+        assert store.load().selected == original
+        assert not owner.view.buttons["select"].IsEnabled()
+        assert owner.view.rclone_list.GetItemCount() == 2
+
+        # Removing the result from PATH must also remove its stale candidate row.
+        monkeypatch.setenv("PATH", str(old.parent))
+        recheck()
+        assert owner.candidates == (owner.selected,)
+        monkeypatch.setenv("PATH", str(new.parent))
+        recheck()
+        owner.view.rclone_list.Select(0, False)
+        owner.view.rclone_list.Select(1)
+        owner.view.rclone_list.Focus(1)
+        app.Yield()
+        button = owner.view.buttons["select"]
+        assert button.IsEnabled()
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        button.GetEventHandler().ProcessEvent(event)
+        pump(app, lambda: not owner.busy)
+        assert owner.selected.path == str(new)
+        assert store.load().selected.path == str(new)
+        restarted = PreferencesService(
+            SqliteSettings(workspace / "settings"), service.probe
+        )
+        assert restarted.discover().selected.path == str(new)
+    finally:
+        owner.timer.Stop()
+        owner.executor.shutdown(wait=True)
+        owner.desktop.tray.dispose()
+        frame.Destroy()
+        for handler in logger.handlers:
+            handler.close()
+        app.Yield()
+        app.Destroy()

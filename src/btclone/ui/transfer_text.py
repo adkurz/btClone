@@ -12,6 +12,7 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
+from btclone.ui.bisync_text import access_check_failure
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_metrics import byte_size, megabytes
 
@@ -228,6 +229,8 @@ def detail_text(
         sections.append(deletions)
     if run.issue != Issue.NONE:
         sections.append(issue_text(run.issue, _))
+    if guidance := access_check_failure(run, _):
+        sections.append(guidance)
     sections.append(
         _("Source: %(source)s\nDestination: %(destination)s")
         % {

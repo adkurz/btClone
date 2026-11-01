@@ -1,12 +1,61 @@
 import threading
 from dataclasses import replace
+from unittest.mock import Mock
 
 import pytest
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Assessment, Language, OperationError, State
+from btclone.domain.models import Assessment, Issue, Language, OperationError, State
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import SqliteSettings
+
+
+@pytest.mark.parametrize(
+    "state", [State.READY, State.MISSING, State.INVALID, State.FAILED]
+)
+def test_explicit_rescan_keeps_saved_choice_and_validates_alternatives(
+    workspace, state
+):
+    store = SqliteSettings(workspace)
+    original = Assessment(State.READY, path=r"C:\old\rclone.exe")
+    store.save(replace(store.load(), selected=original))
+    current = replace(original, state=state)
+    alternative = Assessment(State.READY, path=r"C:\new\rclone.exe")
+    invalid = Assessment(State.INVALID, Issue.ARCHITECTURE, r"C:\invalid\rclone.exe")
+    results = {item.path.casefold(): item for item in (current, alternative, invalid)}
+    probe = Mock()
+    probe.rclone.side_effect = lambda path: results[path.casefold()]
+    probe.winfsp.return_value = Assessment(State.MISSING)
+    probe.candidates.return_value = (
+        original.path.upper(),
+        alternative.path,
+        alternative.path.upper(),
+        invalid.path,
+    )
+    service = PreferencesService(store, probe)
+
+    assert service.discover().candidates == (current,)
+    probe.candidates.assert_not_called()
+    probe.rclone.reset_mock()
+    discovery = service.discover(rescan=True)
+    assert discovery.candidates == (current, alternative, invalid)
+    assert discovery.selected == current
+    assert store.load().selected == original
+    assert [call.args[0] for call in probe.rclone.call_args_list] == [
+        original.path,
+        alternative.path,
+        invalid.path,
+    ]
+    with pytest.raises(OperationError):
+        service.select(invalid.path)
+    assert store.load().selected == original
+
+    # Each deliberate recheck reads fresh candidates, without accumulating old rows.
+    probe.candidates.return_value = ()
+    assert service.discover(rescan=True).candidates == (current,)
+    assert store.load().selected == original
+    assert service.select(alternative.path) == alternative
+    assert store.load().selected == alternative
 
 
 @pytest.mark.integration

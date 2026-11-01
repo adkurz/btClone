@@ -418,6 +418,10 @@ class Controller:
             self.transfers.enable()
 
     def refresh(self, event: wx.Event | None = None) -> None:
+        # The modeless selector owns rechecks regardless of the underlying tab.
+        if self.view.IsShown():
+            self._discover(rescan=True)
+            return
         if (
             self.transfers
             and self.frame.notebook.GetCurrentPage() == self.frame.transfers
@@ -437,14 +441,28 @@ class Controller:
             return
         self._discover()
 
-    def _discover(self) -> None:
+    def _discover(self, *, rescan: bool = False) -> None:
         """Check dependencies even when startup leaves the selector hidden."""
+        focus = wx.Window.FindFocus() if rescan else None
 
         def work() -> Discovery:
             self.desktop.check_registration()
-            return self.service.discover()
+            return self.service.discover(rescan=rescan)
 
-        self.submit(work, self.discovered, "discovery")
+        def complete(discovery: Discovery) -> None:
+            self.discovered(discovery)
+            current = wx.Window.FindFocus()
+            if (
+                focus
+                and self.view.IsShown()
+                and self.view.IsDescendant(focus)
+                and not focus.IsBeingDeleted()
+                and current
+                and self.view.IsDescendant(current)
+            ):
+                focus.SetFocus()
+
+        self.submit(work, complete, "discovery")
 
     def discovered(self, discovery: Discovery) -> None:
         self.desktop.render_registration()

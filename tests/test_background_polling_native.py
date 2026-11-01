@@ -44,7 +44,6 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
         state.mounts.save(profile)
         assert state.mounts.start(profile.profile_id).ready
         service = TransferService(state.config)
-        state.mounts.transfer_workloads = service.active
         source, destination = state.root / "source", state.root / "destination"
         source.mkdir()
         (source / "payload.txt").write_bytes(payload)

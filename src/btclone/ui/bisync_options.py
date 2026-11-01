@@ -4,6 +4,7 @@ import wx
 from wx.lib.wordwrap import wordwrap
 
 from btclone.domain.bisync import PREFERENCES, BisyncOptions
+from btclone.ui.bisync_text import access_check_notice
 
 
 class BisyncOptionError(ValueError):
@@ -115,6 +116,10 @@ class BisyncOptionsPanel(wx.Panel):
             field.SetValue(getattr(options, key))
             self.controls[key] = field
             layout.Add(field, 0, wx.ALL, 8)
+            if key == "check_access":
+                self.access_notice = wx.StaticText(self, label=access_check_notice(_))
+                self.access_notice.Wrap(self.FromDIP(520))
+                layout.Add(self.access_notice, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(layout)
 
     def collect(self) -> BisyncOptions:

@@ -23,6 +23,17 @@ path hints; create no journal on a fresh start, resume no old operation and perf
 no installer reconciliation/cleanup. Every hinted executable still passes normal
 validation and must be explicitly selected. No global PATH changes or bundling.
 
+The 2026-11-01 correction separates saved-choice revalidation from explicit
+discovery. Startup continues to check only the saved choice. Check again / F5 /
+Ctrl+R while Installations is visible searches PATH and the existing discovery
+sources anew, even if the saved executable is missing, invalid or still ready.
+Include its current assessment once beside newly validated alternatives; never
+select a replacement automatically. The selector owns rechecks regardless of the
+underlying main-window tab and restores its initiating control's keyboard focus
+after completion while focus remains in that dialog. EN/DE guidance describes
+the explicit Use selected rclone step. Search still uses the process's inherited
+PATH and never modifies system or user environment settings.
+
 Reviewed download/hash/archive/trust utilities retained for developer fixtures
 are not product installation paths and are absent from the portable runtime.
 Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md

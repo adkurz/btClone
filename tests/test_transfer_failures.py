@@ -11,6 +11,7 @@ from history_helpers import seed_history
 from test_transfers import profile, run
 
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
@@ -23,8 +24,9 @@ def service_for(workspace, monkeypatch):
     config = SimpleNamespace(
         cancel=threading.Event(),
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
-        remote_referenced=lambda c, r: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
+        remote_referenced=guards.remote_referenced,
         running_mounts=lambda: False,
         reload=MagicMock(),
     )

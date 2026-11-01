@@ -7,6 +7,7 @@ import pytest
 from test_transfers import run
 
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
@@ -23,9 +24,10 @@ def test_finished_preview_validation_is_durable_and_reloads_configuration(
     configuration_view = ConfigView(None, ConfigState.READY)
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
         running_mounts=lambda: False,
-        remote_referenced=lambda c, r: False,
+        remote_referenced=guards.remote_referenced,
         reload=MagicMock(return_value=configuration_view),
     )
     monkeypatch.setattr("btclone.application.transfers.RemoteService", lambda c: None)
@@ -86,8 +88,9 @@ def test_active_job_does_not_reload_or_release_ownership(
 ):
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
-        remote_referenced=lambda c, r: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
+        remote_referenced=guards.remote_referenced,
         reload=MagicMock(),
     )
     monkeypatch.setattr("btclone.application.transfers.RemoteService", lambda c: None)

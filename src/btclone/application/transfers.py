@@ -53,6 +53,7 @@ class TransferService:
     """
 
     def __init__(self, configurations: ConfigBindingService) -> None:
+        configurations.guards.require_idle_transfer_owner()
         self.configurations = configurations
         self.remotes = RemoteService(configurations)
         self.store = TransferStore(configurations.repository.directory)
@@ -67,21 +68,19 @@ class TransferService:
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
         self.cancel = threading.Event()
         self.configuration_view: ConfigView | None = None
-        previous_workloads = configurations.workloads
-        previous_referenced = configurations.remote_referenced
-        configurations.workloads = lambda: self.active() or previous_workloads()
-        configurations.remote_referenced = lambda config, remote: (
-            previous_referenced(config, remote)
-            or any(
-                p.config_id == config
-                and remote
-                in {
-                    e.remote_id
-                    for e in (p.source, p.destination, p.backup, p.source_backup)
-                    if e
-                }
-                for p in self.profiles()
-            )
+        configurations.guards.transfers = self
+
+    def remote_referenced(self, config: str, remote: str) -> bool:
+        """Protect all saved endpoints, including both optional Bisync backups."""
+        return any(
+            p.config_id == config
+            and remote
+            in {
+                e.remote_id
+                for e in (p.source, p.destination, p.backup, p.source_backup)
+                if e
+            }
+            for p in self.profiles()
         )
 
     def active(self) -> bool:
@@ -133,7 +132,7 @@ class TransferService:
         return found
 
     def idle(self) -> None:
-        if self.active():
+        if self.configurations.guards.transfers is not self or self.active():
             raise OperationError(Issue.TRANSFER_BUSY)
 
     def revoke_review(self, run_id: str) -> None:

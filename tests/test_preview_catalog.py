@@ -13,6 +13,7 @@ import pytest
 from test_transfers import run
 
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewAction as A
 from btclone.domain.transfer_preview import PreviewEntry, PreviewQuery
@@ -441,9 +442,10 @@ def test_start_requires_its_complete_live_catalog(workspace, monkeypatch, case):
 
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
         running_mounts=lambda: False,
-        remote_referenced=lambda *args: False,
+        remote_referenced=guards.remote_referenced,
     )
     monkeypatch.setattr("btclone.application.transfers.RemoteService", lambda _: None)
     service = TransferService(config)

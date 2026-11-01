@@ -1,11 +1,11 @@
 """Source binding and read-only validation. All public workflows run on one worker."""
 
 import threading
-from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.configuration import (
     ConfigBinding,
     ConfigProtectionMode,
@@ -46,14 +46,11 @@ class ConfigBindingService:
         self.executable: Assessment | None = None
         self.protection_available = False
         self._capability_hash = ""
-        self.workloads: Callable[[], bool] = lambda: False
-        self.running_mounts: Callable[[], bool] = lambda: False
-        self.remote_referenced: Callable[[str, str], bool] = lambda config, remote: (
-            False
-        )
-        self.remote_recovering: Callable[[str, str], bool] = lambda config, remote: (
-            False
-        )
+        self.guards = WorkloadGuards()
+        self.workloads = self.guards.active
+        self.running_mounts = self.guards.running_mounts
+        self.remote_referenced = self.guards.remote_referenced
+        self.remote_recovering = self.guards.remote_recovering
 
     def require_quiescent(self) -> None:
         """Mounts may refresh tokens: never replace their source or protection."""

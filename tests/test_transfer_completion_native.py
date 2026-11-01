@@ -28,7 +28,6 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     owner, app, frame = state.owner, state.app, state.owner.frame
     service = state.read_on_worker(lambda: TransferService(state.config))
     owner.transfers = ui = TransferController(owner, service)
-    state.mounts.transfer_workloads = service.active
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     ui.next_poll = float("inf")
     errors = []

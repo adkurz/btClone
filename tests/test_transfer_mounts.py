@@ -10,6 +10,7 @@ from test_transfers import profile, run
 
 from btclone.application.mounts import MountService
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.preview_catalog import PreviewCatalog
@@ -73,9 +74,19 @@ def test_mount_consent_is_required_per_execution_and_rechecks_live_state(
     running = False
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: running,
+        guards=(
+            guards := WorkloadGuards(
+                mounts=SimpleNamespace(
+                    active=lambda: running,
+                    running=lambda: running,
+                    remote_referenced=lambda c, r: False,
+                    remote_recovering=lambda c, r: False,
+                )
+            )
+        ),
+        workloads=guards.active,
         running_mounts=lambda: running,
-        remote_referenced=lambda c, r: False,
+        remote_referenced=guards.remote_referenced,
         cancel=threading.Event(),
     )
     monkeypatch.setattr("btclone.application.transfers.RemoteService", lambda c: None)

@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Callable, Generator
+from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -53,6 +53,7 @@ class MountService:
     """
 
     def __init__(self, configurations: ConfigBindingService) -> None:
+        configurations.guards.require_idle_mount_owner()
         self.configurations = configurations
         self.remotes = RemoteService(configurations)
         self.store = MountStore(configurations.repository.directory)
@@ -63,15 +64,19 @@ class MountService:
         self.polling: dict[str, bool | None] = {}
         self._configuration_view: ConfigView | None = None
         self._launches = 0
-        self.transfer_workloads: Callable[[], bool] = lambda: False
         self.supervisor = MountSupervisor(self)
-        configurations.workloads = self.active
-        configurations.running_mounts = self.running
-        configurations.remote_referenced = lambda config, remote: any(
+        configurations.guards.mounts = self
+
+    def remote_referenced(self, config: str, remote: str) -> bool:
+        """Keep saved mount references protected even when no process is live."""
+        return any(
             p.config_id == config and p.remote_id == remote
             for p in self.store.profiles()
         )
-        configurations.remote_recovering = lambda config, remote: any(
+
+    def remote_recovering(self, config: str, remote: str) -> bool:
+        """Retained runs keep remote-rename protection until explicit recovery."""
+        return any(
             p.config_id == config
             and p.remote_id == remote
             and p.profile_id in self.store.uncertain()
@@ -170,6 +175,8 @@ class MountService:
         self, identity: str, *, reset_cancel: bool = True, recover: bool = False
     ) -> MountObservation:
         """Keep ownership intent visible through every preflight/launch outcome."""
+        if self.configurations.guards.mounts is not self:
+            raise OperationError(Issue.MOUNT_BUSY)
         with self.launch_scope():
             expected = self.configurations.repository.active()
             try:
@@ -212,7 +219,7 @@ class MountService:
     ) -> MountObservation:
         if reset_cancel:
             self.cancel.clear()
-        if self.transfer_workloads():
+        if self.configurations.guards.transfers_active():
             raise OperationError(Issue.TRANSFER_BUSY)
         unelevated()
         if len(self.processes) >= 8 or identity in self.processes:

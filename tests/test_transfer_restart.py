@@ -8,6 +8,7 @@ import pytest
 from test_transfers import run
 
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_store import TransferStore
@@ -60,8 +61,9 @@ def test_explicit_configuration_recheck_revokes_review_without_running_a_job(
 ):
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
-        remote_referenced=lambda c, r: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
+        remote_referenced=guards.remote_referenced,
         reload=MagicMock(return_value=object()),
     )
     monkeypatch.setattr("btclone.application.transfers.RemoteService", lambda c: None)

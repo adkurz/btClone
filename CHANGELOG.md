@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-11-01 — Explain Bisync access-check prerequisites and recovery
+
+- Explain in the native profile editor that access-test files must already
+  exist at matching relative paths on both sides, including during resync,
+  and remain visible through filters. Document default and custom filenames.
+- Add actionable English/German guidance to failed Bisync details, including
+  retained history, without replacing the redacted rclone errors, creating
+  marker files or disabling the user's safety check.
+
+## 2026-11-01 — Rescan rclone installations after a saved executable moves
+
+- Make Check again in Installations search PATH and the existing discovery
+  sources even with a saved rclone choice. Keep the old assessment visible and
+  require Use selected rclone before adopting a newly validated executable.
+- Route selector rechecks independently of the underlying main-window tab,
+  restore keyboard focus after completion, and explain the workflow in EN/DE.
+
+## 2026-11-01 — Make configuration guards independent of service construction order
+
+- Keep mount and transfer workload checks in separate typed owner slots, so
+  constructing either service cannot discard the other's activity or saved
+  remote references. Preserve retained-mount recovery and live-mount consent.
+- Derive the mount-start transfer guard from the same owners instead of manual
+  startup wiring. Reject replacing an active owner before recovery or cleanup
+  can touch its state; propagate unavailable checks without assuming quiescence.
+
 ## 2026-11-01 — Preserve actions waiting behind background checks
 
 - Keep up to eight waiting user actions in FIFO order instead of replacing the

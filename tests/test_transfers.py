@@ -16,6 +16,7 @@ from history_helpers import seed_history
 
 from btclone.application import transfer_safety
 from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import (
     Endpoint,
@@ -483,9 +484,10 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
     prepare_directory(workspace)
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
-        workloads=lambda: False,
+        guards=(guards := WorkloadGuards()),
+        workloads=guards.active,
         running_mounts=lambda: False,
-        remote_referenced=lambda c, r: False,
+        remote_referenced=guards.remote_referenced,
         cancel=threading.Event(),
     )
     monkeypatch.setattr(

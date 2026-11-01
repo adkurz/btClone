@@ -30,7 +30,6 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
     owner.transfers = ui = TransferController(owner, service)
     unit = list(SizeUnit)[MOUNT_CASES.index((source, mode, language)) % 5]
     frame.transfers.size_unit = unit
-    state.mounts.transfer_workloads = service.active
     source = state.backend
     target = state.root / "preview-native-output"
 

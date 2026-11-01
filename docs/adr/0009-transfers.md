@@ -3,6 +3,32 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## Order-independent workload guards — 2026-11-01
+
+Code-review problem 3 replaces constructor-installed callback chains with one
+worker-owned `WorkloadGuards` instance per `ConfigBindingService`. It holds fixed,
+typed mount and transfer owner slots. Each service attaches only its own slot
+after initialization; either construction order preserves the peer. The existing
+configuration workload/reference queries delegate to this same instance.
+
+Activity is the union of owned mount processes and transfer preparation/process
+ownership. Running-mount consent uses actual process evidence; durable mount and
+all four transfer endpoint references remain protected while idle. Retained mount
+runs separately protect remote renames. Failed queries propagate their safe issue
+rather than prove absence. Mount starts also query the shared transfer owner;
+the composition root no longer installs a separate transfer callback.
+
+There is one current service of each kind. Idle reconstruction replaces only
+its own slot, retaining the peer without accumulating historical closures. An
+active same-kind owner rejects reconstruction before database recovery or preview
+cleanup, preserving its process/history ownership. Initialization failures leave
+the previous slot intact. All registration and queries use the existing serialized
+worker/startup composition; no additional worker, persistence or framework is added.
+After idle replacement, the previous service cannot launch again: mount Start and
+transfer idle/preflight require the current owner, so a stale reference cannot
+create work invisible to the registered guards.
+See [verification](../TESTING.md#order-independent-workload-guards).
+
 ## Bounded foreground delivery — 2026-11-01
 
 Keep up to eight foreground requests received during background work in a

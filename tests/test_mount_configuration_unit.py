@@ -322,7 +322,8 @@ def test_preflight_refresh_is_bounded_and_never_replays_existing_work(
     _, _, expected, _, _, _ = refreshable
     service = MountService.__new__(MountService)
     service.configurations = SimpleNamespace(
-        repository=SimpleNamespace(active=lambda: expected)
+        guards=SimpleNamespace(mounts=service),
+        repository=SimpleNamespace(active=lambda: expected),
     )
     service.launch_scope = nullcontext
     service.processes = {"profile": object()} if blocked == "live" else {}

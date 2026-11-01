@@ -78,7 +78,6 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
         return service, scheduler, manual, automatic
 
     service, scheduler, manual, automatic = state.read_on_worker(setup)
-    state.mounts.transfer_workloads = service.active
     owner.transfers = ui = TransferController(owner, service, scheduler)
     ui.next_poll = float("inf")
     ui.reload()

@@ -50,6 +50,30 @@ Different remote selections can refer to the same filesystem through aliases;
 rclone validates backup filesystem compatibility rather than btClone requiring
 equal endpoint UUIDs. The existing overlap and protected-path checks still run.
 
+### Access-check files must already exist
+
+**Check access using the test file on both sides** enables rclone's optional
+`--check-access` safety check. It does not create test files. Before enabling it,
+verify that both endpoints are the intended, accessible directories and place
+a file named `RCLONE_TEST` at the same relative location on each side (for example,
+directly in both sync roots). Empty files are sufficient. If **Access-check
+filename** is set, use that name instead. Include/exclude filters must leave the
+files visible. Multiple markers must have matching relative paths on both sides.
+
+This prerequisite also applies to **Initialize / resync** and its dry-run.
+`Access test failed: Path1 count 0, Path2 count 0 - RCLONE_TEST` means that neither
+listing contained the expected visible marker; it does not by itself establish
+an authentication or configuration failure. Check endpoint availability, marker
+placement and filters. After correcting the cause, explicitly run **Initialize /
+resync**, review the new dry-run and start only after reviewing its proposed
+changes. Repeating resync without correcting the markers will fail again.
+
+The profile editor explains this prerequisite, and failed-run details provide
+English/German correction guidance alongside the original redacted rclone
+errors, including for retained older runs. btClone never creates markers or
+disables the check automatically: either could hide an unavailable or incorrect
+endpoint. Configurations and existing comparison/recovery files are preserved.
+
 ## Comparison state and recovery
 
 btClone stores rclone's durable comparison files in private application state,

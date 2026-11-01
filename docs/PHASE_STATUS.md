@@ -1,5 +1,56 @@
 # Phase status
 
+## Bisync access-check guidance — 2026-11-01
+
+The native profile editor now explains that existing matching visible test files
+are required on both sides, including for initialization/resync. Failed-run
+details add actionable English/German guidance, including for retained history,
+while preserving the original redacted rclone messages and the enabled safety
+check. No automatic marker creation, configuration edits or resync are added.
+
+Verification passed **2,411 quick tests**, **six real rclone cases** covering all
+source/protection pairs, and **nine native cases**, plus Ruff, strict Pyright,
+policy checks, validation/compilation of **866 German messages** and Bandit with
+zero medium/high findings. See [Testing](TESTING.md#bisync-access-check-guidance).
+Phase 10 and Bisync remain **Implementation complete — acceptance pending**;
+fresh packaging and physical NVDA/JAWS acceptance remain unrun for this change.
+
+## Explicit rclone rediscovery — 2026-11-01
+
+Check again in Installations now reruns PATH/legacy-location discovery alongside
+revalidation of the saved choice, even when that executable moved or disappeared.
+New alternatives are validated and require explicit Use selected rclone; startup
+still checks only the saved executable. Selector rechecks take precedence over
+the underlying tab and preserve initiating keyboard focus. Native EN/DE guidance
+explains the selection step. Configuration, credentials and live processes are
+not redirected by discovery. See [Testing](TESTING.md#explicit-rclone-rediscovery).
+Verification passed **2,392 quick tests**, **55 selected tests**, Ruff, strict
+Pyright, policy/catalog checks and Bandit with no medium/high findings. The
+selection includes eight real-rclone relocation cases across EN/DE and four tabs.
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+fix does not establish fresh packaging or physical screen-reader acceptance.
+
+## Order-independent workload guards — 2026-11-01
+
+Code-review problem 3 is corrected: configuration safeguards combine fixed typed
+mount/transfer owners instead of overwriting or chaining shared callbacks.
+Either construction order retains activity, saved endpoint references, real
+running-mount consent and retained-mount recovery checks. Mount starts use the
+same transfer owner without separate main-entry-point wiring. Replacing an active
+owner fails before database recovery/cleanup; check failures never imply absence.
+Replaced idle instances cannot start work outside the current owner's observation.
+The fair-supervision and foreground-queue corrections for problems 1–2 remain.
+Verification passed **2,388 quick tests**, **34 selected real/native cases**,
+Ruff, strict Pyright, policy checks, validation/compilation of **864 German
+messages** and Bandit (zero medium/high findings). The new guard module's focused
+coverage measured **25/25 statements (100%)**.
+All **12 new real matrix cases** also passed a final repeat after the stale-owner
+checks; this overlaps the selected cases above.
+Verification is recorded in [Testing](TESTING.md#order-independent-workload-guards).
+No schema, dependency, credential or UI/gettext changes. Phase 10 remains
+**Implementation complete — acceptance pending**; full release, fresh package and
+physical accessibility acceptance remain separate.
+
 ## Foreground action queue — 2026-11-01
 
 Code-review problem 2 is corrected: foreground actions waiting behind a

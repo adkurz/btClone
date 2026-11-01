@@ -46,7 +46,7 @@ class DependenciesDialog(wx.Dialog):
         notice = Summary(
             self,
             _(
-                "WinFsp is required only for mounting. Install dependencies outside btClone, then check again."
+                "Check again searches for existing rclone installations, including PATH. Choose a result and use Use selected rclone to change the saved selection. WinFsp is required only for mounting. Install dependencies outside btClone, then check again."
             ),
         )
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)

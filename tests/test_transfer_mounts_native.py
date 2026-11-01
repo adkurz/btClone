@@ -31,7 +31,6 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
     gui_thread = threading.get_ident()
     service = state.read_on_worker(lambda: TransferService(state.config))
     owner.transfers = ui = TransferController(owner, service)
-    mounts.transfer_workloads = service.active
     ui.next_poll = float("inf")
     state.read_on_worker(
         lambda: state.remotes.begin(

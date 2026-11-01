@@ -24,6 +24,7 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.localization import Translation
 from btclone.ui.bisync_options import choose_resync
+from btclone.ui.bisync_text import access_check_notice
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm, TransferInputError
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
@@ -52,6 +53,10 @@ def test_native_bisync_form_defaults_options_and_report(
             "Bisync (bidirectional synchronization)"
         )
         assert form.bisync_options.IsShown()
+        assert form.bisync_options.access_notice.IsShown()
+        assert " ".join(
+            form.bisync_options.access_notice.GetLabel().split()
+        ) == " ".join(access_check_notice(_).split())
         assert not form.fields["max_delete"].IsShown()
         assert form.fields["source_backup"].IsShown()
         assert form.collect().bisync == BisyncOptions()
@@ -161,7 +166,6 @@ def test_native_real_bisync_resync_review_start_and_cancel(
 
     p = state.read_on_worker(setup)
     owner.transfers = ui = TransferController(owner, service)
-    state.mounts.transfer_workloads = service.active
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     ui.next_poll = float("inf")
     ui.reload()

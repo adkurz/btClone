@@ -56,7 +56,8 @@ def test_nested_launch_ownership_releases_after_failure():
 def test_start_holds_exit_guard_before_backend_preflight(monkeypatch, failure):
     service = MountService.__new__(MountService)
     service.configurations = SimpleNamespace(
-        repository=SimpleNamespace(active=lambda: None)
+        guards=SimpleNamespace(mounts=service),
+        repository=SimpleNamespace(active=lambda: None),
     )
     service._launches = 0
     service.processes = {}

@@ -132,7 +132,6 @@ def main() -> int:
                 # ordinary schedules, plaintext operation or safe supervision.
                 events += (record(logger, "login", Issue.LOGIN_STARTUP),)
         scheduler = Scheduler(transfers, login_key=login_key)
-        mounts.transfer_workloads = transfers.active
         app = wx.App(False)
         app.SetAppName("btClone")
         app.SetAppDisplayName("btClone")
