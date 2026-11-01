@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-01 — Preserve retained state during Bisync check-only previews
+
+- Run `check_sync=only` previews against private disposable copies so rclone's
+  error handling cannot rename actual comparison listings or recovery evidence.
+- Keep review and Start bound to the original retained state; reject changed
+  copies and source revisions, and dispose preview files after exit or failure.
+- Preserve normal recovery previews, all check-sync choices and existing EN/DE UI.
+
 ## 2026-11-01 — Enable reviewed Bisync recovery from retained backups
 
 - Supply disposable dry-run copies of retained Bisync backup listings when

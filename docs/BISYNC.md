@@ -65,13 +65,22 @@ State in the previous scope is preserved. If an existing remote definition is
 repointed to different underlying data, review it and initialize a fresh baseline
 before treating it as the old tree, as with standalone rclone.
 
-Before each preview, only disposable `*.lst-dry*` files from previous previews
+Before ordinary previews, only disposable `*.lst-dry*` files from previous previews
 are retired, and not when a session lock is present. This avoids a real rclone
 edge case: a resync preview can leave dry listings that make a later ordinary
 preview appear initialized despite absent actual listings. Real `.lst` files,
 recovery files and locks are never cleared as a repair. The worker fingerprints
 retained state before preview and refuses Start if it changed during review.
 This is a preflight check, not a lock against every independent writer.
+
+The **Check only** final-listing option uses an isolated private copy for its preview.
+Rclone can rename comparison listings when that check fails, even with dry-run
+enabled; only the disposable copy may be changed. Original listings, backups,
+locks and existing dry files remain untouched. Copies are removed after the
+preview exits, including failure/cancellation, or at startup after an interrupted
+application. Start still requires unchanged original state and explicit approval;
+actual check-only execution uses the original state. Other comparison and
+recovery options retain their existing behavior.
 
 When **Recover** is explicitly enabled, a preview also creates private disposable
 dry-run copies of the retained `.lst-old` backups. This supplies rclone's dry-run

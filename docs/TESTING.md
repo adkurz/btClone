@@ -1,5 +1,45 @@
 # Verification
 
+## Bisync check-only preview isolation
+
+The 2026-11-01 correction addresses audit problem 3 without changing the prior
+recovery fix. The new real regression failed against the original code because
+a check-only preview renamed the retained counterpart to `.lst-err`
+(`1 failed, 5 deselected in 12.74s`). The same case passed after isolation
+(`1 passed, 5 deselected in 15.86s`). Real cases cover all three source modes
+and both protection modes, healthy actual check-only execution, missing and
+mismatched listings, unchanged original bytes/names, disposal, stale Start
+rejection and plaintext without keyring. File tests cover private independent
+copies, cancellation before/during copying, changed source evidence, existing
+destinations, hard links, cleanup after completion/failure and startup, and
+preservation of unexpected directories/names. The initial focused file/domain
+run passed **82 tests**.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_check_only.py tests/test_bisync_recovery.py tests/test_bisync_native.py
+$env:COVERAGE_FILE = Join-Path $PWD 'target/bisync-check-only.coverage'
+uv run --locked pytest -q --cov=btclone.infrastructure.bisync_preview_files --cov=btclone.infrastructure.bisync_runtime --cov-report=term-missing --cov-report=json:target/bisync-check-only-coverage.json tests/test_bisync_check_only_files.py tests/test_bisync.py tests/test_bisync_recovery_files.py
+git diff --check
+```
+
+The separate **82-test** focused coverage run passed, measuring **56/57**
+statements in bisync_preview_files.py and **112/113** in bisync_runtime.py
+(98.25% and 99.12%). Its isolated data/report does not replace overall coverage;
+output: `target/bisync-check-only-coverage.log`.
+
+The final quick gate passed **2,342 tests** and all **22 selected real/native
+cases** (six new check-only source/protection cases, eleven existing recovery
+cases and five existing native EN/DE cases). Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of **855** German messages and Bandit
+(zero medium/high findings) passed. The selected run took **406.58 seconds**.
+Evidence: `target/checks/9f60088dc4a548f4a5526a15aa682883`; console output:
+`target/bisync-check-only-final-check.log`. `git diff --check` also passed.
+The selections overlap with focused file/domain coverage; do not sum the counts.
+
+This bounded change does not establish full coverage/release evidence, a fresh
+package or physical NVDA/JAWS/scaling/high-contrast/live-account acceptance.
+Dependency audit was not rerun. No new gettext messages or UI controls.
+
 ## Bisync recovery preview correction
 
 The 2026-11-01 correction supplies private disposable dry recovery backups only
@@ -28,7 +68,7 @@ and native selection took 585.38 seconds. Evidence:
 No new UI or gettext text is introduced; native EN/DE review/options are covered.
 Full coverage/release gate, dependency audit, a fresh package, live cloud accounts
 and physical NVDA/JAWS/scaling/high-contrast acceptance were not rerun for this
-bounded correction. Audit problem 3 (check-only preview isolation) is separate.
+bounded correction. Check-only preview isolation has separate evidence above.
 
 ## Activation deadline correction
 

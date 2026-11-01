@@ -57,6 +57,26 @@ private, chunked and cancellable, with a held source identity. Partial copies
 cannot launch a child and are retired by the next preview. Existing session
 locks prevent dry-state retirement/seeding as before; locks are never removed.
 
+### Check-only preview isolation — 2026-11-01
+
+Rclone 1.75.2 handles `--check-sync=only` before switching to `.lst-dry` names;
+an unsuccessful check can therefore rename real listings even with `--dry-run`.
+For this preview mode alone, copy the pinned retained files under their real
+names to a private run-specific `bisync-previews` directory and pass that copy
+as `--workdir`. Never seed dry recovery names or retire dry files in the original
+directory for a check-only preview. Ordinary/recovery previews keep their
+existing naming behavior. Actual check-only execution still uses the original
+working directory after explicit approval.
+
+Use exclusive copies, held source identities, chunked cancellable I/O and hash
+checks against the pinned revision. Recheck the original after copying and keep
+it as the review/Start evidence; a changed original must never be approved merely
+because the copy passed. Retire copies only before launch or after observed child
+exit, including failure/cancellation. Startup retires abandoned private preview
+directories. Cleanup uses held native leaf deletion, refuses links/hard links and
+unexpected nested directories, and never recursively removes durable state.
+No UI, gettext, credential or configuration-persistence contract changes.
+
 The existing TransferController retains a documented module-size exception for
 this bounded extension (444 nonblank lines). It remains the single GUI owner of
 the shared modal progress/review lifecycle, cancellation and deferred worker

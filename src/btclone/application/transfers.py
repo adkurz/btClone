@@ -19,6 +19,7 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
+from btclone.infrastructure.bisync_preview_files import cleanup_previews
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.transfer_defaults import parse_defaults
@@ -57,6 +58,7 @@ class TransferService:
         self.store = TransferStore(configurations.repository.directory)
         self.store.recover()
         PreviewCatalog.cleanup(configurations.repository.directory)
+        cleanup_previews(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | BisyncPreview | None = None
         self.process: TransferProcess | None = None
         self.prepared: PreparedTransfer | None = None

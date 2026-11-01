@@ -9,6 +9,10 @@ from typing import Any
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferRun
+from btclone.infrastructure.bisync_preview_files import (
+    check_only_copies,
+    dispose_preview,
+)
 from btclone.infrastructure.owned_files import held_file
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.transfer_diagnostics import sanitize
@@ -98,7 +102,11 @@ def work_directory(
     # Never let rclone follow planted state leaves or junctions.
     for path in root.iterdir():
         verify_leaf(path)
-    if run.preview and not any(root.glob("*.lck")):
+    if (
+        run.preview
+        and run.profile.bisync.check_sync != "only"
+        and not any(root.glob("*.lck"))
+    ):
         # Rclone copies real listings to .lst-dry only when they exist. Leftover
         # dry listings from a prior resync preview can otherwise make an ordinary
         # preview succeed with no real baseline. Retire only disposable dry state;
@@ -125,7 +133,27 @@ class BisyncPreview:
         self.size = 0
         self.text = ""
         self.directory: Path | None = None
+        self.disposable: Path | None = None
         self.baseline: tuple[tuple[str, str], ...] = ()
+
+    def isolate_check_only(
+        self, state_directory: Path, cancel: threading.Event
+    ) -> Path:
+        """Keep error-induced renames off retained state, pinning the original grant."""
+        if self.directory is None:
+            raise OperationError(Issue.TRANSFER_REVIEW)
+        disposable = state_directory / "bisync-previews" / self.run_id
+        check_only_copies(self.directory, disposable, self.baseline, cancel)
+        self.disposable = disposable
+        if baseline(self.directory) != self.baseline:
+            raise OperationError(Issue.TRANSFER_REVIEW)
+        return self.disposable
+
+    def dispose_files(self) -> None:
+        """Call only before launch or after observed child exit, on the worker."""
+        if self.disposable is not None:
+            dispose_preview(self.disposable)
+            self.disposable = None
 
     def add(self, raw: dict[str, Any]) -> None:
         if "stats" in raw or not isinstance(raw.get("msg"), str):
@@ -145,12 +173,14 @@ class BisyncPreview:
         self.size += size
 
     def finish(self, complete: bool, run: TransferRun | None = None) -> None:
+        self.dispose_files()
         self.complete = complete and not self.failed
         self.finalized = True
         self.text = "\n".join(self.lines)
         self.lines.clear()
 
     def close(self) -> None:
+        self.dispose_files()
         self.closed = True
         self.lines.clear()
         self.text = ""

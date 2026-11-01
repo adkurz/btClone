@@ -1,5 +1,24 @@
 # Phase status
 
+## Bisync check-only preview isolation — 2026-11-01
+
+Audit problem 3 is corrected: `check_sync=only` previews use private disposable
+copies, keeping rclone's error-induced listing renames off retained comparison
+and recovery state. Review/Start remain bound to the original revision. Copying
+is private, exclusive, cancellable and verified against pinned hashes; normal
+recovery behavior remains unchanged. Copies are retired after exit or failed
+preparation, and abandoned copies are cleaned at startup without recursive
+deletion or link traversal.
+
+Verification passed **2,342 quick tests** and **22 selected real/native cases**,
+Ruff, strict Pyright, policy/catalog checks (855 German messages) and Bandit.
+Focused coverage measured 56/57 statements in bisync_preview_files.py and
+112/113 in bisync_runtime.py. See
+[Testing](TESTING.md#bisync-check-only-preview-isolation). No UI/gettext,
+credential, schema or dependency changes. Phase 10 remains
+**Implementation complete — acceptance pending**; full release, fresh package
+and physical screen-reader acceptance are separate.
+
 ## Bisync recovery preview correction — 2026-11-01
 
 Audit problem 2 is corrected: explicitly enabled Bisync recovery previews receive
