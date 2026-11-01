@@ -3,6 +3,21 @@
 Date: 2026-10-22. Status: implemented; verification and manual acceptance are
 tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
 
+## Fair supervisor dispatch — 2026-11-01
+
+The GUI timer offers the existing single worker to mount and transfer supervision
+in alternating order after a supervisor actually submits work. Keep this small
+coordination rule beside the worker/result lifecycle in Controller; do not add a
+second executor or parallelize configuration/process access. Idle, absent and
+not-yet-due supervisors are skipped without consuming the other's opportunity.
+Both supervisors can exceed their dispatch intervals, so fixed priority in either
+direction would starve process observation, cancellation or idle scheduling.
+Failures still yield to the other supervisor. Existing desktop/login handling,
+Activity retry, queued foreground delivery, modal guards and safe Exit retain
+their established ordering and ownership. No forced preemption of a running
+batch is introduced; transfer cancellation waits for the current bounded batch.
+See [verification](../TESTING.md#fair-mount-and-transfer-supervision).
+
 The 2026-10-27 [scheduling clarification](0010-scheduling-maintenance.md#automatic-execution-clarification--2026-10-27)
 adds persisted consent for automatic schedules. The per-start interactive review
 and mount warning described below continue to apply to manual transfers.

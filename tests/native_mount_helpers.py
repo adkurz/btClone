@@ -58,7 +58,7 @@ class NativeMount:
     details: list[str]
     confirmed: list[str]
 
-    def read_on_worker[T](self, work: Callable[[], T]) -> T:
+    def read_on_worker[T](self, work: Callable[[], T], *, timeout: float = 8) -> T:
         """Run fixture I/O through the real worker while native events run."""
         gui_thread = threading.get_ident()
         found: list[T] = []
@@ -70,7 +70,7 @@ class NativeMount:
         self.owner.submit(checked, found.append, "configuration")
         # A fresh background poll can start before MainLoop finishes exiting.
         # Wait for this request's own delivery, not a transient global idle bit.
-        pump(self.app, lambda: bool(found) or bool(self.errors))
+        pump(self.app, lambda: bool(found) or bool(self.errors), timeout=timeout)
         assert len(found) == 1 and not self.errors
         return found[0]
 

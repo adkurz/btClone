@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-01 — Keep transfer supervision responsive during slow mount checks
+
+- Alternate worker access between ready mount and transfer supervisors, so a
+  mount-status batch that exceeds its poll interval cannot indefinitely delay
+  transfer progress, completion, cancellation or scheduled work.
+- Keep one serialized application worker and preserve queued foreground work,
+  native focus, existing English/German messages and configuration safeguards.
+
 ## 2026-11-01 — Select free drive letters in mount profiles
 
 - Replace manual drive-letter text entry with a labelled native selection of

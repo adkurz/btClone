@@ -1,5 +1,73 @@
 # Verification
 
+## Fair mount and transfer supervision
+
+The 2026-11-01 focused correction addresses code-review problem 1. Deterministic
+timer/worker regressions make every batch exceed both dispatch intervals and
+exercise the production Controller.submit/_drain and supervisor polling methods.
+They cover alternating progress, mount failure, idle schedule dispatch, absent
+and not-due supervisors, foreground priority, closing and single-worker bounds.
+The alternating-progress test failed against the original `_drain` method
+(eight mount batches, no transfer polls), then passed with fair dispatch.
+
+The new native cases use a real owned WinFsp mount and real rclone copy children
+in all three source modes, both protection modes and English/German. Mount
+observation receives an injected 2.1-second delay on the worker; the native timer
+must still deliver successful copy completion or cancellation of a throttled
+copy. Tests verify retained source bytes, exact successful destination content,
+durable terminal history, the still-live mount and unchanged native focus.
+Plaintext fixtures reject credential-backend access. Existing mount fault,
+queued editor, desktop, parallel-transfer consent and schedule workflows are
+included in the selected gate. All data is disposable/local and credentials use
+isolated test namespaces.
+
+Executed commands (locked CPython 3.15.2 / wxPython 4.3.2):
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked pytest -q --no-cov tests/test_background_polling.py tests/test_operation_failure_delivery.py tests/test_schedule_ui_guards.py
+uv run --locked pytest -q --no-cov -o faulthandler_timeout=45 tests/test_background_polling_native.py -k 'explicit_path and plaintext'
+uv run --locked python scripts/check.py --quick --tests tests/test_background_polling_native.py tests/test_mount_activity_native.py tests/test_mount_edit_native.py tests/test_desktop_native.py tests/test_transfer_mounts_native.py tests/test_phase10_native.py::test_real_native_worker_schedule_copy_and_visible_status
+uv run --locked python scripts/check.py --quick --tests tests/test_background_polling_native.py
+git diff --check
+```
+
+The deterministic/delivery/schedule selection passed **31 tests**, including
+all eight new deterministic cases. The initial real/native smoke selection
+passed both copy-completion and cancellation cases (31.75 seconds). Original
+regression output: `target/background-polling-before.log`; native smoke output:
+`target/background-polling-native-smoke.log`.
+
+The first broader selection passed all **24 existing native cases** plus four
+new cases; eight new cases timed out during their composite fixture preparation
+before the delayed-supervision checks began. Four also produced teardown errors
+because the worker still held fixture files. Output:
+`target/background-polling-check.log`, evidence:
+`target/checks/348f0d2c6d5f4491ab6b0b7a3b4009d8`.
+The fixture helper now accepts an explicit preparation budget while retaining
+its eight-second default for existing callers. The new composite preparation
+uses 45 seconds; the functional completion/cancellation deadline remains
+25 seconds. Initial polling is held until native focus is established, avoiding
+timer preemption of the test's intended first slow batch. No production timeout,
+poll interval, safety condition or test outcome assertion was relaxed.
+
+The final quick gate passed **2,354 tests** and all **12 new real/native cases**
+(279.16 seconds for the native matrix), Ruff lint/format, strict Pyright, rclone
+policy, validation/compilation of **863** German messages and Bandit (zero
+medium/high findings). Final output: `target/background-polling-final-check.log`;
+evidence: `target/checks/0a4f45939663417eb2a0175b6b032d5d`.
+Together with the first selection's **24 passing existing native cases**, this
+covers 36 distinct real/native cases. The four earlier new-case passes and the
+smoke/unit selections overlap these results and must not be added again.
+Final `git diff --check` passed.
+
+No new user-facing strings or native controls are introduced. Configuration
+identity, credential policy and safety/review authorization are unchanged.
+The full release coverage/dependency-audit gate, fresh package and physical
+NVDA/JAWS/scaling/high-contrast acceptance are not established by this focused
+verification. Cancellation still waits for a currently executing bounded batch;
+the correction prevents an endless succession of competing batches.
+
 ## Free drive-letter selection
 
 The 2026-11-01 focused UI change lists free D:–Z: letters in manual mount-target

@@ -84,6 +84,7 @@ class Controller:
         self.busy = False
         self.background = False
         self.after_background: Callable[[], None] | None = None
+        self._poll_transfers_first = False
         self.closing = False
         self.candidates: tuple[Assessment, ...] = ()
         self.selected = service.settings.selected
@@ -324,10 +325,19 @@ class Controller:
             self.submit(lambda: None, lambda _: None, "desktop", background=True)
         if not self.closing:
             self.desktop.poll()
-        if self.mounts and not self.closing:
-            self.mounts.poll()
-        if self.transfers and not self.closing:
-            self.transfers.poll()
+        if not self.closing and not self.busy:
+            # Rotate only after a supervisor actually takes the worker. A slow
+            # batch can already be due again on completion; fixed priority would
+            # then starve the other supervisor, including transfer cancellation.
+            pollers = (self.mounts, self.transfers)
+            if self._poll_transfers_first:
+                pollers = (self.transfers, self.mounts)
+            for supervisor in pollers:
+                if supervisor is not None:
+                    supervisor.poll()
+                    if self.busy:
+                        self._poll_transfers_first = supervisor is self.mounts
+                        break
         try:
             callback = self.results.get_nowait()
         except queue.Empty:

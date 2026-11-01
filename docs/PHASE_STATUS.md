@@ -1,5 +1,23 @@
 # Phase status
 
+## Fair mount and transfer supervision — 2026-11-01
+
+Code-review problem 1 is corrected: ready mount and transfer supervisors
+alternate access to the existing serialized worker. A slow batch that is already
+due again at completion cannot continually preempt the other supervisor.
+Transfer completion/cancellation and idle schedule dispatch remain reachable;
+failed polls also yield, while absent/not-due supervisors waste no worker slot.
+Queued foreground operations and existing shutdown/modal guards remain intact.
+
+Verification passed **2,354 quick tests**, **12 new real/native cases** and
+**24 existing native cases**, Ruff, strict Pyright, policy/catalog checks
+(863 German messages) and Bandit. Initial fixture-preparation timeouts and their
+correction are recorded in [Testing](TESTING.md#fair-mount-and-transfer-supervision).
+No new gettext text,
+credentials, configuration/schema changes or additional workers are introduced.
+Phase 10 remains **Implementation complete — acceptance pending**; fresh package,
+full release and physical screen-reader acceptance are separate.
+
 ## Free drive-letter selection — 2026-11-01
 
 Manual mount targets now use a native list of free D:–Z: letters instead of text
