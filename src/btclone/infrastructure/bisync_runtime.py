@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_preview import preview_path
 from btclone.domain.transfers import TransferRun
 from btclone.infrastructure.bisync_preview_files import (
     check_only_copies,
@@ -18,6 +19,18 @@ from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.transfer_diagnostics import sanitize
 
 MAX_REPORT = 2 * 1024 * 1024
+_PATH_OPERATIONS = (
+    "copy",
+    "move",
+    "delete",
+    "move into backup dir",
+    "update modification time",
+    "set metadata",
+    "make directory",
+    "remove directory",
+    "set directory modification time",
+    "set directory metadata",
+)
 
 
 def recovery_copies(directory: Path, cancel: threading.Event | None) -> None:
@@ -162,8 +175,15 @@ class BisyncPreview:
         self.truncated |= clipped
         obj = raw.get("object")
         if isinstance(obj, str):
-            obj, clipped = sanitize(obj)
-            self.truncated |= clipped
+            if obj and raw.get("skipped") in _PATH_OPERATIONS:
+                # Structured dry-run paths are display data, like the one-way
+                # preview catalog. Diagnostic redaction hides legitimate long
+                # or quoted filenames. Validate framing before displaying them;
+                # free-form messages and other object fields stay redacted.
+                obj = preview_path(obj)
+            else:
+                obj, clipped = sanitize(obj)
+                self.truncated |= clipped
             message = obj + ": " + message
         size = len(message.encode("utf-8")) + 1
         if self.size + size > MAX_REPORT:

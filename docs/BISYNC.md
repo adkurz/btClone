@@ -125,8 +125,14 @@ selects resync, blindly restarts uncertain work or discards recovery evidence.
 ## Review and accessibility
 
 Rclone Bisync has no `--combined` logger. Its native selectable **Dry-run report**
-therefore replaces the directional Planned changes table. The report uses actual
-rclone JSON message/object fields with existing sensitive-value redaction;
+therefore replaces the directional Planned changes table. It also appears in
+the initially focused **Summary**, so proposed files are available without
+switching tabs. Both views include the same report-truncation notice.
+The report uses actual rclone JSON message/object fields. Recognized structured
+dry-run operations retain their complete relative file/directory paths, including
+long and quoted names, using the same path-framing validation as other transfer
+previews. Unsafe control characters or traversal cannot authorize a start.
+Free-form messages and other object fields retain sensitive-value redaction;
 upstream English messages retain their original language. No artificial zero
 counts or inferred action directions are displayed. A successful rclone dry-run,
 fresh source/executable/profile validation and explicit manual consent authorize

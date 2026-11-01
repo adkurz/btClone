@@ -1,5 +1,70 @@
 # Verification
 
+## Visible Bisync preview files
+
+The 2026-11-01 correction exposes the report in the initial Summary and preserves
+structured relative operation paths that diagnostic redaction previously hid.
+The new long-filename unit regression failed against the original implementation
+with `[redacted identifier].txt` in place of the actual filename. Tests cover all
+recognized file/directory operations, long/quoted/German paths, redaction of
+free-form secrets and unknown objects, rejection of unsafe path framing and
+loss of review authority on parser failure. The six real-rclone cases cover all
+source/protection pairs with changes, new files and deletions on both sides,
+unchanged data/configuration/baseline during preview, revoked Start on Cancel,
+retained readable reports until explicit session disposal,
+and plaintext without keyring. Native EN/DE cases check the initially focused,
+selectable Summary, the dedicated report tab, truncation disclosure, default
+Cancel, disposal and real resync/start/focus restoration.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_preview_integration.py tests/test_bisync_native.py tests/test_bisync_check_only.py tests/test_bisync_recovery.py
+git diff --check
+```
+
+The initial selected run passed all **24 existing real/native cases**, including
+the strengthened seven native EN/DE cases, in **472.30 seconds** overall. Its six
+new cases reached and passed the file-display and preservation assertions, then
+failed an incorrect test expectation that cancelling immediately clears the
+readable report. `revoke_review` deliberately retains it; the corrected tests
+verify that Start is revoked while the report remains readable, and explicit
+`discard_preview` subsequently clears it. No production change was needed for
+this lifecycle correction. Initial evidence:
+`target/checks/144bbd04bbd749e98c54834ed12f8bb1`, output:
+`target/bisync-preview-check.log`.
+The separate existing real backup selection passed **two cases** in **32.46
+seconds**, output `target/bisync-preview-backup-check.log`:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_bisync_integration.py::test_real_backups_on_both_sides_and_overlap_rejection --basetemp=target/bisync-preview-backup-temp
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_preview_integration.py
+```
+
+The final gate passed **2,449 quick tests** in **40.09 seconds**, all **six
+corrected real cases** in **91.43 seconds**, Ruff lint/format, strict Pyright,
+rclone policy, validation/compilation of **866 German messages** and Bandit
+with zero medium/high findings. Evidence:
+`target/checks/fda3d461064542ab8501cb9baba9a2a7`, output:
+`target/bisync-preview-final-check.log`. Together with the earlier 24 passing
+cases and separate two-case backup selection, **32 selected real/native cases**
+passed on the unchanged production implementation. Quick selections overlap
+and are not added together. The final `git diff --check` passed.
+The initial direct-rclone sandbox probe failed with Windows error 623 before
+exercising Bisync; successful real/native checks ran outside the sandbox using
+isolated repository temporary roots. The initial standalone unit invocation
+also encountered sandbox temporary-directory setup errors; its repository-root
+repeat passed 103 tests before the final parser-failure test was added, and
+the final quick gate includes that additional test.
+Full release/coverage/dependency-audit, fresh packaging, live-cloud accounts and
+physical NVDA/JAWS/high-contrast/scaling acceptance are not claimed by this
+bounded fix. No new gettext messages; the existing 866 German messages are
+validated and compiled.
+
 ## Bisync access-check guidance
 
 The 2026-11-01 correction explains the existing `--check-access` prerequisite in

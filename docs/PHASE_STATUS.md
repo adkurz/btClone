@@ -1,5 +1,24 @@
 # Phase status
 
+## Visible Bisync preview files — 2026-11-01
+
+The initially focused Summary now includes the same bounded report as the
+Dry-run report tab, with identical truncation guidance. Recognized structured
+dry-run operations retain full relative file/directory paths, including long
+and quoted names, under the existing preview-path validation. Free-form
+diagnostics remain redacted; unsafe path framing cannot authorize Start.
+Report paths remain session-only. No new gettext messages or credential,
+configuration, baseline or synchronization behavior changes are introduced.
+Verification is recorded in [Testing](TESTING.md#visible-bisync-preview-files).
+The final quick gate passed **2,449 tests**, the six new real cases and all
+static/catalog/security checks. An earlier selection passed **24 real/native
+cases**, and two existing real backup cases passed separately. The initial
+new integration test's incorrect cancellation-cleanup expectation was corrected
+to preserve readable dismissed reports while verifying Start revocation and
+explicit disposal; production behavior required no additional change.
+Phase 10 and Bisync remain **Implementation complete — acceptance pending**;
+fresh packaging and physical NVDA/JAWS acceptance remain separate.
+
 ## Bisync access-check guidance — 2026-11-01
 
 The native profile editor now explains that existing matching visible test files

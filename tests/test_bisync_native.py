@@ -33,8 +33,9 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("truncated", [False, True])
 def test_native_bisync_form_defaults_options_and_report(
-    language, rclone_defaults, monkeypatch
+    language, truncated, rclone_defaults, monkeypatch
 ):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
@@ -96,8 +97,10 @@ def test_native_bisync_form_defaults_options_and_report(
         panel.table.GetItemText(0, column) == _("Unknown") for column in (3, 5, 6)
     )
     report = BisyncPreview(r.run_id)
-    report.add({"msg": "Skipped copy", "object": "file.txt"})
+    path = "nested/Müller's ausführlicher Dateiname_2026-11-01.txt"
+    report.add({"msg": "Skipped copy", "object": path, "skipped": "copy"})
     report.finish(True)
+    report.truncated = truncated
     controller = SimpleNamespace(
         service=SimpleNamespace(
             review=(r, None, time.monotonic()), preview_catalog=report
@@ -118,7 +121,19 @@ def test_native_bisync_form_defaults_options_and_report(
             for c in dialog.notebook.GetPage(1).GetChildren()
             if isinstance(c, wx.TextCtrl)
         )
-        assert not field.IsEditable() and "file.txt" in field.GetValue()
+        assert not field.IsEditable() and path in field.GetValue()
+        assert dialog.notebook.GetSelection() == 0
+        assert path in dialog.summary.GetValue()
+        assert _("Dry-run report") in dialog.summary.GetValue()
+        assert not dialog.summary.IsEditable()
+        notice = _(
+            "The displayed Bisync report was shortened. This does not limit the transfer; review both directories and the settings before starting."
+        )
+        assert (notice in dialog.summary.GetValue()) == truncated
+        assert (notice in field.GetValue()) == truncated
+        assert dialog.GetDefaultItem() == dialog.cancel
+        dialog.summary.SelectAll()
+        assert dialog.summary.GetStringSelection() == dialog.summary.GetValue()
         field.SelectAll()
         assert field.GetStringSelection() == field.GetValue()
         from unittest.mock import MagicMock
@@ -183,6 +198,8 @@ def test_native_real_bisync_resync_review_start_and_cancel(
             assert dialog.run.bisync_resync == "default"
             assert dialog.valid() and dialog.browser is None
             assert dialog.summary.GetValue()
+            assert "one.txt" in dialog.summary.GetValue()
+            assert "two.txt" in dialog.summary.GetValue()
             assert wx.Window.FindFocus() == dialog.summary
             reviews.append(dialog.report.text)
             dialog.EndModal(wx.ID_YES if accept[0] else wx.ID_CANCEL)

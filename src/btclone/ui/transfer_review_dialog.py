@@ -74,6 +74,11 @@ class TransferReviewDialog(wx.Dialog):
                 text += "\n\n" + _(
                     "The displayed Bisync report was shortened. This does not limit the transfer; review both directories and the settings before starting."
                 )
+            # The initial, focused summary must expose the proposed files too;
+            # users should not have to discover another tab to review Bisync.
+            self.summary.ChangeValue(
+                message + "\n\n" + _("Dry-run report") + "\n" + text
+            )
             field = wx.TextCtrl(
                 panel, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL
             )

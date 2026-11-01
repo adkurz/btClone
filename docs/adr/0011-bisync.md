@@ -44,6 +44,19 @@ are written by the scope key or preview evidence.
 The separate [Bisync safety specification](../BISYNC.md) covers initialization,
 conflicts, deletion guards, interruption recovery, backups and dry-run semantics.
 
+### Visible preview paths — 2026-11-01
+
+Include the same bounded session report in the initially focused summary and
+the dedicated report tab, with truncation notices in both. Structured `skipped`
+operations use validated relative paths as display data, like the one-way
+catalog, rather than applying diagnostic secret heuristics that hide long or
+quoted filenames. Only the recognized file/directory operation fields get this
+treatment; free-form messages and other objects remain redacted. Invalid path
+framing fails the preview through the existing parser failure path. Path rendering
+is session-only and leaves durable diagnostic redaction intact. No action
+directions or counts are inferred.
+Log levels, execution behavior, baseline checks and review authority stay intact.
+
 ### Recovery preview correction — 2026-11-01
 
 For an explicitly enabled recovery preview, mirror retained `.lst-old` backups

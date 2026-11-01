@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-01 — Show affected files directly in Bisync review
+
+- Include the bounded dry-run report in the initially focused Summary as well
+  as its dedicated tab, including any truncation notice, so file changes are
+  immediately reachable with the keyboard and screen readers.
+- Preserve full relative file/directory paths from recognized structured rclone
+  dry-run operations, including long and quoted names. Validate their framing
+  like other preview paths; keep free-form diagnostics and unknown objects
+  redacted, and never retain file reports in history.
+
 ## 2026-11-01 — Explain Bisync access-check prerequisites and recovery
 
 - Explain in the native profile editor that access-test files must already

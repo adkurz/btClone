@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 21:39+0100\n"
+"POT-Creation-Date: 2026-11-01 21:58+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3255,7 +3255,7 @@ msgstr "Autorisierung im Browser &öffnen"
 
 #: ui/oauth_dialog.py:36 ui/preferences_dialog.py:110 ui/remote_form.py:136
 #: ui/transfer_preview.py:37 ui/transfer_review.py:166
-#: ui/transfer_review_dialog.py:90
+#: ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5000,7 +5000,7 @@ msgstr ""
 msgid "Review the operation and its possible changes"
 msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
 
-#: ui/transfer_review.py:165 ui/transfer_review_dialog.py:89
+#: ui/transfer_review.py:165 ui/transfer_review_dialog.py:94
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
@@ -5031,19 +5031,19 @@ msgstr ""
 "Übertragung nicht; prüfen Sie vor dem Start beide Verzeichnisse und die "
 "Einstellungen."
 
-#: ui/transfer_review_dialog.py:82
+#: ui/transfer_review_dialog.py:80 ui/transfer_review_dialog.py:87
 msgid "Dry-run report"
 msgstr "Testlaufbericht"
 
-#: ui/transfer_review_dialog.py:85
+#: ui/transfer_review_dialog.py:90
 msgid "Planned changes"
 msgstr "Geplante Änderungen"
 
-#: ui/transfer_review_dialog.py:88
+#: ui/transfer_review_dialog.py:93
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
 
-#: ui/transfer_review_dialog.py:153
+#: ui/transfer_review_dialog.py:158
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
@@ -5052,7 +5052,7 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:157
+#: ui/transfer_review_dialog.py:162
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."
