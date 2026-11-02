@@ -14,6 +14,30 @@ only. Keep asynchronous checks, selectable details, keyboard/context actions and
 focus restoration in both languages. Legacy installer journals are not resumed.
 Packaged physical NVDA/JAWS acceptance remains separate from native test results.
 
+## Native light/dark appearance (2026-11-02)
+
+Preferences has a third, scrollable Design page, following btText's native
+`wx.RadioBox` with System setting, Light and Dark. The persistent Appearance group
+label and all choices/restart instructions are translated into German. Native
+Tab/arrow navigation and OK/Cancel/Apply use the existing worker save and focus
+restoration. Saving freezes the group; a failed save keeps the draft editable.
+Cancel discards only changes since the last successful Apply. No theme changes
+occur in the active session.
+
+The composition root calls `wx.App.SetAppearance` with
+`wx.PyApp.Appearance.System`, `.Light` or `.Dark` immediately after constructing
+the application, before any windows. This is the same API and startup behavior as
+btText, with no custom palettes, Windows registry manipulation or owner-drawn
+controls. wx owns native colours and high-contrast behavior. System mode reads
+the Windows app appearance at startup; changing either preference requires a
+user-controlled exit/restart. No automatic restart interrupts mounts or transfers.
+
+Settings schema v6 adds a constrained, nonsecret appearance value, defaulting to
+System. Upgrades from v1–v5 retain a protected original database backup and all
+existing values. No rclone configuration, credential or dependency changes are
+involved. Native automated evidence and outstanding physical NVDA/JAWS,
+high-contrast, scaling and packaged acceptance are recorded in TESTING.md.
+
 ## Separate preferences dialog (2026-10-21)
 
 The current main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
@@ -42,7 +66,7 @@ keeps the dialog open; Cancel, Escape and the window close button discard change
 since the last successful save. Reopening reads authoritative saved values. A
 failed save leaves the draft editable and displays a localized error owned by
 the dialog. Save/dismissal controls prevent overlapping saves or closing while
-one is pending. Save status is visible below either selected page. Background
+one is pending. Save status is visible below every selected page. Background
 mount observation can finish before the queued save;
 foreground work temporarily disables saving. Existing registration compensation
 and explicit mismatch repair remain in effect.

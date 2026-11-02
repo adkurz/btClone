@@ -250,13 +250,13 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def edit():
         view = owner.frame.preferences_window
-        assert view.notebook.GetPageCount() == 2
+        assert view.notebook.GetPageCount() == 3
         expected = (
-            ["General", "Keyboard shortcuts"]
+            ["General", "Keyboard shortcuts", "Design"]
             if language == Language.ENGLISH
-            else ["Allgemein", "Tastenkürzel"]
+            else ["Allgemein", "Tastenkürzel", "Design"]
         )
-        assert [view.notebook.GetPageText(i) for i in range(2)] == expected
+        assert [view.notebook.GetPageText(i) for i in range(3)] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
         change(view.close_to_tray, True)

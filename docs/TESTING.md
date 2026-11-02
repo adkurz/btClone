@@ -1,5 +1,46 @@
 # Verification
 
+## Native appearance
+
+Native EN/DE tests cover the labelled Design RadioBox, Tab entry and arrow-key
+selection, all three saved choices, pending-save disablement, Apply/OK, Cancel,
+reopening and failed-save retry on the serialized worker. Separate real source
+processes apply each saved mode before any windows, check wx's successful native
+API result and the actual dark/light system appearance for fixed modes, and
+verify plaintext startup without importing keyring. These processes use isolated
+state and never change the global Windows appearance setting. Migration cases
+cover v1–v5 preservation, original backups, backup/schema failure rollback,
+invalid input and revision conflicts.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_appearance_native.py tests/test_preferences_native.py tests/test_size_unit_native.py tests/test_mnemonics_native.py tests/test_entrypoint.py tests/test_native.py tests/test_settings.py tests/test_desktop_native.py
+git diff --check
+```
+
+Final evidence: `target/checks/ad10be4212594e119d95e08a30675812/`. The final-tree
+quick gate passed **2,488 fast tests** and all **77 selected native/real cases**,
+including ten new EN/DE appearance/startup cases. Ruff lint/format, strict Pyright,
+rclone policy checks, validation/compilation of **869 German messages** and
+Bandit with zero medium/high findings passed. Fast tests took 42.41 seconds and
+the selected stage 67.06 seconds. `git diff --check` passed after normalizing
+catalog final newlines. The new group's mnemonics are checked together with its
+choices and OK/Cancel/Apply, avoiding an English Appearance/Apply collision.
+
+The first focused run passed 36
+cases but two new keyboard tests timed out: wxMSW focuses a RadioButton child
+rather than the RadioBox itself. The harness now verifies that native child and
+posts arrow input to the group's wx event handler. The corrected keyboard cases
+pass in both languages without production workarounds.
+
+Manual NVDA/JAWS speech, high contrast, 100/150/200% scaling and fresh packaged
+build acceptance are not established by automated source tests. No full
+release/coverage gate or dependency audit is claimed for this bounded change.
+
 ## Global Add remote focus restoration
 
 The native keyboard regression reproduces the reported failure before the fix:

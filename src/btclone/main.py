@@ -31,6 +31,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.startup import WindowsLoginStartup
+from btclone.ui import theme
 from btclone.ui.controller import Controller
 from btclone.ui.dialogs import show_error
 from btclone.ui.frame import MainFrame
@@ -121,6 +122,7 @@ def main() -> int:
                 events += (record(logger, "login", Issue.LOGIN_STARTUP),)
         scheduler = Scheduler(transfers, login_key=login_key)
         app = wx.App(False)
+        theme.apply_to_app(app, service.settings.appearance)
         app.SetAppName("btClone")
         app.SetAppDisplayName("btClone")
         wx_locale = wx.Locale(

@@ -1,5 +1,24 @@
 # Phase status
 
+## Native appearance — 2026-11-02
+
+The user-requested darkmode follows btText's native wxPython implementation:
+Preferences > Design offers System setting (default), Light and Dark; the saved
+choice is applied with SetAppearance before any windows are created at the next
+user-controlled start. The existing worker, OK/Cancel/Apply, focus restoration
+and failure handling include this preference. Schema v6 upgrades retain a
+protected original backup and every existing value. EN/DE labels and restart
+instructions are translated and compiled; native controls and wx-owned system
+colours remain in use. No configuration, credential, cloud or dependency changes.
+
+Verification passed **2,488 quick tests** and all **77 selected native/real
+cases**, including real pre-window wx appearance requests in EN/DE, plus Ruff
+lint/format, strict Pyright, policy/catalog checks (869 German messages) and
+Bandit with zero medium/high findings. `git diff --check` passed. Commands and
+evidence are recorded in [Testing](TESTING.md#native-appearance). Phase 10
+remains **Implementation complete — acceptance pending**; physical NVDA/JAWS,
+high-contrast/scaling and fresh packaged-build acceptance remain separate.
+
 ## Global Add remote focus restoration — 2026-11-02
 
 The global Ctrl+N remote-type picker and subsequent setup assistant restore the

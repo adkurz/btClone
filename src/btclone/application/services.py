@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import (
+    Appearance,
     Assessment,
     DependencyProbe,
     Discovery,
@@ -72,6 +73,7 @@ class PreferencesService:
         toggle_window_hotkey: str | None = None,
         size_unit: SizeUnit | None = None,
         notifications: NotificationMode | None = None,
+        appearance: Appearance | None = None,
     ) -> Settings:
         """Save explicit consent and compensate failed OS/database updates.
 
@@ -103,6 +105,9 @@ class PreferencesService:
                 notifications=notifications
                 if notifications is not None
                 else original.notifications,
+                appearance=appearance
+                if appearance is not None
+                else original.appearance,
             )
         )
         self.settings = saved

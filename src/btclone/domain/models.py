@@ -13,6 +13,14 @@ class Language(StrEnum):
     GERMAN = "de"
 
 
+class Appearance(StrEnum):
+    """Native wx appearance requested on the next application start."""
+
+    SYSTEM = "system"
+    LIGHT = "light"
+    DARK = "dark"
+
+
 class SizeUnit(StrEnum):
     """Locale-independent preference for displaying measured byte values."""
 
@@ -130,6 +138,7 @@ class Settings:
     toggle_window_hotkey: str = DEFAULT_TOGGLE_HOTKEY
     size_unit: SizeUnit = SizeUnit.AUTOMATIC
     notifications: NotificationMode = NotificationMode.ERRORS
+    appearance: Appearance = Appearance.SYSTEM
 
 
 @dataclass(frozen=True)

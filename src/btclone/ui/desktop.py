@@ -243,7 +243,7 @@ class DesktopIntegration:
             if close:
                 view.EndModal(wx.ID_OK)
             return
-        language, size_unit, login, close_to_tray, hotkey = view.values()
+        language, size_unit, login, close_to_tray, hotkey, appearance = view.values()
         if not self.hotkey.prepare(hotkey):
             self.render_registration()
             return
@@ -261,6 +261,7 @@ class DesktopIntegration:
                     hotkey,
                     size_unit,
                     notifications,
+                    appearance,
                 )
             finally:
                 self.check_registration()
@@ -274,7 +275,7 @@ class DesktopIntegration:
             )
             self.render_registration()
             message = owner._(
-                "Preferences saved. Use Exit application, then reopen to apply the language."
+                "Preferences saved. Use Exit application, then reopen to apply the language and appearance."
             )
             view.status.set_text(message)
             frame.SetStatusText(message)

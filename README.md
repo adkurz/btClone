@@ -100,7 +100,12 @@ records remain discovery hints only, with no resumed installation or cleanup.
 
 Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
 Windows login startup and closing to the notification area on General. The
-Keyboard shortcuts tab contains the global window shortcut.
+Keyboard shortcuts tab contains the global window shortcut. The Design tab offers
+System setting (default), Light and Dark, using wxPython's native appearance
+support just like btText. Save with OK/Apply, then exit and reopen btClone to apply
+the appearance; hiding to the notification area does not restart it. System mode
+uses the Windows app appearance at startup. Existing settings are preserved with
+a protected database backup during the upgrade.
 Ctrl+Alt+Shift+C shows or hides btClone, including while another
 application has focus. Type a different combination or choose Record shortcut;
 Use default shortcut restores the proposed default. OK/Apply activates a valid,
@@ -111,7 +116,7 @@ Hiding requires the notification icon and keeps mounts running. Open modal
 dialogs prevent hiding; minimized windows are restored. The selected page and
 last available input regain focus. OK saves and closes;
 Apply saves without closing; Cancel discards changes since the last save.
-Use Exit application and reopen to apply the language. The application does not restart automatically. F5 or Ctrl+R checks
+Use Exit application and reopen to apply the language and appearance. The application does not restart automatically. F5 or Ctrl+R checks
 dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
 Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews
 details. Overview uses native status text; full installation evidence is selectable

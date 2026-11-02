@@ -4,7 +4,13 @@ import wx
 import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
-from btclone.domain.models import Language, NotificationMode, Settings, SizeUnit
+from btclone.domain.models import (
+    Appearance,
+    Language,
+    NotificationMode,
+    Settings,
+    SizeUnit,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
@@ -32,12 +38,36 @@ class PreferencesDialog(wx.Dialog):
             False,
             False,
             DEFAULT_TOGGLE_HOTKEY,
+            Appearance.SYSTEM,
         )
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
         self.shortcuts = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.panel, _("General"))
         self.notebook.AddPage(self.shortcuts, _("Keyboard shortcuts"))
+        self.design = scrolled.ScrolledPanel(self.notebook)
+        self.notebook.AddPage(self.design, _("Design"))
+        design_content = wx.BoxSizer(wx.VERTICAL)
+        self.appearance = wx.RadioBox(
+            self.design,
+            label=_("Appeara&nce"),
+            choices=[_("Use &system setting"), _("&Light"), _("&Dark")],
+            majorDimension=1,
+            style=wx.RA_SPECIFY_COLS,
+        )
+        self.appearance.SetSelection(0)
+        design_content.Add(self.appearance, 0, wx.EXPAND | wx.ALL, self.FromDIP(12))
+        self.appearance_notice = Summary(
+            self.design,
+            _(
+                "Appearance changes apply after you exit and restart btClone. Hiding the window does not restart it. It will not restart automatically."
+            ),
+        )
+        design_content.Add(
+            self.appearance_notice, 0, wx.EXPAND | wx.ALL, self.FromDIP(12)
+        )
+        self.design.SetSizer(design_content)
+        self.design.SetupScrolling(scroll_x=False)
         content = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
         content.Add(
@@ -123,6 +153,7 @@ class PreferencesDialog(wx.Dialog):
         self.SetSizer(layout)
         self.SetSize(self.FromDIP((680, 580)))
         self.SetMinSize(self.FromDIP((480, 340)))
+        self.appearance.Bind(wx.EVT_RADIOBOX, self._changed)
         self.language.Bind(wx.EVT_CHOICE, self._changed)
         self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
         self.notifications.Bind(wx.EVT_CHOICE, self._changed)
@@ -145,7 +176,7 @@ class PreferencesDialog(wx.Dialog):
         # Let the native notebook retain header focus during arrow navigation.
         event.Skip()
 
-    def values(self) -> tuple[Language, SizeUnit, bool, bool, str]:
+    def values(self) -> tuple[Language, SizeUnit, bool, bool, str, Appearance]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
             list(Language)[self.language.GetSelection()],
@@ -153,10 +184,12 @@ class PreferencesDialog(wx.Dialog):
             self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
             self.hotkey.value(),
+            list(Appearance)[self.appearance.GetSelection()],
         )
 
     def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
+        self.appearance.SetSelection(list(Appearance).index(settings.appearance))
         self.language.SetSelection(list(Language).index(settings.language))
         self.size_unit.SetSelection(list(SizeUnit).index(settings.size_unit))
         self.notifications.SetSelection(
@@ -187,6 +220,7 @@ class PreferencesDialog(wx.Dialog):
             )
         )
         self.cancel.Enable(not self.pending)
+        self.appearance.Enable(not self.pending)
         self.language.Enable(not self.pending)
         self.size_unit.Enable(not self.pending)
         self.notifications.Enable(not self.pending)

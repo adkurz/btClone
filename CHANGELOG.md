@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-02 — Add native light and dark appearance
+
+- Add Preferences > Design with System setting, Light and Dark, following
+  btText's native wxPython appearance selection and restart behavior.
+- Apply the saved choice before creating windows. OK/Apply saves for the next
+  user-controlled restart; Cancel and failed saves preserve the existing choice.
+- Preserve existing preferences through a backed-up, transactional schema v6
+  upgrade. Deliver English/German labels and restart guidance with native controls.
+
 ## 2026-11-02 — Restore focus after global Add remote
 
 - Return focus to the previously focused visible control after closing the
