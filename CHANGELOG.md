@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-02 — Restore focus after global Add remote
+
+- Return focus to the previously focused visible control after closing the
+  remote-type picker or setup assistant, including Escape from another tab.
+- Parent both dialogs to the main window and retain the selected notebook page.
+  Skip focus targets that have been hidden, disabled or destroyed; Tab continues
+  through the visible page instead of a hidden connection list.
+
 ## 2026-11-02 — Show concrete Bisync choice defaults
 
 - Preselect the selected rclone's actual conflict winner, conflict loser and

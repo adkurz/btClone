@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-02 19:01+0100\n"
+"POT-Creation-Date: 2026-11-02 19:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3399,37 +3399,37 @@ msgid ""
 "validation."
 msgstr ""
 
-#: ui/remote_workflows.py:45
+#: ui/remote_workflows.py:46
 msgid ""
 "Choose the remote type. Provider descriptions supplied by rclone are in "
 "English."
 msgstr ""
 
-#: ui/remote_workflows.py:47
+#: ui/remote_workflows.py:48
 msgid "Choose remote type"
 msgstr ""
 
-#: ui/remote_workflows.py:82
+#: ui/remote_workflows.py:92
 msgid "Authorize remote again"
 msgstr ""
 
-#: ui/remote_workflows.py:128
+#: ui/remote_workflows.py:144
 msgid "New remote name"
 msgstr ""
 
-#: ui/remote_workflows.py:129
+#: ui/remote_workflows.py:145
 msgid "Duplicate remote"
 msgstr ""
 
-#: ui/remote_workflows.py:131
+#: ui/remote_workflows.py:147
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:142
+#: ui/remote_workflows.py:158
 msgid "Remove remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:144
+#: ui/remote_workflows.py:160
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -3437,17 +3437,17 @@ msgid ""
 "mode backup is retained."
 msgstr ""
 
-#: ui/remote_workflows.py:154
+#: ui/remote_workflows.py:170
 msgid "Duplicate crypt remote"
 msgstr ""
 
-#: ui/remote_workflows.py:156
+#: ui/remote_workflows.py:172
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
 msgstr ""
 
-#: ui/remote_workflows.py:179
+#: ui/remote_workflows.py:195
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3458,16 +3458,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:188
+#: ui/remote_workflows.py:204
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:198
+#: ui/remote_workflows.py:214
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:207
+#: ui/remote_workflows.py:223
 msgid "Remote details"
 msgstr ""
 

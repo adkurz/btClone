@@ -38,9 +38,10 @@ class RemoteWorkflows:
         )
 
     def choose_provider(self, catalog: ProviderCatalog) -> None:
+        focus = wx.Window.FindFocus()
         providers = catalog.providers
         dialog = wx.SingleChoiceDialog(
-            self.view,
+            wx.GetTopLevelParent(self.view),
             self._(
                 "Choose the remote type. Provider descriptions supplied by rclone are in English."
             ),
@@ -63,7 +64,15 @@ class RemoteWorkflows:
                 )
         finally:
             dialog.Destroy()
-            self.view.table.SetFocus()
+            # Global Ctrl+N can originate on any notebook page. Never focus
+            # the hidden Remotes list or change the user's selected page.
+            if (
+                focus
+                and not focus.IsBeingDeleted()
+                and focus.IsShownOnScreen()
+                and focus.IsEnabled()
+            ):
+                focus.SetFocus()
 
     def edit(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_edit"):
@@ -77,7 +86,8 @@ class RemoteWorkflows:
             )
 
     def form(self, editor: RemoteEditor, *, authorize_again: bool = False) -> None:
-        form = RemoteForm(self.view, editor, self._)
+        focus = wx.Window.FindFocus()
+        form = RemoteForm(wx.GetTopLevelParent(self.view), editor, self._)
         if authorize_again:
             form.SetTitle(self._("Authorize remote again"))
         setup = RemoteSetup(form, self, authorize_again=authorize_again)
@@ -87,7 +97,13 @@ class RemoteWorkflows:
         finally:
             setup.dispose()
             form.dispose()
-            self.view.table.SetFocus()
+            if (
+                focus
+                and not focus.IsBeingDeleted()
+                and focus.IsShownOnScreen()
+                and focus.IsEnabled()
+            ):
+                focus.SetFocus()
         if response == wx.ID_OK and result is not None:
             self.completed(result)
         elif setup.started:

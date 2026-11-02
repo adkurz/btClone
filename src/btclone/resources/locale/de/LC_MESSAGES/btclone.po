@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-02 19:01+0100\n"
+"POT-Creation-Date: 2026-11-02 19:14+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4222,7 +4222,7 @@ msgstr ""
 "Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
 " der Prüfung gespeichert."
 
-#: ui/remote_workflows.py:45
+#: ui/remote_workflows.py:46
 msgid ""
 "Choose the remote type. Provider descriptions supplied by rclone are in "
 "English."
@@ -4230,31 +4230,31 @@ msgstr ""
 "Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
 "Anbieterbeschreibungen sind auf Englisch."
 
-#: ui/remote_workflows.py:47
+#: ui/remote_workflows.py:48
 msgid "Choose remote type"
 msgstr "Verbindungstyp wählen"
 
-#: ui/remote_workflows.py:82
+#: ui/remote_workflows.py:92
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:128
+#: ui/remote_workflows.py:144
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:129
+#: ui/remote_workflows.py:145
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:131
+#: ui/remote_workflows.py:147
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:142
+#: ui/remote_workflows.py:158
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:144
+#: ui/remote_workflows.py:160
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -4265,11 +4265,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:154
+#: ui/remote_workflows.py:170
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:156
+#: ui/remote_workflows.py:172
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -4278,7 +4278,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:179
+#: ui/remote_workflows.py:195
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -4295,16 +4295,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:188
+#: ui/remote_workflows.py:204
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:198
+#: ui/remote_workflows.py:214
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:207
+#: ui/remote_workflows.py:223
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 

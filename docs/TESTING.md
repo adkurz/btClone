@@ -1,5 +1,43 @@
 # Verification
 
+## Global Add remote focus restoration
+
+The native keyboard regression reproduces the reported failure before the fix:
+Ctrl+N and Escape from Transfers leaves the tab selected but focuses the hidden
+Remotes list. The corrected workflow passes **40 native cases** in EN/DE: both
+dialog stages from seven origins across all five notebook pages, followed by Tab
+navigation, plus hidden/disabled/destroyed origin checks. The tests post keys only
+to owned windows and use native modal loops, bounded timeouts and scoped
+test-thread modifier state. Catalog delivery is injected in the focus-only tests;
+the existing real rclone remote/setup cases are selected separately below.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py --quick --tests tests/test_remote_dialog_focus_native.py tests/test_remote_menu_native.py tests/test_remote_assistant.py tests/test_remote_native.py tests/test_remote_setup_native.py tests/test_remote_selection_native.py
+git diff --check
+```
+
+Final evidence: `target/checks/843906e4639a4b2db2e5728c48fc920c/`. The quick gate
+passed **2,478 fast tests** and all **127 selected native/real cases**, including
+the 40 new focus cases. Ruff lint/format, strict Pyright, rclone policy checks,
+validation/compilation of **863 German messages** and Bandit with zero medium/high
+findings passed. The fast and selected test steps took 43.38 and 303.76 seconds.
+`git diff --check` passed after normalizing generated catalog final newlines.
+
+The real setup selection includes all three configuration sources and both
+protection modes. No configuration/credential policy or new user-facing message
+is introduced. Manual NVDA/JAWS speech and focus acceptance, scaling/high contrast,
+packaged-build and full release-gate checks remain unrun for this bounded fix.
+
+The first quick attempt inside the restricted sandbox stopped with 65 failures
+and 2,413 passes, including denied hardlink/junction and temporary-file access
+(`target/checks/20e3f548deaf4b9e8bce4640af2c1669/`). The same documented check was
+repeated on the ordinary local host, without weakening or excluding those tests.
+
 ## Bisync choice defaults
 
 The three native profile choices use defaults queried from the selected

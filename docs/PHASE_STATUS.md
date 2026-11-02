@@ -1,5 +1,24 @@
 # Phase status
 
+## Global Add remote focus restoration — 2026-11-02
+
+The global Ctrl+N remote-type picker and subsequent setup assistant restore the
+previously focused visible, enabled control instead of unconditionally focusing
+the Remotes list on a hidden notebook page. Both dialogs use the main window as
+their native owner. The selected page remains unchanged; unavailable or destroyed
+focus targets are skipped. No service, configuration, credential or user-message
+policy changes. English/German catalogs retain their existing translations,
+with refreshed references and compiled resources.
+
+Verification passed **2,478 quick tests** and all **127 selected native/real
+cases**, including 40 new EN/DE focus regressions, plus Ruff lint/format, strict
+Pyright, policy/catalog checks and Bandit with zero medium/high findings.
+
+Focused verification and remaining manual checks are recorded in
+[Testing](TESTING.md#global-add-remote-focus-restoration). Phase 10 remains
+**Implementation complete — acceptance pending**; physical NVDA/JAWS and fresh
+packaged-build acceptance are not established by this focused correction.
+
 ## Concrete Bisync choice defaults — 2026-11-02
 
 The profile's conflict winner, conflict loser and final listing check now show
