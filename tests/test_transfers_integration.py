@@ -38,6 +38,9 @@ def test_real_selected_rclone_defaults_match_public_metadata(
     assert defaults.max_delete == oracle["max_delete"]
     assert defaults.checksum == oracle["checksum"]
     assert oracle["bwlimit"] == "" and defaults.bandwidth == 0
+    assert defaults.bisync.conflict_resolve == "none"
+    assert defaults.bisync.conflict_loser == "num"
+    assert defaults.bisync.check_sync == "true"
     src, dst = root / "defaults-source", root / "defaults-destination"
     src.mkdir()
     (src / "content.txt").write_bytes(b"real upstream defaults")

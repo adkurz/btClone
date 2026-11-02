@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-02 — Show concrete Bisync choice defaults
+
+- Preselect the selected rclone's actual conflict winner, conflict loser and
+  final listing check instead of offering a generic rclone default entry.
+- Read those defaults afresh from that executable's native flag help on the
+  worker; reject missing, ambiguous or unsupported output without guessed values.
+- Preserve saved overrides and keep unchanged inherited choices delegated to
+  rclone. Native labels and their English/German translations remain in use.
+
 ## 2026-11-01 — Simplify orchestration and bound production complexity
 
 - Separate mount preflight, readiness and live/exited supervision, preserving

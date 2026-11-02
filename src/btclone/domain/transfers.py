@@ -90,6 +90,7 @@ class TransferDefaults:
     checkers: int
     max_delete: int
     checksum: bool
+    bisync: BisyncOptions = field(default_factory=BisyncOptions)
 
     def __post_init__(self) -> None:
         for value, minimum, maximum in (

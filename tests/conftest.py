@@ -25,9 +25,17 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture
 def rclone_defaults():
+    from btclone.domain.bisync import BisyncOptions
     from btclone.domain.transfers import TransferDefaults
 
-    return TransferDefaults(0, 4, 8, -1, False)
+    return TransferDefaults(
+        0,
+        4,
+        8,
+        -1,
+        False,
+        BisyncOptions(conflict_resolve="none", conflict_loser="num", check_sync="true"),
+    )
 
 
 @pytest.fixture

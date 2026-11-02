@@ -1,5 +1,25 @@
 # Phase status
 
+## Concrete Bisync choice defaults — 2026-11-02
+
+The profile's conflict winner, conflict loser and final listing check now show
+concrete defaults queried afresh from the selected executable's Bisync flag
+help. The bounded/cancellable worker probe uses the held executable identity and
+needs no configuration or credentials. Unsupported/missing/ambiguous defaults
+cannot produce guessed selections. Saved overrides and inherited omitted
+arguments retain their behavior. Native controls and EN/DE labels remain in use;
+catalogs are refreshed and compiled without new messages. Other empty inputs
+and one-time resync retain their existing UI. Verification is recorded in
+[Testing](TESTING.md#bisync-choice-defaults).
+
+Verification passed **2,478 quick tests**, all **51 selected real/native cases**,
+Ruff lint/format, strict Pyright, policy/catalog checks (863 German messages) and
+Bandit with zero medium/high findings. `git diff --check` passed.
+
+Phase 10 and Bisync remain **Implementation complete — acceptance pending**;
+this focused change does not establish fresh package or physical NVDA/JAWS,
+scaling/high-contrast, live-provider or clean-machine release acceptance.
+
 ## Orchestration complexity — 2026-11-01
 
 Code-review problem 5 is corrected by separating mount validation, owned launch,

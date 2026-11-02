@@ -1,5 +1,40 @@
 # Verification
 
+## Bisync choice defaults
+
+The three native profile choices use defaults queried from the selected
+executable's `bisync --help`, without hard-coded fallback values. Fast cases
+cover changed upstream choices, malformed/oversized/ambiguous output, a held
+bounded configuration-free probe and fresh service/context checks. Native EN/DE
+cases cover concrete selections, persistent labels, inherited values, saved
+overrides (including explicit values equal to the current default), edits and
+returning to the displayed default. Existing native form/save/review/resync
+cases remain selected. Real defaults and transfer checks exercise all three
+configuration sources with plaintext and encrypted configurations, preserving
+the original bytes/binding and the existing plaintext no-keyring checks.
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_bisync_native.py tests/test_transfers_integration.py::test_real_selected_rclone_defaults_match_public_metadata tests/test_transfer_form_native.py tests/test_transfer_save_native.py
+```
+
+Evidence: `target/checks/48ee44de77cb4a9cbeaae400d218e3cc/`. The complete quick
+gate passed **2,478 fast tests** and all **51 selected cases** (six parallel real
+source/protection cases and 45 serial native cases). Ruff lint/format, strict
+Pyright, policy checks, validation/compilation of **863 German messages** and
+Bandit with zero medium/high findings passed. Fast tests took 41.54 seconds;
+the selected real/native stages took 25.24 and 270.43 seconds respectively.
+`git diff --check` passed after normalizing generated catalog final newlines.
+
+The initial fast-only attempt had two pytest setup errors because long/help
+parameter values generated unusable filesystem test IDs; explicit short IDs
+corrected the test harness. Strict Pyright then required explicit constructor
+keywords in the new parser; that was fixed without suppressions. The rerun of
+the targeted fast files passed 38 cases before the complete quick gate. Sandbox
+execution could not launch rclone (DLL relocation error) and later uv's sandbox
+cache denied persistence; the documented gate runs on the ordinary local host.
+No package, physical NVDA/JAWS, scaling/high-contrast or live-provider acceptance
+was performed. The full release gate was not rerun for this bounded UI change.
+
 ## Orchestration complexity
 
 The 2026-11-01 correction addresses code-review problem 5. All 18 original

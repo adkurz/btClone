@@ -23,12 +23,60 @@ from btclone.domain.transfers import (
 )
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.localization import Translation
-from btclone.ui.bisync_options import choose_resync
+from btclone.ui.bisync_options import BisyncOptionsPanel, choose_resync
 from btclone.ui.bisync_text import access_check_notice
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm, TransferInputError
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
 from btclone.ui.transfers_panel import TransfersPanel
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("saved", ["inherited", "different", "same"])
+def test_native_bisync_choices_show_dynamic_defaults_and_preserve_overrides(
+    language, saved
+):
+    app = wx.App(False)
+    parent = wx.Frame(None)
+    _ = Translation(language).gettext
+    defaults = BisyncOptions(
+        conflict_resolve="older", conflict_loser="delete", check_sync="only"
+    )
+    explicit = saved != "inherited"
+    options = (
+        BisyncOptions(conflict_resolve="none", conflict_loser="num", check_sync="true")
+        if explicit
+        else BisyncOptions()
+    )
+    if saved == "same":
+        options = defaults
+    panel = BisyncOptionsPanel(parent, _, options, defaults)
+    try:
+        for key, values in panel.choices.items():
+            control = panel.controls[key]
+            assert control.GetCount() == len(values)
+            assert _("rclone default") not in control.GetStrings()
+            assert values[control.GetSelection()] == getattr(
+                options if explicit else defaults, key
+            )
+            label = control.GetPrevSibling()
+            assert isinstance(label, wx.StaticText) and label.GetLabel()
+        assert panel.collect() == options
+        # Selecting alternatives saves overrides; returning to an inherited
+        # default delegates again. Explicit saved values remain explicit.
+        for key, values in panel.choices.items():
+            alternative = next(v for v in values if v != getattr(defaults, key))
+            panel.controls[key].SetSelection(values.index(alternative))
+            assert getattr(panel.collect(), key) == alternative
+            panel.controls[key].SetSelection(values.index(getattr(defaults, key)))
+            assert getattr(panel.collect(), key) == (
+                getattr(defaults, key) if explicit else ""
+            )
+    finally:
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
 
 
 @pytest.mark.native
@@ -63,7 +111,7 @@ def test_native_bisync_form_defaults_options_and_report(
         assert form.collect().bisync == BisyncOptions()
         assert form.bisync_options.controls[
             "conflict_resolve"
-        ].GetStringSelection() == _("rclone default")
+        ].GetStringSelection() == _("Keep both versions")
         assert not form.bisync_options.controls["force"].GetValue()
         form.bisync_options.controls["compare"].ChangeValue("invalid comparison")
         with pytest.raises(TransferInputError) as problem:

@@ -178,7 +178,7 @@ class TransferForm(wx.Dialog):
             if key == "max_delete":
                 self.deletion_controls = list(body.GetChildren())[-2:]
         self.bisync_options = BisyncOptionsPanel(
-            body, _, profile.bisync if profile else BisyncOptions()
+            body, _, profile.bisync if profile else BisyncOptions(), defaults.bisync
         )
         layout.Add(self.bisync_options, 0, wx.EXPAND | wx.ALL, 8)
         self.checksum = wx.CheckBox(

@@ -19,6 +19,7 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
+from btclone.infrastructure.bisync_defaults import read_bisync_defaults
 from btclone.infrastructure.bisync_preview_files import cleanup_previews
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
@@ -101,6 +102,9 @@ class TransferService:
         context = self.configurations.context(binding)
         with self.remotes.controller(binding).running() as rc:
             result = parse_defaults(rc.call("options/info", {"blocks": "main"}))
+        result = replace(
+            result, bisync=read_bisync_defaults(context, self.configurations.cancel)
+        )
         if self.configurations.context(binding) != context:
             raise OperationError(Issue.CHANGED)
         return result

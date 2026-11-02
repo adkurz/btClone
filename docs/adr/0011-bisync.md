@@ -44,6 +44,20 @@ are written by the scope key or preview evidence.
 The separate [Bisync safety specification](../BISYNC.md) covers initialization,
 conflicts, deletion guards, interruption recovery, backups and dry-run semantics.
 
+### Concrete profile choice defaults — 2026-11-02
+
+The three profile choices display the actual selected executable's defaults
+instead of a synthetic default item. Its Bisync CLI does not register an
+`options/info` block, so read `bisync --help` using the existing held-executable,
+bounded/cancellable probe on the worker with no configuration or credentials.
+Parse only the three named flags' explicit supported defaults; no inferred
+values, RC mutations, executable changes or persistent metadata cache. Failed or
+ambiguous parsing uses the existing transfer-defaults error. The editor's
+existing context recheck also covers this probe. Saved explicit values remain
+explicit; unchanged inherited defaults remain omitted. Native labels retain
+their existing EN/DE translations. Other inputs and one-time resync are outside
+this focused presentation change. See [verification](../TESTING.md#bisync-choice-defaults).
+
 ### Visible preview paths — 2026-11-01
 
 Include the same bounded session report in the initially focused summary and

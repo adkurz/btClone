@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 22:43+0100\n"
+"POT-Creation-Date: 2026-11-02 19:01+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -36,7 +36,7 @@ msgstr ""
 msgid "Details"
 msgstr "Details"
 
-#: ui/bisync_options.py:28
+#: ui/bisync_options.py:32
 msgid ""
 "Bisync changes both directories. Source is Path1; destination is Path2. "
 "Empty options use rclone defaults. Use Initialize / resync separately for"
@@ -47,78 +47,72 @@ msgstr ""
 "für den ersten Lauf oder die Wiederherstellung die separate Aktion "
 "Initialisieren / Resync; Zeitpläne initialisieren niemals automatisch."
 
-#: ui/bisync_options.py:36
+#: ui/bisync_options.py:40
 msgid "Conflict winner"
 msgstr "Bevorzugte Version bei Konflikten"
 
-#: ui/bisync_options.py:39
+#: ui/bisync_options.py:43
 msgid "Keep both versions"
 msgstr "Beide Versionen behalten"
 
-#: ui/bisync_options.py:40 ui/bisync_options.py:159
+#: ui/bisync_options.py:44 ui/bisync_options.py:172
 msgid "Path1"
 msgstr "Pfad1"
 
-#: ui/bisync_options.py:41 ui/bisync_options.py:160
+#: ui/bisync_options.py:45 ui/bisync_options.py:173
 msgid "Path2"
 msgstr "Pfad2"
 
-#: ui/bisync_options.py:42 ui/bisync_options.py:161
+#: ui/bisync_options.py:46 ui/bisync_options.py:174
 msgid "Newer"
 msgstr "Neuere Version"
 
-#: ui/bisync_options.py:43 ui/bisync_options.py:162
+#: ui/bisync_options.py:47 ui/bisync_options.py:175
 msgid "Older"
 msgstr "Ältere Version"
 
-#: ui/bisync_options.py:44 ui/bisync_options.py:163
+#: ui/bisync_options.py:48 ui/bisync_options.py:176
 msgid "Larger"
 msgstr "Größere Datei"
 
-#: ui/bisync_options.py:45 ui/bisync_options.py:164
+#: ui/bisync_options.py:49 ui/bisync_options.py:177
 msgid "Smaller"
 msgstr "Kleinere Datei"
 
-#: ui/bisync_options.py:50
+#: ui/bisync_options.py:54
 msgid "Conflict loser"
 msgstr "Umgang mit der unterlegenen Konfliktversion"
 
-#: ui/bisync_options.py:52
+#: ui/bisync_options.py:56
 msgid "Rename with number"
 msgstr "Mit Nummer umbenennen"
 
-#: ui/bisync_options.py:52
+#: ui/bisync_options.py:56
 msgid "Rename with path name"
 msgstr "Mit Pfadnamen umbenennen"
 
-#: ui/bisync_options.py:52 ui/hotkey_text.py:33 ui/preview_text.py:20
+#: ui/bisync_options.py:56 ui/hotkey_text.py:33 ui/preview_text.py:20
 msgid "Delete"
 msgstr "Entf"
 
-#: ui/bisync_options.py:56
+#: ui/bisync_options.py:60
 msgid "Final listing check"
 msgstr "Abschließende Prüfung der Vergleichslisten"
 
-#: ui/bisync_options.py:58 ui/schedule_dialog.py:21
+#: ui/bisync_options.py:62 ui/schedule_dialog.py:21
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: ui/bisync_options.py:58 ui/schedule_dialog.py:22 ui/transfer_text.py:85
+#: ui/bisync_options.py:62 ui/schedule_dialog.py:22 ui/transfer_text.py:85
 #: ui/transfer_text.py:106 ui/transfers_panel.py:181
 msgid "Disabled"
 msgstr "Deaktiviert"
 
-#: ui/bisync_options.py:58
+#: ui/bisync_options.py:62
 msgid "Check only"
 msgstr "Nur prüfen"
 
-#: ui/bisync_options.py:62 ui/bisync_options.py:158 ui/transfer_text.py:62
-#: ui/transfer_text.py:76 ui/transfer_text.py:79 ui/transfer_text.py:105
-#: ui/transfer_text.py:114 ui/transfer_text.py:182
-msgid "rclone default"
-msgstr "rclone-Standard"
-
-#: ui/bisync_options.py:71
+#: ui/bisync_options.py:77
 msgid ""
 "Maximum deletions on either side (percent, 0 to 100; empty uses rclone "
 "default)"
@@ -126,73 +120,73 @@ msgstr ""
 "Maximale Löschungen je Seite (Prozent, 0 bis 100; leer verwendet den "
 "rclone-Standard)"
 
-#: ui/bisync_options.py:77
+#: ui/bisync_options.py:83
 msgid "Compare (empty uses rclone default; comma-separated size,modtime,checksum)"
 msgstr ""
 "Vergleich (leer verwendet den rclone-Standard; size,modtime,checksum "
 "durch Kommas getrennt)"
 
-#: ui/bisync_options.py:80
+#: ui/bisync_options.py:86
 msgid "Conflict suffix (empty uses rclone default)"
 msgstr "Suffix für Konfliktdateien (leer verwendet den rclone-Standard)"
 
-#: ui/bisync_options.py:81
+#: ui/bisync_options.py:87
 msgid "Access-check filename (empty uses rclone default)"
 msgstr "Dateiname für die Zugriffsprüfung (leer verwendet den rclone-Standard)"
 
-#: ui/bisync_options.py:84
+#: ui/bisync_options.py:90
 msgid "Expire locks after (rclone duration; empty uses rclone default)"
 msgstr ""
 "Sperren verfallen nach (rclone-Zeitdauer; leer verwendet den rclone-"
 "Standard)"
 
-#: ui/bisync_options.py:95
+#: ui/bisync_options.py:101
 msgid "Check access using the test file on both sides"
 msgstr "Zugriff anhand der Testdatei auf beiden Seiten prüfen"
 
-#: ui/bisync_options.py:98
+#: ui/bisync_options.py:104
 msgid "Allow later retries after recoverable errors (--resilient)"
 msgstr "Spätere Versuche nach behebbaren Fehlern zulassen (--resilient)"
 
-#: ui/bisync_options.py:100
+#: ui/bisync_options.py:106
 msgid "Recover from interrupted listings (--recover)"
 msgstr "Unterbrochene Vergleichslisten wiederherstellen (--recover)"
 
-#: ui/bisync_options.py:101
+#: ui/bisync_options.py:107
 msgid "Bypass the deletion safety check (--force)"
 msgstr "Sicherheitsprüfung für Löschungen umgehen (--force)"
 
-#: ui/bisync_options.py:102
+#: ui/bisync_options.py:108
 msgid "Synchronize empty directories"
 msgstr "Leere Verzeichnisse synchronisieren"
 
-#: ui/bisync_options.py:103
+#: ui/bisync_options.py:109
 msgid "Remove all empty directories"
 msgstr "Alle leeren Verzeichnisse entfernen"
 
-#: ui/bisync_options.py:104
+#: ui/bisync_options.py:110
 msgid "Retain working files (--no-cleanup)"
 msgstr "Arbeitsdateien behalten (--no-cleanup)"
 
-#: ui/bisync_options.py:105
+#: ui/bisync_options.py:111
 msgid "Ignore checksums in listings"
 msgstr "Prüfsummen in Vergleichslisten ignorieren"
 
-#: ui/bisync_options.py:106
+#: ui/bisync_options.py:112
 msgid "Ignore slow listing checksums"
 msgstr "Langsame Prüfsummen für Vergleichslisten ignorieren"
 
-#: ui/bisync_options.py:107
+#: ui/bisync_options.py:113
 msgid "Use slow checksums only while transferring"
 msgstr "Langsame Prüfsummen nur bei der Übertragung verwenden"
 
-#: ui/bisync_options.py:110
+#: ui/bisync_options.py:116
 msgid "Download to compute unavailable hashes (may use substantial data)"
 msgstr ""
 "Zur Berechnung fehlender Prüfsummen herunterladen (kann viel Datenvolumen"
 " verbrauchen)"
 
-#: ui/bisync_options.py:142
+#: ui/bisync_options.py:155
 msgid ""
 "Enter a comma-separated list of size,modtime,checksum, or leave the "
 "comparison empty for the rclone default."
@@ -200,7 +194,7 @@ msgstr ""
 "Geben Sie size,modtime,checksum durch Kommas getrennt ein oder lassen Sie"
 " den Vergleich für den rclone-Standard leer."
 
-#: ui/bisync_options.py:154
+#: ui/bisync_options.py:167
 msgid ""
 "Resync rebuilds the comparison baseline and can restore previously "
 "deleted files. Source is Path1; destination is Path2. Choose which "
@@ -213,9 +207,15 @@ msgstr ""
 "existieren. Anschließend folgen Testlauf und Prüfung; beim Abbrechen wird"
 " nichts gestartet."
 
-#: ui/bisync_options.py:156
+#: ui/bisync_options.py:169
 msgid "Initialize / resync Bisync"
 msgstr "Bisync initialisieren / Resync"
+
+#: ui/bisync_options.py:171 ui/transfer_text.py:62 ui/transfer_text.py:76
+#: ui/transfer_text.py:79 ui/transfer_text.py:105 ui/transfer_text.py:114
+#: ui/transfer_text.py:182
+msgid "rclone default"
+msgstr "rclone-Standard"
 
 #: ui/bisync_text.py:11
 msgid ""

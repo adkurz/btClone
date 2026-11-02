@@ -80,7 +80,11 @@ def test_incomplete_or_ambiguous_defaults_are_rejected(fault):
         parse_defaults(raw)
 
 
-def test_defaults_query_is_fresh_scoped_and_rejects_changed_context():
+def test_defaults_query_is_fresh_scoped_and_rejects_changed_context(monkeypatch):
+    import threading
+
+    from btclone.domain.bisync import BisyncOptions
+
     binding = SimpleNamespace(config_id="config")
     context = ["first executable hash"]
     raw = [metadata()]
@@ -96,15 +100,29 @@ def test_defaults_query_is_fresh_scoped_and_rejects_changed_context():
 
     service = TransferService.__new__(TransferService)
     service.configurations = SimpleNamespace(
-        verified_active=lambda: binding, context=lambda _: context[0]
+        verified_active=lambda: binding,
+        context=lambda _: context[0],
+        cancel=threading.Event(),
     )
+    bisync = BisyncOptions(
+        conflict_resolve="newer", conflict_loser="pathname", check_sync="false"
+    )
+    probes = []
+
+    def read(context, cancel):
+        probes.append(context)
+        return bisync
+
+    monkeypatch.setattr("btclone.application.transfers.read_bisync_defaults", read)
     service.remotes = SimpleNamespace(
         controller=lambda _: SimpleNamespace(running=running)
     )
     assert service.defaults("config").transfers == 4
+    assert service.defaults("config").bisync == bisync
     raw[0] = metadata(6, 12)
     assert service.defaults("config").transfers == 6
-    assert queries == [("options/info", {"blocks": "main"})] * 2
+    assert queries == [("options/info", {"blocks": "main"})] * 3
+    assert probes == [context[0]] * 3
     raw[0] = {}
     with pytest.raises(OperationError, match=Issue.TRANSFER_DEFAULTS):
         service.defaults("config")

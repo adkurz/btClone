@@ -21,6 +21,19 @@ pause the schedule; review the error, recover deliberately and re-enable it.
 
 ## Defaults and overrides
 
+The profile's Conflict winner, Conflict loser and Final listing check lists
+preselect concrete defaults read from the selected executable's `bisync --help`
+on the worker whenever the editor opens. Bisync does not expose these through
+the structured `options/info` API. The bounded help parser accepts only explicit
+supported defaults for those flags; missing, duplicate or unsupported values
+show the existing defaults-unavailable error instead of guessing. No defaults
+are hard-coded. The native choices use the existing English/German labels.
+Saved overrides remain selected, even when they equal today's default.
+An unchanged inherited selection remains unset in storage/CLI arguments, so
+opening and saving a profile does not pin it to the current rclone version.
+Other empty inputs and the separate one-time resync preference keep their
+existing delegation behavior.
+
 Empty Bisync options are omitted from the command. btClone does not add a
 recommended Bisync preset or turn on Force, recovery, access tests, empty
 directories or automatic conflict resolution. Comparison, conflict handling,

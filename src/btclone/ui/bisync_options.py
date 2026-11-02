@@ -16,11 +16,15 @@ class BisyncOptionError(ValueError):
 
 
 class BisyncOptionsPanel(wx.Panel):
-    def __init__(self, parent, _, options: BisyncOptions) -> None:
+    def __init__(
+        self, parent, _, options: BisyncOptions, defaults: BisyncOptions
+    ) -> None:
         super().__init__(parent)
         self._ = _
         self.controls = {}
         self.choices = {}
+        self.original = options
+        self.defaults = defaults
         layout = wx.BoxSizer(wx.VERTICAL)
         notice = wx.StaticText(
             self,
@@ -59,9 +63,11 @@ class BisyncOptionsPanel(wx.Panel):
             ),
         ):
             layout.Add(wx.StaticText(self, label=caption), 0, wx.LEFT | wx.TOP, 8)
-            field = wx.Choice(self, choices=[_("rclone default"), *labels])
-            self.choices[key] = ("", *values)
-            field.SetSelection(self.choices[key].index(getattr(options, key)))
+            field = wx.Choice(self, choices=labels)
+            self.choices[key] = values
+            field.SetSelection(
+                values.index(getattr(options, key) or getattr(defaults, key))
+            )
             self.controls[key] = field
             layout.Add(field, 0, wx.EXPAND | wx.ALL, 8)
         for key, caption in (
@@ -130,6 +136,13 @@ class BisyncOptionsPanel(wx.Panel):
                 if key in self.choices
                 else field.GetValue()
             )
+            if (
+                key in self.choices
+                and not getattr(self.original, key)
+                and value == getattr(self.defaults, key)
+            ):
+                # Display a concrete choice without pinning an inherited default.
+                value = ""
             values[key] = (
                 (int(value) if value else None) if key == "max_delete" else value
             )
