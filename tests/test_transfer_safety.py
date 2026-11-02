@@ -122,6 +122,38 @@ def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
         prepare(remotes, p)
 
 
+def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch):
+    remotes, profile, definitions, rows, root = safety
+    definitions["first"]["password"] = "private-endpoint-fixture"
+    resolver_type = transfer_safety._EndpointResolver
+    representations = []
+
+    def resolver(*args):
+        value = resolver_type(*args)
+        representations.append(repr(value))
+        return value
+
+    monkeypatch.setattr(transfer_safety, "_EndpointResolver", resolver)
+    first = prepare(remotes, replace(profile, source=Endpoint(str(root / "src"))))
+    assert first.local_roots == (str(root / "src"),)
+    # A failed resolution may have already accumulated source evidence. Neither
+    # it nor a previous successful local source may leak into the next profile.
+    with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
+        prepare(
+            remotes,
+            replace(
+                profile,
+                source=Endpoint(str(root / "src")),
+                destination=Endpoint("", str(uuid4())),
+            ),
+        )
+    second = prepare(remotes, profile)
+    assert second.local_roots == ()
+    assert second.bisync_roots == ()
+    assert first.local_roots == (str(root / "src"),)
+    assert all("private-endpoint-fixture" not in value for value in representations)
+
+
 def test_canonical_alias_local_paths_backups_and_config_changes(safety, monkeypatch):
     remotes, p, definitions, rows, root = safety
     definitions["first"] = {"type": "local"}

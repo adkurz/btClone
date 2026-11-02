@@ -207,93 +207,109 @@ class MountSupervisor:
                 )
         result = self.service.inspect(identity)
         if result.pid:
-            process = self.service.processes[identity]
-            live = process.live_configuration
-            issue = result.issue
-            configuration_failed = False
-            try:
-                if (live is not None and live.issue != Issue.NONE) or observe(
-                    Path(process.context.binding.path)
-                ) != (
-                    live.binding.observation
-                    if live is not None
-                    else process.context.binding.observation
-                ):
-                    binding = reconcile(self.service, process)
-                    if context is not None:
-                        self.authorized[identity] = replace(context, binding=binding)
-                    result = self.service.inspect(identity)
-                    issue = result.issue
-                if process.profile.vfs.cache_mode != CacheMode.OFF:
-                    free = shutil.disk_usage(process.cache).free
-                    if free < max(1, process.profile.vfs.min_free_mib * 1024 * 1024):
-                        issue = Issue.MOUNT_SPACE
-            except OperationError as exc:
-                issue = exc.issue
-                configuration_failed = True
-            except OSError:
-                issue = Issue.CONFIG_ACCESS
-                configuration_failed = True
-            except Exception:
-                # Unexpected refresh failures must revoke replay immediately;
-                # retain the original exception for the normal safe presenter.
-                self.authorized.pop(identity, None)
-                self.monotonic_due.pop(identity, None)
-                self.store.write(
-                    identity, replace(policy, due=0, issue=Issue.UNEXPECTED)
-                )
-                raise
-            if result.writes.failed:
-                # RC cannot reliably distinguish authentication from provider or
-                # storage errors. Never retry by killing/recreating a live mount.
-                issue = Issue.MOUNT_WRITES
-            if configuration_failed or issue in {
-                Issue.CONFIG_CONFLICT,
-                Issue.CONFIG_ACCESS,
-                Issue.MOUNT_SPACE,
-                Issue.MOUNT_WRITES,
-            }:
-                self.authorized.pop(identity, None)
-                self.monotonic_due.pop(identity, None)
-                self.store.write(identity, replace(policy, due=0, issue=issue))
-                return replace(
-                    result,
-                    state=MountState.NEEDS_ACTION,
-                    issue=issue,
-                    desired=policy.desired,
-                    retry_attempts=policy.attempts,
-                )
-            if context is not None and issue in {
-                Issue.RC,
-                Issue.TIMEOUT,
-                Issue.MOUNT_START,
-            }:
-                attempts = min(MAX_ATTEMPTS, policy.attempts + 1)
-                delay = retry_delay(attempts, secrets.randbelow(1001) / 1000)
-                policy = replace(
-                    policy, attempts=attempts, due=time.time() + delay, issue=issue
-                )
-                self.store.write(identity, policy)
-                self.monotonic_due[identity] = time.monotonic() + delay
-                return replace(
-                    result,
-                    state=MountState.DEGRADED,
-                    desired=policy.desired,
-                    retry_attempts=attempts,
-                    retry_at=policy.due,
-                )
-            # Only a verified healthy mount may clear a previous health fault;
-            # a responsive RC endpoint must not erase an unresolved timeout.
-            if (
-                result.ready
-                and issue == Issue.NONE
-                and (policy.due or policy.issue != Issue.NONE)
+            return self._inspect_live(identity, policy, context, result)
+        return self._recover_exited(identity, policy, context, result)
+
+    def _inspect_live(
+        self,
+        identity: str,
+        policy: RecoveryPolicy,
+        context: LaunchContext | None,
+        result: MountObservation,
+    ) -> MountObservation:
+        """Observe a live mount; faults can revoke replay but never restart it."""
+        process = self.service.processes[identity]
+        live = process.live_configuration
+        issue = result.issue
+        configuration_failed = False
+        try:
+            if (live is not None and live.issue != Issue.NONE) or observe(
+                Path(process.context.binding.path)
+            ) != (
+                live.binding.observation
+                if live is not None
+                else process.context.binding.observation
             ):
-                self.store.write(identity, replace(policy, due=0, issue=Issue.NONE))
-                self.monotonic_due.pop(identity, None)
+                binding = reconcile(self.service, process)
+                if context is not None:
+                    self.authorized[identity] = replace(context, binding=binding)
+                result = self.service.inspect(identity)
+                issue = result.issue
+            if process.profile.vfs.cache_mode != CacheMode.OFF:
+                free = shutil.disk_usage(process.cache).free
+                if free < max(1, process.profile.vfs.min_free_mib * 1024 * 1024):
+                    issue = Issue.MOUNT_SPACE
+        except OperationError as exc:
+            issue = exc.issue
+            configuration_failed = True
+        except OSError:
+            issue = Issue.CONFIG_ACCESS
+            configuration_failed = True
+        except Exception:
+            # Unexpected refresh failures must revoke replay immediately;
+            # retain the original exception for the normal safe presenter.
+            self.authorized.pop(identity, None)
+            self.monotonic_due.pop(identity, None)
+            self.store.write(identity, replace(policy, due=0, issue=Issue.UNEXPECTED))
+            raise
+        if result.writes.failed:
+            # RC cannot reliably distinguish authentication from provider or
+            # storage errors. Never retry by killing/recreating a live mount.
+            issue = Issue.MOUNT_WRITES
+        if configuration_failed or issue in {
+            Issue.CONFIG_CONFLICT,
+            Issue.CONFIG_ACCESS,
+            Issue.MOUNT_SPACE,
+            Issue.MOUNT_WRITES,
+        }:
+            self.authorized.pop(identity, None)
+            self.monotonic_due.pop(identity, None)
+            self.store.write(identity, replace(policy, due=0, issue=issue))
             return replace(
-                result, desired=policy.desired, retry_attempts=policy.attempts
+                result,
+                state=MountState.NEEDS_ACTION,
+                issue=issue,
+                desired=policy.desired,
+                retry_attempts=policy.attempts,
             )
+        if context is not None and issue in {
+            Issue.RC,
+            Issue.TIMEOUT,
+            Issue.MOUNT_START,
+        }:
+            attempts = min(MAX_ATTEMPTS, policy.attempts + 1)
+            delay = retry_delay(attempts, secrets.randbelow(1001) / 1000)
+            policy = replace(
+                policy, attempts=attempts, due=time.time() + delay, issue=issue
+            )
+            self.store.write(identity, policy)
+            self.monotonic_due[identity] = time.monotonic() + delay
+            return replace(
+                result,
+                state=MountState.DEGRADED,
+                desired=policy.desired,
+                retry_attempts=attempts,
+                retry_at=policy.due,
+            )
+        # Only a verified healthy mount may clear a previous health fault;
+        # a responsive RC endpoint must not erase an unresolved timeout.
+        if (
+            result.ready
+            and issue == Issue.NONE
+            and (policy.due or policy.issue != Issue.NONE)
+        ):
+            self.store.write(identity, replace(policy, due=0, issue=Issue.NONE))
+            self.monotonic_due.pop(identity, None)
+        return replace(result, desired=policy.desired, retry_attempts=policy.attempts)
+
+    def _recover_exited(
+        self,
+        identity: str,
+        policy: RecoveryPolicy,
+        context: LaunchContext | None,
+        result: MountObservation,
+    ) -> MountObservation:
+        """Only an exited mount with retained authority may spend a retry attempt."""
         if not policy.desired:
             return result
         if not policy.automatic or context is None or policy.attempts >= MAX_ATTEMPTS:

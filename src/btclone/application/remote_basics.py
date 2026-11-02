@@ -13,6 +13,7 @@ from btclone.infrastructure.config_lock import config_lease
 
 if TYPE_CHECKING:
     from btclone.application.remotes import RemoteService
+    from btclone.infrastructure.config_rc import ConfigController
 
 
 def basic(
@@ -60,46 +61,7 @@ def basic(
             observation=observe(Path(pending.candidate)),
         )
         with service.controller(candidate).running() as rc:
-            expected = dict(before)
-            if action != "delete":
-                fields = dict(before[remote.name])
-                fields.pop("type")
-                parameters = dict(fields)
-                if fields.get("token"):
-                    # Rclone's ephemeral choice preserves the stored token;
-                    # cloning/renaming does not authorize a new browser login.
-                    parameters["config_refresh_token"] = "false"
-                result = rc.call(
-                    "config/create",
-                    {
-                        "name": name,
-                        "type": remote.backend,
-                        "parameters": parameters,
-                        "opt": {"nonInteractive": True, "noObscure": True},
-                    },
-                )
-                if result.get("State") or result.get("Error"):
-                    raise OperationError(Issue.REMOTE_UNSUPPORTED)
-                expected[name] = before[remote.name]
-            if action == "rename":
-                expected = graph.renamed(before, remote.name, name)
-                for dependent, fields in expected.items():
-                    if dependent != name and fields != before[dependent]:
-                        result = rc.call(
-                            "config/update",
-                            {
-                                "name": dependent,
-                                "parameters": {"remote": fields["remote"]},
-                                "opt": {"nonInteractive": True, "noObscure": True},
-                            },
-                        )
-                        if result.get("State") or result.get("Error"):
-                            raise OperationError(Issue.REMOTE_UNSUPPORTED)
-            if action != "duplicate":
-                rc.call("config/delete", {"name": remote.name})
-                expected.pop(remote.name, None)
-            if rc.definitions() != expected:
-                raise OperationError(Issue.CONFIG_INVALID)
+            expected = _mutate_candidate(rc, graph, before, action, remote, name)
         updates = [
             (
                 r.remote_id,
@@ -117,3 +79,55 @@ def basic(
             expected,
             tuple(updates),
         )
+
+
+def _mutate_candidate(
+    rc: ConfigController,
+    graph: RemoteGraph,
+    before: dict[str, dict[str, str]],
+    action: str,
+    remote: Remote,
+    name: str,
+) -> dict[str, dict[str, str]]:
+    """Apply CRUD only to the private candidate; compare every field before publish."""
+    expected = dict(before)
+    if action != "delete":
+        fields = dict(before[remote.name])
+        fields.pop("type")
+        parameters = dict(fields)
+        if fields.get("token"):
+            # Rclone's ephemeral choice preserves the stored token;
+            # cloning/renaming does not authorize a new browser login.
+            parameters["config_refresh_token"] = "false"
+        result = rc.call(
+            "config/create",
+            {
+                "name": name,
+                "type": remote.backend,
+                "parameters": parameters,
+                "opt": {"nonInteractive": True, "noObscure": True},
+            },
+        )
+        if result.get("State") or result.get("Error"):
+            raise OperationError(Issue.REMOTE_UNSUPPORTED)
+        expected[name] = before[remote.name]
+    if action == "rename":
+        expected = graph.renamed(before, remote.name, name)
+        for dependent, fields in expected.items():
+            if dependent != name and fields != before[dependent]:
+                result = rc.call(
+                    "config/update",
+                    {
+                        "name": dependent,
+                        "parameters": {"remote": fields["remote"]},
+                        "opt": {"nonInteractive": True, "noObscure": True},
+                    },
+                )
+                if result.get("State") or result.get("Error"):
+                    raise OperationError(Issue.REMOTE_UNSUPPORTED)
+    if action != "duplicate":
+        rc.call("config/delete", {"name": remote.name})
+        expected.pop(remote.name, None)
+    if rc.definitions() != expected:
+        raise OperationError(Issue.CONFIG_INVALID)
+    return expected

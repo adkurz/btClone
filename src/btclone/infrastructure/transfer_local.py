@@ -4,6 +4,7 @@ import os
 import stat
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pywintypes
@@ -69,16 +70,7 @@ def validate_trees(
         for value in dict.fromkeys(roots):
             check()
             root = local_root(value)
-            # Missing destinations/backups are allowed, but not beneath a
-            # dangling or newly introduced reparse ancestor.
-            for ancestor in (*reversed(root.parents), root):
-                check()
-                try:
-                    info = ancestor.lstat()
-                except FileNotFoundError:
-                    continue
-                if info.st_file_attributes & 0x400:
-                    raise OperationError(Issue.TRANSFER_INPUT)
+            _validate_ancestors(root, check)
             try:
                 info = root.lstat()
             except FileNotFoundError:
@@ -108,3 +100,17 @@ def validate_trees(
     except OSError as exc:
         # No child paths or OS exception strings cross the safe-error boundary.
         raise OperationError(Issue.TRANSFER_INPUT) from exc
+
+
+def _validate_ancestors(root: Path, check: Callable[[], None]) -> None:
+    """Missing destinations remain allowed; dangling reparse ancestors never do."""
+    # Missing destinations/backups are allowed, but not beneath a
+    # dangling or newly introduced reparse ancestor.
+    for ancestor in (*reversed(root.parents), root):
+        check()
+        try:
+            info = ancestor.lstat()
+        except FileNotFoundError:
+            continue
+        if info.st_file_attributes & 0x400:
+            raise OperationError(Issue.TRANSFER_INPUT)

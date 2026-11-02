@@ -162,6 +162,35 @@ def test_event_success_only_and_current_run_key(scheduler, schedule):
     assert scheduler.tick(NOW, event) is None
 
 
+@pytest.mark.parametrize("deferred", ["dispatch", "suspended", "active", "review"])
+def test_success_event_is_retained_before_dispatch_guards(
+    scheduler, schedule, deferred
+):
+    predecessor = replace(schedule.profile, profile_id=str(uuid4()))
+    scheduler.transfers.profiles.return_value += (predecessor,)
+    scheduler.save(
+        replace(
+            schedule, trigger=Trigger.SUCCESS, after_profile=predecessor.profile_id
+        ),
+        NOW,
+    )
+    if deferred == "suspended":
+        scheduler.suspended = True
+    elif deferred == "active":
+        scheduler.transfers.active.return_value = True
+    elif deferred == "review":
+        scheduler.transfers.review = object()
+    event = run(profile=predecessor, preview=False, state=TransferState.SUCCEEDED)
+    assert scheduler.tick(NOW, event, dispatch=deferred != "dispatch") is None
+    scheduler.transfers.preview.assert_not_called()
+    assert scheduler.store.schedules()[0].event_run == event.run_id
+    scheduler.suspended = False
+    scheduler.transfers.active.return_value = False
+    scheduler.transfers.review = None
+    assert scheduler.tick(NOW) is not None
+    assert scheduler.store.schedules()[0].event_run == ""
+
+
 @pytest.mark.parametrize("fault", ["source", "profile", "mount", "unexpected"])
 def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
     if fault == "source":

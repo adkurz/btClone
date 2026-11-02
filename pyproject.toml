@@ -53,8 +53,17 @@ dev = [
 target-version = "py315"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C901"]
 ignore = ["E501"] # Complete gettext sentences must remain extractable literals.
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+# Production orchestration has a complexity budget; test matrices and local
+# verification scripts keep their existing lint rules.
+"tests/**" = ["C901"]
+"scripts/**" = ["C901"]
 
 [tool.pyright]
 include = ["src/btclone/domain", "src/btclone/application", "src/btclone/infrastructure"]

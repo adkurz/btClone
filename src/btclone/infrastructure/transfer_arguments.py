@@ -1,0 +1,78 @@
+"""Build typed transfer CLI options without touching processes or retained state."""
+
+from btclone.domain.transfers import TransferKind, TransferRun
+
+
+def arguments(
+    run: TransferRun,
+    source: str,
+    destination: str,
+    backup: str,
+    *,
+    source_backup: str = "",
+) -> list[str]:
+    """Only typed options; never accept a user-supplied command or backend override."""
+    p = run.profile
+    result = [
+        p.kind.value,
+        source,
+        destination,
+        "--use-json-log",
+        "--stats",
+        "1s",
+        "--stats-log-level",
+        "NOTICE",
+        "--log-level",
+        "NOTICE",
+    ]
+    result += _kind_arguments(run, source_backup)
+    # High-level replay duplicates combined reports and would bypass fresh review.
+    # All tuning options are omitted unless the user explicitly saved a value.
+    for flag, value in (("--transfers", p.transfers), ("--checkers", p.checkers)):
+        if value is not None:
+            result += [flag, str(value)]
+    if p.kind == TransferKind.MOVE:
+        # Whole-directory server moves bypass per-file combined reports. Keep
+        # both preview and execution on rclone's observable per-file path.
+        result += ["--disable", "DirMove"]
+    if run.preview:
+        result.append("--dry-run")
+    if run.additions_only:
+        # Skip observed existing files; exclusive destination access is required.
+        result.append("--ignore-existing")
+    if p.kind == TransferKind.SYNC and not run.preview and p.max_delete is not None:
+        result += ["--max-delete", str(p.max_delete)]
+    if p.bandwidth is not None:
+        result += ["--bwlimit", str(p.bandwidth) + "B"]
+    if p.checksum:
+        result.append("--checksum")
+    else:
+        # A saved false remains false even if a future rclone changes its default.
+        result.append("--checksum=false")
+    if backup:
+        # A distinct directory for every actual run retains previous versions.
+        result += [
+            "--backup-dir2" if p.kind == TransferKind.BISYNC else "--backup-dir",
+            backup.rstrip("/\\") + "/" + run.run_id,
+        ]
+    for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
+        for pattern in patterns:
+            result += [flag, pattern]
+    return result
+
+
+def _kind_arguments(run: TransferRun, source_backup: str) -> list[str]:
+    """Keep Bisync defaults and one-time resync separate from directional reports."""
+    p = run.profile
+    result: list[str] = []
+    if p.kind == TransferKind.BISYNC:
+        result += p.bisync.arguments()
+        if run.bisync_resync:
+            result.append("--resync")
+            if run.bisync_resync != "default":
+                result += ["--resync-mode", run.bisync_resync]
+        if source_backup:
+            result += ["--backup-dir1", source_backup.rstrip("/\\") + "/" + run.run_id]
+    else:
+        result += ["--combined", "-", "--retries", "1"]
+    return result

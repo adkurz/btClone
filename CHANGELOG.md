@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-01 — Simplify orchestration and bound production complexity
+
+- Separate mount preflight, readiness and live/exited supervision, preserving
+  resource ownership, retained-write checks and durable retry accounting.
+- Separate schedule event coalescing and occurrence identity from dispatch;
+  isolate endpoint evidence, candidate mutations, bounded pipe reads, RC error
+  classification and transfer report/log parsing from their owning workflows.
+- Keep worker result classification and failure presentation separate, and
+  simplify native table updates and EN/DE detail/recovery formatting without
+  changing messages, focus, process options or persistence formats.
+- Enforce Ruff C901 at a maximum complexity of 15 throughout production Python.
+  Test matrices and local verification scripts retain their existing lint rules.
+
 ## 2026-11-01 — Remove obsolete remote workflow code
 
 - Remove the unused standalone OAuth progress dialog, the superseded Phase 4

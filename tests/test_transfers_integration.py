@@ -245,7 +245,11 @@ def test_real_sync_unlimited_default_deletes_after_preview(
         kind=TransferKind.SYNC,
     )
     service.save(profile)
-    assert TransferService(config).profiles() == (profile,)
+    # Reloading replaces the idle transfer owner. Continue with that owner;
+    # the superseded service must remain unable to launch outside its guards.
+    service = TransferService(config)
+    assert service.profiles() == (profile,)
+    assert config.guards.transfers is service
     assert profile.max_delete is None
     service.preview(profile.profile_id)
     review = wait(service)

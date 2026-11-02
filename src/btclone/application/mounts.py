@@ -4,7 +4,7 @@ import threading
 import time
 from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -18,7 +18,7 @@ from btclone.application.mount_identity import (
 from btclone.application.mount_supervision import MountSupervisor
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
-from btclone.domain.configuration import ConfigState, ConfigView
+from btclone.domain.configuration import ConfigBinding, ConfigState, ConfigView
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import (
@@ -29,7 +29,7 @@ from btclone.domain.mounts import (
     WriteStatus,
 )
 from btclone.domain.remote_graph import RemoteGraph
-from btclone.domain.remotes import remote_name
+from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
@@ -42,6 +42,18 @@ from btclone.infrastructure.mount_targets import (
     unelevated,
 )
 from btclone.infrastructure.paths import prepare_directory
+
+
+@dataclass(frozen=True, repr=False)
+class _MountStart:
+    """Validated launch inputs; secret-bearing definitions are never diagnostic text."""
+
+    profile: MountProfile
+    binding: ConfigBinding
+    definitions: dict[str, dict[str, str]]
+    lineage: tuple[str, ...]
+    previous: tuple[str, str] | None
+    remote: Remote
 
 
 class MountService:
@@ -214,9 +226,10 @@ class MountService:
                         )
                     raise
 
-    def _start(
+    def _prepare_start(
         self, identity: str, *, reset_cancel: bool, recover: bool
-    ) -> MountObservation:
+    ) -> _MountStart:
+        """Validate source, backend and recovery evidence before reserving resources."""
         if reset_cancel:
             self.cancel.clear()
         if self.configurations.guards.transfers_active():
@@ -262,6 +275,19 @@ class MountService:
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
+        return _MountStart(profile, binding, definitions, lineage, previous, remote)
+
+    def _start(
+        self, identity: str, *, reset_cancel: bool, recover: bool
+    ) -> MountObservation:
+        prepared = self._prepare_start(
+            identity, reset_cancel=reset_cancel, recover=recover
+        )
+        profile, binding, previous = (
+            prepared.profile,
+            prepared.binding,
+            prepared.previous,
+        )
         root = (
             Path(profile.cache_root)
             if profile.cache_root
@@ -301,9 +327,9 @@ class MountService:
                 self.configurations.context(binding), profile, target, cache, runtime
             )
             process.live_configuration = LiveConfiguration.capture(
-                binding, definitions, lineage
+                binding, prepared.definitions, prepared.lineage
             )
-            process.remote = remote.name + ":" + profile.subpath
+            process.remote = prepared.remote.name + ":" + profile.subpath
             self.processes[identity] = process
             self.reservations[identity] = reservation
             self._update(identity, MountState.STARTING)
@@ -311,20 +337,7 @@ class MountService:
                 raise OperationError(Issue.CONFIG_CONFLICT)
             process.start(self.cancel)
             self.supervisor.launched(identity)
-            deadline = time.monotonic() + 30
-            while process.alive() and time.monotonic() < deadline:
-                if process.filesystem_ready():
-                    return self.inspect(identity)
-                if self.cancel.wait(0.1):
-                    # A live launch may already accept writes: keep it owned.
-                    # Cancellation must not leave saved recovery armed for it.
-                    self.supervisor.pause(identity)
-                    return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
-            if process.alive():
-                return self._update(identity, MountState.DEGRADED, Issue.TIMEOUT)
-            return self._finish(
-                identity, clean=False, state=MountState.FAILED, issue=Issue.MOUNT_START
-            )
+            return self._await_start(identity, process)
         except Exception:
             if identity in self.processes:
                 if not self.processes[identity].alive():
@@ -340,6 +353,23 @@ class MountService:
             else:
                 reservation.close()
             raise
+
+    def _await_start(self, identity: str, process: MountProcess) -> MountObservation:
+        """Readiness/cancellation never release a still-live owned process."""
+        deadline = time.monotonic() + 30
+        while process.alive() and time.monotonic() < deadline:
+            if process.filesystem_ready():
+                return self.inspect(identity)
+            if self.cancel.wait(0.1):
+                # A live launch may already accept writes: keep it owned.
+                # Cancellation must not leave saved recovery armed for it.
+                self.supervisor.pause(identity)
+                return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
+        if process.alive():
+            return self._update(identity, MountState.DEGRADED, Issue.TIMEOUT)
+        return self._finish(
+            identity, clean=False, state=MountState.FAILED, issue=Issue.MOUNT_START
+        )
 
     def inspect(self, identity: str) -> MountObservation:
         process = self.processes.get(identity)

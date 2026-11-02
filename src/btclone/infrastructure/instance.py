@@ -88,20 +88,7 @@ class SingleInstance:
                     pending = pywintypes.OVERLAPPED()
                     pending.hEvent = event
                     try:
-                        connected = False
-                        try:
-                            status = win32pipe.ConnectNamedPipe(pipe, pending)
-                            # pywin32 returns ERROR_PIPE_CONNECTED rather than
-                            # raising when a client won the connect race. That
-                            # path does not signal this OVERLAPPED event.
-                            connected = status in (0, winerror.ERROR_PIPE_CONNECTED)
-                            if not connected:
-                                connected = wait_io(pending, time.monotonic() + 3600)
-                        except pywintypes.error as exc:
-                            if exc.winerror == winerror.ERROR_PIPE_CONNECTED:
-                                connected = True
-                            else:
-                                raise
+                        connected = self._connect(pipe, pending, wait_io)
                         if not connected:
                             continue
                         win32event.ResetEvent(event)
@@ -136,6 +123,29 @@ class SingleInstance:
             target=serve, name="window-activation", daemon=True
         )
         self.thread.start()
+
+    @staticmethod
+    def _connect(
+        pipe: pywintypes.HANDLE,
+        pending: pywintypes.OVERLAPPED,
+        wait_io: Callable[[pywintypes.OVERLAPPED, float], bool],
+    ) -> bool:
+        """An early client may connect without signalling the overlapped event."""
+        connected = False
+        try:
+            status = win32pipe.ConnectNamedPipe(pipe, pending)
+            # pywin32 returns ERROR_PIPE_CONNECTED rather than
+            # raising when a client won the connect race. That
+            # path does not signal this OVERLAPPED event.
+            connected = status in (0, winerror.ERROR_PIPE_CONNECTED)
+            if not connected:
+                connected = wait_io(pending, time.monotonic() + 3600)
+        except pywintypes.error as exc:
+            if exc.winerror == winerror.ERROR_PIPE_CONNECTED:
+                connected = True
+            else:
+                raise
+        return connected
 
     def close(self) -> None:
         self.stop.set()

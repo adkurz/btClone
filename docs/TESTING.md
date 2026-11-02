@@ -1,5 +1,96 @@
 # Verification
 
+## Orchestration complexity
+
+The 2026-11-01 correction addresses code-review problem 5. All 18 original
+production C901 diagnostics above 15 are resolved without suppressions. The
+ordinary Ruff gate now enforces that budget for production Python; test matrices
+and local verification scripts keep their preceding rules. Representative
+McCabe counts (Ruff includes nested function branches in their enclosing owner):
+
+| Entry point | Before | After |
+| --- | ---: | ---: |
+| MountService._start | 27 | 10 |
+| Controller.submit | 27 | 14 |
+| MountSupervisor._inspect | 24 | 4 |
+| Scheduler.tick | 19 | 12 |
+| transfer_safety.prepare | 19 | 9 |
+| TransferProcess._read | 20 | 6 |
+| TransfersPanel.render | 18 | 14 |
+
+The extracted mount preflight/live/recovery stages also fit the same budget.
+[ADR 0012](adr/0012-orchestration-complexity.md) records the stage boundaries,
+ownership and required ordering. No configuration schema, credentials, lockfile,
+CLI option, native control or reachable user-message change is introduced.
+
+New regressions cover safe Activity outcome classification, login source-failure
+precedence, success-event retention before dispatch/busy/review guards and local
+endpoint evidence isolation after both successful and failed preparation. The
+endpoint regression also verifies that private context repr cannot expose a
+synthetic backend password. It failed before repr exclusion and passed after
+that final, representation-only adjustment; all 19 transfer-safety cases passed.
+The concluding quick gate verifies that adjustment on the final source tree.
+The existing launch failure, live-recovery, stream/cancellation, RC error,
+FIFO/modal-depth, fair-supervision and source/protection tests remain intact.
+
+Executed commands include:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+$env:PATH = 'C:\Users\Adrian Kurz\AppData\Local\Microsoft\WinGet\Packages\Rclone.Rclone_Microsoft.Winget.Source_8wekyb3d8bbwe\rclone-v1.75.2-windows-amd64;' + $env:PATH
+uv run --locked python scripts/translations.py extract
+uv run --locked python scripts/translations.py update
+uv run --locked python scripts/translations.py check
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/check.py
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+Initial focused development verification passed 309 cases (three environment
+skips), and the final new-regression selection passed 81 cases. These selections
+overlap and must not be added together. A one-off differential comparison against
+the preceding Git revision passed **960 exact EN/DE detail outputs**, **268 exact
+EN/DE mount-guidance outputs** and **192 identical CLI argument vectors**. Babel
+catalog comparison confirms the same **863 active messages and translations**;
+regeneration updates only references/metadata and compiles the MO resource.
+The sandbox could not rebuild editable metadata after the lint configuration
+change because its build-dependency DNS access was restricted; the unchanged
+locked build succeeded outside the sandbox.
+
+The first full gate passed 105 parallel real cases and stopped on all six
+source/protection variants of the unlimited-sync persistence test
+(`target/checks/92d5196140f24aa8a234e2f4e916d508`,
+`target/complexity-full-check.log`). That test constructed a second idle
+TransferService to read profiles, then continued launching through the replaced
+first service. The previously corrected workload-owner guard rightly refused it
+before transfer preflight. The test now retains the reloaded service as its
+current owner, explicitly asserts guard ownership, and keeps every profile,
+preview, deletion, data-preservation and configuration assertion. Production
+ownership checks are unchanged.
+
+The unchanged full gate completed successfully on 2026-11-02:
+**3,949 passed, nine skipped** (111 independent parallel cases and 3,838 serial
+cases passed). The nine skips require native file-symlink creation privilege
+(Windows error 1314); no failure was treated as a skip. Measured coverage is
+**12,420/12,934 statements (96.03%)**, and every non-UI production module meets
+the unchanged 95% threshold. Ruff lint/format, strict Pyright, rclone policy,
+863-message catalog validation/compilation, Bandit (zero medium/high findings)
+and pip-audit (no known vulnerabilities) passed. Fresh evidence is in
+`target/checks/f5e6961fba334acaa8cd615b3a06bfe9`, with console output in
+`target/complexity-full-final.log`. The final quick result is recorded below;
+the only production adjustment after full-test collection was the private
+endpoint context's repr exclusion, with no control-flow or line-count change.
+Fresh packaging and physical NVDA/JAWS, high-contrast/scaling, clean-machine and
+live-provider acceptance remain separate.
+
+The concluding `scripts/check.py --quick` passed on the final source tree:
+**2,466 passed**, with Ruff lint/format, strict Pyright, rclone policy, catalog
+validation/compilation and Bandit (zero medium/high findings) also successful.
+Evidence: `target/checks/63787c0c1ced47bba26f06840e88322b` and
+`target/complexity-final-quick.log`. This selection overlaps the full gate;
+counts must not be added. `git diff --check` also passed.
+
 ## Obsolete remote workflow cleanup
 
 The 2026-11-01 correction removes code-review problem 4's unreachable OAuth

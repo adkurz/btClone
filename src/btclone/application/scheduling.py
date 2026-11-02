@@ -190,17 +190,7 @@ class Scheduler:
         replay old history after restart. Login keys identify the Windows logon,
         so restarting the application cannot repeat login work in that logon.
         """
-        if event and not event.preview and event.state == TransferState.SUCCEEDED:
-            for schedule in self.store.schedules():
-                if (
-                    schedule.state == ScheduleState.ENABLED
-                    and schedule.trigger == Trigger.SUCCESS
-                    and schedule.after_profile == event.profile.profile_id
-                    and event.run_id not in {schedule.last_event, schedule.event_run}
-                ):
-                    # One coalescing event slot per schedule, bounded by 128
-                    # profiles. Fan-out is serialized rather than silently lost.
-                    self.store.save(replace(schedule, event_run=event.run_id))
+        self._coalesce_event(event)
         if not dispatch or self.suspended or self.current or self.transfers.active():
             return None
         # A deferred automatic preview belongs to current above. Only idle,
@@ -237,14 +227,7 @@ class Scheduler:
                 except OperationError as exc:
                     self.pause(schedule, exc.issue)
                     raise
-            key = ""
-            if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
-                if schedule.next_at and utc(schedule.next_at) <= now:
-                    key = "time:" + schedule.next_at
-            elif schedule.trigger == Trigger.LOGIN and self.login_key:
-                key = "login:" + self.login_key
-            elif schedule.trigger == Trigger.SUCCESS and schedule.event_run:
-                key = "event:" + schedule.event_run
+            key = self._occurrence_key(schedule, now)
             if not key:
                 continue
             occurrence = Occurrence(
@@ -275,6 +258,31 @@ class Scheduler:
                 self.fail(exc)
                 raise
         return None
+
+    def _coalesce_event(self, event: TransferRun | None) -> None:
+        """Persist success fan-out even when dispatch is deferred by other work."""
+        if event and not event.preview and event.state == TransferState.SUCCEEDED:
+            for schedule in self.store.schedules():
+                if (
+                    schedule.state == ScheduleState.ENABLED
+                    and schedule.trigger == Trigger.SUCCESS
+                    and schedule.after_profile == event.profile.profile_id
+                    and event.run_id not in {schedule.last_event, schedule.event_run}
+                ):
+                    # One coalescing event slot per schedule, bounded by 128
+                    # profiles. Fan-out is serialized rather than silently lost.
+                    self.store.save(replace(schedule, event_run=event.run_id))
+
+    def _occurrence_key(self, schedule: Schedule, now: datetime) -> str:
+        """Select a durable identity without claiming or advancing any trigger."""
+        if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
+            if schedule.next_at and utc(schedule.next_at) <= now:
+                return "time:" + schedule.next_at
+        elif schedule.trigger == Trigger.LOGIN and self.login_key:
+            return "login:" + self.login_key
+        elif schedule.trigger == Trigger.SUCCESS and schedule.event_run:
+            return "event:" + schedule.event_run
+        return ""
 
     def validate(self, schedule: Schedule) -> Schedule:
         """Resolve the current protection through the existing verified adapters."""

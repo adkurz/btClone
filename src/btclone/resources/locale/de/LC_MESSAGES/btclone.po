@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-01 22:19+0100\n"
+"POT-Creation-Date: 2026-11-01 22:43+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:181 ui/controller.py:679 ui/transfer_form.py:350
+#: main.py:205 ui/controller.py:661 ui/transfer_form.py:350
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:184
+#: main.py:208
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:186 ui/controller.py:682 ui/transfer_form.py:353
+#: main.py:210 ui/controller.py:664 ui/transfer_form.py:353
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -104,7 +104,7 @@ msgid "Enabled"
 msgstr "Aktiviert"
 
 #: ui/bisync_options.py:58 ui/schedule_dialog.py:22 ui/transfer_text.py:85
-#: ui/transfer_text.py:106 ui/transfers_panel.py:157
+#: ui/transfer_text.py:106 ui/transfers_panel.py:181
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -114,7 +114,7 @@ msgstr "Nur prüfen"
 
 #: ui/bisync_options.py:62 ui/bisync_options.py:158 ui/transfer_text.py:62
 #: ui/transfer_text.py:76 ui/transfer_text.py:79 ui/transfer_text.py:105
-#: ui/transfer_text.py:114 ui/transfer_text.py:193
+#: ui/transfer_text.py:114 ui/transfer_text.py:182
 msgid "rclone default"
 msgstr "rclone-Standard"
 
@@ -919,15 +919,15 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:239 ui/desktop.py:251
+#: ui/controller.py:229 ui/desktop.py:251
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:384 ui/controller.py:402 ui/frame.py:148
+#: ui/controller.py:366 ui/controller.py:384 ui/frame.py:148
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:522
+#: ui/controller.py:504
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -935,40 +935,40 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:531
+#: ui/controller.py:513
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:564
+#: ui/controller.py:546
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:587
+#: ui/controller.py:569
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:588
+#: ui/controller.py:570
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:607
+#: ui/controller.py:589
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:608
+#: ui/controller.py:590
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:681 ui/transfer_form.py:352
+#: ui/controller.py:663 ui/transfer_form.py:352
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:702
+#: ui/controller.py:684
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:704
+#: ui/controller.py:686
 msgid ""
 "Use Tools > Installations to select an existing rclone installation, "
 "browse for rclone.exe, or check dependencies again. WinFsp is detected "
@@ -985,7 +985,7 @@ msgstr ""
 "Oberflächensprache in den Einstellungen. Aktivitäten enthält aktuelle "
 "Ergebnisse und Fehler."
 
-#: ui/controller.py:707
+#: ui/controller.py:689
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1001,11 +1001,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:709 ui/preferences_dialog.py:40
+#: ui/controller.py:691 ui/preferences_dialog.py:40
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:736
+#: ui/controller.py:718
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1146,10 +1146,11 @@ msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
 #: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
-#: ui/mount_controller.py:436 ui/mounts_panel.py:96 ui/mounts_panel.py:128
+#: ui/mount_controller.py:437 ui/mounts_panel.py:96 ui/mounts_panel.py:128
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_text.py:153 ui/transfers_panel.py:175 ui/vfs_diagnostics.py:20
-#: ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+#: ui/transfer_text.py:153 ui/transfer_text.py:275 ui/transfers_panel.py:197
+#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
+#: ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -2350,21 +2351,21 @@ msgstr "Profil b&earbeiten..."
 msgid "&Remotes"
 msgstr "&Verbindungen"
 
-#: ui/mount_controller.py:279
+#: ui/mount_controller.py:280
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:281
+#: ui/mount_controller.py:282
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:320
+#: ui/mount_controller.py:321
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:322
+#: ui/mount_controller.py:323
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2387,23 +2388,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:354 ui/mounts_panel.py:109
+#: ui/mount_controller.py:355 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:356 ui/mounts_panel.py:111
+#: ui/mount_controller.py:357 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:381
+#: ui/mount_controller.py:382
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:383
+#: ui/mount_controller.py:384
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2422,7 +2423,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:404
+#: ui/mount_controller.py:405
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2430,7 +2431,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:434
+#: ui/mount_controller.py:435
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2439,11 +2440,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:449
+#: ui/mount_controller.py:450
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:451
+#: ui/mount_controller.py:452
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2456,11 +2457,11 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:478
+#: ui/mount_controller.py:479
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:480
+#: ui/mount_controller.py:481
 msgid ""
 "Force stop this mount? Changes that have not been uploaded may be lost. "
 "Locally cached files are kept for recovery."
@@ -2469,15 +2470,15 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:525
+#: ui/mount_controller.py:526
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:530
+#: ui/mount_controller.py:531
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:545
+#: ui/mount_controller.py:546
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2485,11 +2486,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:551
+#: ui/mount_controller.py:552
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:553
+#: ui/mount_controller.py:554
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2503,7 +2504,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:569
+#: ui/mount_controller.py:570
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2738,7 +2739,164 @@ msgstr ""
 "sein; das Cachebereinigungsintervall muss mindestens eine Sekunde "
 "betragen."
 
-#: ui/mount_guidance.py:15
+#: ui/mount_guidance.py:18
+msgid ""
+"Save and close files and applications using the mount, restore network "
+"access and wait for uploads. Choose Check status to read current "
+"counters. If failed uploads persist, use Remote > Test to investigate. "
+"Authorization changes require stopped mounts. If uploads prevent safe "
+"unmounting and authorization must be repaired, review Mount > Force stop "
+"and its data-loss warning before deciding. Keep the cache shown in "
+"Details, authorize the remote again, then review and resume the "
+"interrupted mount. Never delete the cache."
+msgstr ""
+"Speichern und schließen Sie Dateien und Anwendungen, die die Einbindung "
+"verwenden, stellen Sie den Netzwerkzugriff wieder her und warten Sie auf "
+"die Uploads. Wählen Sie Status prüfen, um aktuelle Zähler zu lesen. "
+"Bleiben fehlgeschlagene Uploads bestehen, verwenden Sie Verbindung > "
+"Testen zur Untersuchung. Änderungen der Autorisierung erfordern gestoppte"
+" Einbindungen. Verhindern Uploads das sichere Aushängen und muss die "
+"Autorisierung repariert werden, prüfen Sie vor einer Entscheidung "
+"Einhängen > Stopp erzwingen und dessen Warnung vor Datenverlust. Bewahren"
+" Sie den unter Details angezeigten Cache auf, autorisieren Sie die "
+"Verbindung erneut und prüfen und setzen Sie dann die unterbrochene "
+"Einbindung fort. Löschen Sie den Cache niemals."
+
+#: ui/mount_guidance.py:22
+msgid ""
+"Details shows the VFS cache directory. Free space on that disk using "
+"Windows storage settings or Explorer, without deleting retained cache "
+"files. Then choose Check status. Existing uploads and the running process"
+" are preserved."
+msgstr ""
+"Details zeigt das VFS-Cache-Verzeichnis. Geben Sie mit den Windows-"
+"Speichereinstellungen oder dem Explorer Speicherplatz auf diesem "
+"Datenträger frei, ohne aufbewahrte Cache-Dateien zu löschen. Wählen Sie "
+"dann Status prüfen. Bestehende Uploads und der laufende Prozess bleiben "
+"erhalten."
+
+#: ui/mount_guidance.py:26
+msgid ""
+"Close applications using the old mount and check that its original drive "
+"or folder is free. Keep the cache directory shown in Details. Choose "
+"Mount > Review and retry to review the current remote and confirm "
+"resuming retained uploads. If the cache was moved or is inaccessible, "
+"restore its original location and permissions first. Do not delete the "
+"cache or launch record."
+msgstr ""
+"Schließen Sie Anwendungen, die die alte Einbindung verwenden, und prüfen "
+"Sie, ob das ursprüngliche Laufwerk oder Verzeichnis frei ist. Bewahren "
+"Sie das unter Details angezeigte Cache-Verzeichnis auf. Wählen Sie "
+"Einhängen > Prüfen und erneut versuchen, um die aktuelle Verbindung zu "
+"prüfen und das Fortsetzen aufbewahrter Uploads zu bestätigen. Wurde der "
+"Cache verschoben oder ist er nicht zugänglich, stellen Sie zuerst seinen "
+"ursprünglichen Speicherort und die Berechtigungen wieder her. Löschen Sie"
+" weder Cache noch Startdatensatz."
+
+#: ui/mount_guidance.py:30
+msgid ""
+"Close files and safely unmount active profiles before changing their "
+"settings. For an inactive profile without retained writes, choose Mount >"
+" Edit and select a free drive letter or a nonexistent local NTFS folder; "
+"folders require fixed disk mode. If another program owns the target, "
+"release it in that program. BtClone does not stop unrelated processes."
+msgstr ""
+"Schließen Sie Dateien und hängen Sie aktive Profile sicher aus, bevor Sie"
+" deren Einstellungen ändern. Wählen Sie bei einem inaktiven Profil ohne "
+"aufbewahrte Schreibdaten Einhängen > Bearbeiten und wählen Sie einen "
+"freien Laufwerksbuchstaben oder ein noch nicht vorhandenes lokales NTFS-"
+"Verzeichnis; Verzeichnisse erfordern den Festplattenmodus. Belegt ein "
+"anderes Programm das Ziel, geben Sie es in diesem Programm frei. BtClone "
+"beendet keine fremden Prozesse."
+
+#: ui/mount_guidance.py:44
+msgid ""
+"Open Tools > Installations. Review WinFsp and the selected rclone "
+"executable, use Browse or the offered installation action, then choose "
+"Check again. Follow any restart instruction before retrying the mount. "
+"Existing installations are never silently replaced."
+msgstr ""
+"Öffnen Sie Extras > Installationen. Prüfen Sie WinFsp und die gewählte "
+"rclone-Programmdatei, verwenden Sie Durchsuchen oder die angebotene "
+"Installation und wählen Sie dann Erneut prüfen. Befolgen Sie etwaige "
+"Neustarthinweise, bevor Sie das Einhängen erneut versuchen. Vorhandene "
+"Installationen werden niemals unbemerkt ersetzt."
+
+#: ui/mount_guidance.py:48
+msgid ""
+"Check network access and the mount target in Explorer, then choose Mount "
+"> Review and retry to check the owned process again. A live retry never "
+"restarts it. If the problem persists, review Tools > Installations and "
+"Tools > Configuration. Unmount safely before changing settings. An exited"
+" mount requires explicit review before retained writes resume."
+msgstr ""
+"Prüfen Sie Netzwerkzugriff und Einhängeziel im Explorer und wählen Sie "
+"dann Einhängen > Prüfen und erneut versuchen, um den eigenen Prozess "
+"erneut zu prüfen. Ein erneuter Versuch bei einem laufenden Prozess "
+"startet diesen niemals neu. Bleibt das Problem bestehen, prüfen Sie "
+"Extras > Installationen und Extras > Konfiguration. Hängen Sie vor "
+"Einstellungsänderungen sicher aus. Nach einer beendeten Einbindung ist "
+"eine ausdrückliche Prüfung nötig, bevor aufbewahrte Schreibdaten "
+"fortgesetzt werden."
+
+#: ui/mount_guidance.py:52
+msgid ""
+"Check free space and Windows permissions for the btClone settings "
+"directory. Preserve the database files, backups and VFS cache; do not "
+"replace them with empty files. Then choose Check status. If the database "
+"is damaged, restore a verified backup only after safely stopping mounts "
+"and closing btClone."
+msgstr ""
+"Prüfen Sie freien Speicherplatz und Windows-Berechtigungen für das "
+"btClone-Einstellungsverzeichnis. Bewahren Sie Datenbankdateien, "
+"Sicherungen und VFS-Cache auf; ersetzen Sie diese nicht durch leere "
+"Dateien. Wählen Sie dann Status prüfen. Ist die Datenbank beschädigt, "
+"stellen Sie eine geprüfte Sicherung erst wieder her, nachdem Sie "
+"Einbindungen sicher ausgehängt und btClone geschlossen haben."
+
+#: ui/mount_guidance.py:62
+msgid ""
+"Unmount safely before changing remote settings. On the Remotes tab select"
+" this profile's remote, then use Remote > Edit, Test or Authorize again "
+"as appropriate. Review dependent remotes too. If change polling is "
+"unsupported, edit the inactive mount profile and set its polling interval"
+" to zero. Retry only after reviewing the current configuration."
+msgstr ""
+"Hängen Sie vor Änderungen an Verbindungseinstellungen sicher aus. Wählen "
+"Sie auf der Registerkarte Verbindungen die Verbindung dieses Profils und "
+"verwenden Sie je nach Bedarf Verbindung > Bearbeiten, Testen oder Erneut "
+"autorisieren. Prüfen Sie auch abhängige Verbindungen. Wird die "
+"Änderungsabfrage nicht unterstützt, bearbeiten Sie das inaktive "
+"Einbindungsprofil und setzen Sie dessen Abfrageintervall auf null. "
+"Versuchen Sie es erst nach Prüfung der aktuellen Konfiguration erneut."
+
+#: ui/mount_guidance.py:66
+msgid ""
+"No specific error was reported. Choose Check status for a fresh "
+"observation. Use Mount > Review and retry for an explicit health check or"
+" a reviewed resume; interrupted cached writes always require "
+"confirmation."
+msgstr ""
+"Es wurde kein bestimmter Fehler gemeldet. Wählen Sie Status prüfen für "
+"eine aktuelle Beobachtung. Verwenden Sie Einhängen > Prüfen und erneut "
+"versuchen für eine ausdrückliche Zustandsprüfung oder ein geprüftes "
+"Fortsetzen; unterbrochene Schreibdaten im Cache erfordern immer eine "
+"Bestätigung."
+
+#: ui/mount_guidance.py:73
+msgid ""
+"Choose Check status, review Tools > Configuration and Tools > "
+"Installations, then use Mount > Review and retry. Preserve retained "
+"caches. Stop active mounts safely before changing configuration or remote"
+" settings."
+msgstr ""
+"Wählen Sie Status prüfen, prüfen Sie Extras > Konfiguration und Extras > "
+"Installationen und wählen Sie dann Einhängen > Prüfen und erneut "
+"versuchen. Bewahren Sie aufbewahrte Caches auf. Hängen Sie aktive "
+"Einbindungen sicher aus, bevor Sie Konfiguration oder "
+"Verbindungseinstellungen ändern."
+
+#: ui/mount_guidance.py:83
 msgid ""
 "Automatic configuration refresh could not safely resolve this change. "
 "Normal access token renewal is handled automatically when the "
@@ -2769,7 +2927,7 @@ msgstr ""
 "anschließend erneut ein. Statusprüfung oder Neuladen allein übernimmt "
 "keine geänderten Einstellungen in eine laufende Einbindung."
 
-#: ui/mount_guidance.py:19
+#: ui/mount_guidance.py:87
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path, "
 "protection and remotes. If a change needs approval, choose Actions > Use "
@@ -2786,7 +2944,7 @@ msgstr ""
 "Prüfen und erneut versuchen. Aufbewahrte Schreibdaten erfordern eine "
 "separate Bestätigung zum Fortsetzen."
 
-#: ui/mount_guidance.py:23
+#: ui/mount_guidance.py:91
 msgid ""
 "Open Tools > Configuration. Under Actions, choose Register or recover "
 "existing password and enter the file's existing password. Then reload and"
@@ -2802,7 +2960,7 @@ msgstr ""
 "her. Ändern Sie weder die Verschlüsselung noch Backend-Schlüssel, um "
 "einen Entsperrfehler zu beheben."
 
-#: ui/mount_guidance.py:27
+#: ui/mount_guidance.py:95
 msgid ""
 "Open Tools > Configuration > Actions > Reconcile interrupted transaction."
 " If reconciliation cannot establish the saved result, use Restore manager"
@@ -2817,7 +2975,7 @@ msgstr ""
 "und Sicherungen auf. Hängen Sie aktive Einbindungen sicher aus, bevor Sie"
 " die Konfiguration ändern."
 
-#: ui/mount_guidance.py:31
+#: ui/mount_guidance.py:99
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, use Actions > Restore manager backup; choose "
@@ -2833,163 +2991,6 @@ msgstr ""
 "Zugriffsfehlern unabhängige Editoren und prüfen Sie die Windows-"
 "Dateiberechtigungen. Hängen Sie aktive Einbindungen sicher aus, bevor Sie"
 " eine Datei ersetzen oder wiederherstellen."
-
-#: ui/mount_guidance.py:35
-msgid ""
-"Save and close files and applications using the mount, restore network "
-"access and wait for uploads. Choose Check status to read current "
-"counters. If failed uploads persist, use Remote > Test to investigate. "
-"Authorization changes require stopped mounts. If uploads prevent safe "
-"unmounting and authorization must be repaired, review Mount > Force stop "
-"and its data-loss warning before deciding. Keep the cache shown in "
-"Details, authorize the remote again, then review and resume the "
-"interrupted mount. Never delete the cache."
-msgstr ""
-"Speichern und schließen Sie Dateien und Anwendungen, die die Einbindung "
-"verwenden, stellen Sie den Netzwerkzugriff wieder her und warten Sie auf "
-"die Uploads. Wählen Sie Status prüfen, um aktuelle Zähler zu lesen. "
-"Bleiben fehlgeschlagene Uploads bestehen, verwenden Sie Verbindung > "
-"Testen zur Untersuchung. Änderungen der Autorisierung erfordern gestoppte"
-" Einbindungen. Verhindern Uploads das sichere Aushängen und muss die "
-"Autorisierung repariert werden, prüfen Sie vor einer Entscheidung "
-"Einhängen > Stopp erzwingen und dessen Warnung vor Datenverlust. Bewahren"
-" Sie den unter Details angezeigten Cache auf, autorisieren Sie die "
-"Verbindung erneut und prüfen und setzen Sie dann die unterbrochene "
-"Einbindung fort. Löschen Sie den Cache niemals."
-
-#: ui/mount_guidance.py:39
-msgid ""
-"Details shows the VFS cache directory. Free space on that disk using "
-"Windows storage settings or Explorer, without deleting retained cache "
-"files. Then choose Check status. Existing uploads and the running process"
-" are preserved."
-msgstr ""
-"Details zeigt das VFS-Cache-Verzeichnis. Geben Sie mit den Windows-"
-"Speichereinstellungen oder dem Explorer Speicherplatz auf diesem "
-"Datenträger frei, ohne aufbewahrte Cache-Dateien zu löschen. Wählen Sie "
-"dann Status prüfen. Bestehende Uploads und der laufende Prozess bleiben "
-"erhalten."
-
-#: ui/mount_guidance.py:43
-msgid ""
-"Close applications using the old mount and check that its original drive "
-"or folder is free. Keep the cache directory shown in Details. Choose "
-"Mount > Review and retry to review the current remote and confirm "
-"resuming retained uploads. If the cache was moved or is inaccessible, "
-"restore its original location and permissions first. Do not delete the "
-"cache or launch record."
-msgstr ""
-"Schließen Sie Anwendungen, die die alte Einbindung verwenden, und prüfen "
-"Sie, ob das ursprüngliche Laufwerk oder Verzeichnis frei ist. Bewahren "
-"Sie das unter Details angezeigte Cache-Verzeichnis auf. Wählen Sie "
-"Einhängen > Prüfen und erneut versuchen, um die aktuelle Verbindung zu "
-"prüfen und das Fortsetzen aufbewahrter Uploads zu bestätigen. Wurde der "
-"Cache verschoben oder ist er nicht zugänglich, stellen Sie zuerst seinen "
-"ursprünglichen Speicherort und die Berechtigungen wieder her. Löschen Sie"
-" weder Cache noch Startdatensatz."
-
-#: ui/mount_guidance.py:47
-msgid ""
-"Close files and safely unmount active profiles before changing their "
-"settings. For an inactive profile without retained writes, choose Mount >"
-" Edit and select a free drive letter or a nonexistent local NTFS folder; "
-"folders require fixed disk mode. If another program owns the target, "
-"release it in that program. BtClone does not stop unrelated processes."
-msgstr ""
-"Schließen Sie Dateien und hängen Sie aktive Profile sicher aus, bevor Sie"
-" deren Einstellungen ändern. Wählen Sie bei einem inaktiven Profil ohne "
-"aufbewahrte Schreibdaten Einhängen > Bearbeiten und wählen Sie einen "
-"freien Laufwerksbuchstaben oder ein noch nicht vorhandenes lokales NTFS-"
-"Verzeichnis; Verzeichnisse erfordern den Festplattenmodus. Belegt ein "
-"anderes Programm das Ziel, geben Sie es in diesem Programm frei. BtClone "
-"beendet keine fremden Prozesse."
-
-#: ui/mount_guidance.py:61
-msgid ""
-"Open Tools > Installations. Review WinFsp and the selected rclone "
-"executable, use Browse or the offered installation action, then choose "
-"Check again. Follow any restart instruction before retrying the mount. "
-"Existing installations are never silently replaced."
-msgstr ""
-"Öffnen Sie Extras > Installationen. Prüfen Sie WinFsp und die gewählte "
-"rclone-Programmdatei, verwenden Sie Durchsuchen oder die angebotene "
-"Installation und wählen Sie dann Erneut prüfen. Befolgen Sie etwaige "
-"Neustarthinweise, bevor Sie das Einhängen erneut versuchen. Vorhandene "
-"Installationen werden niemals unbemerkt ersetzt."
-
-#: ui/mount_guidance.py:65
-msgid ""
-"Check network access and the mount target in Explorer, then choose Mount "
-"> Review and retry to check the owned process again. A live retry never "
-"restarts it. If the problem persists, review Tools > Installations and "
-"Tools > Configuration. Unmount safely before changing settings. An exited"
-" mount requires explicit review before retained writes resume."
-msgstr ""
-"Prüfen Sie Netzwerkzugriff und Einhängeziel im Explorer und wählen Sie "
-"dann Einhängen > Prüfen und erneut versuchen, um den eigenen Prozess "
-"erneut zu prüfen. Ein erneuter Versuch bei einem laufenden Prozess "
-"startet diesen niemals neu. Bleibt das Problem bestehen, prüfen Sie "
-"Extras > Installationen und Extras > Konfiguration. Hängen Sie vor "
-"Einstellungsänderungen sicher aus. Nach einer beendeten Einbindung ist "
-"eine ausdrückliche Prüfung nötig, bevor aufbewahrte Schreibdaten "
-"fortgesetzt werden."
-
-#: ui/mount_guidance.py:69
-msgid ""
-"Check free space and Windows permissions for the btClone settings "
-"directory. Preserve the database files, backups and VFS cache; do not "
-"replace them with empty files. Then choose Check status. If the database "
-"is damaged, restore a verified backup only after safely stopping mounts "
-"and closing btClone."
-msgstr ""
-"Prüfen Sie freien Speicherplatz und Windows-Berechtigungen für das "
-"btClone-Einstellungsverzeichnis. Bewahren Sie Datenbankdateien, "
-"Sicherungen und VFS-Cache auf; ersetzen Sie diese nicht durch leere "
-"Dateien. Wählen Sie dann Status prüfen. Ist die Datenbank beschädigt, "
-"stellen Sie eine geprüfte Sicherung erst wieder her, nachdem Sie "
-"Einbindungen sicher ausgehängt und btClone geschlossen haben."
-
-#: ui/mount_guidance.py:79
-msgid ""
-"Unmount safely before changing remote settings. On the Remotes tab select"
-" this profile's remote, then use Remote > Edit, Test or Authorize again "
-"as appropriate. Review dependent remotes too. If change polling is "
-"unsupported, edit the inactive mount profile and set its polling interval"
-" to zero. Retry only after reviewing the current configuration."
-msgstr ""
-"Hängen Sie vor Änderungen an Verbindungseinstellungen sicher aus. Wählen "
-"Sie auf der Registerkarte Verbindungen die Verbindung dieses Profils und "
-"verwenden Sie je nach Bedarf Verbindung > Bearbeiten, Testen oder Erneut "
-"autorisieren. Prüfen Sie auch abhängige Verbindungen. Wird die "
-"Änderungsabfrage nicht unterstützt, bearbeiten Sie das inaktive "
-"Einbindungsprofil und setzen Sie dessen Abfrageintervall auf null. "
-"Versuchen Sie es erst nach Prüfung der aktuellen Konfiguration erneut."
-
-#: ui/mount_guidance.py:83
-msgid ""
-"No specific error was reported. Choose Check status for a fresh "
-"observation. Use Mount > Review and retry for an explicit health check or"
-" a reviewed resume; interrupted cached writes always require "
-"confirmation."
-msgstr ""
-"Es wurde kein bestimmter Fehler gemeldet. Wählen Sie Status prüfen für "
-"eine aktuelle Beobachtung. Verwenden Sie Einhängen > Prüfen und erneut "
-"versuchen für eine ausdrückliche Zustandsprüfung oder ein geprüftes "
-"Fortsetzen; unterbrochene Schreibdaten im Cache erfordern immer eine "
-"Bestätigung."
-
-#: ui/mount_guidance.py:90
-msgid ""
-"Choose Check status, review Tools > Configuration and Tools > "
-"Installations, then use Mount > Review and retry. Preserve retained "
-"caches. Stop active mounts safely before changing configuration or remote"
-" settings."
-msgstr ""
-"Wählen Sie Status prüfen, prüfen Sie Extras > Konfiguration und Extras > "
-"Installationen und wählen Sie dann Einhängen > Prüfen und erneut "
-"versuchen. Bewahren Sie aufbewahrte Caches auf. Hängen Sie aktive "
-"Einbindungen sicher aus, bevor Sie Konfiguration oder "
-"Verbindungseinstellungen ändern."
 
 #: ui/mounts_panel.py:23
 msgid "Stopped"
@@ -4998,7 +4999,7 @@ msgstr ""
 "Bericht des rclone-Bisync-Testlaufs (vertrauliche Angaben entfernt; "
 "Originalsprache)"
 
-#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:297
+#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:313
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
@@ -5151,7 +5152,7 @@ msgstr ""
 "Quellverzeichnis: %(source)s\n"
 "Zielverzeichnis: %(destination)s"
 
-#: ui/transfer_text.py:174
+#: ui/transfer_text.py:163
 #, python-format
 msgid ""
 "Profile: %(profile)s · %(operation)s\n"
@@ -5160,7 +5161,7 @@ msgstr ""
 "Profil: %(profile)s · %(operation)s\n"
 "Status: %(state)s"
 
-#: ui/transfer_text.py:184
+#: ui/transfer_text.py:173
 msgid ""
 "Bisync can copy, overwrite, rename and delete on both sides. Source is "
 "Path1; destination is Path2. Review the rclone dry-run report. "
@@ -5173,7 +5174,7 @@ msgstr ""
 "Testläufe können scheinbare Löschungen anzeigen, weil übersprungene "
 "Kopiervorgänge nicht stattgefunden haben."
 
-#: ui/transfer_text.py:190
+#: ui/transfer_text.py:179
 #, python-format
 msgid ""
 "One-time resync: %(mode)s. This rebuilds the baseline, can restore "
@@ -5183,21 +5184,21 @@ msgstr ""
 "erstellt; gelöschte Dateien können wiederhergestellt werden. Zeitpläne "
 "wiederholen diesen Vorgang niemals."
 
-#: ui/transfer_text.py:199
+#: ui/transfer_text.py:188
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:200
+#: ui/transfer_text.py:189
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:204
+#: ui/transfer_text.py:193
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:208
+#: ui/transfer_text.py:197
 msgid ""
 "Scheduled copy skips observed existing files. Exclusive destination "
 "access is required; files created by concurrent writers can still be "
@@ -5207,7 +5208,7 @@ msgstr ""
 "Zielzugriff ist erforderlich; Dateien, die andere Anwendungen "
 "gleichzeitig erstellen, können dennoch überschrieben werden."
 
-#: ui/transfer_text.py:214
+#: ui/transfer_text.py:203
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -5224,7 +5225,7 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:235
+#: ui/transfer_text.py:224
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -5233,7 +5234,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:244
+#: ui/transfer_text.py:233
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -5244,7 +5245,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:258
+#: ui/transfer_text.py:247
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -5256,12 +5257,12 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:263 ui/transfers_panel.py:184
+#: ui/transfer_text.py:252 ui/transfers_panel.py:204
 #, python-format
 msgid "%(size)s/s"
 msgstr "%(size)s/s"
 
-#: ui/transfer_text.py:276
+#: ui/transfer_text.py:290
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -5272,16 +5273,16 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:283
+#: ui/transfer_text.py:297
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr "Rückgabecode: %(exit)s"
 
-#: ui/transfer_text.py:287
+#: ui/transfer_text.py:303
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr "rclone-Fehlermeldungen (sensible Angaben entfernt; Originalsprache):"
 
-#: ui/transfer_text.py:294
+#: ui/transfer_text.py:310
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
@@ -5289,7 +5290,7 @@ msgstr ""
 "rclone wurde erfolgreich beendet. btClone konnte das Ergebnis nicht "
 "prüfen. Beachten Sie die Meldung oben."
 
-#: ui/transfer_text.py:302
+#: ui/transfer_text.py:318
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
@@ -5297,7 +5298,7 @@ msgstr ""
 "Einige Fehlermeldungen oder Teile davon wurden wegen der "
 "Diagnosebegrenzungen ausgelassen."
 
-#: ui/transfer_text.py:319
+#: ui/transfer_text.py:335
 msgid ""
 "Start this Bisync operation? Changes and deletions propagate in both "
 "directions. Rclone's conflict and deletion rules apply unless overridden "
@@ -5311,7 +5312,7 @@ msgstr ""
 "rückgängig machen. Fehlende Vergleichslisten oder Fehler lösen niemals "
 "automatisch einen Resync aus."
 
-#: ui/transfer_text.py:326
+#: ui/transfer_text.py:342
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"

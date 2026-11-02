@@ -1,5 +1,30 @@
 # Phase status
 
+## Orchestration complexity — 2026-11-01
+
+Code-review problem 5 is corrected by separating mount validation, owned launch,
+readiness and live/exited recovery; scheduling event capture/identity;
+per-preparation endpoint evidence; bounded transport/report parsing; and GUI
+result classification/presentation. All 18 original production C901 diagnostics
+above 15 are resolved, and the normal Ruff gate enforces that budget without
+production suppressions. The existing resource-owner size exceptions remain;
+no worker, schema, credential, dependency-lock or reachable UI policy changes.
+English/German messages and translations are unchanged; source references are
+refreshed and compiled. The current setup assistant and fixes for problems 1–4
+remain in place. See [ADR 0012](adr/0012-orchestration-complexity.md) and
+[verification](TESTING.md#orchestration-complexity).
+
+Verification completed on 2026-11-02: the unchanged full gate passed **3,949
+tests**, with nine native symlink cases skipped for Windows error 1314. Overall
+coverage is **96.03%**, with every non-UI production module at least 95%.
+The concluding final-tree quick gate passed **2,466 tests**. Both runs passed
+Ruff lint/format, strict Pyright, policy/catalog checks and Bandit with zero
+medium/high findings; the full dependency audit found no known vulnerabilities.
+
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+refactor does not establish fresh packaging, physical screen-reader,
+scaling/high-contrast, live-provider or clean-machine release acceptance.
+
 ## Obsolete remote workflow cleanup — 2026-11-01
 
 Code-review problem 4 is corrected: the unused standalone OAuth dialog,

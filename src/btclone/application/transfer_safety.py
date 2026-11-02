@@ -7,11 +7,11 @@ from pathlib import Path
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.application.transfer_configuration import refresh
-from btclone.domain.configuration import LaunchContext
+from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
-from btclone.domain.remotes import remote_name
+from btclone.domain.remotes import Provider, Remote, remote_name
 from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.config_files import observe
@@ -56,6 +56,80 @@ def local_path(value: str, protected: tuple[str, ...]) -> str:
         raise OperationError(Issue.TRANSFER_INPUT) from exc
 
 
+@dataclass(repr=False)
+class _EndpointResolver:
+    """Per-preflight endpoint evidence, shared only across this profile's endpoints."""
+
+    remotes: RemoteService
+    binding: ConfigBinding
+    definitions: dict[str, dict[str, str]]
+    rows: tuple[Remote, ...]
+    graph: RemoteGraph
+    providers: dict[str, Provider]
+    protected: tuple[str, ...]
+    local_roots: list[str] = field(default_factory=list[str])
+    names: set[str] = field(default_factory=set[str])
+
+    def local(self, value: str) -> StoragePath:
+        path = local_path(value, self.protected)
+        self.local_roots.append(path)
+        return StoragePath("local", "", path)
+
+    def endpoint(self, endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
+        if not endpoint.remote_id:
+            return (
+                endpoint.path,
+                self.local(endpoint.path),
+                False,
+            )
+        remote = next((r for r in self.rows if r.remote_id == endpoint.remote_id), None)
+        if remote is None:
+            raise OperationError(Issue.REMOTE_STALE)
+        self.remotes.selected(remote, self.binding)
+        name = remote_name(remote.name)
+        lineage = self.graph.lineage(name)
+        self.names.update(lineage)
+        suffix = endpoint.path
+        transformed = False
+        for node in lineage:
+            fields = self.definitions[node]
+            secure_options(self.providers[fields["type"]], fields, connection=True)
+            if fields["type"] in {"crypt", "chunker"}:
+                transformed = True
+                # The selected subpath no longer names a literal backend path.
+                # Reserve the whole configured backing root for collision checks.
+                suffix = ""
+            if fields["type"] in {"crypt", "chunker", "alias"}:
+                target = fields["remote"]
+                if self.graph.edges[node] is None:
+                    return (
+                        name + ":" + endpoint.path,
+                        # Check before joining too: an absolute wrapper suffix
+                        # can discard a drive/namespace in pathlib's join.
+                        self.local(
+                            str(local_root(target, allow_drive_root=True) / suffix)
+                        ),
+                        transformed,
+                    )
+                suffix = "/".join(
+                    part
+                    for part in (target.split(":", 1)[1].rstrip("/"), suffix)
+                    if part
+                )
+        terminal = self.definitions[lineage[-1]]
+        if terminal["type"] == "local":
+            require_local_options(terminal)
+            path = Path(suffix)
+            if not path.is_absolute():
+                path = Path(self.binding.cwd) / path
+            return (
+                name + ":" + endpoint.path,
+                self.local(str(path)),
+                transformed,
+            )
+        return name + ":" + endpoint.path, remote_path(terminal, suffix), transformed
+
+
 def prepare(
     remotes: RemoteService,
     profile: TransferProfile,
@@ -76,72 +150,23 @@ def prepare(
         str(remotes.repository.directory),
         str(remotes.service.private_directory),
     )
-    local_roots: list[str] = []
-    names: set[str] = set()
+    resolver = _EndpointResolver(
+        remotes, binding, definitions, rows, graph, providers, protected
+    )
 
-    def local(value: str) -> StoragePath:
-        path = local_path(value, protected)
-        local_roots.append(path)
-        return StoragePath("local", "", path)
-
-    def endpoint(endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
-        if not endpoint.remote_id:
-            return (
-                endpoint.path,
-                local(endpoint.path),
-                False,
-            )
-        remote = next((r for r in rows if r.remote_id == endpoint.remote_id), None)
-        if remote is None:
-            raise OperationError(Issue.REMOTE_STALE)
-        remotes.selected(remote, binding)
-        name = remote_name(remote.name)
-        lineage = graph.lineage(name)
-        names.update(lineage)
-        suffix = endpoint.path
-        transformed = False
-        for node in lineage:
-            fields = definitions[node]
-            secure_options(providers[fields["type"]], fields, connection=True)
-            if fields["type"] in {"crypt", "chunker"}:
-                transformed = True
-                # The selected subpath no longer names a literal backend path.
-                # Reserve the whole configured backing root for collision checks.
-                suffix = ""
-            if fields["type"] in {"crypt", "chunker", "alias"}:
-                target = fields["remote"]
-                if graph.edges[node] is None:
-                    return (
-                        name + ":" + endpoint.path,
-                        # Check before joining too: an absolute wrapper suffix
-                        # can discard a drive/namespace in pathlib's join.
-                        local(str(local_root(target, allow_drive_root=True) / suffix)),
-                        transformed,
-                    )
-                suffix = "/".join(
-                    part
-                    for part in (target.split(":", 1)[1].rstrip("/"), suffix)
-                    if part
-                )
-        terminal = definitions[lineage[-1]]
-        if terminal["type"] == "local":
-            require_local_options(terminal)
-            path = Path(suffix)
-            if not path.is_absolute():
-                path = Path(binding.cwd) / path
-            return (
-                name + ":" + endpoint.path,
-                local(str(path)),
-                transformed,
-            )
-        return name + ":" + endpoint.path, remote_path(terminal, suffix), transformed
-
-    source, destination = endpoint(profile.source), endpoint(profile.destination)
+    source, destination = (
+        resolver.endpoint(profile.source),
+        resolver.endpoint(profile.destination),
+    )
     # A local alias may keep its remote UUID/name while being repointed. Bind
     # retained Bisync listings to the effective data trees, excluding backups.
-    bisync_roots = tuple(local_roots) if profile.kind == TransferKind.BISYNC else ()
-    backup = endpoint(profile.backup) if profile.backup else None
-    source_backup = endpoint(profile.source_backup) if profile.source_backup else None
+    bisync_roots = (
+        tuple(resolver.local_roots) if profile.kind == TransferKind.BISYNC else ()
+    )
+    backup = resolver.endpoint(profile.backup) if profile.backup else None
+    source_backup = (
+        resolver.endpoint(profile.source_backup) if profile.source_backup else None
+    )
     pairs = [(source, destination)]
     if backup:
         pairs.extend(((source, backup), (destination, backup)))
@@ -161,15 +186,16 @@ def prepare(
     if observe(Path(binding.path)) != binding.observation:
         raise OperationError(Issue.CONFIG_CONFLICT)
     validate_trees(
-        tuple(local_roots), cancel if cancel is not None else remotes.service.cancel
+        tuple(resolver.local_roots),
+        cancel if cancel is not None else remotes.service.cancel,
     )
     return PreparedTransfer(
         remotes.service.context(binding),
         source[0],
         destination[0],
         backup[0] if backup else "",
-        tuple(dict.fromkeys(local_roots)),
-        LiveConfiguration.capture(binding, definitions, tuple(sorted(names))),
+        tuple(dict.fromkeys(resolver.local_roots)),
+        LiveConfiguration.capture(binding, definitions, tuple(sorted(resolver.names))),
         source_backup[0] if source_backup else "",
         bisync_roots,
     )

@@ -229,34 +229,7 @@ class ConfigController:
                     if time.monotonic() > deadline or len(buffer) + len(chunk) > LIMIT:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
-                if response.status_code != 200:
-                    if route == "operations/list":
-                        from btclone.infrastructure.remote_connection import (
-                            connection_error,
-                        )
-
-                        raise connection_error(bytes(buffer))
-                    if route == "config/providers":
-                        raise OperationError(Issue.REMOTE_METADATA)
-                    if (
-                        route in {"job/status", "config/oauthstatus", "core/obscure"}
-                        and response.status_code == 404
-                    ):
-                        raise OperationError(Issue.REMOTE_UNSUPPORTED)
-                    if route in {
-                        "config/create",
-                        "config/update",
-                        "config/password",
-                        "config/delete",
-                        "config/unset",
-                        "core/obscure",
-                    }:
-                        raise OperationError(Issue.REMOTE_SETUP)
-                    raise OperationError(
-                        Issue.CONFIG_LOCKED
-                        if self.context.binding.credential
-                        else Issue.RC
-                    )
+                self._check_response(route, response.status_code, buffer)
                 result = json.loads(buffer)
                 if not isinstance(result, dict):
                     raise OperationError(Issue.RC)
@@ -265,6 +238,35 @@ class ConfigController:
             raise OperationError(Issue.RC) from exc
         finally:
             client.cookies.clear()
+
+    def _check_response(self, route: str, status: int, buffer: bytearray) -> None:
+        """Keep provider/setup errors distinct without leaking raw responses."""
+        if status != 200:
+            if route == "operations/list":
+                from btclone.infrastructure.remote_connection import (
+                    connection_error,
+                )
+
+                raise connection_error(bytes(buffer))
+            if route == "config/providers":
+                raise OperationError(Issue.REMOTE_METADATA)
+            if (
+                route in {"job/status", "config/oauthstatus", "core/obscure"}
+                and status == 404
+            ):
+                raise OperationError(Issue.REMOTE_UNSUPPORTED)
+            if route in {
+                "config/create",
+                "config/update",
+                "config/password",
+                "config/delete",
+                "config/unset",
+                "core/obscure",
+            }:
+                raise OperationError(Issue.REMOTE_SETUP)
+            raise OperationError(
+                Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC
+            )
 
     def definitions(self) -> dict[str, dict[str, str]]:
         return parse_definitions(self.call("config/dump", {}))

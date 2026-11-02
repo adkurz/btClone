@@ -9,27 +9,10 @@ from btclone.ui.messages import issue_text
 
 def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
     """Explain concrete menu paths, preserving live ownership and retained writes."""
+    configuration = _configuration_action(o, _)
+    if configuration is not None:
+        return configuration
     match o.issue:
-        case Issue.CONFIG_CONFLICT if o.pid:
-            return _(
-                "Automatic configuration refresh could not safely resolve this change. Normal access token renewal is handled automatically when the authorization and mounted settings stay unchanged. The source, authorization, target, keys or other settings may have changed, or rclone could not confirm loading the current file. The running mount keeps its original configuration and remains owned by btClone. Automatic recovery is paused. Save and close files, then choose Unmount. If uploads block unmounting, resolve them first. After a clean stop, open Tools > Configuration, choose Reload and review the file and remote. Use Actions > Use reviewed configuration if the source or protection changed. Then mount again. Checking status or reloading alone does not apply changed settings to a running mount."
-            )
-        case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
-            return _(
-                "Open Tools > Configuration, choose Reload and review the source path, protection and remotes. If a change needs approval, choose Actions > Use reviewed configuration. Select the configuration belonging to this profile; profiles are never silently moved to another source. Then choose Mount > Review and retry. Retained writes require a separate resume confirmation."
-            )
-        case Issue.CONFIG_LOCKED | Issue.CREDENTIAL:
-            return _(
-                "Open Tools > Configuration. Under Actions, choose Register or recover existing password and enter the file's existing password. Then reload and retry the mount. If Windows Credential Manager is unavailable, restore same-user access first. Do not change encryption or reset backend keys to repair an unlock failure."
-            )
-        case Issue.CONFIG_RECOVERY:
-            return _(
-                "Open Tools > Configuration > Actions > Reconcile interrupted transaction. If reconciliation cannot establish the saved result, use Restore manager backup and review its warning. Preserve the settings directory, transaction files and backups. Stop active mounts safely before changing the configuration."
-            )
-        case Issue.CONFIG_MISSING | Issue.CONFIG_INVALID | Issue.CONFIG_ACCESS:
-            return _(
-                "Open Tools > Configuration to review the selected path and reload it. For a missing or damaged file, use Actions > Restore manager backup; choose an existing configuration only after checking its identity. For access failures, close independent editors and check the file's Windows permissions. Stop active mounts safely before replacing or restoring a file."
-            )
         case Issue.MOUNT_WRITES:
             return _(
                 "Save and close files and applications using the mount, restore network access and wait for uploads. Choose Check status to read current counters. If failed uploads persist, use Remote > Test to investigate. Authorization changes require stopped mounts. If uploads prevent safe unmounting and authorization must be repaired, review Mount > Force stop and its data-loss warning before deciding. Keep the cache shown in Details, authorize the remote again, then review and resume the interrupted mount. Never delete the cache."
@@ -90,3 +73,29 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                     "Choose Check status, review Tools > Configuration and Tools > Installations, then use Mount > Review and retry. Preserve retained caches. Stop active mounts safely before changing configuration or remote settings."
                 )
             )
+
+
+def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str | None:
+    """Keep source/password/transaction recovery guidance together."""
+    match o.issue:
+        case Issue.CONFIG_CONFLICT if o.pid:
+            return _(
+                "Automatic configuration refresh could not safely resolve this change. Normal access token renewal is handled automatically when the authorization and mounted settings stay unchanged. The source, authorization, target, keys or other settings may have changed, or rclone could not confirm loading the current file. The running mount keeps its original configuration and remains owned by btClone. Automatic recovery is paused. Save and close files, then choose Unmount. If uploads block unmounting, resolve them first. After a clean stop, open Tools > Configuration, choose Reload and review the file and remote. Use Actions > Use reviewed configuration if the source or protection changed. Then mount again. Checking status or reloading alone does not apply changed settings to a running mount."
+            )
+        case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
+            return _(
+                "Open Tools > Configuration, choose Reload and review the source path, protection and remotes. If a change needs approval, choose Actions > Use reviewed configuration. Select the configuration belonging to this profile; profiles are never silently moved to another source. Then choose Mount > Review and retry. Retained writes require a separate resume confirmation."
+            )
+        case Issue.CONFIG_LOCKED | Issue.CREDENTIAL:
+            return _(
+                "Open Tools > Configuration. Under Actions, choose Register or recover existing password and enter the file's existing password. Then reload and retry the mount. If Windows Credential Manager is unavailable, restore same-user access first. Do not change encryption or reset backend keys to repair an unlock failure."
+            )
+        case Issue.CONFIG_RECOVERY:
+            return _(
+                "Open Tools > Configuration > Actions > Reconcile interrupted transaction. If reconciliation cannot establish the saved result, use Restore manager backup and review its warning. Preserve the settings directory, transaction files and backups. Stop active mounts safely before changing the configuration."
+            )
+        case Issue.CONFIG_MISSING | Issue.CONFIG_INVALID | Issue.CONFIG_ACCESS:
+            return _(
+                "Open Tools > Configuration to review the selected path and reload it. For a missing or damaged file, use Actions > Restore manager backup; choose an existing configuration only after checking its identity. For access failures, close independent editors and check the file's Windows permissions. Stop active mounts safely before replacing or restoring a file."
+            )
+    return None

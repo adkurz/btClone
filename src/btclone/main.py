@@ -62,21 +62,9 @@ def main() -> int:
         help="Temporary language override for verification",
     )
     args = parser.parse_args()
-    if args.verify_remotes:
-        from btclone.config_verification import main as verify_configuration
-
-        prepare_external_program_runtime()
-        return verify_configuration(args.verify_remotes, True)
-    if args.verify_configuration:
-        from btclone.config_verification import main as verify_configuration
-
-        prepare_external_program_runtime()
-        return verify_configuration(args.verify_configuration)
-    if args.config_password:
-        from btclone.password_helper import main as password_helper
-
-        prepare_external_program_runtime()
-        return password_helper(args.config_password)
+    helper_result = _dispatch_helper(args)
+    if helper_result is not None:
+        return helper_result
     if os.name != "nt":
         parser.error("Windows is required")
     cancel = threading.Event()
@@ -159,32 +147,13 @@ def main() -> int:
             frame.Show()
         controller.start()
         if args.smoke_seconds:
-
-            def close_smoke() -> None:
-                if controller.busy:
-                    wx.CallLater(100, close_smoke)
-                else:
-                    controller.desktop.exit()
-
-            wx.CallLater(max(args.smoke_seconds, 1) * 1000, close_smoke)
+            wx.CallLater(max(args.smoke_seconds, 1) * 1000, _close_smoke, controller)
         app.MainLoop()
         # Keep wx.Locale alive until all native controls have been destroyed.
         del wx_locale
         return 0
     except Exception as exc:
-        if app is None:
-            app = wx.App(False)
-        issue = exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
-        _ = translation.gettext
-        show_error(
-            None,
-            _("Error"),
-            issue_text(issue, _),
-            _(
-                "The application cannot start safely. No configuration or credentials have been changed."
-            ),
-            _("Details"),
-        )
+        app = _show_startup_error(app, translation, exc)
         return 1
     finally:
         cancel.set()
@@ -193,3 +162,51 @@ def main() -> int:
         if logger:
             for handler in logger.handlers:
                 handler.close()
+
+
+def _dispatch_helper(args: argparse.Namespace) -> int | None:
+    """Dispatch scoped no-GUI helpers before requiring an interactive Windows app."""
+    if args.verify_remotes:
+        from btclone.config_verification import main as verify_configuration
+
+        prepare_external_program_runtime()
+        return verify_configuration(args.verify_remotes, True)
+    if args.verify_configuration:
+        from btclone.config_verification import main as verify_configuration
+
+        prepare_external_program_runtime()
+        return verify_configuration(args.verify_configuration)
+    if args.config_password:
+        from btclone.password_helper import main as password_helper
+
+        prepare_external_program_runtime()
+        return password_helper(args.config_password)
+    return None
+
+
+def _close_smoke(controller: Controller) -> None:
+    """Package probes exit only after discovery releases the application worker."""
+    if controller.busy:
+        wx.CallLater(100, _close_smoke, controller)
+    else:
+        controller.desktop.exit()
+
+
+def _show_startup_error(
+    app: wx.App | None, translation: Translation, exc: Exception
+) -> wx.App:
+    """Keep localized startup failure presentation separate from resource cleanup."""
+    if app is None:
+        app = wx.App(False)
+    issue = exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
+    _ = translation.gettext
+    show_error(
+        None,
+        _("Error"),
+        issue_text(issue, _),
+        _(
+            "The application cannot start safely. No configuration or credentials have been changed."
+        ),
+        _("Details"),
+    )
+    return app

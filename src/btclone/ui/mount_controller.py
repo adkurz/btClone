@@ -117,6 +117,19 @@ class MountController:
             observation
             and (observation.retained or observation.issue == Issue.MOUNT_RECOVERY)
         )
+        # These actions add only a saved-preference/issue requirement. Process,
+        # source and busy guards still apply uniformly before this final filter.
+        requirements = {
+            "automatic": bool(
+                profile
+                and (
+                    not profile.automatic_recovery
+                    or (active and not observation.automatic)
+                )
+            ),
+            "disable": bool(profile and profile.automatic_recovery),
+            "resolve": self.has_problem(profile),
+        }
         result: dict[str, bool] = {}
         for key in self.handlers:
             enabled = available and (ready if key == "create" else bool(profile))
@@ -155,19 +168,7 @@ class MountController:
                 enabled = self.owner.busy and self.starting
             if key == "retry":
                 enabled = enabled and (active or (ready and self.owner.winfsp_ready))
-            if key == "automatic":
-                # Also offer reactivation after a fault or manual health reset.
-                enabled = enabled and bool(
-                    profile
-                    and (
-                        not profile.automatic_recovery
-                        or (active and not observation.automatic)
-                    )
-                )
-            if key == "disable":
-                enabled = enabled and bool(profile and profile.automatic_recovery)
-            if key == "resolve":
-                enabled = enabled and self.has_problem(profile)
+            enabled = enabled and requirements.get(key, True)
             result[key] = enabled
         return result
 

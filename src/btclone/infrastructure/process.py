@@ -6,6 +6,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
+from typing import IO
 
 import pywintypes
 import win32pipe
@@ -53,36 +54,13 @@ def run_probe(
         )
     except OSError as exc:
         raise OperationError(Issue.CHECK_FAILED) from exc
-    buffer = bytearray()
     tree: ProcessTree | None = None
     deadline = time.monotonic() + timeout
     try:
         tree = ProcessTree(process.pid)
         if process.stdout is None:
             raise OperationError(Issue.CHECK_FAILED)
-        pipe_handle = msvcrt.get_osfhandle(process.stdout.fileno())
-        while True:
-            if cancel.is_set():
-                raise OperationError(Issue.CANCELLED)
-            if time.monotonic() >= deadline:
-                raise OperationError(Issue.TIMEOUT)
-            try:
-                _data, available, _remaining = win32pipe.PeekNamedPipe(pipe_handle, 0)
-            except pywintypes.error as exc:
-                if exc.winerror != 109:  # Broken pipe means EOF, not success.
-                    raise OperationError(Issue.CHECK_FAILED) from exc
-                available = 0
-            if available:
-                # Only read bytes already present. No reader thread or blocking
-                # close can outlive the deadline if descendants inherit stdout.
-                chunk = os.read(process.stdout.fileno(), min(available, 4096))
-                if len(buffer) + len(chunk) > output_limit:
-                    raise OperationError(Issue.OUTPUT_LIMIT)
-                buffer.extend(chunk)
-                continue
-            if process.poll() is not None:
-                break
-            cancel.wait(0.02)
+        buffer = _drain_probe(process, process.stdout, cancel, deadline, output_limit)
         if process.returncode != 0:
             raise OperationError(failure)
         return bytes(buffer)
@@ -96,3 +74,38 @@ def run_probe(
         process.wait(timeout=2)
         if process.stdout:
             process.stdout.close()
+
+
+def _drain_probe(
+    process: subprocess.Popen[bytes],
+    stream: IO[bytes],
+    cancel: threading.Event,
+    deadline: float,
+    output_limit: int,
+) -> bytearray:
+    """Drain only available bytes; inherited pipe handles cannot extend the deadline."""
+    buffer = bytearray()
+    pipe_handle = msvcrt.get_osfhandle(stream.fileno())
+    while True:
+        if cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
+        if time.monotonic() >= deadline:
+            raise OperationError(Issue.TIMEOUT)
+        try:
+            _data, available, _remaining = win32pipe.PeekNamedPipe(pipe_handle, 0)
+        except pywintypes.error as exc:
+            if exc.winerror != 109:  # Broken pipe means EOF, not success.
+                raise OperationError(Issue.CHECK_FAILED) from exc
+            available = 0
+        if available:
+            # Only read bytes already present. No reader thread or blocking
+            # close can outlive the deadline if descendants inherit stdout.
+            chunk = os.read(stream.fileno(), min(available, 4096))
+            if len(buffer) + len(chunk) > output_limit:
+                raise OperationError(Issue.OUTPUT_LIMIT)
+            buffer.extend(chunk)
+            continue
+        if process.poll() is not None:
+            break
+        cancel.wait(0.02)
+    return buffer

@@ -11,7 +11,6 @@ from typing import TypeVar
 import wx
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.login_mounts import LoginResult
 from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
 from btclone.application.scheduling import Scheduler
@@ -25,8 +24,6 @@ from btclone.domain.models import (
     OperationError,
     State,
 )
-from btclone.domain.mounts import MountObservation
-from btclone.domain.remotes import ConnectionResult, ConnectionState
 from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.infrastructure.startup import LoginRegistration
@@ -42,6 +39,7 @@ from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.frame import MainFrame
 from btclone.ui.messages import activity_text, issue_text, state_text
 from btclone.ui.mount_controller import MountController
+from btclone.ui.operation_result import result_issue
 from btclone.ui.remote_controller import RemoteController
 from btclone.ui.transfer_controller import TransferController
 
@@ -214,15 +212,7 @@ class Controller:
             raise ValueError("Unknown activity code")
         if self.busy and self.background and not background and not self.closing:
             if len(self.after_background) >= MAX_PENDING_ACTIONS:
-                # A rejected modal save needs its own failure cleanup. Hold
-                # accepted actions while the selectable error runs a modal loop.
-                self._delivering += 1
-                try:
-                    if failed is not None:
-                        failed(Issue.WORK_QUEUE_FULL)
-                    self.error(Issue.WORK_QUEUE_FULL)
-                finally:
-                    self._delivering -= 1
+                self._queue_full(failed)
                 return
             self.after_background.append(
                 (
@@ -242,42 +232,7 @@ class Controller:
         def run() -> None:
             try:
                 value = work()
-                issue = Issue.NONE
-                if isinstance(value, Discovery):
-                    assessments = (*value.candidates, value.winfsp)
-                    issue = next(
-                        (
-                            item.issue
-                            for item in assessments
-                            if item.issue != Issue.NONE
-                        ),
-                        Issue.NONE,
-                    )
-                elif isinstance(value, ConfigView):
-                    issue = {
-                        ConfigState.LOCKED: Issue.CONFIG_LOCKED,
-                        ConfigState.INVALID: Issue.CONFIG_INVALID,
-                        ConfigState.UNAVAILABLE: Issue.CONFIG_ACCESS,
-                        ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
-                        ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
-                    }.get(value.state, Issue.NONE)
-                elif isinstance(value, ConnectionResult):
-                    issue = (
-                        Issue.NONE
-                        if value.state == ConnectionState.SUCCESS
-                        else Issue.REMOTE_CONNECTION
-                    )
-                elif isinstance(value, Issue):
-                    issue = value
-                elif isinstance(value, MountObservation):
-                    issue = value.issue
-                elif isinstance(value, LoginResult):
-                    issue = next(
-                        (o.issue for o in value.observations if o.issue != Issue.NONE),
-                        Issue.NONE,
-                    )
-                    if value.configuration.state != ConfigState.READY:
-                        issue = Issue.CONFIG_CONFLICT
+                issue = result_issue(value)
 
                 def deliver() -> None:
                     complete(value)
@@ -288,17 +243,7 @@ class Controller:
                 )
 
                 def deliver(issue: Issue = issue) -> None:
-                    if failed is not None:
-                        failed(issue)
-                    if background and code == "transfer":
-                        # The transfer controller owns once-per-failure dialogs;
-                        # it also preserves status/history during polling retries.
-                        pass
-                    elif background and self.mounts:
-                        self.mounts.loaded = True
-                        self.frame.mounts.status.set_text(issue_text(issue, self._))
-                    else:
-                        self.error(issue)
+                    self._operation_failed(issue, code, background, failed)
 
                 code_to_record = "error"
             else:
@@ -313,13 +258,7 @@ class Controller:
             )
             activity_issue = self.operation_activity.flush()
 
-            configuration_view = (
-                self.mounts.service.take_configuration_view() if self.mounts else None
-            )
-            if self.transfers:
-                transfer_view = self.transfers.service.take_configuration_view()
-                if transfer_view is not None:
-                    configuration_view = transfer_view
+            configuration_view = self._take_configuration_view()
             operation_delivery = deliver
 
             def deliver_with_configuration() -> None:
@@ -335,6 +274,49 @@ class Controller:
             self.results.put(deliver_with_configuration)
 
         self.executor.submit(run)
+
+    def _take_configuration_view(self) -> ConfigView | None:
+        """Worker-only readback; the latest transfer view takes precedence."""
+        configuration_view = (
+            self.mounts.service.take_configuration_view() if self.mounts else None
+        )
+        if self.transfers:
+            transfer_view = self.transfers.service.take_configuration_view()
+            if transfer_view is not None:
+                configuration_view = transfer_view
+        return configuration_view
+
+    def _queue_full(self, failed: Callable[[Issue], None] | None) -> None:
+        """Reject only the new action while holding modal FIFO delivery ownership."""
+        # A rejected modal save needs its own failure cleanup. Hold
+        # accepted actions while the selectable error runs a modal loop.
+        self._delivering += 1
+        try:
+            if failed is not None:
+                failed(Issue.WORK_QUEUE_FULL)
+            self.error(Issue.WORK_QUEUE_FULL)
+        finally:
+            self._delivering -= 1
+
+    def _operation_failed(
+        self,
+        issue: Issue,
+        code: str,
+        background: bool,
+        failed: Callable[[Issue], None] | None,
+    ) -> None:
+        """GUI-only: clean up the operation before showing its safe failure."""
+        if failed is not None:
+            failed(issue)
+        if background and code == "transfer":
+            # The transfer controller owns once-per-failure dialogs;
+            # it also preserves status/history during polling retries.
+            pass
+        elif background and self.mounts:
+            self.mounts.loaded = True
+            self.frame.mounts.status.set_text(issue_text(issue, self._))
+        else:
+            self.error(issue)
 
     def _continue_foreground(self) -> None:
         """Keep accepted FIFO work ahead of polls, after completion/modal owners.

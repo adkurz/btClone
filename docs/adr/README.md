@@ -13,6 +13,7 @@
 - [0009: Explicitly reviewed rclone directory transfers](0009-transfers.md)
 - [0010: Durable schedules and side-by-side maintenance](0010-scheduling-maintenance.md)
 - [0011: Bisync in transfer profiles with rclone defaults](0011-bisync.md)
+- [0012: Separate orchestration stages and enforce a complexity budget](0012-orchestration-complexity.md)
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;

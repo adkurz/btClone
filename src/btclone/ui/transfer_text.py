@@ -159,17 +159,6 @@ def detail_text(
     def amount(v: int | float | None) -> str:
         return byte_size(v, language, size_unit) if v is not None else unknown
 
-    def timestamp(stamp: str) -> str:
-        return (
-            format_datetime(
-                datetime.fromisoformat(stamp).astimezone(),
-                format="medium",
-                locale=language,
-            )
-            if stamp
-            else unknown
-        )
-
     sections = [
         _("Profile: %(profile)s · %(operation)s\nState: %(state)s")
         % {
@@ -272,6 +261,31 @@ def detail_text(
             + deletions
         )
     sections.append(settings_text(p, _, language))
+    sections.extend(_completion_sections(run, _, language, show_exit_code))
+    return "\n\n".join(sections)
+
+
+def _completion_sections(
+    run: TransferRun,
+    _: Callable[[str], str],
+    language: str,
+    show_exit_code: bool,
+) -> list[str]:
+    """Keep timestamps and retained diagnostics identical in history and review."""
+    unknown = _("Unknown")
+    sections: list[str] = []
+
+    def timestamp(stamp: str) -> str:
+        return (
+            format_datetime(
+                datetime.fromisoformat(stamp).astimezone(),
+                format="medium",
+                locale=language,
+            )
+            if stamp
+            else unknown
+        )
+
     timing = _(
         "Started: %(start)s\nFinished: %(end)s\nConfiguration file: %(path)s"
     ) % {
@@ -280,7 +294,9 @@ def detail_text(
         "path": run.config_path or unknown,
     }
     if show_exit_code:
-        timing += "\n" + _("Exit code: %(exit)s") % {"exit": value(run.exit_code)}
+        timing += "\n" + _("Exit code: %(exit)s") % {
+            "exit": str(run.exit_code) if run.exit_code is not None else unknown
+        }
     sections.append(timing)
     if run.diagnostics:
         sections.append(
@@ -302,7 +318,7 @@ def detail_text(
                 "Some error messages or message text were omitted because of the diagnostic limits."
             )
         )
-    return "\n\n".join(sections)
+    return sections
 
 
 def review_text(

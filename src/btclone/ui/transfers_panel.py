@@ -147,43 +147,7 @@ class TransfersPanel(wx.Panel):
                     if table.GetItemText(i, column) != text:
                         table.SetItem(i, column, text)
                 if isinstance(item, TransferProfile):
-                    schedule = next(
-                        (s for s in self.schedules if s.schedule_id == item.profile_id),
-                        None,
-                    )
-                    schedule_text = (
-                        schedule_state_text(schedule.state, self._)
-                        if schedule
-                        else self._("Disabled")
-                    )
-                    if table.GetItemText(i, 7) != schedule_text:
-                        table.SetItem(i, 7, schedule_text)
-                    for column, metric in enumerate(
-                        ("bytes", "total", "speed", "eta"), 3
-                    ):
-                        value = (
-                            getattr(run.metrics, metric)
-                            if run
-                            and not (
-                                run.preview
-                                and run.profile.kind == TransferKind.BISYNC
-                                and metric != "total"
-                            )
-                            else None
-                        )
-                        display = (
-                            self._("Unknown")
-                            if value is None
-                            else byte_size(
-                                value, self.translation.language, self.size_unit
-                            )
-                            if metric != "eta"
-                            else format_decimal(value, locale=self.translation.language)
-                        )
-                        if metric == "speed" and value is not None:
-                            display = self._("%(size)s/s") % {"size": display}
-                        if table.GetItemText(i, column) != display:
-                            table.SetItem(i, column, display)
+                    self._profile_metrics(table, i, item, run)
                 chosen = bool(
                     selection
                     and isinstance(item, TransferProfile)
@@ -198,3 +162,45 @@ class TransfersPanel(wx.Panel):
                 )
                 if focused.get(table) == identity and table.GetFocusedItem() != i:
                     table.Focus(i)
+
+    def _profile_metrics(
+        self,
+        table: wx.ListCtrl,
+        i: int,
+        item: TransferProfile,
+        run: TransferRun | None,
+    ) -> None:
+        """Refresh schedule/progress cells without rebuilding native rows or focus."""
+        schedule = next(
+            (s for s in self.schedules if s.schedule_id == item.profile_id),
+            None,
+        )
+        schedule_text = (
+            schedule_state_text(schedule.state, self._)
+            if schedule
+            else self._("Disabled")
+        )
+        if table.GetItemText(i, 7) != schedule_text:
+            table.SetItem(i, 7, schedule_text)
+        for column, metric in enumerate(("bytes", "total", "speed", "eta"), 3):
+            value = (
+                getattr(run.metrics, metric)
+                if run
+                and not (
+                    run.preview
+                    and run.profile.kind == TransferKind.BISYNC
+                    and metric != "total"
+                )
+                else None
+            )
+            display = (
+                self._("Unknown")
+                if value is None
+                else byte_size(value, self.translation.language, self.size_unit)
+                if metric != "eta"
+                else format_decimal(value, locale=self.translation.language)
+            )
+            if metric == "speed" and value is not None:
+                display = self._("%(size)s/s") % {"size": display}
+            if table.GetItemText(i, column) != display:
+                table.SetItem(i, column, display)

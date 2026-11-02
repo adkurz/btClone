@@ -33,6 +33,7 @@ from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.transfer_arguments import arguments as arguments
 from btclone.infrastructure.transfer_diagnostics import retain, retain_unstructured
 from btclone.infrastructure.transfer_local import validate_trees
 
@@ -62,73 +63,6 @@ def metrics(raw: dict[str, Any]) -> TransferMetrics:
         deletes=number("deletes"),
         retries=number("retryError"),
     )
-
-
-def arguments(
-    run: TransferRun,
-    source: str,
-    destination: str,
-    backup: str,
-    *,
-    source_backup: str = "",
-) -> list[str]:
-    """Only typed options; never accept a user-supplied command or backend override."""
-    p = run.profile
-    result = [
-        p.kind.value,
-        source,
-        destination,
-        "--use-json-log",
-        "--stats",
-        "1s",
-        "--stats-log-level",
-        "NOTICE",
-        "--log-level",
-        "NOTICE",
-    ]
-    if p.kind == TransferKind.BISYNC:
-        result += p.bisync.arguments()
-        if run.bisync_resync:
-            result.append("--resync")
-            if run.bisync_resync != "default":
-                result += ["--resync-mode", run.bisync_resync]
-        if source_backup:
-            result += ["--backup-dir1", source_backup.rstrip("/\\") + "/" + run.run_id]
-    else:
-        result += ["--combined", "-", "--retries", "1"]
-    # High-level replay duplicates combined reports and would bypass fresh review.
-    # All tuning options are omitted unless the user explicitly saved a value.
-    for flag, value in (("--transfers", p.transfers), ("--checkers", p.checkers)):
-        if value is not None:
-            result += [flag, str(value)]
-    if p.kind == TransferKind.MOVE:
-        # Whole-directory server moves bypass per-file combined reports. Keep
-        # both preview and execution on rclone's observable per-file path.
-        result += ["--disable", "DirMove"]
-    if run.preview:
-        result.append("--dry-run")
-    if run.additions_only:
-        # Skip observed existing files; exclusive destination access is required.
-        result.append("--ignore-existing")
-    if p.kind == TransferKind.SYNC and not run.preview and p.max_delete is not None:
-        result += ["--max-delete", str(p.max_delete)]
-    if p.bandwidth is not None:
-        result += ["--bwlimit", str(p.bandwidth) + "B"]
-    if p.checksum:
-        result.append("--checksum")
-    else:
-        # A saved false remains false even if a future rclone changes its default.
-        result.append("--checksum=false")
-    if backup:
-        # A distinct directory for every actual run retains previous versions.
-        result += [
-            "--backup-dir2" if p.kind == TransferKind.BISYNC else "--backup-dir",
-            backup.rstrip("/\\") + "/" + run.run_id,
-        ]
-    for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
-        for pattern in patterns:
-            result += [flag, pattern]
-    return result
 
 
 class TransferProcess:
@@ -263,85 +197,87 @@ class TransferProcess:
                     # Continue draining while the worker stops the owned child.
                     continue
                 with self.lock:
-                    if report and self.run.profile.kind == TransferKind.BISYNC:
-                        # Bisync has no stdout report. Drain unexpected output
-                        # without interpreting it as one-way comparison evidence.
-                        if line.strip():
-                            self.issue = Issue.TRANSFER_FAILED
-                    elif report:
-                        key = {
-                            b"+ ": "added",
-                            b"* ": "changed",
-                            b"- ": "removed",
-                            b"= ": "matched",
-                            b"! ": "report_errors",
-                        }.get(line[:2])
-                        if key is None:
-                            self.issue = Issue.TRANSFER_FAILED
-                        else:
-                            self.run = replace(
-                                self.run,
-                                **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
-                            )
-                            if isinstance(self.catalog, PreviewCatalog):
-                                try:
-                                    file_report(
-                                        self.catalog, self.run.profile.kind, line
-                                    )
-                                except ValueError, OperationError:
-                                    self.catalog.failed = True
-                                    self.issue = Issue.OUTPUT_LIMIT
+                    if report:
+                        self._read_report(line)
                     else:
-                        try:
-                            raw = json.loads(line)
-                            if (
-                                self.run.profile.kind == TransferKind.BISYNC
-                                and not isinstance(raw, dict)
-                            ):
-                                self.issue = Issue.TRANSFER_FAILED
-                            if isinstance(raw, dict) and isinstance(
-                                cast(dict[str, Any], raw).get("stats"), dict
-                            ):
-                                self.run = replace(
-                                    self.run,
-                                    metrics=metrics(cast(dict[str, Any], raw)["stats"]),
-                                )
-                            if isinstance(raw, dict):
-                                entry = cast(dict[str, Any], raw)
-                                if isinstance(self.catalog, BisyncPreview):
-                                    self.catalog.add(entry)
-                                elif self.catalog:
-                                    try:
-                                        directory_report(
-                                            self.catalog, self.run.profile.kind, entry
-                                        )
-                                    except ValueError, OperationError:
-                                        self.catalog.failed = True
-                                        self.issue = Issue.OUTPUT_LIMIT
-                                message = entry.get("msg")
-                                if entry.get("level") in (
-                                    "error",
-                                    "fatal",
-                                    "critical",
-                                    "alert",
-                                    "emergency",
-                                ) and isinstance(message, str):
-                                    obj = entry.get("object", "")
-                                    self.run = retain(
-                                        self.run,
-                                        message,
-                                        obj if isinstance(obj, str) else "",
-                                    )
-                        except ValueError, TypeError, OverflowError, RecursionError:
-                            if self.run.profile.kind == TransferKind.BISYNC:
-                                self.issue = Issue.TRANSFER_FAILED
-                            # Early startup failures can precede JSON logging.
-                            # Apply the same redaction; never store raw stderr.
-                            self.run = retain_unstructured(
-                                self.run, line.decode("utf-8", "replace")
-                            )
+                        self._read_log(line)
         except OSError:
             self.issue = Issue.TRANSFER_FAILED
+
+    def _read_report(self, line: bytes) -> None:
+        """Consume a bounded combined-report line under the caller's run lock."""
+        if self.run.profile.kind == TransferKind.BISYNC:
+            # Bisync has no stdout report. Drain unexpected output
+            # without interpreting it as one-way comparison evidence.
+            if line.strip():
+                self.issue = Issue.TRANSFER_FAILED
+        else:
+            key = {
+                b"+ ": "added",
+                b"* ": "changed",
+                b"- ": "removed",
+                b"= ": "matched",
+                b"! ": "report_errors",
+            }.get(line[:2])
+            if key is None:
+                self.issue = Issue.TRANSFER_FAILED
+            else:
+                self.run = replace(
+                    self.run,
+                    **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
+                )
+                if isinstance(self.catalog, PreviewCatalog):
+                    try:
+                        file_report(self.catalog, self.run.profile.kind, line)
+                    except ValueError, OperationError:
+                        self.catalog.failed = True
+                        self.issue = Issue.OUTPUT_LIMIT
+
+    def _read_log(self, line: bytes) -> None:
+        """Consume bounded JSON diagnostics under the same lock as run counters."""
+        try:
+            raw = json.loads(line)
+            if self.run.profile.kind == TransferKind.BISYNC and not isinstance(
+                raw, dict
+            ):
+                self.issue = Issue.TRANSFER_FAILED
+            if isinstance(raw, dict) and isinstance(
+                cast(dict[str, Any], raw).get("stats"), dict
+            ):
+                self.run = replace(
+                    self.run,
+                    metrics=metrics(cast(dict[str, Any], raw)["stats"]),
+                )
+            if isinstance(raw, dict):
+                entry = cast(dict[str, Any], raw)
+                if isinstance(self.catalog, BisyncPreview):
+                    self.catalog.add(entry)
+                elif self.catalog:
+                    try:
+                        directory_report(self.catalog, self.run.profile.kind, entry)
+                    except ValueError, OperationError:
+                        self.catalog.failed = True
+                        self.issue = Issue.OUTPUT_LIMIT
+                message = entry.get("msg")
+                if entry.get("level") in (
+                    "error",
+                    "fatal",
+                    "critical",
+                    "alert",
+                    "emergency",
+                ) and isinstance(message, str):
+                    obj = entry.get("object", "")
+                    self.run = retain(
+                        self.run,
+                        message,
+                        obj if isinstance(obj, str) else "",
+                    )
+        except ValueError, TypeError, OverflowError, RecursionError:
+            if self.run.profile.kind == TransferKind.BISYNC:
+                self.issue = Issue.TRANSFER_FAILED
+            # Early startup failures can precede JSON logging.
+            # Apply the same redaction; never store raw stderr.
+            self.run = retain_unstructured(self.run, line.decode("utf-8", "replace"))
 
     def request_cancel(self) -> None:
         if self.process is not None and self.process.poll() is None:
