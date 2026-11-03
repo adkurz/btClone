@@ -1,5 +1,38 @@
 # Verification
 
+## Localized shortcut test correction — 2026-11-03
+
+The reported `Appearance.SYSTEM == 'CTRL+SHIFT+ALT+PAGEDOWN'` failure was
+reproduced in both English and German (two failures in 1.59 seconds). It was
+a stale test assertion: adding appearance made `PreferencesDialog.values()[-1]`
+refer to the design setting. Production save already unpacks all six fields
+correctly. Both shortcut draft assertions now unpack the complete tuple and
+check the canonical shortcut and default appearance separately. Registration,
+SQLite persistence, reopen, default/cancel and focus assertions remain intact.
+
+Executed locally:
+
+```powershell
+uv run --locked pytest -q --no-cov tests/test_hotkeys_native.py::test_localized_input_apply_registration_and_reopen --tb=short
+uv run --locked python scripts/check.py --quick --tests tests/test_hotkeys_native.py tests/test_preferences_native.py
+git diff --check
+```
+
+The first command reproduced the original defect before correction. After the
+fix, the combined quick gate passed **2,513 quick tests** (42.86 seconds) and
+**36 EN/DE native tests** (25.98 seconds), with no failures or skips. Ruff
+lint/format, strict mypy (104 files), policy checks, catalog validation/compilation
+(869 German messages) and Bandit passed. No production behavior, credential
+policy, native accessibility rules or runtime translations changed.
+
+Native tests still require a quiet interactive desktop; serial execution does
+not isolate physical input or application switching. Use the existing quick
+command without native selections during concurrent PC use; see
+[test performance](TEST_PERFORMANCE.md#running-the-checks). Do not classify an
+assertion failure as desktop interference without diagnosis. Full coverage,
+dependency audit, fresh packaging and physical NVDA/JAWS acceptance were not
+rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## mypy migration — 2026-11-03
 
 Current type checking uses locked mypy 2.4.1, replacing Pyright and its Node.js

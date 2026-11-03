@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-03 — Correct localized shortcut draft assertions
+
+- Read the shortcut and appearance as separate preferences in the EN/DE native
+  apply/reopen regression. The added appearance value had made the test's last
+  tuple element refer to the design setting instead of the shortcut.
+- Retain registration, persistence, default/cancel and focus checks. Document
+  the quiet interactive desktop requirement for native tests and the existing
+  quick workflow for concurrent PC use.
+
 ## 2026-11-03 — Replace Pyright with strict mypy
 
 - Replace the Pyright development dependency and Node.js wheel with locked mypy

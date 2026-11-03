@@ -1,5 +1,17 @@
 # Phase status
 
+## Localized shortcut test correction — 2026-11-03
+
+Corrected two stale draft assertions in the EN/DE native shortcut test: the
+last preference is now appearance, while production save already handles the
+shortcut correctly. The quick gate passed **2,513 quick tests** and **36 selected
+native tests**, including registration, persistence, reopen and focus checks.
+Static, policy, catalog and Bandit checks passed; no production/security/UI or
+runtime translation changes. Documented the quiet interactive desktop requirement
+for native tests. See [verification](TESTING.md#localized-shortcut-test-correction--2026-11-03).
+Full coverage, dependency audit, packaging and physical NVDA/JAWS acceptance were
+not rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Strict mypy migration — 2026-11-03
 
 The user-requested mypy migration supersedes the Node.js provisioning change

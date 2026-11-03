@@ -36,6 +36,17 @@ files/node IDs run additionally, including their integration/native cases. Both
 invocations preserve existing full coverage evidence. Selected files can overlap
 the quick group; counts from the two invocations are not distinct test totals.
 
+Use the quick command without `--tests` while working in other applications.
+Native focus/keyboard tests need an unlocked, otherwise unused interactive
+Windows desktop. Serial execution prevents tests from competing with each other;
+it does not isolate them from physical input, switching applications, locking
+the session or other windows. Posted keys target owned test windows and synthetic
+modifiers are scoped to the test thread, but native focus still belongs to the
+shared desktop. Run the full gate and selected native cases during a quiet
+desktop session, or in a dedicated interactive test environment. Do not dismiss
+a failure as interference without inspecting its assertion; preserve strict focus
+checks and report an interrupted/interfered run separately from passed evidence.
+
 For a standalone timing or coverage investigation:
 
 ```powershell

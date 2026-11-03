@@ -11,7 +11,7 @@ from test_preferences_native import click, modal
 from test_preferences_native import owner as owner
 
 from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY, Hotkey
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Appearance, Issue, Language, OperationError
 from btclone.infrastructure.hotkeys import WindowHotkey
 from btclone.ui.hotkey_text import HotkeyText
 
@@ -224,7 +224,9 @@ def test_localized_input_apply_registration_and_reopen(app, owner, language):
         assert view.hotkey.text.GetValue() == default
         assert not view.apply.IsEnabled()
         view.hotkey.text.SetValue(displayed.lower())
-        assert view.values()[-1] == candidate
+        _, _, _, _, hotkey, appearance = view.values()
+        assert hotkey == candidate
+        assert appearance == Appearance.SYSTEM
         click(view.apply)
         yield lambda: not view.pending
         assert not view.apply.IsEnabled()
@@ -242,7 +244,9 @@ def test_localized_input_apply_registration_and_reopen(app, owner, language):
         view.show_shortcuts()
         click(view.hotkey.default)
         assert view.hotkey.text.GetValue() == default
-        assert view.values()[-1] == DEFAULT_TOGGLE_HOTKEY
+        _, _, _, _, hotkey, appearance = view.values()
+        assert hotkey == DEFAULT_TOGGLE_HOTKEY
+        assert appearance == Appearance.SYSTEM
         click(view.cancel)
         yield lambda: True
 
