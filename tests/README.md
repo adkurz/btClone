@@ -9,6 +9,17 @@ Mocks/fakes are restricted to negative-path test fixtures. Tests never use
 production rclone configs, credential entries or cloud accounts. Screen-reader
 and clean-machine acceptance are separate from automated native tests.
 
+## Native configuration matrices
+
+`native_mount_helpers.MOUNT_CASES` retains all six source/protection pairs for
+baseline mount/transfer workflows and configuration-specific safety regressions.
+`UI_CASES` uses default-discovered plaintext and explicitly selected encrypted
+configurations for source-independent draft/cancel/focus, worker polling,
+Activity delivery, stopped-profile editing and concurrent-transfer consent tests.
+Both use real services and English UI. Do not reduce source-change, credential,
+recovery or other source/protection-dependent matrices to this UI selection.
+See [scope and verification](../docs/TESTING.md#representative-native-ui-matrices--2026-11-03).
+
 ## Packaging migration coverage
 
 `test_package.py` rejects missing Onedir/native/catalog resources, unexpected

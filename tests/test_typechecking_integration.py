@@ -52,26 +52,12 @@ def test_real_checker_accepts_python315_windows_and_local_stubs(tmp_path):
     assert "Success" in result.stdout
 
 
-@pytest.mark.parametrize(
-    "source, error_code",
-    [
-        ("def untyped(value):\n    return value\n", "no-untyped-def"),
-        ("def wrong() -> int:\n    return 'text'\n", "return-value"),
-        (
-            "from typing import Any\n"
-            "def unsafe(value: Any) -> int:\n    return value\n",
-            "no-any-return",
-        ),
-        (
-            "import win32file\n"
-            "def wrong_attributes() -> None:\n"
-            "    win32file.CreateDirectory('unused', 1)\n",
-            "arg-type",
-        ),
-    ],
-    ids=["missing-annotation", "wrong-return", "any-return", "windows-stub"],
-)
-def test_real_checker_rejects_invalid_contracts(tmp_path, source, error_code):
-    result = check_sample(tmp_path, source)
+def test_real_checker_rejects_invalid_local_windows_stub_arguments(tmp_path):
+    result = check_sample(
+        tmp_path,
+        "import win32file\n"
+        "def wrong_attributes() -> None:\n"
+        "    win32file.CreateDirectory('unused', 1)\n",
+    )
     assert result.returncode == 1, result.stdout + result.stderr
-    assert f"[{error_code}]" in result.stdout
+    assert "[arg-type]" in result.stdout

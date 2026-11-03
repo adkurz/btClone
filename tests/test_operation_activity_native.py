@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import wx
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
@@ -21,7 +21,7 @@ from btclone.ui.messages import issue_text
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_real_transfer_save_delivers_success_and_retains_pending_activity(
     native_mount, monkeypatch
 ):

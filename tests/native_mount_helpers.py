@@ -45,6 +45,14 @@ MOUNT_CASES = (
     ),
 )
 
+# Source-independent UI mechanics need real plaintext and encrypted services,
+# not every source/protection combination. Keep discovery and explicit-path use
+# represented here; MOUNT_CASES remains the full mount/transfer safety matrix.
+UI_CASES = (
+    (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
+    (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED, Language.ENGLISH),
+)
+
 
 @dataclass
 class NativeMount:

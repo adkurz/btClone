@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 import wx
 from native_focus_helpers import focus_state
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_live_configuration import token as oauth_token
 from test_native import pump
@@ -27,6 +27,8 @@ def test_native_mount_matrix_preserves_source_protection_pairs_in_english():
         product(ConfigSourceMode, ConfigProtectionMode)
     )
     assert {language for _, _, language in MOUNT_CASES} == {Language.ENGLISH}
+    assert set(UI_CASES) < set(MOUNT_CASES)
+    assert {mode for _, mode, _ in UI_CASES} == set(ConfigProtectionMode)
 
 
 @pytest.mark.native

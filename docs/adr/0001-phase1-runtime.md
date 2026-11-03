@@ -77,10 +77,12 @@ See [upstream external-program guidance](https://pyinstaller.org/en/stable/commo
 The user requested replacing Pyright and its Node.js dependency with mypy.
 Use locked mypy 2.4.1 with `strict = true`, Python 3.15, Windows and the existing
 local pywin32 stubs. Keep the same domain/application/infrastructure scope in
-both quick and full local gates. Check invalid annotations, return types and
-Windows calls with real mypy subprocess regressions. Do not suppress error
-classes or ignore imports to make the migration pass. Historical Pyright results
-remain dated evidence; current verification uses mypy. See
+both quick and full local gates. Real mypy subprocess regressions verify target
+configuration and local Windows stub acceptance/rejection. Following the user's
+test review, omit regressions for upstream mypy's standard annotation and return
+type diagnostics. Strict checking of production code remains unchanged. Do not
+suppress error classes or ignore imports to make the migration pass. Historical
+Pyright results remain dated evidence; current verification uses mypy. See
 [verification](../TESTING.md#mypy-migration--2026-11-03).
 
 ## Alternatives and consequences

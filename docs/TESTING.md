@@ -1,5 +1,99 @@
 # Verification
 
+## Focused type-checker regressions — 2026-11-03
+
+Remove three subprocess cases for upstream mypy's standard missing-annotation,
+invalid-return and Any-return diagnostics. The two remaining real subprocess
+tests verify the project's Python/Windows target and local Windows stub
+acceptance/rejection from another working directory. Strict production mypy
+configuration and the quick/full gate failure-propagation tests are unchanged.
+The earlier migration report below retains its historical five-case scope.
+No production, security, accessibility or runtime localization behavior changes.
+
+Verification command:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked python scripts/check.py --quick --tests tests/test_typechecking_integration.py
+git diff --check
+```
+
+Executed with locked Python 3.15.2: **2,553 quick tests passed in 46.69 seconds**
+and **both remaining checker integration tests passed in 1.57 seconds**. Ruff
+lint/format, strict mypy (104 source files), rclone policy, catalog validation/
+compilation and Bandit (zero medium/high findings) passed. Evidence:
+`target/checks/34c23d3410cc4b0c91c43c62709397e7/`.
+The initial sandboxed attempt stopped at an unchanged hardlink test with Windows
+access denied (155 tests passed before that failure); the complete rerun above
+used the normal local Windows environment outside the sandbox. No assertions or
+security checks were weakened. Full release coverage/dependency audit, native UI,
+packaging and physical screen-reader acceptance were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
+## Representative native UI matrices — 2026-11-03
+
+Source-independent UI mechanics now use `native_mount_helpers.UI_CASES`:
+default-discovered plaintext and explicitly selected encrypted configurations.
+The two transfer-save workflows, Activity logging failure delivery, stopped-mount
+editing, live-mount transfer consent and slow background polling retain every
+assertion. Polling still covers both completion and cancellation. These six
+functions collect 14 cases instead of 42; the native inventory is 513 instead
+of 541. This changes repetition, not UI behavior or assertion deadlines.
+
+The full six-pair `MOUNT_CASES` remains in native mount and transfer baseline
+workflows. Configuration-change, credential, recovery, restart and other
+source/protection-specific matrices remain unchanged. Real non-native
+`test_real_transfer_matrix` covers profile persistence, alias upload/download,
+preview/confirmed execution and unchanged configuration bytes in every pair;
+linked-path and configuration-update integration matrices also remain intact.
+No source/protection pair is removed from the suite. German and other catalog
+checks, native keyboard/focus assertions and the credential policy are unchanged.
+Earlier intermittent native-suite failures remain unresolved; reducing repetition
+does not explain their triggers.
+
+Executed with locked Python 3.15.2/wxPython 4.3.2:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked pytest --collect-only -q -m native
+uv run --locked python scripts/check.py --quick --tests `
+  tests/test_background_polling_native.py tests/test_operation_activity_native.py `
+  tests/test_mount_edit_native.py tests/test_transfer_mounts_native.py `
+  tests/test_transfer_save_native.py tests/test_mount_native.py `
+  tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history `
+  tests/test_transfers_integration.py::test_real_transfer_matrix `
+  tests/test_transfer_links_integration.py::test_junctions_block_save_existing_preview_and_late_execution
+uv run --locked python scripts/test_runner.py --keep-going `
+  --report-dir target/native-ui-matrix-validation --tests `
+  tests/test_background_polling_native.py tests/test_operation_activity_native.py `
+  tests/test_mount_edit_native.py tests/test_transfer_mounts_native.py `
+  tests/test_transfer_save_native.py tests/test_mount_native.py `
+  tests/test_transfers_native.py::test_native_real_transfer_profile_preview_confirm_cancel_and_history
+uv run --locked bandit -r src -ll
+git diff --check
+```
+
+Collection confirmed **513 native / 3,768 total cases**. Ruff lint/format,
+strict mypy (104 source files), rclone policy, validation/compilation of 869 German
+messages and **2,553 quick tests in 53.50 seconds** passed. The two unchanged
+non-native integration matrices passed **12 cases in 183.77 seconds**, covering
+all six pairs. Bandit passed separately with zero medium/high findings.
+
+The initial sandboxed attempt stopped at an unchanged hardlink test because
+Windows denied link creation; the real Windows runs above used the normal local
+desktop outside the sandbox. The first combined focused run stopped after one
+native pass and one focus failure in
+`test_slow_mount_checks_allow_transfer_completion_and_cancel[False-explicit_path-encrypted-en]`:
+wx reported no focused control after completion. The assertions and deadlines
+were unchanged. The subsequent complete serial selection passed **27 cases
+(26 native plus the matrix-policy check) in 708.96 seconds**, without skips.
+The focus failure's trigger remains unknown; this is not a production fix or an
+uninterrupted pass of the first combined command.
+Evidence: `target/checks/0a4388a941cd48c48193aab4c21269ee/` and
+`target/native-ui-matrix-validation/`. Full release coverage, dependency audit,
+packaging and physical NVDA/JAWS acceptance were not rerun; Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Automatic catalog test discovery — 2026-11-03
 
 `scripts/translations.py` discovers every

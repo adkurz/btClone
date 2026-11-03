@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import pytest
 import wx
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 from test_phase7_mounts import idle
@@ -23,7 +23,7 @@ from btclone.ui.mount_form import MountForm
     "source,mode,language",
     [
         pytest.param(source, mode, language, id=f"{source}-{mode}-{language}")
-        for source, mode, language in MOUNT_CASES
+        for source, mode, language in UI_CASES
     ],
 )
 def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monkeypatch):

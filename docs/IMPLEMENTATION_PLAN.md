@@ -8,7 +8,11 @@ and configuration mutexes use btClone; see [identity verification](RENAME_VALIDA
 **Document status:** implementation specification / authoritative project roadmap  
 **Automated test language revision (2026-11-03):** native UI and packaged workflow
 tests run in English only. Retain all configuration-source/protection and
-behavioral cases in English. German catalog, translation, fallback and
+behavioral cases in English. Source-independent native UI mechanics may use
+representative plaintext/encrypted cases while baseline native mount/transfer
+workflows and source/protection safety integration tests retain all six pairs;
+see [the test scope](TESTING.md#representative-native-ui-matrices--2026-11-03).
+German catalog, translation, fallback and
 locale-formatting tests remain required. This supersedes earlier requirements
 for automated English/German native runs; dated evidence remains historical.
 Catalog validation and non-native localized text/formatting tests automatically

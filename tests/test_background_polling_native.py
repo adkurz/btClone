@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 import wx
 from native_focus_helpers import focus_state
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 from test_transfers_integration import wait
@@ -22,7 +22,7 @@ from btclone.ui.transfer_controller import TransferController
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 @pytest.mark.parametrize("cancelled", [False, True])
 def test_slow_mount_checks_allow_transfer_completion_and_cancel(
     native_mount, monkeypatch, cancelled

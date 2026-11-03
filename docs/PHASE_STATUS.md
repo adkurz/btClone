@@ -1,5 +1,33 @@
 # Phase status
 
+## Focused type-checker regressions — 2026-11-03
+
+Remove three redundant upstream mypy diagnostic cases; keep both project-specific
+real checker tests and quality-gate failure propagation. Strict production type
+checking, security, accessibility and localization are unchanged. See
+[verification](TESTING.md#focused-type-checker-regressions--2026-11-03).
+The quick gate passed 2,553 tests and both remaining checker integration tests;
+Ruff, strict mypy, policy, catalog and Bandit checks passed. Full release,
+native/package and physical accessibility acceptance were not rerun.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
+## Representative native UI matrices — 2026-11-03
+
+Six source-independent UI workflows retain their assertions with representative
+plaintext/encrypted configurations (42 cases reduced to 14). Native collection
+is 513 cases; baseline native mount/transfer and configuration-specific safety
+tests retain all six source/protection pairs. Production behavior, accessibility
+assertions, runtime translations and security policy are unchanged. See
+[scope and verification](TESTING.md#representative-native-ui-matrices--2026-11-03).
+Verification passed 2,553 quick tests, 12 real non-native integration cases and
+a separate complete serial selection of 27 cases (26 native plus the matrix
+policy check). Ruff, strict mypy, policy, catalog and Bandit checks passed.
+The first combined selection encountered a focus failure that did not recur in
+the unchanged serial rerun; its trigger remains unknown. No uninterrupted pass
+of that first command or full release gate is claimed. Phase 10 remains
+**Implementation complete — acceptance pending**; packaging and physical
+screen-reader acceptance remain separate.
+
 ## Automatic catalog test discovery — 2026-11-03
 
 All PO catalogs automatically join validation/update/compilation and the

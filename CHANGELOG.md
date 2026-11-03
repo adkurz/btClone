@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-03 — Remove redundant upstream mypy regression tests
+
+- Remove three subprocess cases that retested mypy's standard missing-annotation,
+  invalid-return and Any-return diagnostics. Keep real checks of the project's
+  Python/Windows target, local Windows stubs and quality-gate failure handling.
+- Strict production type checking and application behavior are unchanged.
+
+## 2026-11-03 — Reduce repeated native UI configuration variants
+
+- Run six source-independent native workflows with representative plaintext and
+  encrypted configurations, reducing their cases from 42 to 14 while retaining
+  every assertion, cancellation/completion branch and real service call.
+- Keep all six source/protection pairs in baseline native mount/transfer flows
+  and configuration-specific safety integration tests. Application behavior,
+  accessibility checks and runtime translations are unchanged.
+
 ## 2026-11-03 — Discover all catalogs in localization tests
 
 - Discover every application PO catalog for validation, update, compilation and

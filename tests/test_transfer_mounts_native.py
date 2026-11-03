@@ -9,7 +9,7 @@ from uuid import uuid4
 import pytest
 import wx
 from native_focus_helpers import focus_state
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
@@ -22,7 +22,7 @@ from btclone.ui.transfer_controller import TransferController
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
     native_mount, monkeypatch
 ):

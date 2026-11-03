@@ -7,7 +7,7 @@ import pytest
 import win32con
 import wx
 from native_keyboard_helpers import keyboard_modifiers, post_key
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 from transfer_link_helpers import junction
@@ -31,7 +31,7 @@ def click(dialog, identity):
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkeypatch):
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
@@ -237,7 +237,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_native_remote_slash_paths_save_without_backup(native_mount):
     """Reproduce the reported draft using real aliases to disposable directories."""
     state = native_mount
