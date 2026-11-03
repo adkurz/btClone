@@ -1,4 +1,4 @@
-"""Native mount context menus expose only applicable operations in both languages."""
+"""Native mount context menus expose only applicable operations in English."""
 
 from dataclasses import replace
 from logging import Logger
@@ -41,7 +41,7 @@ def app():
     application.Destroy()
 
 
-@pytest.fixture(params=[Language.ENGLISH, Language.GERMAN])
+@pytest.fixture(params=[Language.ENGLISH])
 def menu_ui(app, request, monkeypatch):
     frame = MainFrame(Translation(request.param), request.param)
     profile = MountProfile(*(str(uuid4()) for _ in range(3)), "fixture")
@@ -212,15 +212,9 @@ def test_context_actions_follow_runtime_availability(
     for identity, available in actual.items():
         assert owner.frame.GetMenuBar().IsEnabled(identity) == available
     assert all(label for _, _, label in captured)
-    expected = (
-        {"edit": "&Bearbeiten...", "delete": "Ent&fernen..."}
-        if owner.frame.translation.language == "de"
-        else {"edit": "&Edit...", "delete": "&Remove..."}
-    )
+    expected = {"edit": "&Edit...", "delete": "&Remove..."}
     labels = {identity: label for identity, _, label in captured}
-    start_caption = (
-        "&Einhängen" if owner.frame.translation.language == "de" else "&Mount"
-    )
+    start_caption = "&Mount"
     start_id = actions["mount_start"]
     menu_bar = owner.frame.GetMenuBar()
     assert menu_bar.FindItemById(start_id).GetItemLabel() == start_caption
@@ -359,11 +353,7 @@ def test_add_remains_visible_with_shared_caption_and_availability(
     ui.context(wx.ContextMenuEvent())
     identity = owner.frame.actions["mount_create"]
     item = next(item for item in captured if item[0] == identity)
-    expected_caption = (
-        "Einbindung &hinzufügen...\tCtrl+M"
-        if owner.frame.translation.language == "de"
-        else "&Add mount...\tCtrl+M"
-    )
+    expected_caption = "&Add mount...\tCtrl+M"
     assert item == (identity, state in {"ready", "winfsp"}, expected_caption)
     main_item = owner.frame.GetMenuBar().FindItemById(identity)
     assert (main_item.IsEnabled(), main_item.GetItemLabel()) == item[1:]

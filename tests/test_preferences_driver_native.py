@@ -18,7 +18,7 @@ from btclone.domain.models import Language
 pytestmark = pytest.mark.native
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_driver_waits_for_delayed_modal_open(app, owner):
     view = owner.frame.preferences_window
     ready, observed = [], []
@@ -45,7 +45,7 @@ def test_driver_waits_for_delayed_modal_open(app, owner):
         fallback.Stop()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_timeout_reports_wait_and_closes_suspended_modifier_scope(
     app, owner, monkeypatch
 ):

@@ -67,7 +67,7 @@ def click(button):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("result", [wx.ID_OK, wx.ID_CANCEL])
 def test_connection_type_picker_wording_and_selection(
     app, monkeypatch, language, result
@@ -90,11 +90,7 @@ def test_connection_type_picker_wording_and_selection(
     monkeypatch.setattr(workflow, "form", opened.append)
 
     def choose(dialog):
-        assert dialog.GetTitle() == (
-            "Verbindungstyp wählen"
-            if language == Language.GERMAN
-            else "Choose remote type"
-        )
+        assert dialog.GetTitle() == ("Choose remote type")
         labels = [
             child.GetLabel()
             for child in dialog.GetChildren()
@@ -127,16 +123,14 @@ def test_connection_type_picker_wording_and_selection(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
     parent = wx.Frame(None)
     form = RemoteForm(parent, editor(), Translation(language).gettext)
     try:
         form.Show()
         app.Yield()
-        assert form.GetTitle() == (
-            "Verbindung hinzufügen" if language == Language.GERMAN else "Add remote"
-        )
+        assert form.GetTitle() == ("Add remote")
         assert form.step == 0 and not form.back.IsEnabled()
         assert form.pages[0].IsShown() and not form.pages[1].IsShown()
         click(form.next)
@@ -153,9 +147,7 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
         form.inputs["pass", ""].control.ChangeValue("test-secret-do-not-display")
         click(form.next)
         assert form.step == 2 and not form.error.IsShown()
-        assert form.next.GetLabel() == (
-            "Verbindung &speichern" if language == Language.GERMAN else "&Save remote"
-        )
+        assert form.next.GetLabel() == ("&Save remote")
         assert "test-secret" not in form.review.GetValue()
         assert "https://" not in form.review.GetValue()
         click(form.back)
@@ -239,7 +231,7 @@ def test_advanced_invalid_value_and_cancel(app):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("editing", [False, True])
 def test_native_advanced_checkbox_visibility_and_retained_input(app, language, editing):
     parent = wx.Frame(None)
@@ -252,11 +244,7 @@ def test_native_advanced_checkbox_visibility_and_retained_input(app, language, e
         app.Yield()
         checkbox = form.advanced
         assert isinstance(checkbox, wx.CheckBox)
-        assert checkbox.GetLabel() == (
-            "Erweiterte Einstellungen anzeigen"
-            if language == Language.GERMAN
-            else "Schow advanced settings"
-        )
+        assert checkbox.GetLabel() == ("Schow advanced settings")
         # Check the actual Windows control, rather than only the Python wrapper.
         assert win32gui.GetClassName(checkbox.GetHandle()) == "Button"
         assert (

@@ -22,7 +22,7 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "present,saved",
     [

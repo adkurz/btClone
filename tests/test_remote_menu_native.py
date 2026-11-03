@@ -29,7 +29,7 @@ def app():
     application.Destroy()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "state", ["writable", "read_only", "unavailable", "busy", "closing"]
 )
@@ -49,33 +49,18 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
     )
     frame.remotes.table.Select(0)
     controller.enable()
-    expected = (
-        [
-            "&Add...\tCtrl+N",
-            "&Edit...\tCtrl+E",
-            "&Test...",
-            "Authori&ze again...",
-            "Dependent re&motes...",
-            "D&uplicate...",
-            "Re&name...\tF2",
-            "&Remove...",
-            "&Details...",
-            "Re&load remotes",
-        ]
-        if language == Language.ENGLISH
-        else [
-            "Verbindung &Hinzufügen...\tCtrl+N",
-            "&Bearbeiten...\tCtrl+E",
-            "&Testen...",
-            "Erneut &autorisieren...",
-            "Abhängige &Verbindungen...",
-            "&Duplizieren...",
-            "&Umbenennen...\tF2",
-            "Ent&fernen...",
-            "Detai&ls...",
-            "Verbindungen &neu laden",
-        ]
-    )
+    expected = [
+        "&Add...\tCtrl+N",
+        "&Edit...\tCtrl+E",
+        "&Test...",
+        "Authori&ze again...",
+        "Dependent re&motes...",
+        "D&uplicate...",
+        "Re&name...\tF2",
+        "&Remove...",
+        "&Details...",
+        "Re&load remotes",
+    ]
     enabled = {
         "writable": [True] * 10,
         "read_only": [False, False, True, False, True, False, False, False, True, True],
@@ -149,7 +134,7 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "state",
     ["writable", "read_only", "unavailable", "unselected", "busy", "closing", "editor"],
@@ -243,7 +228,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "modifiers",
     [

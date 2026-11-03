@@ -1,4 +1,4 @@
-"""Native EN/DE transfer endpoint selection and local picker availability."""
+"""Native English transfer endpoint selection and local picker availability."""
 
 from dataclasses import replace
 
@@ -12,7 +12,7 @@ from btclone.ui.transfers_panel import profile_text
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_new_transfer_profiles_show_changed_upstream_defaults(
     language, rclone_defaults
 ):
@@ -44,7 +44,7 @@ def test_native_new_transfer_profiles_show_changed_upstream_defaults(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("transfers,checkers", [(4, 8), (6, 12)])
 def test_native_transfer_rclone_defaults_and_saved_values(
@@ -105,7 +105,7 @@ def test_native_transfer_rclone_defaults_and_saved_values(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("saved_remote", [False, True])
 def test_native_transfer_folder_picker_tracks_location(
     language, saved_remote, monkeypatch, rclone_defaults
@@ -195,7 +195,7 @@ def test_native_transfer_folder_picker_tracks_location(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("accept", [False, True])
 def test_native_transfer_local_picker_result_and_focus(
     language, accept, monkeypatch, rclone_defaults
@@ -252,7 +252,7 @@ def test_native_transfer_local_picker_result_and_focus(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
     language, monkeypatch, rclone_defaults
 ):

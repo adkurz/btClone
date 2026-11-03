@@ -31,7 +31,7 @@ def app():
     application.Destroy()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("cancel_at", ["provider", "form"])
 @pytest.mark.parametrize(
     "origin",
@@ -158,7 +158,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("stage", ["provider", "form"])
 @pytest.mark.parametrize("unavailable", ["hidden", "disabled", "destroyed"])
 def test_closed_dialog_does_not_focus_unavailable_origin(

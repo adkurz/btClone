@@ -39,7 +39,7 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode):
     service, root = configs

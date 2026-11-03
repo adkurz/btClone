@@ -144,7 +144,7 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_status_tracks_handles_without_losing_counters_or_focus(
     workspace, language
 ):

@@ -26,7 +26,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_native_recovery_actions_are_explicit_and_restore_focus(
     configs, monkeypatch, language, mode
@@ -184,7 +184,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_native_protection_change_coordinates_live_mounts(
     configs, monkeypatch, language, mode

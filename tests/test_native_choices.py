@@ -25,7 +25,7 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("stored", [None, "other", "existing-custom"])
 def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stored):
     parent = wx.Frame(None)
@@ -81,7 +81,7 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("result", [wx.ID_OK, wx.ID_CANCEL])
 def test_custom_values_use_labelled_details_and_respect_cancel(
     app, language, result, monkeypatch

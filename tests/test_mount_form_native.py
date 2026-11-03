@@ -1,4 +1,4 @@
-"""Source-independent native mount form checks in English and German."""
+"""Source-independent native mount form checks in English."""
 
 from pprint import pformat
 from uuid import uuid4
@@ -16,7 +16,7 @@ from btclone.ui.mount_form import MountForm
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_mount_form_labels_target_modes_presets_and_modal_save(
     app, workspace, language
 ):

@@ -20,7 +20,7 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("editing", [False, True])
 def test_remote_name_focus_tab_order_and_read_only_state(app, language, editing):
     parent = wx.Frame(None)

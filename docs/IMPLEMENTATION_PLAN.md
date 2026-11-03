@@ -6,6 +6,12 @@ gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
 **Document status:** implementation specification / authoritative project roadmap  
+**Automated test language revision (2026-11-03):** native UI and packaged workflow
+tests run in English only. Retain all configuration-source/protection and
+behavioral cases in English. German catalog, translation, fallback and
+locale-formatting tests remain required. This supersedes earlier requirements
+for automated English/German native runs; dated evidence remains historical.
+
 **Bisync scope extension (2026-11-01):** explicitly authorized by the user in
 transfer profiles, using rclone defaults and the separate
 [Bisync safety specification](BISYNC.md) / [ADR 0011](adr/0011-bisync.md).

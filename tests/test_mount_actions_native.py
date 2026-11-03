@@ -23,13 +23,11 @@ from btclone.ui.mount_guidance import action_text
 pytestmark = pytest.mark.native
 
 
-@pytest.fixture(params=[Language.ENGLISH, Language.GERMAN])
+@pytest.fixture(params=[Language.ENGLISH])
 def problem_ui(request):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
-    locale = wx.Locale(
-        wx.LANGUAGE_GERMAN if request.param == Language.GERMAN else wx.LANGUAGE_ENGLISH
-    )
+    locale = wx.Locale(wx.LANGUAGE_ENGLISH)
     assert locale.IsOk()
     frame = MainFrame(Translation(request.param), request.param)
     profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Dropbox fixture")

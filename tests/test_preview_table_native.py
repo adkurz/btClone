@@ -16,7 +16,7 @@ from btclone.ui.preview_table import PreviewTable
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_size_column_uses_saved_units_and_keeps_unknowns_directories_and_focus(
     language,
 ):
@@ -50,9 +50,7 @@ def test_size_column_uses_saved_units_and_keeps_unknowns_directories_and_focus(
         table.SetFocus()
         app.Yield()
         assert table.GetColumn(0).GetText() == translation.gettext("Name")
-        assert table.GetColumn(4).GetText() == (
-            "Größe" if language == Language.GERMAN else "Size"
-        )
+        assert table.GetColumn(4).GetText() == ("Size")
         for unit, expected, zero in (
             (SizeUnit.AUTOMATIC, "1.23 MB", "0.00 KB"),
             (SizeUnit.BYTES, "1,234,567.00 Bytes", "0.00 Bytes"),
@@ -61,9 +59,6 @@ def test_size_column_uses_saved_units_and_keeps_unknowns_directories_and_focus(
             (SizeUnit.GB, "0.00 GB", "0.00 GB"),
         ):
             table.size_unit = unit
-            if language == Language.GERMAN:
-                expected = expected.translate(str.maketrans(",.", ".,"))
-                zero = zero.replace(".", ",")
             assert table.GetItemText(0, 4) == expected
             assert table.GetItemText(1, 4) == zero
             assert table.GetItemText(2, 4) == translation.gettext("Unknown")

@@ -1,4 +1,4 @@
-"""Native EN/DE property rows and selectable explanations distinguish item types."""
+"""Native English property rows and selectable explanations distinguish item types."""
 
 import pytest
 import wx
@@ -16,7 +16,7 @@ from btclone.ui.preview_text import entry_details
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_property_rows_and_details_describe_files_and_directories(app, language):
     translation = Translation(language)
     _ = translation.gettext
@@ -45,13 +45,7 @@ def test_property_rows_and_details_describe_files_and_directories(app, language)
         assert table.GetPrevSibling() == label
         assert details.GetPrevSibling() == details_label and not details.IsEditable()
         assert (
-            table.GetItemText(0, 2)
-            == table.GetItemText(1, 2)
-            == (
-                "Eigenschaften aktualisieren"
-                if language == Language.GERMAN
-                else "Update properties"
-            )
+            table.GetItemText(0, 2) == table.GetItemText(1, 2) == ("Update properties")
         )
         assert table.GetItemText(0, 3) == _("File")
         assert table.GetItemText(1, 3) == _("Directory")

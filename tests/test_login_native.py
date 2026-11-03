@@ -29,7 +29,7 @@ from btclone.ui.frame import MainFrame
 @pytest.mark.parametrize(
     "mode,language",
     [
-        (ConfigProtectionMode.PLAINTEXT, Language.GERMAN),
+        (ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
         (ConfigProtectionMode.ENCRYPTED, Language.ENGLISH),
     ],
 )

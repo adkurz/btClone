@@ -25,7 +25,7 @@ from btclone.ui.messages import activity_text, issue_text
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("log_failure", [False, True])
 def test_background_faults_persist_once_without_focus_or_recovery_loss(

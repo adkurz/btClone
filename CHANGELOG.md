@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Run native tests in English only
+
+- Remove German native UI variants and use English in shared source/protection
+  matrices and packaged workflow probes. Keep every source/protection pair,
+  password edit shape and packaged Copy/Move/Sync case.
+- Retain German catalog validation, translation/fallback and locale-formatting
+  tests. Application behavior and shipped translations are unchanged.
+
 ## 2026-11-03 — Restrict and reorder the Bisync context action
 
 - Show Initialize / resync Bisync only for Bisync profiles, immediately after

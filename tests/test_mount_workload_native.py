@@ -28,7 +28,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
     configs, monkeypatch, language, mode

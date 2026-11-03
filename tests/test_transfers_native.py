@@ -1,4 +1,4 @@
-"""Real native EN/DE transfer workflows on the serialized application worker."""
+"""Real native English transfer workflows on the serialized application worker."""
 
 from dataclasses import replace
 from pprint import pformat
@@ -20,7 +20,7 @@ from btclone.ui.transfers_panel import detail_text, review_text
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_recorded_errors_are_selectable_after_history_reopen(
     workspace, language, monkeypatch
 ):
@@ -227,7 +227,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("max_delete", [None, -1, 0, 7])
 def test_native_transfer_form_labels_saved_values_and_review(
     language, max_delete, rclone_defaults, monkeypatch
@@ -260,9 +260,7 @@ def test_native_transfer_form_labels_saved_values_and_review(
             dialog.fields["max_delete"].GetPrevSibling().GetLabel().split()
         )
         assert label == (
-            "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 verhindert Löschungen)"
-            if language == Language.GERMAN
-            else "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
+            "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
         )
         assert_unique_mnemonics(control_labels(dialog))
         for control in (
@@ -300,7 +298,7 @@ def test_native_transfer_form_labels_saved_values_and_review(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("accept", [False, True])
 def test_native_selectable_review_has_cancel_default_and_restores_focus(
     language, accept, monkeypatch
@@ -336,23 +334,13 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
     message = review_text(reviewed, _, Translation(language).language)
     assert reviewed.run_id not in message and reviewed.profile.config_id not in message
     assert _("Ready to transfer") in message
-    assert (
-        "Rückgabecode:" if language == Language.GERMAN else "Exit code:"
-    ) not in message
-    assert (
-        "Zu übertragen:" if language == Language.GERMAN else "To transfer:"
-    ) in message
-    assert (
-        "Geschwindigkeit:" if language == Language.GERMAN else "Speed:"
-    ) not in message
+    assert ("Exit code:") not in message
+    assert ("To transfer:") in message
+    assert ("Speed:") not in message
     changes_section = next(
         section
         for section in message.split("\n\n")
-        if section.startswith(
-            "Erwartete Änderungen"
-            if language == Language.GERMAN
-            else "Expected changes"
-        )
+        if section.startswith("Expected changes")
     )
     assert changes_section.endswith(
         _("Reported deletions (preview): %(deletes)s") % {"deletes": _("Unknown")}
@@ -370,7 +358,7 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("state", ["ready", "busy", "active", "unavailable", "other"])
 @pytest.mark.parametrize("kind", list(TransferKind))
 def test_native_transfer_context_parity_and_empty_space(

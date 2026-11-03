@@ -101,7 +101,7 @@ def click(dialog, identifier):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("invalid", ["mismatch", "empty"])
 @pytest.mark.parametrize("cancel", [False, True])
 def test_invalid_new_password_can_be_corrected_or_cancelled(
@@ -154,7 +154,7 @@ def test_invalid_new_password_can_be_corrected_or_cancelled(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_existing_password_empty_validation_allows_correction(
     app, monkeypatch, language
 ):
@@ -175,7 +175,7 @@ def test_existing_password_empty_validation_allows_correction(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("cancel", [False, True])
 def test_generated_password_is_shown_once_then_masked(
     app, monkeypatch, language, cancel
@@ -232,7 +232,7 @@ def test_generated_password_is_shown_once_then_masked(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("cancel", [False, True])
 def test_keyboard_validation_then_enter_or_escape(app, monkeypatch, language, cancel):
     def scenario(dialog, fields, errors, _):

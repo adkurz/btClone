@@ -1,4 +1,4 @@
-"""Native completion dialogs and revision-bound result columns in both languages."""
+"""Native completion dialogs and revision-bound result columns in English."""
 
 import threading
 from dataclasses import replace
@@ -28,30 +28,26 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
-    ("state", "english", "german"),
+    ("state", "expected"),
     [
-        (ConnectionState.SUCCESS, "Successful", "Erfolgreich"),
+        (ConnectionState.SUCCESS, "Successful"),
         (
             ConnectionState.AUTHENTICATION,
             "Failed: authentication/access",
-            "Fehlgeschlagen: Anmeldung/Zugriff",
         ),
         (
             ConnectionState.TRUST,
             "Failed: server identity",
-            "Fehlgeschlagen: Serveridentität",
         ),
-        (ConnectionState.UNSUPPORTED, "Unsupported", "Nicht unterstützt"),
-        (ConnectionState.NETWORK, "Failed: network", "Fehlgeschlagen: Netzwerk"),
-        (ConnectionState.PATH, "Failed: directory", "Fehlgeschlagen: Verzeichnis"),
-        (ConnectionState.FAILED, "Failed", "Fehlgeschlagen"),
+        (ConnectionState.UNSUPPORTED, "Unsupported"),
+        (ConnectionState.NETWORK, "Failed: network"),
+        (ConnectionState.PATH, "Failed: directory"),
+        (ConnectionState.FAILED, "Failed"),
     ],
 )
-def test_result_dialog_and_column(
-    app, configs, monkeypatch, language, state, english, german
-):
+def test_result_dialog_and_column(app, configs, monkeypatch, language, state, expected):
     service, root = configs
     preferences = PreferencesService(
         SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
@@ -64,7 +60,6 @@ def test_result_dialog_and_column(
     panel = frame.remotes
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture-ä", "local")
     result = ConnectionResult(remote, state, "2026-10-13T12:00:00+00:00")
-    expected = german if language == Language.GERMAN else english
     dialogs = []
     gui_thread = threading.get_ident()
 
@@ -77,11 +72,7 @@ def test_result_dialog_and_column(
         assert text.GetWindowStyle() & wx.TE_READONLY
         assert text.GetWindowStyle() & wx.TE_MULTILINE
         assert children[children.index(text) - 1].GetLabel() == dialog.GetTitle()
-        assert dialog.GetTitle() == (
-            "Ergebnis des Verbindungstests"
-            if language == Language.GERMAN
-            else "Remote test result"
-        )
+        assert dialog.GetTitle() == ("Remote test result")
         assert remote.name in text.GetValue()
         assert expected in text.GetValue()
         assert connection_text(state, owner._) in text.GetValue()

@@ -22,7 +22,7 @@ from btclone.ui.remote_form import RemoteForm
 pytestmark = pytest.mark.native
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_new_question_form_collects_applicable_defaults_and_defers_missing_inputs(
     app, language
 ):
@@ -102,7 +102,7 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
 def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     app, native_setup, monkeypatch, mode, source, changed
 ):
-    language = Language.GERMAN if changed else Language.ENGLISH
+    language = Language.ENGLISH
     service, remotes, form, setup, closed = native_setup(
         mode, source, language, backend="crypt"
     )
@@ -167,7 +167,7 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
     service, remotes, form, setup, closed = native_setup(
         mode,
         ConfigSourceMode.EXPLICIT_PATH,
-        Language.GERMAN if back else Language.ENGLISH,
+        Language.ENGLISH,
         backend="crypt",
     )
     original = Path(read_on_worker(app, setup, service.repository.active).path)

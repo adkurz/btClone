@@ -1,5 +1,85 @@
 # Verification
 
+## English-only native tests — 2026-11-03
+
+Native UI tests and packaged workflow probes now use English only, as requested
+by the user. This supersedes older automated EN/DE selections and the language
+assignment table in the historical reports below. The native collection shrinks
+from **889 to 541 cases**. All six source/protection pairs remain; scenarios
+previously coupled to German (including mask-like edited passwords and packaged
+Sync transfers) now run in English. CLI startup tests explicitly select English
+instead of inheriting the Windows display language.
+The Crypt consent regression explicitly covers both protection modes rather
+than coupling the encrypted case to German.
+
+German POT/PO/MO validation, translation/fallback, terminology, placeholders,
+plurals and locale-formatting tests remain. German-language native startup
+variants are removed; damaged-catalog unit tests remain in
+`tests/test_localization.py`. The packaged damaged/missing German-resource probe
+also remains a catalog test: it verifies recovery to English. Preferences tests
+may still save German as a preference value without restarting the English UI.
+No production code, runtime translations or credential policy changes.
+
+Executed with locked Python 3.15.2/wxPython 4.3.2:
+
+```powershell
+uv run --locked pytest --collect-only -q -m native
+uv run --locked python scripts/check.py --quick
+uv run --locked pytest -q -m native --no-cov --basetemp target/native-english-validation --junitxml target/native-english-validation.xml --tb=short -x
+uv run --locked pytest -q --no-cov --basetemp target/native-english-entrypoint-fix --tb=short -x tests/test_entrypoint.py::test_corrupt_state_startup_reports_error_and_preserves_bytes tests/test_crypt_consent_native.py
+uv run --locked pytest -q --no-cov --basetemp target/native-english-remaining --junitxml target/native-english-remaining.xml --tb=short -x '@target/native-english-remaining.txt'
+uv run --locked pytest -q --no-cov --basetemp target/native-english-hotkey-diagnostic --junitxml target/native-english-hotkey-diagnostic.xml --tb=short -x 'tests/test_hotkeys_native.py::test_record_shortcut_and_cancel_recording[en]'
+uv run --locked pytest -q --no-cov --basetemp target/native-english-remaining-2 --junitxml target/native-english-remaining-2.xml --tb=short '@target/native-english-remaining-2.txt'
+uv run --locked pytest -q --no-cov --basetemp target/native-english-failed-diagnostic --junitxml target/native-english-failed-diagnostic.xml --tb=short '@target/native-english-failed.txt'
+git diff --check
+```
+
+The quick gate passed **2,513 tests in 43.72 seconds**, including the unchanged
+translation and locale-formatting tests. Ruff lint/format, strict mypy (104 source
+files), rclone policy, validation/compilation of 869 German messages and Bandit
+(zero medium/high findings) passed. Quick evidence:
+`target/checks/c09763d476f245d0907c317c38d5d60a/`.
+The native collection comparison retains every non-language case except the
+four removed German catalog-startup variants. The first native run passed 62
+cases, then stopped because the damaged-settings startup test still inherited
+German system language before the CLI override could take effect. That test now
+controls the system-locale query in its disposable child and requires English
+error text. No production startup behavior changed. The corrective selection
+passed **7 tests in 27.23 seconds**, including both Crypt protection variants.
+Of the final 541 native cases, 64 are covered by these passing selections (old
+Crypt parameter IDs are excluded); the 477 remaining IDs are selected directly
+from the fresh collection and retained in `target/native-english-remaining.txt`.
+The first continuation passed 9 cases, then the unchanged key-recording test
+`test_record_shortcut_and_cancel_recording[en]` failed: the field retained
+`Ctrl+Shift+Alt+C` instead of `Ctrl+Shift+J`. The same node passed in isolation
+in **0.88 seconds**. The trigger is unproven; the key/focus assertions remain
+unchanged and no production fix is claimed. This is not an uninterrupted green
+native suite. After these passing selections, 467 current native IDs remain in
+`target/native-english-remaining-2.txt`. That continuation completed with
+**464 passed / 3 failed in 3,761.86 seconds**, without skips:
+
+- `test_native_mount_profile_worker_and_exit[managed_private-plaintext-en]`:
+  focus was absent after stopping the mount; the native window chain was hidden
+  while wx still reported it shown.
+- `test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths[token-rclone_default-encrypted-en]`:
+  worker result delivery timed out during profile setup, before the preview.
+- `test_native_transfer_save_failure_correction_and_cancel[managed_private-encrypted-en]`:
+  the final edit/cancel workflow timed out waiting for its modal return.
+
+All three passed in the focused diagnostic selection in **84.45 seconds**,
+without changing test assertions, deadlines or production code. Evidence:
+`target/native-english-remaining-2.xml` and
+`target/native-english-failed-diagnostic.xml`. Together with the earlier passing
+selections, every one of the final **541 native cases** has a passing result;
+no current native case was left unrun. These separate passes do not establish an
+uninterrupted green native suite or explain the four intermittent failures
+(including key recording). Their triggers remain unresolved; no automatic
+retry, relaxed assertion or production fix was added. `git diff --check` passed.
+
+Full release coverage, dependency audit, fresh packaging and physical NVDA/JAWS
+acceptance remain separate. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Bisync profile context action — 2026-11-03
 
 The profile context menu shows Initialize / resync Bisync only for Bisync
@@ -3236,8 +3316,8 @@ Choose tests by the behavior affected, not just the edited filename:
 | Pure validation/model logic | Related model/parser tests; integration if adapter contracts change |
 | Config discovery, protection, credentials or recovery | Relevant real-rclone/config/helper tests across applicable sources and both protection modes |
 | Remote CRUD, Crypt, OAuth or trust | Relevant remote/Phase 5 integration and fault tests, including source/protection interactions |
-| Native UI, focus or labels | Affected `*_native.py`/layout tests in English and German; relevant manual keyboard/screen-reader checks |
-| Localization | Catalog checks already run; add affected native/fallback tests |
+| Native UI, focus or labels | Affected `*_native.py`/layout tests in English only; relevant manual keyboard/screen-reader checks |
+| Localization | Catalog checks already run; add affected translation/fallback/formatting tests; native workflow tests use English |
 | Packaging, dependencies or startup | Related package/entry-point tests plus a fresh standalone smoke when applicable |
 
 Existing sections below provide the larger workflow selections. Keep real

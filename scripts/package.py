@@ -303,7 +303,7 @@ def main() -> int:
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
-        for language in ("en", "de"):
+        for language in ("en",):
             state = work / f"package smoke {language} ä"
             subprocess.run(
                 [

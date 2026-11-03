@@ -25,7 +25,7 @@ from btclone.ui.remote_controller import RemoteController
 pytestmark = pytest.mark.native
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("transition", ["recover", "switch", "removed", "unknown"])
 def test_same_source_selection_recovery_never_retargets_or_steals_focus(
     workspace, language, transition

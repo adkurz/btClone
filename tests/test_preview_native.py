@@ -101,7 +101,7 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                         table,
                         browser.count,
                     )
-                    keys = "pktnorgz" if language == "de" else "natobeph"
+                    keys = "natobeph"
                     for field, key in zip(fields, keys, strict=True):
                         label = field.GetPrevSibling()
                         assert isinstance(label, wx.StaticText)
@@ -154,8 +154,6 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                     SizeUnit.MB: "0.00 MB",
                     SizeUnit.GB: "0.00 GB",
                 }[unit]
-                if language == "de":
-                    expected = expected.replace(".", ",")
                 assert table.GetItemText(0, 4) == expected
                 table.Select(0)
                 table.Focus(0)

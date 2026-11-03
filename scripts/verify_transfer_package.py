@@ -102,8 +102,14 @@ def verify(package: Path) -> Path:
     prepare_directory(root)
     evidence = []
     for mode in ConfigProtectionMode:
-        for language in (Language.ENGLISH, Language.GERMAN):
-            case = root / (mode.value + "-" + language.value)
+        for kind in (
+            TransferKind.MOVE
+            if mode == ConfigProtectionMode.ENCRYPTED
+            else TransferKind.COPY,
+            TransferKind.SYNC,
+        ):
+            language = Language.ENGLISH
+            case = root / (mode.value + "-" + kind.value)
             prepare_directory(case)
             cancel = threading.Event()
             config = ConfigBindingService(
@@ -135,13 +141,6 @@ def verify(package: Path) -> Path:
                 remotes = RemoteService(config)
                 remotes.begin("package-target", "alias", {"remote": str(backend)})
                 remote = remotes.list()[0]
-                kind = (
-                    TransferKind.SYNC
-                    if language == Language.GERMAN
-                    else TransferKind.MOVE
-                    if mode == ConfigProtectionMode.ENCRYPTED
-                    else TransferKind.COPY
-                )
                 if kind == TransferKind.SYNC:
                     (backend / "current" / "stale.bin").write_bytes(
                         b"version this deletion"

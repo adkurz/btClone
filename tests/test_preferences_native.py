@@ -170,7 +170,7 @@ def persisted(owner, app):
     return results[0]
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_successful_preferences_save_survives_activity_failure(app, owner, monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import MagicMock
@@ -234,7 +234,7 @@ def test_successful_preferences_save_survives_activity_failure(app, owner, monke
     errors.assert_not_called()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_notebook_arrow_navigation_keeps_tab_header_focus(app, owner):
     def edit():
         view = owner.frame.preferences_window
@@ -266,7 +266,7 @@ def test_notebook_arrow_navigation_keeps_tab_header_focus(app, owner):
     modal(owner, edit())
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     saved_hotkey = "CTRL+SHIFT+ALT+F21"
     initial = owner.service.settings
@@ -274,11 +274,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     def edit():
         view = owner.frame.preferences_window
         assert view.notebook.GetPageCount() == 3
-        expected = (
-            ["General", "Keyboard shortcuts", "Design"]
-            if language == Language.ENGLISH
-            else ["Allgemein", "Tastenkürzel", "Design"]
-        )
+        expected = ["General", "Keyboard shortcuts", "Design"]
         assert [view.notebook.GetPageText(i) for i in range(3)] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
@@ -336,7 +332,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     assert persisted(owner, app)[0].toggle_window_hotkey == initial.toggle_window_hotkey
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
@@ -401,7 +397,7 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
     assert saved.language == Language.GERMAN
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("dismiss", ["escape", "close", "cancel", "enter"])
 def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
     view = owner.frame.preferences_window
@@ -434,7 +430,7 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
     assert persisted(owner, app)[0] == initial
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
     view = owner.frame.preferences_window
     store = owner.service.store
@@ -471,7 +467,7 @@ def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
     assert saved.close_to_tray and saved.language == Language.GERMAN
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
     view = owner.frame.preferences_window
     original_save = owner.service.store.save
@@ -505,7 +501,7 @@ def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
     assert persisted(owner, app)[0].close_to_tray
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("background", [False, True])
 def test_save_waits_for_existing_worker(app, owner, background):
     entered, release = threading.Event(), threading.Event()
@@ -538,7 +534,7 @@ def test_save_waits_for_existing_worker(app, owner, background):
     assert persisted(owner, app)[0].close_to_tray
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_registration_mismatch_can_be_repaired_without_changing_values(app, owner):
     def change_registration():
         owner.desktop.registration.set_enabled(True)

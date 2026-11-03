@@ -20,19 +20,13 @@ from btclone.ui.mount_form import MountForm
 from btclone.ui.mount_guidance import action_text
 
 
-def test_native_mount_matrix_preserves_source_protection_and_language_pairs():
-    """Fail if narrowing the expensive selection loses a required pair."""
-    languages = (Language.ENGLISH, Language.GERMAN)
+def test_native_mount_matrix_preserves_source_protection_pairs_in_english():
+    """Retain all safety-relevant pairs without non-English UI variants."""
     assert len(MOUNT_CASES) == len(set(product(ConfigSourceMode, ConfigProtectionMode)))
     assert {(source, mode) for source, mode, _ in MOUNT_CASES} == set(
         product(ConfigSourceMode, ConfigProtectionMode)
     )
-    assert {(source, language) for source, _, language in MOUNT_CASES} == set(
-        product(ConfigSourceMode, languages)
-    )
-    assert {(mode, language) for _, mode, language in MOUNT_CASES} == set(
-        product(ConfigProtectionMode, languages)
-    )
+    assert {language for _, _, language in MOUNT_CASES} == {Language.ENGLISH}
 
 
 @pytest.mark.native
@@ -134,7 +128,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert "Disposable-config-unlock" not in details[-1]
     assert str(mounts.processes[item.profile_id].cache) in details[-1]
     owner.help(wx.CommandEvent())
-    assert ("Strg+M" if language == Language.GERMAN else "Ctrl+M") in details[-1]
+    assert ("Ctrl+M") in details[-1]
     skipped = []
     ui.key(
         SimpleNamespace(

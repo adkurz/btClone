@@ -1,4 +1,4 @@
-"""EN/DE profile states and selectable details stay independent of history pages."""
+"""English profile states and selectable details stay independent of history pages."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -24,7 +24,7 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_old_profile_status_and_details_survive_paging(
     app, workspace, language, monkeypatch
 ):

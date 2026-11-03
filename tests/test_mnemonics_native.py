@@ -1,4 +1,4 @@
-"""Mnemonic uniqueness in actual English/German windows and native menus."""
+"""Mnemonic uniqueness in actual English windows and native menus."""
 
 from types import SimpleNamespace
 from uuid import uuid4
@@ -28,15 +28,13 @@ pytestmark = pytest.mark.native
 @pytest.fixture(autouse=True)
 def native_locale(app, language):
     """Match the entry point's wx stock-button language as well as gettext."""
-    locale = wx.Locale(
-        wx.LANGUAGE_GERMAN if language == Language.GERMAN else wx.LANGUAGE_ENGLISH
-    )
+    locale = wx.Locale(wx.LANGUAGE_ENGLISH)
     assert locale.IsOk()
     yield
     del locale
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_window_and_menu_mnemonics(app, language):
     translation = Translation(language)
     frame = MainFrame(translation, language)
@@ -86,7 +84,7 @@ def test_native_window_and_menu_mnemonics(app, language):
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("backend", ["local", "crypt"])
 def test_native_remote_assistant_mnemonics(app, language, backend):
     translation = Translation(language)
@@ -101,7 +99,7 @@ def test_native_remote_assistant_mnemonics(app, language, backend):
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("new", [False, True])
 def test_native_password_mnemonics_include_stock_buttons(
     app, monkeypatch, language, new

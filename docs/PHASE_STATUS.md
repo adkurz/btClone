@@ -1,5 +1,22 @@
 # Phase status
 
+## English-only native test scope — 2026-11-03
+
+Native UI and packaged workflow tests now run in English only. German catalog,
+translation/fallback and locale-formatting checks remain. All source/protection
+pairs and language-independent behavioral cases remain covered in English.
+The native collection contains 541 cases, down from 889. Earlier EN/DE results
+below remain historical evidence. See
+[verification](TESTING.md#english-only-native-tests--2026-11-03).
+The quick gate passed 2,513 tests and static, policy, catalog and Bandit checks.
+Every current native case has passed across focused selections, but the combined
+selections exposed four intermittent assertions/timeouts that passed separately.
+Their triggers remain unresolved; no uninterrupted green native suite is claimed.
+No production behavior, runtime translations or security policy changes.
+Phase 10 remains **Implementation complete — acceptance pending**; full release,
+fresh package and physical accessibility acceptance are not implied by this
+test-scope change.
+
 ## Bisync profile context action — 2026-11-03
 
 Initialize / resync Bisync appears only for Bisync profiles, immediately after

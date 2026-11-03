@@ -27,14 +27,17 @@ from btclone.ui.config_dialog import confirmation
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 
-# All source/protection pairs, with both languages for each source and protection.
-# Pure form checks exercise each language separately without launching rclone.
+# Keep every source/protection pair while all native workflows use English.
 MOUNT_CASES = (
     (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
-    (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.ENCRYPTED, Language.GERMAN),
+    (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.ENCRYPTED, Language.ENGLISH),
     (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
-    (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED, Language.GERMAN),
-    (ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT, Language.GERMAN),
+    (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED, Language.ENGLISH),
+    (
+        ConfigSourceMode.MANAGED_PRIVATE,
+        ConfigProtectionMode.PLAINTEXT,
+        Language.ENGLISH,
+    ),
     (
         ConfigSourceMode.MANAGED_PRIVATE,
         ConfigProtectionMode.ENCRYPTED,

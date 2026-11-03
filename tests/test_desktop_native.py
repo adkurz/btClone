@@ -26,7 +26,7 @@ from btclone.ui.mount_form import MountForm
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     app, workspace, language, monkeypatch
 ):
@@ -65,11 +65,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         ]
         assert frame.GetMenuBar().FindItemById(
             frame.actions["exit"]
-        ).GetItemLabel() == (
-            "Anwendung &beenden\tCtrl+Q"
-            if language == Language.GERMAN
-            else "E&xit application\tCtrl+Q"
-        )
+        ).GetItemLabel() == ("E&xit application\tCtrl+Q")
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
 

@@ -1,4 +1,4 @@
-"""Native startup ordering and explicit resume/cancellation in both languages."""
+"""Native startup ordering and explicit resume/cancellation in English."""
 
 from types import SimpleNamespace
 
@@ -28,7 +28,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_native_saved_profile_startup_and_interrupted_resume(
     configs, monkeypatch, language, mode

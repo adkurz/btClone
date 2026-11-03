@@ -150,7 +150,7 @@ def test_real_native_editor_values_and_changed_only_save(
             assert model.passwords["pass"] == passwords[backend]
             assert not remotes.editor(remote, diagnostics=True).values
             assert not remotes.editor(remote, diagnostics=True).passwords
-            for language in (Language.ENGLISH, Language.GERMAN):
+            for language in (Language.ENGLISH,):
                 form = RemoteForm(
                     parent,
                     replace(model, passwords=dict(model.passwords)),

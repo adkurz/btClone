@@ -38,7 +38,7 @@ def queued_owner(app, workspace, language):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("first_fails", [False, True])
 def test_queued_real_settings_saves_finish_in_order(
     app, queued_owner, monkeypatch, first_fails
@@ -87,7 +87,7 @@ def test_queued_real_settings_saves_finish_in_order(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_queue_full_error_is_selectable_and_accepted_actions_survive(
     app, queued_owner, language
 ):
@@ -129,9 +129,6 @@ def test_queue_full_error_is_selectable_and_accepted_actions_survive(
         )
         assert failures == [Issue.WORK_QUEUE_FULL]
         assert inspected[0] == issue_text(Issue.WORK_QUEUE_FULL, owner._)
-        assert language != Language.GERMAN or inspected[0] != issue_text(
-            Issue.WORK_QUEUE_FULL, lambda s: s
-        )
         release.set()
         pump(app, lambda: len(completed) == MAX_PENDING_ACTIONS and not owner.busy)
         assert completed == list(range(MAX_PENDING_ACTIONS)) and not rejected
@@ -141,7 +138,7 @@ def test_queue_full_error_is_selectable_and_accepted_actions_survive(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_modal_save_behind_status_work_finishes_before_outer_request(app, queued_owner):
     owner = queued_owner
     release, status_entered = threading.Event(), threading.Event()

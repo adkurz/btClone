@@ -21,7 +21,8 @@
 - `translations.py`: extract/update/check/compile Babel resources; check rejects
   drift, missing/fuzzy strings, mismatched placeholders and invalid plural forms.
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
-  build-environment SBOM, forbidden-payload scan and real English/German starts.
+  build-environment SBOM, forbidden-payload scan and real English starts.
+  German catalog damage/recovery probes remain as resource tests with English fallback.
   Includes a validated compatibility-policy snapshot and its build-manifest hash.
   Phase 8 also seals all payload files, verifies a portable candidate ZIP and
   runs `verify_desktop_package.py` for hidden login, second-instance restoration,
@@ -30,7 +31,7 @@
   member validation; not a signature or a replacement for release acceptance.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
   packaged scheduler in six source/protection cases, actual additions, restart
-  deduplication and native EN/DE schedule history; included by `package.py --smoke`.
+  deduplication and native English schedule history; included by `package.py --smoke`.
 - `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
   HTTPS downloads/hash/native trust checks into a fresh private test cache;
   never executes an installer or modifies existing dependencies.

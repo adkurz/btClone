@@ -70,9 +70,7 @@ def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
 def test_inline_oauth_real_source_protection_matrix(
     app, native_setup, monkeypatch, mode, source
 ):
-    language = (
-        Language.GERMAN if mode == ConfigProtectionMode.ENCRYPTED else Language.ENGLISH
-    )
+    language = Language.ENGLISH
     service, remotes, form, setup, closed = native_setup(mode, source, language)
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
@@ -149,7 +147,7 @@ def test_inline_oauth_real_source_protection_matrix(
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "fault",
     [
@@ -403,7 +401,7 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("poll_first", [False, True])
 def test_inline_commit_waits_for_outcome_without_cancelling(
     app, monkeypatch, language, poll_first

@@ -30,6 +30,8 @@ assert not any(name.startswith('keyring') for name in sys.modules)
             "--login",
             "--state-dir",
             str(workspace),
+            "--language",
+            "en",
             "--smoke-seconds",
             "1",
         ],
@@ -79,6 +81,8 @@ raise SystemExit(result)
             "--login",
             "--state-dir",
             str(workspace),
+            "--language",
+            "en",
             "--smoke-seconds",
             "7",
         ],
@@ -90,7 +94,15 @@ raise SystemExit(result)
         while not log.exists() and time.monotonic() < deadline:
             time.sleep(0.05)
         assert log.exists()
-        base = [sys.executable, "-m", "btclone", "--state-dir", str(workspace)]
+        base = [
+            sys.executable,
+            "-m",
+            "btclone",
+            "--state-dir",
+            str(workspace),
+            "--language",
+            "en",
+        ]
         subprocess.run([*base, "--login"], env=environment, check=True, timeout=10)
         assert not marker.exists()
         subprocess.run(base, env=environment, check=True, timeout=10)

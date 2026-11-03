@@ -17,15 +17,11 @@ from btclone.ui.option_input import OptionInput
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
-    app, native_setup, monkeypatch, language
+    app, native_setup, monkeypatch, language, mode
 ):
-    mode = (
-        ConfigProtectionMode.PLAINTEXT
-        if language == Language.ENGLISH
-        else ConfigProtectionMode.ENCRYPTED
-    )
     service, remotes, form, setup, closed = native_setup(
         mode, ConfigSourceMode.EXPLICIT_PATH, language, backend="crypt"
     )

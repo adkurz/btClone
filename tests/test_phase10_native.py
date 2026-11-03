@@ -1,4 +1,4 @@
-"""Native EN/DE schedule editing, cancellation, labels, focus and worker dispatch."""
+"""Native English schedule editing, cancellation, labels, focus and worker dispatch."""
 
 import threading
 from dataclasses import replace
@@ -24,16 +24,14 @@ from btclone.ui.transfer_controller import TransferController
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, language):
     schedule = replace(
         schedule, next_at=datetime(2026, 10, 28, 9, tzinfo=UTC).isoformat()
     )
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
-    native_locale = wx.Locale(
-        wx.LANGUAGE_GERMAN if language == Language.GERMAN else wx.LANGUAGE_ENGLISH
-    )
+    native_locale = wx.Locale(wx.LANGUAGE_ENGLISH)
     frame = wx.Frame(None)
     translation = Translation(language)
     frame.Show()
@@ -75,17 +73,9 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         assert schedule.profile.source.path in dialog.profile_details.GetValue()
         assert schedule.profile.destination.path in dialog.profile_details.GetValue()
         assert dialog.rules.GetValue() and dialog.automatic.GetLabel()
-        if language == Language.GERMAN:
-            assert "Intervallzeitpläne" in dialog.rules.GetValue()
-            assert "Nächster Termin (lokale Windows-Zeit):" in dialog.history.GetValue()
-        else:
-            assert "Interval schedules" in dialog.rules.GetValue()
-            assert "Next due (local Windows time):" in dialog.history.GetValue()
-        expected = (
-            "Übertragungen automatisch ohne &Rückfrage ausführen"
-            if language == Language.GERMAN
-            else "&Run transfers automatically without confirmation"
-        )
+        assert "Interval schedules" in dialog.rules.GetValue()
+        assert "Next due (local Windows time):" in dialog.history.GetValue()
+        expected = "&Run transfers automatically without confirmation"
         assert dialog.automatic.GetLabel() == expected
         assert dialog.automatic.GetName() == expected.replace("&", "")
         assert not dialog.automatic.GetValue()
@@ -112,7 +102,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("trigger", list(Trigger))
 @pytest.mark.parametrize("automatic", [False, True])
 def test_schedule_information_follows_selection(schedule, language, trigger, automatic):
@@ -138,24 +128,14 @@ def test_schedule_information_follows_selection(schedule, language, trigger, aut
         lambda *args: submissions.append(args),
     )
     markers = (
-        (
-            "Intervallzeitpläne",
-            "Tägliche Zeitpläne",
-            "Anmeldezeitpläne",
-            "vorangehenden Profils",
-        )
-        if language == Language.GERMAN
-        else (
-            "Interval schedules",
-            "Daily schedules",
-            "Login schedules",
-            "preceding profile",
-        )
+        "Interval schedules",
+        "Daily schedules",
+        "Login schedules",
+        "preceding profile",
     )
     automatic_marker, manual_marker = (
-        ("Dateien können überschrieben", "Ohne automatische Ausführung")
-        if language == Language.GERMAN
-        else ("files may be overwritten", "Without automatic execution")
+        "files may be overwritten",
+        "Without automatic execution",
     )
 
     def assert_information(selected, is_automatic):
@@ -193,7 +173,7 @@ def test_schedule_information_follows_selection(schedule, language, trigger, aut
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_missing_predecessor_is_not_replaced_by_first_available_profile(
     schedule, language
 ):
@@ -247,7 +227,7 @@ def test_missing_predecessor_is_not_replaced_by_first_available_profile(
         (
             ConfigSourceMode.MANAGED_PRIVATE,
             ConfigProtectionMode.ENCRYPTED,
-            Language.GERMAN,
+            Language.ENGLISH,
         ),
     ],
 )

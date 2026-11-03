@@ -18,7 +18,7 @@ from btclone.ui.transfer_preview import TransferPreviewDialog
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("action", ["button", "escape", "close"])
 def test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable(
     language, action

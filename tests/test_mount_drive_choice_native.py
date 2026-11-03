@@ -1,4 +1,4 @@
-"""EN/DE native free-letter selection, refresh, failures and worker lifetime."""
+"""English native free-letter selection, refresh, failures and worker lifetime."""
 
 import threading
 from uuid import uuid4
@@ -26,7 +26,7 @@ def form_for(language, target="auto"):
     return MountForm(None, Translation(language), (remote,), profile)
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_real_drive_snapshot_and_manual_save(app, language):
     form = form_for(language)
     try:
@@ -56,7 +56,7 @@ def test_real_drive_snapshot_and_manual_save(app, language):
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_refresh_preserves_selection_and_never_replaces_unavailable_saved_letter(
     app, monkeypatch, language
 ):
@@ -102,7 +102,7 @@ def test_refresh_preserves_selection_and_never_replaces_unavailable_saved_letter
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("failure", [False, True])
 def test_empty_or_failed_snapshot_blocks_save_and_allows_retry(
     app, monkeypatch, language, failure

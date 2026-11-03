@@ -132,7 +132,7 @@ def inspect_settings(app, remote_editor, language, *, checkbox_only):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("editing", [False, True])
 @pytest.mark.parametrize("fields", ["none", "hidden", "advanced", "basic"])
 def test_settings_focus_uses_visible_page_control(app, language, editing, fields):
@@ -155,7 +155,7 @@ def test_settings_focus_uses_visible_page_control(app, language, editing, fields
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("editing", [False, True])
 def test_real_dropbox_metadata_focuses_settings_checkbox(
     app, configs, language, editing

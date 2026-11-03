@@ -13,7 +13,7 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
     translation = Translation(language)
     app = wx.App(False)
@@ -40,9 +40,9 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
         app.Yield()
         panel.render((measured.profile,), (measured,))
         assert [table.GetItemText(0, c) for c in range(3, 7)] == [
-            "1,23 MB" if language == Language.GERMAN else "1.23 MB",
-            "2,00 GB" if language == Language.GERMAN else "2.00 GB",
-            "500,00 KB/s" if language == Language.GERMAN else "500.00 KB/s",
+            "1.23 MB",
+            "2.00 GB",
+            "500.00 KB/s",
             "7",
         ]
         for column, caption in enumerate(("Transferred", "Total", "Speed"), 3):
@@ -61,7 +61,7 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
             assert wx.Window.FindFocus() == table
         zero = replace(measured, metrics=TransferMetrics(bytes=0, total=0, speed=0))
         panel.render((measured.profile,), (zero,))
-        zero_size = "0,00 KB" if language == Language.GERMAN else "0.00 KB"
+        zero_size = "0.00 KB"
         assert [table.GetItemText(0, c) for c in range(3, 6)] == [
             zero_size,
             zero_size,
@@ -77,8 +77,6 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
                 metrics=TransferMetrics(bytes=amount, total=amount, speed=amount),
             )
             panel.render((measured.profile,), (updated,))
-            if language == Language.GERMAN:
-                expected = expected.replace(".", ",")
             assert [table.GetItemText(0, c) for c in range(3, 6)] == [
                 expected,
                 expected,

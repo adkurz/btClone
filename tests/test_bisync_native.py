@@ -1,4 +1,4 @@
-"""Native EN/DE Bisync editing, explicit resync and selectable dry-run review."""
+"""Native English Bisync editing, explicit resync and selectable dry-run review."""
 
 import time
 from dataclasses import replace
@@ -32,7 +32,7 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("saved", ["inherited", "different", "same"])
 def test_native_bisync_choices_show_dynamic_defaults_and_preserve_overrides(
     language, saved
@@ -80,7 +80,7 @@ def test_native_bisync_choices_show_dynamic_defaults_and_preserve_overrides(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("truncated", [False, True])
 def test_native_bisync_form_defaults_options_and_report(
     language, truncated, rclone_defaults, monkeypatch

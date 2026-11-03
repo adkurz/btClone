@@ -25,7 +25,7 @@ from btclone.ui.messages import issue_text
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("failure", ["before_launch", "dead", "live"])
 def test_exceptional_start_refreshes_rows_and_releases_cancel(

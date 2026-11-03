@@ -1,4 +1,4 @@
-"""Actual wx labels, worker delivery and focus in both languages; no NVDA claim."""
+"""Actual wx labels, worker delivery and focus in English; no NVDA claim."""
 
 import threading
 from pathlib import Path
@@ -25,7 +25,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_source_create_export_protection_and_recovery_actions(
     app, configs, monkeypatch, language
 ):
@@ -157,7 +157,7 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_configuration_worker_labels_focus_and_localization(
     app, configs, monkeypatch, language
 ):
@@ -180,9 +180,7 @@ def test_native_configuration_worker_labels_focus_and_localization(
     try:
         app.Yield()
         assert wx.Window.FindFocus() == config.view.details
-        assert config.view.GetTitle() == (
-            "Konfiguration" if language == Language.GERMAN else "Configuration"
-        )
+        assert config.view.GetTitle() == ("Configuration")
         for control in (config.view.details, config.view.remotes):
             children = list(config.view.GetChildren())
             assert isinstance(children[children.index(control) - 1], wx.StaticText)

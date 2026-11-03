@@ -40,16 +40,15 @@ def test_password_edits_save_exact_values_and_cancel_preserves_config(
     path = Path(service.repository.active().path)
     parent = wx.Frame(None)
     try:
-        for language in (Language.ENGLISH, Language.GERMAN):
+        # Keep both changed-password shapes independently of the UI language.
+        for mask_like in (False, True):
             model = remotes.editor(remote)
             original = model.passwords["pass"]
-            form = RemoteForm(parent, model, Translation(language).gettext)
+            form = RemoteForm(parent, model, Translation(Language.ENGLISH).gettext)
             try:
                 form.collect()
                 assert not form.parameters and not form.removed
-                replacement = (
-                    "Z" + original[1:] if language == Language.ENGLISH else "*********"
-                )
+                replacement = "*********" if mask_like else "Z" + original[1:]
                 form.inputs["pass", ""].control.ChangeValue(replacement)
                 form.collect()
                 assert form.parameters == {"pass": replacement}

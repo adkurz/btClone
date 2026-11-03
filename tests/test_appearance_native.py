@@ -1,4 +1,4 @@
-"""Native EN/DE appearance drafts and real startup before window creation."""
+"""Native English appearance drafts and real startup before window creation."""
 
 import os
 import subprocess
@@ -44,7 +44,7 @@ def send_key(request):
         timer.Stop()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "send_key", [0, 75], indirect=True, ids=["immediate", "delayed"]
 )
@@ -130,7 +130,7 @@ def test_appearance_keyboard_apply_cancel_and_reopen(app, owner, monkeypatch, se
     theme.assert_not_called()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_failed_appearance_save_retains_draft_for_retry(app, owner, monkeypatch):
     original_save = owner.service.store.save
     worker_ids, errors = [], []
@@ -163,7 +163,7 @@ def test_failed_appearance_save_retains_draft_for_retry(app, owner, monkeypatch)
     assert persisted(owner, app)[0].appearance == Appearance.DARK
 
 
-@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize("language", ["en"])
 @pytest.mark.parametrize("appearance", list(Appearance))
 def test_real_startup_requests_saved_native_appearance_before_windows(
     workspace, language, appearance

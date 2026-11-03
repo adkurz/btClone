@@ -53,7 +53,7 @@ def choose(form, control, selection, event_type):
     control.GetEventHandler().ProcessEvent(event)
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("initial", [*PRESETS.values(), CUSTOM, VfsSettings()])
 def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
@@ -110,7 +110,7 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
                 app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("field", list(asdict(VfsSettings())))
 def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
     app, language, field
@@ -149,7 +149,7 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("settings", [CUSTOM, VfsSettings()])
 def test_custom_profile_save_and_invalid_edit_cancel(
     app, workspace, monkeypatch, language, settings
@@ -195,7 +195,7 @@ def test_custom_profile_save_and_invalid_edit_cancel(
             app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("enabled", [False, True])
 def test_recovery_checkbox_cancel_save_and_reopen(app, workspace, language, enabled):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")

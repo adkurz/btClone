@@ -80,7 +80,7 @@ def verify(package: Path) -> Path:
             )
             remotes.begin("package-alias", "alias", {"remote": "package-crypt:"})
             store = SqliteSettings(service.repository.directory)
-            for language in (Language.ENGLISH, Language.GERMAN):
+            for language in (Language.ENGLISH,):
                 store.save(
                     replace(
                         store.load(), selected=service.executable, language=language

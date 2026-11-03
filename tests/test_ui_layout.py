@@ -33,7 +33,7 @@ def pump(app, condition):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_overview_setup_guidance_only_for_missing_dependencies(workspace, language):
     cancel = threading.Event()
     service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
@@ -85,7 +85,7 @@ def test_overview_setup_guidance_only_for_missing_dependencies(workspace, langua
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, language):
     cancel = threading.Event()
     service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
@@ -217,7 +217,7 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
     "state", [State.READY, State.MISSING, State.INVALID, State.FAILED]
 )

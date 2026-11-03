@@ -17,7 +17,7 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("preview", [False, True])
 def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
     language, preview, monkeypatch

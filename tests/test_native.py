@@ -40,7 +40,7 @@ def pump(app, condition, timeout=8):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_real_views_preferences_background_discovery(
     app, workspace, external_rclone, language
 ):
@@ -136,7 +136,7 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("choice", ["valid", "invalid", "cancel"])
 def test_existing_rclone_file_picker_selection_and_cancel(
     app, workspace, external_rclone, language, choice, monkeypatch

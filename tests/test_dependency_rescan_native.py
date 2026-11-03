@@ -1,4 +1,4 @@
-"""Real relocated rclone discovery through the native selector in EN/DE."""
+"""Real relocated rclone discovery through the native selector in English."""
 
 import shutil
 import threading
@@ -19,7 +19,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("page", ["overview", "remotes", "mounts", "transfers"])
 def test_check_again_finds_relocated_rclone_without_switching(
     workspace, external_rclone, language, page, monkeypatch

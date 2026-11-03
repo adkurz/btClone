@@ -23,7 +23,7 @@ from btclone.ui.remote_form import RemoteForm
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language):
     service, remotes, root = ready(
         configs,
@@ -214,7 +214,7 @@ def test_reauthorization_skips_refresh_confirmation_for_browser_choice(
             dialog,
             layout,
             result.question.option,
-            Translation(Language.GERMAN).gettext,
+            Translation(Language.ENGLISH).gettext,
             result.question.option.default,
         )
         dialog.SetSizerAndFit(layout)

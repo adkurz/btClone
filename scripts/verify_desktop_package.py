@@ -74,7 +74,7 @@ def verify(package: Path) -> Path:
     evidence = []
     for mode, language in (
         (ConfigProtectionMode.PLAINTEXT, Language.ENGLISH),
-        (ConfigProtectionMode.ENCRYPTED, Language.GERMAN),
+        (ConfigProtectionMode.ENCRYPTED, Language.ENGLISH),
     ):
         case = root / mode.value
         prepare_directory(case)

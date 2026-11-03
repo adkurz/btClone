@@ -45,11 +45,7 @@ def verify(package: Path) -> Path:
     evidence = []
     for source in ConfigSourceMode:
         for mode in ConfigProtectionMode:
-            language = (
-                Language.ENGLISH
-                if mode == ConfigProtectionMode.PLAINTEXT
-                else Language.GERMAN
-            )
+            language = Language.ENGLISH
             case = root / (source.value + "-" + mode.value)
             prepare_directory(case)
             cancel = threading.Event()

@@ -92,7 +92,7 @@ def test_real_spaced_provider_metadata_reaches_native_views_unchanged(
     identities = {remote.name: remote.remote_id for remote in remotes.list()}
     parent = wx.Frame(None)
     try:
-        for language in (Language.ENGLISH, Language.GERMAN):
+        for language in (Language.ENGLISH,):
             dialog = ConfigurationDialog(parent, Translation(language))
             try:
                 view = service.reload()
@@ -125,7 +125,7 @@ def test_real_spaced_provider_metadata_reaches_native_views_unchanged(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_unknown_backend_fallback_remains_localized(app, language):
     translation = Translation(language)
     parent = wx.Frame(None)

@@ -14,7 +14,7 @@ from btclone.ui.schedule_dialog import ScheduleDialog
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
     schedule, language
 ):
@@ -43,11 +43,7 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
         app.Yield()
         message = issue_text(Issue.SCHEDULE_CHANGED, translation.gettext)
         assert message in dialog.history.GetValue()
-        assert (
-            "Verbindungseinstellungen"
-            if language == Language.GERMAN
-            else "remote settings"
-        ) in message
+        assert ("remote settings") in message
         assert not dialog.history.IsEditable() and dialog.history.GetName()
         dialog.history.SelectAll()
         assert dialog.history.GetStringSelection() == dialog.history.GetValue()

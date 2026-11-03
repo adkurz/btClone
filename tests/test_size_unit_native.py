@@ -16,7 +16,7 @@ from btclone.ui.transfer_metrics import byte_size
 pytestmark = pytest.mark.native
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owner):
     panel = owner.frame.transfers
     measured = run(
@@ -85,7 +85,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
     assert persisted(owner, app)[0].size_unit == panel.size_unit == SizeUnit.BYTES
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_failed_unit_save_retains_draft_and_does_not_change_display(
     app, owner, monkeypatch
 ):

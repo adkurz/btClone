@@ -17,7 +17,7 @@ from btclone.ui.hotkey_text import HotkeyText
 
 pytestmark = [
     pytest.mark.native,
-    pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN]),
+    pytest.mark.parametrize("language", [Language.ENGLISH]),
 ]
 
 
@@ -209,14 +209,8 @@ def test_record_shortcut_and_cancel_recording(app, owner):
 
 def test_localized_input_apply_registration_and_reopen(app, owner, language):
     candidate = "CTRL+SHIFT+ALT+PAGEDOWN"
-    displayed = (
-        "Strg+Umschalt+Alt+Bild ab"
-        if language == Language.GERMAN
-        else "Ctrl+Shift+Alt+Page Down"
-    )
-    default = (
-        "Strg+Umschalt+Alt+C" if language == Language.GERMAN else "Ctrl+Shift+Alt+C"
-    )
+    displayed = "Ctrl+Shift+Alt+Page Down"
+    default = "Ctrl+Shift+Alt+C"
 
     def edit():
         view = owner.frame.preferences_window

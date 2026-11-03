@@ -95,9 +95,7 @@ def complete_browser(app, url):
 def test_reauthorization_shared_source_protection_flow(
     app, native_setup, monkeypatch, mode, source
 ):
-    language = (
-        Language.GERMAN if mode == ConfigProtectionMode.ENCRYPTED else Language.ENGLISH
-    )
+    language = Language.ENGLISH
     with oauth_endpoint() as (endpoint, exchanges):
         service, remotes, form, setup, closed = native_setup(
             mode, source, language, endpoint=endpoint
@@ -175,7 +173,7 @@ def test_reauthorization_preserves_original_before_save(
 ):
     with oauth_endpoint() as (endpoint, exchanges):
         service, remotes, form, setup, closed = native_setup(
-            mode, ConfigSourceMode.EXPLICIT_PATH, Language.GERMAN, endpoint=endpoint
+            mode, ConfigSourceMode.EXPLICIT_PATH, Language.ENGLISH, endpoint=endpoint
         )
         path = Path(read_on_worker(app, setup, service.repository.active).path)
         before = fixture_io(app, path.read_bytes)
