@@ -1,5 +1,34 @@
 # Verification
 
+## Behavior-focused mount guidance tests — 2026-11-03
+
+`tests/test_mount_guidance.py` no longer enforces arbitrary text lengths or
+duplicates the full live-conflict recovery paragraph. Nonempty output,
+unresolved-placeholder checks and German translation checks remain. The conflict
+regression changes only process presence while retaining the same fault state;
+live and stopped mounts must receive distinct recovery guidance without fixing
+the wording. Technical catalog, plural, fallback and locale-formatting coverage
+remains unchanged. No production text, security or accessibility changes.
+
+Verification command:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+Executed with locked Python 3.15.2: **2,551 tests passed in 46.11 seconds**.
+Ruff lint/format, strict mypy (104 source files), rclone policy, validation/
+compilation of 869 German messages and Bandit (zero medium/high findings) passed.
+Evidence: `target/checks/63cb737dc634429f8346be487e9f7616/`.
+The initial sandbox attempt stopped after 155 passing tests because an unchanged
+Bisync fixture could not create a hardlink (Windows access denied). The complete
+local rerun outside the sandbox passed without changing that test or its checks.
+Full release coverage/dependency audit, native/package and physical screen-reader
+checks were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Developer-owned wording — 2026-11-03
 
 Remove the two English/German catalog-wide terminology tests, including their

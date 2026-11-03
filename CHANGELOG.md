@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Keep mount guidance tests independent of wording
+
+- Remove arbitrary minimum text lengths and the copied recovery paragraph from
+  mount guidance tests. Retain nonempty localized output, placeholder checks and
+  distinct guidance for a configuration conflict with and without a live process.
+- Keep the fault state identical when checking process presence. Application
+  wording, mount safety, accessibility and runtime translations are unchanged.
+
 ## 2026-11-03 — Remove catalog-wide terminology assertions
 
 - Remove English/German word bans and fixed terminology assertions from the

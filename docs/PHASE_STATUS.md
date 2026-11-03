@@ -1,5 +1,18 @@
 # Phase status
 
+## Behavior-focused mount guidance tests — 2026-11-03
+
+Mount guidance tests no longer enforce a minimum text length or copy an entire
+recovery paragraph. They retain nonempty localized output, placeholder checks
+and distinct conflict guidance for a live/stopped process in the same fault
+state. Application wording, security and accessibility behavior are unchanged.
+See [verification](TESTING.md#behavior-focused-mount-guidance-tests--2026-11-03).
+The quick gate passed **2,551 tests**, Ruff lint/format, strict mypy, policy,
+catalog validation/compilation and Bandit. The initial sandbox attempt stopped
+at an unchanged hardlink fixture; the complete local rerun passed. Full release,
+native/package and physical accessibility checks were not rerun. Phase 10
+remains **Implementation complete — acceptance pending**.
+
 ## Developer-owned wording — 2026-11-03
 
 Remove the two catalog-wide English/German terminology tests. Record that pure
