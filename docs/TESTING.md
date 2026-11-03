@@ -1,5 +1,43 @@
 # Verification
 
+## Behavior-focused text assertions — 2026-11-03
+
+Reviewed text comparisons across the test suite and removed wording-only
+constraints in eight files. Dependency/transfer tests no longer ban obsolete
+phrases or the word UUID; real identifier suppression and placeholder checks
+remain. Recovery details still include the matching issue and action guidance
+without duplicating English/German fragments. Transfer review no longer has a
+fixed line count, and overview output no longer has an arbitrary blank-line rule.
+
+Native remote menus retain independent expected action IDs, enablement,
+accelerator hints, dispatch and main/context parity instead of copied captions.
+Picker/assistant titles and labels remain nonempty. Preview cancellation still
+requires a distinct nonempty status, one cancellation request, an open modal
+until completion, disabled repeated cancellation and selectable observed counts.
+
+Retained text assertions protect concrete behavior: error selection and
+propagation, preview versus completed work/deletions, settings/metric values,
+secret suppression, accessible control labeling, mnemonic uniqueness, editable
+localized key names, catalog consistency, placeholders, plurals and fallback.
+Application text and runtime code were not modified.
+
+Verification command:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked python scripts/check.py --quick --tests tests/test_remote_menu_native.py::test_remote_menu_actions_and_context_parity tests/test_remote_assistant.py::test_connection_type_picker_selection_and_focus tests/test_remote_assistant.py::test_assistant_navigation_review_and_validation tests/test_remote_assistant.py::test_native_advanced_checkbox_visibility_and_retained_input tests/test_ui_layout.py::test_overview_setup_guidance_only_for_missing_dependencies tests/test_transfer_form_native.py::test_native_transfer_local_picker_result_and_focus tests/test_transfer_preview_native.py::test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable tests/test_mnemonics_native.py::test_native_window_and_menu_mnemonics
+git diff --check
+```
+
+The complete command passed with locked Python 3.15.2: **2,551 quick tests in
+44.95 seconds** and **17 serial native cases in 5.86 seconds**. Ruff lint/format,
+strict mypy (104 source files), rclone policy, validation/compilation of all 869
+German messages and Bandit (zero medium/high findings) passed. `git diff --check`
+also passed. Evidence: `target/checks/5259b30b1ddf48b6860a5bd24569d2af/`.
+Full release coverage/dependency audit, packaged workflows and physical NVDA/JAWS
+acceptance were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Independent compiled plural expectations — 2026-11-03
 
 `tests/test_translation_catalogs.py` checks compiled `ngettext` results against

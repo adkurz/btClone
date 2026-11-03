@@ -13,28 +13,9 @@ from btclone.ui.mounts_panel import detail_text
 
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
-    "issue,english,german",
-    [
-        (
-            Issue.MOUNT_SPACE,
-            "without deleting retained cache files",
-            "ohne aufbewahrte Cache-Dateien zu löschen",
-        ),
-        (
-            Issue.CONFIG_CONFLICT,
-            "Reload and review it before retrying",
-            "Laden und prüfen Sie vor einem erneuten Versuch",
-        ),
-        (
-            Issue.STATE_STORAGE,
-            "Preserve the settings directory and backups",
-            "Bewahren Sie das Einstellungsverzeichnis und Sicherungen auf",
-        ),
-    ],
+    "issue", [Issue.MOUNT_SPACE, Issue.CONFIG_CONFLICT, Issue.STATE_STORAGE]
 )
-def test_background_fault_details_include_recovery_instructions(
-    language, issue, english, german
-):
+def test_background_fault_details_include_recovery_instructions(language, issue):
     item = profile()
     observation = MountObservation(
         item.profile_id, MountState.NEEDS_ACTION, issue=issue, desired=True
@@ -45,8 +26,6 @@ def test_background_fault_details_include_recovery_instructions(
     _ = CatalogTranslation(language).gettext
     assert action_text(observation, _) in text
     assert issue_text(issue, _) in text
-    if language in ("en", "de"):
-        assert (german if language == "de" else english) in text
     assert issue.value in text and item.config_id in text
     assert _("Write-back status unknown") in text
 

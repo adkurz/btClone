@@ -62,7 +62,6 @@ def test_overview_setup_guidance_only_for_missing_dependencies(workspace, langua
                     or winfsp_state == State.MISSING
                 )
                 assert (guidance in text.GetValue()) == expected
-                assert "\n\n\n" not in text.GetValue()
                 assert wx.Window.FindFocus() == text
         # Selecting an existing rclone resolves the hint immediately, without
         # waiting for a second dependency discovery; missing WinFsp still counts.

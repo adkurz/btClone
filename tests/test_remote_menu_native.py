@@ -1,4 +1,4 @@
-"""Concise native remote captions retain plural actions and menu parity."""
+"""Native remote actions retain availability, dispatch and menu parity."""
 
 from pprint import pformat
 from types import SimpleNamespace
@@ -33,7 +33,7 @@ def app():
 @pytest.mark.parametrize(
     "state", ["writable", "read_only", "unavailable", "busy", "closing"]
 )
-def test_concise_remote_menus(app, monkeypatch, language, state):
+def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, state):
     frame = MainFrame(Translation(language), language)
     owner = SimpleNamespace(
         frame=frame,
@@ -49,17 +49,17 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
     )
     frame.remotes.table.Select(0)
     controller.enable()
-    expected = [
-        "&Add...\tCtrl+N",
-        "&Edit...\tCtrl+E",
-        "&Test...",
-        "Authori&ze again...",
-        "Dependent re&motes...",
-        "D&uplicate...",
-        "Re&name...\tF2",
-        "&Remove...",
-        "&Details...",
-        "Re&load remotes",
+    expected_actions = [
+        "remote_create",
+        "remote_edit",
+        "remote_test",
+        "remote_authorize",
+        "remote_dependencies",
+        "remote_duplicate",
+        "remote_rename",
+        "remote_delete",
+        "remote_details",
+        "remote_refresh",
     ]
     enabled = {
         "writable": [True] * 10,
@@ -87,7 +87,18 @@ def test_concise_remote_menus(app, monkeypatch, language, state):
     frame.Show()
     app.Yield()
     try:
-        assert [item.GetItemLabel() for item in main_menu.GetMenuItems()] == expected
+        assert [item.GetId() for item in main_menu.GetMenuItems()] == [
+            frame.actions[key] for key in expected_actions
+        ]
+        expected = [item.GetItemLabel() for item in main_menu.GetMenuItems()]
+        assert all(expected)
+        for action, accelerator in (
+            ("remote_create", "Ctrl+N"),
+            ("remote_edit", "Ctrl+E"),
+            ("remote_rename", "F2"),
+        ):
+            item = main_menu.FindItemById(frame.actions[action])
+            assert item.GetItemLabel().partition("\t")[2] == accelerator
         assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == enabled
         assert frame.remote_captions["remote_delete"] == frame.mount_captions["delete"]
         controller.context(wx.ContextMenuEvent())

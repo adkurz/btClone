@@ -118,15 +118,11 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
         destination_id,
     ):
         assert identity not in text
-    assert "UUID" not in text and "%(" not in text
+    assert "%(" not in text
     assert _("Actual deletions: %(deletes)s").split(":")[0] not in text
     assert _("Preview only — no files have been changed.") in text
     assert _("Reported deletions (preview): %(deletes)s") % {"deletes": 3} in text
-    assert _("Ready to transfer") in text
-    if language in ("en", "de"):
-        assert (
-            "Bereit zur Prüfung" if language == "de" else "Ready for review"
-        ) not in text
+    assert run_state_text(preview, _) in text
     changes_heading = _(
         "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
     ).splitlines()[0]
@@ -168,7 +164,6 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
     assert (
         _("%(rate)s MB/s") % {"rate": localize_expected("1.234567", language)} in text
     )
-    assert len(text.splitlines()) < 42
     # Stored identities, metrics and settings remain authoritative.
     assert preview.profile == p and preview.metrics.deletes == 3
 

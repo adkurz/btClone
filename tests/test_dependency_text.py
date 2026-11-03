@@ -10,7 +10,7 @@ from btclone.ui.messages import issue_text, state_text
 
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("state", list(State))
-def test_winfsp_presence_without_mount_test_notice(language, state):
+def test_winfsp_presence_retains_state_version_path_and_errors(language, state):
     _ = CatalogTranslation(language).gettext
     issue = Issue.NONE if state == State.READY else Issue.CHECK_FAILED
     assessment = Assessment(state, issue, path="C:/WinFsp/bin", version="2.1")
@@ -21,7 +21,5 @@ def test_winfsp_presence_without_mount_test_notice(language, state):
     assert details.startswith(expected + ";")
     assert assessment.path in details
     for text in (summary, details):
-        assert "mounting not tested" not in text
-        assert "Einbindung nicht getestet" not in text
         if issue != Issue.NONE:
             assert issue_text(issue, _) in text

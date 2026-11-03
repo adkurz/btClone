@@ -1,5 +1,19 @@
 # Phase status
 
+## Behavior-focused text assertions — 2026-11-03
+
+Eight test files remove remaining wording-only constraints: obsolete phrase bans,
+fixed line/whitespace rules, duplicated recovery phrases, static native captions
+and preview status paragraphs. Menu action IDs, availability, accelerator hints,
+context-menu parity, nonempty native labels, state changes, cancellation,
+identifier suppression and functional localized output remain checked.
+Production code, security policy, accessibility and catalogs are unchanged.
+The quick gate passed **2,551 tests** and **17 serial native cases**, plus Ruff,
+strict mypy, policy, catalog validation/compilation and Bandit checks. Verification
+is recorded in [Testing](TESTING.md#behavior-focused-text-assertions--2026-11-03).
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+cleanup does not establish full release/package or manual screen-reader acceptance.
+
 ## Independent compiled plural expectations — 2026-11-03
 
 Compiled plural tests now use fixed count/form expectations for all four fixture

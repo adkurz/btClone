@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-03 — Remove remaining wording-only test constraints
+
+- Remove stale phrase bans, a UUID word ban, a fixed review line limit and an
+  arbitrary blank-line constraint. Keep checks of actual hidden identifiers,
+  placeholders, errors, transfer estimates and recovery guidance.
+- Check remote menu actions, availability, accelerators and context parity without
+  copying captions. Native picker/assistant checks retain nonempty accessible
+  labels; preview cancellation checks retain distinct visible status and actual
+  cancellation behavior without copying the status paragraphs.
+- Application code and English/German catalogs are unchanged.
+
 ## 2026-11-03 — Check compiled plurals against independent expectations
 
 - Replace runtime-derived expected plural indices with hand-written cases for
