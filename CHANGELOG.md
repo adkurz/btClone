@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Remove catalog-wide terminology assertions
+
+- Remove English/German word bans and fixed terminology assertions from the
+  localization tests. Wording remains a developer decision; pure text changes
+  need tests only when they protect concrete behavior, security or accessibility.
+- Retain technical catalog validation, compiled-resource checks, placeholders,
+  plurals, fallback and locale formatting. Application text is unchanged.
+
 ## 2026-11-03 — Remove redundant upstream mypy regression tests
 
 - Remove three subprocess cases that retested mypy's standard missing-annotation,

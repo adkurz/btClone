@@ -1,5 +1,18 @@
 # Phase status
 
+## Developer-owned wording — 2026-11-03
+
+Remove the two catalog-wide English/German terminology tests. Record that pure
+wording changes need tests only for concrete functional, security or accessibility
+value; technical localization coverage remains intact. Application text and
+behavior are unchanged. The quick gate passed **2,551 tests**, Ruff lint/format,
+strict mypy, policy, catalog validation/compilation and Bandit. The initial
+sandbox run hit Windows access denied in an unchanged hardlink fixture; the
+complete local rerun passed. Full release, native/package and physical
+accessibility checks were not rerun. See
+[verification](TESTING.md#developer-owned-wording--2026-11-03).
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Focused type-checker regressions — 2026-11-03
 
 Remove three redundant upstream mypy diagnostic cases; keep both project-specific

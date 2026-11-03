@@ -1,5 +1,4 @@
 import importlib.util
-import re
 import struct
 from pathlib import Path
 
@@ -28,59 +27,6 @@ def test_real_catalog_and_fallback(tmp_path, monkeypatch):
     assert Translation(Language.ENGLISH).gettext("Preferences") == "Preferences"
     missing = Translation(Language.GERMAN, tmp_path)
     assert missing.catalog_failed and missing.gettext("Preferences") == "Preferences"
-
-
-def test_german_catalog_uses_connection_terminology():
-    from babel.messages.pofile import read_po
-
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "src/btclone/resources/locale/de/LC_MESSAGES/btclone.po"
-    )
-    with path.open("rb") as stream:
-        catalog = read_po(stream, locale="de", abort_invalid=True)
-    german = Translation(Language.GERMAN)
-    for message in catalog:
-        if not message.id:
-            continue
-        sources = message.id if isinstance(message.id, tuple) else (message.id,)
-        values = (
-            message.string if isinstance(message.string, tuple) else (message.string,)
-        )
-        for translated in values:
-            # Technical placeholder keys and user values are never translated.
-            text = re.sub(r"%\([^)]+\)[a-z]", "", translated).replace("&", "")
-            assert not re.search(r"remote", text, re.IGNORECASE), message.id
-        if isinstance(message.id, str):
-            assert german.gettext(message.id) == message.string
-        for source in sources:
-            if re.search(r"\bremotes?\b", source, re.IGNORECASE):
-                assert all("Verbindung" in value for value in values), message.id
-    assert german.gettext("Choose remote type") == "Verbindungstyp wählen"
-    assert german.gettext("Backend") == "Verbindungstyp"
-
-
-def test_english_catalog_uses_remote_terminology():
-    from babel.messages.pofile import read_po
-
-    path = (
-        Path(__file__).resolve().parents[1] / "src/btclone/resources/locale/btclone.pot"
-    )
-    with path.open("rb") as stream:
-        catalog = read_po(stream, abort_invalid=True)
-    network_message = (
-        "The verified download could not complete. Check your connection or use an "
-        "existing installation. No installer was started; retry when ready."
-    )
-    for message in catalog:
-        sources = message.id if isinstance(message.id, tuple) else (message.id,)
-        for source in sources:
-            if source and source != network_message:
-                assert not re.search(r"\bconnections?\b", source, re.IGNORECASE), source
-    english = Translation(Language.ENGLISH)
-    for source in ("Remotes", "Add remote", "Choose remote type", "Remote test result"):
-        assert catalog.get(source) is not None
-        assert english.gettext(source) == source
 
 
 @pytest.mark.parametrize(

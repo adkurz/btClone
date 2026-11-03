@@ -1,5 +1,33 @@
 # Verification
 
+## Developer-owned wording — 2026-11-03
+
+Remove the two English/German catalog-wide terminology tests, including their
+word bans and fixed translation assertions. Wording and terminology are developer
+decisions. Pure text changes do not require dedicated tests; text assertions
+should protect concrete functionality, security or accessibility rather than
+duplicate prose. This supersedes earlier references to required terminology
+checks. Technical catalog validation, compiled/source consistency, placeholders,
+plural rules, fallback and locale-formatting coverage remain in place.
+
+Verification command:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+Executed with locked Python 3.15.2: **2,551 tests passed in 44.57 seconds**.
+Ruff lint/format, strict mypy (104 source files), rclone policy, validation/
+compilation of 869 German messages and Bandit (zero medium/high findings) passed.
+Evidence: `target/checks/d3ff59d8627e41ac8d410d86df25cb30/`.
+The initial sandboxed run stopped after 155 passing tests because the unchanged
+Bisync hardlink fixture received Windows access denied. The complete rerun used
+the normal local Windows environment outside the sandbox; no assertions were
+weakened. No production text, security or accessibility behavior changes; full
+release, native/package and physical screen-reader acceptance were not rerun.
+
 ## Focused type-checker regressions — 2026-11-03
 
 Remove three subprocess cases for upstream mypy's standard missing-annotation,
