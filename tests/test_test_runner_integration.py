@@ -178,3 +178,24 @@ def test_actual_worker_crash_stops_without_restarting_or_publishing(miniature):
     assert not (report / "complete.json").exists()
     for name in (".coverage", "coverage.xml", "target/coverage.json"):
         assert (root / name).read_text() == "previous evidence"
+
+
+@pytest.mark.parametrize("keep_going", [False, True])
+def test_actual_fail_fast_and_explicit_diagnostic_mode(miniature, keep_going):
+    runner, root = miniature
+    (root / "tests/test_serial.py").write_text(
+        "from pathlib import Path\n"
+        "def test_first():\n    assert False\n"
+        "def test_second():\n    Path('continued-after-failure').touch()\n",
+        encoding="utf-8",
+    )
+    report = root / "failed-evidence"
+    args = ["--coverage", "--report-dir", str(report)]
+    if keep_going:
+        args.append("--keep-going")
+    assert runner.main(args) != 0
+    assert (root / "continued-after-failure").exists() == keep_going
+    assert not (report / "complete.json").exists()
+    assert not (report / "coverage.json").exists()
+    for name in (".coverage", "coverage.xml", "target/coverage.json"):
+        assert (root / name).read_text() == "previous evidence"

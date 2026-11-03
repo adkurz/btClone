@@ -1,5 +1,27 @@
 # Phase status
 
+## Local test acceleration — 2026-11-03
+
+The local runner expands reviewed isolated integration/directory-mount coverage
+from 111 to 367 parallel cases and uses six bounded workers, timing-based small
+batches, early failure termination and batched history setup. Native desktop,
+OAuth, login and automatic drive-letter cases remain serial. Fresh collection,
+exact completion and combined current coverage requirements remain unchanged.
+No production service, credential policy, native UI or gettext messages change.
+Verification passed **2,511 quick cases** and **423 selected coverage cases**
+(367 parallel real integrations and 56 serial cases, including 42 native EN/DE),
+without failures or skips. The paired 18-case coverage comparison took
+606.711 seconds serially and 177.396 seconds with six workers (70.76% less
+time), with identical measured line records. Ruff lint/format, strict Pyright,
+catalog validation/compilation (869 German messages), Bandit and lock checks
+passed. Fresh collection retains all previously collected cases; no full-suite
+runtime or release coverage acceptance is claimed.
+Commands, measured comparisons and verification limits are recorded in
+[Testing](TESTING.md#slow-serial-test-acceleration--2026-11-03) and
+[test performance](TEST_PERFORMANCE.md). Phase 10 remains
+**Implementation complete — acceptance pending**; this developer-tooling change
+does not establish release, package or physical screen-reader acceptance.
+
 ## Native appearance — 2026-11-02
 
 The user-requested darkmode follows btText's native wxPython implementation:

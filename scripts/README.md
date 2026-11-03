@@ -4,6 +4,14 @@
   gate by default. `--quick` runs static/catalog/Bandit checks and tests excluding
   integration/native, without coverage or dependency audit. Add `--tests <file-or-node-id> ...`
   with `--quick` to run affected integration/native tests without marker exclusions.
+  Test execution stops after the first failure; `--keep-going` gathers additional
+  failures for diagnosis. `--workers 1` forces serial execution; the default is
+  six workers for explicitly reviewed isolated functions, capped to selection size.
+- `test_runner.py`: complete fresh collection/completion evidence and optional
+  combined subprocess coverage. Native/shared-resource tests stay serial;
+  reviewed directory mounts and independent integration matrices run in small
+  batches, ordered using bounded historical timing hints. See
+  [test performance](../docs/TEST_PERFORMANCE.md).
 - `check_coverage.py`: require the complete measured production inventory,
   95% per non-UI security/domain module and 85% overall after the fresh full
   pytest run; reject missing or invalid evidence without coverage exclusions.

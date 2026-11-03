@@ -38,8 +38,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--workers",
         type=int,
         choices=range(1, 9),
-        default=3,
-        help="Processes for reviewed independent integration tests (default: 3); 1 runs everything serially",
+        default=6,
+        help="Processes for reviewed independent integration tests (default: 6); 1 runs everything serially",
+    )
+    parser.add_argument(
+        "--keep-going",
+        action="store_true",
+        help="Run remaining tests after a failure for diagnostics; never accept a failed run",
     )
     args = parser.parse_args(argv)
     if args.tests and not args.quick:
@@ -48,6 +53,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     directory = ROOT / "target" / "checks" / uuid4().hex
     directory.mkdir(parents=True)
     runner = ("python", "scripts/test_runner.py", "--workers", str(args.workers))
+    if args.keep_going:
+        runner = (*runner, "--keep-going")
     commands = (
         *STATIC_COMMANDS,
         (*runner, "--coverage", "--report-dir", str(directory / "full")),

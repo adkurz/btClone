@@ -8,12 +8,21 @@ Use the locked environment and the same complete quality command:
 uv run --locked python scripts/check.py
 ```
 
-The default is three processes for explicitly reviewed, independent integration
+The default is six processes for explicitly reviewed, independent integration
 workflows. All other tests run serially after that group. No test is dropped.
 Ruff, strict Pyright, policy/catalog checks, complete coverage thresholds, Bandit
 and pip-audit remain part of the full gate. Packaging and manual acceptance are
 still separate. Use `--workers 1` for a completely serial comparison. Worker
-counts are bounded to 1–8; the runner never chooses the machine's entire CPU count.
+counts are bounded to 1–8 and capped to the number of selected independent cases;
+a single case runs without an xdist worker. The runner never chooses the machine's
+entire CPU count. Use `--workers 3` on machines where six concurrent external
+process workflows cause resource pressure.
+
+Both test groups now stop after the first failure, allowing in-flight workers
+to finish their owned cleanup. Failed builds no longer continue through hours
+of remaining tests. `--keep-going` on `check.py` or `test_runner.py` explicitly
+collects further failures for diagnosis. It cannot accept a failed run. A green
+gate still requires every freshly collected test to complete exactly once.
 
 Focused development keeps the documented selection:
 
@@ -43,26 +52,40 @@ runner does not execute static/security/coverage-threshold checks. An optional
 
 `scripts/pytest_gate.py` lists reviewed **functions**, not whole directories or
 filename patterns. Its current workflows cover isolated configuration/remote
-CRUD, local transfer/preview and scheduling cases. Each case retains its own
-workspace, SQLite state, configuration identity and exact credential namespace.
+CRUD, protocol/SSH trust, Crypt, Bisync, local transfer/preview and scheduling
+cases, plus reviewed directory-mount recovery/VFS workflows. Each case retains
+its own workspace, SQLite state, configuration identity and exact credential namespace.
 RC and writable WebDAV listeners use OS-assigned loopback ports. Test credentials
 are deleted through the original real fixture cleanup. No configuration,
 credential, process, controller or mutable database is shared between cases.
 
 New functions default to serial, including new functions in approved files.
 Native-marked tests always run serially, even if their function is listed.
-GUI/focus tests, OAuth's fixed callback port, real mount/drive reservations,
-login changes and other unreviewed Windows resources remain serial. The groups
-never overlap in time. A function's new parameters must retain its reviewed
+GUI/focus tests, OAuth's fixed callback port, automatic drive-letter reservations,
+login changes and other unreviewed Windows resources remain serial. Directory
+mounts on the list use targets and caches within their own UUID workspace,
+ephemeral authenticated RC ports, and finally cleanup of only their owned
+processes. Mixed directory/automatic-drive matrices remain serial in full.
+The groups never overlap in time. A function's new parameters must retain its reviewed
 isolation assumptions. To extend the list, inspect all fixtures, environment and
 process ownership, shared ports/names/volumes, module fixture scope, teardown and
 failure paths; then run the complete function matrix with the selected workers.
 
 The locked development dependency is `pytest-xdist==3.8.0`. The runner uses
-`--dist=load` and disables worker restarts; it does not silently retry a failed
-test. This distributes independent parameter cases instead of serializing the
-entire CRUD matrix on one worker. See the upstream [distribution policy](https://pytest-xdist.readthedocs.io/en/stable/distribution.html)
+`--dist=load --maxschedchunk=1` and disables worker restarts; it does not silently
+retry a failed test. Small dispatch batches keep slow end-to-end cases from stranding a worker
+behind a long private queue. Previously measured long cases run first, with
+unknown/new cases ahead of them; ties retain collection order. Serial tests
+retain their original order. This distributes independent parameter cases instead
+of serializing the entire CRUD matrix on one worker. See the upstream [distribution policy](https://pytest-xdist.readthedocs.io/en/stable/distribution.html)
 and [pytest-cov worker/subprocess coverage](https://pytest-cov.readthedocs.io/en/latest/xdist.html).
+
+`scripts/test_timing.py` reads bounded JUnit timing hints from the latest complete
+full run, or a complete standalone run if no full timings are available. Missing,
+corrupt or oversized hints are ignored. Historical IDs are intersected with the
+fresh inventory for ordering only: no result, skip, credential, configuration,
+coverage data or acceptance decision is reused. No dependency/lockfile changes
+are needed.
 
 ## Complete selection and current coverage
 
@@ -118,6 +141,11 @@ tests compare batch preparation with the former individual writes and verify
 rollback on an insertion error. No production transaction or durability setting
 is changed.
 
+The newer real and EN/DE native latest-result paging tests now use this same
+batch helper for their first 198 filler rows, followed by three real `record()`
+calls across the retention boundary. Their original paging, migration, status
+and selectable-error assertions remain intact.
+
 ## Evidence and measurements
 
 Every invocation prints its evidence directory under `target/checks/<id>` or
@@ -125,6 +153,36 @@ Every invocation prints its evidence directory under `target/checks/<id>` or
 exit code, including failures. Test groups additionally write JUnit XML,
 `--durations=30` output, collection/argument files, and completion manifests.
 These are local test artifacts, not hosted automation.
+
+### 2026-11-03 paired measurement
+
+Eighteen real cases cover linked-config transfer safety, Bisync backup recovery
+and live mount protection changes across all three sources and both protection
+modes. Both invocations enable coverage, use the same locked environment and
+fresh inventory, complete every ID exactly once, and run sequentially:
+
+| Execution | Test-process wall time | Runner steps including collection/reports |
+| --- | ---: | ---: |
+| Serial, one process | 606.711 s | 609.407 s |
+| Six reviewed workers | 177.396 s | 179.936 s |
+
+The test-process measurement includes interpreter/worker startup and teardown.
+This sample is **3.42 times faster (70.76% less time)**. Its 83 measured coverage
+file records are exactly identical, including executed/missing lines and counts.
+No threshold or assertion was relaxed. These sample measurements do not predict
+the full suite's duration; the remaining native/shared-resource stage is serial.
+
+```powershell
+uv run --locked python scripts/test_runner.py --workers 1 --coverage --report-dir target/test-speed-baseline-01 --tests tests/test_transfer_config_target.py tests/test_bisync_recovery.py::test_recover_preview_preserves_backups_and_runs_without_resync tests/test_phase7_mounts.py::test_protection_change_blocks_open_writes_then_rebuilds_launch
+uv run --locked python scripts/test_runner.py --workers 6 --coverage --report-dir target/test-speed-parallel-01 --tests tests/test_transfer_config_target.py tests/test_bisync_recovery.py::test_recover_preview_preserves_backups_and_runs_without_resync tests/test_phase7_mounts.py::test_protection_change_blocks_open_writes_then_rebuilds_launch
+```
+
+Use new report directories when repeating. Evidence:
+`target/test-speed-comparison-01.json` and each run's plan, completions, JUnit,
+timings and coverage. Broader verification is recorded in
+[Testing](TESTING.md#slow-serial-test-acceleration--2026-11-03).
+
+### Initial 2026-10-28 measurements
 
 The 2026-10-28 baseline measured 2,205 quick tests in **69.03 seconds**. The
 six real CRUD cases took **128.05 seconds** serially and **57.60 seconds** in

@@ -49,7 +49,7 @@ def test_default_preserves_full_coverage_and_dependency_acceptance(
             str(report / "coverage.json"),
         ]
     ) > invocations.index(pytest_command)
-    assert pytest_command[pytest_command.index("--workers") + 1] == "3"
+    assert pytest_command[pytest_command.index("--workers") + 1] == "6"
     assert invocations[-1] == ["pip-audit", "--skip-editable"]
     assert "Full quality gate passed." in capsys.readouterr().out
 
@@ -159,6 +159,15 @@ def test_serial_override_and_step_timings_include_failure(checker, monkeypatch):
     assert timings[-1]["exit_code"] == 7
     assert all(item["seconds"] >= 0 for item in timings)
     assert len(timings) == len(checker.STATIC_COMMANDS) + 1
+
+
+def test_keep_going_is_forwarded_to_both_test_steps(checker, invocations):
+    assert (
+        checker.main(["--quick", "--keep-going", "--tests", "tests/test_remotes.py"])
+        == 0
+    )
+    runners = [call for call in invocations if "scripts/test_runner.py" in call]
+    assert len(runners) == 2 and all("--keep-going" in call for call in runners)
 
 
 @pytest.mark.parametrize(

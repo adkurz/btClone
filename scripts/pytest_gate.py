@@ -2,7 +2,8 @@
 
 Only these function-level integration workflows are independently isolated:
 unique local directories, SQLite stores and credential namespaces, OS-assigned
-RC/WebDAV ports, no GUI, OAuth callback, login registration or mounted volume.
+RC/protocol ports, no GUI, OAuth callback or login registration. Reviewed mounts
+use unique directory targets and private caches, never automatic drive letters.
 New functions are serial until reviewed here. Never infer safety from a filename.
 """
 
@@ -13,6 +14,109 @@ from pathlib import Path
 import pytest
 
 PARALLEL_TESTS = {
+    "tests/test_bisync_integration.py": (
+        "test_real_initialization_two_way_updates_deletions_and_restart",
+        "test_real_conflicts_default_keeps_both_and_explicit_resync_preference",
+        "test_real_deletion_guard_force_and_changed_filters_never_auto_resync",
+        "test_real_backups_on_both_sides_and_overlap_rejection",
+        "test_real_scheduled_bisync_requires_initialization_then_propagates_both_ways",
+        "test_real_baseline_replacement_revokes_review_without_writing",
+        "test_real_cancelled_bisync_keeps_state_and_requires_explicit_recovery",
+        "test_local_alias_repointing_never_reuses_the_old_baseline",
+    ),
+    "tests/test_bisync_recovery.py": (
+        "test_recover_preview_preserves_backups_and_runs_without_resync",
+        "test_recovery_preview_requires_valid_opted_in_backup_pair",
+    ),
+    "tests/test_bisync_access_integration.py": (
+        "test_real_access_initialization_requires_matching_unfiltered_markers",
+    ),
+    "tests/test_bisync_preview_integration.py": (
+        "test_real_bisync_report_shows_new_changed_deleted_and_long_paths",
+    ),
+    "tests/test_bisync_check_only.py": (
+        "test_check_only_preview_preserves_valid_missing_and_mismatched_state",
+    ),
+    "tests/test_transfer_configuration_integration.py": (
+        "test_real_config_updates_before_confirmed_start",
+    ),
+    "tests/test_transfer_config_target.py": (
+        "test_linked_configuration_target_blocks_save_preview_and_execution",
+    ),
+    "tests/test_transfer_links_integration.py": (
+        "test_junctions_block_save_existing_preview_and_late_execution",
+        "test_local_backend_link_options_and_final_launch_check",
+    ),
+    "tests/test_transfer_namespace_integration.py": (
+        "test_wrapped_namespace_blocks_save_existing_preview_and_changed_review",
+    ),
+    "tests/test_transfer_overlap_integration.py": (
+        "test_real_overlapping_webdav_roots_block_save_preview_and_execution",
+    ),
+    "tests/test_transfer_latest_integration.py": (
+        "test_real_results_remain_available_after_paging_upgrade_and_restart",
+    ),
+    "tests/test_transfer_eta_integration.py": (
+        "test_real_transfer_reports_positive_eta_before_completion",
+    ),
+    "tests/test_workload_guards_integration.py": (
+        "test_source_changes_and_referenced_remote_deletion_are_guarded",
+    ),
+    "tests/test_schedule_authority_integration.py": (
+        "test_nested_retarget_pauses_all_source_and_protection_modes",
+        "test_changed_targets_never_bootstrap_or_reuse_preview_authority",
+        "test_verified_renewals_survive_restart_but_new_grants_require_reapproval",
+        "test_source_and_backup_alias_changes_also_revoke_authority",
+    ),
+    "tests/test_phase5_remotes.py": (
+        "test_crypt_nested_graph_modes_sources",
+        "test_crypt_over_real_writable_webdav",
+    ),
+    "tests/test_remote_connections.py": (
+        "test_real_empty_bad_credentials_and_host_trust",
+        "test_real_untrusted_https_certificate_is_rejected",
+    ),
+    "tests/test_remote_test_trust.py": (
+        "test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend",
+        "test_verified_nested_sftp_survives_unrelated_unknown_wrapper",
+        "test_nested_external_ssh_command_is_rejected_before_listing",
+    ),
+    "tests/test_crypt_boolean_safety.py": (
+        "test_imported_crypt_options_remain_usable_and_changes_require_consent",
+        "test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure",
+    ),
+    # Each mount below has a UUID workspace/directory target, an isolated cache,
+    # an authenticated ephemeral RC port, and finally cleanup of owned processes.
+    # Mixed directory/automatic-drive matrices deliberately remain serial.
+    "tests/test_mount_recovery_identity.py": (
+        "test_retained_writes_refuse_renamed_and_changed_chain_then_resume",
+        "test_real_in_place_rclone_update_resumes_retained_writes",
+    ),
+    "tests/test_phase7_mounts.py": (
+        "test_owned_crash_automatic_recovery_uploads_exact_payload",
+        "test_saved_recovery_after_manager_restart_requires_review_before_replay",
+        "test_protection_change_blocks_open_writes_then_rebuilds_launch",
+    ),
+    "tests/test_mount_readiness.py": (
+        "test_real_pending_write_survives_readiness_exhaustion_and_manual_health_reset",
+    ),
+    "tests/test_mount_configuration_refresh.py": (
+        "test_real_token_refresh_preserves_mount_writes_and_authority",
+        "test_new_mount_refreshes_stale_binding_once_without_touching_file",
+        "test_in_place_reversion_recovers_ready_view_without_regranting_authority",
+    ),
+    "tests/test_phase10_vfs_integration.py": (
+        "test_real_queue_cache_capability_and_metadata_safety",
+    ),
+    "tests/test_phase7_outages.py": (
+        "test_live_backend_outage_never_restarts_or_discards_writes",
+    ),
+    "tests/test_mounts.py": (
+        "test_webdav_and_crypt_mount_content",
+        "test_independent_mounts_pending_stop_and_force_recovery",
+        "test_actual_vfs_modes_and_readonly_enforcement",
+        "test_real_failed_mount_start_retains_uncertain_launch",
+    ),
     "tests/test_remotes.py": (
         "test_real_crud_modes_sources",
         "test_preserve_secrets_and_block_dependent_mutations",

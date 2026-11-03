@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
+from test_timing import longest_first, recent_durations
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -47,7 +49,12 @@ def validate_completed(expected: list[str], completed: dict) -> None:
 
 
 def run_tests(
-    directory: Path, *, workers: int, coverage: bool, selection: list[str]
+    directory: Path,
+    *,
+    workers: int,
+    coverage: bool,
+    selection: list[str],
+    keep_going: bool = False,
 ) -> int:
     """Keep each group's data private; publish reports only after all groups pass."""
     environment = os.environ.copy()
@@ -111,13 +118,28 @@ def run_tests(
         json.loads(plan_path.read_text(encoding="utf-8"))
     )
     parallel_set = set(parallel)
+    durations = recent_durations(ROOT) if workers > 1 and parallel else {}
     groups = (
         [
-            ("parallel", parallel, workers),
+            (
+                "parallel",
+                longest_first(parallel, durations),
+                min(workers, len(parallel)),
+            ),
             ("serial", [node for node in all_tests if node not in parallel_set], 1),
         ]
         if workers > 1
         else [("serial", all_tests, 1)]
+    )
+    print(
+        f"Selected {len(all_tests)} tests: "
+        + ", ".join(
+            f"{name}={len(nodes)} ({processes} process(es))"
+            for name, nodes, processes in groups
+            if nodes
+        )
+        + f"; {sum(node in durations for node in parallel)} parallel timing hints.",
+        flush=True,
     )
     completed_all = {}
     for name, nodes, processes in groups:
@@ -141,7 +163,9 @@ def run_tests(
                 "-n",
                 str(processes if processes > 1 else 0),
                 "--dist=load",
+                "--maxschedchunk=1",
                 "--max-worker-restart=0",
+                "--maxfail=0" if keep_going else "--maxfail=1",
                 "--durations=30",
                 f"--junitxml={directory / (name + '.xml')}",
                 f"--basetemp={directory / (name + '-temp')}",
@@ -182,9 +206,14 @@ def run_tests(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, choices=range(1, 9), default=3)
+    parser.add_argument("--workers", type=int, choices=range(1, 9), default=6)
     parser.add_argument("--coverage", action="store_true")
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument(
+        "--keep-going",
+        action="store_true",
+        help="Collect all failures instead of stopping after the first failed test",
+    )
     parser.add_argument("--tests", nargs="+")
     parser.add_argument("--report-dir", type=Path)
     args = parser.parse_args(argv)
@@ -204,7 +233,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Test evidence: {directory}", flush=True)
     try:
         code = run_tests(
-            directory, workers=args.workers, coverage=args.coverage, selection=selection
+            directory,
+            workers=args.workers,
+            coverage=args.coverage,
+            selection=selection,
+            keep_going=args.keep_going,
         )
         if not code and args.coverage and not args.tests:
             # Preserve established report locations for local consumers. The

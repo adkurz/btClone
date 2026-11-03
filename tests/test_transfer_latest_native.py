@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from history_helpers import seed_history
 from test_native import app as app
 from test_transfers import profile, run
 
@@ -58,7 +59,14 @@ def test_old_profile_status_and_details_survive_paging(
             store.save(item)
         for r in records:
             store.record(r)
-        for _ in range(201):
+        seed_history(
+            store,
+            (
+                run(profile=other, state=TransferState.SUCCEEDED, preview=False)
+                for _ in range(198)
+            ),
+        )
+        for _ in range(3):
             store.record(
                 run(profile=other, state=TransferState.SUCCEEDED, preview=False)
             )

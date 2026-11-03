@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-03 — Accelerate slow integration tests and failed checks
+
+- Expand function-level parallel review to isolated Bisync, transfer-safety,
+  protocol/SSH trust, Crypt and directory-mount recovery/VFS tests. Keep native
+  focus, OAuth, login and automatic drive-letter workflows serial.
+- Use six bounded workers by default, cap workers to the selected independent
+  cases, and distribute small batches with slow measured cases first. Historical
+  timings only order a freshly collected, fully verified inventory.
+- Stop tests after the first failure by default; add `--keep-going` for diagnosis.
+  Retain complete-execution checks, fresh combined subprocess coverage, failure
+  propagation and rejection of worker crashes/incomplete results.
+- Batch historical filler in the real and EN/DE native latest-result tests,
+  retaining production writes across the pruning boundary and all assertions.
+
 ## 2026-11-02 — Add native light and dark appearance
 
 - Add Preferences > Design with System setting, Light and Dark, following

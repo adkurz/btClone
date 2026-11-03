@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from history_helpers import seed_history
 from test_phase5_remotes import ready
 from test_transfers_integration import run
 
@@ -46,7 +47,11 @@ def test_real_results_remain_available_after_paging_upgrade_and_restart(
     newer = replace(completed_profile, profile_id=str(uuid4()), name="Frequent runs")
     service.save(newer)
     # Fixture history, not 201 simulated production transfers.
-    for _ in range(201):
+    seed_history(
+        service.store,
+        (replace(completed, run_id=str(uuid4()), profile=newer) for _ in range(198)),
+    )
+    for _ in range(3):
         service.store.record(replace(completed, run_id=str(uuid4()), profile=newer))
     page = service.history()
     assert len(page) == 200 and completed not in page and failed not in page

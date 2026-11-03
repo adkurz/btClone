@@ -1,5 +1,6 @@
 """Partition/evidence failures must never silently accept an incomplete gate."""
 
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -15,7 +16,9 @@ SERIAL = "tests/test_unknown.py::test_serial"
 def load_script(name):
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(ROOT / "scripts"))
+        spec.loader.exec_module(module)
     return module
 
 
@@ -92,10 +95,8 @@ def test_selection_is_complete_disjoint_and_serial_group_has_no_workers(
             Path(command[command.index("--gate-results") + 1]).write_text(
                 json.dumps(dict.fromkeys(nodes, 1))
             )
-            if SERIAL in nodes:
-                assert command[command.index("-n") + 1] == "0"
-            else:
-                assert command[command.index("-n") + 1] == str(workers)
+            # Serial group and a single independent case need no xdist worker.
+            assert command[command.index("-n") + 1] == "0"
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(runner.subprocess, "run", run)
@@ -105,6 +106,95 @@ def test_selection_is_complete_disjoint_and_serial_group_has_no_workers(
     assert len(observed) == (2 if workers == 1 else 3)
     assert json.loads((tmp_path / "complete.json").read_text())["tests"] == 2
     assert all("--no-cov" in call for call in observed)
+
+
+def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
+    """Stale/typoed entries must not quietly leave costly matrices serial."""
+    policy = load_script("pytest_gate")
+    for path, names in policy.PARALLEL_TESTS.items():
+        functions = {
+            node.name: node
+            for node in ast.parse((ROOT / path).read_text(encoding="utf-8")).body
+            if isinstance(node, ast.FunctionDef)
+        }
+        assert len(names) == len(set(names))
+        for name in names:
+            function = functions[name]
+            decorators = [ast.unparse(d) for d in function.decorator_list]
+            assert "pytest.mark.integration" in decorators, (path, name)
+            assert "pytest.mark.native" not in decorators, (path, name)
+            assert policy.parallel_safe(
+                f"{path}::{name}[case]", integration=True, native=False
+            )
+            assert not policy.parallel_safe(
+                f"{path}::{name}[case]", integration=True, native=True
+            )
+
+
+@pytest.mark.parametrize(
+    "path,name",
+    [
+        ("tests/test_mounts.py", "test_real_mount_round_trip"),
+        (
+            "tests/test_mount_restart.py",
+            "test_real_manager_crash_resume_and_clean_restart",
+        ),
+        ("tests/test_phase5_oauth.py", "test_local_oauth"),
+        ("tests/test_login_mounts.py", "test_login"),
+    ],
+)
+def test_shared_resource_workflows_remain_serial(path, name):
+    assert not load_script("pytest_gate").parallel_safe(
+        f"{path}::{name}[case]", integration=True, native=False
+    )
+
+
+@pytest.mark.parametrize("count", [0, 1, 2, 7])
+@pytest.mark.parametrize("keep_going", [False, True])
+def test_bounded_workers_timing_order_and_fail_fast(
+    runner, tmp_path, monkeypatch, count, keep_going
+):
+    nodes = [
+        f"tests/test_remotes.py::test_real_crud_modes_sources[{n}]"
+        for n in range(count)
+    ]
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        runner,
+        "recent_durations",
+        lambda root: dict(zip(nodes, range(count), strict=True)),
+    )
+    calls = []
+
+    def run(command, **kwargs):
+        if "--collect-only" in command:
+            Path(command[command.index("--gate-plan") + 1]).write_text(
+                json.dumps({"all": [SERIAL, *nodes], "parallel": nodes})
+            )
+        else:
+            selected = Path(command[-1][1:]).read_text().splitlines()
+            processes = int(command[command.index("-n") + 1])
+            if SERIAL in selected:
+                assert selected == [SERIAL] and processes == 0
+            else:
+                assert selected == list(reversed(nodes))
+                assert processes == (min(6, count) if count > 1 else 0)
+                assert "--maxschedchunk=1" in command
+            assert ("--maxfail=0" if keep_going else "--maxfail=1") in command
+            Path(command[command.index("--gate-results") + 1]).write_text(
+                json.dumps(dict.fromkeys(selected, 1))
+            )
+            calls.extend(selected)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", run)
+    assert (
+        runner.run_tests(
+            tmp_path, workers=6, coverage=False, selection=[], keep_going=keep_going
+        )
+        == 0
+    )
+    assert set(calls) == {SERIAL, *nodes} and len(calls) == count + 1
 
 
 @pytest.mark.parametrize(

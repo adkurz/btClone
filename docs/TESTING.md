@@ -1,5 +1,64 @@
 # Verification
 
+## Slow serial test acceleration — 2026-11-03
+
+The existing quality command now uses six bounded workers, a larger reviewed
+function list (including isolated directory mounts), small dispatch batches and
+historical slow-first ordering. Native desktop/focus, OAuth, login and automatic
+drive-letter matrices retain serial execution. Test failures stop the current
+test group immediately by default; `--keep-going` enables diagnostic continuation.
+Successful evidence still requires a fresh complete collection, exactly one
+completion per selected ID and fresh combined worker/subprocess coverage.
+No tests, source/protection/language matrices, coverage thresholds or production
+safety checks are removed. See [policy and commands](TEST_PERFORMANCE.md).
+
+The paired 18-case measurement passed in both modes: **606.711 seconds serially
+versus 177.396 seconds with six workers**, including test-process startup and
+teardown. That is **70.76% less time / 3.42 times faster** for this selection.
+The 83 measured coverage file records are identical. Fresh final collection has
+**4,061 cases**, retaining every one of the 3,958 IDs from the previous complete
+gate; the reviewed parallel group grows from **111 to 367** on the current
+collection. Timing hints never reuse test results or coverage.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD 'target/review-uv-cache'
+uv run --locked python scripts/check.py --quick
+uv lock --check
+# Prepare an explicit selection of every reviewed function and affected serial checks:
+uv run --locked python -c "from pathlib import Path; from scripts.pytest_gate import PARALLEL_TESTS; nodes = [p + '::' + n for p, names in PARALLEL_TESTS.items() for n in names]; nodes += ['tests/test_test_runner_integration.py', 'tests/test_transfer_latest_native.py', 'tests/test_remote_dialog_focus_native.py', 'tests/test_history_helpers.py']; Path('target/test-speed-reviewed-selection.txt').write_text('\n'.join(nodes) + '\n', encoding='utf-8')"
+uv run --locked python scripts/test_runner.py --coverage --report-dir target/test-speed-reviewed-01 --tests '@target/test-speed-reviewed-selection.txt'
+git diff --check
+```
+
+Use new report directories on repeats. The quick gate passed **2,511 tests**,
+Ruff lint/format, strict Pyright (zero errors/warnings), rclone policy validation,
+validation/compilation of **869 German messages**, and Bandit with no medium/high
+findings. Lock consistency passed. The quick test step took 56.78 seconds while
+the separate coverage investigation was running; it is not a paired performance
+measurement. Quick evidence: `target/checks/8e30985f76b74ab68e82c26d3abaedb8/`.
+The real fail-fast/diagnostic-continuation regression additionally passed both
+cases independently. Collection and paired-run details are retained in
+`target/test-speed-inventory-comparison-02.json` and
+`target/test-speed-comparison-01.json`.
+
+The complete reviewed selection passed **423 cases with zero failures, errors
+or skips**: **367 real integration cases** on six workers in **1,417.181 seconds**,
+then **56 serial cases** in **43.715 seconds** (test-process wall times). The
+serial group includes **42 native EN/DE cases**, seven runner integration cases
+and seven history/fixture regressions. Every selected ID completed exactly once;
+combined fresh worker/subprocess/serial coverage JSON and XML were produced.
+The invocation's recorded steps total **1,465.364 seconds (24:25)**, including
+collection and reports. Its first minute overlapped the separate quick gate,
+so this is validation evidence rather than a paired speed comparison.
+Evidence: `target/test-speed-reviewed-01/` (plan, argument files, completion
+counts, JUnit XML, timings and coverage). `git diff --check` passed.
+
+The full release gate with total coverage thresholds and dependency audit,
+fresh packaging, physical NVDA/JAWS and live-provider acceptance were not rerun
+for this bounded test-tooling change. Source/protection and EN/DE workflows,
+production credentials, native controls and user messages remain unchanged.
+Phase 10 release acceptance remains pending.
+
 ## Native appearance
 
 Native EN/DE tests cover the labelled Design RadioBox, Tab entry and arrow-key
@@ -853,6 +912,10 @@ live-cloud-provider and clean-machine acceptance were not run for this extension
 Phase 10 release acceptance remains unchanged.
 
 ## Test runner performance
+
+This records the initial 2026-10-28 rollout. The current six-worker policy and
+directory-mount review supersede its default/serial-mount boundaries; see
+[the 2026-11-03 acceleration](#slow-serial-test-acceleration--2026-11-03).
 
 The current local runner and commands are described in
 [Local test performance](TEST_PERFORMANCE.md). The full command still checks every
