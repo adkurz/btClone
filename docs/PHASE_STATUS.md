@@ -1,5 +1,24 @@
 # Phase status
 
+## Preferences native driver lifecycle correction — 2026-11-03
+
+The subsequent appearance timeout was reproduced once during investigation.
+Its exact wait was not retained by the old generic error. Deterministic EN/DE
+regressions identify two driver defects: steps could run before the modal dialog
+was visible, and timeouts left suspended keyboard-modifier scopes open until
+generator collection. The driver now waits for modal visibility, closes its
+generator on every exit and reports the wait location plus value-free native
+state. Deadlines and exact keyboard assertions remain unchanged. This does not
+establish which wait caused the original sporadic timeout; see
+[verification](TESTING.md#preferences-native-driver-lifecycle--2026-11-03).
+The quick gate passed **2,513 quick tests** and **57 selected native tests**,
+including all four new EN/DE lifecycle regressions. Ruff, strict mypy, policy,
+catalog and Bandit checks passed. The original serial prefix plus appearance
+and driver regressions passed **50 coverage-backed tests**.
+No production behavior, security policy, accessibility or runtime translations
+change. Full release coverage, dependency audit, packaging and physical NVDA/JAWS
+acceptance remain separate; Phase 10 is still **Implementation complete — acceptance pending**.
+
 ## Appearance keyboard test synchronization — 2026-11-03
 
 The retained failure report shows that the German appearance test inspected

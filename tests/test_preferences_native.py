@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 import win32con
 import wx
+from native_focus_helpers import focus_state
 from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import app as app
 from test_native import pump
@@ -78,17 +79,34 @@ def modal(owner, steps, open_dialog=None):
     view = owner.frame.preferences_window
     iterator = iter(steps)
     waiting = None
+    started = False
     failures = []
     finished = []
     timer = None
     deadline = time.monotonic() + 10
 
     def advance():
-        nonlocal waiting, timer, view
+        nonlocal waiting, timer, view, started
         view = owner.frame.preferences_window
         try:
-            assert time.monotonic() < deadline, "Preferences driver timed out"
-            if waiting is None or waiting():
+            if time.monotonic() >= deadline:
+                code = getattr(waiting, "__code__", None)
+                state = {
+                    "waiting_at": (
+                        (code.co_filename, code.co_firstlineno) if code else None
+                    ),
+                    "pending": view.pending,
+                    "busy": owner.busy,
+                    "page": view.notebook.GetSelection(),
+                    "appearance": view.appearance.GetSelection(),
+                    "focus": focus_state(view.notebook),
+                }
+                raise AssertionError(f"Preferences driver timed out: {state}")
+            # Opening can itself dispatch messages. A timer tick alone does
+            # not prove that ShowModal has made the controls focusable.
+            if not started:
+                started = view.IsModal() and view.IsShownOnScreen()
+            if started and (waiting is None or waiting()):
                 waiting = next(iterator)
         except StopIteration:
             finished.append(True)
@@ -111,25 +129,30 @@ def modal(owner, steps, open_dialog=None):
     # Let the modal driver's deadline close its nested loop before the outer
     # pump times out, so a missed native event reports a failure instead of
     # stranding ShowModal after ExitMainLoop.
-    pump(wx.GetApp(), lambda: bool(returned), timeout=12)
-    if timer:
-        timer.Stop()
-    if not finished and not failures:
-        advance()
+    try:
+        pump(wx.GetApp(), lambda: bool(returned), timeout=12)
         if timer:
             timer.Stop()
-    if failures:
-        raise failures[0]
-    assert finished, (
-        view.pending,
-        view.IsModal(),
-        view.GetReturnCode(),
-        owner.busy,
-        waiting,
-    )
-    assert not view.IsShown() and not owner.closing
-    assert owner.frame.notebook.GetCurrentPage() == owner.frame.activity
-    assert wx.Window.FindFocus() == owner.frame.activity_text
+        if not finished and not failures:
+            advance()
+        if failures:
+            raise failures[0]
+        assert finished, (
+            view.pending,
+            view.IsModal(),
+            view.GetReturnCode(),
+            owner.busy,
+            waiting,
+        )
+        assert not view.IsShown() and not owner.closing
+        assert owner.frame.notebook.GetCurrentPage() == owner.frame.activity
+        assert wx.Window.FindFocus() == owner.frame.activity_text
+    finally:
+        if timer:
+            timer.Stop()
+        # Failed waits leave the generator suspended inside modifier scopes.
+        # Restore those scopes now, before another native test can run.
+        iterator.close()
 
 
 def persisted(owner, app):

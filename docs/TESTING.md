@@ -1,5 +1,65 @@
 # Verification
 
+## Preferences native driver lifecycle — 2026-11-03
+
+The new retained report
+`target/checks/fda9fb506a1d4420b8848855b6f377c2/full/serial.xml`
+contains the reported `immediate-en` timeout after 34 preceding tests. The same
+generic timeout occurred during the investigation in `delayed-de` (37 preceding
+tests passed). Neither old error retained the wait that timed out, so its exact
+trigger cannot be established from those reports. Subsequent repeated native
+and coverage-backed prefix runs passed; passing repeats alone do not diagnose
+or resolve a sporadic timeout.
+
+Two deterministic EN/DE regressions expose defects in the shared modal driver:
+its 20 ms timer could consume test steps while opening was still dispatching
+messages and the dialog was hidden; a failed wait also left its generator
+suspended inside a keyboard-modifier scope until garbage collection. All four
+regressions failed before the lifecycle correction. The corrected driver starts
+steps only when the dialog is modal and visible, and closes the generator and
+stops its timer on every exit. The total ten-second deadline and the existing
+exact keyboard/focus assertions are unchanged; no input is retried or focus
+reassigned by the driver.
+
+Timeouts now retain the waiting callable's source location, pending/busy state,
+page/appearance indices and native focus metadata through the existing
+`focus_state` helper. Regression coverage verifies modifier restoration with a
+retained generator and excludes a private input canary from the full diagnostic.
+These are test-only changes; no product accessibility, security or runtime
+localization changes are needed.
+
+Executed with locked Python 3.15.2/wxPython 4.3.2:
+
+```powershell
+uv run --locked pytest -q --no-cov --basetemp target/preferences-driver-before --tb=short tests/test_preferences_driver_native.py
+uv run --locked pytest -q --no-cov --basetemp target/preferences-driver-fixed --tb=short -x tests/test_preferences_driver_native.py tests/test_appearance_native.py tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_native_keyboard.py
+uv run --locked python scripts/check.py --quick --tests tests/test_preferences_driver_native.py tests/test_appearance_native.py tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_native_keyboard.py tests/test_native_focus_diagnostics.py
+$env:COVERAGE_FILE = (Join-Path $PWD 'target/preferences-driver-fixed.coverage')
+uv run --locked pytest -q --cov --cov-report= --basetemp target/preferences-driver-fixed-coverage --tb=short -x tests/test_activation_boundaries.py tests/test_activation_client.py tests/test_activity.py tests/test_appearance_native.py tests/test_preferences_driver_native.py
+Remove-Item Env:COVERAGE_FILE
+git diff --check
+```
+
+The first command demonstrates the four lifecycle regression failures before
+correction. The second passed **55 native tests in 37.95 seconds**. Native tests
+ran on the normal interactive desktop: sandbox mutex/tray/registry denials are
+environmental failures and are not included as passed evidence. All state and
+registration names are disposable; no production configuration or cloud data
+was used.
+
+The final quick gate passed **2,513 quick tests in 44.77 seconds** and
+**57 selected native tests in 39.04 seconds**, without failures or skips. Ruff
+lint/format, strict mypy (104 source files), policy validation, validation and
+compilation of 869 German messages and Bandit (zero medium/high findings)
+passed. Evidence: `target/checks/23026fecb4074f47977412a627c9f3fc/`.
+The original serial prefix, all appearance cases and the four new driver
+regressions also passed with coverage: **50 tests in 23.74 seconds**. Its
+isolated coverage file preserves full-gate evidence. `git diff --check` passed.
+
+Full release coverage/thresholds, dependency audit, packaging and physical
+NVDA/JAWS acceptance were not rerun. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Appearance keyboard test synchronization — 2026-11-03
 
 The retained failing full-run report

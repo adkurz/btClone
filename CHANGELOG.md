@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-03 — Wait for visible modal preferences in native tests
+
+- Start preferences test steps only once the dialog is modal and visible,
+  including when opening dispatches messages before showing the dialog.
+- Close suspended test generators on every exit so failed waits restore scoped
+  keyboard modifiers immediately. Keep the existing deadlines and assertions.
+- Report the timed-out wait's source location and native focus/worker state
+  without window text or input values. Add EN/DE regression coverage; application
+  behavior and translations are unchanged.
+
 ## 2026-11-03 — Synchronize native appearance keyboard tests
 
 - Wait for notebook focus, Tab delivery and arrow-key selection within the
