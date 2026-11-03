@@ -108,7 +108,7 @@ def config_arguments(
     *,
     directory: str = "",
 ) -> tuple[str, ...]:
-    arguments = ("--config", str(path), "--ask-password=false")
+    arguments: tuple[str, ...] = ("--config", str(path), "--ask-password=false")
     if old or new:
         arguments += (
             "--password-command",

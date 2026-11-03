@@ -33,7 +33,7 @@ exclude = ["**/.gitkeep", "**/README.md"]
 [dependency-groups]
 dev = [
     "ruff",
-    "pyright[nodejs]",
+    "mypy==2.4.1",
     "pytest",
     "pytest-cov",
     "pytest-mock",
@@ -65,12 +65,13 @@ max-complexity = 15
 "tests/**" = ["C901"]
 "scripts/**" = ["C901"]
 
-[tool.pyright]
-include = ["src/btclone/domain", "src/btclone/application", "src/btclone/infrastructure"]
-typeCheckingMode = "strict"
-pythonVersion = "3.15"
-pythonPlatform = "Windows"
-stubPath = "typings"
+[tool.mypy]
+files = ["src/btclone/domain", "src/btclone/application", "src/btclone/infrastructure"]
+strict = true
+python_version = "3.15"
+platform = "win32"
+mypy_path = "$MYPY_CONFIG_FILE_DIR/typings"
+warn_unused_configs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

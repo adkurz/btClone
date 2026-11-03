@@ -98,10 +98,10 @@ def prepare_directory(path: Path) -> None:
         if win32api.GetVolumeInformation(drive)[4] != "NTFS":
             raise OperationError(Issue.STATE_STORAGE)
         if not path.exists():
-            attributes = win32security.SECURITY_ATTRIBUTES()
-            attributes.SECURITY_DESCRIPTOR = private_descriptor()
+            security_attributes = win32security.SECURITY_ATTRIBUTES()
+            security_attributes.SECURITY_DESCRIPTOR = private_descriptor()
             # CreateDirectory applies the DACL at creation, with no permissive gap.
-            win32file.CreateDirectory(str(path), attributes)
+            win32file.CreateDirectory(str(path), security_attributes)
         if not path.is_dir():
             raise OperationError(Issue.STATE_STORAGE)
         # Existing directories are inspected, never silently given new permissions.

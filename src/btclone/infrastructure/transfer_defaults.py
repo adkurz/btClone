@@ -9,11 +9,11 @@ from btclone.domain.transfers import TransferDefaults
 def parse_defaults(raw: dict[str, Any]) -> TransferDefaults:
     """Reject missing, duplicate or unsupported defaults instead of guessing."""
     main = raw.get("main")
-    if not isinstance(main, list) or not 1 <= len(cast(list[Any], main)) <= 4096:
+    if not isinstance(main, list) or not 1 <= len(main) <= 4096:
         raise OperationError(Issue.TRANSFER_DEFAULTS)
     required = {"transfers", "checkers", "max_delete", "bwlimit", "checksum"}
     found: dict[str, Any] = {}
-    for item in cast(list[Any], main):
+    for item in main:
         if not isinstance(item, dict):
             raise OperationError(Issue.TRANSFER_DEFAULTS)
         row = cast(dict[str, Any], item)

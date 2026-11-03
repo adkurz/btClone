@@ -1,5 +1,61 @@
 # Verification
 
+## mypy migration — 2026-11-03
+
+Current type checking uses locked mypy 2.4.1, replacing Pyright and its Node.js
+wheel. `[tool.mypy]` retains the same three source directories, strict checking,
+Python 3.15, Windows and the local pywin32 stubs. Stub resolution is relative
+to the configuration file, including when a checker subprocess runs elsewhere.
+No missing-import ignores, error-code exclusions or per-module relaxations are
+introduced. Earlier Pyright/Node.js entries below are historical evidence.
+
+The initial real check reported 29 diagnostics in 15 files. Targeted fixes use
+separate variable names for different types, remove redundant list casts, annotate
+variable-length arguments and SQLite count results, make decorator receivers
+positional-only, import Setup from its owner, type the explicit lazy keyring
+factory and explicitly return float retry delays. The strict fresh check passes
+all **104 source files**.
+
+Real subprocess tests accept Python 3.15 generics and local Windows stub calls,
+and reject missing annotations, invalid/Any returns and invalid native arguments.
+They use the actual project configuration from a different working directory.
+Quality-gate regressions verify that a mypy error stops both quick and full
+commands before tests. Production configuration and credential safety, native
+controls and runtime EN/DE messages remain unchanged.
+
+Executed locally on CPython 3.15.2 / Windows x64:
+
+```powershell
+uv lock
+uv sync --locked
+uv run --locked mypy --no-incremental
+uv run --locked python -m pytest tests/test_check_script.py tests/test_typechecking_integration.py -q
+uv run --locked python scripts/check.py --quick --tests tests/test_typechecking_integration.py tests/test_config_credentials.py tests/test_configurations.py tests/test_remotes.py tests/test_config_recovery.py::test_conflicting_external_writer_never_overwritten tests/test_config_recovery.py::test_cancellation_and_failed_store_preserve_plaintext tests/test_entrypoint.py::test_real_entrypoint_without_rclone_and_without_keyring
+uv lock --check
+uv run --locked pip-audit --skip-editable
+git diff --check
+```
+
+The initial focused checker/gate test run passed **22 cases**. The final combined
+quick gate passed **2,513 quick tests** in 42.94 seconds and **25 selected tests**
+with zero failures or skips: ten parallel real configuration/remote cases in
+53.15 seconds, then 15 serial checker/credential/recovery/native cases in
+45.51 seconds. The six source/protection pairs, real keyring persistence,
+wrong/missing credentials, safe external-writer handling and EN/DE plaintext
+startup without importing keyring are covered by that selection.
+
+Ruff lint/format, mypy, policy checks, validation/compilation of **869 German
+messages**, and Bandit with no medium/high findings passed. Lock consistency
+passed; the dependency audit found no known vulnerabilities (editable btClone
+was skipped). Only the intended checker packages changed: Pyright and the Node.js
+wheel were removed, mypy and its four dependencies added; existing dependency
+versions were preserved. Evidence:
+`target/checks/1c9bc401782a4312af9a7c5c1ba1bc46/`.
+
+The full release/coverage gate, fresh packaged build, live-provider and physical
+NVDA/JAWS/high-contrast/scaling acceptance were not rerun for this bounded tooling
+migration. Phase 10 release acceptance remains pending.
+
 ## Pyright Node.js provisioning — 2026-11-03
 
 The `pyright[nodejs]` development extra installs a locked Node.js wheel through

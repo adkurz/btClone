@@ -120,7 +120,7 @@ A smaller working application is acceptable between phases. An application that 
 | Background tasks | `concurrent.futures.ThreadPoolExecutor` + subprocesses; a single GUI thread; no nested event loops |
 | Events | Typed in-process event dispatcher with explicit subscriptions/disposal; no unbounded global event bus |
 | Testing | `pytest`, `pytest-cov`, `pytest-mock`, `hypothesis` for parsers/validation, isolated rclone integration tests |
-| Quality | Ruff (lint/format), Pyright (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
+| Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
 
@@ -704,7 +704,7 @@ btClone/
 
 - Keep most Python source files below **300 logical lines**; if a file grows beyond **400 lines**, split it unless a documented exception exists. Avoid classes with many unrelated responsibilities.
 - Keep UI controllers thin; business logic and OS APIs never live in event handlers or controls.
-- Use type annotations on all public interfaces, service methods, boundary functions, and nontrivial data models; Pyright should run in **strict mode** for core/domain/services.
+- Use type annotations on all public interfaces, service methods, boundary functions, and nontrivial data models; mypy should run in **strict mode** for core/domain/services.
 - Document modules, public classes/functions, non-obvious invariants, Windows API ownership rules, security implications and concurrency assumptions with useful docstrings/comments. **Do not** add comments that merely repeat obvious code.
 - Use explicit domain exceptions and map them to safe human-readable error messages; never swallow unexpected exceptions or use broad `except Exception: pass`.
 - Prefer small pure functions and clearly named state transitions; avoid singleton-heavy design and implicit global state.
@@ -723,7 +723,7 @@ Create or update the project-owned `AGENTS.md` to reflect this plan. Remove obso
 3. Keep scope bounded by the phase's named deliverables and exclusions. Do not add speculative frameworks, future-feature screens, or placeholder services. If the repository already implements part of a phase, verify it and complete the missing work instead of duplicating it.
 4. Before a large refactor, state the reason and preserve or explicitly migrate contracts. Do not alter unrelated working files or user changes. A practical implementation obstacle is resolved with a small real experiment, not a guessed API.
 5. Write unit tests for domain/security behavior and real integration scenarios for introduced adapters. Exercise negative paths. Mocks belong in tests; never make the normal application silently substitute them when rclone, WinFsp, or Windows APIs are missing.
-6. Run Ruff, formatting checks, Pyright, unit tests, Babel/catalog validation, and the relevant integration/package checks before reporting completion. Report every command's real result and list environment-dependent checks not run. A green mock suite is not evidence of a working mount.
+6. Run Ruff, formatting checks, mypy, unit tests, Babel/catalog validation, and the relevant integration/package checks before reporting completion. Report every command's real result and list environment-dependent checks not run. A green mock suite is not evidence of a working mount.
 7. Keep dependency locks, compatibility policy, crypt semantics, protection-mode invariants, and credential namespace/backend/persistence contracts stable unless justified and tested. Do not reintroduce forced config copies/private paths, hand-written default discovery, mandatory encryption, silent source/protection changes, or dummy plaintext-mode credentials. Do not treat user-installed rclone as a bundled pin or auto-update it.
 8. Never suppress failures, remove safety assertions, insert unexplained `type: ignore`, or return artificial success to satisfy a test. Do not mark unfinished implementation as done with TODO comments.
 9. Update `CHANGELOG.md`, phase status, relevant ADRs, `KNOWN_LIMITATIONS.md`, and an accessibility/localization impact note. A phase record distinguishes implementation complete, automated checks passed, real integration checks passed, and pending manual acceptance.
@@ -809,7 +809,7 @@ completion and release acceptance of Phase 10.
 
 **Implement as one phase:**
 
-- Python/wx project baseline, `uv` lockfile, essential typed modules, manually invoked local Ruff/Pyright/pytest checks, real application paths, SQLite settings with initial migrations, a same-user single-instance lock/activation path, sanitized logging, and project-owned `AGENTS.md` working rules. Add modules as needed, not as a forest of empty placeholders.
+- Python/wx project baseline, `uv` lockfile, essential typed modules, manually invoked local Ruff/mypy/pytest checks, real application paths, SQLite settings with initial migrations, a same-user single-instance lock/activation path, sanitized logging, and project-owned `AGENTS.md` working rules. Add modules as needed, not as a forest of empty placeholders.
 - A native main window with functional dependency status, Activity, Preferences, menu actions, and accessible error presentation. Add keyboard/menu alternatives and focus restoration from the beginning.
 - Background discovery, real version/architecture probing, absolute-path selection, missing/invalid/ambiguous executable handling, and actual WinFsp presence/version checks. Explain when mount functionality has not yet been verified. Save and revalidate the selected rclone path on restart.
 - The complete Babel/gettext foundation: source extraction, German catalog, translation service before UI creation, language preference, explicit restart-to-apply behavior, catalog validation, and resource lookup.

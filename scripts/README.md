@@ -1,6 +1,6 @@
 # Development scripts
 
-- `check.py`: full fail-fast locked Ruff/Pyright/tests/catalog/security/dependency
+- `check.py`: full fail-fast locked Ruff/mypy/tests/catalog/security/dependency
   gate by default. `--quick` runs static/catalog/Bandit checks and tests excluding
   integration/native, without coverage or dependency audit. Add `--tests <file-or-node-id> ...`
   with `--quick` to run affected integration/native tests without marker exclusions.

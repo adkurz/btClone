@@ -20,11 +20,11 @@ def diagnostics(service: MountService, identity: str) -> VfsDiagnostics:
         commands = process.call("rc/list").get("commands")
         if (
             not isinstance(commands, list)
-            or len(cast(list[Any], commands)) > 2048
+            or len(commands) > 2048
             or any(
                 not isinstance(c, dict)
                 or not isinstance(cast(dict[str, Any], c).get("Path"), str)
-                for c in cast(list[Any], commands)
+                for c in commands
             )
         ):
             raise OperationError(Issue.RC)

@@ -35,4 +35,4 @@ def retry_delay(attempt: int, jitter: float) -> float:
     """Five bounded delays, with independently sampled positive jitter."""
     if not 1 <= attempt <= MAX_ATTEMPTS or not 0 <= jitter <= 1:
         raise ValueError("invalid retry policy")
-    return min(MAX_DELAY, 5 * 2 ** (attempt - 1) * (1 + jitter / 4))
+    return float(min(MAX_DELAY, 5 * 2 ** (attempt - 1) * (1 + jitter / 4)))

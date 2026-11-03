@@ -50,16 +50,16 @@ def write_status(
     if not cached:
         values = [0, 0, 0]
     transfers = core.get("transferring", [])
-    if not isinstance(transfers, list) or len(cast(list[Any], transfers)) > 4096:
+    if not isinstance(transfers, list) or len(transfers) > 4096:
         return WriteStatus()
     items = queue.get("queue")
     if (
         not isinstance(items, list)
-        or len(cast(list[Any], items)) > 4096
+        or len(items) > 4096
         or any(type(v) is not int or v < 0 for v in values)
     ):
         return WriteStatus()
-    if len(cast(list[Any], items)) != values[0] + values[1]:
+    if len(items) != values[0] + values[1]:
         return WriteStatus()
     if type(core.get("errors")) is not int or core["errors"] < 0:
         return WriteStatus()
@@ -67,7 +67,7 @@ def write_status(
         values[0],
         values[1],
         max(values[2], core["errors"]),
-        len(cast(list[Any], transfers)),
+        len(transfers),
         False if not cached else None,
     )
 

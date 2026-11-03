@@ -72,6 +72,17 @@ without a process-wide reset/restore race during individual launches. Native
 registration/reset failures block startup with the existing translated error.
 See [upstream external-program guidance](https://pyinstaller.org/en/stable/common-issues-and-pitfalls.html#launching-external-programs-from-the-frozen-application).
 
+## Type-checker update — 2026-11-03
+
+The user requested replacing Pyright and its Node.js dependency with mypy.
+Use locked mypy 2.4.1 with `strict = true`, Python 3.15, Windows and the existing
+local pywin32 stubs. Keep the same domain/application/infrastructure scope in
+both quick and full local gates. Check invalid annotations, return types and
+Windows calls with real mypy subprocess regressions. Do not suppress error
+classes or ignore imports to make the migration pass. Historical Pyright results
+remain dated evidence; current verification uses mypy. See
+[verification](../TESTING.md#mypy-migration--2026-11-03).
+
 ## Alternatives and consequences
 
 Bundling, guessed config locations, automatic executable switching, credential

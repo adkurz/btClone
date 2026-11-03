@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC_COMMANDS = (
     ("ruff", "check", "."),
     ("ruff", "format", "--check", "."),
-    ("pyright",),
+    ("mypy",),
     ("python", "scripts/rclone_policy.py"),
     ("python", "scripts/translations.py", "check"),
     ("python", "scripts/translations.py", "compile"),

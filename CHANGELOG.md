@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-03 — Replace Pyright with strict mypy
+
+- Replace the Pyright development dependency and Node.js wheel with locked mypy
+  2.4.1; use it in both quick and full local quality gates.
+- Retain the domain/application/infrastructure scope, Python 3.15 Windows target
+  and local Windows stubs. Correct variable reuse, redundant casts, decorator
+  signatures and typed library boundaries without disabling checks.
+- Add real positive/negative type-checker regressions and verify that type errors
+  stop the quality gate before tests. Update working rules and developer docs.
+
 ## 2026-11-03 — Make Pyright Node.js provisioning reproducible
 
 - Use the `pyright[nodejs]` development extra and lock its Node.js wheel, avoiding

@@ -37,10 +37,10 @@ def queue_entries(raw: dict[str, Any]) -> tuple[QueueEntry, ...] | None:
     values = raw.get("queue")
     if values is None:
         return None
-    if not isinstance(values, list) or len(cast(list[Any], values)) > 4096:
+    if not isinstance(values, list) or len(values) > 4096:
         raise OperationError(Issue.RC)
     entries: list[QueueEntry] = []
-    for value in cast(list[Any], values):
+    for value in values:
         if not isinstance(value, dict):
             raise OperationError(Issue.RC)
         item = cast(dict[str, Any], value)

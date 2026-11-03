@@ -7,7 +7,8 @@ from btclone.domain.remotes import Remote, RemoteResult
 from btclone.infrastructure.oauth_jobs import authorization_job
 
 if TYPE_CHECKING:
-    from btclone.application.remotes import RemoteService, Setup
+    from btclone.application.remote_setup_state import Setup
+    from btclone.application.remotes import RemoteService
     from btclone.infrastructure.config_rc import ConfigController
 
 

@@ -267,7 +267,7 @@ class PreviewCatalog:
         ).fetchone()
         if omitted_metadata:
             return False
-        counts = {
+        counts: dict[tuple[str, str], int] = {
             (side, action): count
             for side, action, count in self.db.execute(
                 "SELECT side,action,count(*) FROM changes WHERE kind='file' GROUP BY side,action"

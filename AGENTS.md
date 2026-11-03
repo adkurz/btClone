@@ -23,7 +23,7 @@ Repository-wide instructions for Codex. The detailed product specification and p
 
 - Use CPython 3.15 x64 (3.15.2 pinned in `.python-version` after the authorized 2026-10-26 dependency refresh) and wxPython 4.3.2, native Windows controls, `uv`, SQLite, and PyInstaller onedir packaging. Pin the selected exact wxPython version in `uv.lock`. Verify native accessibility and packaging with that version; subsequent dependency updates require explicit lockfile changes and regression evidence.
 - Keep domain logic, application services, rclone integration, Windows adapters, persistence, and UI separate. Controllers stay thin. Use typed protocols, dataclasses/enums, and explicit dependency boundaries without a heavy framework.
-- Add type annotations to public interfaces and nontrivial models. Keep strict Pyright checking for core/domain/services. Aim for fewer than 300 logical lines per Python module; split modules above 400 unless a documented exception is justified.
+- Add type annotations to public interfaces and nontrivial models. Keep strict mypy checking for core/domain/services. Aim for fewer than 300 logical lines per Python module; split modules above 400 unless a documented exception is justified.
 - Write useful docstrings and comments for public APIs, invariants, security decisions, concurrency, and Windows resource ownership. Avoid comments that merely repeat the code. Prefer clear names, focused functions, and explicit error types.
 - Only the GUI thread may modify wx widgets. Keep filesystem, network, credential-store, and subprocess work off that thread; dispatch UI updates through the established queue or `wx.CallAfter`. Bound workers, queues, logs, waits, and retries.
 - Do not hide exceptions, insert unexplained type suppressions, remove safety checks, or weaken tests to obtain a green result. Preserve data through explicit migrations and recoverable transactions.
@@ -87,7 +87,7 @@ Support `RCLONE_DEFAULT`, `EXPLICIT_PATH`, and optional `MANAGED_PRIVATE` source
 
 Development, verification and builds are performed locally through manually invoked documented commands. Do not introduce GitHub Actions or other hosted automation unless the user explicitly requests it; hosted execution is not a phase requirement or blocker.
 
-Use the repository's documented commands and locked environment. Run relevant Ruff lint/format checks, Pyright, pytest, Babel/catalog validation, security checks, and integration/package tests. Do not invent script names or assume an unexecuted command passed.
+Use the repository's documented commands and locked environment. Run relevant Ruff lint/format checks, mypy, pytest, Babel/catalog validation, security checks, and integration/package tests. Do not invent script names or assume an unexecuted command passed.
 
 - For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection and English/German cases; see `docs/TESTING.md`. Run the unchanged full `scripts/check.py` gate for final phase/release evidence, broad refactors, or changes whose impact cannot be bounded. Quick results do not establish full coverage, dependency-audit, package, or manual acceptance.
 

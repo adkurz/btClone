@@ -67,7 +67,7 @@ class Scheduler:
     def save(self, schedule: Schedule, now: datetime | None = None) -> None:
         self.transfers.idle()
         if schedule.state == ScheduleState.DISABLED:
-            previous = next(
+            disabled_previous = next(
                 (
                     s
                     for s in self.store.schedules()
@@ -79,7 +79,7 @@ class Scheduler:
             # encrypted credential is currently unavailable. It grants no launch.
             self.store.save(
                 replace(
-                    previous,
+                    disabled_previous,
                     state=ScheduleState.DISABLED,
                     next_at="",
                     event_run="",

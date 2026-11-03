@@ -79,7 +79,7 @@ def test_quick_checks_exclude_expensive_layers_and_preserve_static_checks(
     for required in (
         ["ruff", "check", "."],
         ["ruff", "format", "--check", "."],
-        ["pyright"],
+        ["mypy"],
         ["python", "scripts/rclone_policy.py"],
         ["python", "scripts/translations.py", "check"],
         ["python", "scripts/translations.py", "compile"],
@@ -183,3 +183,20 @@ def test_unavailable_or_interrupted_check_records_failure(
     assert checker.main([]) == code
     (path,) = checker.ROOT.glob("target/checks/*/timings.json")
     assert json.loads(path.read_text())[0]["exit_code"] == code
+
+
+@pytest.mark.parametrize("quick", [False, True])
+def test_type_failure_stops_before_tests_and_preserves_failure(
+    checker, monkeypatch, quick
+):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        if command[-1] == "mypy":
+            raise subprocess.CalledProcessError(1, command)
+
+    monkeypatch.setattr(checker.subprocess, "run", run)
+    assert checker.main(["--quick"] if quick else []) == 1
+    assert calls[-1] == ["uv", "run", "--locked", "mypy"]
+    assert not any("scripts/test_runner.py" in command for command in calls)

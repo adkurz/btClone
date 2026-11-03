@@ -272,14 +272,14 @@ class TransferRun:
             raise ValueError("Missing transfer timestamp")
         if self.exit_code is not None and type(self.exit_code) is not int:
             raise ValueError("Invalid exit code")
-        for value in (
+        for counter in (
             self.added,
             self.changed,
             self.removed,
             self.matched,
             self.report_errors,
         ):
-            if type(value) is not int or not 0 <= value <= 2**63 - 1:
+            if type(counter) is not int or not 0 <= counter <= 2**63 - 1:
                 raise ValueError("Invalid report counter")
 
     @property

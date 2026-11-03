@@ -1,5 +1,28 @@
 # Phase status
 
+## Strict mypy migration — 2026-11-03
+
+The user-requested mypy migration supersedes the Node.js provisioning change
+below. Both quick and full local gates now invoke mypy 2.4.1 in strict mode,
+covering the same domain/application/infrastructure directories, targeting
+Python 3.15 on Windows and retaining the local pywin32 stubs. Pyright and the
+Node.js wheel are removed from the development dependency graph.
+
+The migration corrects variable-name collisions, unnecessary casts, positional
+method-decorator contracts, direct type imports, SQLite count annotations and
+the existing explicit lazy Windows credential factory boundary. Retry delays
+now explicitly honor their float return annotation. No safety checks or mypy
+error classes are disabled. See [verification](TESTING.md#mypy-migration--2026-11-03).
+
+Verification passed **2,513 quick tests** and **25 selected real/native tests**,
+including all six source/protection pairs, real Windows credentials, type-checker
+negative cases and EN/DE plaintext startup without keyring. Ruff lint/format,
+strict mypy (104 files), policy checks, catalog validation/compilation (869 German
+messages), Bandit (no medium/high findings), lock consistency and dependency
+audit passed. No runtime messages or native accessibility behavior changed.
+Full release coverage, packaging, live-provider and physical NVDA/JAWS acceptance
+were not rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Reproducible Pyright Node.js provisioning — 2026-11-03
 
 The development dependency now uses `pyright[nodejs]`; `uv.lock` adds

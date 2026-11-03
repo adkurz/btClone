@@ -18,7 +18,7 @@ def verified_operation[T, **P](
     """Release on return/error, including before waiting for the next UI answer."""
 
     @wraps(operation)
-    def wrapped(self: RemoteService, *args: P.args, **kwargs: P.kwargs) -> T:
+    def wrapped(self: RemoteService, /, *args: P.args, **kwargs: P.kwargs) -> T:
         selected = self.service.executable
         if selected is None or selected.state != State.READY:
             raise OperationError(Issue.CHECK_FAILED)

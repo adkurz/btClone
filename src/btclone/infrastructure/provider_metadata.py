@@ -28,10 +28,10 @@ def option(raw: Any) -> Option:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_]*", name):
         raise OperationError(Issue.REMOTE_METADATA)
     examples: Any = raw.get("Examples") or []
-    if not isinstance(examples, list) or len(cast(list[Any], examples)) > 512:
+    if not isinstance(examples, list) or len(examples) > 512:
         raise OperationError(Issue.REMOTE_METADATA)
     pairs: list[tuple[str, str]] = []
-    for example in cast(list[Any], examples):
+    for example in examples:
         if not isinstance(example, dict):
             raise OperationError(Issue.REMOTE_METADATA)
         example = cast(dict[str, Any], example)
@@ -63,10 +63,10 @@ def option(raw: Any) -> Option:
 
 def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
     values = raw.get("providers")
-    if not isinstance(values, list) or not 1 <= len(cast(list[Any], values)) <= 512:
+    if not isinstance(values, list) or not 1 <= len(values) <= 512:
         raise OperationError(Issue.REMOTE_METADATA)
     result: list[Provider] = []
-    for value in cast(list[Any], values):
+    for value in values:
         if not isinstance(value, dict):
             raise OperationError(Issue.REMOTE_METADATA)
         value = cast(dict[str, Any], value)
@@ -75,9 +75,9 @@ def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
         if not safe_backend(name):
             raise OperationError(Issue.REMOTE_METADATA)
         fields: Any = value.get("Options") or []
-        if not isinstance(fields, list) or len(cast(list[Any], fields)) > 512:
+        if not isinstance(fields, list) or len(fields) > 512:
             raise OperationError(Issue.REMOTE_METADATA)
-        options = tuple(option(o) for o in cast(list[Any], fields))
+        options = tuple(option(o) for o in fields)
         # Some backends expose a key once per provider variant (Koofr's three
         # password prompts). Only indistinguishable duplicates are malformed.
         if len({(o.name, o.provider) for o in options}) != len(options):

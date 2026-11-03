@@ -1,5 +1,6 @@
 """Lazy explicit Windows keyring backend shared by GUI and no-GUI helper."""
 
+from collections.abc import Callable
 from typing import Protocol, cast
 
 from btclone.domain.configuration import CredentialReference
@@ -19,7 +20,10 @@ def backend() -> WindowsBackend:
     try:
         from keyring.backends.Windows import WinVaultKeyring
 
-        result = cast(WindowsBackend, WinVaultKeyring())
+        # The selected keyring backend has an untyped inherited constructor.
+        # Keep its verified contract at this explicit, lazy adapter boundary.
+        factory = cast(Callable[[], WindowsBackend], WinVaultKeyring)
+        result = factory()
         result.persist = 2  # CRED_PERSIST_LOCAL_MACHINE: same user, this computer.
         if result.persist != 2:
             raise OperationError(Issue.CREDENTIAL)

@@ -8,6 +8,7 @@ __pycache__/
 # Local quality-tool output
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .hypothesis/
 .coverage
 .coverage.*

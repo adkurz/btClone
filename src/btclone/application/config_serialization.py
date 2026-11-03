@@ -15,7 +15,7 @@ def serialized[T, **P](
     operation: Callable[Concatenate[ConfigTransactions, P], T],
 ) -> Callable[Concatenate[ConfigTransactions, P], T]:
     @wraps(operation)
-    def wrapped(self: ConfigTransactions, *args: P.args, **kwargs: P.kwargs) -> T:
+    def wrapped(self: ConfigTransactions, /, *args: P.args, **kwargs: P.kwargs) -> T:
         self.service.require_quiescent()
         active = self.repository.active()
         identity = (
