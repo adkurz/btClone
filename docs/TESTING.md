@@ -1,5 +1,42 @@
 # Verification
 
+## Pyright Node.js provisioning — 2026-11-03
+
+The `pyright[nodejs]` development extra installs a locked Node.js wheel through
+uv, avoiding nodeenv's runtime version selection and its integer-parser failure
+on alpha suffixes. Existing package versions, including Pyright 1.1.414, remain
+unchanged; only `nodejs-wheel-binaries==24.19.0` is added. Node.js remains a
+development-tool dependency.
+
+Executed locally on CPython 3.15.2 / Windows x64:
+
+```powershell
+uv lock
+uv sync --locked
+$env:PYRIGHT_PYTHON_GLOBAL_NODE = 'off'
+$env:PYRIGHT_PYTHON_DEBUG = '1'
+uv run --locked pyright
+Remove-Item Env:PYRIGHT_PYTHON_DEBUG
+uv lock --check
+uv run --locked python scripts/check.py --quick
+Remove-Item Env:PYRIGHT_PYTHON_GLOBAL_NODE
+uv run --locked pip-audit --skip-editable
+```
+
+With the global Node.js strategy disabled, Pyright logged `Using nodejs_wheel
+package for resolving binaries` and completed with zero errors/warnings. The
+quick gate also ran with global Node.js disabled and passed **2,511 tests** in
+43.62 seconds, Ruff lint/format, strict Pyright, rclone policy checks,
+validation/compilation of **869 German messages**, and Bandit with no medium/high
+findings. Lock consistency passed; pip-audit found no known vulnerabilities
+(the editable btClone project was skipped). Evidence:
+`target/checks/96426183351a46f698b810dffe319c58/`.
+
+This bounded tooling change adds no application messages or accessibility,
+configuration or credential behavior. Full release/coverage checks, native/manual
+NVDA/JAWS acceptance and fresh packaging were not rerun. Phase 10 release
+acceptance remains pending.
+
 ## Slow serial test acceleration — 2026-11-03
 
 The existing quality command now uses six bounded workers, a larger reviewed

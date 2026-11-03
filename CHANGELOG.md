@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — Make Pyright Node.js provisioning reproducible
+
+- Use the `pyright[nodejs]` development extra and lock its Node.js wheel, avoiding
+  nodeenv's runtime version discovery and failure on alpha version suffixes.
+- Keep the existing Pyright version and locked dependencies; Node.js is required
+  only by developer tooling, with no change to application workflows.
+
 ## 2026-11-03 — Accelerate slow integration tests and failed checks
 
 - Expand function-level parallel review to isolated Bisync, transfer-safety,

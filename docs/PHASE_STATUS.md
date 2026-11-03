@@ -1,5 +1,21 @@
 # Phase status
 
+## Reproducible Pyright Node.js provisioning — 2026-11-03
+
+The development dependency now uses `pyright[nodejs]`; `uv.lock` adds
+`nodejs-wheel-binaries==24.19.0` without upgrading existing packages. Pyright
+uses the installed wheel instead of nodeenv's runtime version discovery, which
+failed to parse an alpha version suffix. `uv sync --locked` provisions the tool.
+
+With global Node.js use disabled, Pyright confirmed the wheel strategy and zero
+errors/warnings. The quick gate passed **2,511 tests**, Ruff lint/format, strict
+Pyright, policy/catalog checks (869 German messages), and Bandit with no
+medium/high findings. Lock consistency and the separate dependency audit passed.
+See [verification](TESTING.md#pyright-nodejs-provisioning--2026-11-03).
+No production code, security policy, native accessibility or runtime translation
+changes. Phase 10 remains **Implementation complete — acceptance pending**;
+full coverage, native/manual acceptance and fresh packaging were not rerun.
+
 ## Local test acceleration — 2026-11-03
 
 The local runner expands reviewed isolated integration/directory-mount coverage

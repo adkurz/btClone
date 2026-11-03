@@ -59,6 +59,9 @@ See [product identity verification](docs/RENAME_VALIDATION.md).
 ## Run from source
 
 Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and uv.
+The default development environment includes `pyright[nodejs]`: `uv sync --locked`
+also installs its locked Node.js wheel for type checks. No separate global Node.js
+installation or runtime nodeenv download is needed for Pyright.
 Neither rclone nor WinFsp is bundled or installed by btClone. The application
 remains usable without them.
 

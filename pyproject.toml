@@ -33,7 +33,7 @@ exclude = ["**/.gitkeep", "**/README.md"]
 [dependency-groups]
 dev = [
     "ruff",
-    "pyright",
+    "pyright[nodejs]",
     "pytest",
     "pytest-cov",
     "pytest-mock",
