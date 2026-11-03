@@ -1,5 +1,16 @@
 # Phase status
 
+## Bisync profile context action — 2026-11-03
+
+Initialize / resync Bisync appears only for Bisync profiles, immediately after
+Review and start in their context menu. The quick gate passed **2,513 quick
+tests** and **40 native EN/DE cases** across all four transfer kinds and five
+availability states; static, policy, catalog and Bandit checks passed. Existing
+keyboard/mouse parity, focus and availability checks remain covered. No runtime
+translations or security policy changes. See [verification](TESTING.md#bisync-profile-context-action--2026-11-03).
+Full release coverage, dependency audit, packaging and physical NVDA/JAWS were
+not rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Preferences native driver lifecycle correction — 2026-11-03
 
 The subsequent appearance timeout was reproduced once during investigation.

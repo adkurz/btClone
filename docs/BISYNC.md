@@ -7,8 +7,9 @@ UUID, transport trust, local-tree protection and encrypted/plaintext launch rule
 as other transfers apply. WinFsp is not required.
 
 For the first run, choose **Transfer > Initialize / resync Bisync** (also in the
-profile context menu, including Shift+F10/Menu). Choose the version preference,
-then read the summary and **Dry-run report** before explicitly starting. The
+profile context menu, including Shift+F10/Menu). The context action appears only
+for Bisync profiles, immediately after **Review and start**. Choose the version
+preference, then read the summary and **Dry-run report** before explicitly starting. The
 default preference delegates to rclone; currently resync prefers Path1. Resync
 merges the trees and rebuilds the baseline; it can resurrect deleted files.
 It is a one-time property of that reviewed run, never a saved recurring option.

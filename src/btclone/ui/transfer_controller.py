@@ -436,10 +436,19 @@ class TransferController:
         try:
             self.enable()
             captions = self.owner.frame.transfer_captions
-            for key in ("start", *(key for key in captions if key != "start")):
+            selected = self.view.selected()
+            for key in (
+                "start",
+                "resync",
+                *(key for key in captions if key not in {"start", "resync"}),
+            ):
                 if table == self.view.history and key != "details":
                     continue
                 if row < 0 and key != "create":
+                    continue
+                if key == "resync" and (
+                    selected is None or selected.kind != TransferKind.BISYNC
+                ):
                     continue
                 item = menu.Append(wx.ID_ANY, captions[key])
                 item.Enable(

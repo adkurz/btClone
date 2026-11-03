@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-03 — Restrict and reorder the Bisync context action
+
+- Show Initialize / resync Bisync only for Bisync profiles, immediately after
+  Review and start. Preserve existing availability checks and native keyboard/
+  mouse context-menu behavior in English and German.
+
 ## 2026-11-03 — Wait for visible modal preferences in native tests
 
 - Start preferences test steps only once the dialog is modal and visible,

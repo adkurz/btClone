@@ -1,5 +1,31 @@
 # Verification
 
+## Bisync profile context action — 2026-11-03
+
+The profile context menu shows Initialize / resync Bisync only for Bisync
+profiles, immediately after Review and start. Existing action availability,
+history/empty-space menus, keyboard/mouse parity and focus remain covered.
+The native regression now exercises all four transfer kinds, both languages and
+five availability states. The original implementation failed the first Copy
+case because it included the disabled Bisync action.
+
+Executed with locked Python 3.15.2/wxPython 4.3.2:
+
+```powershell
+uv run --locked pytest -q --no-cov --basetemp target/bisync-context-before --tb=short -x tests/test_transfers_native.py::test_native_transfer_context_parity_and_empty_space
+uv run --locked python scripts/check.py --quick --tests tests/test_transfers_native.py::test_native_transfer_context_parity_and_empty_space
+git diff --check
+```
+
+The first command failed before the fix as expected. After the fix the quick
+gate passed **2,513 quick tests** and **40 native EN/DE context-menu cases**.
+Ruff lint/format, strict mypy (104 files), policy checks, validation/compilation
+of 869 German messages and Bandit (zero medium/high findings) passed.
+Evidence: `target/checks/e67b6a9d56cb4b7088dc65a4098ad386/`.
+No runtime messages or security/credential policies changed. Full release
+coverage, dependency audit, packaging and physical NVDA/JAWS checks were not
+rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Preferences native driver lifecycle — 2026-11-03
 
 The new retained report

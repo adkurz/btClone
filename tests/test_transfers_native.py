@@ -12,7 +12,7 @@ from test_native import pump
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Language, SizeUnit
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
@@ -372,7 +372,10 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
 @pytest.mark.parametrize("state", ["ready", "busy", "active", "unavailable", "other"])
-def test_native_transfer_context_parity_and_empty_space(language, state, monkeypatch):
+@pytest.mark.parametrize("kind", list(TransferKind))
+def test_native_transfer_context_parity_and_empty_space(
+    language, state, kind, monkeypatch
+):
     from types import SimpleNamespace
 
     from test_transfers import profile, run
@@ -383,7 +386,7 @@ def test_native_transfer_context_parity_and_empty_space(language, state, monkeyp
     app.SetExitOnFrameDelete(False)
     translation = Translation(language)
     frame = MainFrame(translation, language)
-    p = profile()
+    p = replace(profile(), kind=kind)
     owner = SimpleNamespace(
         frame=frame,
         _=translation.gettext,
@@ -432,7 +435,11 @@ def test_native_transfer_context_parity_and_empty_space(language, state, monkeyp
         context(wx.DefaultPosition)
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
-        order = ["start", *(key for key in frame.transfer_captions if key != "start")]
+        order = [
+            "start",
+            *(["resync"] if kind == TransferKind.BISYNC else []),
+            *(key for key in frame.transfer_captions if key not in {"start", "resync"}),
+        ]
         assert menus[0] == [
             (
                 frame.transfer_captions[key],
