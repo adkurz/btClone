@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — Check compiled plurals against independent expectations
+
+- Replace runtime-derived expected plural indices with hand-written cases for
+  Japanese, Polish, Canadian French and Arabic, covering every form and numeric
+  boundaries. Incorrect compiled plural selection now fails the test instead of
+  supplying its own expected result. Application behavior and catalogs are unchanged.
+
 ## 2026-11-03 — Keep mount guidance tests independent of wording
 
 - Remove arbitrary minimum text lengths and the copied recovery paragraph from

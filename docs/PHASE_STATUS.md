@@ -1,5 +1,20 @@
 # Phase status
 
+## Independent compiled plural expectations — 2026-11-03
+
+Compiled plural tests now use fixed count/form expectations for all four fixture
+locales instead of deriving expectations from the runtime rule under test. Every
+form and relevant boundaries remain covered. The focused catalog/localization
+selection passed **59 tests**; a deliberately wrong Arabic runtime rule passes
+the old assertion and fails the corrected one. The quick gate passed **2,551
+tests**, Ruff lint/format, strict mypy, policy, catalog validation/compilation
+and Bandit. An initial sandbox hardlink failure in an unchanged fixture did not
+recur in the complete local rerun outside the sandbox. See
+[verification](TESTING.md#independent-compiled-plural-expectations--2026-11-03).
+Application code/catalogs, security and accessibility are unchanged. Phase 10
+remains **Implementation complete — acceptance pending**; full release,
+native/package and physical accessibility acceptance are not established here.
+
 ## Behavior-focused mount guidance tests — 2026-11-03
 
 Mount guidance tests no longer enforce a minimum text length or copy an entire

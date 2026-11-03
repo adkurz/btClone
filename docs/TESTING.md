@@ -1,5 +1,43 @@
 # Verification
 
+## Independent compiled plural expectations — 2026-11-03
+
+`tests/test_translation_catalogs.py` checks compiled `ngettext` results against
+hand-written count/form cases for Japanese, Polish, Canadian French and Arabic.
+The cases cover every gettext form, zero/one/two, Polish teen exceptions and
+Arabic modulo-100 boundaries. Expected indices come from neither the loaded MO
+rule nor a dynamically evaluated Babel rule. Indices follow the fixture catalogs'
+gettext ordering; Arabic indices 4 and 5 must not be confused with CLDR category
+names. Catalog discovery, context lookup and malformed-catalog coverage remain.
+
+The focused catalog/localization selection passed **59 tests**. A disposable
+fault injection replaced only the Arabic MO runtime selector with a constant-zero
+rule: the old assertion passed, while the corrected assertion fails for count 1
+(expected form 1, actual form 0). No tracked source or catalog was mutated for
+this experiment. Runtime translations, security and accessibility are unchanged.
+
+Verification commands (with a fresh workspace-local pytest temporary directory):
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+$pluralTemp = Join-Path (Get-Location) ('target/plural-focused-' + [guid]::NewGuid().ToString('N'))
+uv run --locked pytest -q --no-cov --tb=short --basetemp $pluralTemp tests/test_translation_catalogs.py tests/test_localization.py
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+The quick gate passed **2,551 tests in 45.33 seconds**, Ruff lint/format,
+strict mypy (104 source files), rclone policy, validation/compilation of the
+869-message German catalog and Bandit (zero medium/high findings). Evidence:
+`target/checks/0c78a34a26014e27a98b121445c10cd4/`.
+The initial sandbox attempt stopped after 155 passing tests because an unchanged
+Bisync fixture could not create a hardlink (Windows access denied). The complete
+local rerun outside the sandbox passed without changing that fixture.
+
+Full release coverage/dependency audit, native/package and physical screen-reader
+checks are outside this focused test correction. Phase 10 remains
+**Implementation complete — acceptance pending**.
+
 ## Behavior-focused mount guidance tests — 2026-11-03
 
 `tests/test_mount_guidance.py` no longer enforces arbitrary text lengths or

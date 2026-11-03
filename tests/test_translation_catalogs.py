@@ -8,6 +8,26 @@ from babel.messages.catalog import Catalog
 from babel.messages.pofile import read_po, write_po
 from catalog_helpers import translations
 
+# Hand-written count-to-form expectations, independent of the loaded MO rule.
+# Form indices follow the fixture catalogs' gettext ordering (not CLDR names).
+PLURAL_EXPECTATIONS = {
+    "ja": {0: (0, 1, 2, 100)},
+    "pl": {
+        0: (1,),
+        1: (2, 3, 4, 22, 24, 102, 104, 122),
+        2: (0, 5, 11, 12, 14, 21, 25, 100, 101, 112, 114),
+    },
+    "fr_CA": {0: (0, 1), 1: (2, 3, 100)},
+    "ar": {
+        0: (0,),
+        1: (1,),
+        2: (2,),
+        3: (3, 10, 103, 110),
+        4: (100, 101, 102, 200),
+        5: (11, 99, 111, 199),
+    },
+}
+
 
 @pytest.fixture
 def catalogs(tmp_path, monkeypatch):
@@ -65,11 +85,18 @@ def test_commands_discover_all_catalogs_and_locale_plural_rules(
             with path.with_suffix(".mo").open("rb") as stream:
                 runtime = gettext.GNUTranslations(stream)
             assert runtime.pgettext("menu", "Open") == f"{catalog.locale}: Open"
-            for count in range(201):
-                assert (
-                    runtime.ngettext("%(count)s file", "%(count)s files", count)
-                    == f"{catalog.locale}: %(count)s form {runtime.plural(count)}"
-                )
+            for expected_form, counts in PLURAL_EXPECTATIONS[
+                str(catalog.locale)
+            ].items():
+                for count in counts:
+                    assert (
+                        runtime.ngettext("%(count)s file", "%(count)s files", count)
+                        == f"{catalog.locale}: %(count)s form {expected_form}"
+                    ), (
+                        catalog.locale,
+                        count,
+                        expected_form,
+                    )
 
 
 @pytest.mark.parametrize("language", ["ja", "pl", "fr_CA", "ar"])
