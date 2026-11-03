@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-03 — Discover all catalogs in localization tests
+
+- Discover every application PO catalog for validation, update, compilation and
+  non-native translated-text, shortcut and locale-formatting test matrices.
+  New locales automatically receive the same checks alongside English.
+- Validate locale-specific plural rules and compare every compiled singular,
+  plural and context message with its PO source. Add disposable Japanese,
+  Polish, Canadian French and Arabic catalogs to verify detection and rejection
+  of incomplete, fuzzy or malformed translations. Validate all catalogs before
+  compiling any of them.
+- Keep native/package workflows in English and preserve targeted terminology,
+  runtime fallback and saved-language tests. Runtime behavior is unchanged.
+
 ## 2026-11-03 — Run native tests in English only
 
 - Remove German native UI variants and use English in shared source/protection

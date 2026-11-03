@@ -7,11 +7,11 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_transfers import run
 
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import MAX_DIAGNOSTICS, TransferMetrics, TransferState
-from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.transfer_diagnostics import retain, sanitize
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore, decode, encode
@@ -200,9 +200,9 @@ def test_sqlite_reopen_legacy_and_recovery_preserve_diagnostics(workspace):
         decode(json.dumps(raw), run=True)
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_localized_details_show_errors_bounds_and_missing_legacy_text(language):
-    _ = Translation(language).gettext
+    _ = CatalogTranslation(language).gettext
     failed = retain(
         run(state=TransferState.FAILED), "Failed to copy: 423 Locked", "content.txt"
     )

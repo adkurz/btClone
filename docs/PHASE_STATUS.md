@@ -1,5 +1,22 @@
 # Phase status
 
+## Automatic catalog test discovery — 2026-11-03
+
+All PO catalogs automatically join validation/update/compilation and the
+non-native localized text/formatting matrices alongside English source checks.
+Plural validation follows each locale's rule. Disposable Japanese, Polish,
+Canadian French and Arabic catalogs cover discovery, compilation and negative
+paths. Existing native/package workflows remain English-only, with targeted
+German terminology, runtime fallback and preference checks retained. See
+[verification](TESTING.md#automatic-catalog-test-discovery--2026-11-03).
+The quick gate passed **2,553 tests**, Ruff lint/format, strict mypy, policy,
+catalog validation/compilation and Bandit checks. The disposable multi-locale
+regression file passed all **42 cases** in a focused run.
+Runtime behavior, shipped translations, security and accessibility are unchanged.
+Phase 10 remains **Implementation complete — acceptance pending**; this focused
+test change does not establish release, package or physical screen-reader
+acceptance.
+
 ## English-only native test scope — 2026-11-03
 
 Native UI and packaged workflow tests now run in English only. German catalog,

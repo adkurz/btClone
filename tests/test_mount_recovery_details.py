@@ -1,15 +1,17 @@
 """Background recovery faults expose actionable localized details, not only codes."""
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_mount_boundaries import profile
 
-from btclone.domain.models import Issue, Language
+from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountState
-from btclone.infrastructure.localization import Translation
+from btclone.ui.messages import issue_text
+from btclone.ui.mount_guidance import action_text
 from btclone.ui.mounts_panel import detail_text
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "issue,english,german",
     [
@@ -38,18 +40,18 @@ def test_background_fault_details_include_recovery_instructions(
         item.profile_id, MountState.NEEDS_ACTION, issue=issue, desired=True
     )
     text = detail_text(
-        item, observation, "C:/isolated-cache", Translation(language).gettext
+        item, observation, "C:/isolated-cache", CatalogTranslation(language).gettext
     )
-    assert (german if language == Language.GERMAN else english) in text
+    _ = CatalogTranslation(language).gettext
+    assert action_text(observation, _) in text
+    assert issue_text(issue, _) in text
+    if language in ("en", "de"):
+        assert (german if language == "de" else english) in text
     assert issue.value in text and item.config_id in text
-    assert (
-        "Schreibstatus unbekannt"
-        if language == Language.GERMAN
-        else "Write-back status unknown"
-    ) in text
+    assert _("Write-back status unknown") in text
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("automatic", [False, True])
 @pytest.mark.parametrize("saved", [False, True])
 def test_details_distinguish_desired_mount_from_automatic_authority(
@@ -59,7 +61,7 @@ def test_details_distinguish_desired_mount_from_automatic_authority(
     observation = MountObservation(
         item.profile_id, MountState.MOUNTED, desired=True, automatic=automatic
     )
-    _ = Translation(language).gettext
+    _ = CatalogTranslation(language).gettext
     text = detail_text(item, observation, "C:/isolated-cache", _)
     enabled = _("Automatic recovery is active for this mount.")
     paused = _("Automatic recovery is inactive for this mount.")

@@ -8,17 +8,17 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_transfers import profile, run
 
 from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import Endpoint, TransferKind, TransferState
 from btclone.infrastructure.bisync_runtime import (
     BisyncPreview,
     baseline,
     work_directory,
 )
-from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.transfer_process import TransferProcess, arguments
 from btclone.infrastructure.transfer_store import TransferStore, decode, encode
@@ -288,9 +288,9 @@ def test_invalid_bisync_json_cannot_authorize_success(raw):
     assert not process.run.diagnostics
 
 
-@pytest.mark.parametrize("language", list(Language))
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_bisync_text_never_claims_one_way_counts(language):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     _ = translation.gettext
     p = bisync(bisync=BisyncOptions(max_delete=75))
     r = run(profile=p, state=TransferState.REVIEW, bisync_resync="default")

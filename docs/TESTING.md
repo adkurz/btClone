@@ -1,5 +1,49 @@
 # Verification
 
+## Automatic catalog test discovery — 2026-11-03
+
+`scripts/translations.py` discovers every
+`src/btclone/resources/locale/*/LC_MESSAGES/btclone.po`. `check`, `update` and
+`compile` process all discovered catalogs. Validation uses each locale's Babel
+plural rule instead of assuming two German forms, rejects missing/fuzzy messages
+and broken placeholders, and checks extraction drift. Compilation validates all
+catalogs before writing MO files. An empty catalog inventory is an error.
+
+Non-native localization, branding, dependency/mount guidance, shortcut roundtrip,
+Bisync, transfer text and number-formatting tests use the same catalog inventory
+plus English source text. A new catalog automatically joins these matrices when
+pytest next collects tests. `tests/catalog_helpers.py` loads MO files strictly,
+independently of the UI language selector, so missing resources cannot silently
+pass through English fallback. Every compiled singular/context message and every
+plural form is compared with the PO source. Locale-specific numeric expectations
+retain the fixed rounding cases and use Babel for grouping/decimal separators.
+
+Disposable Japanese, Polish, Canadian French and Arabic catalogs exercise one,
+three, two and six plural forms, automatic update/check/compile, context lookup,
+and failures for missing/untranslated/fuzzy messages, placeholders and plural
+headers/rules. Native and packaged workflows remain English-only; existing
+German terminology, runtime fallback and language-preference persistence checks
+remain targeted checks. Runtime language selection, shipping/package resources,
+security policy and native accessibility behavior are unchanged.
+
+Run the bounded verification with:
+
+```powershell
+uv run --locked python scripts/check.py --quick
+git diff --check
+```
+
+Executed in locked Python 3.15.2/wxPython 4.3.2: **2,553 tests passed in
+45.51 seconds**. Ruff lint/format, strict mypy (104 source files), rclone policy,
+validation/compilation of the current 869-message German catalog and Bandit
+(zero medium/high findings) passed. The disposable multi-locale regression file
+also passed all **42 cases** in a focused run. Quick evidence:
+`target/checks/61ec1ac63e854581bcc72743e9c15c22/`.
+
+Full release coverage/dependency audit, package builds, native workflows and
+physical NVDA/JAWS acceptance are not established by this focused test change.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## English-only native tests — 2026-11-03
 
 Native UI tests and packaged workflow probes now use English only, as requested

@@ -7,6 +7,7 @@ import pytest
 import win32con
 import win32file
 import wx
+from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_mount_boundaries import mount_service, profile
 
 from btclone.domain.models import Language
@@ -18,11 +19,11 @@ from btclone.infrastructure.paths import prepare_directory
 from btclone.ui.mounts_panel import MountsPanel, detail_text, write_text
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("cache_open", [False, True, None])
 @pytest.mark.parametrize("counts", [(0, 0, 0, 0), (2, 3, 4, 5), (None,) * 4])
 def test_handle_status_never_hides_upload_counters(language, cache_open, counts):
-    _ = Translation(language).gettext
+    _ = CatalogTranslation(language).gettext
     writes = WriteStatus(*counts, cache_open)
     observation = MountObservation(
         str(uuid4()), MountState.MOUNTED, pid=123, writes=writes
@@ -42,7 +43,7 @@ def test_handle_status_never_hides_upload_counters(language, cache_open, counts)
     assert writes.clear == (counts == (0, 0, 0, 0) and cache_open is False)
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "state,retained",
     [
@@ -56,7 +57,7 @@ def test_handle_status_never_hides_upload_counters(language, cache_open, counts)
 def test_inactive_profile_explains_when_upload_status_will_be_checked(
     language, state, retained
 ):
-    _ = Translation(language).gettext
+    _ = CatalogTranslation(language).gettext
     item = profile()
     observation = MountObservation(item.profile_id, state, retained=retained)
     text = write_text(observation, _)

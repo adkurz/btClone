@@ -1,19 +1,19 @@
-"""Readable EN/DE summaries retain outcomes, safeguards and saved settings."""
+"""All catalog languages retain transfer outcomes, safeguards and settings."""
 
 from dataclasses import replace
 from uuid import uuid4
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation, localize_expected
 from test_transfers import profile, run
 
-from btclone.domain.models import Issue, Language
+from btclone.domain.models import Issue
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
     TransferMetrics,
     TransferState,
 )
-from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_text import (
     detail_text,
@@ -24,9 +24,9 @@ from btclone.ui.transfer_text import (
 )
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_config_changes_need_a_new_preview_without_claiming_rclone_failed(language):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     _ = translation.gettext
     interrupted = run(
         state=TransferState.INTERRUPTED, issue=Issue.TRANSFER_REVIEW, exit_code=0
@@ -39,15 +39,15 @@ def test_config_changes_need_a_new_preview_without_claiming_rclone_failed(langua
     text = detail_text(failed, _, translation.language)
     message = "rclone completed successfully. btClone could not validate the result. Review the message above."
     assert _(message) in text
-    if language == Language.GERMAN:
+    if language == "de":
         assert _(message) != message
     assert _("No detailed rclone error was recorded for this run.") not in text
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("exit_code", [None, 0, 9])
 def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_code):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     _ = translation.gettext
     failed = run(
         state=TransferState.FAILED,
@@ -58,10 +58,10 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_
     )
     review = review_text(failed, _, translation.language)
     history = detail_text(failed, _, translation.language)
-    label = "Rückgabecode:" if language == Language.GERMAN else "Exit code:"
-    assert label not in review
     expected_code = _("Unknown") if exit_code is None else str(exit_code)
-    assert f"{label} {expected_code}" in history
+    code = _("Exit code: %(exit)s") % {"exit": expected_code}
+    assert code not in review
+    assert code in history
     for text in (review, history):
         assert issue_text(failed.issue, _) in text
         assert failed.diagnostics[0] in text
@@ -74,12 +74,12 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_
     assert failed.exit_code == exit_code
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "kind", [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
 )
 def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     _ = translation.gettext
     source_id, destination_id = str(uuid4()), str(uuid4())
     p = replace(
@@ -122,15 +122,14 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
     assert _("Actual deletions: %(deletes)s").split(":")[0] not in text
     assert _("Preview only — no files have been changed.") in text
     assert _("Reported deletions (preview): %(deletes)s") % {"deletes": 3} in text
-    assert (
-        "Bereit zur Übertragung" if language == Language.GERMAN else "Ready to transfer"
-    ) in text
-    assert (
-        "Bereit zur Prüfung" if language == Language.GERMAN else "Ready for review"
-    ) not in text
-    changes_heading = (
-        "Erwartete Änderungen" if language == Language.GERMAN else "Expected changes"
-    )
+    assert _("Ready to transfer") in text
+    if language in ("en", "de"):
+        assert (
+            "Bereit zur Prüfung" if language == "de" else "Ready for review"
+        ) not in text
+    changes_heading = _(
+        "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
+    ).splitlines()[0]
     assert changes_heading in text
     assert (
         _(
@@ -167,19 +166,19 @@ def test_review_removes_internal_ids_and_distinguishes_estimates(language, kind)
     ):
         assert retained in text
     assert (
-        "1,234567 MB/s" if translation.language == "de" else "1.234567 MB/s"
-    ) in text
+        _("%(rate)s MB/s") % {"rate": localize_expected("1.234567", language)} in text
+    )
     assert len(text.splitlines()) < 42
     # Stored identities, metrics and settings remain authoritative.
     assert preview.profile == p and preview.metrics.deletes == 3
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("deletes", [None, 0, 7])
 def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
     language, deletes
 ):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     _ = translation.gettext
     failed = run(
         preview=False,
@@ -197,22 +196,22 @@ def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
     }
     assert deletion in text
     files_section = next(
-        section
-        for section in text.split("\n\n")
-        if section.startswith(
-            "Übertragen:" if language == Language.GERMAN else "Transferred:"
-        )
+        section for section in text.split("\n\n") if deletion in section
     )
     assert files_section.endswith("\n" + deletion)
     assert text.count(deletion) == 1
     assert text.index(failed.profile.source.path) < text.index(deletion)
     assert (
-        "Erwartete Änderungen" if language == Language.GERMAN else "Expected changes"
-    ) not in text
+        _("Reported deletions (preview): %(deletes)s")
+        % {"deletes": _("Unknown") if deletes is None else deletes}
+        not in text
+    )
+    changes_heading = _(
+        "Expected changes\nNew files: %(added)s\nPossible overwrites: %(changed)s\nFiles only at destination: %(removed)s; expected deletions: %(deletes)s\nFiles to remove from source: %(source)s\nComparison errors: %(errors)s"
+    ).splitlines()[0]
+    assert changes_heading not in text
     assert _("Preview only — no files have been changed.") not in text
-    assert (
-        "Rückgabecode: 9" if language == Language.GERMAN else "Exit code: 9"
-    ) in text
+    assert _("Exit code: %(exit)s") % {"exit": 9} in text
     assert failed.diagnostics[0] in text
     assert (
         _(
@@ -224,7 +223,7 @@ def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
     assert failed.run_id not in text and failed.profile.config_id not in text
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "limit,expected",
     [
@@ -237,25 +236,21 @@ def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
 def test_saved_profile_settings_explain_defaults_and_empty_values(
     language, limit, expected
 ):
-    _ = Translation(language).gettext
+    _ = CatalogTranslation(language).gettext
     p = replace(profile(), max_delete=limit, bandwidth=0)
     text = profile_text(p, _)
     assert _("Sync deletion limit: %(limit)s") % {"limit": _(expected)} in text
-    for expected_setting in (
-        (
-            "Bandbreite: Unbegrenzt",
-            "Einbezogene Dateien: Alle Dateien",
-            "Ausgeschlossene Dateien: Keine",
-            "Versionssicherungen: Deaktiviert",
-        )
-        if language == Language.GERMAN
-        else (
-            "Bandwidth: Unlimited",
-            "Included files: All files",
-            "Excluded files: No exclusions",
-            "Version backups: Disabled",
-        )
-    ):
-        assert expected_setting in text
+    expected_settings = _(
+        "Included files: %(includes)s\nExcluded files: %(excludes)s\nBandwidth: %(bandwidth)s\nParallel transfers: %(transfers)s; checks: %(checkers)s\nCompare checksums: %(checksum)s\nVersion backups: %(backup)s"
+    ) % {
+        "includes": _("All files"),
+        "excludes": _("No exclusions"),
+        "bandwidth": _("Unlimited"),
+        "transfers": _("rclone default"),
+        "checkers": _("rclone default"),
+        "checksum": _("No"),
+        "backup": _("Disabled"),
+    }
+    assert expected_settings in text
     assert p.config_id not in text and p.profile_id not in text
     assert _("rclone default") in settings_text(replace(p, bandwidth=None), _)

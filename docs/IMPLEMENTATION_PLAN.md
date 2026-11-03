@@ -11,6 +11,10 @@ tests run in English only. Retain all configuration-source/protection and
 behavioral cases in English. German catalog, translation, fallback and
 locale-formatting tests remain required. This supersedes earlier requirements
 for automated English/German native runs; dated evidence remains historical.
+Catalog validation and non-native localized text/formatting tests automatically
+include every `resources/locale/*/LC_MESSAGES/btclone.po` in addition to English
+source/fallback checks. New catalogs require no test-language list changes;
+plural validation follows each locale's Babel rule.
 
 **Bisync scope extension (2026-11-01):** explicitly authorized by the user in
 transfer profiles, using rclone defaults and the separate

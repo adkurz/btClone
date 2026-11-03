@@ -3,25 +3,24 @@
 from dataclasses import replace
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_bisync import bisync
 from test_transfers import run
 
 from btclone.domain.bisync import BisyncOptions
-from btclone.domain.models import Language
 from btclone.domain.transfers import TransferKind, TransferState
-from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.transfer_store import decode, encode
 from btclone.ui.bisync_text import access_check_failure, access_check_notice
 from btclone.ui.transfer_text import detail_text
 
 
-@pytest.mark.parametrize("language", list(Language))
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("filename", ["", "ACCESS_OK"])
 @pytest.mark.parametrize("preview", [False, True])
 def test_recorded_access_failure_explains_setup_and_keeps_original_error(
     language, filename, preview
 ):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     options = BisyncOptions(check_access=True, check_filename=filename)
     failed = run(
         profile=bisync(bisync=options),
@@ -41,7 +40,7 @@ def test_recorded_access_failure_explains_setup_and_keeps_original_error(
     assert all(
         d in detail_text(restored, translation.gettext) for d in failed.diagnostics
     )
-    if language == Language.GERMAN:
+    if language == "de":
         assert hint != access_check_failure(restored, lambda s: s)
         assert access_check_notice(translation.gettext) != access_check_notice(
             lambda s: s

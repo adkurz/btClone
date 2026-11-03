@@ -4,6 +4,7 @@ import struct
 from pathlib import Path
 
 import pytest
+from catalog_helpers import CATALOG_PATHS, translations
 
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation, resolve_language
@@ -125,29 +126,40 @@ def test_catalog_with_unknown_charset_falls_back_without_rewriting(tmp_path):
     assert catalog.read_bytes() == content
 
 
-def test_catalog_validator_rejects_untranslated_and_placeholders(tmp_path):
+@pytest.mark.parametrize(
+    "catalog_path", CATALOG_PATHS, ids=lambda p: p.parent.parent.name
+)
+def test_catalog_validator_rejects_untranslated_and_placeholders(
+    tmp_path, catalog_path
+):
     from babel.messages.pofile import read_po, write_po
 
     path = Path(__file__).resolve().parents[1] / "scripts" / "translations.py"
     spec = importlib.util.spec_from_file_location("translations", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.validate()
-    with module.PO.open("rb") as stream:
-        catalog = read_po(stream, locale="de")
+    module.validate(module.POT, catalog_path)
+    with catalog_path.open("rb") as stream:
+        catalog = read_po(stream, locale=catalog_path.parent.parent.name)
     message = catalog.get("Safe diagnostic code: %(code)s")
     for value in ("", "Diagnose: %(wrong)s"):
         message.string = value
-        candidate = tmp_path / "invalid.po"
+        candidate = (
+            tmp_path / catalog_path.parent.parent.name / "LC_MESSAGES/btclone.po"
+        )
+        candidate.parent.mkdir(parents=True, exist_ok=True)
         with candidate.open("wb") as stream:
             write_po(stream, catalog)
         with pytest.raises(ValueError):
-            module.validate(catalog_path=candidate)
+            module.validate(module.POT, candidate)
 
 
 @pytest.mark.parametrize("command", ["extract", "update", "compile"])
+@pytest.mark.parametrize(
+    "catalog_path", CATALOG_PATHS, ids=lambda p: p.parent.parent.name
+)
 def test_catalog_headers_follow_toml_bump_without_manual_catalog_edits(
-    tmp_path, monkeypatch, command
+    tmp_path, monkeypatch, command, catalog_path
 ):
     import gettext
     import sys
@@ -159,15 +171,16 @@ def test_catalog_headers_follow_toml_bump_without_manual_catalog_edits(
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     pot = tmp_path / "btclone.pot"
-    po = tmp_path / "btclone.po"
+    po = tmp_path / catalog_path.parent.parent.name / "LC_MESSAGES/btclone.po"
+    po.parent.mkdir(parents=True)
     pot.write_bytes(module.POT.read_bytes())
-    po.write_bytes(module.PO.read_bytes())
+    po.write_bytes(catalog_path.read_bytes())
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
     monkeypatch.setattr(module, "ROOT", tmp_path)
     monkeypatch.setattr(module, "POT", pot)
-    monkeypatch.setattr(module, "PO", po)
+    monkeypatch.setattr(module, "LOCALE", tmp_path)
     monkeypatch.setattr(sys, "argv", ["translations.py", command])
     original = po.read_bytes()
     assert module.main() == 0
@@ -175,9 +188,47 @@ def test_catalog_headers_follow_toml_bump_without_manual_catalog_edits(
         with po.with_suffix(".mo").open("rb") as stream:
             runtime = gettext.GNUTranslations(stream)
         assert runtime.info()["project-id-version"] == "btClone 2.3.4rc2"
-        assert runtime.gettext("Preferences") == "Einstellungen"
+        from catalog_helpers import CatalogTranslation
+
+        assert runtime.gettext("Preferences") == CatalogTranslation(
+            po.parent.parent.name
+        ).gettext("Preferences")
         assert po.read_bytes() == original
     else:
         with (pot if command == "extract" else po).open("rb") as stream:
             catalog = read_po(stream)
         assert catalog.version == "2.3.4rc2"
+
+
+@pytest.mark.parametrize(
+    "catalog_path", CATALOG_PATHS, ids=lambda p: p.parent.parent.name
+)
+def test_every_compiled_catalog_matches_its_source(catalog_path):
+    import gettext
+
+    catalog = translations.validate(translations.POT, catalog_path)
+    with catalog_path.with_suffix(".mo").open("rb") as stream:
+        runtime = gettext.GNUTranslations(stream)
+    for message in catalog:
+        if not message.id:
+            continue
+        if isinstance(message.id, tuple):
+            seen = set()
+            for count in range(0, 1001):
+                index = runtime.plural(count)
+                assert 0 <= index < catalog.num_plurals
+                seen.add(index)
+                actual = (
+                    runtime.npgettext(message.context, *message.id, count)
+                    if message.context
+                    else runtime.ngettext(*message.id, count)
+                )
+                assert actual == message.string[index], (message.id, count)
+            assert seen == set(range(catalog.num_plurals))
+        else:
+            actual = (
+                runtime.pgettext(message.context, message.id)
+                if message.context
+                else runtime.gettext(message.id)
+            )
+            assert actual == message.string, message.id

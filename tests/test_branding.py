@@ -7,13 +7,13 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.configuration import CredentialReference
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
-from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.paths import application_directory, prepare_directory
 
 
@@ -26,9 +26,9 @@ def test_installed_metadata_and_entry_point():
     assert (entry.name, entry.value) == ("btclone", "btclone.main:main")
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_product_name_in_real_catalog(language):
-    assert Translation(language).gettext("btClone") == "btClone"
+    assert CatalogTranslation(language).gettext("btClone") == "btClone"
 
 
 @pytest.mark.parametrize("suffix", ["", "Dependencies"])

@@ -18,8 +18,10 @@
 - `rclone_policy.py`: validate recorded per-version Phase 10 compatibility scope,
   numeric proven baseline, pending acceptance and repository evidence references;
   no dependency launch, installation or version-only authorization.
-- `translations.py`: extract/update/check/compile Babel resources; check rejects
-  drift, missing/fuzzy strings, mismatched placeholders and invalid plural forms.
+- `translations.py`: extract/update/check/compile Babel resources. Automatically
+  discover every `resources/locale/*/LC_MESSAGES/btclone.po`; check rejects drift,
+  missing/fuzzy strings, mismatched placeholders and invalid locale-specific
+  plural forms. Update and compile process every discovered catalog.
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.

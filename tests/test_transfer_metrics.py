@@ -1,16 +1,16 @@
 """Adaptive SI sizes, exact rounding, localized displays and unchanged metrics."""
 
 import pytest
+from catalog_helpers import LANGUAGES, CatalogTranslation, localize_expected
 from test_transfers import run
 
-from btclone.domain.models import Language, SizeUnit
+from btclone.domain.models import SizeUnit
 from btclone.domain.transfers import TransferMetrics
-from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_metrics import byte_size, megabytes
 from btclone.ui.transfers_panel import detail_text, review_text
 
 
-@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "value,expected",
     [
@@ -26,12 +26,11 @@ from btclone.ui.transfers_panel import detail_text, review_text
     ],
 )
 def test_saved_bandwidth_megabytes_preserve_precision(language, value, expected):
-    if language == "de":
-        expected = expected.translate(str.maketrans(",.", ".,"))
+    expected = localize_expected(expected, language)
     assert megabytes(value, language) == expected
 
 
-@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "value,expected",
     [
@@ -59,12 +58,11 @@ def test_saved_bandwidth_megabytes_preserve_precision(language, value, expected)
     ],
 )
 def test_byte_sizes_choose_decimal_unit_and_round_half_up(language, value, expected):
-    if language == "de":
-        expected = expected.translate(str.maketrans(",.", ".,"))
+    expected = localize_expected(expected, language)
     assert byte_size(value, language) == expected
 
 
-@pytest.mark.parametrize("language", ["en", "de"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "unit,expected",
     [
@@ -78,9 +76,8 @@ def test_byte_sizes_choose_decimal_unit_and_round_half_up(language, value, expec
 def test_fixed_units_never_promote_and_reach_summary_and_details(
     language, unit, expected
 ):
-    translation = Translation(Language(language))
-    if language == "de":
-        expected = expected.translate(str.maketrans(",.", ".,"))
+    translation = CatalogTranslation(language)
+    expected = localize_expected(expected, language)
     assert byte_size(1_234_567_890, language, unit) == expected
     metrics = TransferMetrics(
         bytes=1_234_567_890, total=1_234_567_890, speed=1_234_567_890
@@ -115,37 +112,40 @@ def test_fixed_units_keep_zero_small_and_large_values_in_selected_unit(unit, val
     assert len(result.split(" ")[0].split(".")[1]) == 2
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_details_and_review_convert_sizes_and_speed_only(language):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     metrics = TransferMetrics(
         bytes=1_234_567, total=2_000_000_000, speed=500_000.5, eta=7, transfers=3
     )
     measured = run(metrics=metrics, preview=False)
     text = detail_text(measured, translation.gettext, translation.language)
-    expected = (
-        "Übertragen: 1,23 MB von 2,00 GB\n"
-        "Geschwindigkeit: 500,00 KB/s; Restzeit: 7 Sekunden\n"
-        "Abgeschlossene Dateien: 3"
-        if language == Language.GERMAN
-        else "Transferred: 1.23 MB of 2.00 GB\n"
-        "Speed: 500.00 KB/s; remaining time: 7 seconds\nCompleted files: 3"
+    _ = translation.gettext
+    completed = _(
+        "Transferred: %(bytes)s of %(total)s\nSpeed: %(speed)s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
     )
+    expected = completed % {
+        "bytes": localize_expected("1.23 MB", language),
+        "total": localize_expected("2.00 GB", language),
+        "speed": _("%(size)s/s") % {"size": localize_expected("500.00 KB", language)},
+        "eta": 7,
+        "files": 3,
+        "checks": _("Unknown"),
+        "errors": _("Unknown"),
+    }
     assert expected in text
     assert detail_text(
         measured, translation.gettext, translation.language, show_exit_code=False
     ) in review_text(measured, translation.gettext, translation.language)
     assert measured.metrics == metrics
     unknown = detail_text(run(preview=False), translation.gettext, translation.language)
-    expected_unknown = (
-        "Übertragen: Unbekannt von Unbekannt\nGeschwindigkeit: Unbekannt"
-        if language == Language.GERMAN
-        else "Transferred: Unknown of Unknown\nSpeed: Unknown"
+    expected_unknown = completed % dict.fromkeys(
+        ("bytes", "total", "speed", "eta", "files", "checks", "errors"), _("Unknown")
     )
     assert expected_unknown in unknown
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH, Language.GERMAN])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "total,speed",
     [
@@ -159,7 +159,7 @@ def test_details_and_review_convert_sizes_and_speed_only(language):
 def test_preview_shows_planned_work_without_runtime_speed_or_completion(
     language, total, speed
 ):
-    translation = Translation(language)
+    translation = CatalogTranslation(language)
     metrics = TransferMetrics(
         bytes=0, total=total, speed=speed, eta=7, transfers=99, checks=6, errors=1
     )
@@ -169,27 +169,40 @@ def test_preview_shows_planned_work_without_runtime_speed_or_completion(
         if total is None
         else byte_size(total, translation.language)
     )
-    expected = (
-        f"Zu übertragen: {amount}\nZu übertragende Dateien: 5\n"
-        "Verglichene Dateien: 6; Fehler: 1"
-        if language == Language.GERMAN
-        else f"To transfer: {amount}\nFiles to transfer: 5\n"
-        "Compared files: 6; errors: 1"
-    )
+    _ = translation.gettext
+    expected = _(
+        "To transfer: %(total)s\nFiles to transfer: %(files)s\nCompared files: %(checks)s; errors: %(errors)s"
+    ) % {"total": amount, "files": 5, "checks": 6, "errors": 1}
     for text in (
         detail_text(preview, translation.gettext, translation.language),
         review_text(preview, translation.gettext, translation.language),
     ):
         assert expected in text
-        for completed_label in (
-            "Übertragen:",
-            "Abgeschlossene Dateien:",
-            "Geschwindigkeit:",
-            "Restzeit:",
-            "Transferred:",
-            "Completed files:",
-            "Speed:",
-            "remaining time:",
-        ):
-            assert completed_label not in text
+        completed = _(
+            "Transferred: %(bytes)s of %(total)s\nSpeed: %(speed)s; remaining time: %(eta)s seconds\nCompleted files: %(files)s; checks: %(checks)s; errors: %(errors)s"
+        )
+        completed_text = completed % {
+            "bytes": byte_size(0, language),
+            "total": amount,
+            "speed": _("Unknown")
+            if speed is None
+            else _("%(size)s/s") % {"size": byte_size(speed, language)},
+            "eta": 7,
+            "files": 99,
+            "checks": 6,
+            "errors": 1,
+        }
+        assert completed_text not in text
+        if language in ("en", "de"):
+            for label in (
+                "Übertragen:",
+                "Abgeschlossene Dateien:",
+                "Geschwindigkeit:",
+                "Restzeit:",
+                "Transferred:",
+                "Completed files:",
+                "Speed:",
+                "remaining time:",
+            ):
+                assert label not in text
     assert preview.metrics == metrics and preview.preview
