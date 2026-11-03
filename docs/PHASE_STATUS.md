@@ -1,5 +1,20 @@
 # Phase status
 
+## Appearance keyboard test synchronization — 2026-11-03
+
+The retained failure report shows that the German appearance test inspected
+focus before Tab had moved it from the notebook to the native RadioButton.
+The test now waits for observable focus/selection transitions under its original
+deadline, with immediate and deliberately delayed EN/DE key delivery coverage.
+Exact keyboard, translated-label, persistence and cancel/reopen checks remain.
+No production code, configuration/credential policy, native UI or translations
+change. See [verification](TESTING.md#appearance-keyboard-test-synchronization--2026-11-03).
+Verification passed **2,513 quick tests**, **51 selected native tests** and
+**46 coverage-backed tests** covering the original preceding serial order and
+appearance cases. Static, policy, catalog and Bandit checks passed. Full release
+coverage, dependency audit, packaging and physical NVDA/JAWS were not rerun.
+Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Localized shortcut test correction — 2026-11-03
 
 Corrected two stale draft assertions in the EN/DE native shortcut test: the

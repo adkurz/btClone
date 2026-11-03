@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Synchronize native appearance keyboard tests
+
+- Wait for notebook focus, Tab delivery and arrow-key selection within the
+  existing deadline instead of assuming one timer tick completes native input.
+- Cover immediate and delayed delivery in English/German while retaining exact
+  focus, label, selection, persistence, Apply/Cancel and reopen assertions.
+  Production appearance behavior and translations are unchanged.
+
 ## 2026-11-03 — Correct localized shortcut draft assertions
 
 - Read the shortcut and appearance as separate preferences in the EN/DE native

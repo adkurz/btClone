@@ -1,5 +1,55 @@
 # Verification
 
+## Appearance keyboard test synchronization — 2026-11-03
+
+The retained failing full-run report
+`target/checks/f9e02c0bd36143d982a431b6712a60f2/full/serial.xml` identifies
+the German failure precisely: after posting Tab, focus was still on the notebook
+when the test expected a native RadioButton. An isolated baseline run passed all
+ten appearance cases, so it did not reproduce the intermittent failure.
+
+The test used an unconditional yield after posting each key. The modal driver's
+next ten-millisecond tick did not establish that native input had completed.
+The corrected test waits for notebook focus before posting Tab, then observes
+the focus transition and arrow-key selection within the unchanged ten-second
+driver deadline. It never retries focus or reissues input. Existing exact
+RadioButton, descendant, translated-label, selection, worker-save, cancellation
+and reopen checks remain. An additional EN/DE variant delays each owned-window
+key post by 75 milliseconds; these two cases fail at the original RadioButton
+assertion before the synchronization fix. Test timers are stopped on teardown.
+The precise Windows scheduling trigger in the reported full run remains unknown.
+
+Executed locally with the locked Python 3.15.2/wxPython 4.3.2 environment:
+
+```powershell
+uv run --locked pytest -q --no-cov --basetemp target/appearance-delay-before-native --tb=short tests/test_appearance_native.py -k delayed
+$env:COVERAGE_FILE = (Join-Path $PWD 'target/appearance-fixed.coverage')
+uv run --locked pytest -q --cov --cov-report= --basetemp target/appearance-fixed-temp --tb=short -x tests/test_activation_boundaries.py tests/test_activation_client.py tests/test_activity.py tests/test_appearance_native.py
+Remove-Item Env:COVERAGE_FILE
+uv run --locked python scripts/check.py --quick --tests tests/test_appearance_native.py tests/test_preferences_native.py tests/test_hotkeys_native.py tests/test_native_keyboard.py
+git diff --check
+```
+
+The first command demonstrates both delayed-input failures before the fix.
+After correction, the coverage-backed prefix from the original serial test order
+and all appearance cases passed: **46 tests in 22.91 seconds**. Its isolated
+coverage path preserves full-gate evidence. Sandbox restrictions on Windows
+mutexes, tray and test-only login-registration cleanup required native verification
+on the normal interactive desktop; sandbox permission failures are not product
+regressions. No production state, configuration or cloud data was used.
+
+The final quick gate passed **2,513 quick tests in 43.19 seconds** and
+**51 selected native tests in 38.82 seconds**, without failures or skips.
+Ruff lint/format, strict mypy (104 source files), policy validation,
+validation/compilation of 869 German messages and Bandit (zero medium/high
+findings) passed. Evidence: `target/checks/e00991635ea74f3982919921a891cc1b/`.
+`git diff --check` passed.
+
+This correction changes tests and documentation only, with no runtime
+accessibility, security or localization changes. Full release coverage,
+dependency audit, fresh packaging and physical NVDA/JAWS acceptance were not
+rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Localized shortcut test correction — 2026-11-03
 
 The reported `Appearance.SYSTEM == 'CTRL+SHIFT+ALT+PAGEDOWN'` failure was
