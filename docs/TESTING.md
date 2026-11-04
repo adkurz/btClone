@@ -1,5 +1,24 @@
 # Verification
 
+## Current project status — 2026-11-04
+
+The user accepted Phase 10. Current work is general bug fixes and preparation
+for the first beta test. Dated verification entries below retain their original
+commands, outcomes and artifact scope; earlier pending-phase statements are
+historical. They do not certify later source changes or a new beta build.
+Use [development feedback](#development-feedback) for bounded fixes and the
+[full quality gate](#full-quality-gate) plus applicable package/manual checks
+for the actual beta artifact. See [current phase status](PHASE_STATUS.md).
+
+Verification of this documentation-only correction: `uv run --locked python
+scripts/check.py --quick` passed (exit 0): 2,556 tests, Ruff lint/format,
+strict mypy for 105 files, compatibility policy, 878-message catalog
+validation/compilation and Bandit with no medium/high findings. Evidence:
+`target/checks/49f65329d56d48dbbcf7fd96f3d094b8/`. Local Markdown file
+references in the changed documents resolve; `git diff --check` passed.
+No new tests were added for prose. Full release/coverage/dependency-audit,
+native/package and manual screen-reader checks were not rerun.
+
 ## Active configuration location — 2026-11-04
 
 The main title and dedicated read-only path represent the adopted configuration.

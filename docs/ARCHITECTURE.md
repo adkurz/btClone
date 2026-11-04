@@ -1,15 +1,25 @@
 # Architecture
 
-Phase 6 adds `domain/mounts.py`, `application/mounts.py`, native profile/table/
-controller modules, and `infrastructure/mount_{store,targets,process,cache}.py`.
-Profiles and launch intent use an independent private database; UUID references
-reuse configuration/remote identity. A serial application worker owns process/RC
-operations; per-process bounded drainer threads never touch widgets. See
-[ADR 0006](adr/0006-real-mounts.md) for reservations, readiness, cache/write-back,
-configuration-writer coordination, stop/Exit safety and the Phase 7 boundary.
+Phase 10 was accepted by the user on 2026-11-04. Current work is bug fixing
+and preparation for the first beta test. The authoritative product scope remains
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); dated verification and the
+current acceptance decision are recorded in [PHASE_STATUS.md](PHASE_STATUS.md).
 
-Phases 1–3 implementation, 2026-10-13. The authoritative scope remains
-[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+`main.py` composes configuration, mount, transfer and scheduling services with
+Windows adapters and the native UI. Domain models, application services,
+persistence/process adapters and UI stay separate. A serial application worker
+owns queued operations and supervision; bounded process/pipe workers never
+touch widgets. Native updates are delivered on the GUI thread.
+
+Mount profiles and launch intent use an independent private database and stable
+configuration/remote UUID references. Recovery preserves retained VFS writes.
+See [ADR 0006](adr/0006-real-mounts.md) and
+[ADR 0007](adr/0007-mount-resilience.md) for readiness, ownership and recovery.
+[ADR 0008](adr/0008-desktop-integration.md) covers tray/login lifetime;
+[ADR 0009](adr/0009-transfers.md), [ADR 0010](adr/0010-scheduling-maintenance.md)
+and [ADR 0011](adr/0011-bisync.md) cover transfers, schedules/VFS diagnostics and
+Bisync. The sections below describe the shared runtime and configuration/remote
+boundaries; phase numbers identify the decisions that introduced them.
 
 The production package is `btclone`; user-facing identity and Windows executable
 metadata use btClone. Application storage, credential references and internal
@@ -30,8 +40,8 @@ ACL and link validation. See [identity verification](RENAME_VALIDATION.md).
   imports retain bundled lookup without mutating loader state around launches.
 - `infrastructure/paths.py`, `settings.py`: real Windows known-folder discovery,
   current-user/SYSTEM directory ACL, local NTFS/reparse/hardlink checks, SQLite
-  schema v1, application ID, integrity checking, transactional CAS revision and
-  thread-owned connections. Corrupt/foreign/future databases are preserved.
+  settings schema v6 with protected migrations, application ID, integrity
+  checking, transactional CAS revision and thread-owned connections. Corrupt/foreign/future databases are preserved.
 - `infrastructure/instance.py`: current-user/session/state-scoped named mutex and
   ACL-protected, remote-rejecting pipe. Only a fixed bounded activation message is
   accepted. Overlapped operations are cancelled by their issuing server thread.
@@ -53,27 +63,26 @@ The version-probe environment excludes all rclone overrides. **Do not reuse it
 for default-config discovery**, which preserves exact `RCLONE_CONFIG` and approved
 location context and lets the selected rclone resolve the path.
 
-Phase 2 adds immutable installation offers/results in `domain/installation.py`
-and the application installation boundary in `application/installations.py`.
-`infrastructure/dependency_installer.py` coordinates real reviewed downloads,
-archive/trust validation, installation, re-probing and journal reconciliation.
-Filesystem/network/native implementations remain separate focused modules.
-`installation_store.py` uses its own nonsecret SQLite schema and transactions;
-the preferences database is untouched by dependency installation.
+## External dependency boundaries
 
-`owned_files.py` holds every local ancestor, prevents directory renames using
-FILE_LIST_DIRECTORY plus deny-delete sharing, holds artifacts against writing/
-replacement through verification/launch, and deletes only opened fixed leaves.
-It never recursively deletes or removes a committed/external installation.
-WinTrust and MSI run in separate owned no-GUI children to bound revocation/UAC/
-installer waits. Only the system MSI requests elevation. A detached child does
-not authorize terminating MSI; durable intent/PID/creation/boot evidence stays.
+`application/services.py` and `infrastructure/dependencies.py` detect and validate
+existing dependencies. `ui/dependencies_dialog.py`, `dependency_text.py` and the
+main controller provide selection, browsing, rechecking and selectable details.
+Missing WinFsp blocks mounts; it does not block configuration or non-mount
+transfers. The application stays unelevated and does not download, install,
+update, repair or roll back dependencies.
 
-`ui/installation_controller.py` uses the existing single worker and a one-item
-latest-progress mailbox. Native consent and all widget updates stay on the GUI
-thread. Installations never change the selected rclone automatically. See
-[ADR 0002](adr/0002-dependency-installation.md) and
-[Phase 2 evidence](PHASE2_VALIDATION.md).
+`domain/installation.py` retains legacy metadata and developer-fixture contracts.
+`installation_store.py` opens an existing journal read-only for discovery hints;
+fresh startup creates no journal, resumes no installer work and preserves old
+binaries, staging and evidence. Reviewed download/archive/trust helpers serve
+developer fixtures only and are excluded from the portable runtime. See
+[ADR 0002](adr/0002-dependency-installation.md); the dated
+[Phase 2 evidence](PHASE2_VALIDATION.md) describes the earlier scope.
+
+`owned_files.py` holds local ancestors and fixed leaves, prevents directory
+renames through held Windows handles and rejects unsafe link/identity changes.
+Its shared file-safety operations remain in use; they are not an installer path.
 
 See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
 
@@ -108,7 +117,8 @@ See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
 
 See [ADR 0003](adr/0003-configurations-and-recovery.md) for ownership, bounds,
 external writer limitations and recovery invariants. Remote forms extend these
-owners below; mounts and transfers remain outside the current implementation.
+owners below; mounts, transfers and schedules use the same binding and workload
+coordination boundaries described in their ADRs.
 
 ## Phase 4 remote boundaries
 

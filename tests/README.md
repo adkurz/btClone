@@ -31,9 +31,9 @@ these fixtures and run through `scripts/package.py --smoke`.
 
 ## Phase 2
 
-Install tests cover TLS redirects/size/hash/cancellation, complete ZIP validation,
-private journal serialization, safe fixed-leaf cleanup/held identities, existing
-installation preservation, MSI outcome/reboot reconciliation and native consent/
-progress/explicit selection. Read-only actual trust and isolated real rclone
-installation tests require reviewed cached artifacts; prepare them as documented
-in TESTING.md. API fixtures never substitute for real MSI/UAC/driver acceptance.
+Current dependency tests cover discovery, validation, explicit selection,
+browsing/rechecks and preservation of existing binaries and legacy journals.
+Download/hash/archive/trust tests retain developer-fixture coverage; reviewed
+cached artifacts also support real retained-write rclone-update regressions.
+Prepare those fixtures as documented in TESTING.md. Dependency installation,
+MSI/UAC/driver work and installer reconciliation are outside product scope.

@@ -1,5 +1,13 @@
 # Known limitations
 
+## Current project status — 2026-11-04
+
+The user accepted Phase 10. Current work is general bug fixes and preparation
+for the first beta test. Historical verification notes below retain their dates
+and do not reopen phase acceptance. Their test counts and package results do
+not certify later source changes or a new beta artifact. Record build-specific
+verification separately; see [phase status](PHASE_STATUS.md).
+
 ## Free drive-letter selection — 2026-11-01
 
 - The manual-letter list is a current-session snapshot, refreshed on entry to
@@ -31,17 +39,12 @@
   acceptance have not been established for the new feature. Historical Phase 10
   package/coverage results below do not establish its acceptance.
 
-## Current Phase 10 candidate
+## Scheduling, dependencies and portable deployment
 
-The user accepted the preceding phase on 2026-10-27. Current candidate evidence
-and remaining first-release checks are tracked in [Phase 10](PHASE10_VALIDATION.md).
-The dated notes below retain their historical results, not the current gate state.
-The current unchanged full quality gate passed (3,412 passed, nine native-link
-skips, 95.73% overall coverage and all required module thresholds); static,
-catalog, security and audit checks passed. The fresh final onedir/ZIP passed all
-package probes and the independent structure check. Earlier automated failures
-and coverage deficits are closed by this new evidence. Physical release
-acceptance and the skipped native-link success paths remain separate.
+[Phase 10 validation](PHASE10_VALIDATION.md) retains the 2026-10-27 full-gate and
+portable-package evidence and the build acceptance procedure. The user accepted
+the phase on 2026-11-04. The limitations below describe runtime behavior and
+deployment requirements; earlier test counts are historical evidence.
 
 - Schedules run only in the running application/tray, not after Exit or while
   Windows is logged out. No Windows Task Scheduler job or service is installed.
@@ -63,19 +66,21 @@ acceptance and the skipped native-link success paths remain separate.
 - VFS diagnostic APIs can be unavailable. Unknown is never evidence of an empty
   upload queue. Metadata forgetting is guarded and does not delete disk-cache
   contents or provide offline synchronization. Queue names stay out of logs.
-- rclone maintenance offers a strictly newer reviewed repository-manifest version
-  for exact recorded app-assisted copies. It does not fetch arbitrary latest
-  versions or overwrite user/package-manager installations. Old copies remain;
-  rollback selects a revalidated binary and does not undo cloud/config changes.
-  WinFsp repair/update remains with its external owner and installer.
+- Dependencies are installed and maintained outside btClone. The application
+  detects rclone/WinFsp and validates explicitly selected existing rclone
+  executables; it offers no dependency download, installation, update, repair,
+  rollback or elevation. Missing WinFsp blocks mounting only. Old binaries and
+  installation evidence remain untouched; legacy records are discovery hints.
 - Portable upgrades use a new directory and preserve existing state/config/cache
   locations. Login registration needs explicit updating after a move. Windows
   credentials stay local to the same user/computer; retain existing passwords and
   generations for encrypted backups/recovery. The candidate is unsigned and is
   not an accepted/published first 1.0 release.
-- Final packaged physical NVDA/JAWS, scaling/high contrast, actual login and
-  disposable clean-machine/UAC/driver/reboot acceptance remain separate from
-  automated native/integration checks. See [the acceptance procedure](PHASE10_VALIDATION.md#remaining-release-acceptance).
+- Record packaged keyboard/NVDA, JAWS where available, German expansion,
+  scaling/high contrast, actual login and clean-machine portable/dependency
+  detection results against the tested artifact. Automated native checks do not
+  establish those manual outcomes. Installer/UAC/driver-maintenance acceptance
+  is outside product scope. See [the build acceptance procedure](PHASE10_VALIDATION.md#remaining-release-acceptance).
 
 ## Historical verification notes
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-04 — Record Phase 10 acceptance and refresh current documentation
+
+- Record the user's Phase 10 acceptance and the current scope of general bug
+  fixes and preparation for the first beta test. Preserve dated verification
+  evidence without claiming new test results, a newly verified build or a release.
+- Replace removed installer/maintenance workflows with dependency detection,
+  rechecking and explicit existing-rclone selection in architecture, limitations,
+  ADR navigation, test guidance and the portable/build acceptance instructions.
+- Replace obsolete README build references with a fresh beta output example and
+  document current runtime boundaries. Application behavior, security policy,
+  accessibility and English/German runtime catalogs are unchanged.
+
 ## 2026-11-04 — Show the active configuration and expose its location
 
 - Show the adopted configuration filename in the main-window title and its full

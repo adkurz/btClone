@@ -1,50 +1,24 @@
 # btClone
 
-The [2026-10-15 phase audit](docs/PHASE_AUDIT_2026-10-15.md) identified a trust
-defect, inconsistent enforcement of the former Crypt policy and a defect in
-configuration metadata display. The wrapper-test trust bypass
-(A1) is corrected; [focused, full-gate and package verification](docs/WRAPPER_TRUST_VALIDATION.md)
-passed. Phase 4 retains its agreed acceptance scope. Following the user's
-clarification, rclone owns backend option semantics; Crypt risk settings require
-warning/consent rather than a blanket ban. See [current verification](docs/RCLONE_OPTION_AUTHORITY_VALIDATION.md).
-Phase 5 is complete under the agreed development acceptance scope recorded in
-[the current phase status](docs/PHASE_STATUS.md). Unrecorded release checks remain separate.
-Provider-name display (A3) is corrected; see
-[focused verification](docs/BACKEND_METADATA_VALIDATION.md).
-
 A native Windows x64 application for using existing rclone configurations,
-optional configuration protection, verified backup/recovery, external dependency
-management, dynamic remote configuration, real connection tests, Activity and
-preferences in English or German. Phase 3 live/NVDA acceptance was confirmed by
-the user on 2026-10-13. Phase 4 validation is recorded in
-[its evidence](docs/PHASE4_VALIDATION.md).
-Phases 1 and 2 are complete under the
-[agreed acceptance scope](docs/PHASE1_2_COMPLETION.md). Accessibility was accepted
-by the user; deeper disposable Windows integration testing is deferred.
-Phase 4 NVDA was accepted by the user on 2026-10-14. Phase 5 implements Crypt,
-browser authorization and guarded dependency changes; later user acceptance is
-recorded in the current phase status. See [Phase 5 results](docs/PHASE5_VALIDATION.md).
-Phase 6 adds real mount profiles and independent fixed/network drive and fixed-folder
-mounts with WinFsp, VFS settings and guarded stop/Exit. See [mount usage](docs/MOUNTS.md)
-and [Phase 6 verification](docs/PHASE6_VALIDATION.md). The user confirmed Phase 6
-acceptance on 2026-10-18. Phase 7 adds bounded mount recovery, durable retry
-budgets, explicit recovery controls and coordinated protection/password changes;
-see [current verification and pending manual checks](docs/PHASE7_VALIDATION.md).
-Phase 8 adds explicit login startup, selected-profile automount, native tray
-restoration, safe Exit, rotated Activity and portable candidate packaging. See
-[usage and recovery](docs/PORTABLE_README.txt),
-[verification and open release gates](docs/PHASE8_VALIDATION.md).
-The user accepted Phase 8 on 2026-10-21. The first release is version 1.0 only
-after completion and release acceptance of Phase 10, including all ten phases;
-earlier packages are development artifacts. Recorded release checks remain
-open separately. Phase 9 adds real reviewed directory copy/move/one-way sync,
-measured progress, cancellation and durable history. See [transfer usage](docs/TRANSFERS.md)
-and [Phase 9 verification](docs/PHASE9_VALIDATION.md). The user confirmed preceding
-acceptance on 2026-10-27. Phase 10 adds persistent in-process schedules, optional
-automatic copy/move/sync execution with explicit saved consent, VFS diagnostics and portable upgrade preservation. Dependency setup is limited to
-detection and selection of existing rclone executables. See [scheduling and portable upgrades](docs/SCHEDULING.md)
-and [current candidate verification](docs/PHASE10_VALIDATION.md). **1.0.0rc1** is a
-candidate; final packaged release acceptance remains a separate requirement.
+optional configuration protection, backup/recovery, dynamic remote configuration,
+Crypt and browser authorization, real mounts, transfers, schedules, VFS diagnostics,
+Activity and preferences in English or German. Rclone and WinFsp are external
+dependencies; btClone detects them and supports explicit selection of an existing
+rclone executable. Dependencies are installed and maintained outside btClone.
+
+**Project status — 2026-11-04:** the user accepted Phase 10. Development of the
+ten-phase implementation is complete. Current work is limited to general bug
+fixes and preparation for the first beta test. See [phase status](docs/PHASE_STATUS.md).
+The project version remains **1.0.0rc1**. Phase acceptance does not publish a
+release or certify a newly built package. Dated test and package results retain
+their original scope; record verification against the actual beta artifact.
+
+Usage: [mounts](docs/MOUNTS.md), [transfers](docs/TRANSFERS.md),
+[scheduling and portable upgrades](docs/SCHEDULING.md), and
+[portable deployment](docs/PORTABLE_README.txt). Earlier phase reports and audit
+corrections remain available through [phase status](docs/PHASE_STATUS.md) and
+[verification](docs/TESTING.md).
 
 The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
 schedules, preserving rclone behavior defaults with a separate one-time
@@ -252,17 +226,18 @@ the full gate below remains the final quality check.
 
 ```powershell
 uv run --locked python scripts/check.py
-uv run --locked python scripts/package.py --smoke --output-dir dist/phase5-next
+uv run --locked python scripts/package.py --smoke --output-dir dist/beta-next
 # Optional source/wheel build, after compiling catalogs:
 uv build --no-sources
 ```
 
 The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
 Onedir mode (no Onefile or MSVC requirement). It creates
-`<output-dir>/btClone/btClone.exe`. The current verified build is
-`dist/backend-metadata-2026-10-15/btClone/btClone.exe`; see
-[the backend metadata verification](docs/BACKEND_METADATA_VALIDATION.md). Keep the entire directory,
-including `_internal`, together. Builds refuse existing output destinations;
+`<output-dir>/btClone/btClone.exe`. Use a fresh output directory for the beta
+candidate and record its build manifest, ZIP hash and actual verification results.
+The build paths in [earlier package evidence](docs/PHASE10_VALIDATION.md) are
+historical artifacts and do not certify current source changes. Keep the entire
+directory, including `_internal`, together. Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.
 It includes the German catalog, dependency license notices, build manifest,

@@ -1,5 +1,27 @@
 # Phase status
 
+## Current status — Phase 10 accepted, 2026-11-04
+
+The user accepted Phase 10 on 2026-11-04. The ten-phase implementation is complete;
+current work is limited to general bug fixes and preparation for the first beta
+test. No further feature phase is authorized by this status update.
+
+This decision supersedes earlier statements below that Phase 10 acceptance is
+pending. Dated entries retain the checks, failures, unrun scenarios and artifact
+identities actually recorded at the time; no individual manual result is inferred.
+Phase acceptance does not publish a release or certify later builds. Verify and
+record the actual beta artifact using the documented checks and procedures.
+
+This documentation update changes no application behavior, security policy,
+accessibility or English/German runtime resources. See the current
+[implementation plan](IMPLEMENTATION_PLAN.md), [limitations](KNOWN_LIMITATIONS.md)
+and [Phase 10 evidence](PHASE10_VALIDATION.md).
+
+The documentation correction passed the quick gate (2,556 tests and
+static/catalog/security checks), local Markdown file-reference checks and
+`git diff --check`. No new package/manual acceptance is claimed; see
+[verification](TESTING.md#current-project-status--2026-11-04).
+
 ## Active configuration location — 2026-11-04
 
 Show the adopted configuration filename in the main title and its full absolute
@@ -18,7 +40,7 @@ modal-focus, path-selection and source-conflict checks; static/catalog/security
 checks passed again.
 See [verification and scope](TESTING.md#active-configuration-location--2026-11-04).
 Full release/package, physical screen-reader and live Explorer/clipboard checks
-remain separate. Phase 10 remains **Implementation complete — acceptance pending**.
+remain separate. Phase 10 was subsequently accepted by the user on 2026-11-04.
 
 ## Behavior-focused text assertions — 2026-11-03
 
@@ -3527,7 +3549,7 @@ separately in [Phase 4 validation](PHASE4_VALIDATION.md).
 | 7. Mount resilience and runtime reconciliation | Implementation complete; user acceptance reported; readiness audit blocker corrected | Current full gate: 1,712 passed, one native-link skip; 94.92% overall, each required module >=95%; static/catalog/security/audit gates passed | Real crash/exact-payload, workload/Exit, maintenance, 401/503 and six new readiness source/protection cases passed; restart/update regressions retained | 531 German messages; native EN/DE focus/input/recovery checks passed | User reports green NVDA and acceptance on 2026-10-20; no new manual correction run claimed | Historical onedir smoke/helper evidence retained; artifact predates the readiness correction | Fresh package/manual correction checks not rerun; native-link success path unverified | [Validation](PHASE7_VALIDATION.md), [readiness correction](MOUNT_READINESS_VALIDATION.md), [accessibility](PHASE7_ACCESSIBILITY.md), [ADR](adr/0007-mount-resilience.md) |
 | 8. Desktop integration and diagnostics | Accepted by user on 2026-10-21 | Audit quick: 1,257 fast + 215 selected; isolated SFTP countercheck passed; historical full: 2,004 passed/one cleanup failure/one link skip; historical coverage 95.09%; current regression in Phase 9 | All source/protection login pairs and native pending-write Exit passed; historical both-mode packaged mounts/readback and corrected TLS trust passed | Historical 615-message catalog validated/compiled; native EN/DE tests passed; current catalog in Phase 9 | User accepted the phase; no additional manual scenario result inferred | Historical 1,985-file development candidate and verified ZIP passed controlled probes; current package in Phase 9; no release | Historical native cleanup trigger unexplained; unrecorded manual/login/clean-machine and first-release gates retained for Phase 10 | [Validation](PHASE8_VALIDATION.md), [ADR](adr/0008-desktop-integration.md) |
 | 9. Transfers and destructive-operation safety | Accepted by user on 2026-10-27 | Full regression: 2,254 passed/one privileged-link skip, 95.19% overall, each required module >=95%; original command exited 1 at dev-tool audit; corrected virtualenv audit and quick 1,318 fast + 79 selected passed | Eleven real source/protection/transfer/Crypt/WebDAV cases and fifteen native cases passed; stale/expired review, actual deletion caps, cancellation and interrupted history covered | 696 messages validated/compiled; native EN/DE forms, review, focus and context parity passed | User confirmed preceding acceptance; individual unreported manual scenarios are not inferred | Fresh 1,985-file Onedir/verified ZIP; language/catalog/config/helper/desktop and four real native transfer probes passed | Current regression and final release evidence belong to Phase 10; no scheduler existed at the historical Phase 9 checkpoint | [Validation](PHASE9_VALIDATION.md), [usage](TRANSFERS.md), [ADR](adr/0009-transfers.md) |
-| 10. Scheduling, maintenance, and first 1.0 release | Implementation complete — acceptance pending | Final full gate passed: 3,412 passed/9 native-link skips, 95.73% overall and every required module >=95%; Ruff/Pyright/policy/catalogs/Bandit/audit passed | Real source/protection scheduling and conversion, six live VFS pairs, both-mode reviewed install/probe/selection/rollback; all six packaged source/protection scheduling cases passed | 838 German messages validated/compiled; native labels, mnemonics, scope review, cancellation and focus checks passed; final EN/DE packaged workflows passed | Final physical NVDA/JAWS, scaling/high contrast and actual login not established | Fresh final 1,991-file onedir and verified 1.0.0rc1 ZIP; all startup/catalog/config/helper/desktop/transfer/schedule probes and independent structure check passed | Final packaged manual accessibility, actual login, privileged native-link and clean-machine portable/dependency-discovery acceptance; installer/UAC/driver/reboot scope removed on 2026-10-27; candidate is not an accepted/published 1.0 release | [Validation](PHASE10_VALIDATION.md), [usage](SCHEDULING.md), [ADR](adr/0010-scheduling-maintenance.md) |
+| 10. Scheduling, maintenance, and first 1.0 release | Accepted by user on 2026-11-04; bug fixes and beta preparation | Historical full gate passed: 3,412 passed/9 native-link skips, 95.73% overall and every required module >=95%; Ruff/Pyright/policy/catalogs/Bandit/audit passed | Real source/protection scheduling and conversion, six live VFS pairs, both-mode reviewed install/probe/selection/rollback; all six packaged source/protection scheduling cases passed | 838 German messages validated/compiled; native labels, mnemonics, scope review, cancellation and focus checks passed; final EN/DE packaged workflows passed | Phase accepted by user; individual manual scenarios retain their dated evidence | Fresh final 1,991-file onedir and verified 1.0.0rc1 ZIP; all startup/catalog/config/helper/desktop/transfer/schedule probes and independent structure check passed | Phase accepted; verify the actual beta/release artifact separately. Historical unrun scenarios remain recorded; installer/UAC/driver-maintenance scope is removed. No published 1.0 release | [Validation](PHASE10_VALIDATION.md), [usage](SCHEDULING.md), [ADR](adr/0010-scheduling-maintenance.md) |
 
 ## Previous structural preparation evidence
 

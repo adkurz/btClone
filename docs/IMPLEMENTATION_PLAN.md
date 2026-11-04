@@ -5,7 +5,16 @@ Product naming: **btClone** in native UI and Windows executable metadata;
 gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
 
-**Document status:** implementation specification / authoritative project roadmap  
+**Document status:** implemented specification / authoritative product scope
+
+**Current project status (2026-11-04):** the user accepted Phase 10. The ten-phase
+implementation is complete; current work is general bug fixes and preparation
+for the first beta test. The phase instructions below retain their specification
+and historical execution context. They do not authorize starting another phase.
+Phase acceptance supersedes earlier pending-phase statements, without changing
+dated evidence or claiming a released or newly verified package. Record checks
+against the actual beta artifact; the project version remains 1.0.0rc1.
+
 **Automated test language revision (2026-11-03):** native UI and packaged workflow
 tests run in English only. Retain all configuration-source/protection and
 behavioral cases in English. Source-independent native UI mechanics may use
@@ -1149,12 +1158,13 @@ Unrecorded deferred release scenarios remain separate from phase acceptance.
 
 ### Phase 10 — Scheduling, controlled maintenance, and first accepted 1.0 release
 
-**Current implementation:** [Phase 10 candidate evidence](PHASE10_VALIDATION.md),
-[ADR 0010](adr/0010-scheduling-maintenance.md), [usage](SCHEDULING.md).
-Candidate 1.0.0rc1 does not certify or publish the first 1.0 release.
-Implementation is complete; the final full automated gate and fresh portable
-package checks passed. Final manual release acceptance remains pending, as
-recorded in the candidate evidence.
+**Status:** accepted by the user on 2026-11-04. Current work is limited to
+general bug fixes and preparation for the first beta test. See
+[dated Phase 10 candidate evidence](PHASE10_VALIDATION.md),
+[ADR 0010](adr/0010-scheduling-maintenance.md) and [usage](SCHEDULING.md).
+The full automated gate and portable package results in that report describe
+their recorded source/artifact, before subsequent changes. They do not certify
+a new beta package or publish the first 1.0 release.
 
 **Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** first release, version 1.0, only after this phase is complete and all blocking release gates pass.
 

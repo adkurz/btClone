@@ -1,5 +1,21 @@
 # Phase 10 validation
 
+## Current decision — Phase 10 accepted, 2026-11-04
+
+The user accepted Phase 10 on 2026-11-04. The implementation phase is complete;
+current work is general bug fixes and preparation for the first beta test.
+Earlier pending-phase statements in this report are superseded by this decision.
+The dated automated/package results below retain their original source versions,
+artifact hashes and unrun scenarios. No new test or individual manual result is
+claimed by this acceptance record, and no release is published.
+
+Dependency installation, update, repair, rollback and elevation were removed from
+product scope on 2026-10-27. Installer/maintenance results below are historical;
+current workflows are detection, rechecking and explicit existing-rclone
+selection. The build acceptance procedure below reflects this current scope.
+
+## Historical candidate evidence — 2026-10-27
+
 2026-10-27. Target: **1.0.0rc1**, a portable candidate, **not an accepted/published
 1.0 release**. The user confirmed preceding acceptance and authorized Phase 10.
 No commit/push/tag/release is created. [Design](adr/0010-scheduling-maintenance.md),
@@ -84,8 +100,9 @@ the final `btclone-1.0.0rc1.tar.gz` and `btclone-1.0.0rc1-py3-none-any.whl`.
 Logs: `target/phase10-lock-final.log` and `target/phase10-source-final.log`.
 The final `git diff --check` passed; changes remain uncommitted for user review.
 
-The implementation status is **Implementation complete — acceptance pending**.
-No accepted/published 1.0 release is asserted by these automated results.
+At that checkpoint the implementation status was **Implementation complete —
+acceptance pending**. The user subsequently accepted Phase 10 on 2026-11-04.
+These historical automated results do not publish or certify a new 1.0 release.
 
 ### Complete-suite attempt before the final UI corrections
 
@@ -204,10 +221,12 @@ Isolated/development checks do not replace the unchanged full gate.
 
 ## Remaining release acceptance
 
-Physical packaged NVDA, JAWS where available, keyboard recovery, German expansion,
-scaling/high contrast, actual Windows login and disposable clean-machine portable/
-dependency install/UAC/denial/cancel/reboot are separate gates. Earlier user
-acceptance remains recorded; unreported scenario details are not fabricated.
+Phase 10 is accepted. Use this procedure when verifying the actual beta or
+release artifact: physical packaged NVDA, JAWS where available, keyboard recovery,
+German expansion, scaling/high contrast, actual Windows login and disposable
+clean-machine portable/dependency detection checks. Installer execution, UAC and
+driver-maintenance tests are outside product scope. The user's phase acceptance
+does not supply unreported scenario details or certify a later build.
 
 Use the final verified package, disposable files/configurations and isolated test
 credential references. Record the ZIP hash, Windows/scaling/contrast settings,
@@ -249,14 +268,14 @@ These steps are a procedure, not a report that they have passed:
    every result reviewable in status/history without stolen focus or repeated
    speech. Quiet must suppress automated dialogs/balloons while explicit user
    validation and consent remain accessible.
-7. In a disposable app-assisted rclone installation, review the approved offer,
-   cancellation/failure and real progress, then verify the selected version and
-   retained previous copy. Exercise guarded rollback and replaced-copy refusal.
-   A user/package-manager installation must offer ownership guidance without an
-   overwrite. In a clean disposable Windows environment, cover genuine external
-   dependency installation, UAC denial, cancellation, missing WinFsp, reboot and
-   actual post-install discovery. Keep the app unelevated; driver maintenance
-   belongs to the external installer.
+7. In a clean disposable Windows environment and on an existing-dependency
+   machine, check missing rclone/WinFsp states, discovery, multiple candidates,
+   explicit selection, native file-picker cancellation and saved-choice
+   revalidation after restart. After externally managed setup, use Check again
+   and verify actual discovery. Missing WinFsp must block mounting only.
+   Replaced/missing executables must not silently select another candidate.
+   Verify old binaries, journals and staging remain unchanged and no installer,
+   update, repair, rollback or elevation action is exposed.
 8. Extract the upgrade into a new folder. Verify preserved bindings, profiles,
    notification migration backup, credential references and retained caches;
    encrypted and plaintext sources both remain usable. Explicitly refresh login
@@ -276,10 +295,12 @@ On the final candidate, apply the complete plan script and these added workflows
 3. Actual pending VFS upload, blocked forgetting, exact backend readback, then
    metadata forgetting. Verify queue names stay out of Activity and unknown/no-RC/
    cache-off observations remain honest.
-4. Eligible update decline/accept/cancel, failed compatibility and explicit
-   rollback, retained source/profiles/credentials/old copy, external owner safety.
+4. Explicit existing-rclone selection, cancelled file browsing, failed
+   validation, rediscovery after external setup and retained old binaries,
+   journals, source bindings, profiles and credentials.
 5. Side-by-side portable upgrade, explicit login re-registration and actual
    logoff/login. Fresh-user encrypted recovery and plaintext with unavailable vault.
-6. All earlier deferred release scenarios on disposable Windows with final
-   artifact hashes and genuine external installers. Record exact accepted results
-   before promotion to first 1.0. The portable manifest remains acceptance-pending.
+6. Applicable build-specific release scenarios on disposable Windows with final
+   artifact hashes and externally managed dependencies. Record exact accepted
+   results before promotion to first 1.0. The generated candidate manifest's
+   pending release status is separate from the accepted implementation phase.
