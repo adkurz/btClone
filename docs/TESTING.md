@@ -1,5 +1,59 @@
 # Verification
 
+## Active configuration location — 2026-11-04
+
+The main title and dedicated read-only path represent the adopted configuration.
+Native English tests use all six source/protection pairs with real rclone,
+disposable source files and isolated credential namespaces. Plaintext fixtures
+reject credential-backend access. Tests cover keyboard access, copying only the
+absolute path, worker-thread folder requests, missing/locked/changed states,
+clearing the active binding, adoption previews, cancelled/conflicting selection,
+and clipboard/folder failures. Inspection views retain a nonpersistent preview
+flag; accepted/imported views clear it. Existing discovery/import/export/recovery
+tests also check preservation of the source identity and contents.
+
+Clipboard operations and Explorer launch calls are injected in automated tests
+to preserve the user's clipboard and avoid opening Explorer windows. Real native
+controls, worker delivery, rclone, filesystem validation and encrypted credential
+handling remain exercised. The unit adapter checks Unicode/space/metacharacter
+paths, a missing config in an existing folder, relative/missing parent rejection
+and sanitized shell failures. The generated English configuration-dialog image
+at `target/phase3-ui-en.png` was inspected for layout without overlapping controls.
+
+Commands (workspace-local uv cache):
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'target/uv-cache'
+uv run --locked python scripts/check.py --quick --tests tests/test_config_location_native.py tests/test_config_native.py tests/test_configurations.py tests/test_config_discovery.py tests/test_config_copy.py tests/test_mnemonics_native.py::test_native_window_and_menu_mnemonics
+git diff --check
+```
+
+The first complete local gate passed **2,556 quick tests** and **38 focused
+cases** (three isolated integration cases plus 35 serial cases), Ruff lint/format,
+strict mypy (105 source files), rclone policy, validation/compilation of all 878
+German messages and Bandit (zero medium/high findings). Evidence:
+`target/checks/6ce8ed96c13d4913854778987e3f2b91/`.
+Initial sandbox attempts could not validate the external rclone prerequisite;
+successful integration/native runs used local execution outside the sandbox.
+
+After strengthening the native checks, the final repeat also verifies actual
+modal error-dialog focus restoration, preservation of selected path text during
+unchanged status refreshes, a real source-conflict failure before acceptance,
+and location-action availability without a ready rclone selection:
+
+```powershell
+uv run --locked python scripts/check.py --quick --tests tests/test_config_location_native.py tests/test_config_native.py tests/test_mnemonics_native.py::test_native_window_and_menu_mnemonics
+```
+
+This final command passed **2,556 quick tests in 43.72 seconds** and **15 serial
+native cases in 61.74 seconds**, plus all static/catalog/security checks listed
+above. Evidence: `target/checks/2c164e6a9edb4f938ec293248538b796/`.
+`git diff --check` passed after normalizing generated catalog trailing whitespace.
+
+Full coverage/dependency audit, fresh packaging, live Explorer/clipboard checks
+and physical NVDA/JAWS, German expansion and scaling/high-contrast acceptance
+were not rerun. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Behavior-focused text assertions — 2026-11-03
 
 Reviewed text comparisons across the test suite and removed wording-only

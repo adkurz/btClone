@@ -5,6 +5,7 @@ import threading
 from collections import deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from logging import Logger
 from typing import TypeVar
 
@@ -646,7 +647,11 @@ class Controller:
             ("config_", "credential", "rc")
         ):
             self.configuration.render(
-                ConfigView(self.configuration.current.binding, ConfigState.UNAVAILABLE)
+                replace(
+                    self.configuration.current,
+                    state=ConfigState.UNAVAILABLE,
+                    remote_rows=None,
+                )
             )
         if not self.frame.IsShown():
             self.frame.SetStatusText(issue_text(issue, self._))

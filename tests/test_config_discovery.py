@@ -124,6 +124,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
     monkeypatch.setenv("RCLONE_CONFIG", str(second))
     changed = service.reload(startup=True)
     assert changed.state == ConfigState.CHANGED
+    assert not changed.is_preview
     assert changed.discovered_path == str(second)
     assert changed.binding.config_id == accepted.binding.config_id
     assert service.repository.active().path == str(first)
@@ -147,6 +148,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
     write_private(legacy, b"[legacy]\ntype = local\n")
     preview = service.reload(startup=True)
     assert preview.state == ConfigState.CHANGED
+    assert preview.is_preview
     assert preview.binding.source == ConfigSourceMode.MANAGED_PRIVATE
     assert service.repository.active() is None
     service.accept(preview.binding)

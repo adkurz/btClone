@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-04 — Show the active configuration and expose its location
+
+- Show the adopted configuration filename in the main-window title and its full
+  absolute path in a labeled, keyboard-focusable read-only field under Tools >
+  Configuration. Explicit source changes update both displays after acceptance.
+- Add Copy path and Open folder actions. Only the path is copied; Explorer opens
+  the containing directory on the existing application worker. Missing/locked
+  sources retain their confirmed location; unavailable clipboard/folder actions
+  produce selectable, actionable errors without exposing exception text.
+- Inspection and legacy-adoption candidates remain distinct from active
+  bindings. No configuration contents, protection, credentials or storage schema
+  are changed. English/German messages and compiled catalogs are included.
+
 ## 2026-11-03 — Remove remaining wording-only test constraints
 
 - Remove stale phrase bans, a UUID word ban, a fixed review line limit and an

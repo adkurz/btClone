@@ -124,6 +124,7 @@ class ConfigBindingService:
             ConfigState.LOCKED
             if observation.protection == ConfigProtectionMode.ENCRYPTED
             else ConfigState.READY,
+            is_preview=True,
         )
 
     def definitions(self, binding: ConfigBinding) -> dict[str, dict[str, str]]:
@@ -179,7 +180,9 @@ class ConfigBindingService:
             # Candidate entries are retained on uncertainty; exact reference is
             # recorded before unlock so recovery can identify it without secrets.
         definitions = self.definitions(binding)
-        return ConfigView(binding, ConfigState.READY, metadata(definitions))
+        return ConfigView(
+            binding, ConfigState.READY, metadata(definitions), is_preview=True
+        )
 
     def service_check_binding(self, binding: ConfigBinding) -> None:
         if self.cancel.is_set():
@@ -208,7 +211,7 @@ class ConfigBindingService:
         )
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        return replace(view, remote_rows=rows)
+        return replace(view, remote_rows=rows, is_preview=False)
 
     def reload(self, *, startup: bool = False) -> ConfigView:
         self.protection_capable()

@@ -43,6 +43,7 @@ def test_private_import_export_preserves_all_fields_and_original(
     )
     assert source.read_bytes() == source_bytes
     assert imported.binding.source == ConfigSourceMode.MANAGED_PRIVATE
+    assert not imported.is_preview
     assert imported.binding.config_id != view.binding.config_id
     assert imported.binding.observation.protection == target_mode
     assert imported.binding.cwd == view.binding.cwd

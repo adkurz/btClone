@@ -1,5 +1,25 @@
 # Phase status
 
+## Active configuration location — 2026-11-04
+
+Show the adopted configuration filename in the main title and its full absolute
+path in a keyboard-focusable read-only field in Configuration. Copy path copies
+only that path; Open folder performs parent-folder checks and its Explorer request
+on the established worker. Missing/locked/changed sources retain their confirmed
+location; previews and cancelled/failed selection do not claim a new active
+source. Errors remain selectable and localized. No configuration contents,
+credential policy or persistence schema are changed. English/German messages,
+catalog resources, documentation and regression tests are updated.
+
+The first local quick gate passed 2,556 tests and 38 focused native/integration
+cases, plus Ruff, strict mypy, policy, catalog validation/compilation and Bandit.
+The final repeat passed 2,556 quick tests and 15 serial native cases with stronger
+modal-focus, path-selection and source-conflict checks; static/catalog/security
+checks passed again.
+See [verification and scope](TESTING.md#active-configuration-location--2026-11-04).
+Full release/package, physical screen-reader and live Explorer/clipboard checks
+remain separate. Phase 10 remains **Implementation complete — acceptance pending**.
+
 ## Behavior-focused text assertions — 2026-11-03
 
 Eight test files remove remaining wording-only constraints: obsolete phrase bans,

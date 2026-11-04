@@ -53,6 +53,13 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
     }[state]
 
 
+class ConfigurationPath(wx.TextCtrl):
+    """Keep the read-only path reachable through native keyboard navigation."""
+
+    def AcceptsFocusFromKeyboard(self) -> bool:
+        return self.IsEnabled() and self.IsShown()
+
+
 class ConfigurationDialog(wx.Dialog):
     def __init__(self, parent: wx.Window, translation: Translation) -> None:
         _ = translation.gettext
@@ -74,6 +81,15 @@ class ConfigurationDialog(wx.Dialog):
         self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetMinSize(self.FromDIP((-1, 115)))
         layout.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        layout.Add(
+            wx.StaticText(self, label=_("Active configuration path")),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            12,
+        )
+        self.active_path = ConfigurationPath(self, style=wx.TE_READONLY)
+        self.active_path.SetName(_("Active configuration path"))
+        layout.Add(self.active_path, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         self.status = Summary(self, status_text(ConfigState.MISSING, _))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
         self.buttons: dict[str, wx.Button] = {}
@@ -88,11 +104,17 @@ class ConfigurationDialog(wx.Dialog):
                 ("import", _("Import a &private copy...")),
                 ("actions", _("Configuration &actions...")),
             ),
+            (
+                ("copy_path", _("Copy pat&h")),
+                ("open_folder", _("Open f&older")),
+            ),
         ):
             controls = wx.BoxSizer(wx.HORIZONTAL)
             for key, caption in row:
                 button = wx.Button(self, label=caption)
                 self.buttons[key] = button
+                if key in {"copy_path", "open_folder"}:
+                    button.Disable()
                 controls.Add(button, 0, wx.RIGHT, 8)
             layout.Add(controls, 0, wx.ALL, 12)
         self.buttons["default"].SetDefault()

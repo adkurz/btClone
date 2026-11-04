@@ -145,6 +145,8 @@ class ConfigView:
     # Only active, freshly validated views carry revision-bound identity rows.
     # None distinguishes an inspection/non-ready result from a verified empty list.
     remote_rows: tuple[Remote, ...] | None = None
+    # Inspected candidates are not the user's active source.
+    is_preview: bool = False
 
 
 @dataclass(frozen=True)

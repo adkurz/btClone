@@ -22,9 +22,11 @@ def test_direct_plaintext_rc_and_restart_no_keyring(configs, monkeypatch):
         lambda: pytest.fail("Plaintext accessed keyring"),
     )
     preview = service.inspect(file, ConfigSourceMode.EXPLICIT_PATH)
+    assert preview.is_preview
     assert preview.binding.observation.protection == ConfigProtectionMode.PLAINTEXT
     view = service.accept(preview.binding)
     assert view.state == ConfigState.READY
+    assert not view.is_preview
     assert {remote.name for remote in view.remotes} == {"existing", "encrypted-content"}
     assert file.read_bytes() == content
     assert service.repository.active() == view.binding

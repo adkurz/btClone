@@ -163,6 +163,15 @@ transaction exhaustion requires evidence-led maintenance, not automatic deletion
 
 ## Consequences and validation
 
+The 2026-11-04 location UI distinguishes inspected candidates
+from adopted sources using the nonpersistent `ConfigView.is_preview` flag.
+Only adopted bindings populate the main title and the dedicated copyable path;
+missing/locked/changed readiness retains the confirmed identity. Legacy adoption
+offers and failed/cancelled selection cannot silently become the displayed active
+source. Location actions neither read file contents nor change bindings or
+credentials. Parent-folder checks and Explorer requests use the application
+worker; native clipboard ownership stays on the GUI thread.
+
 All source/protection/recovery dialogs use native labeled controls, selectable
 paths, keyboard menus, masked ordinary password fields and English/German catalogs.
 Explicit password generation shows the new value once in a labeled, selectable

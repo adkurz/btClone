@@ -2,6 +2,29 @@
 
 Current overview behavior: [selectable overview information](#selectable-overview-information--2026-10-28).
 
+## Active configuration location — 2026-11-04
+
+The main-window title includes the adopted configuration's filename. Tools >
+Configuration exposes its complete absolute path in a labeled read-only field
+that remains reachable with Tab. Copy path copies only that path through the
+native clipboard; Open folder asks Explorer to open its parent directory using
+the existing background worker. The configuration itself is never opened in an
+editor or modified by either action. Clipboard/folder failures use selectable,
+localized error dialogs with recovery guidance.
+
+Location actions require an adopted binding and are disabled during work/Exit.
+They remain available for missing, locked or changed active files, independently
+of rclone availability. A newly discovered default path does not replace the
+confirmed one. Inspection and legacy-adoption candidates are marked as
+previews and do not populate the active field or window title. Cancelled or
+failed source changes retain the previous active location; successful acceptance
+updates it. Full source/protection details remain in the existing selectable
+configuration information. No persistence migration or new credential access is
+needed. English/German catalogs include the new labels and error guidance.
+
+Automated verification and separate manual/package checks are recorded in
+[Testing](TESTING.md#active-configuration-location--2026-11-04).
+
 ## Dependency detection only (2026-10-27)
 
 This revision supersedes older installation/maintenance UI descriptions below.

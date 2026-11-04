@@ -21,6 +21,7 @@ from btclone.ui.config_dialog import (
     password_dialog,
     source_text,
 )
+from btclone.ui.config_location import ConfigurationLocation
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -34,6 +35,7 @@ class ConfigurationController:
         self.view = ConfigurationDialog(owner.frame, owner.frame.translation)
         self._ = owner._
         self.current = ConfigView(None, ConfigState.MISSING)
+        self.location = ConfigurationLocation(self)
         self.startup = True
         self.create_path: Path | None = None
         self.create_cwd: Path | None = None
@@ -81,6 +83,7 @@ class ConfigurationController:
         )
         for button in self.view.buttons.values():
             button.Enable(available)
+        self.location.enable()
 
     def render(self, view: ConfigView) -> None:
         self.current = view
@@ -99,6 +102,7 @@ class ConfigurationController:
                 "The selected rclone has no verified protection-change commands. Only unchanged protection is available; select a compatible executable for conversion."
             )
         self.view.render(view, extra)
+        self.location.render(view)
         self.owner.frame.set_overview_status("configuration", self.view.status.text)
         if self.owner.remotes:
             self.owner.remotes.configuration_changed(view)
