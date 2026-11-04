@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import win32con
 import win32gui
-from verify_desktop_package import wait_for, windows
+from verify_desktop_package import main_window, menu_command, wait_for, windows
 from verify_transfer_package import children, transfer_table
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -114,7 +114,6 @@ def verify(package: Path) -> Path:
                             binding.cwd,
                             binding.location_context,
                             automatic_run=True,
-                            timezone="Europe/Berlin",
                             state=ScheduleState.ENABLED,
                         ),
                         datetime.now(UTC) - timedelta(hours=2),
@@ -140,16 +139,7 @@ def verify(package: Path) -> Path:
                         env=environment,
                         creationflags=subprocess.CREATE_NO_WINDOW,
                     )
-                    frame = wait_for(
-                        lambda process=process: next(
-                            (
-                                h
-                                for h in windows(process.pid)
-                                if win32gui.GetWindowText(h) == "btClone"
-                            ),
-                            None,
-                        )
-                    )
+                    frame = wait_for(lambda process=process: main_window(process.pid))
                     _ = Translation(language).gettext
                     table = transfer_table(frame, _("Transfer profiles"))
                     wait_for(
@@ -178,15 +168,16 @@ def verify(package: Path) -> Path:
                         table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0
                     )
                     menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
+                    schedule_id = menu_command(menu, _("Sc&hedule..."))
                     wait_for(
-                        lambda menu=menu: (
-                            not win32gui.GetMenuState(menu, 6, win32con.MF_BYPOSITION)
+                        lambda menu=menu, schedule_id=schedule_id: (
+                            not win32gui.GetMenuState(
+                                menu, schedule_id, win32con.MF_BYCOMMAND
+                            )
                             & win32con.MF_GRAYED
                         )
                     )
-                    win32gui.PostMessage(
-                        frame, win32con.WM_COMMAND, win32gui.GetMenuItemID(menu, 6), 0
-                    )
+                    win32gui.PostMessage(frame, win32con.WM_COMMAND, schedule_id, 0)
                     dialog = wait_for(
                         lambda process=process, _=_: next(
                             (

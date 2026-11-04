@@ -18,6 +18,9 @@ The existing phase-specific validation reports remain at their original paths.
 
 ## Dated reports
 
+- [2026-11-04: Retire the phase validator](2026-11-04-retire-phase-validator.md)
+- [Rclone compatibility registry through 2026-11-04](rclone-compatibility-through-2026-11-04.json)
+  preserves the retired machine-readable claims as a historical snapshot only.
 - [2026-11-04: Phase and build acceptance](2026-11-04-phase-build-acceptance.md)
 - [2026-11-04: Remove installation compatibility](2026-11-04-remove-installation-compatibility.md)
 - [2026-11-04: Read-only installation journal](2026-11-04-readonly-installation-journal.md)

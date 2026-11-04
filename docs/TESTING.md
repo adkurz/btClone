@@ -42,7 +42,7 @@ For a bounded fix:
 uv run --locked python scripts/check.py --quick
 ```
 
-This runs Ruff lint/format, strict mypy, compatibility-policy validation,
+This runs Ruff lint/format, strict mypy,
 catalog validation/compilation, tests excluding `integration` and `native`,
 and Bandit. It does not generate or accept coverage and omits the dependency
 audit. Existing full-run coverage evidence is preserved.
@@ -108,7 +108,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_phase10_native.py` |
 | Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
 | Localization and formatting | `test_translation_catalogs.py`, `test_localization.py` and affected localized formatting tests |
-| Packaging, dependencies and startup | `test_package.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
+| Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
 
 All filenames in the table are under `tests/`. More detailed historical
 selections and their original limits remain in the
@@ -126,7 +126,7 @@ uv run --locked python scripts/check.py
 ```
 
 The gate runs Ruff lint/format, strict mypy for domain/application/infrastructure,
-compatibility-policy validation, catalog check/compile, the complete freshly
+catalog check/compile, the complete freshly
 collected test inventory, current coverage validation, Bandit and pip-audit.
 Bandit medium/high findings block the gate; pip-audit excludes only the editable
 application distribution. Local pywin32 stubs do not replace real adapter tests.
@@ -172,8 +172,9 @@ git diff --check
 ```
 
 Keep the entire Onedir application directory, including `_internal`, together.
-The package gate checks resources, forbidden payloads, the manifest-bound
-compatibility policy, notices/SBOM and portable integrity. Smoke additionally
+The package gate checks resources, forbidden payloads and the build manifest.
+The complete portable inventory covers every shipped file, including notices/SBOM.
+Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
 No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)

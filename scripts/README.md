@@ -15,9 +15,6 @@
 - `check_coverage.py`: require the complete measured production inventory,
   95% per non-UI security/domain module and 85% overall after the fresh full
   pytest run; reject missing or invalid evidence without coverage exclusions.
-- `rclone_policy.py`: validate recorded per-version Phase 10 compatibility scope,
-  numeric proven baseline, phase decisions, separate release checks and repository evidence references;
-  no dependency launch, installation or version-only authorization.
 - `translations.py`: extract/update/check/compile Babel resources. Automatically
   discover every `resources/locale/*/LC_MESSAGES/btclone.po`; check rejects drift,
   missing/fuzzy strings, mismatched placeholders and invalid locale-specific
@@ -25,8 +22,7 @@
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.
-  Includes a validated compatibility-policy snapshot and its build-manifest hash.
-  Phase 8 also seals all payload files, verifies a portable candidate ZIP and
+  Seals all payload files and the build manifest, verifies a portable candidate ZIP and
   runs `verify_desktop_package.py` for hidden login, second-instance restoration,
   real both-mode mount read/write and native safe Exit on disposable data.
 - `portable.py`: exclusive release manifest/ZIP creation and complete SHA-256

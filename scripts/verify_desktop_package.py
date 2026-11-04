@@ -10,8 +10,10 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+import pywintypes
 import win32con
 import win32gui
+import win32gui_struct
 import win32process
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -49,6 +51,49 @@ def windows(pid: int) -> list[int]:
 
     win32gui.EnumWindows(collect, None)
     return result
+
+
+def main_window(pid: int) -> int | None:
+    """Find the owned wx frame by its native menu, including hidden startup.
+
+    Configuration names change the caption. Never use that caption to select
+    another process's window or an owned modal dialog; ambiguity fails closed.
+    """
+    frames = []
+    for handle in windows(pid):
+        try:
+            # Verified against the pinned wxPython: native ComboLBox popups
+            # expose a control ID through GetMenu, not a real frame menu.
+            if (
+                win32gui.GetClassName(handle) == "wxWindowNR"
+                and win32gui.GetMenu(handle)
+                and not win32gui.GetWindow(handle, win32con.GW_OWNER)
+            ):
+                frames.append(handle)
+        except pywintypes.error as error:
+            if error.winerror != 1400:
+                raise
+    if len(frames) > 1:
+        raise ValueError("Ambiguous packaged main window")
+    return frames[0] if frames else None
+
+
+def menu_command(menu: int, caption: str) -> int:
+    """Resolve one native action independently of inserted items or shortcuts."""
+    label = caption.split("\t", 1)[0].replace("&", "")
+    commands = []
+    for index in range(win32gui.GetMenuItemCount(menu)):
+        # Retain the pointed-to text storage until Unpack has decoded it.
+        buffer, _text_storage = win32gui_struct.EmptyMENUITEMINFO(
+            mask=win32con.MIIM_STRING | win32con.MIIM_ID
+        )
+        win32gui.GetMenuItemInfo(menu, index, True, buffer)
+        item = win32gui_struct.UnpackMENUITEMINFO(buffer)
+        if item.text.split("\t", 1)[0].replace("&", "") == label:
+            commands.append(item.wID)
+    if len(commands) != 1 or commands[0] < 0:
+        raise ValueError("Missing or ambiguous native menu command")
+    return commands[0]
 
 
 def consent_button(dialog: int) -> int | None:
@@ -144,16 +189,7 @@ def verify(package: Path) -> Path:
                 return file.exists() and file.read_bytes() == payload
 
             wait_for(mounted)
-            frame = wait_for(
-                lambda process=process: next(
-                    (
-                        h
-                        for h in windows(process.pid)
-                        if win32gui.GetWindowText(h) == "btClone"
-                    ),
-                    None,
-                )
-            )
+            frame = wait_for(lambda process=process: main_window(process.pid))
             if win32gui.IsWindowVisible(frame):
                 raise ValueError("Login startup unexpectedly showed the main window")
             subprocess.run(

@@ -16,7 +16,6 @@ from pathlib import Path, PurePosixPath
 from portable import create as create_portable
 from portable import seal
 from portable import verify as verify_portable
-from rclone_policy import load_policy
 from versioning import project_version, write_windows_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,24 +103,19 @@ def check_artifact(
         directory / "_internal/base_library.zip",
         directory / "_internal/win32/win32cred.pyd",
         directory / "_internal/wx/_core.cp315-win_amd64.pyd",
-        directory / "compatibility/rclone.json",
     )
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or German resource")
-    policy = directory / "compatibility/rclone.json"
-    load_policy(policy)
     manifest = directory / "build-manifest.json"
     if require_manifest and not manifest.is_file():
-        raise ValueError("Missing compatibility build manifest")
+        raise ValueError("Missing build manifest")
     if manifest.exists():
         recorded = json.loads(manifest.read_text(encoding="utf-8"))
-        if not isinstance(recorded, dict) or recorded.get("rclone_compatibility") != {
-            "path": "compatibility/rclone.json",
-            "sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
-        }:
-            raise ValueError("Compatibility policy does not match the build manifest")
-        if recorded.get("phase", 0) >= 8:
-            verify_portable(directory)
+        if not isinstance(recorded, dict):
+            raise ValueError("Invalid build manifest")
+        # Every completed build must match its sealed inventory, independently
+        # of the former development phase or any recorded acceptance decision.
+        verify_portable(directory)
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
         for member in archive.infolist():
@@ -191,7 +185,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--check-only", type=Path)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/phase1")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/beta-next")
     args = parser.parse_args()
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
@@ -200,7 +194,6 @@ def main() -> int:
         return 0
     if os.name != "nt" or sys.maxsize <= 2**32:
         raise ValueError("Packaging requires Windows x64")
-    load_policy(ROOT / "compatibility/rclone.json", evidence_root=ROOT)
     version = project_version(ROOT)
     release_target = f"{version.major}.{version.minor}"
     output = args.output_dir.absolute()
@@ -216,15 +209,10 @@ def main() -> int:
     )
     subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
     directory = output / "btClone"
-    (directory / "compatibility").mkdir()
-    shutil.copyfile(
-        ROOT / "compatibility/rclone.json", directory / "compatibility/rclone.json"
-    )
     check_artifact(directory)
     manifest = {
         "application": "btClone",
         "application_version": str(version),
-        "phase": 10,
         "release_target": release_target,
         "release_acceptance": "pending",
         "packager": {
@@ -236,12 +224,6 @@ def main() -> int:
         "python": sys.version,
         "lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest(),
         "external_dependencies_bundled": False,
-        "rclone_compatibility": {
-            "path": "compatibility/rclone.json",
-            "sha256": hashlib.sha256(
-                (directory / "compatibility/rclone.json").read_bytes()
-            ).hexdigest(),
-        },
         "build_environment": {
             distribution.metadata["Name"]: distribution.version
             for distribution in importlib.metadata.distributions()

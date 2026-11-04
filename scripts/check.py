@@ -14,7 +14,6 @@ STATIC_COMMANDS = (
     ("ruff", "check", "."),
     ("ruff", "format", "--check", "."),
     ("mypy",),
-    ("python", "scripts/rclone_policy.py"),
     ("python", "scripts/translations.py", "check"),
     ("python", "scripts/translations.py", "compile"),
 )

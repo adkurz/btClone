@@ -13,7 +13,7 @@ from uuid import uuid4
 import pywintypes
 import win32con
 import win32gui
-from verify_desktop_package import wait_for, windows
+from verify_desktop_package import main_window, wait_for, windows
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
@@ -173,16 +173,7 @@ def verify(package: Path) -> Path:
                     cwd=case,
                     creationflags=subprocess.CREATE_NO_WINDOW,
                 )
-                frame = wait_for(
-                    lambda process=process: next(
-                        (
-                            h
-                            for h in windows(process.pid)
-                            if win32gui.GetWindowText(h) == "btClone"
-                        ),
-                        None,
-                    )
-                )
+                frame = wait_for(lambda process=process: main_window(process.pid))
                 _ = Translation(language).gettext
                 table = transfer_table(frame, _("Transfer profiles"))
                 wait_for(

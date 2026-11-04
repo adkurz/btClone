@@ -8,10 +8,11 @@ preparation for the first beta test; no additional feature phase is authorized.
 The project version is **1.0.0rc1**. Phase acceptance does not publish a release
 or certify a later source revision or package.
 
-The [compatibility registry](../compatibility/README.md#phase-decisions-and-build-release-acceptance)
-records this phase decision independently of version-specific integration evidence
-and outstanding release checks. New build and portable manifests retain their own
-pending release acceptance.
+The phases remain historical implementation records. Current checks and builds
+use no phase validator or compatibility-registry resource. Record tested rclone
+versions in the [compatibility notes](../compatibility/README.md), and associate
+beta/release evidence with the actual source revision and artifact. New build and
+portable manifests retain their own pending release acceptance.
 
 ## Implemented scope and evidence
 

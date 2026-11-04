@@ -243,12 +243,11 @@ use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.
 It includes the German catalog, dependency license notices, build manifest,
 and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
-New builds additionally include the validated [rclone compatibility policy](compatibility/README.md)
-and its build-manifest hash. The policy distinguishes historical 1.75.1 dependency
-checks from the proven 1.75.2 configuration, Crypt, graph and controlled OAuth
-baseline; it does not impose a runtime
-version cutoff or replace the actual executable/operation checks. Older packages
-remain historical snapshots without this new policy resource.
+The [rclone compatibility notes](compatibility/README.md) record tested versions,
+scope and limitations. New packages use their build manifest, complete hashed
+portable inventory and actual smoke results. Verification is independent of the
+completed development phases; the selected executable and operation prerequisites
+are still checked at runtime.
 It is an unsigned development artifact, not the accepted 1.0 release.
 
 See [verification](docs/TESTING.md), [phase status](docs/PHASE_STATUS.md),

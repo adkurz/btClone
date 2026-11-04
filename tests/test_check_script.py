@@ -80,7 +80,6 @@ def test_quick_checks_exclude_expensive_layers_and_preserve_static_checks(
         ["ruff", "check", "."],
         ["ruff", "format", "--check", "."],
         ["mypy"],
-        ["python", "scripts/rclone_policy.py"],
         ["python", "scripts/translations.py", "check"],
         ["python", "scripts/translations.py", "compile"],
         ["bandit", "-r", "src", "-ll"],

@@ -1,5 +1,10 @@
 # Rclone compatibility evidence correction
 
+Historical report: the phase-based registry validator was removed on 2026-11-04.
+The commands and package resource below describe the original verification.
+See [current compatibility notes](../compatibility/README.md) for tested versions
+and [current verification](TESTING.md) for the beta/release workflow.
+
 Product naming and source paths in this historical report now use btClone.
 Results, counts and hashes still describe the original run before the rename;
 `<historical-delivery>` denotes its retained original build, not a new btClone build.

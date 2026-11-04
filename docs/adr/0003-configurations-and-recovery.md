@@ -123,9 +123,9 @@ encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.
 The selected executable's real help/usage and password-command support gate
 conversion availability. No speculative minimum version is inferred.
-The compatibility registry's 1.75.2 minimum is the lowest recorded complete
-Phase 3 integration baseline, not an inferred upstream minimum or version-only
-launch gate. See [registry semantics](../../compatibility/README.md). Other
+The tested rclone 1.75.2 configuration baseline is recorded in the
+[compatibility notes](../../compatibility/README.md), not an inferred upstream
+minimum or version-only launch gate. Other
 versions retain the same executable and per-operation validation requirements.
 
 For an existing target, hold all resolved ancestors and the target itself with

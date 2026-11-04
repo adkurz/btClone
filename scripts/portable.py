@@ -22,7 +22,7 @@ def inventory(directory: Path) -> dict[str, dict[str, str | int]]:
 
 
 def seal(directory: Path, *, release_target: str) -> None:
-    """Bind all shipped bytes, including SBOM, notices and compatibility evidence."""
+    """Bind all shipped bytes, including the build manifest, SBOM and notices."""
     manifest = {
         "schema": 1,
         "release_target": release_target,

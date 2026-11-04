@@ -1,6 +1,5 @@
 """Packaging policy and failure preservation; actual builds use package --smoke."""
 
-import hashlib
 import importlib.util
 import json
 import shutil
@@ -36,66 +35,48 @@ def artifact(tmp_path):
         path.write_bytes(b"test-only-resource")
     with zipfile.ZipFile(tmp_path / "_internal/base_library.zip", "w") as archive:
         archive.writestr("encodings/__init__.pyc", b"test-only-bytecode")
-    policy = tmp_path / "compatibility/rclone.json"
-    policy.parent.mkdir()
-    policy.write_bytes(
-        (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
-    )
     return tmp_path
 
 
 def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
-    assert packager.check_artifact(artifact) == {"files": 7}
+    assert packager.check_artifact(artifact) == {"files": 6}
 
 
-def test_package_policy_is_bound_to_manifest_and_preserved_on_mismatch(
-    packager, artifact
+@pytest.mark.parametrize("name", ["btClone.exe", "build-manifest.json"])
+def test_complete_package_inventory_detects_changes_without_phase_metadata(
+    packager, artifact, name
 ):
-    policy = artifact / "compatibility/rclone.json"
     manifest = artifact / "build-manifest.json"
     manifest.write_text(
-        json.dumps(
-            {
-                "rclone_compatibility": {
-                    "path": "compatibility/rclone.json",
-                    "sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
-                }
-            }
-        ),
+        json.dumps({"application": "btClone", "application_version": "1.0.0rc1"}),
         encoding="utf-8",
     )
+    packager.seal(artifact, release_target="1.0")
     assert packager.check_artifact(artifact, require_manifest=True) == {"files": 8}
-    changed = policy.read_bytes() + b"\n"
-    policy.write_bytes(changed)
-    with pytest.raises(ValueError, match="build manifest"):
+    target = artifact / name
+    changed = target.read_bytes() + b"\n"
+    target.write_bytes(changed)
+    with pytest.raises(ValueError, match="release manifest"):
         packager.check_artifact(artifact, require_manifest=True)
-    assert policy.read_bytes() == changed
+    assert target.read_bytes() == changed
+
+
+def test_complete_package_requires_both_manifests(packager, artifact):
+    manifest = artifact / "build-manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    with pytest.raises(FileNotFoundError):
+        packager.check_artifact(artifact, require_manifest=True)
+    packager.seal(artifact, release_target="1.0")
     manifest.unlink()
-    with pytest.raises(ValueError, match="Missing compatibility build manifest"):
+    with pytest.raises(ValueError, match="Missing build manifest"):
         packager.check_artifact(artifact, require_manifest=True)
-    assert policy.read_bytes() == changed
 
 
-def test_invalid_package_policy_is_rejected(packager, artifact):
-    policy = artifact / "compatibility/rclone.json"
-    policy.write_text('{"schema_version": 1}', encoding="utf-8")
-    with pytest.raises(ValueError, match="schema"):
-        packager.check_artifact(artifact)
-
-
-def test_invalid_source_policy_blocks_build_before_reserving_output(
-    packager, tmp_path, monkeypatch
-):
-    monkeypatch.setattr(packager, "ROOT", tmp_path)
-    (tmp_path / "compatibility").mkdir()
-    (tmp_path / "compatibility/rclone.json").write_text(
-        '{"schema_version": 1}', encoding="utf-8"
-    )
-    output = tmp_path / "rejected"
-    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
-    with pytest.raises(ValueError, match="schema"):
-        packager.main()
-    assert not output.exists()
+def test_invalid_build_manifest_rejected(packager, artifact):
+    (artifact / "build-manifest.json").write_text("[]", encoding="utf-8")
+    packager.seal(artifact, release_target="1.0")
+    with pytest.raises(ValueError, match="Invalid build manifest"):
+        packager.check_artifact(artifact, require_manifest=True)
 
 
 @pytest.mark.parametrize("failed", [False, True])
@@ -179,7 +160,6 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
-        "compatibility/rclone.json",
     ],
 )
 def test_missing_runtime_is_rejected(packager, artifact, name):
@@ -245,21 +225,6 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
-    (tmp_path / "compatibility").mkdir()
-    (tmp_path / "compatibility/rclone.json").write_bytes(
-        (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
-    )
-    recorded_policy = json.loads(
-        (tmp_path / "compatibility/rclone.json").read_text(encoding="utf-8")
-    )
-    for record in [
-        *recorded_policy["tested_versions"],
-        recorded_policy["phase_acceptance"],
-    ]:
-        for reference in record["evidence"]:
-            evidence = tmp_path / reference
-            evidence.parent.mkdir(parents=True, exist_ok=True)
-            evidence.write_text("Test-only repository evidence", encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
 
     def fail(*args, **kwargs):
@@ -320,18 +285,6 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
     (root / "uv.lock").write_text("test-only lock snapshot", encoding="utf-8")
-    policy = root / "compatibility/rclone.json"
-    policy.parent.mkdir()
-    policy.write_bytes((artifact / "compatibility/rclone.json").read_bytes())
-    recorded_policy = json.loads(policy.read_text(encoding="utf-8"))
-    for record in [
-        *recorded_policy["tested_versions"],
-        recorded_policy["phase_acceptance"],
-    ]:
-        for reference in record["evidence"]:
-            evidence = root / reference
-            evidence.parent.mkdir(parents=True, exist_ok=True)
-            evidence.write_text("Test-only policy evidence", encoding="utf-8")
     (root / "docs").mkdir(exist_ok=True)
     for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
         (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
@@ -361,7 +314,7 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
             shutil.copytree(
                 artifact,
                 output / "btClone",
-                ignore=shutil.ignore_patterns("compatibility", "source"),
+                ignore=shutil.ignore_patterns("source"),
             )
         elif Path(command[0]).name == "cyclonedx-py.exe":
             Path(command[-1]).write_text("{}", encoding="utf-8")
@@ -375,7 +328,6 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
         (directory / "release-manifest.json").read_text(encoding="utf-8")
     )
     assert build["application_version"] == "2.3.4rc2"
-    assert recorded_policy["phase_acceptance"]["status"] == "accepted"
     assert build["release_acceptance"] == release["acceptance"] == "pending"
     assert build["release_target"] == release["release_target"] == "2.3"
     assert (output / "btClone-2.3.4rc2-windows-x64.zip").is_file()

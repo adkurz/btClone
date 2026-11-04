@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-04 — Retire the phase-based compatibility validator
+
+- Remove the validator and its exclusive tests from local checks and packaging.
+  Archive the JSON registry and document dated rclone versions, scope and
+  limitations in the compatibility notes.
+- Stop copying the registry into packages or recording development phases in
+  build manifests. Complete package checks verify the sealed file inventory
+  without a phase condition, preserving build-manifest and payload integrity.
+- Keep actual rclone runtime validation, regression workflows, pending artifact
+  release acceptance and all portable ZIP checks. Current beta/release evidence
+  belongs to the source revision and concrete build.
+- Fix desktop/transfer/scheduling package drivers to identify the owned native
+  main window independently of its adopted configuration's title; reject ambiguous
+  windows and retain PID-scoped interaction. Update scheduling setup to the current
+  API and find its menu action independently of inserted items. Add a real native
+  window/menu regression.
+- The locked quick gate passed 2,478 tests and all 51 selected check/package
+  cases (overlapping selections), plus static, catalog and security checks.
+  A fresh 1,989-file structure build and independent check passed, as did standalone
+  packaged scheduling in all six source/protection pairs. A complete package smoke
+  remains open after a transfer-menu readiness timeout; failed builds remain incomplete.
+  Verification and scope: [dated report](docs/archive/2026-11-04-retire-phase-validator.md).
+
 ## 2026-11-04 — Separate phase acceptance from build release acceptance
 
 - Record the user's Phase 10 acceptance with its date and evidence in compatibility
