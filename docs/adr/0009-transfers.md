@@ -1,7 +1,7 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
-Date: 2026-10-22. Status: implemented; verification and manual acceptance are
-tracked in [Phase 9 evidence](../PHASE9_VALIDATION.md).
+Date: 2026-10-22. Status: implemented. Use [Testing](../TESTING.md) for
+verification and [project status](../PHASE_STATUS.md) for accepted scope.
 
 ## Order-independent workload guards — 2026-11-01
 
@@ -27,7 +27,6 @@ worker/startup composition; no additional worker, persistence or framework is ad
 After idle replacement, the previous service cannot launch again: mount Start and
 transfer idle/preflight require the current owner, so a stale reference cannot
 create work invisible to the registered guards.
-See [verification](../archive/TESTING_THROUGH_2026-11-04.md#order-independent-workload-guards).
 
 ## Bounded foreground delivery — 2026-11-01
 
@@ -49,8 +48,7 @@ Activity retry and desktop polling.
 Existing fair mount/transfer rotation remains in place after the FIFO drains.
 Exit releases queued references without executing them. Busy foreground actions
 retain their existing disabled-action behavior; this does not grant new launch
-authority or change service-side revalidation. See
-[verification](../archive/TESTING_THROUGH_2026-11-04.md#foreground-action-queue).
+authority or change service-side revalidation.
 
 The existing Controller module-size exception also covers this bounded queue
 correction: queue admission, nested completion ownership and single-worker
@@ -69,7 +67,6 @@ Failures still yield to the other supervisor. Existing desktop/login handling,
 Activity retry, queued foreground delivery, modal guards and safe Exit retain
 their established ordering and ownership. No forced preemption of a running
 batch is introduced; transfer cancellation waits for the current bounded batch.
-See [verification](../archive/TESTING_THROUGH_2026-11-04.md#fair-mount-and-transfer-supervision).
 
 The 2026-10-27 [scheduling clarification](0010-scheduling-maintenance.md#automatic-execution-clarification--2026-10-27)
 adds persisted consent for automatic schedules. The per-start interactive review
@@ -96,8 +93,6 @@ Duplicate events coalesce per path/action/type. Stream ordering does not matter.
 
 All records remain private, disposable preview data. No durable run counter,
 history schema, credential/configuration policy or automatic execution changes.
-See [file property verification](../archive/TESTING_THROUGH_2026-11-04.md#file-property-changes-in-transfer-previews)
-for the real source/protection matrix, native EN/DE checks and acceptance limits.
 
 ## Ordinary local namespaces through wrappers — 2026-10-26
 
@@ -122,9 +117,6 @@ Popen. This namespace check neither rewrites configuration values nor accesses
 credentials; it adds no scan/launch race guarantee. Ordinary disjoint aliases and both
 configuration protection modes retain real transfers. The existing selectable
 English/German error needs no new catalog messages.
-
-See [namespace verification](../archive/TESTING_THROUGH_2026-11-04.md#wrapped-transfer-namespace-protection)
-for regression coverage and acceptance limits.
 
 ## Searchable preview catalog — 2026-10-24
 
@@ -184,9 +176,6 @@ A complete catalog does not replace explicit consent; existing
 profile/config/executable/expiry checks still apply.
 Expired catalogs remain readable. Refresh is explicit, runs a new real dry-run
 and returns to review without reusing consent or starting automatically.
-
-Focused evidence and unrun manual/package checks are recorded in
-[preview list validation](../PREVIEW_LIST_VALIDATION.md).
 
 Profiles bind a configuration UUID and named-remote UUIDs, never a remote name
 alone. Local endpoints are absolute directories. Remote paths are relative to a
@@ -364,8 +353,7 @@ known separate storage; no universal remote alias detection is claimed.
 
 The WebDAV path rules were checked against rclone 1.75.2
 [`NewFs`/`filePath`](https://github.com/rclone/rclone/blob/v1.75.2/backend/webdav/webdav.go)
-and real loopback WebDAV operations. See the overlap regression selection in
-[verification](../archive/TESTING_THROUGH_2026-11-04.md#phase-9-transfers).
+and real loopback WebDAV operations.
 
 The independent restricted SQLite database has a validated application ID and
 schema version and at most 128 profiles. Per the 2026-10-24 failure-retention

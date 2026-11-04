@@ -1,10 +1,10 @@
 # 0006: Real mounts, scoped ownership and conservative stopping
 
-Date: 2026-10-16. Status: Implemented; verification and manual acceptance tracked
-in [Phase 6 evidence](../PHASE6_VALIDATION.md).
+Date: 2026-10-16. Status: Implemented. Current verification follows
+[Testing](../TESTING.md); accepted scope is in [project status](../PHASE_STATUS.md).
 
-Historical audit finding (2026-10-18): the [Phase 6 audit](../PHASE6_AUDIT_2026-10-18.md)
-reproduces a data-safety blocker in both protection modes. Retaining only the
+Recovery-identity invariant, corrected on 2026-10-18 in both protection modes:
+retaining only the
 outer target/cache paths does not preserve rclone's effective VFS cache identity
 after a remote rename. Resume can open a new inner namespace, report no pending
 writes and clear the run record while the old dirty payload remains unuploaded.
@@ -17,7 +17,6 @@ mount cleanup then clears the start flag and marks rows for the next idle
 worker inspection before the original sanitized error is displayed. Native
 actions remain unavailable until measured rows arrive, even if no process remains.
 No cleanup terminates a process, changes a retained run or clears cache data.
-See [start-failure verification](../MOUNT_START_FAILURE_VALIDATION.md).
 
 Background observation batches now pass through a worker-owned `MountActivity`
 reporter. It logs safe issue codes once per profile/fault transition and records
@@ -25,7 +24,6 @@ verified healthy checks after a fault. Failed log writes retain a bounded
 200-event retry queue and a truthful storage error; they never suppress the
 measured mount result or alter recovery intent/cache data. GUI delivery uses the
 existing serialized result queue, without modal errors or repeated announcements.
-See [Activity verification](../MOUNT_ACTIVITY_VALIDATION.md).
 
 The existing `Controller` and `MountController` UI coordination modules have
 a narrow size exception for this focused correction: splitting native
@@ -174,9 +172,8 @@ refreshes mount labels on the GUI thread without I/O or focus changes, including
 when profile loading finishes first. Recovery confirmation is deferred out of
 the worker-result timer, following existing native modal workflows.
 
-The scope is this user-requested manual restart correction. Automated adoption,
-backoff, login automount and the remainder of Phase 7 are unimplemented. See
-[executed evidence and limits](../MOUNT_RESTART_VALIDATION.md).
+Automatic recovery and login startup are specified in
+[ADR 0007](0007-mount-resilience.md) and [ADR 0008](0008-desktop-integration.md).
 
 ## Retained cache identity — 2026-10-18
 
@@ -212,8 +209,6 @@ and are resumable. Already-orphaned files whose old marker was
 cleared cannot acquire trustworthy history retrospectively. The application does
 not reconcile independent changes to external account/key files or cloud content;
 explicit recovery consent and external-writer coordination remain necessary.
-See [current verification](../MOUNT_RCLONE_UPDATE_VALIDATION.md) and the superseded
-[initial correction evidence](../MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
 
 ## Final-stop configuration delivery — 2026-10-17
 
@@ -231,8 +226,7 @@ No second configuration read, timer delay, automatic retry or relaxed revision
 check is needed. The standard renderer preserves same-UUID selection and focus,
 invalidates revision-bound test results and clears rows for nonready views.
 Only the final clean stop reloads; blocked, forced and nonfinal stops retain their
-existing safety behavior. Secrets never enter the queued public view. See
-[focused verification](../MOUNT_CONFIGURATION_DELIVERY_VALIDATION.md).
+existing safety behavior. Secrets never enter the queued public view.
 
 ## VFS preset recognition — 2026-10-17
 
@@ -242,4 +236,3 @@ nonmatching combinations display Custom. One event-free application path fills
 every VFS control and its matching preset label. This avoids contradictory
 preset metadata and needs no schema migration. Manual changes remain explicit
 Custom edits until another preset is selected or the profile is reopened.
-See [focused verification](../VFS_PRESET_VALIDATION.md).

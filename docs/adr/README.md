@@ -17,4 +17,5 @@
 
 The [implementation plan](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;
-actual acceptance evidence lives in the phase reports.
+current verification follows [Testing](../TESTING.md), with accepted scope in
+[project status](../PHASE_STATUS.md).

@@ -158,12 +158,10 @@ recovery. Actual missing/unreadable cache data, upload errors and unknown handle
 state still need attention. No cache is deleted or moved as a shortcut. Previously
 orphaned files whose marker was already cleared by the older bug require separate
 investigation; missing payload cannot be reconstructed from a database record.
-See [current verification](MOUNT_RCLONE_UPDATE_VALIDATION.md).
 
 Preserve `mounts.sqlite3`, the original configuration and the cache. Do not delete
 the database or cache as a repair. Automatic recovery uses the bounded, explicitly
-enabled policy described above; unknown processes are never adopted. See
-[restart verification](MOUNT_RESTART_VALIDATION.md).
+enabled policy described above; unknown processes are never adopted.
 
 Exit asks before stopping active mounts. Cancelling keeps them running; blocked
 write-back keeps btClone open. Configuration changes require stopping mounts first,

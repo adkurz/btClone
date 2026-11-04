@@ -2,8 +2,7 @@
 
 These are the current local verification instructions for btClone. Phase 10 was
 accepted on 2026-11-04; current work is bug fixes and preparation for the first
-beta test. See [project status](PHASE_STATUS.md). Historical results and earlier
-commands are in the [verification archive](archive/README.md); they do not
+beta test. See [project status](PHASE_STATUS.md). Phase acceptance does not
 certify the current tree or a new beta package.
 
 ## Environment and prerequisites
@@ -110,10 +109,8 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Localization and formatting | `test_translation_catalogs.py`, `test_localization.py` and affected localized formatting tests |
 | Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
 
-All filenames in the table are under `tests/`. More detailed historical
-selections and their original limits remain in the
-[archived workflow guide](archive/TESTING_THROUGH_2026-11-04.md#workflow-selections).
-Use the current language, runtime and runner policies above when rerunning them.
+All filenames in the table are under `tests/`. Extend these starting selections
+according to the actual behavioral impact and the policies above.
 
 ## Full quality gate
 
@@ -201,21 +198,77 @@ the affected regressions; wrong bytes fail instead of being accepted.
 
 The obsolete downloader, source manifest, WinFsp MSI fixtures and trust helpers
 have been removed. Old caches/evidence remain untouched; `BTCLONE_REVIEW_DIR`
-is no longer used. Historical installer/UAC/driver-maintenance procedures remain
-dated evidence, outside current product scope. Current detection, selection and
+is no longer used. Installer/UAC/driver-maintenance procedures are outside current product scope. Current detection, selection and
 real mounts still need evidence.
 
 ## Manual checks and recording results
 
-Record actual commands, source revision, tool versions, evidence locations,
-failures/skips and artifact identity separately from unrun scenarios. A source
-quick check does not certify full coverage, dependency audit or a package.
-Physical NVDA/JAWS, German text expansion, scaling/high contrast, real Windows
-login, live-provider OAuth and clean-machine/recovery outcomes require their own
-recorded scope. Preserve the user's phase acceptance without inventing individual
-scenario results. See the [packaged acceptance procedure](PHASE10_VALIDATION.md#remaining-release-acceptance)
-and [current limitations](KNOWN_LIMITATIONS.md).
+Use the final verified package with disposable files/configurations and isolated
+credential references. Record commands, source revision, ZIP hash, Windows/tool
+versions, language, source/protection pair, reader/version, scaling/contrast,
+expected/observed results, failures/skips and evidence locations. These are
+procedures, not passed results. Phase acceptance supplies no unreported outcomes.
 
-Add new results as a separate dated report and link it from `CHANGELOG.md` and
-any affected design/usage document. Keep this page focused on current commands
-and policy. The [archive index](archive/README.md) explains the preserved history.
+Repeat workflows in English and German with physical keyboard/NVDA, JAWS where
+available, 100/150/200% scaling and high contrast. Check persistent labels,
+names/roles/states/values, visible focus, German expansion, selectable errors and
+focus restoration. Passwords must stay masked in ordinary speech, status and logs.
+Right-click, Shift+F10, Menu key and main menus must expose equivalent actions;
+tray actions need a main-window alternative. Background work must preserve focus
+and leave results reviewable without repeated speech.
+
+1. **Startup, dependencies and preferences:** test missing/invalid/saved rclone,
+   multiple candidates, Browse cancellation, explicit selection, restart and
+   Check again after external setup. Never switch a missing saved executable
+   silently. Missing WinFsp blocks mounts only. Check second-instance activation,
+   Preferences page/Tab/arrow navigation, shortcut recording, OK/Apply/Cancel,
+   failed-save drafts, language/appearance restart and English catalog recovery.
+2. **Configuration and recovery:** test all three sources and both protection
+   modes; plaintext with unavailable vault, encrypted restart/fresh same-user
+   login, missing credentials and consent cancellation. Check active-path copy/
+   open-folder without editing, default-context changes, external reload,
+   source UUID isolation, backup/export/restore, rotation/conversion, interrupted
+   transactions and explicitly revealed recovery passwords. Preserve newer or
+   unknown bytes, retained password generations and external files.
+3. **Remotes, Crypt and OAuth:** exercise add/edit/review/Save, Back/Cancel,
+   advanced-field visibility, native dropdowns/custom values, read-only-name
+   focus, saved masks/hidden tokens, explicit removal/reversal and stale draft
+   rejection. Test local/WebDAV/SFTP/FTP errors, TLS/SSH trust, selectable
+   connection results and no dialog replay on reload. Check dependent rename/
+   delete guards, Crypt key-loss warnings and actual test-account browser
+   authorization/refresh without recording secrets. Controlled peers do not
+   establish provider-page accessibility or live token renewal.
+4. **Mounts and desktop lifetime:** verify actual drive/folder read/write,
+   readiness, occupied letters, unavailable counters, open-writer stop refusal,
+   pending-upload recovery, saved automatic-recovery preference and reviewed
+   resume after restart. Preserve caches; never adopt unknown processes. Check
+   tray/main-window parity, shortcut activation, quiet notifications and safe
+   Exit. Use a fresh Windows login and later login/reboot to verify startup,
+   exact saved authority and no same-logon replay; restarting alone is insufficient.
+5. **Transfers, Bisync and schedules:** use disposable COPY/MOVE/SYNC/Bisync
+   destinations, destructive previews, filters/deletion limits, changing files,
+   cancellation and selectable history. Check concurrent-mount consent and
+   unknown progress. For exact saved-profile automatic consent, observe COPY
+   overwrites, MOVE removals and SYNC deletions without another review; without
+   consent require review. Modal dialogs defer dispatch. Missing/changed
+   profile/source/credential pauses instead of retargeting; disabling survives
+   restart. Interrupted work is not replayed automatically. Exercise interval,
+   daily/DST, successful-transfer and login triggers, deduplication, quiet mode
+   and history. Bisync initialization/resync needs explicit review and preserves
+   baseline/state. With a real pending/failed/unknown VFS queue, block metadata
+   forgetting; after fresh clear evidence and closed-writer consent, forget only
+   metadata and verify cached/remote contents survive.
+6. **Clean machine and portable upgrade:** test missing/externally installed
+   dependencies without installer/elevation actions, fresh-user encrypted
+   recovery and plaintext without vault access. Extract beside the old deployment
+   and preserve bindings, profiles, migration backups, credentials and retained
+   caches. Explicitly update login registration after moving. Keep old deployment
+   and consistent backups until acceptance; never overwrite newer config/cloud
+   state. Verify the complete Onedir, manifest, SBOM/notices and ZIP inventory.
+
+Any security/data-loss or critical accessibility defect blocks release acceptance.
+Keep actual automated results separate from package, live-account, physical
+screen-reader, login and clean-machine outcomes. See [known limitations](KNOWN_LIMITATIONS.md)
+for unresolved verification concerns. Record concise new results in `CHANGELOG.md`
+and retain detailed machine evidence with the tested artifact under `target/`
+or its build output; do not create more phase reports or archival doc snapshots.

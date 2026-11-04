@@ -26,7 +26,6 @@ health/write counters afterward. Unexpected failures revoke replay immediately
 and retain the original safe exception path. Ordinary starts can refresh once
 before retrying, only when no process or retained launch exists. Cancellation,
 configuration transactions and reviewed retained-write resumes are not replayed.
-See [implementation and verification](../MOUNT_CONFIG_REFRESH_VALIDATION.md).
 
 Focused UI correction (2026-10-20): Mount > Resolve problem exposes native,
 selectable English/German instructions and routes to the existing guarded
@@ -38,8 +37,7 @@ and explain the explicit force-stop/retained-write path when failed uploads
 prevent quiescence needed for reauthorization. No automatic token-change
 acceptance, process termination, source rebinding or cache cleanup is added.
 
-Date: 2026-10-18. Status: Implemented; verification is recorded in
-[Phase 7 evidence](../PHASE7_VALIDATION.md).
+Date: 2026-10-18. Status: Implemented; use [Testing](../TESTING.md) for verification.
 
 The user confirmed Phase 6 acceptance on 2026-10-18. Phase 7 builds on its
 owned foreground processes, immutable launch contexts, retained run records,

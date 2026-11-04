@@ -3,7 +3,7 @@
 Product naming: **btClone** in native UI and Windows executable metadata;
 `btclone` for the Python distribution, imports, source package, GUI command and
 gettext catalogs. Application storage, credential namespaces, activation pipes
-and configuration mutexes use btClone; see [identity verification](RENAME_VALIDATION.md).
+and configuration mutexes use btClone.
 
 **Document status:** implemented specification / authoritative product scope
 
@@ -44,7 +44,7 @@ other P3 work and Phase 10 release acceptance remain separate.
 
 > **Instructions to Codex:** Treat this document as the project's functional and nonfunctional specification. Implement **one complete phase at a time**, in the order in Section 12. Each phase includes its real backend behavior, native UI, persistence where needed, failure handling, English/German localization, tests, and documentation. **Never sacrifice security, accessibility, reliability, or truthful behavior to finish a phase.** Verify unfamiliar APIs against the actual selected dependency versions. Never substitute a mock implementation or pretend progress for missing functionality. Leave the repository runnable, report actual checks, and stop at the phase boundary. Do not create Git commits; provide a meaningful English commit message for the user instead.
 
-**What this revision changes:** btClone only detects external rclone and WinFsp, validates existing rclone executables, lets users select detected installations or browse for `rclone.exe`, and rechecks availability. Dependency downloads, extraction/installation, elevation, update/repair actions, installation progress, and app-assisted maintenance/rollback are removed from product scope. Dependencies are installed and maintained outside btClone. Existing binaries, historical installation evidence, configurations, credentials and caches are preserved. This replaces the former installation requirements throughout all ten phases. Existing configuration reuse, both protection modes, Babel English/German and the Windows `keyring` policy remain unchanged. Historical validation documents retain their dated evidence and do not define current scope.
+**What this revision changes:** btClone only detects external rclone and WinFsp, validates existing rclone executables, lets users select detected installations or browse for `rclone.exe`, and rechecks availability. Dependency downloads, extraction/installation, elevation, update/repair actions, installation progress, and app-assisted maintenance/rollback are removed from product scope. Dependencies are installed and maintained outside btClone. Existing binaries, historical installation evidence, configurations, credentials and caches are preserved. This replaces the former installation requirements throughout all ten phases. Existing configuration reuse, both protection modes, Babel English/German and the Windows `keyring` policy remain unchanged. Current verification procedures are in [Testing](TESTING.md).
 
 ### Phase overview
 
@@ -60,8 +60,7 @@ release checks remain recorded and must be resolved before the first release.
 **Phase 1–2 close-out decision (2026-10-13):** the user accepted accessibility
 and requested completion of both phases after fixing remaining code defects.
 The user explicitly deferred disposable Windows WinFsp/UAC/cancellation/rollback/
-restart and clean-machine integration because no VM is available. Completion is
-recorded under that agreed scope in [PHASE1_2_COMPLETION.md](PHASE1_2_COMPLETION.md).
+restart and clean-machine integration because no VM is available. Both phases are complete under that agreed scope.
 Those installation/UAC/reboot checks remain historical and unverified; they
 are outside the revised product scope. Current dependency discovery, selection,
 mount and clean-machine portable checks remain required.
@@ -142,12 +141,12 @@ A smaller working application is acceptable between phases. An application that 
 | RC client | `httpx` for local, authenticated RC HTTP requests; explicit timeouts |
 | Background tasks | `concurrent.futures.ThreadPoolExecutor` + subprocesses; a single GUI thread; no nested event loops |
 | Events | Typed in-process event dispatcher with explicit subscriptions/disposal; no unbounded global event bus |
-| Testing | `pytest`, `pytest-cov`, `pytest-mock`, `hypothesis` for parsers/validation, isolated rclone integration tests |
+| Testing | `pytest`, `pytest-cov`, `hypothesis` for parsers/validation, isolated rclone integration tests |
 | Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
 
-**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update. See [the current dependency verification](archive/TESTING_THROUGH_2026-11-04.md#stable-dependency-refresh).
+**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
@@ -174,7 +173,7 @@ Discovery order and behavior:
 5. Persist the absolute path, discovered version, architecture, source/ownership category, last validation time, and observed file identity/hash as nonsecret metadata. An observed hash is a change detector, not provenance proof unless matched to a trusted release record.
 6. Start subsequent child processes using that exact absolute executable path and a purpose-scoped environment. **Do not discard config-location inputs indiscriminately:** default discovery preserves the supported path variables, including the exact `RCLONE_CONFIG` name, as specified in Section 6. Runtime operations then use the verified bound path. Inherited password commands, config passwords, RC/debug overrides, and backend-specific environment overrides are not implicitly approved by path discovery. Never rely on a shell to resolve `rclone`.
 
-Record tested external rclone versions, dates, test scope and limitations in `compatibility/README.md`, with links to actual integration evidence. The completed phases and retired JSON registry are historical records; no phase validator or compatibility-registry resource participates in current checks or builds. Record beta/release results against the actual source revision and artifact. Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
+Record tested external rclone versions, dates, test scope and limitations in `compatibility/README.md`, with links to actual integration evidence. The phases are complete and the retired JSON registry has been removed; no phase validator or compatibility-registry resource participates in current checks or builds. Record beta/release results against the actual source revision and artifact. Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
 
 - Select actual test versions through real integration tests, not guesses. Pin local verification tools independently from the user's runtime binary. Reproducible application builds do not imply a pinned user-installed rclone.
 - Distinguish `Verified/tested`, `Compatible but not regression-tested`, `Unsupported`, `Missing`, and `Invalid`. A newer or different version is not automatically unsupported merely because it differs from a tested version; require its relevant feature/security probes, explain untested status, and permit only the capabilities actually established.
@@ -633,12 +632,14 @@ btClone/
   docs/
     IMPLEMENTATION_PLAN.md
     ARCHITECTURE.md
-    SECURITY.md
-    ACCESSIBILITY.md
-    BACKEND_COMPATIBILITY.md
-    DEPENDENCIES.md
-    CONFIGURATION_SOURCES.md
-    LOCALIZATION.md
+    MOUNTS.md
+    TRANSFERS.md
+    SCHEDULING.md
+    BISYNC.md
+    CONNECTION_ASSISTANT.md
+    UI_LAYOUT.md
+    TEST_PERFORMANCE.md
+    PORTABLE_README.txt
     PHASE_STATUS.md
     KNOWN_LIMITATIONS.md
     TESTING.md
@@ -764,7 +765,6 @@ Create or update the project-owned `AGENTS.md` to reflect this plan. Remove obso
 - Verify parent-directory/reparse/relative-reference handling, source switching with same-named remotes, old-profile isolation, migration of an existing private installation without auto-switch, and preservation of external configs on detach/cleanup/cancellation. Default-resolution changes at login must block or request confirmation rather than redirect automount/jobs. Extend real mount/job acceptance when those phases implement them.
 - Test that runtime launch pinning uses the path supplied by rclone, while the default-discovery probe supplies no manager `--config` and retains supported location inputs. Prove that secret/password-command/RC overrides remain sanitized. Do not test user files, execute an inherited password command, or create an empty config to make discovery tests pass.
 
-
 **Unit tests — fast and deterministic:** validation, backend metadata, dependency graphs, mountpoint collisions, retry/backoff, mode-aware launch planning, protection/runtime-state separation, conversion transactions, backup-to-mode/password mapping, no-credential plaintext paths, redaction, filters, scheduler rules, dependency detection/selection, truthful progress, locale resolution, and error mapping. Use mocks/fakes of rclone/Win32 APIs **only in the test harness**; label this layer accurately.
 
 **Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type/persistence/fresh-login access with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone and is not an application acceptance workflow. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
@@ -886,7 +886,8 @@ completion and release acceptance of Phase 10.
 **Boundary:** no placeholder remote manager. Source discovery/direct reuse, optional private setup, both protection modes, recovery, and redacted existing-remote metadata are usable now; interactive backend creation/editing follows in Phase 4. Existing-file use and both protection modes are requirements of this same phase, not postponed extras. No simultaneous multi-config feature expansion.
 
 Phase 3 close-out: on 2026-10-13 the user accepted its live tests and NVDA
-behavior. Unrecorded/deferred Windows gates are preserved in the phase evidence.
+behavior. Unrecorded/deferred Windows checks remain separate; use
+[Testing](TESTING.md#manual-checks-and-recording-results).
 
 ### Phase 4 — Dynamic remote configuration and safe basic CRUD
 
@@ -894,7 +895,7 @@ behavior. Unrecorded/deferred Windows gates are preserved in the phase evidence.
 
 Implementation complete on 2026-10-13; the user confirmed NVDA acceptance on
 2026-10-14 and authorized Phase 5 under the agreed scope. Unrecorded manual
-release gates remain explicit. Actual source/package checks: [Phase 4 verification](PHASE4_VALIDATION.md).
+release gates remain explicit.
 
 **Working outcome:** real remotes can be created, edited, tested, duplicated, renamed, and removed where the operation is dependency-safe, using native provider-driven forms rather than hard-coded demo providers.
 
@@ -924,9 +925,7 @@ release gates remain explicit. Actual source/package checks: [Phase 4 verificati
 
 Implemented on 2026-10-14; accepted under the agreed development-phase scope on
 2026-10-16 after the user's green NVDA/real-account OAuth confirmations and the
-corrected full quality gate. Deferred release checks remain separate. See the
-[current native test and acceptance follow-up](NATIVE_TEST_STABILITY_VALIDATION.md).
-Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
+corrected full quality gate. Deferred release checks remain separate.
 
 **Priority:** P1. **Prerequisite:** Phase 4.
 
@@ -965,8 +964,7 @@ Actual results: [Phase 5 validation](PHASE5_VALIDATION.md).
 User-requested focused follow-up on 2026-10-16: persisted profiles now support
 explicit, warned manual resume after an interrupted manager, using the original
 reserved target/cache and fresh configuration validation. Automatic restart,
-adoption and retry/reboot policy remain Phase 7 work. See
-[restart verification](MOUNT_RESTART_VALIDATION.md).
+adoption and retry/reboot policy remain Phase 7 work.
 
 User-directed recovery policy revision on 2026-10-18: backend definitions,
 tokens and their compatibility are handled by rclone using the reviewed current
@@ -978,7 +976,7 @@ pending-write recovery without a new profile, cache deletion or database edits.
 Retain affected-rename guards and checks against actual cache/queue/handle
 evidence so a different empty namespace cannot falsely complete a run with
 recorded prior cache paths. Old runs without those observations rely on rclone's
-cache reload. See [current update/recovery verification](MOUNT_RCLONE_UPDATE_VALIDATION.md).
+cache reload.
 
 ### Phase 7 — Mount resilience, recovery, and external-dependency changes
 
@@ -1056,7 +1054,7 @@ shutdown, tray and pending-write safety. No later-phase work is included.
 **Priority:** P2. **Prerequisite:** accepted Phase 8 (confirmed by the user on 2026-10-21). This is required development before the first release, not post-release work.
 
 **Status:** Accepted by the user on 2026-10-27; preceding acceptance tests reported
-passed. Historical [verification](PHASE9_VALIDATION.md) retains its original scope.
+passed.
 Unrecorded deferred release scenarios remain separate from phase acceptance.
 
 **Working outcome:** real copy, move, and one-way sync jobs can be prepared, reviewed, executed, monitored, cancelled, and inspected afterward.
@@ -1159,11 +1157,9 @@ Unrecorded deferred release scenarios remain separate from phase acceptance.
 
 **Status:** accepted by the user on 2026-11-04. Current work is limited to
 general bug fixes and preparation for the first beta test. See
-[dated Phase 10 candidate evidence](PHASE10_VALIDATION.md),
-[ADR 0010](adr/0010-scheduling-maintenance.md) and [usage](SCHEDULING.md).
-The full automated gate and portable package results in that report describe
-their recorded source/artifact, before subsequent changes. They do not certify
-a new beta package or publish the first 1.0 release.
+[ADR 0010](adr/0010-scheduling-maintenance.md), [usage](SCHEDULING.md) and
+[current verification](TESTING.md). Phase acceptance does not certify a new
+beta package or publish the first 1.0 release.
 
 **Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** first release, version 1.0, only after this phase is complete and all blocking release gates pass.
 

@@ -15,7 +15,7 @@ the user's runtime update request on 2026-10-15 and stable-dependency refresh
 on 2026-10-26. The latter advances the 3.15.0 pin to the 3.15.2 security release;
 wxPython 4.3.2 remains current. This supersedes the original
 CPython 3.14.7/wxPython 4.3.1 baseline; dated Phase 1 evidence remains historical.
-See [current dependency verification](../archive/TESTING_THROUGH_2026-11-04.md#stable-dependency-refresh).
+
 Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
 
@@ -82,8 +82,7 @@ configuration and local Windows stub acceptance/rejection. Following the user's
 test review, omit regressions for upstream mypy's standard annotation and return
 type diagnostics. Strict checking of production code remains unchanged. Do not
 suppress error classes or ignore imports to make the migration pass. Historical
-Pyright results remain dated evidence; current verification uses mypy. See
-[verification](../archive/TESTING_THROUGH_2026-11-04.md#mypy-migration--2026-11-03).
+Pyright results remain dated evidence; current verification uses mypy.
 
 ## Alternatives and consequences
 
@@ -115,17 +114,11 @@ pywin32 ConnectNamedPipe returns ERROR_PIPE_CONNECTED if the client connected
 before the server's call. Treat this and synchronous success as connected;
 wait on the OVERLAPPED event only for a pending connection. The already-connected
 case does not signal that event. Real deterministic early-connect and stalled
-response tests supplement the ordinary startup/activation tests. See
-[current verification](../archive/TESTING_THROUGH_2026-11-04.md#activation-deadline-correction).
+response tests supplement the ordinary startup/activation tests.
 
-## Validation
+## Verification
 
-Real Windows SQLite, rclone 1.75.1, WinFsp 2.1.25156.0, pipe activation, native
-English/German controls and standalone starts were exercised. See
-[the checked-in report](../PHASE1_VALIDATION.md) for final results. Manual
-NVDA/JAWS, scaling/high contrast and clean-machine acceptance remain pending.
-
-Subsequent close-out: the user accepted Phase 1–2 accessibility and deferred
-deeper/disposable-environment testing. Catalog truncation recovery is corrected
-and verified in source and standalone runs. See
-[current completion evidence](../PHASE1_2_COMPLETION.md).
+Follow [Testing](../TESTING.md) for current SQLite, dependency, activation,
+native-control and standalone verification. All implementation phases are
+accepted; artifact-specific manual/package checks remain separate. See
+[project status](../PHASE_STATUS.md) and [limitations](../KNOWN_LIMITATIONS.md).

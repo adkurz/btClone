@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-04 — Remove obsolete documentation
+
+- Delete 64 historical phase, audit, accessibility, validation and performance
+  reports and archive snapshots, reducing `docs/` from 90 files to 26.
+- Retain the authoritative product plan, current status, architecture decisions,
+  verification instructions and feature guides. Consolidate manual acceptance
+  procedures and unresolved verification concerns in Testing and Known limitations;
+  remove stale installer descriptions and obsolete report references.
+- Keep the assistant and native UI guides focused on current behavior. Update
+  working rules to record concise results in the changelog and detailed evidence
+  with the tested artifact, without creating new phase reports or doc archives.
+- Application behavior, security, accessibility and English/German runtime
+  messages are unchanged. Phase 10 remains accepted; current work is beta preparation.
+- `uv run --locked python scripts/check.py --quick` passed 2,478 tests, Ruff
+  lint/format, strict mypy (98 files), validation/compilation of 877 German
+  messages and Bandit (no medium/high findings). The initial sandbox run stopped
+  after 167 passes at a disposable Hardlink fixture with WinError 5; the complete
+  rerun with normal local access passed. Evidence:
+  `target/checks/ae82e8fd51fe4b92a03a174e6b3e7f50/`.
+- All 123 local documentation file/section links and the absence of remaining
+  references to deleted reports were verified, as was `git diff --check`.
+  Details: `target/documentation-cleanup-check.json`. Full coverage/dependency
+  audit, integration/native, package and manual acceptance checks were not rerun
+  for this documentation-only change.
+
 ## 2026-11-04 — Remove small repository leftovers
 
 - Remove unused pytest-mock from the development requirements, lockfile and
@@ -14,7 +39,6 @@
 - The locked quick gate passed 2,478 tests and two mypy integration cases,
   including Ruff, strict mypy, catalog check/compile and Bandit. Lock consistency,
   compiled-translation equivalence and local documentation links were verified.
-  See [verification and scope](docs/archive/2026-11-04-repository-housekeeping.md).
 
 ## 2026-11-04 — Retire the phase-based compatibility validator
 
@@ -37,7 +61,6 @@
   A fresh 1,989-file structure build and independent check passed, as did standalone
   packaged scheduling in all six source/protection pairs. A complete package smoke
   remains open after a transfer-menu readiness timeout; failed builds remain incomplete.
-  Verification and scope: [dated report](docs/archive/2026-11-04-retire-phase-validator.md).
 
 ## 2026-11-04 — Separate phase acceptance from build release acceptance
 
@@ -51,7 +74,6 @@
   phase is accepted. No existing artifact is rewritten or approved.
 - The locked quick gate passed 2,516 tests and all 71 selected policy/package
   cases (overlapping selections), plus static, catalog and security checks.
-  Verification and scope: [dated report](docs/archive/2026-11-04-phase-build-acceptance.md).
 
 ## 2026-11-04 — Remove obsolete installation-journal compatibility
 
@@ -66,7 +88,7 @@
   removal decision.
 - The quick gate passed 2,494 tests and 76 selected cases (overlapping fast
   cases), with eight privileged symlink skips. Static, catalog and security
-  checks passed. See [verification](docs/archive/2026-11-04-remove-installation-compatibility.md).
+  checks passed.
 
 ## 2026-11-04 — Make legacy installation journals read-only throughout
 
@@ -81,8 +103,7 @@
 - UI, credential policy and English/German runtime messages are unchanged.
 - The locked quick gate passed 2,520 tests and 85 selected cases (overlapping
   fast cases); eight privileged symlink cases were skipped. Static, catalog and
-  security checks passed. See
-  [verification and scope](docs/archive/2026-11-04-readonly-installation-journal.md).
+  security checks passed.
 
 ## 2026-11-04 — Remove obsolete dependency download and MSI verification tooling
 
@@ -99,7 +120,7 @@
 - The quick gate passed 2,512 tests and 64 selected cases (overlapping fast
   cases), including four real recovery cases and native startup. Source/wheel
   and fresh Onedir/ZIP builds, independent package checks and an isolated
-  packaged start passed. See [results and limits](docs/archive/2026-11-04-installer-tooling-cleanup.md).
+  packaged start passed.
 
 ## 2026-11-04 — Separate current verification guidance from historical records
 
@@ -114,8 +135,7 @@
   application behavior, tests, security/accessibility requirements and runtime
   localization resources are unchanged.
 - The quick gate passed 2,556 tests and static/catalog/security checks; local
-  file/section links and complete snapshot preservation were verified. See
-  [results and scope](docs/archive/2026-11-04-documentation-reorganization.md).
+  file/section links and complete snapshot preservation were verified.
 
 ## 2026-11-04 — Record Phase 10 acceptance and refresh current documentation
 
@@ -579,7 +599,7 @@
   compatibility and commit; retain safe terminal failure status and focus.
 - Prepare portable **1.0.0rc1** with runtime time-zone data and upgrade/rollback/
   acceptance procedures. Actual evidence and pending release gates are recorded
-  in `docs/PHASE10_VALIDATION.md`; no release acceptance/publication is implied.
+  for the tested candidate; no release acceptance/publication is implied.
 
 ## Refresh stable dependencies and Python — 2026-10-26
 
@@ -1049,7 +1069,7 @@
   review/details and bounded history. Keep external dependencies unbundled,
   plaintext free of credential-store access and secrets out of diagnostics.
 - Record validation and remaining manual/release acceptance separately in
-  `docs/PHASE9_VALIDATION.md`. Scheduling and the first release remain Phase 10.
+  the phase verification record. Scheduling and the first release remain Phase 10.
 - Require and lock virtualenv 21.14.9 for development tooling after the full
   gate's dependency audit identified CVE-2026-113722 in 21.14.7. Record the
   corrected audit and focused regression separately from that original exit.
@@ -1324,8 +1344,6 @@
   Prepare shared setup/reauthorization fixtures before showing the GUI, keep
   configuration/file observations and browser waits responsive, and preserve
   the existing modal-save helper and all protection/cancellation/Save assertions.
-  Record full-gate evidence
-  in the [verification follow-up](docs/FULL_GATE_VALIDATION_2026-10-18.md).
 
 - Reset mount-start actions on exceptions and automatically reload measured rows,
   including retained recovery with no active process. Keep actions disabled until
@@ -1344,22 +1362,22 @@
   missing-history gate for old mount recovery records. Let rclone process current
   backend settings, preserve schema-v1/v2 recovery and accept supported revalidated
   executable updates. Keep actual cache/queue safety checks and affected-rename
-  guards. See [update/recovery verification](docs/MOUNT_RCLONE_UPDATE_VALIDATION.md).
+  guards.
 
 - Prevent orphaned retained writes after remote renames or backend changes.
   Persist rclone-reported inner cache paths, block affected renames until clean
   recovery, and preserve retained writes if a different empty namespace opens.
   Add English/German guidance, schema-v1 preservation and real source/protection
   regression coverage. The initial historical hash/legacy gates are superseded
-  by the policy above. See [initial verification](docs/MOUNT_RECOVERY_IDENTITY_VALIDATION.md).
+  by the policy above.
 
 - Record user-confirmed green NVDA tests and the Phase 6 implementation audit.
   Reconcile the phase table and plan with the implemented UI; document missing
   background-failure Activity events, exceptional-start UI cleanup, a reproduced
   orphaned-write/false-clean recovery blocker after remote rename, and remaining
   backend/package evidence. Record the two full-gate failures, reproduced F2
-  focus-precondition failure and unresolved snapshot-cleanup cause in the
-  [audit report](docs/PHASE6_AUDIT_2026-10-18.md). Production behavior is unchanged.
+  focus-precondition failure and unresolved snapshot-cleanup cause.
+  Production behavior is unchanged.
 
 - Remove the repetitive Notes column from the native remote list in English
   and German.

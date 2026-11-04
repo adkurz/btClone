@@ -24,7 +24,7 @@ boundaries; phase numbers identify the decisions that introduced them.
 The production package is `btclone`; user-facing identity and Windows executable
 metadata use btClone. Application storage, credential references and internal
 mutex/activation identities use btClone. Storage still requires native owner,
-ACL and link validation. See [identity verification](RENAME_VALIDATION.md).
+ACL and link validation.
 
 - `domain/models.py`: immutable nonsecret settings, dependency assessments,
   neutral error codes and adapter protocols. No wx, subprocess or OS imports.
@@ -80,9 +80,7 @@ application package contains no dependency
 downloader, source manifest, ZIP extractor or MSI trust helper. The reviewed
 rclone ZIP validator in `tests/rclone_archive.py` serves only disposable
 retained-write upgrade tests and is absent from the wheel and portable runtime.
-See
-[ADR 0002](adr/0002-dependency-installation.md); the dated
-[Phase 2 evidence](PHASE2_VALIDATION.md) describes the earlier scope.
+See [ADR 0002](adr/0002-dependency-installation.md).
 
 `owned_files.py` holds local ancestors and fixed leaves, prevents directory
 renames through held Windows handles and rejects unsafe link/identity changes.

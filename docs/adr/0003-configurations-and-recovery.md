@@ -43,7 +43,7 @@ The same observation supplies type, attributes and link count without resolving
 the target. This read-only precheck is not an atomic namespace lock; held-handle
 adapters retain their separate checks, and explicitly approved external
 configuration links retain the direct-use policy above. No ACL rewrite, migration
-or credential change is introduced. See [verification](../STORAGE_LEAF_VALIDATION.md).
+or credential change is introduced.
 
 Metadata capacity correction (2026-10-26): enforce the existing 16-MiB opening
 bound through SQLite's `max_page_count` on every repository connection, using
@@ -61,7 +61,7 @@ Capacity exhaustion can still require evidence-led maintenance, but valid
 within-bound state remains readable and retained intent remains discoverable.
 Existing oversized, foreign or corrupt databases remain preserved and refused;
 this change neither raises their limit nor introduces automatic repair, a schema
-migration or history deletion. See [capacity verification](../archive/TESTING_THROUGH_2026-11-04.md#configuration-journal-capacity).
+migration or history deletion.
 
 Plaintext never imports/probes keyring, generates an unlock password or invokes
 the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
@@ -94,7 +94,7 @@ installation is incomplete; the helper must fail closed. The packaged executable
 keeps its existing `--config-password` dispatch. Rclone's non-Python
 `RCLONE_PASSWORD_CHANGE` signal still selects the authorized generation. Tests
 exercise harmless shadow packages/modules and real RC/CLI reads and rotations
-across all source/protection pairs; see [verification](../archive/TESTING_THROUGH_2026-11-04.md#password-helper-import-isolation).
+across all source/protection pairs.
 
 Each RC controller uses OS-assigned loopback binding, a random 256-bit credential,
 restricted temporary htpasswd and authenticated JSON. No secret config dump is
@@ -108,7 +108,7 @@ The client closes on success, cancellation and failure before owned-process
 cleanup; response cookies are discarded between calls. Environment proxy/trust
 inputs remain disabled, TLS verification defaults remain enabled, redirects stay
 disabled and existing deadlines/response limits/error classification are retained.
-See [HTTP client verification](../RCLONE_HTTP_CLIENT_VALIDATION.md).
+
 Suspended process creation assigns an unnamed kill-on-close
 Windows Job before resuming the initial thread, so helper descendants cannot
 outlive cancellation or a timeout. Only the owned tree is terminated. Windows
@@ -184,19 +184,15 @@ Phase 1–2 bindings. Its size above 400 logical lines is a deliberate exception
 moving resource owners during this phase would add unrelated concurrency risk;
 new configuration controllers/services are split into focused modules below 400.
 
-See [Phase 3 verification](../PHASE3_VALIDATION.md) for actual commands and manual
-gates. Fresh-login, packaged NVDA/JAWS, clean-machine and native link acceptance
-remain distinct from successful automatic tests. No Phase 4 remote-editing UI,
-mount, transfer or scheduling workflow is introduced.
+Follow [Testing](../TESTING.md) for current commands and manual gates.
+Fresh-login, packaged NVDA/JAWS, clean-machine and native link acceptance
+remain distinct from successful automatic tests.
 
 The local security coverage gate measures all production Python files, including
 unimported namespace adapters, and requires 95% per domain/service/adapter/helper
 module and 85% overall. Native ABI fault fixtures assert ownership, redaction and
-durable recovery rather than weakening failure checks. The installer-helper
-JSON boundary rejects non-object replies and wrongly typed fields as unknown
-outcomes, preserving the existing no-repeat journal policy. See
-[coverage verification](../SECURITY_COVERAGE_VALIDATION.md); coverage does not
-replace the manual/native acceptance above.
+durable recovery rather than weakening failure checks. Coverage does not
+replace manual/native acceptance.
 
 Primary references: [rclone config file](https://rclone.org/commands/rclone_config_file/),
 [versioned config RC source](https://github.com/rclone/rclone/blob/v1.75.1/fs/config/rc.go),

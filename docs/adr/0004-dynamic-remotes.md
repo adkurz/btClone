@@ -9,9 +9,7 @@ in [ADR 0005](0005-crypt-oauth-and-dependencies.md).
 The global Ctrl+N picker and the subsequent assistant use the main window as
 their native dialog owner. Closing either dialog restores its previously focused
 control only while that control remains alive, visible and enabled. They do not
-focus a hidden Remotes list or change the selected notebook page. Native EN/DE
-keyboard regression evidence is recorded in
-[Testing](../archive/TESTING_THROUGH_2026-11-04.md#global-add-remote-focus-restoration) (2026-11-02).
+focus a hidden Remotes list or change the selected notebook page.
 
 Extend the existing authenticated loopback RC controller. Provider names/options
 come from the selected, held/hash-validated executable's `config/providers`.
@@ -44,7 +42,7 @@ retain their existing preservation behavior. On disposal, clear controls,
 initial values, password maps and pending parameters. Native masking follows
 Windows UTF-16 edit semantics. Config encryption and keyring policy are unchanged.
 Passwords stay out of repr, ordinary UI text, diagnostics and persistence outside
-the established rclone files. See [focused evidence](../PASSWORD_MASK_VALIDATION.md).
+the established rclone files.
 All suggested-value fields use native non-editable `wx.Choice` dropdowns, even
 when upstream examples are not exhaustive. Such fields preserve custom existing
 values/defaults and offer a labelled custom-value input in Details; Cancel keeps
@@ -61,7 +59,7 @@ Ordinary endpoint URLs populate the editor unchanged. URI userinfo, queries,
 fragments, malformed authorities and embedded/ambiguous expressions stay hidden;
 no partial/sanitized URL is substituted. Leaving these fields blank preserves
 the exact original. This corrects the overly broad Sensitive/URI policy on
-2026-10-14; see [focused verification](../REMOTE_EDIT_VALIDATION.md).
+2026-10-14.
 Unknown fields remain preserved. Selectable diagnostics redact every option value.
 When creating a remote with additional provider questions, submit applicable
 visible form options including accepted defaults as rclone's native parameter
@@ -196,7 +194,7 @@ the GUI renders it directly and retains selection/focus without another reload.
 Export-only views do not claim active remote rows. No configuration/credential
 cache or persistent controller is introduced, and later edit/Save operations keep
 their independent fresh checks. Draft preparation and HTTP client ownership are
-unchanged by that change. See [verification](../CONFIG_OVERVIEW_VALIDATION.md).
+unchanged by that change.
 
 ### One source read during remote draft preparation — 2026-10-16
 
@@ -217,7 +215,7 @@ copied bytes with the recorded hash before creating the private candidate.
 Continue validating the candidate through rclone, including its protection and
 definitions; post-mutation readback, backups, commit intent, held-target comparison
 and final target readback remain unchanged. Other preparation workflows retain
-their independent source dump. See [verification](../REMOTE_SOURCE_SNAPSHOT_VALIDATION.md).
+their independent source dump.
 
 Tests perform real bounded nonrecursive directory listings against restricted
 same-mode snapshots using original working/profile context. Empty listings

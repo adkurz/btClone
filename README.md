@@ -16,19 +16,18 @@ their original scope; record verification against the actual beta artifact.
 
 Usage: [mounts](docs/MOUNTS.md), [transfers](docs/TRANSFERS.md),
 [scheduling and portable upgrades](docs/SCHEDULING.md), and
-[portable deployment](docs/PORTABLE_README.txt). Earlier phase reports and audit
-corrections remain available through [phase status](docs/PHASE_STATUS.md) and
+[portable deployment](docs/PORTABLE_README.txt). Current scope and open
+verification concerns are recorded in
+[project status](docs/PHASE_STATUS.md) and
 [verification](docs/TESTING.md).
 
 The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
 schedules, preserving rclone behavior defaults with a separate one-time
-initialize/resync action. See the [Bisync safety and usage guide](docs/BISYNC.md)
-and [focused verification](docs/archive/TESTING_THROUGH_2026-11-04.md#bisync).
+initialize/resync action. See the [Bisync safety and usage guide](docs/BISYNC.md).
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
 Application directories, credentials and Windows process identities use btClone.
-See [product identity verification](docs/RENAME_VALIDATION.md).
 
 ## Run from source
 
@@ -36,7 +35,7 @@ Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and
 The default development environment includes mypy for strict type checking of
 `domain`, `application` and `infrastructure`, targeting Python 3.15 on Windows
 with the local `typings` stubs. Run `uv run --locked mypy`; no JavaScript or
-Node.js runtime is needed. See [type-checking verification](docs/archive/TESTING_THROUGH_2026-11-04.md#mypy-migration--2026-11-03).
+Node.js runtime is needed.
 Neither rclone nor WinFsp is bundled or installed by btClone. The application
 remains usable without them.
 
@@ -147,7 +146,7 @@ Retire only unused manager password generations after reviewing external copies.
 Recovery password display has a separate warning and explicit action.
 
 See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md)
-and [keyboard and screen-reader procedure](docs/PHASE3_ACCESSIBILITY.md).
+and [keyboard and screen-reader procedure](docs/TESTING.md#manual-checks-and-recording-results).
 
 ## Remote workflows
 
@@ -171,8 +170,8 @@ Common field labels and application guidance
 are translated; original provider help and unknown labels are identified as English.
 Step-by-step setup is available for creation and expires after ten minutes.
 Cancelling an unfinished setup preserves the live original.
-See [assistant verification](docs/CONNECTION_ASSISTANT.md) and the refreshed
-[keyboard/screen-reader procedure](docs/PHASE4_ACCESSIBILITY.md).
+See [assistant behavior](docs/CONNECTION_ASSISTANT.md) and the refreshed
+[keyboard/screen-reader procedure](docs/TESTING.md#manual-checks-and-recording-results).
 
 The Remote menu and native context menu provide real connection tests, duplicate, rename,
 definition deletion, reload and selectable redacted Details. Tests perform a
@@ -216,7 +215,7 @@ reload the current view. The Connections tab retains Add connection and Details
 buttons; reload is available through both menus and the keyboard shortcuts.
 See [design](docs/adr/0004-dynamic-remotes.md) and
 [Phase 5 design](docs/adr/0005-crypt-oauth-and-dependencies.md), plus
-[new manual accessibility checks](docs/PHASE5_ACCESSIBILITY.md).
+[new manual accessibility checks](docs/TESTING.md#manual-checks-and-recording-results).
 
 ## Verify and build
 
@@ -236,9 +235,8 @@ The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explic
 Onedir mode (no Onefile or MSVC requirement). It creates
 `<output-dir>/btClone/btClone.exe`. Use a fresh output directory for the beta
 candidate and record its build manifest, ZIP hash and actual verification results.
-The build paths in [earlier package evidence](docs/PHASE10_VALIDATION.md) are
-historical artifacts and do not certify current source changes. Keep the entire
-directory, including `_internal`, together. Builds refuse existing output destinations;
+Keep the entire directory, including `_internal`, together.
+Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.
 It includes the German catalog, dependency license notices, build manifest,

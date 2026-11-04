@@ -39,8 +39,7 @@ retain every existing value and original backup. Apply the saved mode through
 before creating windows. Appearance,
 like language, takes effect after a user-controlled exit/restart. wx owns native
 colours and high contrast; there is no custom palette or global Windows-setting
-change. See [native appearance](../UI_LAYOUT.md#native-lightdark-appearance-2026-11-02)
-and [verification](../archive/TESTING_THROUGH_2026-11-04.md#native-appearance).
+change. See [native appearance](../UI_LAYOUT.md#native-lightdark-appearance-2026-11-02).
 
 The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
 field, recording/default actions and shortcut status. General contains language,

@@ -49,16 +49,13 @@ entirely. This supersedes both the former read-only journal-hint requirement and
 the intermediate reader-only cleanup: remove `InstallationStore`, its models,
 fixture generator and exclusive tests. PATH/Windows registration, saved-path
 revalidation and native file browsing provide current discovery/selection.
-Existing files remain untouched. See the
-[removal and verification](../archive/2026-11-04-remove-installation-compatibility.md).
+Existing files remain untouched.
 
-Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md
-keeps its date and original scope. Installer/UAC/reboot acceptance is no longer
+Installer/UAC/driver-maintenance acceptance is no longer
 required by this product; current discovery/selection, packaged keyboard/NVDA,
 clean-machine and actual mount checks remain required.
 
 ## Verification
 
-See [current testing](../archive/TESTING_THROUGH_2026-11-04.md#dependency-detection-only) and
-[phase status](../PHASE_STATUS.md). No historical installer or package pass
-certifies the revised application.
+Follow [Testing](../TESTING.md) and [project status](../PHASE_STATUS.md).
+No historical installer or package pass certifies the revised application.

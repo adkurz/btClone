@@ -18,8 +18,7 @@ configurations for source-independent draft/cancel/focus, worker polling,
 Activity delivery, stopped-profile editing and concurrent-transfer consent tests.
 Both use real services and English UI. Do not reduce source-change, credential,
 recovery or other source/protection-dependent matrices to this UI selection.
-See the [current test scope](../docs/TESTING.md#test-scope) and
-[recorded verification](../docs/archive/TESTING_THROUGH_2026-11-04.md#representative-native-ui-matrices--2026-11-03).
+See the [current test scope](../docs/TESTING.md#test-scope).
 
 ## Packaging migration coverage
 

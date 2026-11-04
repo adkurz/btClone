@@ -28,7 +28,6 @@ on unrelated edits and read-only tests do not enforce the former option ban.
 Imported Boolean spellings remain visible without normalization. Table/help text
 describes protection as depending on the chosen rclone settings. Existing trust,
 command-execution, secret, dependency and file-transaction boundaries are retained.
-See [current correction evidence](../RCLONE_OPTION_AUTHORITY_VALIDATION.md).
 
 The graph understands the tested single-target `remote` semantics of crypt,
 alias and chunker. It preserves case-sensitive names, paths and all other fields.
@@ -40,8 +39,7 @@ Every selected backend, including an unknown wrapper, must first pass dependency
 resolution. Unknown semantics, cycles and missing targets on the selected path
 block testing before a listing controller or snapshot is created. An unrelated
 uncertain definition does not block an independent verified connection test;
-mutations still require the entire graph to be safe. See the
-[wrapper trust correction](../WRAPPER_TRUST_VALIDATION.md).
+mutations still require the entire graph to be safe.
 Reference scanning uses literal colon positions and at most 256 preceding
 characters, with a shared limit of 1,048,576 marker/suffix checks per graph.
 This permits ordinary token-bearing configurations without repeated-prefix
@@ -155,8 +153,7 @@ require HTTPS. Plaintext token persistence is the authorized rclone-config excep
 Actual rclone 1.75.2 Crypt local/WebDAV content round trips and controlled OAuth
 peers are integration evidence. Controlled peers do not establish a live provider
 account's login, refresh, expiry or page accessibility. Native control/event-loop
-tests do not establish physical-keyboard NVDA or JAWS acceptance. See
-[Phase 5 validation](../PHASE5_VALIDATION.md).
+tests do not establish physical-keyboard NVDA or JAWS acceptance.
 
 API references checked against the selected version:
 [OAuth continuation and status](https://github.com/rclone/rclone/blob/v1.75.2/lib/oauthutil/oauthutil.go),

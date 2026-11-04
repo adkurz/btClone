@@ -115,9 +115,7 @@ validated plan contains no tests for that group; an empty overall selection fail
 The runner owns selection, workers, temporary directories and coverage flags.
 It clears inherited `PYTEST_ADDOPTS` and configured pytest `addopts`, including
 filters, `--lf`, worker and coverage options. Supply affected paths/node IDs
-through `--tests`, and workers through `--workers`. Old `PYTEST_ADDOPTS` examples
-in dated validation reports are historical; new test temp roots live in the
-current evidence directory.
+through `--tests`, and workers through `--workers`. Test temp roots live in the current evidence directory.
 
 Coverage uses the repository configuration and a previously nonexistent data
 file inside the new run directory. pytest-cov merges the parallel workers and
@@ -157,52 +155,12 @@ batch helper for their first 198 filler rows, followed by three real `record()`
 calls across the retention boundary. Their original paging, migration, status
 and selectable-error assertions remain intact.
 
-## Evidence and measurements
+## Run evidence
 
 Every invocation prints its evidence directory under `target/checks/<id>` or
 `target/test-runs/<id>`. `timings.json` records each command's elapsed seconds and
 exit code, including failures. Test groups additionally write JUnit XML,
-`--durations=30` output, collection/argument files, and completion manifests.
-These are local test artifacts, not hosted automation.
-
-### 2026-11-03 paired measurement
-
-Eighteen real cases cover linked-config transfer safety, Bisync backup recovery
-and live mount protection changes across all three sources and both protection
-modes. Both invocations enable coverage, use the same locked environment and
-fresh inventory, complete every ID exactly once, and run sequentially:
-
-| Execution | Test-process wall time | Runner steps including collection/reports |
-| --- | ---: | ---: |
-| Serial, one process | 606.711 s | 609.407 s |
-| Six reviewed workers | 177.396 s | 179.936 s |
-
-The test-process measurement includes interpreter/worker startup and teardown.
-This sample is **3.42 times faster (70.76% less time)**. Its 83 measured coverage
-file records are exactly identical, including executed/missing lines and counts.
-No threshold or assertion was relaxed. These sample measurements do not predict
-the full suite's duration; the remaining native/shared-resource stage is serial.
-
-```powershell
-uv run --locked python scripts/test_runner.py --workers 1 --coverage --report-dir target/test-speed-baseline-01 --tests tests/test_transfer_config_target.py tests/test_bisync_recovery.py::test_recover_preview_preserves_backups_and_runs_without_resync tests/test_phase7_mounts.py::test_protection_change_blocks_open_writes_then_rebuilds_launch
-uv run --locked python scripts/test_runner.py --workers 6 --coverage --report-dir target/test-speed-parallel-01 --tests tests/test_transfer_config_target.py tests/test_bisync_recovery.py::test_recover_preview_preserves_backups_and_runs_without_resync tests/test_phase7_mounts.py::test_protection_change_blocks_open_writes_then_rebuilds_launch
-```
-
-Use new report directories when repeating. Evidence:
-`target/test-speed-comparison-01.json` and each run's plan, completions, JUnit,
-timings and coverage. Broader verification is recorded in
-[Testing](archive/TESTING_THROUGH_2026-11-04.md#slow-serial-test-acceleration--2026-11-03).
-
-### Initial 2026-10-28 measurements
-
-The 2026-10-28 baseline measured 2,205 quick tests in **69.03 seconds**. The
-six real CRUD cases took **128.05 seconds** serially and **57.60 seconds** in
-three source-isolated processes, both with cProfile and without coverage. This
-55% sample improvement is not a prediction for the full suite. Four mount test
-modules accounted for 29.35 seconds of the quick baseline; 70 quick cases used
-real dependency setup. Subsequent implementation verification and limitations
-are recorded in [Testing](archive/TESTING_THROUGH_2026-11-04.md#test-runner-performance).
-
-No production code, application UI, gettext message or credential/security policy
-changes. English/German workflows and screen-reader acceptance retain their
-existing requirements. Phase 10 acceptance is unchanged.
+`--durations=30` output, collection/argument files and completion manifests.
+These are local test artifacts, not hosted automation. Compare fresh runs in
+the same locked environment; old timing hints affect ordering only, never
+selection, results, coverage or acceptance.

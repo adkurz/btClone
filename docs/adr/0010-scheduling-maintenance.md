@@ -1,12 +1,11 @@
 # 0010: Durable schedules, VFS diagnostics and portable upgrades
 
-Date: 2026-10-27. Evidence: [Phase 10](../PHASE10_VALIDATION.md).
+Date: 2026-10-27. Current verification: [Testing](../TESTING.md).
 
 The user accepted Phase 10 on 2026-11-04. Current work is general bug fixes and
-preparation for the first beta test. Dated implementation/package evidence keeps
-its original scope; individual unreported release scenarios are not inferred to
-have passed. Version 1.0.0rc1 remains a candidate; phase acceptance does not
-publish the first 1.0 release or certify a later package.
+preparation for the first beta test. Individual unreported release scenarios
+are not inferred to have passed. Version 1.0.0rc1 remains a candidate;
+phase acceptance does not publish the first 1.0 release or certify a later package.
 
 ## Scheduling authority
 
