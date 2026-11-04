@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-04 — Remove obsolete dependency download and MSI verification tooling
+
+- Remove the developer-only downloader, dependency artifact manifest, ZIP
+  extractor and MSI/WinTrust/helper modules from `src/btclone`, along with the
+  obsolete download/verification script and tests exclusive to those paths.
+- Keep the older-rclone archive metadata and safe extraction in
+  `tests/rclone_archive.py` for real retained-write upgrade regressions. Verify
+  pinned size/hash before layout validation and exclusive extraction; retain
+  negative ZIP tests and shared helper-pipe/dispatch coverage.
+- Remove redundant PyInstaller exclusions and update current architecture,
+  fixture prerequisites and ADR documentation. Existing dependency detection,
+  legacy records, binaries/caches, credentials and runtime catalogs are unchanged.
+- The quick gate passed 2,512 tests and 64 selected cases (overlapping fast
+  cases), including four real recovery cases and native startup. Source/wheel
+  and fresh Onedir/ZIP builds, independent package checks and an isolated
+  packaged start passed. See [results and limits](docs/archive/2026-11-04-installer-tooling-cleanup.md).
+
 ## 2026-11-04 — Separate current verification guidance from historical records
 
 - Reduce phase status to the accepted implementation scope and current bug-fix /

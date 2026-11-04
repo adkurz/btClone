@@ -34,9 +34,10 @@
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
   packaged scheduler in six source/protection cases, actual additions, restart
   deduplication and native English schedule history; included by `package.py --smoke`.
-- `verify_dependency_sources.py --download-dir <new-directory>`: real bounded
-  HTTPS downloads/hash/native trust checks into a fresh private test cache;
-  never executes an installer or modifies existing dependencies.
+
+The former dependency-download/MSI-verification script has been removed.
+Retained-write upgrade tests use an externally obtained reviewed rclone ZIP
+and `tests/rclone_archive.py`; see the [fixture prerequisites](../docs/TESTING.md#real-integration-and-packaging).
 
 Run with `uv run --locked python scripts/<script>.py`. See
 [TESTING.md](../docs/TESTING.md) for exact arguments and prerequisites.

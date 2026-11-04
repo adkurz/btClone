@@ -34,7 +34,11 @@ these fixtures and run through `scripts/package.py --smoke`.
 
 Current dependency tests cover discovery, validation, explicit selection,
 browsing/rechecks and preservation of existing binaries and legacy journals.
-Download/hash/archive/trust tests retain developer-fixture coverage; reviewed
-cached artifacts also support real retained-write rclone-update regressions.
-Prepare those fixtures as documented in TESTING.md. Dependency installation,
-MSI/UAC/driver work and installer reconciliation are outside product scope.
+`rclone_archive.py` holds the reviewed older-rclone metadata and ZIP validator
+needed by real retained-write rclone-update regressions. Size/hash, complete
+layout, cancellation, stream faults and exclusive writes remain covered by
+`test_archive_boundaries.py`. Obtain the ZIP externally as documented in
+[Testing](../docs/TESTING.md#real-integration-and-packaging); no downloader or
+MSI trust helper remains in the application or development scripts.
+Dependency installation, MSI/UAC/driver work and installer reconciliation are
+outside product scope.

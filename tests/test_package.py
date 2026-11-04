@@ -303,17 +303,6 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         item.startswith("--add-data=") and "btclone.mo" in item for item in command
     )
     assert not any("dependency_sources.json" in item for item in command)
-    assert {
-        "--exclude-module=btclone.infrastructure." + name
-        for name in (
-            "download",
-            "archives",
-            "manifest",
-            "installer_trust",
-            "windows_trust",
-        )
-    } <= set(command)
-    assert "--exclude-module=btclone.trust_helper" in command
 
 
 def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(

@@ -57,73 +57,18 @@ def external_rclone():
     return str(Path(path).resolve(strict=True))
 
 
-def reviewed_path(name):
-    from btclone.domain.installation import Dependency
-    from btclone.infrastructure.manifest import approved_artifacts
-
-    artifacts = approved_artifacts()
-    directory = os.environ.get("BTCLONE_REVIEW_DIR")
-    root = (
-        Path(directory)
-        if directory
-        else Path(__file__).resolve().parents[1]
-        / "target"
-        / (
-            f"dependency-review-{artifacts[Dependency.RCLONE].version}"
-            f"-{artifacts[Dependency.WINFSP].version}"
-        )
-    )
-    path = root / name
-    if not path.is_file():
-        pytest.skip(
-            "Reviewed official artifact is not cached; run scripts/verify_dependency_sources.py"
-        )
-    return path
-
-
-@pytest.fixture
-def reviewed_rclone():
-    return reviewed_path("rclone.zip")
-
-
-@pytest.fixture
-def reviewed_winfsp():
-    return reviewed_path("winfsp.msi")
-
-
 @pytest.fixture
 def reviewed_previous_rclone():
     """Keep a distinct real release for retained-write upgrade regressions."""
-    from btclone.domain.installation import Artifact, Dependency
+    from rclone_archive import PREVIOUS_RCLONE
 
-    version = "1.75.1"
-    prefix = f"rclone-v{version}-windows-amd64/"
-    # Preserve the signed, reviewed 2026-10-13 fixture independently of offers.
-    artifact = Artifact(
-        Dependency.RCLONE,
-        version,
-        f"https://downloads.rclone.org/v{version}/rclone-v{version}-windows-amd64.zip",
-        "200eb602c126d82aa38b51e0f6b9ae837473ff99b51278d3f6f837574c494d6e",
-        31488864,
-        tuple(
-            prefix + member
-            for member in (
-                "",
-                "git-log.txt",
-                "rclone.1",
-                "rclone.exe",
-                "README.html",
-                "README.txt",
-            )
-        ),
-    )
     path = Path(
         os.environ.get("BTCLONE_PREVIOUS_RCLONE_ZIP")
         or Path(__file__).resolve().parents[1] / "target/phase2-review/rclone.zip"
     )
     if not path.is_file():
         pytest.skip("Reviewed historical rclone 1.75.1 upgrade fixture is unavailable")
-    return artifact, path
+    return PREVIOUS_RCLONE, path
 
 
 @pytest.fixture

@@ -1,6 +1,5 @@
-"""Legacy installation metadata and developer-only reviewed fixture contracts."""
+"""Legacy installation metadata retained for existing-path discovery."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -26,26 +25,6 @@ class Stage(StrEnum):
 
 
 @dataclass(frozen=True)
-class Artifact:
-    dependency: Dependency
-    version: str
-    url: str
-    sha256: str
-    size: int
-    archive_members: tuple[str, ...] = ()
-    publisher: str = ""
-    certificate_sha256: str = ""
-
-
-@dataclass(frozen=True)
-class Progress:
-    dependency: Dependency
-    stage: Stage
-    completed_bytes: int | None = None
-    total_bytes: int | None = None
-
-
-@dataclass(frozen=True)
 class InstallRecord:
     dependency: Dependency
     version: str
@@ -67,9 +46,6 @@ class InstallRun:
     candidate: str = ""
     boot: str = ""
     executable_sha256: str = ""
-
-
-ProgressSink = Callable[[Progress], None]
 
 
 class InstallationRepository(Protocol):

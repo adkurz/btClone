@@ -27,8 +27,10 @@ Phase 10 controlled-fixture baseline**. It does not identify the first upstream 
 these APIs or impose a numeric runtime cutoff. Versions below, above or absent
 from the registry still require the existing executable/operation checks. A
 tested version never bypasses those checks. No selected executable is silently
-replaced, updated or downgraded. Installation artifacts and their authenticity
-remain separately reviewed in `resources/dependency_sources.json`.
+replaced, updated or downgraded. Historical installer artifact reviews retain
+their dated evidence. The older-rclone test ZIP has separate pinned metadata
+in `tests/rclone_archive.py`; it is not an application resource or installation
+offer. See [current fixture prerequisites](../docs/TESTING.md#real-integration-and-packaging).
 
 The version returned by the real executable is authoritative. The Phase 3 host's
 installation directory contains `1.75.1` in its name, but the final process and

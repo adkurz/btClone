@@ -186,17 +186,23 @@ A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.
 
-Some real regressions need reviewed cached rclone ZIP/WinFsp MSI fixtures.
-The developer-only `verify_dependency_sources.py --download-dir <new-directory>`
-prepares those fixtures without installing dependencies. `BTCLONE_REVIEW_DIR`
-selects the cache; the default is
-`target/dependency-review-<rclone-version>-<winfsp-version>`. The separate older
-rclone ZIP for retained-write upgrade tests is selected with
-`BTCLONE_PREVIOUS_RCLONE_ZIP` or `target/phase2-review/rclone.zip`.
-Absent fixtures skip affected tests and must be recorded. See
-[fixture procedure and dated evidence](archive/TESTING_THROUGH_2026-11-04.md#phase-2-dependency-verification).
-Historical installer/UAC/driver-maintenance requirements are outside current
-product scope; current detection, selection and real mounts still need evidence.
+Retained-write upgrade regressions need an externally obtained reviewed rclone
+**1.75.1 Windows amd64 ZIP**, in addition to the currently installed rclone and
+WinFsp. Obtain the archive from the official
+[versioned rclone source](https://downloads.rclone.org/v1.75.1/rclone-v1.75.1-windows-amd64.zip)
+and select its absolute path with `BTCLONE_PREVIOUS_RCLONE_ZIP`, or keep the
+existing `target/phase2-review/rclone.zip` cache. The test-only validator in
+`tests/rclone_archive.py` checks the retained review's exact **31,488,864 bytes**,
+SHA-256 `200eb602c126d82aa38b51e0f6b9ae837473ff99b51278d3f6f837574c494d6e`
+and complete safe ZIP layout before extracting to disposable test directories.
+It does not install or replace normal dependencies. An absent archive skips
+the affected regressions; wrong bytes fail instead of being accepted.
+
+The obsolete downloader, source manifest, WinFsp MSI fixtures and trust helpers
+have been removed. Old caches/evidence remain untouched; `BTCLONE_REVIEW_DIR`
+is no longer used. Historical installer/UAC/driver-maintenance procedures remain
+dated evidence, outside current product scope. Current detection, selection and
+real mounts still need evidence.
 
 ## Manual checks and recording results
 

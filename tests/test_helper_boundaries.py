@@ -1,4 +1,4 @@
-"""Password-helper dispatch and developer-only read-only trust verification."""
+"""Production helper dispatch and complete bounded private-pipe delivery."""
 
 import ctypes as c
 from ctypes import wintypes as w
@@ -6,36 +6,8 @@ from ctypes import wintypes as w
 import pytest
 from native_faults import library
 
-from btclone import main, trust_helper
-
-
-@pytest.mark.parametrize("fault", ["verify", "write", "short", "success"])
-def test_trust_helper_redacted_failure_and_complete_pipe_delivery(monkeypatch, fault):
-    writes = []
-
-    def verify(path):
-        if fault == "verify":
-            raise RuntimeError("private diagnostic must not escape")
-        return {
-            "status": 0,
-            "publisher": "test publisher",
-            "certificate_sha256": "approved",
-        }
-
-    def write(handle, pointer, size, count, overlapped):
-        writes.append(c.string_at(pointer, size))
-        c.cast(count, c.POINTER(w.DWORD)).contents.value = size - (fault == "short")
-        return fault != "write"
-
-    kernel = library(GetStdHandle=lambda *args: 1, WriteFile=write)
-    monkeypatch.setattr(trust_helper, "verify_signature", verify)
-    monkeypatch.setattr(trust_helper.ctypes, "WinDLL", lambda *args, **kwargs: kernel)
-    assert trust_helper.main("C:/fixture.msi") == (
-        1 if fault in {"write", "short"} else 0
-    )
-    assert b"private" not in writes[0]
-    if fault == "verify":
-        assert b'"status": -1' in writes[0]
+from btclone import main
+from btclone.infrastructure import helper_output
 
 
 @pytest.mark.parametrize(
@@ -75,34 +47,6 @@ def test_entrypoint_helper_dispatch_never_creates_widgets(
     )
 
 
-def test_source_trust_helper_entrypoint_writes_only_pipe_result(monkeypatch):
-    import runpy
-    import sys
-
-    from btclone.infrastructure import windows_trust
-
-    writes = []
-
-    def write(handle, pointer, size, count, overlapped):
-        writes.append(c.string_at(pointer, size))
-        c.cast(count, c.POINTER(w.DWORD)).contents.value = size
-        return True
-
-    kernel = library(GetStdHandle=lambda *args: 1, WriteFile=write)
-    monkeypatch.setattr(
-        windows_trust,
-        "verify_signature",
-        lambda path: {"status": -1, "publisher": "", "certificate_sha256": ""},
-    )
-    monkeypatch.setattr(c, "WinDLL", lambda *args, **kwargs: kernel)
-    monkeypatch.setattr("sys.argv", ["trust_helper", "C:/fixture/not-executed.msi"])
-    monkeypatch.delitem(sys.modules, "btclone.trust_helper")
-    with pytest.raises(SystemExit) as result:
-        runpy.run_module("btclone.trust_helper", run_name="__main__")
-    assert result.value.code == 0
-    assert b'"status": -1' in writes[0]
-
-
 @pytest.mark.parametrize(
     "flag,args",
     [
@@ -118,3 +62,25 @@ def test_removed_installer_flags_fail_before_application_start(monkeypatch, flag
     with pytest.raises(SystemExit) as failure:
         main.main()
     assert failure.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "fault", ["oversize", "failed_write", "short_write", "success"]
+)
+def test_helper_pipe_output_requires_complete_bounded_write(monkeypatch, fault):
+    writes = []
+
+    def write(handle, pointer, size, count, overlapped):
+        writes.append(c.string_at(pointer, size))
+        c.cast(count, c.POINTER(w.DWORD)).contents.value = size - (
+            fault == "short_write"
+        )
+        return fault != "failed_write"
+
+    kernel = library(GetStdHandle=lambda *args: 1, WriteFile=write)
+    monkeypatch.setattr(helper_output.c, "WinDLL", lambda *args, **kwargs: kernel)
+    result = helper_output.write_result(
+        {"issue": "x" * 2048} if fault == "oversize" else {"code": 0}
+    )
+    assert result == (0 if fault == "success" else 1)
+    assert bool(writes) == (fault != "oversize")

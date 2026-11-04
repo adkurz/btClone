@@ -704,7 +704,6 @@ btClone/
       shortcuts.py
       tray.py
     resources/
-      dependency_sources.json
       locale/
         btclone.pot
         de/LC_MESSAGES/btclone.po

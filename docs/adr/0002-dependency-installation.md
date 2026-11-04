@@ -34,8 +34,16 @@ after completion while focus remains in that dialog. EN/DE guidance describes
 the explicit Use selected rclone step. Search still uses the process's inherited
 PATH and never modifies system or user environment settings.
 
-Reviewed download/hash/archive/trust utilities retained for developer fixtures
-are not product installation paths and are absent from the portable runtime.
+The 2026-11-04 cleanup removes the obsolete developer downloader, artifact
+manifest and MSI/WinTrust/helper chain, including their exclusive tests. Only
+the reviewed older-rclone ZIP validator is needed by real retained-write
+upgrade regressions; it lives in `tests/rclone_archive.py`, outside the
+application package. Its pinned size/hash, bounded complete-layout validation,
+cancellation and exclusive extraction remain tested. Dependencies and test
+archives are obtained externally; the repository has no dependency downloader.
+Legacy installation metadata/read-only discovery and shared held-file/pipe
+adapters remain unchanged.
+
 Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md
 keeps its date and original scope. Installer/UAC/reboot acceptance is no longer
 required by this product; current discovery/selection, packaged keyboard/NVDA,

@@ -19,8 +19,6 @@ def test_real_entrypoint_without_rclone_and_without_keyring(workspace, language)
                 "-c",
                 "from btclone.main import main; import sys; "
                 "result=main(); assert not any(m.startswith('keyring') for m in sys.modules); "
-                "assert not {'btclone.infrastructure.download', 'btclone.infrastructure.manifest', "
-                "'btclone.infrastructure.installer_trust', 'btclone.trust_helper'} & sys.modules.keys(); "
                 "raise SystemExit(result)",
                 "--state-dir",
                 str(workspace),

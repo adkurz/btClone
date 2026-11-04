@@ -18,6 +18,7 @@ The existing phase-specific validation reports remain at their original paths.
 
 ## Dated reports
 
+- [2026-11-04: Installer tooling cleanup](2026-11-04-installer-tooling-cleanup.md)
 - [2026-11-04: Documentation reorganization](2026-11-04-documentation-reorganization.md)
 
 ## Recording new evidence

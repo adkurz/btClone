@@ -1,12 +1,12 @@
 """Real retained writes survive manager and external namespace/backend changes."""
 
-import hashlib
 import shutil
 import time
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from rclone_archive import extract_rclone
 from test_mount_restart import reconstructed
 from test_phase5_remotes import ready
 
@@ -20,7 +20,6 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Issue, OperationError, State
 from btclone.domain.mounts import MountProfile, MountState, VfsSettings
-from btclone.infrastructure.archives import extract_rclone
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.paths import prepare_directory
@@ -179,8 +178,6 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
     current = config.executable
     artifact, reviewed_rclone = reviewed_previous_rclone
     assert artifact.version == "1.75.1"
-    with reviewed_rclone.open("rb") as stream:
-        assert hashlib.file_digest(stream, "sha256").hexdigest() == artifact.sha256
     selected = root / "selected-rclone"
     prepare_directory(selected)
     extract_rclone(artifact, reviewed_rclone, selected, config.cancel)

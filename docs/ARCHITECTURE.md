@@ -72,11 +72,14 @@ Missing WinFsp blocks mounts; it does not block configuration or non-mount
 transfers. The application stays unelevated and does not download, install,
 update, repair or roll back dependencies.
 
-`domain/installation.py` retains legacy metadata and developer-fixture contracts.
+`domain/installation.py` retains legacy metadata for existing-path discovery.
 `installation_store.py` opens an existing journal read-only for discovery hints;
 fresh startup creates no journal, resumes no installer work and preserves old
-binaries, staging and evidence. Reviewed download/archive/trust helpers serve
-developer fixtures only and are excluded from the portable runtime. See
+binaries, staging and evidence. The application package contains no dependency
+downloader, source manifest, ZIP extractor or MSI trust helper. The reviewed
+rclone ZIP validator in `tests/rclone_archive.py` serves only disposable
+retained-write upgrade tests and is absent from the wheel and portable runtime.
+See
 [ADR 0002](adr/0002-dependency-installation.md); the dated
 [Phase 2 evidence](PHASE2_VALIDATION.md) describes the earlier scope.
 

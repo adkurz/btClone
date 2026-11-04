@@ -65,14 +65,6 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--exclude-module=keyring.backends.kwallet",
         "--exclude-module=keyring.backends.libsecret",
         "--exclude-module=keyring.backends.SecretService",
-        # Reviewed artifact tooling is for local fixtures only. The application
-        # detects/selects existing dependencies and never downloads or installs.
-        "--exclude-module=btclone.infrastructure.download",
-        "--exclude-module=btclone.infrastructure.archives",
-        "--exclude-module=btclone.infrastructure.manifest",
-        "--exclude-module=btclone.infrastructure.installer_trust",
-        "--exclude-module=btclone.infrastructure.windows_trust",
-        "--exclude-module=btclone.trust_helper",
         "--collect-data=babel",
         "--collect-data=wx",
         "--collect-data=tzdata",
