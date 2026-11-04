@@ -88,7 +88,7 @@ def main() -> int:
         # Existing records remain discovery hints only. Never create a new
         # installation journal or resume an old installer operation at startup.
         installations = (
-            InstallationStore(directory, read_only=True)
+            InstallationStore(directory)
             if (directory / "dependency-installations.sqlite3").exists()
             else None
         )

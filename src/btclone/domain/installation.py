@@ -10,20 +10,6 @@ class Dependency(StrEnum):
     WINFSP = "winfsp"
 
 
-class Stage(StrEnum):
-    CHECKING = "checking"
-    DOWNLOADING = "downloading"
-    VERIFYING = "verifying"
-    EXTRACTING = "extracting"
-    INSTALLING = "installing"
-    CANCELLING = "cancelling"
-    CANCELLED = "cancelled"
-    RESTART_REQUIRED = "restart_required"
-    READY = "ready"
-    FAILED = "failed"
-    UNKNOWN = "unknown"
-
-
 @dataclass(frozen=True)
 class InstallRecord:
     dependency: Dependency
@@ -32,20 +18,6 @@ class InstallRecord:
     ownership: str
     artifact_sha256: str
     restart_boot: str = ""
-
-
-@dataclass(frozen=True)
-class InstallRun:
-    id: str
-    dependency: Dependency
-    stage: Stage
-    directory: str
-    destination: str
-    pid: int = 0
-    process_created: str = ""
-    candidate: str = ""
-    boot: str = ""
-    executable_sha256: str = ""
 
 
 class InstallationRepository(Protocol):

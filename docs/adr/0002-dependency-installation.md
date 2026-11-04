@@ -44,6 +44,16 @@ archives are obtained externally; the repository has no dependency downloader.
 Legacy installation metadata/read-only discovery and shared held-file/pipe
 adapters remain unchanged.
 
+The focused journal cleanup on 2026-11-04 makes `InstallationStore` an
+unconditionally read-only discovery adapter. SQLite uses `mode=ro` and
+`query_only`; the adapter cannot create a journal, write records or interpret,
+resume, complete or prune old installer runs. Remove the writable mode and
+production run/stage models. Disposable historical databases are constructed
+directly by `tests/legacy_installation_helpers.py`. Keep existing schema/identity,
+size, record-count, field and unsafe-leaf checks; existing journals, staging,
+executables and preferences are preserved. See the
+[focused verification](../archive/2026-11-04-readonly-installation-journal.md).
+
 Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md
 keeps its date and original scope. Installer/UAC/reboot acceptance is no longer
 required by this product; current discovery/selection, packaged keyboard/NVDA,

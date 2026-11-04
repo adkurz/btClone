@@ -73,8 +73,10 @@ transfers. The application stays unelevated and does not download, install,
 update, repair or roll back dependencies.
 
 `domain/installation.py` retains legacy metadata for existing-path discovery.
-`installation_store.py` opens an existing journal read-only for discovery hints;
-fresh startup creates no journal, resumes no installer work and preserves old
+`installation_store.py` opens an existing journal read-only for discovery hints.
+It has no writable mode, run-management API or production installer-run model.
+Only test helpers create historical journal fixtures directly through SQLite.
+Fresh startup creates no journal, resumes no installer work and preserves old
 binaries, staging and evidence. The application package contains no dependency
 downloader, source manifest, ZIP extractor or MSI trust helper. The reviewed
 rclone ZIP validator in `tests/rclone_archive.py` serves only disposable

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-04 — Make legacy installation journals read-only throughout
+
+- Remove journal creation, writable connections, installer-run parsing/writes,
+  completion/pruning and unused run/stage models from production. Keep bounded
+  existing-record discovery through SQLite read-only connections and query-only
+  enforcement, including identity/schema, unsafe-leaf and malformed-data checks.
+- Build historical journal fixtures directly in the test suite. Retain real
+  discovery and native startup regressions for preservation of unknown runs,
+  staging, executable and preference bytes; cover rejected writes and absent,
+  empty, foreign, damaged and oversized journals.
+- UI, credential policy and English/German runtime messages are unchanged.
+- The locked quick gate passed 2,520 tests and 85 selected cases (overlapping
+  fast cases); eight privileged symlink cases were skipped. Static, catalog and
+  security checks passed. See
+  [verification and scope](docs/archive/2026-11-04-readonly-installation-journal.md).
+
 ## 2026-11-04 — Remove obsolete dependency download and MSI verification tooling
 
 - Remove the developer-only downloader, dependency artifact manifest, ZIP

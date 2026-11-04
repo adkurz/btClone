@@ -113,20 +113,16 @@ def test_second_production_instance_activates_first(workspace):
 def test_entrypoint_preserves_legacy_unknown_installation_without_resuming(
     workspace, language
 ):
-    from dataclasses import replace
-    from pathlib import Path
+    from legacy_installation_helpers import create_legacy_journal
 
-    from test_install_journal import setup
-
-    from btclone.domain.installation import Stage
-
-    store, _, run = setup(workspace)
-    store.save_run(replace(run, stage=Stage.UNKNOWN))
-    marker = Path(run.directory) / "retained-evidence"
+    path = create_legacy_journal(workspace, run_payload='{"stage":"unknown"}')
+    staging = workspace / "legacy-staging"
+    staging.mkdir()
+    marker = staging / "retained-evidence"
     marker.write_bytes(b"old installer staging")
     maintenance = workspace / "maintenance.sqlite3"
     maintenance.write_bytes(b"historical maintenance evidence")
-    before = store.path.read_bytes()
+    before = path.read_bytes()
     subprocess.run(
         [
             sys.executable,
@@ -143,10 +139,9 @@ def test_entrypoint_preserves_legacy_unknown_installation_without_resuming(
         check=True,
         timeout=20,
     )
-    assert store.path.read_bytes() == before
+    assert path.read_bytes() == before
     assert marker.read_bytes() == b"old installer staging"
     assert maintenance.read_bytes() == b"historical maintenance evidence"
-    assert store.runs()[0].stage == Stage.UNKNOWN
     records = [
         json.loads(line)
         for line in (workspace / "activity.jsonl")

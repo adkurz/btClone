@@ -3,8 +3,7 @@
 import json
 import sqlite3
 from contextlib import closing
-from dataclasses import asdict, replace
-from pathlib import Path
+from dataclasses import asdict
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -12,8 +11,8 @@ import pytest
 import pywintypes
 import win32con
 import win32security
+from legacy_installation_helpers import create_legacy_journal
 from native_faults import library
-from test_install_journal import setup
 
 from btclone.domain.installation import Dependency, InstallRecord
 from btclone.domain.models import Issue, OperationError
@@ -209,77 +208,63 @@ def test_oversized_settings_and_failed_write_are_safe_storage_errors(
 
 
 @pytest.mark.parametrize(
-    "table,field,value",
+    "field,value",
     [
-        ("records", "version", 1),
-        ("records", "version", "x" * 32769),
-        ("runs", "pid", True),
-        ("runs", "pid", -1),
-        ("runs", "boot", 12),
+        ("version", 1),
+        ("version", "x" * 32769),
+        ("dependency", "unknown"),
+        ("unexpected_field", "unused"),
     ],
     ids=[
         "wrong-type",
         "oversized-value",
-        "boolean-pid",
-        "negative-pid",
-        "wrong-boot-type",
+        "unknown-dependency",
+        "unknown-field",
     ],
 )
-def test_invalid_install_metadata_is_not_recovery_authority(
-    workspace, table, field, value
-):
-    store, files, run = setup(workspace)
-    payload = (
-        asdict(run)
-        if table == "runs"
-        else asdict(
-            InstallRecord(
-                Dependency.RCLONE, "1.75.1", run.destination, "external", "a" * 64
-            )
+def test_invalid_install_metadata_is_not_recovery_authority(workspace, field, value):
+    path = create_legacy_journal(workspace)
+    store = InstallationStore(workspace)
+    payload = asdict(
+        InstallRecord(
+            Dependency.RCLONE,
+            "1.75.1",
+            str(workspace / "rclone.exe"),
+            "external",
+            "a" * 64,
         )
     )
     payload[field] = value
-    with store.connection() as connection:
-        if table == "runs":
-            connection.execute("UPDATE runs SET payload=?", (json.dumps(payload),))
-        else:
-            connection.execute(
-                "INSERT INTO records VALUES('rclone',?)", (json.dumps(payload),)
-            )
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute(
+            "INSERT INTO records VALUES('rclone',?)", (json.dumps(payload),)
+        )
     before = store.path.read_bytes()
-    assert_storage_error(store.runs if table == "runs" else store.records)
+    assert_storage_error(store.records)
     assert store.path.read_bytes() == before
-    assert Path(run.directory).is_dir()
 
 
-def test_install_metadata_bounds_and_cross_dependency_commit_are_atomic(workspace):
-    store, _, run = setup(workspace)
-    wrong = InstallRecord(
-        Dependency.WINFSP, "2.1.25156", run.destination, "shared", "a" * 64
-    )
-    assert_storage_error(lambda: store.finish(run, wrong))
-    assert store.records() == () and store.runs() == (run,)
+def test_install_metadata_record_bound_preserves_excess_rows(workspace):
+    path = create_legacy_journal(workspace)
+    store = InstallationStore(workspace)
     record = InstallRecord(
-        Dependency.RCLONE, "1.75.1", run.destination, "external", "a" * 64
+        Dependency.RCLONE, "1.75.1", str(workspace / "rclone.exe"), "external", "a" * 64
     )
-    with store.connection() as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         for index in range(3):
             connection.execute(
                 "INSERT INTO records VALUES(?,?)",
                 (str(index), json.dumps(asdict(record))),
             )
-        for _ in range(16):
-            other = replace(run, id=str(uuid4()))
-            connection.execute(
-                "INSERT INTO runs VALUES(?,?,0)", (other.id, json.dumps(asdict(other)))
-            )
+    before = path.read_bytes()
     assert_storage_error(store.records)
-    assert_storage_error(store.runs)
+    assert path.read_bytes() == before
 
 
 def test_foreign_and_oversized_install_journal_are_preserved(workspace):
+    path = create_legacy_journal(workspace)
     store = InstallationStore(workspace)
-    with store.connection() as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA user_version=99")
     before = store.path.read_bytes()
     assert_storage_error(lambda: InstallationStore(workspace))

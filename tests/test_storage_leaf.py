@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import win32con
+from legacy_installation_helpers import create_legacy_journal
 from transfer_link_helpers import junction
 
 from btclone.domain.models import Issue, OperationError
@@ -120,6 +121,8 @@ def test_metadata_failure_is_not_absence(workspace, monkeypatch, suffix, error):
 def test_all_stores_refuse_junction_leaves_before_sqlite_open(
     workspace, monkeypatch, store_type, suffix, dangling
 ):
+    if store_type is InstallationStore:
+        create_legacy_journal(workspace)
     store = store_type(workspace)
     before = store.path.read_bytes()
     leaf = Path(str(store.path) + suffix)

@@ -40,6 +40,11 @@ from package, live-account, Windows login, clean-machine and manual
 keyboard/screen-reader results. Existing acceptance does not turn an unrun
 scenario into a passed check.
 
+Legacy dependency-journal discovery is read-only throughout the adapter. It
+retains existing path hints and data without a journal writer or installer-run
+management API; fixture creation lives only in tests. See the
+[focused cleanup and verification](archive/2026-11-04-readonly-installation-journal.md).
+
 The [implementation plan](IMPLEMENTATION_PLAN.md) retains the product scope;
 [ADRs](adr/README.md) record design decisions and [known limitations](KNOWN_LIMITATIONS.md)
 describe current restrictions. No application behavior, credential policy,
