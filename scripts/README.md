@@ -16,7 +16,7 @@
   95% per non-UI security/domain module and 85% overall after the fresh full
   pytest run; reject missing or invalid evidence without coverage exclusions.
 - `rclone_policy.py`: validate recorded per-version Phase 10 compatibility scope,
-  numeric proven baseline, pending acceptance and repository evidence references;
+  numeric proven baseline, phase decisions, separate release checks and repository evidence references;
   no dependency launch, installation or version-only authorization.
 - `translations.py`: extract/update/check/compile Babel resources. Automatically
   discover every `resources/locale/*/LC_MESSAGES/btclone.po`; check rejects drift,

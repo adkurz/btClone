@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-04 — Separate phase acceptance from build release acceptance
+
+- Record the user's Phase 10 acceptance with its date and evidence in compatibility
+  policy schema 3. Version-specific integration evidence no longer enforces a
+  fixed pending-acceptance sentence.
+- Validate pending and accepted phase decisions separately from the release
+  checklist, including an empty checklist. Accepted decisions require dated
+  evidence; source/protection, capability and evidence-path checks remain in place.
+- New build and portable manifests keep pending release acceptance even when the
+  phase is accepted. No existing artifact is rewritten or approved.
+- The locked quick gate passed 2,516 tests and all 71 selected policy/package
+  cases (overlapping selections), plus static, catalog and security checks.
+  Verification and scope: [dated report](docs/archive/2026-11-04-phase-build-acceptance.md).
+
 ## 2026-11-04 — Remove obsolete installation-journal compatibility
 
 - Remove the installation-journal adapter, domain models, fixture generator

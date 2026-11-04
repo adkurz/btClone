@@ -18,6 +18,7 @@ The existing phase-specific validation reports remain at their original paths.
 
 ## Dated reports
 
+- [2026-11-04: Phase and build acceptance](2026-11-04-phase-build-acceptance.md)
 - [2026-11-04: Remove installation compatibility](2026-11-04-remove-installation-compatibility.md)
 - [2026-11-04: Read-only installation journal](2026-11-04-readonly-installation-journal.md)
 - [2026-11-04: Installer tooling cleanup](2026-11-04-installer-tooling-cleanup.md)

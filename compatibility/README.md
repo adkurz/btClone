@@ -14,8 +14,28 @@ Phase 5 extends that historical baseline with real Crypt content, dependency
 transactions and controlled OAuth peers; see [Phase 5 evidence](../docs/PHASE5_VALIDATION.md).
 
 `rclone.json` is the versioned evidence registry for Windows amd64, not a bundled
-executable lock or permission to launch an arbitrary binary. Schema 2 distinguishes
+executable lock or permission to launch an arbitrary binary. Schema 3 distinguishes
 the globally recorded capability scope from each version's actual evidence.
+
+## Phase decisions and build release acceptance
+
+`phase_acceptance` records the project's phase decision independently of rclone
+versions: phase number, `pending` or `accepted` status and, for an accepted phase,
+the decision date and repository-relative evidence. Phase 10 was accepted by the
+user on 2026-11-04. A pending phase has no acceptance date or acceptance evidence.
+Per-version records retain their actual integration dates, capabilities and
+evidence; they do not declare phase or build acceptance.
+
+`release_checks_pending` records scenarios without established release evidence.
+It may be empty after those checks have been recorded. Neither an empty list nor
+an accepted phase approves a concrete build. New `build-manifest.json` and
+`release-manifest.json` files continue to record release acceptance as `pending`;
+the actual artifact needs its own checks and release decision. Historical policy
+snapshots and manifests remain unchanged. Schema 2 snapshots describe their dated
+scope; the current validator requires schema 3 for new policy checks and builds.
+
+See [project status](../docs/PHASE_STATUS.md) and
+[verification of this separation](../docs/archive/2026-11-04-phase-build-acceptance.md).
 
 | Actual version | Recorded integration scope | Evidence |
 |---|---|---|
@@ -60,7 +80,8 @@ uv run --locked python scripts/package.py --smoke --output-dir dist/compatibilit
 ```
 
 The policy validator checks schema/scope, contradictory capability sets, numeric
-baseline ordering, per-version source/protection evidence, pending acceptance and
+baseline ordering, per-version source/protection evidence, phase decisions,
+the independent release checklist and
 repository-relative evidence files. It checks the consistency of recorded claims;
 it does **not** execute the linked tests or infer that a file's existence proves
 acceptance. Real execution, actual versions and results must be recorded in the

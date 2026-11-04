@@ -31,10 +31,10 @@ PHASE10 = PHASE6 | {
 }
 
 
-def unique_strings(value: Any) -> set[str]:
+def unique_strings(value: Any, *, allow_empty: bool = False) -> set[str]:
     if (
         not isinstance(value, list)
-        or not value
+        or (not value and not allow_empty)
         or any(not isinstance(item, str) or not item.strip() for item in value)
     ):
         raise ValueError("Compatibility policy requires nonempty string lists")
@@ -47,6 +47,41 @@ def version_key(value: Any) -> tuple[int, ...]:
     if not isinstance(value, str) or not re.fullmatch(r"\d+\.\d+\.\d+", value):
         raise ValueError("Invalid recorded rclone version")
     return tuple(int(part) for part in value.split("."))
+
+
+def validate_evidence(value: Any, evidence_root: Path | None) -> None:
+    """Validate source references without treating file existence as test proof."""
+    for reference in unique_strings(value):
+        relative = PurePosixPath(reference)
+        if (
+            relative.is_absolute()
+            or ".." in relative.parts
+            or "\\" in reference
+            or ":" in reference
+        ):
+            raise ValueError("Evidence must be a repository-relative path")
+        if evidence_root is not None and not (evidence_root / reference).is_file():
+            raise ValueError(f"Missing compatibility evidence: {reference}")
+
+
+def validate_phase_acceptance(value: Any, evidence_root: Path | None) -> None:
+    """Record a phase decision independently of version evidence and builds."""
+    if (
+        not isinstance(value, dict)
+        or type(value.get("phase")) is not int
+        or not 1 <= value["phase"] <= 10
+        or value.get("status") not in ("pending", "accepted")
+    ):
+        raise ValueError("Invalid phase acceptance")
+    fields = {"phase", "status"}
+    if value["status"] == "accepted":
+        fields |= {"date", "evidence"}
+        if not isinstance(value.get("date"), str):
+            raise ValueError("Accepted phase requires a decision date")
+        date.fromisoformat(value["date"])
+        validate_evidence(value.get("evidence"), evidence_root)
+    if set(value) != fields:
+        raise ValueError("Invalid phase acceptance fields")
 
 
 def load_policy(
@@ -62,7 +97,7 @@ def load_policy(
     if (
         not isinstance(policy, dict)
         or type(policy.get("schema_version")) is not int
-        or policy.get("schema_version") != 2
+        or policy.get("schema_version") != 3
     ):
         raise ValueError("Unsupported compatibility policy schema")
     verified = unique_strings(policy.get("capabilities_verified"))
@@ -95,7 +130,8 @@ def load_policy(
     ):
         if not isinstance(policy.get(field), str) or not policy[field].strip():
             raise ValueError("Missing compatibility policy explanation")
-    unique_strings(policy.get("acceptance_pending"))
+    validate_phase_acceptance(policy.get("phase_acceptance"), evidence_root)
+    unique_strings(policy.get("release_checks_pending"), allow_empty=True)
     records = policy.get("tested_versions")
     if not isinstance(records, list) or not records:
         raise ValueError("Missing recorded version evidence")
@@ -118,17 +154,11 @@ def load_policy(
         if not capabilities <= verified:
             raise ValueError("Version claims an unverified capability")
         proven.update(capabilities)
-        for reference in unique_strings(record.get("evidence")):
-            relative = PurePosixPath(reference)
-            if (
-                relative.is_absolute()
-                or ".." in relative.parts
-                or "\\" in reference
-                or ":" in reference
-            ):
-                raise ValueError("Evidence must be a repository-relative path")
-            if evidence_root is not None and not (evidence_root / reference).is_file():
-                raise ValueError(f"Missing compatibility evidence: {reference}")
+        validate_evidence(record.get("evidence"), evidence_root)
+        if "acceptance" in record:
+            raise ValueError(
+                "Version evidence cannot declare phase or build acceptance"
+            )
         if capabilities == verified:
             if unique_strings(record.get("source_modes")) != {
                 "rclone_default",
@@ -139,11 +169,6 @@ def load_policy(
                 "encrypted",
             }:
                 raise ValueError("Incomplete source/protection evidence")
-            if (
-                record.get("acceptance")
-                != "Implementation complete — acceptance pending"
-            ):
-                raise ValueError("Manual acceptance must remain pending")
             full.append(key)
     if (
         proven != verified
@@ -156,6 +181,10 @@ def load_policy(
 
 if __name__ == "__main__":
     policy = load_policy(evidence_root=ROOT)
+    phase = policy["phase_acceptance"]
     print(
-        f"Rclone policy: {len(policy['tested_versions'])} versions, {len(policy['capabilities_verified'])} verified capability groups; manual acceptance pending"
+        f"Rclone policy: {len(policy['tested_versions'])} versions, "
+        f"{len(policy['capabilities_verified'])} verified capability groups; "
+        f"phase {phase['phase']}: {phase['status']}; "
+        f"release checks pending: {len(policy['release_checks_pending'])}"
     )

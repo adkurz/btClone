@@ -249,9 +249,13 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     (tmp_path / "compatibility/rclone.json").write_bytes(
         (Path(__file__).resolve().parents[1] / "compatibility/rclone.json").read_bytes()
     )
-    for record in json.loads(
+    recorded_policy = json.loads(
         (tmp_path / "compatibility/rclone.json").read_text(encoding="utf-8")
-    )["tested_versions"]:
+    )
+    for record in [
+        *recorded_policy["tested_versions"],
+        recorded_policy["phase_acceptance"],
+    ]:
         for reference in record["evidence"]:
             evidence = tmp_path / reference
             evidence.parent.mkdir(parents=True, exist_ok=True)
@@ -319,7 +323,11 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
     policy = root / "compatibility/rclone.json"
     policy.parent.mkdir()
     policy.write_bytes((artifact / "compatibility/rclone.json").read_bytes())
-    for record in json.loads(policy.read_text(encoding="utf-8"))["tested_versions"]:
+    recorded_policy = json.loads(policy.read_text(encoding="utf-8"))
+    for record in [
+        *recorded_policy["tested_versions"],
+        recorded_policy["phase_acceptance"],
+    ]:
         for reference in record["evidence"]:
             evidence = root / reference
             evidence.parent.mkdir(parents=True, exist_ok=True)
@@ -367,6 +375,8 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
         (directory / "release-manifest.json").read_text(encoding="utf-8")
     )
     assert build["application_version"] == "2.3.4rc2"
+    assert recorded_policy["phase_acceptance"]["status"] == "accepted"
+    assert build["release_acceptance"] == release["acceptance"] == "pending"
     assert build["release_target"] == release["release_target"] == "2.3"
     assert (output / "btClone-2.3.4rc2-windows-x64.zip").is_file()
     assert (directory / "PORTABLE_README.txt").read_text() == "Preserve documentation"

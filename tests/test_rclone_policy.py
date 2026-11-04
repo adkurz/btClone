@@ -39,6 +39,12 @@ def test_repository_evidence_and_phase_scope(policy_checker):
     assert "password_helper" in records["1.75.2"]["capabilities_verified"]
     assert "mounting" in recorded["capabilities_verified"]
     assert "mounting" not in recorded["capabilities_not_verified"]
+    assert recorded["phase_acceptance"] == {
+        "phase": 10,
+        "status": "accepted",
+        "date": "2026-11-04",
+        "evidence": ["docs/PHASE_STATUS.md"],
+    }
 
 
 @pytest.mark.parametrize(
@@ -51,7 +57,7 @@ def test_repository_evidence_and_phase_scope(policy_checker):
         "unproven_baseline",
         "duplicate_version",
         "missing_mode",
-        "accepted",
+        "legacy_version_acceptance",
         "bundled",
         "missing_date",
     ],
@@ -72,7 +78,7 @@ def test_contradictory_claims_are_rejected(policy_checker, policy, tmp_path, dam
         policy["tested_versions"].append(copy.deepcopy(record))
     elif damage == "missing_mode":
         record["protection_modes"].remove("plaintext")
-    elif damage == "accepted":
+    elif damage == "legacy_version_acceptance":
         record["acceptance"] = "Accepted"
     elif damage == "bundled":
         policy["bundled_executable"] = True
@@ -82,6 +88,7 @@ def test_contradictory_claims_are_rejected(policy_checker, policy, tmp_path, dam
         policy_checker.load_policy(write_policy(tmp_path, policy))
 
 
+@pytest.mark.parametrize("scope", ["version", "phase"])
 @pytest.mark.parametrize(
     "reference",
     [
@@ -92,11 +99,74 @@ def test_contradictory_claims_are_rejected(policy_checker, policy, tmp_path, dam
     ],
 )
 def test_missing_and_escaping_evidence_rejected(
-    policy_checker, policy, tmp_path, reference
+    policy_checker, policy, tmp_path, reference, scope
 ):
-    policy["tested_versions"][1]["evidence"] = [reference]
+    record = (
+        policy["tested_versions"][1]
+        if scope == "version"
+        else policy["phase_acceptance"]
+    )
+    record["evidence"] = [reference]
     with pytest.raises(ValueError):
         policy_checker.load_policy(write_policy(tmp_path, policy), evidence_root=ROOT)
+
+
+@pytest.mark.parametrize("status", ["pending", "accepted"])
+@pytest.mark.parametrize("release_checks", [[], ["Fresh beta artifact checks"]])
+def test_phase_decision_and_release_checklist_are_independent(
+    policy_checker, policy, tmp_path, status, release_checks
+):
+    if status == "pending":
+        policy["phase_acceptance"] = {"phase": 10, "status": status}
+    policy["release_checks_pending"] = release_checks
+    recorded = policy_checker.load_policy(
+        write_policy(tmp_path, policy), evidence_root=ROOT
+    )
+    assert recorded["phase_acceptance"]["status"] == status
+    assert recorded["release_checks_pending"] == release_checks
+    assert "acceptance" not in recorded["tested_versions"][1]
+
+
+@pytest.mark.parametrize(
+    "acceptance",
+    [
+        None,
+        {"phase": True, "status": "pending"},
+        {"phase": 0, "status": "pending"},
+        {"phase": 11, "status": "pending"},
+        {"phase": 10, "status": "unknown"},
+        {"phase": 10, "status": "accepted"},
+        {
+            "phase": 10,
+            "status": "accepted",
+            "date": 20261104,
+            "evidence": ["docs/PHASE_STATUS.md"],
+        },
+        {
+            "phase": 10,
+            "status": "accepted",
+            "date": "2026-02-30",
+            "evidence": ["docs/PHASE_STATUS.md"],
+        },
+        {"phase": 10, "status": "accepted", "date": "2026-11-04", "evidence": []},
+        {"phase": 10, "status": "pending", "date": "2026-11-04"},
+    ],
+)
+def test_invalid_or_unsubstantiated_phase_decisions_rejected(
+    policy_checker, policy, tmp_path, acceptance
+):
+    policy["phase_acceptance"] = acceptance
+    with pytest.raises(ValueError):
+        policy_checker.load_policy(write_policy(tmp_path, policy))
+
+
+@pytest.mark.parametrize("checklist", [None, "pending", [""], ["check", "check"]])
+def test_invalid_release_checklists_rejected(
+    policy_checker, policy, tmp_path, checklist
+):
+    policy["release_checks_pending"] = checklist
+    with pytest.raises(ValueError):
+        policy_checker.load_policy(write_policy(tmp_path, policy))
 
 
 def test_baseline_compares_numeric_versions_and_packaged_evidence_needs_no_checkout(

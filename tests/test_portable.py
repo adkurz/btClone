@@ -18,6 +18,7 @@ def test_portable_integrity_and_failure_preservation(tmp_path, monkeypatch):
     portable.seal(directory, release_target="2.3")
     original = (directory / "release-manifest.json").read_bytes()
     assert json.loads(original)["release_target"] == "2.3"
+    assert json.loads(original)["acceptance"] == "pending"
     with pytest.raises(FileExistsError):
         portable.seal(directory, release_target="2.3")
     assert (directory / "release-manifest.json").read_bytes() == original
