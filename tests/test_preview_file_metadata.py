@@ -102,3 +102,51 @@ def test_invalid_file_property_paths_are_refused(catalog, path):
         directory_report(
             catalog, TransferKind.COPY, {"skipped": "set metadata", "object": path}
         )
+
+
+@pytest.mark.parametrize(
+    "kind", [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
+)
+@pytest.mark.parametrize(
+    "operation", ["set directory modification time", "set directory metadata"]
+)
+@pytest.mark.parametrize("object_type", ["*local.Fs", "*crypt.Fs"])
+def test_filesystem_root_metadata_does_not_become_a_relative_file(
+    catalog, kind, operation, object_type
+):
+    directory_report(
+        catalog,
+        kind,
+        {
+            "skipped": operation,
+            "object": "Local file system at //?/C:/disposable/root",
+            "objectType": object_type,
+        },
+    )
+    catalog.finish(True, run(profile=replace(run().profile, kind=kind)))
+    page = catalog.page(PreviewQuery())
+    assert page.complete and not page.entries
+
+
+@pytest.mark.parametrize(
+    "operation,object_type",
+    [
+        ("set directory metadata", "*local.Directory"),
+        ("set directory modification time", "*local.Directory"),
+        ("make directory", "*local.Fs"),
+        ("remove directory", "*local.Fs"),
+    ],
+)
+def test_filesystem_type_never_bypasses_directory_action_path_validation(
+    catalog, operation, object_type
+):
+    with pytest.raises(ValueError):
+        directory_report(
+            catalog,
+            TransferKind.MOVE,
+            {
+                "skipped": operation,
+                "object": "../unrepresentable",
+                "objectType": object_type,
+            },
+        )

@@ -28,11 +28,11 @@ or correct access permissions. Source/destination/backup roots are checked again
 before launching rclone. Stop independent writers throughout the operation: these
 checks do not lock out another program that creates links during a running job.
 
-Known limitation: a Move preview can be refused when source files are already
-identical at the destination. The installed rclone can emit an error record for
-the skipped dry-run source deletion despite exit code zero. The application
-retains its conservative report-error guard and starts no move in that case.
-This limitation requires a separate correction; existing source files are preserved.
+Move previews include source removals for files already identical at the
+destination. Previewing preserves those files; only an explicitly confirmed
+Move removes the sources. Failed or ambiguous comparison/deletion reports still
+block approval or a successful result. Metadata updates to the filesystem root
+have no relative-path row; reported child-directory updates remain visible.
 
 WinFsp is not required for transfers. Existing mounts may keep running while
 profiles are saved and previews are prepared. After you confirm the transfer

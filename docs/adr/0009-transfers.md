@@ -161,8 +161,28 @@ comparison counters. Duplicate/ambiguous framing and unrepresentable control or
 format characters cannot authorize a start. Structured skipped directory actions
 provide explicit creation/removal/property evidence. Ancestor rows are only
 Contains changes groups, never inferred directory creation/deletion. Existing
-empty-directory behavior remains unchanged. The pre-existing identical-file Move
-report limitation below remains conservative and is not bypassed.
+empty-directory behavior remains unchanged. Filesystem-root property records
+identified by rclone's `objectType` ending in `.Fs` have no relative-path row;
+file/child-directory validation and directory creation/removal guards remain.
+
+Identical-file Move correction (2026-11-04): rclone 1.75.2 emits both `=` and `!`
+for an identical source, even when its removal succeeds or is skipped by dry-run.
+Its [checker](https://github.com/rclone/rclone/blob/v1.75.2/fs/sync/sync.go#L452-L455)
+passes `TransferError` to the report logger even for a nil deletion error. Resolve
+only exact one-match/one-error pairs after both pipes drain, with exit zero,
+explicit zero measured errors and no retained/truncated error diagnostics.
+Previews also require one structured skipped delete for that exact relative path;
+actual runs require sufficient measured deletions. Missing, duplicate, mismatched
+or otherwise unexplained errors remain blocking, as do failed/cancelled processes.
+The existing source-removal rows/counts, structured evidence checks and explicit
+start authority remain required.
+
+Correlate paths in a batched table within the existing private preview SQLite
+page/entry limits, separately from structured file evidence. Actual Move runs
+create the same temporary store only for correlation and remove it on completion;
+startup cleanup handles interrupted stores. No report paths enter durable history,
+Activity or diagnostics. No persistent configuration, metadata-schema or
+credential change is needed.
 
 Collection uses batches of 256, at most 1,000,000 distinct change/evidence records,
 256 MiB of database pages, 32 KiB UTF-8 paths and 256 levels. Fixed parameterized

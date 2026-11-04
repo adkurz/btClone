@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-04 — Fix identical-file Move previews and completion reporting
+
+- Reproduce rclone 1.75.2 emitting both a matching-file record and a report-error
+  record for successful or dry-run-skipped identical-source removals. Correlate
+  exact per-path pairs after both streams drain, retaining clean exit/zero-error
+  checks, structured skipped-delete evidence for previews and measured deletion
+  counts for actual runs. Genuine, missing, duplicate and ambiguous errors still fail.
+- Keep correlation in bounded private temporary SQLite storage, separate from
+  structured file evidence and durable history. Dispose actual-run stores on
+  completion; interrupted stores use the existing startup cleanup.
+- Exclude typed filesystem-root metadata records from relative preview rows;
+  retain child-directory changes and strict file/directory path validation.
+- Add real identical/mixed Move coverage in all six source/protection pairs,
+  explicit-consent/data-preservation checks and a Windows denied-delete regression,
+  plus negative, storage-fault and batch/entry-limit tests. Update the transfer
+  guide and ADR. Existing native localized workflows provide the review UI;
+  no runtime messages, credential policy or persistent metadata schema change.
+- The locked quick gate passed 2,530 tests and all 45 selected integration/native
+  cases, without skips, including native review in all six source/protection pairs.
+  Ruff lint/format, strict mypy (99 files), validation/compilation of 877 German
+  messages and Bandit (no medium/high findings) passed, as did `git diff --check`.
+  Evidence: `target/checks/9394dc5134114c9e8767614be76b1dae/`, including
+  `move-report-investigation.json` with reproduction and tested-source hashes.
+- Full coverage/dependency audit, package build/smoke, physical NVDA/JAWS and
+  live-account acceptance were not rerun. Phase 10 remains accepted; current
+  work is bug fixes and beta preparation, without new release acceptance.
+
 ## 2026-11-04 — Remove obsolete documentation
 
 - Delete 64 historical phase, audit, accessibility, validation and performance

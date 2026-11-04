@@ -16,10 +16,15 @@ from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 
 
-def file_report(catalog: PreviewCatalog, kind: TransferKind, line: bytes) -> None:
+def file_report(
+    catalog: PreviewCatalog, kind: TransferKind, line: bytes, *, preview: bool = True
+) -> None:
     """A comparison is not a deletion unless the operation actually deletes."""
     code = line[:2]
-    if code not in (b"+ ", b"* ", b"- ", b"= "):
+    if kind == TransferKind.MOVE and code in (b"= ", b"! "):
+        path = line[2:].removesuffix(b"\n").decode("utf-8", "strict")
+        catalog.move_report(path, "matched" if code == b"= " else "error")
+    if not preview or code not in (b"+ ", b"* ", b"- ", b"= "):
         return  # Error records retain only their counter/redacted diagnostics.
     path = line[2:].removesuffix(b"\n").decode("utf-8", "strict")
     if code in (b"+ ", b"* "):
@@ -73,6 +78,8 @@ def directory_report(
             else ""
         )
         catalog.file_evidence(path, size, purpose)
+        if kind == TransferKind.MOVE and operation == "delete":
+            catalog.move_report(path, "delete")
         if metadata:
             catalog.add(PreviewEntry(path, Side.DESTINATION, Action.METADATA))
         return
@@ -89,7 +96,13 @@ def directory_report(
     path = raw.get("object")
     if not isinstance(path, str):
         raise ValueError("Missing directory path")
-    if not path:  # Root metadata is not a relative-path item.
+    object_type = raw.get("objectType")
+    root_metadata = (
+        operation in {"set directory modification time", "set directory metadata"}
+        and isinstance(object_type, str)
+        and object_type.endswith(".Fs")
+    )
+    if not path or root_metadata:  # Filesystem-root metadata has no relative item path.
         return
     side = (
         Side.SOURCE

@@ -5,6 +5,7 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
+from typing import Literal
 from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
@@ -20,6 +21,7 @@ from btclone.domain.transfer_preview import (
 from btclone.domain.transfers import TransferKind, TransferRun
 from btclone.infrastructure.config_files import restricted, write_private
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.preview_move import MoveReports
 from btclone.infrastructure.preview_queries import COUNT, PAGES
 
 PAGE_SIZE = 256
@@ -64,6 +66,7 @@ class PreviewCatalog:
             self.db.execute("PRAGMA temp_store=MEMORY")
             self.db.execute("PRAGMA cache_size=-2048")
             self.db.execute("PRAGMA max_page_count=65536")  # 256 MiB at 4 KiB/pages.
+            self.move_reports = MoveReports(self.db)
             self.db.execute(
                 "CREATE TABLE changes (path TEXT, side TEXT, action TEXT, kind TEXT, "
                 "name TEXT, search TEXT, size INTEGER, PRIMARY KEY(path,side,action,kind)) WITHOUT ROWID"
@@ -171,10 +174,35 @@ class PreviewCatalog:
                 if len(self.pending_evidence) >= PAGE_SIZE:
                     self._flush()
 
+    def move_report(
+        self, path: str, kind: Literal["matched", "error", "delete"]
+    ) -> None:
+        """Keep Move report correlation separate from structured file evidence."""
+        with self.lock:
+            if self.finalized or self.closed:
+                raise OperationError(Issue.TRANSFER_REVIEW)
+            if not self.failed:
+                self.move_reports.record(path, kind)
+                if len(self.move_reports.pending) >= PAGE_SIZE:
+                    self._flush()
+
+    def explained_move_errors(self, *, preview: bool = True) -> int:
+        """Resolve the synthetic dry-run records only after both streams drain."""
+        with self.lock:
+            if self.failed or self.finalized or self.closed:
+                raise OperationError(Issue.TRANSFER_REVIEW)
+            self._flush()
+            try:
+                return self.move_reports.explained_errors(self.db, preview=preview)
+            except sqlite3.Error as exc:
+                self.failed = True
+                raise OperationError(Issue.STATE_STORAGE) from exc
+
     def _flush(self) -> None:
         before = self.db.total_changes
         previous = self.count
         previous_evidence = self.evidence_count
+        previous_move = self.move_reports.count
         try:
             self.db.executemany(
                 "INSERT OR IGNORE INTO changes VALUES (?,?,?,?,?,?,?)", self.pending
@@ -205,7 +233,11 @@ class PreviewCatalog:
             )
             self.pending.clear()
             self.pending_evidence.clear()
-            if max(self.count, self.evidence_count) > MAX_ENTRIES:
+            self.move_reports.flush(self.db)
+            if (
+                max(self.count, self.evidence_count, self.move_reports.count)
+                > MAX_ENTRIES
+            ):
                 raise OperationError(Issue.OUTPUT_LIMIT)
             self.db.commit()
         except (sqlite3.Error, OperationError) as exc:
@@ -214,6 +246,8 @@ class PreviewCatalog:
             self.db.rollback()
             self.count = previous
             self.evidence_count = previous_evidence
+            self.move_reports.count = previous_move
+            self.move_reports.pending.clear()
             self.failed = True
             raise OperationError(Issue.OUTPUT_LIMIT) from exc
 
@@ -225,6 +259,7 @@ class PreviewCatalog:
                 if self.failed:
                     self.pending.clear()
                     self.pending_evidence.clear()
+                    self.move_reports.pending.clear()
                 else:
                     self._flush()
                     self.db.execute(

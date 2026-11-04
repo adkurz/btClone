@@ -109,7 +109,7 @@ class TransferProcess:
                 != self.context.binding.observation
             ):
                 raise OperationError(Issue.CONFIG_CONFLICT)
-            if self.run.preview:
+            if self.run.preview or self.run.profile.kind == TransferKind.MOVE:
                 self.catalog = (
                     BisyncPreview(self.run.run_id)
                     if self.run.profile.kind == TransferKind.BISYNC
@@ -228,7 +228,12 @@ class TransferProcess:
                 )
                 if isinstance(self.catalog, PreviewCatalog):
                     try:
-                        file_report(self.catalog, self.run.profile.kind, line)
+                        file_report(
+                            self.catalog,
+                            self.run.profile.kind,
+                            line,
+                            preview=self.run.preview,
+                        )
                     except ValueError, OperationError:
                         self.catalog.failed = True
                         self.issue = Issue.OUTPUT_LIMIT
@@ -252,7 +257,7 @@ class TransferProcess:
                 entry = cast(dict[str, Any], raw)
                 if isinstance(self.catalog, BisyncPreview):
                     self.catalog.add(entry)
-                elif self.catalog:
+                elif self.catalog and self.run.preview:
                     try:
                         directory_report(self.catalog, self.run.profile.kind, entry)
                     except ValueError, OperationError:
@@ -287,6 +292,49 @@ class TransferProcess:
             if self.tree:
                 self.tree.close()
 
+    def _finish_catalog(self, code: int) -> None:
+        """Finalize only drained evidence; keep real and ambiguous errors blocking."""
+        if self.catalog is None or self.catalog.finalized:
+            return
+        clean_exit = code == 0 and self.issue == Issue.NONE and not self.cancelled
+        try:
+            if (
+                clean_exit
+                and self.run.profile.kind == TransferKind.MOVE
+                and isinstance(self.catalog, PreviewCatalog)
+                and self.run.report_errors
+                and self.run.metrics.errors == 0
+                and not self.run.diagnostics
+                and not self.run.diagnostics_truncated
+            ):
+                explained = self.catalog.explained_move_errors(preview=self.run.preview)
+                if not self.run.preview and (
+                    self.run.metrics.deletes is None
+                    or explained > self.run.metrics.deletes
+                ):
+                    explained = 0
+                if explained > self.run.report_errors:
+                    raise OperationError(Issue.OUTPUT_LIMIT)
+                self.run = replace(
+                    self.run, report_errors=self.run.report_errors - explained
+                )
+        except OperationError as exc:
+            self.issue = exc.issue
+        try:
+            self.catalog.finish(
+                clean_exit
+                and self.issue == Issue.NONE
+                and not self.run.report_errors
+                and not self.run.metrics.errors,
+                self.run if self.run.preview else None,
+            )
+        except OperationError as exc:
+            self.issue = exc.issue
+        finally:
+            if not self.run.preview:
+                self.catalog.close()
+                self.catalog = None
+
     def inspect(self) -> TransferRun:
         process = self.process
         if process is None:
@@ -313,18 +361,7 @@ class TransferProcess:
             if stream:
                 stream.close()
         with self.lock:
-            if self.catalog and not self.catalog.finalized:
-                try:
-                    self.catalog.finish(
-                        code == 0
-                        and self.issue == Issue.NONE
-                        and not self.cancelled
-                        and not self.run.report_errors
-                        and not self.run.metrics.errors,
-                        self.run,
-                    )
-                except OperationError as exc:
-                    self.issue = exc.issue
+            self._finish_catalog(code)
             issue = self.issue
             if self.cancelled:
                 state, issue = TransferState.CANCELLED, Issue.CANCELLED
