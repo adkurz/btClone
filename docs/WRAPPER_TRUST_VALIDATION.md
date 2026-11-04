@@ -59,7 +59,7 @@ cloud account, external SSH command or global trust store is used.
 
 Ruff lint/format, Pyright (zero errors/warnings), Babel catalog validation and
 compilation (420 messages) passed. The focused command from
-[TESTING.md](TESTING.md#connection-test-dependency-and-trust-regression) passed
+[TESTING.md](archive/TESTING_THROUGH_2026-11-04.md#connection-test-dependency-and-trust-regression) passed
 **106 tests in 1,226.29s (20:26)**, including all 10 new real-rclone/SFTP tests
 and the added graph cases. Log: `target/wrapper-trust-focused.log`.
 `uv run --locked python scripts/check.py` passed (exit 0): **867 passed, one

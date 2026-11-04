@@ -162,7 +162,7 @@ Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.
 
 Manual packaged NVDA/JAWS, high-contrast/scaling and live cloud-account acceptance
-are separate from automated/native development tests. See [testing](TESTING.md#bisync).
+are separate from automated/native development tests. See [testing](archive/TESTING_THROUGH_2026-11-04.md#bisync).
 
 Upstream contracts: [Bisync manual](https://rclone.org/bisync/),
 [command options](https://rclone.org/commands/rclone_bisync/),

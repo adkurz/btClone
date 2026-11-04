@@ -3,7 +3,7 @@
 Date: 2026-11-01. The user authorized correcting code-review problem 5 after
 the obsolete-code cleanup. This is a behavior-preserving refactor, not a new
 phase or new runtime policy. Verification is recorded in
-[Testing](../TESTING.md#orchestration-complexity).
+[Testing](../archive/TESTING_THROUGH_2026-11-04.md#orchestration-complexity).
 
 The audit identified 18 production C901 diagnostics above 15, including nested
 worker functions. Keep the existing worker, modal ownership, workload guards,

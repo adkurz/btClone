@@ -475,7 +475,7 @@ translation is introduced. Direct use and safe disjoint sibling transfers remain
 supported; R1's descendant checks and independent-writer boundary remain intact.
 
 The R2 commands and regression matrix are documented in
-[Testing](TESTING.md#phase-9-transfers). The bounded quick command was:
+[Testing](archive/TESTING_THROUGH_2026-11-04.md#phase-9-transfers). The bounded quick command was:
 
 ```powershell
 uv run --locked python scripts/check.py --quick --tests tests/test_transfer_safety.py tests/test_transfer_local.py
@@ -528,7 +528,7 @@ are refused without changing settings. Existing localized errors and native focu
 behavior are reused. [ADR 0009](adr/0009-transfers.md) records budgets and the
 independent-writer boundary; this is not a universal namespace lock.
 
-Verification commands are in [Testing](TESTING.md#phase-9-transfers).
+Verification commands are in [Testing](archive/TESTING_THROUGH_2026-11-04.md#phase-9-transfers).
 The final command, after retaining the final config check following tree scanning,
 was:
 

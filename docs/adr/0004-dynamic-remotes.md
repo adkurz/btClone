@@ -11,7 +11,7 @@ their native dialog owner. Closing either dialog restores its previously focused
 control only while that control remains alive, visible and enabled. They do not
 focus a hidden Remotes list or change the selected notebook page. Native EN/DE
 keyboard regression evidence is recorded in
-[Testing](../TESTING.md#global-add-remote-focus-restoration) (2026-11-02).
+[Testing](../archive/TESTING_THROUGH_2026-11-04.md#global-add-remote-focus-restoration) (2026-11-02).
 
 Extend the existing authenticated loopback RC controller. Provider names/options
 come from the selected, held/hash-validated executable's `config/providers`.

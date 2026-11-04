@@ -61,7 +61,7 @@ Capacity exhaustion can still require evidence-led maintenance, but valid
 within-bound state remains readable and retained intent remains discoverable.
 Existing oversized, foreign or corrupt databases remain preserved and refused;
 this change neither raises their limit nor introduces automatic repair, a schema
-migration or history deletion. See [capacity verification](../TESTING.md#configuration-journal-capacity).
+migration or history deletion. See [capacity verification](../archive/TESTING_THROUGH_2026-11-04.md#configuration-journal-capacity).
 
 Plaintext never imports/probes keyring, generates an unlock password or invokes
 the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
@@ -94,7 +94,7 @@ installation is incomplete; the helper must fail closed. The packaged executable
 keeps its existing `--config-password` dispatch. Rclone's non-Python
 `RCLONE_PASSWORD_CHANGE` signal still selects the authorized generation. Tests
 exercise harmless shadow packages/modules and real RC/CLI reads and rotations
-across all source/protection pairs; see [verification](../TESTING.md#password-helper-import-isolation).
+across all source/protection pairs; see [verification](../archive/TESTING_THROUGH_2026-11-04.md#password-helper-import-isolation).
 
 Each RC controller uses OS-assigned loopback binding, a random 256-bit credential,
 restricted temporary htpasswd and authenticated JSON. No secret config dump is

@@ -23,7 +23,7 @@ configuration information. No persistence migration or new credential access is
 needed. English/German catalogs include the new labels and error guidance.
 
 Automated verification and separate manual/package checks are recorded in
-[Testing](TESTING.md#active-configuration-location--2026-11-04).
+[Testing](archive/TESTING_THROUGH_2026-11-04.md#active-configuration-location--2026-11-04).
 
 ## Dependency detection only (2026-10-27)
 
@@ -304,5 +304,5 @@ Detected WinFsp reads Installed/Installiert in summaries and details. This is
 installation presence only; actual mount readiness and failures remain governed
 by the existing checks. No configuration, credential or execution policy changes.
 This supersedes the historical static-text overview description below.
-See [focused verification](TESTING.md#selectable-overview-information); physical
+See [focused verification](archive/TESTING_THROUGH_2026-11-04.md#selectable-overview-information); physical
 NVDA/JAWS, scaling/high contrast and fresh packaging remain separate.

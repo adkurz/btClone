@@ -20,7 +20,7 @@ tests run in English only. Retain all configuration-source/protection and
 behavioral cases in English. Source-independent native UI mechanics may use
 representative plaintext/encrypted cases while baseline native mount/transfer
 workflows and source/protection safety integration tests retain all six pairs;
-see [the test scope](TESTING.md#representative-native-ui-matrices--2026-11-03).
+see [the current test scope](TESTING.md#test-scope).
 German catalog, translation, fallback and
 locale-formatting tests remain required. This supersedes earlier requirements
 for automated English/German native runs; dated evidence remains historical.
@@ -147,7 +147,7 @@ A smaller working application is acceptable between phases. An application that 
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
 | Packaging | PyInstaller **onedir directory** plus x64 portable ZIP for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
 
-**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update. See [the current dependency verification](TESTING.md#stable-dependency-refresh).
+**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Earlier dated validation reports describe their original runtime and do not establish acceptance of this update. See [the current dependency verification](archive/TESTING_THROUGH_2026-11-04.md#stable-dependency-refresh).
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 

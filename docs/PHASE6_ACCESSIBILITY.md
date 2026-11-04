@@ -7,7 +7,7 @@ Background namespace queries deliver persistent localized status on the GUI
 thread without moving focus. An occupied saved letter requires explicit
 selection; empty/failed checks block saving with an actionable EN/DE message.
 Automated native label, focus, mode, refresh, save and failure checks are recorded
-in [Testing](TESTING.md#free-drive-letter-selection). Physical NVDA/JAWS,
+in [Testing](archive/TESTING_THROUGH_2026-11-04.md#free-drive-letter-selection). Physical NVDA/JAWS,
 high-contrast/scaling and fresh packaged-build acceptance remain unrun for this
 control; the historical NVDA acceptance below does not cover it. Configurations,
 credential policy and secret handling are unchanged.

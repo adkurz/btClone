@@ -23,7 +23,7 @@ No commit/push/tag/release is created. [Design](adr/0010-scheduling-maintenance.
 
 The subsequent 2026-10-27 automatic-execution clarification supersedes the
 additions-only scheduling behavior in the historical evidence below. Current
-focused checks are recorded in [Testing](TESTING.md#unattended-schedule-execution).
+focused checks are recorded in [Testing](archive/TESTING_THROUGH_2026-11-04.md#unattended-schedule-execution).
 The full quality gate and packaged artifacts recorded here predate that change;
 they do not certify the revised scheduling behavior. The release procedure below
 has been updated to the new explicit unattended COPY/MOVE/SYNC consent.

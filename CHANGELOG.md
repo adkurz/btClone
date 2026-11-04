@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-04 — Separate current verification guidance from historical records
+
+- Reduce phase status to the accepted implementation scope and current bug-fix /
+  beta-preparation work. Replace the accumulated testing log with current locked
+  commands, source/protection and language policies, workflow selections and
+  package/manual verification boundaries.
+- Preserve both complete former documents as dated snapshots in `docs/archive/`,
+  rebase their relative links and redirect incoming historical section links.
+  Keep existing phase validation files and evidence references in place.
+- Record future results in separate dated reports linked from the changelog;
+  application behavior, tests, security/accessibility requirements and runtime
+  localization resources are unchanged.
+- The quick gate passed 2,556 tests and static/catalog/security checks; local
+  file/section links and complete snapshot preservation were verified. See
+  [results and scope](docs/archive/2026-11-04-documentation-reorganization.md).
+
 ## 2026-11-04 — Record Phase 10 acceptance and refresh current documentation
 
 - Record the user's Phase 10 acceptance and the current scope of general bug

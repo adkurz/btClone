@@ -23,7 +23,7 @@ corrections remain available through [phase status](docs/PHASE_STATUS.md) and
 The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
 schedules, preserving rclone behavior defaults with a separate one-time
 initialize/resync action. See the [Bisync safety and usage guide](docs/BISYNC.md)
-and [focused verification](docs/TESTING.md#bisync).
+and [focused verification](docs/archive/TESTING_THROUGH_2026-11-04.md#bisync).
 
 The product is **btClone**. Its Python distribution, module, source directory,
 gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
@@ -36,7 +36,7 @@ Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and
 The default development environment includes mypy for strict type checking of
 `domain`, `application` and `infrastructure`, targeting Python 3.15 on Windows
 with the local `typings` stubs. Run `uv run --locked mypy`; no JavaScript or
-Node.js runtime is needed. See [type-checking verification](docs/TESTING.md#mypy-migration--2026-11-03).
+Node.js runtime is needed. See [type-checking verification](docs/archive/TESTING_THROUGH_2026-11-04.md#mypy-migration--2026-11-03).
 Neither rclone nor WinFsp is bundled or installed by btClone. The application
 remains usable without them.
 

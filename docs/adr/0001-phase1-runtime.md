@@ -15,7 +15,7 @@ the user's runtime update request on 2026-10-15 and stable-dependency refresh
 on 2026-10-26. The latter advances the 3.15.0 pin to the 3.15.2 security release;
 wxPython 4.3.2 remains current. This supersedes the original
 CPython 3.14.7/wxPython 4.3.1 baseline; dated Phase 1 evidence remains historical.
-See [current dependency verification](../TESTING.md#stable-dependency-refresh).
+See [current dependency verification](../archive/TESTING_THROUGH_2026-11-04.md#stable-dependency-refresh).
 Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
 
@@ -83,7 +83,7 @@ test review, omit regressions for upstream mypy's standard annotation and return
 type diagnostics. Strict checking of production code remains unchanged. Do not
 suppress error classes or ignore imports to make the migration pass. Historical
 Pyright results remain dated evidence; current verification uses mypy. See
-[verification](../TESTING.md#mypy-migration--2026-11-03).
+[verification](../archive/TESTING_THROUGH_2026-11-04.md#mypy-migration--2026-11-03).
 
 ## Alternatives and consequences
 
@@ -116,7 +116,7 @@ before the server's call. Treat this and synchronous success as connected;
 wait on the OVERLAPPED event only for a pending connection. The already-connected
 case does not signal that event. Real deterministic early-connect and stalled
 response tests supplement the ordinary startup/activation tests. See
-[current verification](../TESTING.md#activation-deadline-correction).
+[current verification](../archive/TESTING_THROUGH_2026-11-04.md#activation-deadline-correction).
 
 ## Validation
 

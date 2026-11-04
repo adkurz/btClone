@@ -1,7 +1,7 @@
 # 0011: Bisync in transfer profiles with rclone defaults
 
 Date: 2026-11-01. Status: implemented; focused verification is recorded in
-[testing](../TESTING.md#bisync). The user explicitly authorized Bisync beyond the
+[testing](../archive/TESTING_THROUGH_2026-11-04.md#bisync). The user explicitly authorized Bisync beyond the
 original ten-phase release scope, requiring robustness, security and rclone
 defaults without artificial feature restrictions. Other P3 work remains deferred.
 
@@ -56,7 +56,7 @@ ambiguous parsing uses the existing transfer-defaults error. The editor's
 existing context recheck also covers this probe. Saved explicit values remain
 explicit; unchanged inherited defaults remain omitted. Native labels retain
 their existing EN/DE translations. Other inputs and one-time resync are outside
-this focused presentation change. See [verification](../TESTING.md#bisync-choice-defaults).
+this focused presentation change. See [verification](../archive/TESTING_THROUGH_2026-11-04.md#bisync-choice-defaults).
 
 ### Visible preview paths — 2026-11-01
 

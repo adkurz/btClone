@@ -10,7 +10,7 @@ uv run --locked python scripts/check.py
 
 The default is six processes for explicitly reviewed, independent integration
 workflows. All other tests run serially after that group. No test is dropped.
-Ruff, strict Pyright, policy/catalog checks, complete coverage thresholds, Bandit
+Ruff, strict mypy, policy/catalog checks, complete coverage thresholds, Bandit
 and pip-audit remain part of the full gate. Packaging and manual acceptance are
 still separate. Use `--workers 1` for a completely serial comparison. Worker
 counts are bounded to 1–8 and capped to the number of selected independent cases;
@@ -191,7 +191,7 @@ uv run --locked python scripts/test_runner.py --workers 6 --coverage --report-di
 Use new report directories when repeating. Evidence:
 `target/test-speed-comparison-01.json` and each run's plan, completions, JUnit,
 timings and coverage. Broader verification is recorded in
-[Testing](TESTING.md#slow-serial-test-acceleration--2026-11-03).
+[Testing](archive/TESTING_THROUGH_2026-11-04.md#slow-serial-test-acceleration--2026-11-03).
 
 ### Initial 2026-10-28 measurements
 
@@ -201,7 +201,7 @@ three source-isolated processes, both with cProfile and without coverage. This
 55% sample improvement is not a prediction for the full suite. Four mount test
 modules accounted for 29.35 seconds of the quick baseline; 70 quick cases used
 real dependency setup. Subsequent implementation verification and limitations
-are recorded in [Testing](TESTING.md#test-runner-performance).
+are recorded in [Testing](archive/TESTING_THROUGH_2026-11-04.md#test-runner-performance).
 
 No production code, application UI, gettext message or credential/security policy
 changes. English/German workflows and screen-reader acceptance retain their

@@ -43,6 +43,6 @@ clean-machine and actual mount checks remain required.
 
 ## Verification
 
-See [current testing](../TESTING.md#dependency-detection-only) and
+See [current testing](../archive/TESTING_THROUGH_2026-11-04.md#dependency-detection-only) and
 [phase status](../PHASE_STATUS.md). No historical installer or package pass
 certifies the revised application.
