@@ -1,5 +1,10 @@
 # Read-only installation journal — 2026-11-04
 
+Historical intermediate change, superseded by the user's explicit removal of
+installer compatibility. See the
+[subsequent removal](2026-11-04-remove-installation-compatibility.md).
+The results below retain the scope of the earlier revision.
+
 Baseline: `b99c6f4`. This focused change addresses repository-review issue 4.
 Phase 10 remains accepted; current work is bug fixes and beta preparation.
 

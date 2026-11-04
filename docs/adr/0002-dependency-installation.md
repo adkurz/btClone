@@ -6,7 +6,7 @@ Supersedes the 2026-10-13 assisted-installation decision at this path.
 ## Decision
 
 At the user's request, btClone only detects external rclone and WinFsp. Keep
-safe PATH/registry/legacy-record discovery, validation, explicit selection of a
+safe PATH/registry discovery, validation, explicit selection of a
 detected rclone installation, browsing for an existing executable, and rechecking.
 The native selector retains labelled paths/versions/states, selectable Details,
 keyboard/context actions and focus restoration in English and German.
@@ -17,11 +17,12 @@ Missing dependencies require external setup followed by Check again. Help retain
 official instructions. Missing WinFsp blocks mounting only; a detected runtime is
 not proof of mount readiness. All normal app/rclone operations stay unelevated.
 
-Preserve selected executables, configurations, credentials, caches, legacy
-journals and staging. Open an existing installation journal read-only for rclone
-path hints; create no journal on a fresh start, resume no old operation and perform
-no installer reconciliation/cleanup. Every hinted executable still passes normal
-validation and must be explicitly selected. No global PATH changes or bundling.
+Preserve selected executables, configurations, credentials, caches and unrelated
+files. Historical installation journals are ignored. There is no installer
+compatibility adapter or fixture generator; create no journal, resume no old
+operation and perform no installer reconciliation/cleanup. Every detected
+executable still passes normal validation and must be explicitly selected.
+No global PATH changes or bundling.
 
 The 2026-11-01 correction separates saved-choice revalidation from explicit
 discovery. Startup continues to check only the saved choice. Check again / F5 /
@@ -41,18 +42,15 @@ upgrade regressions; it lives in `tests/rclone_archive.py`, outside the
 application package. Its pinned size/hash, bounded complete-layout validation,
 cancellation and exclusive extraction remain tested. Dependencies and test
 archives are obtained externally; the repository has no dependency downloader.
-Legacy installation metadata/read-only discovery and shared held-file/pipe
-adapters remain unchanged.
+Shared held-file/pipe adapters remain in use.
 
-The focused journal cleanup on 2026-11-04 makes `InstallationStore` an
-unconditionally read-only discovery adapter. SQLite uses `mode=ro` and
-`query_only`; the adapter cannot create a journal, write records or interpret,
-resume, complete or prune old installer runs. Remove the writable mode and
-production run/stage models. Disposable historical databases are constructed
-directly by `tests/legacy_installation_helpers.py`. Keep existing schema/identity,
-size, record-count, field and unsafe-leaf checks; existing journals, staging,
-executables and preferences are preserved. See the
-[focused verification](../archive/2026-11-04-readonly-installation-journal.md).
+The user's subsequent 2026-11-04 clarification removes installer compatibility
+entirely. This supersedes both the former read-only journal-hint requirement and
+the intermediate reader-only cleanup: remove `InstallationStore`, its models,
+fixture generator and exclusive tests. PATH/Windows registration, saved-path
+revalidation and native file browsing provide current discovery/selection.
+Existing files remain untouched. See the
+[removal and verification](../archive/2026-11-04-remove-installation-compatibility.md).
 
 Historical installer evidence in PHASE2_VALIDATION.md and PHASE1_2_COMPLETION.md
 keeps its date and original scope. Installer/UAC/reboot acceptance is no longer

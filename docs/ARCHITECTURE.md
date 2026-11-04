@@ -72,12 +72,11 @@ Missing WinFsp blocks mounts; it does not block configuration or non-mount
 transfers. The application stays unelevated and does not download, install,
 update, repair or roll back dependencies.
 
-`domain/installation.py` retains legacy metadata for existing-path discovery.
-`installation_store.py` opens an existing journal read-only for discovery hints.
-It has no writable mode, run-management API or production installer-run model.
-Only test helpers create historical journal fixtures directly through SQLite.
-Fresh startup creates no journal, resumes no installer work and preserves old
-binaries, staging and evidence. The application package contains no dependency
+Dependency discovery uses safe PATH directories and Windows registration;
+saved executables are revalidated directly and the native picker supports manual
+selection. There is no installation journal adapter, model, fixture builder or
+legacy installer compatibility. Existing unrelated files are ignored. The
+application package contains no dependency
 downloader, source manifest, ZIP extractor or MSI trust helper. The reviewed
 rclone ZIP validator in `tests/rclone_archive.py` serves only disposable
 retained-write upgrade tests and is absent from the wheel and portable runtime.

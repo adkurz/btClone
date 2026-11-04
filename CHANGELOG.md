@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-04 — Remove obsolete installation-journal compatibility
+
+- Remove the installation-journal adapter, domain models, fixture generator
+  and exclusive tests. Startup and dependency probes never inspect obsolete
+  installation databases or infer application-assisted ownership from them.
+- Keep saved-path validation, bounded PATH/Windows registration discovery and
+  native file selection. Unknown state files are ignored and remain unchanged.
+  Shared held-file security coverage lives in `tests/test_owned_files.py`.
+- Remove the assisted-installation display branch, refresh the English/German
+  catalogs and update the product scope and working rules to the user's explicit
+  removal decision.
+- The quick gate passed 2,494 tests and 76 selected cases (overlapping fast
+  cases), with eight privileged symlink skips. Static, catalog and security
+  checks passed. See [verification](docs/archive/2026-11-04-remove-installation-compatibility.md).
+
 ## 2026-11-04 — Make legacy installation journals read-only throughout
 
 - Remove journal creation, writable connections, installer-run parsing/writes,

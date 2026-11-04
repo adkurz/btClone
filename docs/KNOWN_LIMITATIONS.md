@@ -70,7 +70,7 @@ deployment requirements; earlier test counts are historical evidence.
   detects rclone/WinFsp and validates explicitly selected existing rclone
   executables; it offers no dependency download, installation, update, repair,
   rollback or elevation. Missing WinFsp blocks mounting only. Old binaries and
-  installation evidence remain untouched; legacy records are discovery hints.
+  installation evidence remain untouched; old installation databases are ignored.
 - Portable upgrades use a new directory and preserve existing state/config/cache
   locations. Login registration needs explicit updating after a move. Windows
   credentials stay local to the same user/computer; retain existing passwords and

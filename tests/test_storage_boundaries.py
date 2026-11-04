@@ -3,7 +3,6 @@
 import json
 import sqlite3
 from contextlib import closing
-from dataclasses import asdict
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -11,10 +10,8 @@ import pytest
 import pywintypes
 import win32con
 import win32security
-from legacy_installation_helpers import create_legacy_journal
 from native_faults import library
 
-from btclone.domain.installation import Dependency, InstallRecord
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import (
     config_files,
@@ -24,7 +21,6 @@ from btclone.infrastructure import (
     settings,
 )
 from btclone.infrastructure.activity import history
-from btclone.infrastructure.installation_store import InstallationStore
 
 
 def assert_storage_error(operation):
@@ -205,73 +201,6 @@ def test_oversized_settings_and_failed_write_are_safe_storage_errors(
     before = store.path.stat().st_size
     assert_storage_error(store.load)
     assert store.path.stat().st_size == before
-
-
-@pytest.mark.parametrize(
-    "field,value",
-    [
-        ("version", 1),
-        ("version", "x" * 32769),
-        ("dependency", "unknown"),
-        ("unexpected_field", "unused"),
-    ],
-    ids=[
-        "wrong-type",
-        "oversized-value",
-        "unknown-dependency",
-        "unknown-field",
-    ],
-)
-def test_invalid_install_metadata_is_not_recovery_authority(workspace, field, value):
-    path = create_legacy_journal(workspace)
-    store = InstallationStore(workspace)
-    payload = asdict(
-        InstallRecord(
-            Dependency.RCLONE,
-            "1.75.1",
-            str(workspace / "rclone.exe"),
-            "external",
-            "a" * 64,
-        )
-    )
-    payload[field] = value
-    with closing(sqlite3.connect(path)) as connection, connection:
-        connection.execute(
-            "INSERT INTO records VALUES('rclone',?)", (json.dumps(payload),)
-        )
-    before = store.path.read_bytes()
-    assert_storage_error(store.records)
-    assert store.path.read_bytes() == before
-
-
-def test_install_metadata_record_bound_preserves_excess_rows(workspace):
-    path = create_legacy_journal(workspace)
-    store = InstallationStore(workspace)
-    record = InstallRecord(
-        Dependency.RCLONE, "1.75.1", str(workspace / "rclone.exe"), "external", "a" * 64
-    )
-    with closing(sqlite3.connect(path)) as connection, connection:
-        for index in range(3):
-            connection.execute(
-                "INSERT INTO records VALUES(?,?)",
-                (str(index), json.dumps(asdict(record))),
-            )
-    before = path.read_bytes()
-    assert_storage_error(store.records)
-    assert path.read_bytes() == before
-
-
-def test_foreign_and_oversized_install_journal_are_preserved(workspace):
-    path = create_legacy_journal(workspace)
-    store = InstallationStore(workspace)
-    with closing(sqlite3.connect(path)) as connection:
-        connection.execute("PRAGMA user_version=99")
-    before = store.path.read_bytes()
-    assert_storage_error(lambda: InstallationStore(workspace))
-    assert store.path.read_bytes() == before
-    with store.path.open("r+b") as stream:
-        stream.truncate(8 * 1024 * 1024 + 1)
-    assert_storage_error(store.records)
 
 
 def test_log_history_rejects_untrusted_records_without_displaying_them(workspace):

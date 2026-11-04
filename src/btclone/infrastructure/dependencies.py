@@ -13,7 +13,6 @@ import win32api
 import win32con
 import win32file
 
-from btclone.domain.installation import Dependency, InstallationRepository
 from btclone.domain.models import Assessment, Issue, OperationError, State
 from btclone.infrastructure.install_records import rclone_locations
 from btclone.infrastructure.process import run_probe
@@ -70,27 +69,13 @@ def fingerprint(path: Path, cancel: threading.Event) -> tuple[str, str]:
 
 
 class WindowsDependencies:
-    def __init__(
-        self,
-        cancel: threading.Event,
-        installations: InstallationRepository | None = None,
-    ) -> None:
+    def __init__(self, cancel: threading.Event) -> None:
         self.cancel = cancel
-        self.installations = installations
 
     def candidates(self) -> tuple[str, ...]:
         """Only explicit absolute local PATH directories, never implicit cwd search."""
         found: dict[str, str] = {}
         directories = (
-            *(
-                (
-                    str(Path(item.path).parent)
-                    for item in self.installations.records()
-                    if item.dependency == Dependency.RCLONE
-                )
-                if self.installations
-                else ()
-            ),
             *os.environ.get("PATH", "").split(os.pathsep)[:256],
             *rclone_locations(self.cancel),
         )
@@ -159,14 +144,6 @@ class WindowsDependencies:
                 digest,
                 identity,
                 timestamp,
-                ownership="app_assisted"
-                if self.installations
-                and any(
-                    item.dependency == Dependency.RCLONE
-                    and item.path.casefold() == str(executable).casefold()
-                    for item in self.installations.records()
-                )
-                else "external",
             )
         except OperationError as exc:
             return Assessment(State.INVALID, exc.issue, path, checked_at=timestamp)

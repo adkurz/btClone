@@ -47,7 +47,7 @@ Use standard native wx controls, dialogs, menus, and file pickers. Do not replac
 ## 6. External rclone and WinFsp
 
 - Never bundle rclone or WinFsp in application artifacts. Discover and validate an existing compatible rclone executable, support manual selection, and use its confirmed absolute path. Revalidate executable changes without silently switching versions or disrupting existing mounts.
-- Only detect dependencies and offer selection of detected rclone installations, browsing for an existing rclone executable, and rechecking. Dependencies are installed and maintained outside btClone. Do not implement dependency downloads, installation, update, repair, rollback, installer elevation, or global `PATH` changes. Preserve old binaries and installation evidence; legacy records are discovery hints only, never resumed installer work.
+- Only detect dependencies and offer selection of detected rclone installations, browsing for an existing rclone executable, and rechecking. Dependencies are installed and maintained outside btClone. Do not implement dependency downloads, installation, update, repair, rollback, installer elevation, or global `PATH` changes. Preserve old binaries and installation evidence without reading historical installation databases or providing legacy installer compatibility.
 - Detect WinFsp separately. Its absence blocks mounting, not configuration management or non-mount transfers. Keep the app and rclone unelevated; never launch or elevate an external installer. Preserve externally owned installations during cleanup and uninstall.
 
 ## 7. Existing configuration files and source identity

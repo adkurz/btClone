@@ -20,7 +20,6 @@ from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.frozen_runtime import (
     prepare_external_program_runtime,
 )
-from btclone.infrastructure.installation_store import InstallationStore
 from btclone.infrastructure.instance import SingleInstance
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.logon import logon_identity
@@ -85,14 +84,7 @@ def main() -> int:
                 raise OperationError(Issue.ACTIVATION)
             return 0
         store = SqliteSettings(directory)
-        # Existing records remain discovery hints only. Never create a new
-        # installation journal or resume an old installer operation at startup.
-        installations = (
-            InstallationStore(directory)
-            if (directory / "dependency-installations.sqlite3").exists()
-            else None
-        )
-        probe = WindowsDependencies(cancel, installations)
+        probe = WindowsDependencies(cancel)
         service = PreferencesService(store, probe)
         translation = Translation(
             Language(args.language) if args.language else service.settings.language

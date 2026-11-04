@@ -20,9 +20,7 @@ def rclone_details(assessment: Assessment | None, _: Callable[[str], str]) -> st
         "architecture": assessment.architecture,
         "checked": assessment.checked_at,
         "hash": assessment.sha256,
-        "ownership": _("Application-assisted external installation")
-        if assessment.ownership == "app_assisted"
-        else _("External installation"),
+        "ownership": _("External installation"),
     } + _issue(assessment, _)
 
 

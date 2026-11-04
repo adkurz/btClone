@@ -168,7 +168,7 @@ real packaged no-GUI password helper and Windows credential backend.
 Discovery order and behavior:
 
 1. Revalidate the user's previously selected absolute executable path. A broken explicit selection must be shown as broken; do not silently switch to another version.
-2. On first discovery, inspect safe absolute local `PATH` entries and known package-manager/app-assisted installation records. Ignore empty/relative `PATH` entries and implicit current-directory executable search. Do not recursively scan the disk or execute arbitrary network-share candidates.
+2. On first discovery, inspect safe absolute local `PATH` entries and known Windows package-manager registration. Ignore empty/relative `PATH` entries and implicit current-directory executable search. Do not recursively scan the disk, read obsolete installation journals or execute arbitrary network-share candidates.
 3. Also provide an accessible `Browse for rclone.exe` action and `Check again`. Where several candidates are present, show their paths and versions and let the user select one; use a deterministic default, not an invisible version switch.
 4. Validate file existence/type, Windows executable architecture, and a bounded real `rclone version` invocation. Probe the documented command/RC capabilities needed by implemented features. Version text alone does not prove authenticity or full compatibility.
 5. Persist the absolute path, discovered version, architecture, source/ownership category, last validation time, and observed file identity/hash as nonsecret metadata. An observed hash is a change detector, not provenance proof unless matched to a trusted release record.
@@ -190,7 +190,7 @@ Missing rclone blocks operations that require it, while preferences, dependency 
 
 WinFsp discovery reads the relevant Windows registry views and checks actual local runtime files, version and x64 architecture. Registry presence or runtime detection alone does not establish that mounting works; real filesystem readiness remains a separate mount check. btClone and rclone remain unelevated. Do not download, extract, install, update, repair or uninstall dependencies, invoke installers/UAC, or modify global `PATH`.
 
-Preserve previously app-assisted binaries and their legacy metadata as discovery hints only. Never resume or reconcile historical installer runs, remove staging files, or change existing components as part of detection. No new installation journal is created. Old installation and maintenance evidence remains untouched.
+Dependency discovery uses PATH and Windows registration, direct validation of the saved executable and manual selection. Obsolete installation journals are ignored; there is no legacy installer adapter, model or fixture generator. Never resume or reconcile historical installer runs, remove staging files, or change existing components as part of detection. No installation journal is created. Existing binaries and evidence remain untouched.
 
 **Dependency states:** `Not checked`, `Checking`, `Missing`, `Ready`, `Invalid`, `Unsupported` where capability checks establish it, and `Failed`. All states reflect actual observations. Detection status uses persistent native text and selectable details; it has no download/installation progress or restart-completion claim.
 
@@ -607,7 +607,7 @@ Define immutable/typed models where practical:
 - `ConfigProtectionMode`: `PLAINTEXT` or `ENCRYPTED`, separate from validation/unlock/runtime state; unknown/invalid/missing is not plaintext.
 - `ConfigSecurityState`: stable config UUID, requested and verified protection, observed file generation/hash, optional active credential reference, warning acknowledgment, and pending conversion/rotation/rebinding metadata. A ready plaintext config requires `active_credential_reference = None`; keep any old backup references separately. Never infer mode from whether a credential is present.
 - `CredentialReference` / `ConfigBackupDescriptor`: nonsecret credential namespace/generation and backup path, verified protection, content generation/hash, optional required credential generation, and recovery availability. Never persist password values or application-managed password blobs.
-- `DependencyAssessment`: observed dependency detection/compatibility, separate from whether a mount has been verified. Legacy installation records are read-only discovery hints; no installation runs are created or resumed.
+- `DependencyAssessment`: observed dependency detection/compatibility, separate from whether a mount has been verified. No installation journal is read, created or resumed.
 - `OperationProgress`: operation ID, observed stage, optional completed/total units, data timestamp, and terminal result. Optional metrics remain `None`/unknown when unavailable, not synthetic zero values.
 - `DiagnosticEvent`: timestamp, level, component, sanitized summary, structured context without secrets.
 
@@ -852,7 +852,7 @@ completion and release acceptance of Phase 10.
 - Native keyboard-accessible selector with labelled list, paths/versions/states, Use selected rclone, Browse, Check again, Details and Close. Keep startup/recheck behavior and predictable focus restoration.
 - Real safe executable discovery, PE/x64/version/identity validation, persistent absolute-path selection and saved-executable revalidation. Never switch versions silently or accept an invalid candidate.
 - Independent read-only WinFsp detection; absence blocks only mounting. Missing rclone keeps its dependent operations unavailable and explains external setup.
-- Preserve old app-assisted executables and legacy installation evidence; use existing records only as discovery hints. Never resume installation, change `PATH`, download dependencies, launch installers or elevate.
+- Preserve existing executables and evidence; ignore obsolete installation databases. Never resume installation, change `PATH`, download dependencies, launch installers or elevate.
 
 **Prove:** detect real existing installations, choose among candidates, browse/select a valid executable, cancel the file picker without changing selection, reject missing/invalid/changed executables, preserve selection across restart, report missing/failing WinFsp honestly, and show no installation or maintenance actions in either language. Check native labels, keyboard/focus behavior and packaged discovery. No dependency installation/UAC/reboot workflow is part of acceptance.
 

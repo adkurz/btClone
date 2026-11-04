@@ -103,9 +103,10 @@ through Installation details. Error and Activity text can be selected and copied
 Nonsecret settings and bounded Activity files live in the Windows known
 LocalAppData folder under `btClone`. The application refuses unsafe storage
 and damaged/incompatible databases; it preserves their contents and reports
-recovery guidance. An existing legacy `dependency-installations.sqlite3` is opened read-only for
-rclone discovery hints. Fresh startup creates no such journal; historical
-installer runs and staging remain untouched. A second launch activates the existing window for
+recovery guidance. Dependency discovery uses PATH and Windows registration;
+the saved executable is revalidated directly. Obsolete installation databases
+are ignored, and dependency selection remains available through the native
+file picker. A second launch activates the existing window for
 the same user, state directory, and interactive Windows session.
 
 ## Configuration workflows

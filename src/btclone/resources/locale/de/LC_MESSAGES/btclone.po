@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-04 21:03+0100\n"
+"POT-Creation-Date: 2026-11-04 21:56+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:207 ui/controller.py:666 ui/transfer_form.py:350
+#: main.py:199 ui/controller.py:666 ui/transfer_form.py:350
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:210
+#: main.py:202
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:212 ui/config_location.py:90 ui/controller.py:669
+#: main.py:204 ui/config_location.py:90 ui/controller.py:669
 #: ui/transfer_form.py:353 ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -1123,7 +1123,7 @@ msgstr "Erneut &prüfen"
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:41 ui/dependency_text.py:31
+#: ui/dependencies_dialog.py:41 ui/dependency_text.py:29
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
@@ -1178,19 +1178,15 @@ msgstr ""
 "und Einbindung wurden noch nicht getestet."
 
 #: ui/dependency_text.py:23
-msgid "Application-assisted external installation"
-msgstr "Mit der Anwendung eingerichtete externe Installation"
-
-#: ui/dependency_text.py:25
 msgid "External installation"
 msgstr "Externe Installation"
 
-#: ui/dependency_text.py:32
+#: ui/dependency_text.py:30
 #, python-format
 msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
-#: ui/dependency_text.py:33 ui/dependency_text.py:41 ui/dependency_text.py:49
+#: ui/dependency_text.py:31 ui/dependency_text.py:39 ui/dependency_text.py:47
 #: ui/mount_controller.py:437 ui/mounts_panel.py:96 ui/mounts_panel.py:128
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
 #: ui/transfer_text.py:153 ui/transfer_text.py:275 ui/transfers_panel.py:197
@@ -1199,17 +1195,17 @@ msgstr "Rclone: %(version)s — %(state)s"
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: ui/dependency_text.py:39
+#: ui/dependency_text.py:37
 #, python-format
 msgid "%(state)s; version: %(version)s; path: %(path)s"
 msgstr "%(state)s; Version: %(version)s; Pfad: %(path)s"
 
-#: ui/dependency_text.py:47
+#: ui/dependency_text.py:45
 #, python-format
 msgid "WinFsp: %(state)s; %(version)s"
 msgstr "WinFsp: %(state)s; %(version)s"
 
-#: ui/dependency_text.py:55
+#: ui/dependency_text.py:53
 msgid "Installed"
 msgstr "Installiert"
 
@@ -6483,3 +6479,6 @@ msgstr ""
 #~ "das Speichern hat begonnen. Warten auf"
 #~ " das geprüfte Speicherergebnis; ein Abbruch"
 #~ " ist nicht mehr möglich."
+
+#~ msgid "Application-assisted external installation"
+#~ msgstr "Mit der Anwendung eingerichtete externe Installation"

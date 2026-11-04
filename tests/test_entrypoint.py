@@ -110,19 +110,17 @@ def test_second_production_instance_activates_first(workspace):
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", ["en"])
-def test_entrypoint_preserves_legacy_unknown_installation_without_resuming(
-    workspace, language
-):
-    from legacy_installation_helpers import create_legacy_journal
+def test_entrypoint_ignores_unrelated_state_files(workspace, language):
+    from btclone.infrastructure.paths import prepare_directory
 
-    path = create_legacy_journal(workspace, run_payload='{"stage":"unknown"}')
-    staging = workspace / "legacy-staging"
-    staging.mkdir()
-    marker = staging / "retained-evidence"
-    marker.write_bytes(b"old installer staging")
-    maintenance = workspace / "maintenance.sqlite3"
-    maintenance.write_bytes(b"historical maintenance evidence")
-    before = path.read_bytes()
+    prepare_directory(workspace)
+    unrelated = (
+        workspace / "dependency-installations.sqlite3",
+        workspace / "maintenance.sqlite3",
+        workspace / "unrelated.sqlite3",
+    )
+    for path in unrelated:
+        path.write_bytes(b"unrelated file canary; not a SQLite database")
     subprocess.run(
         [
             sys.executable,
@@ -139,9 +137,8 @@ def test_entrypoint_preserves_legacy_unknown_installation_without_resuming(
         check=True,
         timeout=20,
     )
-    assert path.read_bytes() == before
-    assert marker.read_bytes() == b"old installer staging"
-    assert maintenance.read_bytes() == b"historical maintenance evidence"
+    for path in unrelated:
+        assert path.read_bytes() == b"unrelated file canary; not a SQLite database"
     records = [
         json.loads(line)
         for line in (workspace / "activity.jsonl")

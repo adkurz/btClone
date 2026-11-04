@@ -58,6 +58,7 @@ def test_real_rclone_and_invalid_program(external_rclone):
     assert result.state == State.READY
     assert result.version and result.architecture == "amd64"
     assert len(result.sha256) == 64 and result.identity
+    assert result.ownership == "external"
     assert (
         probe.rclone(os.environ["SYSTEMROOT"] + r"\System32\whoami.exe").issue
         == Issue.VERSION
