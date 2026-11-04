@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-04 — Remove small repository leftovers
+
+- Remove unused pytest-mock from the development requirements, lockfile and
+  local environment without upgrading other packages.
+- Remove 132 obsolete German catalog entries while preserving every active
+  translation and byte-identical compiled gettext output.
+- Remove five directory placeholders from populated source directories and
+  replace remaining outdated phase descriptions in source documentation.
+  Build defaults and ADR index titles were already corrected by prior changes.
+- Runtime behavior, security, accessibility and active English/German messages
+  are unchanged. Phase 10 remains accepted; current work is beta preparation.
+- The locked quick gate passed 2,478 tests and two mypy integration cases,
+  including Ruff, strict mypy, catalog check/compile and Bandit. Lock consistency,
+  compiled-translation equivalence and local documentation links were verified.
+  See [verification and scope](docs/archive/2026-11-04-repository-housekeeping.md).
+
 ## 2026-11-04 — Retire the phase-based compatibility validator
 
 - Remove the validator and its exclusive tests from local checks and packaging.

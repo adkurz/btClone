@@ -18,7 +18,7 @@ from btclone.infrastructure.process_tree import ProcessTree
 def probe_environment() -> dict[str, str]:
     """Version probes need no config context. Never forward passwords or commands.
 
-    Config discovery in Phase 3 will have a separate policy preserving exact
+    Config discovery uses a separate policy preserving exact
     RCLONE_CONFIG and approved location inputs; this policy must not be reused.
     """
     allowed = {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "COMSPEC"}

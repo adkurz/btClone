@@ -18,6 +18,7 @@ The existing phase-specific validation reports remain at their original paths.
 
 ## Dated reports
 
+- [2026-11-04: Small repository leftovers](2026-11-04-repository-housekeeping.md)
 - [2026-11-04: Retire the phase validator](2026-11-04-retire-phase-validator.md)
 - [Rclone compatibility registry through 2026-11-04](rclone-compatibility-through-2026-11-04.json)
   preserves the retired machine-readable claims as a historical snapshot only.

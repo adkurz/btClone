@@ -51,6 +51,10 @@ adapter, models, test-fixture generator and exclusive tests. Normal dependency
 discovery, saved-path validation and manual selection remain available. See the
 [removal and verification](archive/2026-11-04-remove-installation-compatibility.md).
 
+Unused development tooling, obsolete catalog entries and directory placeholders
+are also removed; see the
+[housekeeping verification](archive/2026-11-04-repository-housekeeping.md).
+
 The [implementation plan](IMPLEMENTATION_PLAN.md) retains the product scope;
 [ADRs](adr/README.md) record design decisions and [known limitations](KNOWN_LIMITATIONS.md)
 describe current restrictions. No application behavior, credential policy,

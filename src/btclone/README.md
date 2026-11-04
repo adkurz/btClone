@@ -5,4 +5,4 @@ The application through accepted Phase 10 is described in
 preparation for the first beta test; see [phase status](../../docs/PHASE_STATUS.md).
 The composition root is `main.py`; `python -m btclone` starts real adapters.
 Domain/services remain independent of wx; only the GUI thread touches controls.
-No later-phase production mocks or future-feature tabs are included.
+Enabled actions use working services and real adapters.

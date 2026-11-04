@@ -1,4 +1,4 @@
-"""Phase 1 operations independent of wx and Windows adapter implementations."""
+"""Preferences and dependency selection independent of wx and Windows adapters."""
 
 from dataclasses import replace
 
