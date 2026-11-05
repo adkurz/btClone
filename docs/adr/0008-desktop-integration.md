@@ -187,10 +187,11 @@ writer and the technical report appended to desktop guidance are removed;
 Activity, installation details and localized recovery guidance remain available.
 
 The portable candidate keeps the existing locked onedir/helper/catalog policy,
-adds bilingual recovery instructions and a hash inventory, and verifies every ZIP
-member after compression. Ship the license notices and keep the build manifest
-and build-environment SBOM with local evidence. Exclude external rclone/WinFsp
-and user data. Integrity hashes are not publisher signatures.
+ships bilingual recovery instructions and verifies every ZIP member after
+compression against an in-memory hash inventory. Ship the license notices and
+keep the build manifest and build-environment SBOM with local evidence.
+Exclude external rclone/WinFsp and user data. Integrity hashes are not publisher
+signatures.
 Keep incomplete outputs and mark release acceptance pending. Physical packaged
 NVDA/JAWS, scaling/high contrast, actual logout/login and clean-machine driver/
 installer acceptance remain separate gates. Portable deployment does not migrate

@@ -33,6 +33,10 @@ def artifact(tmp_path):
         "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
+        "PORTABLE_README.txt",
+        "SCHEDULING.md",
+        "THIRD_PARTY_NOTICES.txt",
+        "PYTHON_LICENSE.txt",
     ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,35 +46,14 @@ def artifact(tmp_path):
     return tmp_path
 
 
-def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
-    assert packager.check_artifact(artifact) == {"files": 9}
-
-
-@pytest.mark.parametrize("require_manifest", [False, True])
-def test_complete_package_inventory_detects_payload_changes(
-    packager, artifact, require_manifest
+def test_check_only_accepts_complete_package_without_release_manifest(
+    packager, artifact, monkeypatch
 ):
-    packager.seal(artifact, release_target="1.0")
-    assert packager.check_artifact(artifact, require_manifest=require_manifest) == {
-        "files": 10
-    }
-    target = artifact / "btClone.exe"
-    changed = target.read_bytes() + b"\n"
-    target.write_bytes(changed)
-    with pytest.raises(ValueError, match="release manifest"):
-        packager.check_artifact(artifact, require_manifest=require_manifest)
-    assert target.read_bytes() == changed
-
-
-def test_complete_package_requires_release_manifest(packager, artifact):
-    with pytest.raises(FileNotFoundError, match="release-manifest"):
-        packager.check_artifact(artifact, require_manifest=True)
-
-
-def test_invalid_release_manifest_rejected(packager, artifact):
-    (artifact / "release-manifest.json").write_text("{}", encoding="utf-8")
-    with pytest.raises(ValueError, match="release manifest"):
-        packager.check_artifact(artifact, require_manifest=True)
+    monkeypatch.setattr(sys, "argv", ["package.py", "--check-only", str(artifact)])
+    assert packager.main() == 0
+    (artifact / "THIRD_PARTY_NOTICES.txt").unlink()
+    with pytest.raises(ValueError, match="Missing portable documentation"):
+        packager.main()
 
 
 @pytest.mark.parametrize("failed", [False, True])
@@ -363,7 +346,7 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     monkeypatch.setattr(packager.subprocess, "run", run)
     if archive_fails:
 
-        def fail_after_writing_archive(directory, path):
+        def fail_after_writing_archive(directory, path, *, expected):
             path.write_bytes(b"incomplete ZIP")
             raise ValueError("Portable ZIP hash mismatch")
 
@@ -384,17 +367,18 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     assert observed == ["2.3.4rc2", "2.3.4rc2"]
     assert list(output.iterdir()) == [archive]
     with zipfile.ZipFile(archive) as contents:
-        release = json.loads(contents.read("btClone/release-manifest.json"))
         assert contents.read("btClone/PORTABLE_README.txt") == b"Preserve documentation"
-        assert {"build-manifest.json", "build-environment-sbom.json"}.isdisjoint(
-            Path(name).name for name in contents.namelist()
-        )
+        assert {
+            "release-manifest.json",
+            "build-manifest.json",
+            "build-environment-sbom.json",
+        }.isdisjoint(Path(name).name for name in contents.namelist())
     (work,) = (root / "target").glob("package-*")
     build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
     assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
-    assert build["release_acceptance"] == release["acceptance"] == "pending"
-    assert build["release_target"] == release["release_target"] == "2.3"
+    assert build["release_acceptance"] == "pending"
+    assert build["release_target"] == "2.3"
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))

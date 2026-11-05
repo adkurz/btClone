@@ -7,8 +7,8 @@ and preparation for the first beta test; no additional feature phase is authoriz
 The project version is **1.0.0rc1**.
 
 Phase acceptance does not publish a release, certify a later source revision or
-package, or supply unreported manual test results. New build and portable
-manifests retain pending release acceptance. Beta/release verification belongs
+package, or supply unreported manual test results. The local build manifest
+records pending release acceptance. Beta/release verification belongs
 to the actual source revision and artifact; follow [Testing](TESTING.md).
 
 The [implementation plan](IMPLEMENTATION_PLAN.md) remains the authoritative

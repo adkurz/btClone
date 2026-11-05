@@ -1,57 +1,28 @@
-"""Seal an onedir candidate and verify every portable ZIP member by SHA-256."""
+"""Snapshot an onedir candidate and verify every portable ZIP member by SHA-256."""
 
 import hashlib
-import json
 import zipfile
 from pathlib import Path
 
 
-def inventory(directory: Path) -> dict[str, dict[str, str | int]]:
+def inventory(directory: Path) -> dict[str, str]:
+    """Hash all payload files without adding any files to the package."""
     result = {}
     for path in sorted(directory.rglob("*")):
         if path.is_symlink() or path.is_junction():
             raise ValueError("Linked portable payload")
-        if path.is_file() and path.name != "release-manifest.json":
+        if path.is_file():
             with path.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            result[path.relative_to(directory).as_posix()] = {
-                "size": path.stat().st_size,
-                "sha256": digest,
-            }
+                result[path.relative_to(directory).as_posix()] = hashlib.file_digest(
+                    stream, "sha256"
+                ).hexdigest()
     return result
 
 
-def seal(directory: Path, *, release_target: str) -> None:
-    """Record hashes for all shipped files before writing the manifest."""
-    manifest = {
-        "schema": 1,
-        "release_target": release_target,
-        "acceptance": "pending",
-        "files": inventory(directory),
-    }
-    with (directory / "release-manifest.json").open("x", encoding="utf-8") as stream:
-        json.dump(manifest, stream, indent=2)
-
-
-def verify(directory: Path) -> dict[str, dict[str, str | int]]:
-    manifest = json.loads(
-        (directory / "release-manifest.json").read_text(encoding="utf-8")
-    )
-    actual = inventory(directory)
-    if manifest.get("schema") != 1 or manifest.get("files") != actual:
-        raise ValueError("Portable payload does not match release manifest")
-    return actual
-
-
-def create(directory: Path, destination: Path) -> Path:
-    """No overwrite; preserve incomplete output for diagnosis after any failure."""
-    expected = verify(directory)
-    manifest_path = directory / "release-manifest.json"
-    with manifest_path.open("rb") as stream:
-        expected[manifest_path.name] = {
-            "size": manifest_path.stat().st_size,
-            "sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
-        }
+def create(directory: Path, destination: Path, *, expected: dict[str, str]) -> Path:
+    """Create and verify a new ZIP from the previously checked payload."""
+    if inventory(directory) != expected:
+        raise ValueError("Portable payload changed after assembly")
     with zipfile.ZipFile(
         destination, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6
     ) as archive:
@@ -60,8 +31,8 @@ def create(directory: Path, destination: Path) -> Path:
     with zipfile.ZipFile(destination) as archive:
         if archive.namelist() != ["btClone/" + name for name in expected]:
             raise ValueError("Unexpected portable ZIP inventory")
-        for name, entry in expected.items():
+        for name, digest in expected.items():
             with archive.open("btClone/" + name) as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() != entry["sha256"]:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
                     raise ValueError("Portable ZIP hash mismatch")
     return destination

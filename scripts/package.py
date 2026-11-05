@@ -15,8 +15,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from portable import create as create_portable
-from portable import seal
-from portable import verify as verify_portable
+from portable import inventory
 from versioning import project_version, write_windows_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +36,12 @@ REQUIRED_LOCALE_RESOURCES = (
     "de/LC_MESSAGES/rclone_options.mo",
     "en/LC_MESSAGES/rclone_options.mo",
     "rclone_options.LICENSE.txt",
+)
+REQUIRED_PORTABLE_DOCUMENTS = (
+    "PORTABLE_README.txt",
+    "SCHEDULING.md",
+    "THIRD_PARTY_NOTICES.txt",
+    "PYTHON_LICENSE.txt",
 )
 
 
@@ -100,10 +105,10 @@ def build_command(output: Path, work: Path) -> list[str]:
 def check_artifact(
     directory: Path,
     *,
-    require_manifest: bool = False,
     resources: tuple[str, ...] = REQUIRED_LOCALE_RESOURCES,
+    require_documents: bool = True,
 ) -> dict[str, int]:
-    """Check runtime resources and verify the release inventory when present."""
+    """Check the assembled application's structure and required files."""
     for parent in (directory, *directory.parents):
         if parent.is_symlink() or parent.is_junction():
             raise ValueError(f"Linked distribution directory: {parent}")
@@ -137,8 +142,10 @@ def check_artifact(
     )
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or language resource")
-    if require_manifest or (directory / "release-manifest.json").exists():
-        verify_portable(directory)
+    if require_documents and not all(
+        (directory / name).is_file() for name in REQUIRED_PORTABLE_DOCUMENTS
+    ):
+        raise ValueError("Missing portable documentation or license notices")
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
         for member in archive.infolist():
@@ -213,7 +220,7 @@ def main() -> int:
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
             raise ValueError("Incomplete build is not a deliverable")
-        print(check_artifact(args.check_only, require_manifest=True))
+        print(check_artifact(args.check_only))
         return 0
     if os.name != "nt" or sys.maxsize <= 2**32:
         raise ValueError("Packaging requires Windows x64")
@@ -240,7 +247,8 @@ def main() -> int:
         )
     subprocess.run(build_command(work, work), cwd=ROOT, check=True, timeout=1200)
     directory = work / "btClone"
-    check_artifact(directory, resources=locale_resources())
+    resources = locale_resources()
+    check_artifact(directory, resources=resources, require_documents=False)
     manifest = {
         "application": "btClone",
         "application_version": str(version),
@@ -303,8 +311,8 @@ def main() -> int:
         ROOT / "docs/PORTABLE_README.txt", directory / "PORTABLE_README.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
-    seal(directory, release_target=release_target)
-    evidence = check_artifact(directory, require_manifest=True)
+    evidence = check_artifact(directory, resources=resources)
+    expected = inventory(directory)
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
@@ -351,7 +359,9 @@ def main() -> int:
     # Stage on the destination volume so the old ZIP stays intact until the
     # verified replacement is ready to publish atomically.
     with tempfile.TemporaryDirectory(prefix=".package-", dir=output) as staging:
-        archive = create_portable(directory, Path(staging) / destination.name)
+        archive = create_portable(
+            directory, Path(staging) / destination.name, expected=expected
+        )
         with archive.open("rb") as stream:
             evidence["portable_zip_sha256"] = hashlib.file_digest(
                 stream, "sha256"

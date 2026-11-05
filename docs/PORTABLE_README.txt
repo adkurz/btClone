@@ -60,8 +60,7 @@ Upgrade by extracting to a new folder, preserving existing state/configs/caches
 and password generations. Keep the old folder until acceptance; never overlay
 a running copy or restore stale databases over newer configuration/cloud state.
 
-release-manifest.json hashes every shipped file except itself. The ZIP checksum
-detects corruption and provides no publisher signature.
+The build evidence records a SHA-256 checksum for the complete ZIP.
 This candidate has no release acceptance until the documented blocking gates pass.
 Do not delete the previous deployment or settings backups before validation.
 
@@ -133,8 +132,7 @@ Konfigurationen, Caches und Passwortgenerationen bewahren. Den alten Ordner bis
 zur Abnahme behalten. Laufende Kopien nicht überlagern und keine veralteten
 Datenbanken über neuere Konfigurations- oder Cloud-Änderungen zurückspielen.
 
-release-manifest.json enthält Prüfsummen der ausgelieferten Dateien außer sich
-selbst. Die ZIP-Prüfsumme dient zur Erkennung von Beschädigungen. Dieser Kandidat
-ist erst nach Bestehen der dokumentierten Pflichtprüfungen als Veröffentlichung
-abgenommen.
+Der Build-Nachweis enthält eine SHA-256-Prüfsumme für die gesamte ZIP-Datei.
+Dieser Kandidat ist erst nach Bestehen der dokumentierten Pflichtprüfungen
+als Veröffentlichung abgenommen.
 Vorherige Programmversion und Einstellungssicherungen bis zur Prüfung aufbewahren.

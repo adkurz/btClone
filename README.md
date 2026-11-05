@@ -237,14 +237,14 @@ Onedir mode. It delivers `dist/btClone-<version>-windows-x64.zip` by default.
 The verified ZIP replaces any existing ZIP with the same versioned filename.
 Use `--output-dir` to keep builds of the same version separately. Keep the
 entire extracted application directory, including `_internal`, together.
-The ZIP includes the application and rclone option catalogs, license notices
-and the release manifest. rclone and WinFsp are external dependencies.
+The ZIP includes the application, translation catalogs and license notices.
+rclone and WinFsp are external dependencies.
 The isolated build directory under `target` holds the build manifest,
 build-environment SBOM and ZIP hash. Failed builds retain their work and
 `build.incomplete` for inspection.
 The [rclone compatibility notes](compatibility/README.md) record tested versions,
-scope and limitations. New packages use their build manifest, complete hashed
-portable inventory and actual smoke results. Verification is independent of the
+scope and limitations. The package builder verifies every ZIP entry by SHA-256
+before replacing the published archive. Verification is independent of the
 completed development phases; the selected executable and operation prerequisites
 are still checked at runtime.
 It is an unsigned development artifact, not the accepted 1.0 release.

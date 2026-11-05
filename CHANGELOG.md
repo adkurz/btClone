@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-05 — Remove the portable release manifest
+
+- Verify the complete portable ZIP against an in-memory SHA-256 inventory.
+  Keep the archive checksum, build manifest and build-environment SBOM with
+  the local build evidence. The extracted application check validates required
+  files and rejects forbidden payloads.
+- The quick gate passed 2,554 tests and 36 focused packaging tests.
+  Evidence: `target/checks/1406b953476c4460bb5a575cdac35e0c/`.
+- A Windows build produced a ZIP without the release manifest. The extracted
+  application passed the structure check with 1,989 files.
+  Evidence: `target/package-58fc018333894e5f9c82d0d049e188c5/package-evidence.json`.
+
 ## 2026-11-05 — Replace existing portable ZIPs after verification
 
 - Replace the existing ZIP for the same version and platform atomically after

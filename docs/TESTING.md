@@ -175,8 +175,9 @@ The only deliverable is `dist/btClone-<version>-windows-x64.zip`.
 To recheck it, extract it into a fresh directory and pass the extracted
 `btClone` directory to `scripts/package.py --check-only`. Keep the entire
 application directory, including `_internal`, together.
-The package gate checks resources, forbidden payloads and the release manifest.
-The complete portable inventory covers every shipped file, including notices.
+The structure check covers required runtime resources, notices and forbidden
+payloads. During assembly the package builder verifies the complete ZIP
+inventory and every member's SHA-256 against an in-memory payload inventory.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
@@ -190,7 +191,8 @@ Assembly and smoke state stay under
 The script removes the assembled application directory
 after publishing the verified ZIP. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of
-`package-evidence.json`, which records the ZIP path and SHA-256.
+`package-evidence.json`, which records the ZIP path and SHA-256. Compare the
+original archive with that checksum to verify its bytes after delivery.
 A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.
@@ -275,7 +277,8 @@ and leave results reviewable without repeated speech.
    and preserve bindings, profiles, migration backups, credentials and retained
    caches. Explicitly update login registration after moving. Keep old deployment
    and consistent backups until acceptance; never overwrite newer config/cloud
-   state. Verify the complete Onedir, release manifest, notices and ZIP inventory.
+   state. Check the extracted application and notices and compare the ZIP hash
+   with the local package evidence.
    Check the local build manifest and SBOM for the candidate.
 
 Any security/data-loss or critical accessibility defect blocks release acceptance.

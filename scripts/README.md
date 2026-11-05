@@ -37,7 +37,7 @@
   compiled catalogs by path. On restart, Preferences discovers the compiled
   locale and marks it as rclone-only if the application uses its English
   fallback for that locale.
-- `package.py --smoke`: PyInstaller onedir, release manifest, license notices,
+- `package.py --smoke`: PyInstaller onedir, license notices,
   forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.
   Seals all payload files, verifies a portable candidate ZIP and
@@ -46,8 +46,8 @@
   Publishes only the ZIP to `dist` by default. Keeps the build manifest,
   build-environment SBOM and ZIP checksum in the isolated work directory under
   `target`.
-- `portable.py`: exclusive release manifest/ZIP creation and complete SHA-256
-  member validation; not a signature or a replacement for release acceptance.
+- `portable.py`: in-memory payload inventory, exclusive ZIP creation and
+  SHA-256 validation of every archive member.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
   packaged scheduler in six source/protection cases, actual additions, restart
   deduplication and native English schedule history; included by `package.py --smoke`.

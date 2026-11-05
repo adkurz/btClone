@@ -1,6 +1,5 @@
-"""Candidate manifest, archive inventory and overwrite refusal."""
+"""Portable archive inventory and overwrite refusal."""
 
-import json
 import zipfile
 from pathlib import Path
 
@@ -14,24 +13,14 @@ def test_portable_integrity_and_failure_preservation(tmp_path, monkeypatch):
     directory = tmp_path / "app"
     directory.mkdir()
     (directory / "btClone.exe").write_bytes(b"test-only executable")
-    portable.seal(directory, release_target="2.3")
-    original = (directory / "release-manifest.json").read_bytes()
-    assert json.loads(original)["release_target"] == "2.3"
-    assert json.loads(original)["acceptance"] == "pending"
-    with pytest.raises(FileExistsError):
-        portable.seal(directory, release_target="2.3")
-    assert (directory / "release-manifest.json").read_bytes() == original
-    archive = portable.create(directory, tmp_path / "portable.zip")
+    expected = portable.inventory(directory)
+    archive = portable.create(directory, tmp_path / "portable.zip", expected=expected)
     with zipfile.ZipFile(archive) as contents:
-        assert set(contents.namelist()) == {
-            "btClone/btClone.exe",
-            "btClone/release-manifest.json",
-        }
+        assert contents.namelist() == ["btClone/btClone.exe"]
+        assert contents.read("btClone/btClone.exe") == b"test-only executable"
     with pytest.raises(FileExistsError):
-        portable.create(directory, archive)
-    (directory / "btClone.exe").write_bytes(b"changed")
-    with pytest.raises(ValueError, match="manifest"):
-        portable.verify(directory)
-    with pytest.raises(ValueError):
-        portable.create(directory, tmp_path / "rejected.zip")
+        portable.create(directory, archive, expected=expected)
+    (directory / "btClone.exe").write_bytes(b"TEST-ONLY EXECUTABLE")
+    with pytest.raises(ValueError, match="Portable payload changed"):
+        portable.create(directory, tmp_path / "rejected.zip", expected=expected)
     assert not (tmp_path / "rejected.zip").exists()
