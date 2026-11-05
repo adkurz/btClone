@@ -310,7 +310,12 @@ class RemoteSetup:
                 label.Wrap(self.form.FromDIP(560))
                 layout.Add(label, 0, wx.EXPAND | wx.ALL, 8)
             self.input = OptionInput(
-                self.fields, layout, question.option, self._, question.option.default
+                self.fields,
+                layout,
+                question.option,
+                self._,
+                question.option.default,
+                metadata=self.form.metadata,
             )
             self.fields.Layout()
             self.page.FitInside()

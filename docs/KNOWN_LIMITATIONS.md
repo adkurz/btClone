@@ -59,9 +59,11 @@ or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
   conservatively block affected destructive actions and connection tests.
   Rclone owns backend option semantics and may reject stored values only when
-  the backend opens. Unknown upstream help remains explicitly English.
-- Missing/damaged catalogs fall back to English with a diagnostic and are a
-  release failure. Arbitrary upstream metadata translation is outside scope.
+  the backend opens. Upstream translations cover selected options. New or
+  changed upstream text falls back to live English until translated.
+- A missing or damaged German application catalog falls back to English with a
+  diagnostic. Upstream catalogs fall back independently. The package gate
+  requires the shipped catalogs.
 
 ## Mounts, Activity and transfers
 

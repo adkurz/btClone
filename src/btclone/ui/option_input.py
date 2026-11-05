@@ -7,6 +7,7 @@ import win32gui
 import wx
 
 from btclone.domain.remotes import Option
+from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.remote_text import option_label
 
 
@@ -21,6 +22,7 @@ class OptionInput:
         _: Callable[[str], str],
         value: str = "",
         *,
+        metadata: RemoteMetadataText | None = None,
         editing: bool = False,
         present: bool = False,
         saved_password: str | None = None,
@@ -28,7 +30,9 @@ class OptionInput:
         self.option, self.editing, self.present, self._ = option, editing, present, _
         self.remove_saved = False
         self.on_change: Callable[[], None] | None = None
-        caption = option_label(option, _)
+        self.metadata = metadata or RemoteMetadataText("")
+        self.caption = option_label(option, self.metadata, _)
+        caption = self.caption
         if option.required:
             caption = _("%(field)s (required)") % {"field": caption}
         label = wx.StaticText(parent, label=caption)
@@ -61,16 +65,7 @@ class OptionInput:
                 self.allows_custom or (editing and present and option.kind == "bool")
             ):
                 self.choices.append(value)
-            labels = [
-                _("Use default")
-                if not v
-                else _("Yes")
-                if v == "true"
-                else _("No")
-                if v == "false"
-                else v
-                for v in self.choices
-            ]
+            labels = [self.choice_label(value) for value in self.choices]
             self.control = wx.Choice(parent, choices=labels)
             self.control.SetSelection(
                 self.choices.index(value) if value in self.choices else 0
@@ -82,9 +77,7 @@ class OptionInput:
         controls.Add(self.control, 1, wx.EXPAND)
         self.control.SetMinSize(parent.FromDIP((220, -1)))
         self.details = wx.Button(parent, label=_("Details..."))
-        self.details.SetName(
-            _("Details for %(field)s") % {"field": option_label(option, _)}
-        )
+        self.details.SetName(_("Details for %(field)s") % {"field": self.caption})
         self.details.Bind(wx.EVT_BUTTON, self.show_details)
         controls.Add(self.details, 0, wx.LEFT, 8)
         layout.Add(controls, 0, wx.EXPAND | wx.ALL, 8)
@@ -131,31 +124,15 @@ class OptionInput:
 
     def show_details(self, event: wx.Event) -> None:
         _ = self._
-        option = self.option
         dialog = wx.Dialog(
             self.control.GetParent(),
-            title=option_label(option, _),
+            title=self.caption,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(
-            wx.StaticText(dialog, label=_("Original upstream help (English)")),
-            0,
-            wx.ALL,
-            12,
-        )
-        text = (
-            option.help
-            + "\n\n"
-            + _("Default: %(value)s")
-            % {
-                "value": _("Secret; hidden") if option.secret else option.default,
-            }
-        )
-        if not option.secret:
-            text += "\n\n" + "\n".join(f"{v}: {help_}" for v, help_ in option.examples)
+        layout.Add(wx.StaticText(dialog, label=_("Field help")), 0, wx.ALL, 12)
         help_control = wx.TextCtrl(
-            dialog, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY
+            dialog, value=self.help_text(), style=wx.TE_MULTILINE | wx.TE_READONLY
         )
         layout.Add(help_control, 1, wx.EXPAND | wx.ALL, 12)
         custom = None
@@ -188,6 +165,28 @@ class OptionInput:
             dialog.Destroy()
             (self.details if self.remove_saved else self.control).SetFocus()
 
+    def help_text(self) -> str:
+        _ = self._
+        option = self.option
+        translated = self.metadata.help(option)
+        sections = [translated] if translated != option.help else []
+        original = [option.help] if option.help else []
+        if not option.secret:
+            for value, source in option.examples:
+                help_text = self.metadata.example_help(option, value, source)
+                if help_text != source:
+                    sections.append(f"{self.choice_label(value)}: {help_text}")
+                original.append(f"{value}: {source}" if source else value)
+        if original:
+            sections.append(
+                _("Original upstream help (English)") + "\n" + "\n\n".join(original)
+            )
+        sections.append(
+            _("Default: %(value)s")
+            % {"value": _("Secret; hidden") if option.secret else option.default}
+        )
+        return "\n\n".join(sections)
+
     @property
     def allows_custom(self) -> bool:
         """Offer free values separately only where upstream examples allow them."""
@@ -195,12 +194,22 @@ class OptionInput:
             self.option.exclusive or self.option.kind == "bool" or self.option.secret
         )
 
+    def choice_label(self, value: str) -> str:
+        if not value:
+            return self._("Use default")
+        if self.option.kind == "bool":
+            if value == "true":
+                return self._("Yes")
+            if value == "false":
+                return self._("No")
+        return self.metadata.example_label(self.option, value)
+
     def set_value(self, value: str) -> None:
         """Retain file-picker and custom values; validate them when collecting."""
         if isinstance(self.control, wx.Choice):
             if value not in self.choices:
                 self.choices.append(value)
-                self.control.Append(value)
+                self.control.Append(self.choice_label(value))
             self.control.SetSelection(self.choices.index(value))
         else:
             self.control.SetValue(value)

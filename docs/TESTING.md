@@ -107,7 +107,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py` |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_phase10_native.py` |
 | Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
-| Localization and formatting | `test_translation_catalogs.py`, `test_localization.py` and affected localized formatting tests |
+| Localization and formatting | `test_translation_catalogs.py`, `test_localization.py`, `test_remote_metadata_text.py` and affected localized formatting tests |
 | Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
 
 All filenames in the table are under `tests/`. Extend these starting selections
@@ -147,6 +147,8 @@ uv run --locked python scripts/translations.py update
 # Review and translate each affected PO catalog, then:
 uv run --locked python scripts/translations.py check
 uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/rclone_translations.py check
+uv run --locked python scripts/rclone_translations.py compile
 ```
 
 Babel validation discovers all `resources/locale/*/LC_MESSAGES/btclone.po`

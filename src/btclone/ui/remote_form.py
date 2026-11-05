@@ -6,10 +6,11 @@ import wx
 
 from btclone.domain.models import OperationError
 from btclone.domain.remotes import Option, RemoteEditor, remote_name
+from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.crypt_target import CryptTarget
 from btclone.ui.dialogs import show_details
 from btclone.ui.option_input import OptionInput
-from btclone.ui.remote_text import option_label, security_help
+from btclone.ui.remote_text import security_help
 
 
 class _RemoteNameCtrl(wx.TextCtrl):
@@ -25,7 +26,12 @@ class _RemoteNameCtrl(wx.TextCtrl):
 
 class RemoteForm(wx.Dialog):
     def __init__(
-        self, parent: wx.Window, editor: RemoteEditor, _: Callable[[str], str]
+        self,
+        parent: wx.Window,
+        editor: RemoteEditor,
+        _: Callable[[str], str],
+        *,
+        metadata: RemoteMetadataText | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -33,6 +39,7 @@ class RemoteForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.editor, self._, self.step = editor, _, 0
+        self.metadata = metadata or RemoteMetadataText(editor.provider.name)
         self.parameters: dict[str, str] = {}
         self.removed: tuple[str, ...] = ()
         self.invalid_input: OptionInput | None = None
@@ -61,7 +68,10 @@ class RemoteForm(wx.Dialog):
         notice = wx.StaticText(
             self.pages[0],
             label=_("Choose a name you will recognize. Storage provider: %(provider)s.")
-            % {"provider": editor.provider.description or editor.provider.name},
+            % {
+                "provider": self.metadata.description(editor.provider)
+                or editor.provider.name
+            },
         )
         notice.Wrap(self.FromDIP(590))
         identity.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
@@ -163,6 +173,7 @@ class RemoteForm(wx.Dialog):
             field,
             self._,
             current,
+            metadata=self.metadata,
             editing=self.editor.remote is not None,
             present=field.name in self.editor.present,
             saved_password=self.editor.passwords.get(field.name),
@@ -309,7 +320,7 @@ class RemoteForm(wx.Dialog):
             self.collect()
             if self.step == 1:
                 labels = [
-                    option_label(input_.option, self._)
+                    input_.caption
                     for (name, _variant), input_ in self.inputs.items()
                     if name in self.parameters
                     and input_.option.applies_to(self.variant())
@@ -347,9 +358,7 @@ class RemoteForm(wx.Dialog):
                 "Review the remote name and required fields, choices or numeric ranges. No changes have been saved."
             )
             if self.invalid_input:
-                message = (
-                    option_label(self.invalid_input.option, self._) + "\n" + message
-                )
+                message = self.invalid_input.caption + "\n" + message
                 if self.is_advanced(self.invalid_input.option):
                     self.advanced.SetValue(True)
                     self.variants()

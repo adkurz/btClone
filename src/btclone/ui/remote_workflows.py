@@ -40,13 +40,14 @@ class RemoteWorkflows:
     def choose_provider(self, catalog: ProviderCatalog) -> None:
         focus = wx.Window.FindFocus()
         providers = catalog.providers
+        metadata = self.view.translation.remote_metadata
         dialog = wx.SingleChoiceDialog(
             wx.GetTopLevelParent(self.view),
             self._(
-                "Choose the remote type. Provider descriptions supplied by rclone are in English."
+                "Choose the remote type. Untranslated descriptions appear in English."
             ),
             self._("Choose remote type"),
-            [f"{p.name} — {p.description}" for p in providers],
+            [f"{p.name} — {metadata(p.name).description(p)}" for p in providers],
         )
         try:
             if dialog.ShowModal() == wx.ID_OK:
@@ -87,7 +88,12 @@ class RemoteWorkflows:
 
     def form(self, editor: RemoteEditor, *, authorize_again: bool = False) -> None:
         focus = wx.Window.FindFocus()
-        form = RemoteForm(wx.GetTopLevelParent(self.view), editor, self._)
+        form = RemoteForm(
+            wx.GetTopLevelParent(self.view),
+            editor,
+            self._,
+            metadata=self.view.translation.remote_metadata(editor.provider.name),
+        )
         if authorize_again:
             form.SetTitle(self._("Authorize remote again"))
         setup = RemoteSetup(form, self, authorize_again=authorize_again)

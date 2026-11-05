@@ -39,7 +39,7 @@ def app():
 
 
 def assert_settings(form, settings):
-    assert form.cache_mode.GetStringSelection() == settings.cache_mode.value
+    assert form.cache_mode.GetSelection() == list(CacheMode).index(settings.cache_mode)
     assert form.read_only.GetValue() == settings.read_only
     for key, value in asdict(settings).items():
         if key in form.fields:
@@ -119,7 +119,7 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
     form = MountForm(None, Translation(language), (remote,), selected=remote)
     try:
         assert form.preset.GetSelection() == 1
-        assert form.cache_mode.GetStringSelection() == "full"
+        assert form.cache_mode.GetSelection() == list(CacheMode).index(CacheMode.FULL)
         args = PRESETS["general"].arguments()
         assert args[args.index("--vfs-cache-mode") + 1] == "full"
         if field == "cache_mode":

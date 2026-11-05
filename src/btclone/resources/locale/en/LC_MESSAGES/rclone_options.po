@@ -1,0 +1,115 @@
+# btClone display texts for rclone option metadata.
+# Upstream source texts are covered by rclone_options.LICENSE.txt.
+msgid ""
+msgstr ""
+"Project-Id-Version: btClone rclone options\n"
+"POT-Creation-Date: 2026-11-05 20:07+0100\n"
+"PO-Revision-Date: 2026-11-05 20:07+0100\n"
+"Last-Translator: btClone contributors\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgctxt "option/label"
+msgid "bearer_token"
+msgstr "Bearer token"
+
+msgctxt "option/label"
+msgid "client_id"
+msgstr "OAuth client ID"
+
+msgctxt "option/label"
+msgid "client_secret"
+msgstr "OAuth client secret"
+
+msgctxt "option/label"
+msgid "description"
+msgstr "Description"
+
+msgctxt "option/label"
+msgid "directory_name_encryption"
+msgstr "Directory name encryption"
+
+msgctxt "option/label"
+msgid "explicit_tls"
+msgstr "Explicit FTP over TLS"
+
+msgctxt "option/label"
+msgid "filename_encryption"
+msgstr "Filename encryption"
+
+msgctxt "option/label"
+msgid "host"
+msgstr "Server host"
+
+msgctxt "option/label"
+msgid "host_keys"
+msgstr "Pinned SSH host keys"
+
+msgctxt "option/label"
+msgid "key_file"
+msgstr "Private key file"
+
+msgctxt "option/label"
+msgid "key_file_pass"
+msgstr "Private key passphrase"
+
+msgctxt "option/label"
+msgid "key_pem"
+msgstr "Private key (PEM)"
+
+msgctxt "option/label"
+msgid "known_hosts_file"
+msgstr "SSH known hosts file"
+
+msgctxt "option/label"
+msgid "no_check_certificate"
+msgstr "Disable certificate validation"
+
+msgctxt "option/label"
+msgid "pass"
+msgstr "Password"
+
+msgctxt "option/label"
+msgid "password"
+msgstr "Password"
+
+msgctxt "option/label"
+msgid "password2"
+msgstr "Crypt salt"
+
+msgctxt "option/label"
+msgid "port"
+msgstr "Port"
+
+msgctxt "option/label"
+msgid "provider"
+msgstr "Storage service"
+
+msgctxt "option/label"
+msgid "remote"
+msgstr "Underlying remote path"
+
+msgctxt "option/label"
+msgid "tls"
+msgstr "Implicit FTP over TLS"
+
+msgctxt "option/label"
+msgid "token"
+msgstr "Authorization token"
+
+msgctxt "option/label"
+msgid "url"
+msgstr "Server URL"
+
+msgctxt "option/label"
+msgid "user"
+msgstr "Username"
+
+msgctxt "option/label"
+msgid "vendor"
+msgstr "Provider variant"

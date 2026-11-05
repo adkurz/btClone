@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-04 21:56+0100\n"
+"POT-Creation-Date: 2026-11-05 20:15+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:199 ui/controller.py:666 ui/transfer_form.py:350
+#: main.py:199 ui/controller.py:671 ui/transfer_form.py:350
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:204 ui/config_location.py:90 ui/controller.py:669
+#: main.py:204 ui/config_location.py:90 ui/controller.py:674
 #: ui/transfer_form.py:353 ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -968,11 +968,11 @@ msgstr ""
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:367 ui/controller.py:385 ui/frame.py:148
+#: ui/controller.py:367 ui/controller.py:390 ui/frame.py:148
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:505
+#: ui/controller.py:510
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -980,40 +980,40 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:514
+#: ui/controller.py:519
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:547
+#: ui/controller.py:552
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:570
+#: ui/controller.py:575
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:571
+#: ui/controller.py:576
 msgid "Use selected rclone"
 msgstr "Ausgewähltes rclone verwenden"
 
-#: ui/controller.py:590
+#: ui/controller.py:595
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:591
+#: ui/controller.py:596
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:668 ui/transfer_form.py:352
+#: ui/controller.py:673 ui/transfer_form.py:352
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:689
+#: ui/controller.py:694
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:691
+#: ui/controller.py:696
 msgid ""
 "Use Tools > Installations to select an existing rclone installation, "
 "browse for rclone.exe, or check dependencies again. WinFsp is detected "
@@ -1030,7 +1030,7 @@ msgstr ""
 "Oberflächensprache in den Einstellungen. Aktivitäten enthält aktuelle "
 "Ergebnisse und Fehler."
 
-#: ui/controller.py:694
+#: ui/controller.py:699
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1046,11 +1046,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:696 ui/preferences_dialog.py:47
+#: ui/controller.py:701 ui/preferences_dialog.py:47
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:723
+#: ui/controller.py:728
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -2692,51 +2692,67 @@ msgstr "Benutzerdefiniert"
 msgid "VFS cac&he mode"
 msgstr "VFS-&Cachemodus"
 
+#: ui/mount_form.py:158 ui/mounts_panel.py:236
+msgid "Off"
+msgstr "Aus"
+
 #: ui/mount_form.py:159
+msgid "Minimal"
+msgstr "Minimal"
+
+#: ui/mount_form.py:160
+msgid "Writes only"
+msgstr "Nur beim Schreiben"
+
+#: ui/mount_form.py:161
+msgid "Full"
+msgstr "Vollständig"
+
+#: ui/mount_form.py:165
 msgid "Read-onl&y filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
-#: ui/mount_form.py:163
+#: ui/mount_form.py:169
 msgid "Private cache d&irectory (empty for application default)"
 msgstr "Privates Cac&heverzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:167
+#: ui/mount_form.py:173
 msgid "Cache maximum size (MiB)"
 msgstr "Maximale Cachegröße (MiB)"
 
-#: ui/mount_form.py:168
+#: ui/mount_form.py:174
 msgid "Cache maximum age (seconds)"
 msgstr "Maximales Cachealter (Sekunden)"
 
-#: ui/mount_form.py:169
+#: ui/mount_form.py:175
 msgid "Minimum free disk space (MiB)"
 msgstr "Minimaler freier Speicherplatz (MiB)"
 
-#: ui/mount_form.py:170
+#: ui/mount_form.py:176
 msgid "Cache cleanup interval (seconds)"
 msgstr "Cachebereinigungsintervall (Sekunden)"
 
-#: ui/mount_form.py:171
+#: ui/mount_form.py:177
 msgid "Write-back delay (seconds)"
 msgstr "Verzögerung vor dem Hochladen (Sekunden)"
 
-#: ui/mount_form.py:172
+#: ui/mount_form.py:178
 msgid "Directory cache duration (seconds)"
 msgstr "Verzeichniscachedauer (Sekunden)"
 
-#: ui/mount_form.py:173
+#: ui/mount_form.py:179
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr "Pollingintervall der Verbindung (Sekunden; 0 deaktiviert)"
 
-#: ui/mount_form.py:174
+#: ui/mount_form.py:180
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr "Puffer je geöffneter Datei (MiB; maximal 1024)"
 
-#: ui/mount_form.py:175
+#: ui/mount_form.py:181
 msgid "Read ahead (MiB; full cache only)"
 msgstr "Vorauslesen (MiB; nur vollständiger Cache)"
 
-#: ui/mount_form.py:192
+#: ui/mount_form.py:198
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
@@ -2747,13 +2763,13 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:230
+#: ui/mount_form.py:236
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 "Wählen Sie den vorhandenen übergeordneten Ordner und ergänzen Sie im "
 "Zielpfad einen neuen Ordnernamen."
 
-#: ui/mount_form.py:276
+#: ui/mount_form.py:282
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
@@ -2761,11 +2777,11 @@ msgstr ""
 "Wählen Sie einen freien Laufwerksbuchstaben aus. Warten Sie, bis die "
 "Prüfung abgeschlossen ist, oder aktualisieren Sie die Liste."
 
-#: ui/mount_form.py:278 ui/mount_form.py:316
+#: ui/mount_form.py:284 ui/mount_form.py:322
 msgid "Invalid mount profile"
 msgstr "Ungültiges Einbindungsprofil"
 
-#: ui/mount_form.py:314
+#: ui/mount_form.py:320
 msgid ""
 "Review the profile, target and numeric VFS settings. Folder targets "
 "require fixed disk mode. Values must be nonnegative integers; cache "
@@ -3053,7 +3069,7 @@ msgstr "Wird gestoppt"
 msgid "Stop blocked / action required"
 msgstr "Stoppen gesperrt / Aktion erforderlich"
 
-#: ui/mounts_panel.py:29 ui/remote_text.py:55
+#: ui/mounts_panel.py:29 ui/remote_text.py:37
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -3127,7 +3143,7 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:326
+#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:337
 msgid "None"
 msgstr "Keine"
 
@@ -3170,12 +3186,12 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:130 ui/option_input.py:67 ui/transfer_text.py:98
+#: ui/mounts_panel.py:130 ui/option_input.py:203 ui/transfer_text.py:98
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:132 ui/option_input.py:69 ui/transfer_text.py:98
+#: ui/mounts_panel.py:132 ui/option_input.py:205 ui/transfer_text.py:98
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
@@ -3224,7 +3240,7 @@ msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
 #: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:209 ui/remotes_panel.py:35
+#: ui/remote_form.py:220 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
@@ -3262,39 +3278,31 @@ msgstr "In aktiver Konfiguration nicht verfügbar"
 msgid "On"
 msgstr "Ein"
 
-#: ui/mounts_panel.py:236
-msgid "Off"
-msgstr "Aus"
-
-#: ui/option_input.py:33
+#: ui/option_input.py:37
 #, python-format
 msgid "%(field)s (required)"
 msgstr "%(field)s (erforderlich)"
 
-#: ui/option_input.py:65
-msgid "Use default"
-msgstr "Vorgabe verwenden"
-
-#: ui/option_input.py:84
+#: ui/option_input.py:79
 msgid "Details..."
 msgstr "Details..."
 
-#: ui/option_input.py:86
+#: ui/option_input.py:80
 #, python-format
 msgid "Details for %(field)s"
 msgstr "Details zu %(field)s"
 
-#: ui/option_input.py:93
+#: ui/option_input.py:86
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 "Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
 "eingeben."
 
-#: ui/option_input.py:99
+#: ui/option_input.py:92
 msgid "No password is saved."
 msgstr "Es ist kein Passwort gespeichert."
 
-#: ui/option_input.py:103
+#: ui/option_input.py:96
 msgid ""
 "The saved password could not be loaded. Leave the field unchanged to keep"
 " it."
@@ -3302,36 +3310,44 @@ msgstr ""
 "Das gespeicherte Passwort konnte nicht geladen werden. Lassen Sie das "
 "Feld unverändert, um es beizubehalten."
 
-#: ui/option_input.py:113
+#: ui/option_input.py:106
 msgid "Choose file..."
 msgstr "Datei wählen..."
 
-#: ui/option_input.py:118
+#: ui/option_input.py:111
 msgid "Choose an existing key or known hosts file"
 msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
 
+#: ui/option_input.py:134
+msgid "Field help"
+msgstr "Hilfe zum Feld"
+
 #: ui/option_input.py:142
+msgid "Custom value"
+msgstr "Eigener Wert"
+
+#: ui/option_input.py:149
+msgid "Remove saved value and use the default"
+msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
+
+#: ui/option_input.py:183
 msgid "Original upstream help (English)"
 msgstr "Originalhilfe des Anbieters (Englisch)"
 
-#: ui/option_input.py:150
+#: ui/option_input.py:186
 #, python-format
 msgid "Default: %(value)s"
 msgstr "Standard: %(value)s"
 
-#: ui/option_input.py:152
+#: ui/option_input.py:187
 msgid "Secret; hidden"
 msgstr "Geheimwert; ausgeblendet"
 
-#: ui/option_input.py:164
-msgid "Custom value"
-msgstr "Eigener Wert"
+#: ui/option_input.py:200
+msgid "Use default"
+msgstr "Vorgabe verwenden"
 
-#: ui/option_input.py:171
-msgid "Remove saved value and use the default"
-msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
-
-#: ui/option_input.py:213
+#: ui/option_input.py:223
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
@@ -3429,7 +3445,7 @@ msgstr "Ruhemodus — nur Status und Verlauf"
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:140 ui/remote_form.py:136 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:140 ui/remote_form.py:146 ui/transfer_preview.py:37
 #: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr "&Abbrechen"
@@ -3780,24 +3796,24 @@ msgstr ""
 "Verzeichnisse sind gültig. Bei Konfigurationsänderungen bleibt ein Backup"
 " im gleichen Schutzmodus erhalten."
 
-#: ui/remote_form.py:32
+#: ui/remote_form.py:38
 msgid "Edit remote"
 msgstr "Verbindung bearbeiten"
 
-#: ui/remote_form.py:32
+#: ui/remote_form.py:38
 msgid "Add remote"
 msgstr "Verbindung hinzufügen"
 
-#: ui/remote_form.py:54
+#: ui/remote_form.py:61
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:63
+#: ui/remote_form.py:70
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:73
+#: ui/remote_form.py:83
 msgid ""
 "Enter your remote details. Unchanged settings and saved passwords are "
 "kept. Open advanced settings only when needed."
@@ -3806,56 +3822,56 @@ msgstr ""
 "gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
 "Einstellungen bei Bedarf."
 
-#: ui/remote_form.py:93
+#: ui/remote_form.py:103
 msgid "Schow advanced settings"
 msgstr "Erweiterte Einstellungen anzeigen"
 
-#: ui/remote_form.py:103
+#: ui/remote_form.py:113
 msgid "Ask additional provider questions"
 msgstr "Zusätzliche Fragen des Anbieters stellen"
 
-#: ui/remote_form.py:113
+#: ui/remote_form.py:123
 msgid "Review your remote"
 msgstr "Verbindung prüfen"
 
-#: ui/remote_form.py:121
+#: ui/remote_form.py:131
 msgid "Validation details"
 msgstr "Validierungsdetails"
 
-#: ui/remote_form.py:126
+#: ui/remote_form.py:136
 msgid "Remote &help..."
 msgstr "&Hilfe zur Verbindung..."
 
-#: ui/remote_form.py:129
+#: ui/remote_form.py:139
 msgid "Remote setup help"
 msgstr "Hilfe zur Verbindungseinrichtung"
 
-#: ui/remote_form.py:134
+#: ui/remote_form.py:144
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:135 ui/remote_form.py:226 ui/remote_setup.py:270
+#: ui/remote_form.py:145 ui/remote_form.py:237 ui/remote_setup.py:270
 msgid "&Next"
 msgstr "&Weiter"
 
-#: ui/remote_form.py:210
+#: ui/remote_form.py:221
 msgid "Remote settings"
 msgstr "Verbindungseinstellungen"
 
-#: ui/remote_form.py:211
+#: ui/remote_form.py:222
 msgid "Review and save"
 msgstr "Prüfen und speichern"
 
-#: ui/remote_form.py:214
+#: ui/remote_form.py:225
 #, python-format
 msgid "Step %(number)s of 3: %(title)s"
 msgstr "Schritt %(number)s von 3: %(title)s"
 
-#: ui/remote_form.py:226
+#: ui/remote_form.py:237
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:317
+#: ui/remote_form.py:328
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -3864,21 +3880,21 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:321
+#: ui/remote_form.py:332
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:323
+#: ui/remote_form.py:334
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:325
+#: ui/remote_form.py:336
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:330
+#: ui/remote_form.py:341
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -3886,7 +3902,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:333
+#: ui/remote_form.py:344
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -3895,7 +3911,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:347
+#: ui/remote_form.py:358
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -4033,7 +4049,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:341
+#: ui/remote_setup.py:346
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4046,7 +4062,7 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/remote_setup.py:360
+#: ui/remote_setup.py:365
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -4054,7 +4070,7 @@ msgstr ""
 "Abbruch angefordert. Warten auf das Ende des gestarteten "
 "Autorisierungsprozesses."
 
-#: ui/remote_setup.py:368 ui/remote_setup.py:384
+#: ui/remote_setup.py:373 ui/remote_setup.py:389
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -4062,7 +4078,7 @@ msgstr ""
 "Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
 "Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
 
-#: ui/remote_setup.py:397
+#: ui/remote_setup.py:402
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -4070,148 +4086,52 @@ msgstr ""
 "Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
 " Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
 
-#: ui/remote_text.py:10
-msgid "Server host"
-msgstr "Serveradresse"
-
-#: ui/remote_text.py:11
-msgid "Server URL"
-msgstr "Server-URL"
-
-#: ui/remote_text.py:12
-msgid "Username"
-msgstr "Benutzername"
-
-#: ui/remote_text.py:13
-msgid "Port"
-msgstr "Port"
-
-#: ui/remote_text.py:14 ui/remote_text.py:15
-msgid "Password"
-msgstr "Passwort"
-
-#: ui/remote_text.py:16
-msgid "Provider variant"
-msgstr "Anbietervariante"
-
-#: ui/remote_text.py:17
-msgid "Storage service"
-msgstr "Speicherdienst"
-
-#: ui/remote_text.py:18
-msgid "Private key file"
-msgstr "Datei mit privatem Schlüssel"
-
-#: ui/remote_text.py:19
-msgid "Private key (PEM)"
-msgstr "Privater Schlüssel (PEM)"
-
-#: ui/remote_text.py:20
-msgid "Private key passphrase"
-msgstr "Passphrase des privaten Schlüssels"
-
-#: ui/remote_text.py:21
-msgid "SSH known hosts file"
-msgstr "Datei mit bekannten SSH-Hosts"
-
-#: ui/remote_text.py:22
-msgid "Pinned SSH host keys"
-msgstr "Festgelegte SSH-Hostschlüssel"
-
-#: ui/remote_text.py:23
-msgid "Implicit FTP over TLS"
-msgstr "Implizites FTP über TLS"
-
-#: ui/remote_text.py:24
-msgid "Explicit FTP over TLS"
-msgstr "Explizites FTP über TLS"
-
-#: ui/remote_text.py:25
-msgid "Underlying remote path"
-msgstr "Pfad der zugrunde liegenden Verbindung"
-
-#: ui/remote_text.py:26
-msgid "Crypt salt"
-msgstr "Krypt-Salt"
-
-#: ui/remote_text.py:27
-msgid "Filename encryption"
-msgstr "Verschlüsselung der Dateinamen"
-
-#: ui/remote_text.py:28
-msgid "Directory name encryption"
-msgstr "Verschlüsselung der Verzeichnisnamen"
-
-#: ui/remote_text.py:29
-msgid "Description"
-msgstr "Beschreibung"
-
-#: ui/remote_text.py:30
-msgid "Bearer token"
-msgstr "Bearer-Token"
-
-#: ui/remote_text.py:31
-msgid "Authorization token"
-msgstr "Autorisierungstoken"
-
-#: ui/remote_text.py:32
-msgid "Disable certificate validation"
-msgstr "Zertifikatsprüfung deaktivieren"
-
-#: ui/remote_text.py:33
-msgid "OAuth client ID"
-msgstr "OAuth-Client-ID"
-
-#: ui/remote_text.py:34
-msgid "OAuth client secret"
-msgstr "OAuth-Client-Geheimnis"
-
-#: ui/remote_text.py:35
+#: ui/remote_text.py:15
 msgid "Use browser authorization"
 msgstr "Autorisierung im Browser verwenden"
 
-#: ui/remote_text.py:36
+#: ui/remote_text.py:16
 msgid "Replace existing authorization"
 msgstr "Bestehende Autorisierung ersetzen"
 
-#: ui/remote_text.py:37
+#: ui/remote_text.py:17
 msgid "Authorization token (private input)"
 msgstr "Autorisierungstoken (geschützte Eingabe)"
 
-#: ui/remote_text.py:38
+#: ui/remote_text.py:18
 msgid "Authorization code (private input)"
 msgstr "Autorisierungscode (geschützte Eingabe)"
 
-#: ui/remote_text.py:41
+#: ui/remote_text.py:24
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr "Anbieterfeld (Englisch): %(key)s"
 
-#: ui/remote_text.py:49
+#: ui/remote_text.py:31
 msgid "Successful"
 msgstr "Erfolgreich"
 
-#: ui/remote_text.py:50
+#: ui/remote_text.py:32
 msgid "Failed: authentication/access"
 msgstr "Fehlgeschlagen: Anmeldung/Zugriff"
 
-#: ui/remote_text.py:51
+#: ui/remote_text.py:33
 msgid "Failed: server identity"
 msgstr "Fehlgeschlagen: Serveridentität"
 
-#: ui/remote_text.py:52
+#: ui/remote_text.py:34
 msgid "Unsupported"
 msgstr "Nicht unterstützt"
 
-#: ui/remote_text.py:53
+#: ui/remote_text.py:35
 msgid "Failed: network"
 msgstr "Fehlgeschlagen: Netzwerk"
 
-#: ui/remote_text.py:54
+#: ui/remote_text.py:36
 msgid "Failed: directory"
 msgstr "Fehlgeschlagen: Verzeichnis"
 
-#: ui/remote_text.py:62
+#: ui/remote_text.py:44
 msgid ""
 "Remote verified by a read-only directory listing. Empty directories are "
 "valid; capacity was not required."
@@ -4219,7 +4139,7 @@ msgstr ""
 "Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
 "Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
 
-#: ui/remote_text.py:65
+#: ui/remote_text.py:47
 msgid ""
 "Authentication or access was rejected. Check backend credentials and "
 "permissions; no raw server error is displayed."
@@ -4227,7 +4147,7 @@ msgstr ""
 "Anmeldung oder Zugriff wurde abgelehnt. Prüfen Sie Backend-Zugangsdaten "
 "und Berechtigungen; die rohe Serverfehlermeldung wird nicht angezeigt."
 
-#: ui/remote_text.py:68
+#: ui/remote_text.py:50
 msgid ""
 "Server identity verification failed. Check the TLS certificate or trusted"
 " SSH host key; verification was not disabled."
@@ -4236,7 +4156,7 @@ msgstr ""
 "Zertifikat oder den vertrauenswürdigen SSH-Hostschlüssel; die Prüfung "
 "wurde nicht deaktiviert."
 
-#: ui/remote_text.py:71
+#: ui/remote_text.py:53
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
@@ -4244,7 +4164,7 @@ msgstr ""
 "Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
 "Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
 
-#: ui/remote_text.py:74
+#: ui/remote_text.py:56
 msgid ""
 "The server could not be reached within the deadline. Check its address, "
 "port and network, then retry."
@@ -4252,7 +4172,7 @@ msgstr ""
 "Der Server konnte innerhalb der Frist nicht erreicht werden. Prüfen Sie "
 "Adresse, Port und Netzwerk und versuchen Sie es erneut."
 
-#: ui/remote_text.py:77
+#: ui/remote_text.py:59
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
@@ -4260,7 +4180,7 @@ msgstr ""
 "Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
 "Prüfen Sie den Testpfad."
 
-#: ui/remote_text.py:80
+#: ui/remote_text.py:62
 msgid ""
 "The directory test failed without a reliable error classification. Review"
 " backend settings; no credentials are included in diagnostics."
@@ -4269,7 +4189,7 @@ msgstr ""
 " Prüfen Sie die Backend-Einstellungen; die Diagnose enthält keine "
 "Zugangsdaten."
 
-#: ui/remote_text.py:87
+#: ui/remote_text.py:69
 msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP tests require a"
 " known hosts file or pinned host keys. FTP sends credentials without "
@@ -4288,39 +4208,37 @@ msgstr ""
 "Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
 " der Prüfung gespeichert."
 
-#: ui/remote_workflows.py:46
-msgid ""
-"Choose the remote type. Provider descriptions supplied by rclone are in "
-"English."
+#: ui/remote_workflows.py:47
+msgid "Choose the remote type. Untranslated descriptions appear in English."
 msgstr ""
-"Wählen Sie den Verbindungstyp. Die von rclone gelieferten "
-"Anbieterbeschreibungen sind auf Englisch."
+"Wählen Sie den Verbindungstyp. Unübersetzte Beschreibungen erscheinen auf"
+" Englisch."
 
-#: ui/remote_workflows.py:48
+#: ui/remote_workflows.py:49
 msgid "Choose remote type"
 msgstr "Verbindungstyp wählen"
 
-#: ui/remote_workflows.py:92
+#: ui/remote_workflows.py:98
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:144
+#: ui/remote_workflows.py:150
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:145
+#: ui/remote_workflows.py:151
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:147
+#: ui/remote_workflows.py:153
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:158
+#: ui/remote_workflows.py:164
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:160
+#: ui/remote_workflows.py:166
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -4331,11 +4249,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:170
+#: ui/remote_workflows.py:176
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:172
+#: ui/remote_workflows.py:178
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -4344,7 +4262,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:195
+#: ui/remote_workflows.py:201
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -4361,16 +4279,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:204
+#: ui/remote_workflows.py:210
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:214
+#: ui/remote_workflows.py:220
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:223
+#: ui/remote_workflows.py:229
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 

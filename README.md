@@ -56,6 +56,7 @@ the project environment satisfies `.python-version` without the override.
 ```powershell
 uv sync --locked
 uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/rclone_translations.py compile
 uv run --locked python -m btclone
 ```
 
@@ -239,7 +240,7 @@ Keep the entire directory, including `_internal`, together.
 Builds refuse existing output destinations;
 use a new `--output-dir` for another build. A failed build
 retains `build.incomplete` and its files for inspection; it is not deliverable.
-It includes the German catalog, dependency license notices, build manifest,
+It includes the application and rclone option catalogs, license notices, a build manifest,
 and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
 The [rclone compatibility notes](compatibility/README.md) record tested versions,
 scope and limitations. New packages use their build manifest, complete hashed

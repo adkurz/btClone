@@ -29,6 +29,9 @@ def artifact(tmp_path):
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
+        "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
+        "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
+        "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
     ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -39,7 +42,7 @@ def artifact(tmp_path):
 
 
 def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
-    assert packager.check_artifact(artifact) == {"files": 6}
+    assert packager.check_artifact(artifact) == {"files": 9}
 
 
 @pytest.mark.parametrize("name", ["btClone.exe", "build-manifest.json"])
@@ -52,7 +55,7 @@ def test_complete_package_inventory_detects_changes_without_phase_metadata(
         encoding="utf-8",
     )
     packager.seal(artifact, release_target="1.0")
-    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 8}
+    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 11}
     target = artifact / name
     changed = target.read_bytes() + b"\n"
     target.write_bytes(changed)
@@ -160,6 +163,9 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
+        "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
+        "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
+        "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
     ],
 )
 def test_missing_runtime_is_rejected(packager, artifact, name):

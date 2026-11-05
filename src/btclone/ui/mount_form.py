@@ -154,7 +154,13 @@ class MountForm(wx.Dialog):
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
         layout.Add(wx.StaticText(body, label=_("VFS cac&he mode")), 0, wx.ALL, 10)
-        self.cache_mode = wx.Choice(body, choices=[m.value for m in CacheMode])
+        cache_labels = {
+            CacheMode.OFF: _("Off"),
+            CacheMode.MINIMAL: _("Minimal"),
+            CacheMode.WRITES: _("Writes only"),
+            CacheMode.FULL: _("Full"),
+        }
+        self.cache_mode = wx.Choice(body, choices=[cache_labels[m] for m in CacheMode])
         layout.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
         self.read_only = wx.CheckBox(body, label=_("Read-onl&y filesystem"))
         layout.Add(self.read_only, 0, wx.ALL, 10)

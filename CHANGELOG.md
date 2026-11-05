@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-05 — Localize Remote metadata and Mount cache modes
+
+- Localize selected provider descriptions, field labels, help and choice labels
+  from separate gettext catalogs. Generate translation entries from the
+  selected rclone's public schema. Preserve original help and fall back to
+  English for new or changed upstream text.
+- Show localized VFS cache mode choices in Mount profiles and keep canonical
+  modes for saved profiles and rclone arguments.
+- Exported 4,427 entries from rclone 1.75.2 and checked live German help,
+  changed-text fallback and canonical choice values. The quick gate passed
+  2,551 tests, 44 focused native tests and all static, catalog and Bandit
+  checks. The onedir package smoke passed.
+  Evidence: `target/checks/444e13d6536f440abc8a9e780b2cebf4/` and
+  `dist/localization-smoke-65168c5b/package-evidence.json`.
+
 ## 2026-11-05 — Cover Crypt option overrides within the six-pair save matrix
 
 - Save Crypt through the native assistant once for every source/protection pair.

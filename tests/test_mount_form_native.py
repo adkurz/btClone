@@ -9,7 +9,7 @@ from native_focus_helpers import focus_state
 from test_native import app as app
 
 from btclone.domain.models import Language
-from btclone.domain.mounts import MountMode
+from btclone.domain.mounts import PRESETS, CacheMode, MountMode
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
 from btclone.ui.mount_form import MountForm
@@ -49,9 +49,8 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.mode.IsEnabled()
         form.preset.SetSelection(2)
         form.choose_preset(wx.CommandEvent())
-        assert (
-            form.read_only.GetValue() and form.cache_mode.GetStringSelection() == "off"
-        )
+        assert form.read_only.GetValue()
+        assert form.cache_mode.GetSelection() == list(CacheMode).index(CacheMode.OFF)
         form.preset.SetSelection(1)
         form.choose_preset(wx.CommandEvent())
         form.fields["name"].ChangeValue("native fixture")
@@ -72,6 +71,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.config_id == remote.config_id
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
+        assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
     finally:
         form.Destroy()
         app.Yield()

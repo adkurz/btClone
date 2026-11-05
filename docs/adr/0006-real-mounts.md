@@ -3,6 +3,9 @@
 Date: 2026-10-16. Status: Implemented. Current verification follows
 [Testing](../TESTING.md); accepted scope is in [project status](../PHASE_STATUS.md).
 
+The VFS cache mode displays localized labels and stores the canonical rclone
+mode. The available modes and profile validation are defined by btClone.
+
 Recovery-identity invariant, corrected on 2026-10-18 in both protection modes:
 retaining only the
 outer target/cache paths does not preserve rclone's effective VFS cache identity

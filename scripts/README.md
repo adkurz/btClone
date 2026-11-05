@@ -19,6 +19,19 @@
   discover every `resources/locale/*/LC_MESSAGES/btclone.po`; check rejects drift,
   missing/fuzzy strings, mismatched placeholders and invalid locale-specific
   plural forms. Update and compile process every discovered catalog.
+- `rclone_translations.py` checks and compiles the sparse `rclone_options.po`
+  catalogs. Refresh the translation template from a selected external rclone.
+
+  ```powershell
+  uv run --locked python scripts/rclone_translations.py extract --rclone (Get-Command rclone).Source --output target/rclone-options.pot
+  ```
+
+  Create the output directory first if needed. Copy the entries you want to
+  translate to the locale's `rclone_options.po`. Preserve `msgctxt` and `msgid`
+  and edit `msgstr`. For changed help, review the new text and use its newly
+  extracted entry. Specific labels take priority over the existing shared
+  `option/label` entries. Missing entries use the English fallback. The quality
+  gate checks and compiles both catalog types without invoking rclone.
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.

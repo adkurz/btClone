@@ -1,5 +1,6 @@
 """Real Windows dropdowns preserve upstream defaults and nonexclusive values."""
 
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -13,6 +14,7 @@ from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language, OperationError
 from btclone.domain.remotes import Option, Provider, Remote, RemoteEditor
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.remote_form import RemoteForm
 
 
@@ -42,6 +44,11 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
         ),
     )
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "saved", "webdav")
+    display = "Nextcloud server"
+    catalog = Mock()
+    catalog.pgettext.side_effect = lambda context, source: (
+        display if context == "webdav/vendor/choice/''/'nextcloud'" else source
+    )
     form = RemoteForm(
         parent,
         RemoteEditor(
@@ -51,6 +58,7 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
             frozenset({"vendor"}) if stored is not None else frozenset(),
         ),
         Translation(language).gettext,
+        metadata=RemoteMetadataText(provider.name, catalog),
     )
     try:
         field = form.inputs["vendor", ""]
@@ -68,6 +76,7 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
         form.collect()
         assert not form.parameters and not form.removed
         field.control.SetSelection(field.choices.index("nextcloud"))
+        assert field.control.GetStringSelection() == display
         form.collect()
         assert form.parameters == {"vendor": "nextcloud"}
         field.control.SetSelection(0)

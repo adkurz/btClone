@@ -34,6 +34,14 @@ def prepare_output(output: Path) -> None:
     )
 
 
+LOCALE_RESOURCES = (
+    "de/LC_MESSAGES/btclone.mo",
+    "de/LC_MESSAGES/rclone_options.mo",
+    "en/LC_MESSAGES/rclone_options.mo",
+    "rclone_options.LICENSE.txt",
+)
+
+
 def build_command(output: Path, work: Path) -> list[str]:
     """Use the locked interpreter, explicit onedir layout and no UPX/elevation."""
     return [
@@ -67,7 +75,14 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--collect-data=babel",
         "--collect-data=wx",
         "--collect-data=tzdata",
-        f"--add-data={ROOT / 'src/btclone/resources/locale/de/LC_MESSAGES/btclone.mo'}:btclone/resources/locale/de/LC_MESSAGES",
+        *(
+            f"--add-data={ROOT / 'src/btclone/resources/locale' / resource}:"
+            + str(
+                PurePosixPath("btclone/resources/locale")
+                / PurePosixPath(resource).parent
+            )
+            for resource in LOCALE_RESOURCES
+        ),
         str(ROOT / "src/btclone/__main__.py"),
     ]
 
@@ -98,7 +113,10 @@ def check_artifact(
             raise ValueError(f"Forbidden distribution payload: {file}")
     required = (
         directory / "btClone.exe",
-        directory / "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
+        *(
+            directory / "_internal/btclone/resources/locale" / name
+            for name in LOCALE_RESOURCES
+        ),
         directory / "_internal/python315.dll",
         directory / "_internal/base_library.zip",
         directory / "_internal/win32/win32cred.pyd",
@@ -201,12 +219,13 @@ def main() -> int:
     work = ROOT / "target" / f"package-{uuid.uuid4().hex}"
     work.mkdir(parents=True)
     write_windows_version(work / "windows_version_info.txt", version)
-    subprocess.run(
-        [sys.executable, str(ROOT / "scripts/translations.py"), "compile"],
-        cwd=ROOT,
-        check=True,
-        timeout=60,
-    )
+    for script in ("translations.py", "rclone_translations.py"):
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / script), "compile"],
+            cwd=ROOT,
+            check=True,
+            timeout=60,
+        )
     subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
     directory = output / "btClone"
     check_artifact(directory)

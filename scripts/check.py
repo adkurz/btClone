@@ -16,6 +16,8 @@ STATIC_COMMANDS = (
     ("mypy",),
     ("python", "scripts/translations.py", "check"),
     ("python", "scripts/translations.py", "compile"),
+    ("python", "scripts/rclone_translations.py", "check"),
+    ("python", "scripts/rclone_translations.py", "compile"),
 )
 
 

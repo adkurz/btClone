@@ -17,8 +17,11 @@ Parse bounded metadata, including names with spaces, numeric-leading field keys
 and provider-specific duplicate keys. Typed forms support defaults, required and
 secret values, choices, numeric ranges, durations/sizes, advanced and hidden
 options. Unknown custom types retain original English help and backend validation.
-Common WebDAV/SFTP/FTP/crypt labels are curated in gettext; original upstream help
-and unknown labels are explicitly identified as English. Application guidance,
+Separate sparse gettext catalogs localize provider descriptions, option labels,
+help and example choices from public rclone metadata. A lookup includes backend,
+option key and any provider variant. A changed help string falls back to the
+live English text, which is also available alongside translated help. The
+translated choice label maps to the original rclone value. Application guidance,
 errors and keyboard actions have complete German translations.
 
 Native controls have persistent adjacent labels. A three-step assistant presents
