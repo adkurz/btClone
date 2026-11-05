@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 from test_transfers_integration import wait
 from test_workload_guards import services
 

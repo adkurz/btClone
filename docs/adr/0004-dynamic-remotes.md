@@ -1,8 +1,7 @@
 # 0004: Dynamic remotes and same-mode candidate mutations
 
-Status: Implemented; NVDA accepted by the user on 2026-10-14 under the agreed
-phase scope. Original design date: 2026-10-13. Phase 5 extensions are recorded
-in [ADR 0005](0005-crypt-oauth-and-dependencies.md).
+Date: 2026-10-13. See [ADR 0005](0005-crypt-oauth-and-dependencies.md) for Crypt,
+OAuth and dependency graphs.
 
 ## Decision
 
@@ -178,7 +177,7 @@ window. Manager locks do not coordinate arbitrary applications; the existing hel
 write is not crash-atomic to readers. Observable conflicts/open writers block
 commit rather than restore an old full-file snapshot.
 
-## Connections and Phase 5 boundary
+## Connection tests and dependency guards
 
 ### Shared fresh configuration view — 2026-10-16
 
@@ -246,8 +245,7 @@ known hosts or pinned keys; reject persistent TOFU, bypasses, password commands
 and external SSH/server commands. FTP retains explicitly selected plain/TLS
 transport, with a separate UI acknowledgement. No global trust store is modified.
 Known wrappers, unknown providers/virtual status and relationship fields block
-rename/delete conservatively. Phase 5 supplies full dependency semantics, crypt
-setup and browser authorization. Their existing definitions stay preserved.
+rename/delete conservatively. See ADR 0005 for dependency semantics, Crypt setup and browser authorization.
 
 References: [RC routes](https://rclone.org/rc/),
 [noninteractive continuation](https://rclone.org/commands/rclone_config_create/),

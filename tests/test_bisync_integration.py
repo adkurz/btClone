@@ -7,7 +7,7 @@ from pathlib import Path
 from shutil import copy2
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 from test_scheduling import NOW
 from test_transfers_integration import wait
 

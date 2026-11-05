@@ -1,4 +1,4 @@
-"""Real Phase 4 CRUD through authenticated RC in both protection modes."""
+"""Real remote CRUD through authenticated RC in both protection modes."""
 
 import pytest
 
@@ -22,7 +22,7 @@ def test_real_crud_modes_sources(configs, monkeypatch, mode, source):
             None,
             source,
             mode,
-            "Phase4-test-password-ä-123!"
+            "Remote-test-password-ä-123!"
             if mode == ConfigProtectionMode.ENCRYPTED
             else None,
         )
@@ -33,7 +33,7 @@ def test_real_crud_modes_sources(configs, monkeypatch, mode, source):
             monkeypatch.setenv("RCLONE_CONFIG", str(path))
         service.accept(service.inspect(path, source, root).binding)
         if mode == ConfigProtectionMode.ENCRYPTED:
-            tx.change_protection(mode, "Phase4-test-password-ä-123!")
+            tx.change_protection(mode, "Remote-test-password-ä-123!")
     if mode == ConfigProtectionMode.PLAINTEXT:
         monkeypatch.setattr(
             "btclone.infrastructure.credentials.backend",

@@ -145,7 +145,7 @@ executable through the ordinary validated selection flow after stopping workload
    Notification migration first creates a private original-state database backup.
 4. Review configuration, profiles and recovery. If login startup was enabled,
    save it again from the new portable location to update Windows explicitly.
-5. Keep the old folder and backups until acceptance. Application downgrade needs
+5. Keep the old folder and backups for rollback. Application downgrade needs
    schema review and a consistent complete backup after stopping writers. Never
    replace newer independent config/cloud state with stale database metadata;
    retain password generations and caches needed for recovery.

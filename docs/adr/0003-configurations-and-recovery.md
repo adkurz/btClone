@@ -1,7 +1,6 @@
 # 0003: Direct configuration bindings and recoverable protection transactions
 
-Status: Implemented; Phase 3 live/NVDA acceptance confirmed by the user on
-2026-10-13. Unrecorded Windows release gates remain explicit in the phase report.
+Date: 2026-10-13.
 
 ## Decision
 
@@ -19,7 +18,7 @@ Persist approved location inputs, distinguishing absence from empty, and the
 working directory. Runtime arguments freeze the confirmed absolute file, while
 profile/home/AppData/XDG inputs use that binding's snapshot. Default resolution,
 changed location context, missing files and unexpected protection changes pause
-new work until explicit source acceptance. Source switching preserves inactive
+new work until explicit source confirmation. Source switching preserves inactive
 UUIDs and required passwords/backups. Existing private `rclone.conf` files are
 offered for explicit adoption before a fresh external default; opening does not
 copy them or redirect an established binding. This checkout's earlier schema-v1
@@ -187,19 +186,18 @@ destruction; focus returns to the masked form, and validation/submission do not
 reopen the display. Existing-secret reveal remains a separate warned action.
 Background work never changes focus.
 The existing `ui/controller.py` retains the single queue/worker and established
-Phase 1–2 bindings. Its size above 400 logical lines is a deliberate exception:
-moving resource owners during this phase would add unrelated concurrency risk;
-new configuration controllers/services are split into focused modules below 400.
+runtime bindings. It exceeds 400 logical lines to keep resource ownership and
+concurrency boundaries together. Configuration controllers and services are split
+into focused modules.
 
-Follow [Testing](../TESTING.md) for current commands and manual gates.
-Fresh-login, packaged NVDA/JAWS, clean-machine and native link acceptance
-remain distinct from successful automatic tests.
+Follow [Testing](../TESTING.md) for current commands and manual checks. Record fresh-login, packaged NVDA/JAWS, clean-machine and native
+link results separately from automated tests.
 
 The local security coverage gate measures all production Python files, including
 unimported namespace adapters, and requires 95% per domain/service/adapter/helper
 module and 85% overall. Native ABI fault fixtures assert ownership, redaction and
 durable recovery rather than weakening failure checks. Coverage does not
-replace manual/native acceptance.
+replace manual and native testing.
 
 Primary references: [rclone config file](https://rclone.org/commands/rclone_config_file/),
 [versioned config RC source](https://github.com/rclone/rclone/blob/v1.75.1/fs/config/rc.go),

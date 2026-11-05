@@ -64,7 +64,8 @@ def reviewed_previous_rclone():
 
     path = Path(
         os.environ.get("BTCLONE_PREVIOUS_RCLONE_ZIP")
-        or Path(__file__).resolve().parents[1] / "target/phase2-review/rclone.zip"
+        or Path(__file__).resolve().parents[1]
+        / "target/test-fixtures/rclone-1.75.1.zip"
     )
     if not path.is_file():
         pytest.skip("Reviewed historical rclone 1.75.1 upgrade fixture is unavailable")

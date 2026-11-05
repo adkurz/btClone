@@ -42,7 +42,7 @@ def test_parallel_policy_requires_reviewed_integration_and_excludes_native(
     for unknown in (
         SERIAL,
         "tests/test_remotes.py::test_new",
-        "tests/test_phase5_oauth.py::test_real_crud_modes_sources",
+        "tests/test_remote_oauth.py::test_real_crud_modes_sources",
         "tests/test_remotes.py::SomeClass::test_real_crud_modes_sources",
     ):
         assert not policy.parallel_safe(unknown, integration=True, native=False)
@@ -139,7 +139,7 @@ def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
             "tests/test_mount_restart.py",
             "test_real_automatic_drive_manager_restart",
         ),
-        ("tests/test_phase5_oauth.py", "test_local_oauth"),
+        ("tests/test_remote_oauth.py", "test_local_oauth"),
         ("tests/test_login_mounts.py", "test_login"),
     ],
 )

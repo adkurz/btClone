@@ -10,7 +10,7 @@ import pytest
 import wx
 from native_focus_helpers import focus_state
 from native_setup_helpers import fixture_io, read_on_worker
-from phase5_servers import oauth_endpoint
+from remote_workflow_servers import oauth_endpoint
 from test_native import app as app
 from test_native import pump
 from test_remote_setup_native import click

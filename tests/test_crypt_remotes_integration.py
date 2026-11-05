@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from phase5_servers import writable_webdav
+from remote_workflow_servers import writable_webdav
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
@@ -83,7 +83,7 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
         )
     assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
     source_file = root / "plain.txt"
-    content = b"Phase 5 plaintext must never appear in the backend content.\n" * 100
+    content = b"Crypt plaintext must never appear in the backend content.\n" * 100
     source_file.write_bytes(content)
     command(
         service.context(service.verified_active()),

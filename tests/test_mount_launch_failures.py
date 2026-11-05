@@ -25,7 +25,7 @@ def arranged(configs, monkeypatch):
     remote = SimpleNamespace(remote_id=item.remote_id, name="disk")
     service = MountService(configurations)
     # This unit harness isolates launch outcomes. Executable revalidation has
-    # dedicated negative tests and real integration coverage in Phase 7.
+    # dedicated negative tests and real integration coverage.
     monkeypatch.setattr(service, "revalidate_executable", lambda: None)
     service.store.save(item)
     monkeypatch.setattr(service.remotes, "snapshot", lambda: (binding, {}, (remote,)))

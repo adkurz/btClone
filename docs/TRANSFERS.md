@@ -252,7 +252,7 @@ plaintext profiles do not need a dummy password or Windows credential entry.
 Overlapping/link-based directories and application/configuration storage are
 refused. Crypt/chunker paths reserve their entire backing root for collision
 checks. All menus work with the keyboard, including the focused row's Shift+F10
-or Menu key. Scheduling is outside Phase 9.
+or Menu key. See [Scheduling](SCHEDULING.md) for automated transfers.
 
 For WebDAV, the overlap check includes the directory in the configured server
 URL as well as the profile directory. Different credentials, vendor settings,

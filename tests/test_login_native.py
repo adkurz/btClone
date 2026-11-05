@@ -5,9 +5,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from test_mount_recovery_integration import fixture, idle
 from test_native import app as app
 from test_native import pump
-from test_phase7_mounts import fixture, idle
 
 from btclone.application.login_mounts import LoginResult
 from btclone.application.services import PreferencesService
@@ -100,7 +100,7 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         app.Yield()
         assert frame.IsShown()
         profile_id = profile.profile_id
-        payload = b"Phase 8 native login pending shutdown - exact payload"
+        payload = b"Native login pending shutdown - exact payload"
 
         def pending():
             (Path(process.target) / "shutdown.bin").write_bytes(payload)

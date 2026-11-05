@@ -1,7 +1,7 @@
 """Rclone's ephemeral choice copies saved OAuth tokens without authorization."""
 
 import pytest
-from test_phase5_remotes import ready, selected
+from test_crypt_remotes_integration import ready, selected
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 

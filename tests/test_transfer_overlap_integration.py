@@ -4,8 +4,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from phase5_servers import writable_webdav
-from test_phase5_remotes import ready
+from remote_workflow_servers import writable_webdav
+from test_crypt_remotes_integration import ready
 from test_transfers_integration import run, wait
 
 from btclone.application.transfers import TransferService

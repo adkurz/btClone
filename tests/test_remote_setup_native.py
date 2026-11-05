@@ -13,7 +13,7 @@ from native_focus_helpers import focus_state
 from native_setup_helpers import click as click
 from native_setup_helpers import fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
-from phase5_servers import oauth_endpoint
+from remote_workflow_servers import oauth_endpoint
 from test_native import app as app
 from test_native import pump
 

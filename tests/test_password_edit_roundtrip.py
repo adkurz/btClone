@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 import wx
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language

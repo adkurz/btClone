@@ -49,7 +49,7 @@ def test_native_source_create_export_protection_and_recovery_actions(
     def modal(dialog):
         if dialog.GetTitle() == frame.translation.gettext("New configuration password"):
             counter.append(len(counter) + 1)
-            value = f"Phase3-native-flow-{counter[-1]}-strong!"
+            value = f"Config-native-flow-{counter[-1]}-strong!"
             children = list(dialog.GetChildren())
             passwords = [
                 control for control in children if isinstance(control, wx.TextCtrl)
@@ -128,7 +128,7 @@ def test_native_source_create_export_protection_and_recovery_actions(
         operations.backup_actions.restore_choices((backup,))
         completed()
         assert config.current.state == ConfigState.READY
-        assert "Phase3-native-flow" not in config.view.details.GetValue()
+        assert "Config-native-flow" not in config.view.details.GetValue()
         app.Yield()
         size = config.view.GetClientSize()
         bitmap = wx.Bitmap(size.width, size.height)
@@ -138,7 +138,7 @@ def test_native_source_create_export_protection_and_recovery_actions(
         evidence = (
             Path(__file__).resolve().parents[1]
             / "target"
-            / f"phase3-ui-{language.value}.png"
+            / f"config-ui-{language.value}.png"
         )
         assert bitmap.SaveFile(str(evidence), wx.BITMAP_TYPE_PNG)
     finally:

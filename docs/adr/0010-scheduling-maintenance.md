@@ -2,11 +2,6 @@
 
 Date: 2026-10-27. Current verification: [Testing](../TESTING.md).
 
-The user accepted Phase 10 on 2026-11-04. Current work is general bug fixes and
-preparation for the first beta test. Individual unreported release scenarios
-are not inferred to have passed. Version 1.0.0rc1 remains a candidate;
-phase acceptance does not publish the first 1.0 release or certify a later package.
-
 ## Scheduling authority
 
 Use the existing single application worker, `TransferService` and real adapters.
@@ -185,15 +180,14 @@ suppresses automated transfer modals, never explicit validation/consent. Complet
 uses status and the native tray balloon where available, limited by a monotonic
 30-second deadline without a notification queue. All results stay in history.
 English/German texts ship
-together. Automated native tests do not establish physical screen-reader acceptance.
+together. Automated native tests do not establish physical screen-reader behavior.
 
 ## Maintenance and portable upgrades
 
 Dependency installation, updates, repair and maintenance/rollback were removed
 from product scope on 2026-10-27; see ADR 0002. Only detection, rechecking and
 explicit existing-executable selection remain. Existing binaries, journals and
-staging are preserved; installation work is never resumed. Historical both-mode
-maintenance results in Phase 10 validation describe the previous implementation.
+staging are preserved; installation work is never resumed.
 
 Portable upgrade uses a new folder and existing state/config/cache locations,
 preserving stable identities. Only preferences migrate: a private original backup

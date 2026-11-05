@@ -55,13 +55,13 @@ def test_real_keyring_conversion_rotation_restore_and_private_create(configs):
     write_private(path, content)
     service.accept(service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding)
     encrypted = transactions.change_protection(
-        ConfigProtectionMode.ENCRYPTED, "Phase3-test-ä-password-321!"
+        ConfigProtectionMode.ENCRYPTED, "Config-test-ä-password-321!"
     )
     assert encrypted.binding.observation.protection == ConfigProtectionMode.ENCRYPTED
     assert b"fixture-obscured" not in path.read_bytes()
     assert service.reload(startup=True).state == ConfigState.READY
     rotated = transactions.change_protection(
-        ConfigProtectionMode.ENCRYPTED, "Phase3-new-test-ß-password-456!"
+        ConfigProtectionMode.ENCRYPTED, "Config-new-test-ß-password-456!"
     )
     assert rotated.binding.credential != encrypted.binding.credential
     plaintext = transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
@@ -80,7 +80,7 @@ def test_real_keyring_conversion_rotation_restore_and_private_create(configs):
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-empty-config-test-789!",
+        "Config-empty-config-test-789!",
     )
     assert created.remotes == ()
     assert created.binding.source == ConfigSourceMode.MANAGED_PRIVATE

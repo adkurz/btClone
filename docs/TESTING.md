@@ -1,10 +1,5 @@
 # Verification
 
-These are the current local verification instructions for btClone. Phase 10 was
-accepted on 2026-11-04; current work is bug fixes and preparation for the first
-beta test. See [project status](PHASE_STATUS.md). Phase acceptance does not
-certify the current tree or a new beta package.
-
 ## Environment and prerequisites
 
 Run commands from the repository root on Windows x64, using CPython **3.15.2**,
@@ -58,7 +53,7 @@ do not add both counts as distinct tests. Paths are relative to the repository
 root. Quote node IDs containing spaces or shell metacharacters. `--tests` requires
 `--quick`; invalid or empty selections fail rather than silently passing.
 
-The gate stops after the first failure. `--keep-going` gathers diagnostic
+The check suite stops after the first failure. `--keep-going` gathers diagnostic
 failures without accepting the run. The default is six bounded workers for
 explicitly reviewed independent integration functions; native and shared-resource
 cases remain serial. `--workers 1` forces serial execution. See
@@ -84,7 +79,7 @@ coverage in addition to English source/fallback checks.
 
 Do not add tests for pure wording changes or copy prose into expected values.
 Retain text assertions with functional, security or accessibility value. Native
-label checks do not replace physical keyboard or screen-reader acceptance.
+label checks do not replace manual keyboard or screen-reader testing.
 
 Keep posted keyboard input scoped to owned test windows and restore modifier
 state even on failure. Wait for the actual native workflow/callback result
@@ -102,10 +97,10 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 |---|---|
 | Configuration discovery, direct use, protection and recovery | `test_config_discovery.py`, `test_configurations.py`, `test_config_safety.py`, `test_config_recovery.py`, `test_config_credentials.py`, `test_config_native.py` |
 | Windows vault coordination, write confirmation and helper peers | `test_credential_lock.py`, `test_credential_readback.py`, `test_credential_concurrency.py`, `test_config_credentials.py`, `test_config_helpers.py` |
-| Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_phase5_remotes.py`, `test_phase5_oauth.py`, `test_phase5_native.py` |
-| Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_phase7_mounts.py` |
+| Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_crypt_remotes_integration.py`, `test_remote_oauth.py`, `test_advanced_remotes_native.py` |
+| Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_mount_recovery_integration.py` |
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py` |
-| Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_phase10_native.py` |
+| Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
 | Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
 | Localization and formatting | `test_translation_catalogs.py`, `test_localization.py`, `test_remote_metadata_text.py` and affected localized formatting tests |
 | Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
@@ -113,29 +108,28 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 All filenames in the table are under `tests/`. Extend these starting selections
 according to the actual behavioral impact and the policies above.
 
-## Full quality gate
+## Full check suite
 
-Use the unchanged full gate for the beta/release artifact, broad refactors and
-changes whose impact cannot be bounded:
+Run the full suite for broad refactors or changes whose impact cannot be bounded.
 
 ```powershell
 uv lock --check
 uv run --locked python scripts/check.py
 ```
 
-The gate runs Ruff lint/format, strict mypy for domain/application/infrastructure,
+The suite runs Ruff lint/format, strict mypy for domain/application/infrastructure,
 catalog check/compile, the complete freshly
 collected test inventory, current coverage validation, Bandit and pip-audit.
-Bandit medium/high findings block the gate; pip-audit excludes only the editable
-application distribution. Local pywin32 stubs do not replace real adapter tests.
+Medium and high Bandit findings cause the check to fail. pip-audit excludes only
+the editable application distribution. Local pywin32 stubs do not replace real adapter tests.
 
 Coverage must include every production Python file, including unimported
 adapters and standalone helpers: **95% per non-UI module** and **85% overall**,
 using exact counts. A failed test run, missing inventory or stale coverage report
-cannot establish acceptance. The runner verifies exact completion of the fresh
-selection and writes evidence under `target/checks/<id>/`; see
+cannot establish current coverage. The runner verifies that all selected tests
+completed and writes evidence under `target/checks/<id>/`; see
 [test-run evidence](TEST_PERFORMANCE.md#complete-selection-and-current-coverage).
-Packaging and manual checks remain separate from this gate.
+Run packaging and manual checks separately.
 
 ## Catalog workflow
 
@@ -161,7 +155,7 @@ Documentation-only changes do not require new runtime translations or prose test
 
 ## Real integration and packaging
 
-After the full gate and the relevant source workflows, build the portable ZIP:
+Build and smoke-test the portable ZIP with the following command.
 
 ```powershell
 uv run --locked python scripts/package.py --smoke
@@ -202,7 +196,7 @@ Retained-write upgrade regressions need an externally obtained reviewed rclone
 WinFsp. Obtain the archive from the official
 [versioned rclone source](https://downloads.rclone.org/v1.75.1/rclone-v1.75.1-windows-amd64.zip)
 and select its absolute path with `BTCLONE_PREVIOUS_RCLONE_ZIP`, or keep the
-existing `target/phase2-review/rclone.zip` cache. The test-only validator in
+existing `target/test-fixtures/rclone-1.75.1.zip` cache. The test-only validator in
 `tests/rclone_archive.py` checks the retained review's exact **31,488,864 bytes**,
 SHA-256 `200eb602c126d82aa38b51e0f6b9ae837473ff99b51278d3f6f837574c494d6e`
 and complete safe ZIP layout before extracting to disposable test directories.
@@ -216,11 +210,10 @@ real mounts still need evidence.
 
 ## Manual checks and recording results
 
-Use the final verified package with disposable files/configurations and isolated
+Use the package you want to test with disposable files/configurations and isolated
 credential references. Record commands, source revision, ZIP hash, Windows/tool
 versions, language, source/protection pair, reader/version, scaling/contrast,
-expected/observed results, failures/skips and evidence locations. These are
-procedures, not passed results. Phase acceptance supplies no unreported outcomes.
+expected and observed results, failures, skips and evidence locations.
 
 Repeat workflows in English and German with physical keyboard/NVDA, JAWS where
 available, 100/150/200% scaling and high contrast. Check persistent labels,
@@ -276,14 +269,13 @@ and leave results reviewable without repeated speech.
    recovery and plaintext without vault access. Extract beside the old deployment
    and preserve bindings, profiles, migration backups, credentials and retained
    caches. Explicitly update login registration after moving. Keep old deployment
-   and consistent backups until acceptance; never overwrite newer config/cloud
+   and consistent backups for rollback. Do not overwrite newer config/cloud
    state. Check the extracted application and notices and compare the ZIP hash
    with the local package evidence.
-   Check the local build manifest and SBOM for the candidate.
+   Check the local build manifest and SBOM for the package.
 
-Any security/data-loss or critical accessibility defect blocks release acceptance.
 Keep actual automated results separate from package, live-account, physical
 screen-reader, login and clean-machine outcomes. See [known limitations](KNOWN_LIMITATIONS.md)
-for unresolved verification concerns. Record concise new results in `CHANGELOG.md`
+for known issues. Record concise new results in `CHANGELOG.md`
 and retain detailed machine evidence with the tested artifact under `target/`
-or its build output; do not create more phase reports or archival doc snapshots.
+or its build output.

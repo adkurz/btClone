@@ -15,7 +15,7 @@ They remain available for missing, locked or changed active files, independently
 of rclone availability. A newly discovered default path does not replace the
 confirmed one. Inspection and legacy-adoption candidates are marked as
 previews and do not populate the active field or window title. Cancelled or
-failed source changes retain the previous active location; successful acceptance
+failed source changes retain the previous active location; successful source selection
 updates it. Full source/protection details remain in the existing selectable
 configuration information. No persistence migration or new credential access is
 needed. English/German catalogs include the new labels and error guidance.
@@ -51,7 +51,7 @@ Settings schema v6 adds a constrained, nonsecret appearance value, defaulting to
 System. Upgrades from v1–v5 retain a protected original database backup and all
 existing values. No rclone configuration, credential or dependency changes are
 involved. Native automated evidence and outstanding physical NVDA/JAWS,
-high-contrast, scaling and packaged acceptance follow [Testing](TESTING.md).
+high-contrast, scaling and packaged checks follow [Testing](TESTING.md).
 
 ## Separate preferences dialog (2026-10-21)
 
@@ -91,7 +91,7 @@ the language choice and returns to the invoking control. OK/Cancel/Apply use a
 standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
 Scrollable content and DPI-aware minimum sizing retain access on small windows.
 No configuration, credential, remote or mount-cache policy changes are involved.
-Manual NVDA/JAWS, scaling/high contrast and packaged acceptance remain separate
+Manual NVDA/JAWS, scaling/high contrast and packaged checks remain separate
 from automated native tests; follow [Testing](TESTING.md).
 
 ## Remote list without repetitive notes (2026-10-17)

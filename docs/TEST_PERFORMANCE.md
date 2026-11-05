@@ -11,7 +11,7 @@ uv run --locked python scripts/check.py
 The default is six processes for explicitly reviewed, independent integration
 workflows. All other tests run serially after that group. No test is dropped.
 Ruff, strict mypy, policy/catalog checks, complete coverage thresholds, Bandit
-and pip-audit remain part of the full gate. Packaging and manual acceptance are
+and pip-audit remain part of the full gate. Packaging and manual checks are
 still separate. Use `--workers 1` for a completely serial comparison. Worker
 counts are bounded to 1–8 and capped to the number of selected independent cases;
 a single case runs without an xdist worker. The runner never chooses the machine's
@@ -28,7 +28,7 @@ Focused development keeps the documented selection:
 
 ```powershell
 uv run --locked python scripts/check.py --quick
-uv run --locked python scripts/check.py --quick --tests tests/test_remotes.py tests/test_phase10_native.py::test_schedule_information_follows_selection
+uv run --locked python scripts/check.py --quick --tests tests/test_remotes.py tests/test_scheduling_native.py::test_schedule_information_follows_selection
 ```
 
 Quick checks exclude integration/native tests and disable coverage; selected
@@ -55,8 +55,7 @@ uv run --locked python scripts/test_runner.py --workers 1 --tests tests/test_rem
 uv run --locked python scripts/test_runner.py --coverage --tests tests/test_remotes.py tests/test_test_runner_integration.py
 ```
 
-These are focused investigations, not full-gate acceptance. The standalone
-runner does not execute static/security/coverage-threshold checks. An optional
+The standalone runner does not execute static/security/coverage-threshold checks. An optional
 `--report-dir` must name a new directory. Existing directories are refused.
 
 ## Parallel policy and isolation
@@ -109,7 +108,7 @@ and [pytest-cov worker/subprocess coverage](https://pytest-cov.readthedocs.io/en
 full run, or a complete standalone run if no full timings are available. Missing,
 corrupt or oversized hints are ignored. Historical IDs are intersected with the
 fresh inventory for ordering only: no result, skip, credential, configuration,
-coverage data or acceptance decision is reused. No dependency/lockfile changes
+or coverage data is reused. No dependency/lockfile changes
 are needed.
 
 ## Complete selection and current coverage
@@ -143,7 +142,7 @@ A successful full test invocation also refreshes `.coverage`, `coverage.xml` and
 `target/coverage.json` for existing local consumers. Failed or focused runs do
 not publish those copies. Existing reports never establish a new gate result.
 `complete.json` means only that the selected test inventory completed; it does
-not mean coverage thresholds, dependency audit, packaging or release acceptance
+not mean coverage thresholds, dependency audit or packaging checks
 passed. A failed later report/check retains its actual nonzero exit code.
 
 ## Faster fixtures and history setup
@@ -200,4 +199,4 @@ exit code, including failures. Test groups additionally write JUnit XML,
 `--durations=30` output, collection/argument files and completion manifests.
 These are local test artifacts, not hosted automation. Compare fresh runs in
 the same locked environment; old timing hints affect ordering only, never
-selection, results, coverage or acceptance.
+selection, results or coverage.

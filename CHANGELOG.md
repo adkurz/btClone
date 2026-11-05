@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-05 — Remove project and build approval status
+
+- Organize product requirements by workflow and remove the project status page.
+  Keep technical requirements, test procedures and recorded results. The user
+  decides when work or a build is ready.
+- Remove the approval field from the local build manifest and report the checks
+  actually run. Name test files and fixtures for their workflows.
+- The quick checks passed 2,554 tests, and the focused selection passed 102
+  tests, including eight real rclone Crypt workflows. Evidence is in
+  `target/checks/9a779fd253af4a86ab989caf143e22c1/`.
+- An isolated Windows build verified the portable ZIP and its 1,989 entries.
+  The ZIP contains the updated bilingual instructions. Evidence is in
+  `target/package-cdfc2c87e36a440ea44e27628f0f825d/package-evidence.json`.
+
 ## 2026-11-05 — Remove the portable release manifest
 
 - Verify the complete portable ZIP against an in-memory SHA-256 inventory.
@@ -164,7 +178,7 @@
   and all-six-pair scheduling. The portable ZIP passed the build's complete
   inventory verification; SHA-256 is
   `3876769a9badf71ad357050a3e1d1628e5742d353fb29db5d62f8311bede3ecb`.
-  See the candidate's `package-evidence.json` for workflow evidence.
+  See the build's `package-evidence.json` for workflow evidence.
 - The unchanged full locked quality gate passed 3,774 tests with nine native
   symlink skips (Windows error 1314) and no failures. Coverage is 96.04%; every
   non-UI security/domain module meets its 95% floor. Ruff, strict mypy (100 files),
@@ -179,8 +193,7 @@
 - The final locked quick gate also passed 2,546 tests:
   `target/checks/da3c8b29ce56443092e7dc94b13cccc7/`. Keyring backend, persistence,
   password delivery and English/German messages are unchanged. Physical
-  screen-reader, live-account, fresh-login and clean-machine acceptance remain
-  separate from these automated checks. All ten phases remain accepted.
+  screen-reader, live-account, fresh-login and clean-machine checks are separate.
 
 ## 2026-11-04 — Restore action readiness and wait for pending snapshot deletion
 
@@ -202,8 +215,7 @@
 - The initial full-suite run exposed the vault issue corrected above; fresh
   complete package verification subsequently passed. Runtime
   English/German messages, credential policy and data formats are unchanged;
-  physical screen-reader, live-account, login and clean-machine acceptance are
-  separate. All ten phases remain accepted; current work is beta preparation.
+  physical screen-reader, live-account, login and clean-machine checks are separate.
 
 ## 2026-11-04 — Fix identical-file Move previews and completion reporting
 
@@ -229,22 +241,21 @@
   Evidence: `target/checks/9394dc5134114c9e8767614be76b1dae/`, including
   `move-report-investigation.json` with reproduction and tested-source hashes.
 - Full coverage/dependency audit, package build/smoke, physical NVDA/JAWS and
-  live-account acceptance were not rerun. Phase 10 remains accepted; current
-  work is bug fixes and beta preparation, without new release acceptance.
+  live-account checks were not rerun.
 
 ## 2026-11-04 — Remove obsolete documentation
 
-- Delete 64 historical phase, audit, accessibility, validation and performance
+- Delete 64 historical audit, accessibility, validation and performance
   reports and archive snapshots, reducing `docs/` from 90 files to 26.
-- Retain the authoritative product plan, current status, architecture decisions,
-  verification instructions and feature guides. Consolidate manual acceptance
+- Retain the authoritative product specification, architecture decisions,
+  verification instructions and feature guides. Consolidate manual test
   procedures and unresolved verification concerns in Testing and Known limitations;
   remove stale installer descriptions and obsolete report references.
 - Keep the assistant and native UI guides focused on current behavior. Update
   working rules to record concise results in the changelog and detailed evidence
-  with the tested artifact, without creating new phase reports or doc archives.
+  with the tested artifact.
 - Application behavior, security, accessibility and English/German runtime
-  messages are unchanged. Phase 10 remains accepted; current work is beta preparation.
+  messages are unchanged.
 - `uv run --locked python scripts/check.py --quick` passed 2,478 tests, Ruff
   lint/format, strict mypy (98 files), validation/compilation of 877 German
   messages and Bandit (no medium/high findings). The initial sandbox run stopped
@@ -254,7 +265,7 @@
 - All 123 local documentation file/section links and the absence of remaining
   references to deleted reports were verified, as was `git diff --check`.
   Details: `target/documentation-cleanup-check.json`. Full coverage/dependency
-  audit, integration/native, package and manual acceptance checks were not rerun
+  audit, integration/native, package and manual checks were not rerun
   for this documentation-only change.
 
 ## 2026-11-04 — Remove small repository leftovers
@@ -264,25 +275,22 @@
 - Remove 132 obsolete German catalog entries while preserving every active
   translation and byte-identical compiled gettext output.
 - Remove five directory placeholders from populated source directories and
-  replace remaining outdated phase descriptions in source documentation.
+  replace outdated descriptions in source documentation.
   Build defaults and ADR index titles were already corrected by prior changes.
 - Runtime behavior, security, accessibility and active English/German messages
-  are unchanged. Phase 10 remains accepted; current work is beta preparation.
+  are unchanged.
 - The locked quick gate passed 2,478 tests and two mypy integration cases,
   including Ruff, strict mypy, catalog check/compile and Bandit. Lock consistency,
   compiled-translation equivalence and local documentation links were verified.
 
-## 2026-11-04 — Retire the phase-based compatibility validator
+## 2026-11-04 — Retire the compatibility validator
 
 - Remove the validator and its exclusive tests from local checks and packaging.
   Archive the JSON registry and document dated rclone versions, scope and
   limitations in the compatibility notes.
-- Stop copying the registry into packages or recording development phases in
-  build manifests. Complete package checks verify the sealed file inventory
-  without a phase condition, preserving build-manifest and payload integrity.
-- Keep actual rclone runtime validation, regression workflows, pending artifact
-  release acceptance and all portable ZIP checks. Current beta/release evidence
-  belongs to the source revision and concrete build.
+- Stop copying the registry into packages. Verify the complete file inventory
+  and build manifest.
+- Keep rclone runtime validation, regression workflows and portable ZIP checks.
 - Fix desktop/transfer/scheduling package drivers to identify the owned native
   main window independently of its adopted configuration's title; reject ambiguous
   windows and retain PID-scoped interaction. Update scheduling setup to the current
@@ -294,16 +302,10 @@
   packaged scheduling in all six source/protection pairs. A complete package smoke
   remains open after a transfer-menu readiness timeout; failed builds remain incomplete.
 
-## 2026-11-04 — Separate phase acceptance from build release acceptance
+## 2026-11-04 — Validate compatibility evidence
 
-- Record the user's Phase 10 acceptance with its date and evidence in compatibility
-  policy schema 3. Version-specific integration evidence no longer enforces a
-  fixed pending-acceptance sentence.
-- Validate pending and accepted phase decisions separately from the release
-  checklist, including an empty checklist. Accepted decisions require dated
-  evidence; source/protection, capability and evidence-path checks remain in place.
-- New build and portable manifests keep pending release acceptance even when the
-  phase is accepted. No existing artifact is rewritten or approved.
+- Validate dated compatibility evidence, source/protection cases, capabilities
+  and evidence paths.
 - The locked quick gate passed 2,516 tests and all 71 selected policy/package
   cases (overlapping selections), plus static, catalog and security checks.
 
@@ -356,28 +358,23 @@
 
 ## 2026-11-04 — Separate current verification guidance from historical records
 
-- Reduce phase status to the accepted implementation scope and current bug-fix /
-  beta-preparation work. Replace the accumulated testing log with current locked
+- Replace the accumulated testing log with current locked
   commands, source/protection and language policies, workflow selections and
   package/manual verification boundaries.
 - Preserve both complete former documents as dated snapshots in `docs/archive/`,
   rebase their relative links and redirect incoming historical section links.
-  Keep existing phase validation files and evidence references in place.
 - Record future results in separate dated reports linked from the changelog;
   application behavior, tests, security/accessibility requirements and runtime
   localization resources are unchanged.
 - The quick gate passed 2,556 tests and static/catalog/security checks; local
   file/section links and complete snapshot preservation were verified.
 
-## 2026-11-04 — Record Phase 10 acceptance and refresh current documentation
+## 2026-11-04 — Refresh the documentation
 
-- Record the user's Phase 10 acceptance and the current scope of general bug
-  fixes and preparation for the first beta test. Preserve dated verification
-  evidence without claiming new test results, a newly verified build or a release.
 - Replace removed installer/maintenance workflows with dependency detection,
   rechecking and explicit existing-rclone selection in architecture, limitations,
-  ADR navigation, test guidance and the portable/build acceptance instructions.
-- Replace obsolete README build references with a fresh beta output example and
+  ADR navigation, test guidance and the portable build instructions.
+- Replace obsolete README build references with a portable build example and
   document current runtime boundaries. Application behavior, security policy,
   accessibility and English/German runtime catalogs are unchanged.
 
@@ -385,7 +382,7 @@
 
 - Show the adopted configuration filename in the main-window title and its full
   absolute path in a labeled, keyboard-focusable read-only field under Tools >
-  Configuration. Explicit source changes update both displays after acceptance.
+  Configuration. Explicit source changes update both displays after confirmation.
 - Add Copy path and Open folder actions. Only the path is copied; Explorer opens
   the containing directory on the existing application worker. Missing/locked
   sources retain their confirmed location; unavailable clipboard/folder actions
@@ -570,7 +567,7 @@
 
 ## 2026-11-01 — Remove obsolete remote workflow code
 
-- Remove the unused standalone OAuth progress dialog, the superseded Phase 4
+- Remove the unused standalone OAuth progress dialog, the superseded remote
   independence/setup helpers and an unreachable remote-workflow handler.
 - Retain the shared native setup assistant, dependency graph and trust checks.
   Test authorization failures and cancellation in English and German through
@@ -794,7 +791,7 @@
 - Preserve old executables, installer evidence, configurations, credentials and
   caches. Existing installation records are read-only discovery hints; fresh
   startup creates no installation journal and never resumes installer work.
-- Update the ten-phase implementation plan, repository rules, ADRs, user guidance
+- Update the product specification, repository rules, ADRs, user guidance
   and English/German resources. Current verification is in TESTING.md.
 
 ## Run scheduled transfers without confirmation — 2026-10-27
@@ -809,7 +806,7 @@
   consent. The new option needs explicit activation once. Manual transfers and
   schedules without automatic execution keep their existing review behavior.
 
-## Phase 10 candidate: scheduling and controlled maintenance — 2026-10-27
+## Scheduling and controlled maintenance — 2026-10-27
 
 - Persist interval/daily IANA-time/login/success-event schedules, bounded serial
   event fan-out, deduplication, restart/missed-run policy and exact source/profile
@@ -829,9 +826,8 @@
   ownership, WinFsp, configurations and credentials.
   Expose native progress/cancellation and publish selection success only after
   compatibility and commit; retain safe terminal failure status and focus.
-- Prepare portable **1.0.0rc1** with runtime time-zone data and upgrade/rollback/
-  acceptance procedures. Actual evidence and pending release gates are recorded
-  for the tested candidate; no release acceptance/publication is implied.
+- Prepare portable **1.0.0rc1** with runtime time-zone data and upgrade and rollback
+  procedures.
 
 ## Refresh stable dependencies and Python — 2026-10-26
 
@@ -1207,10 +1203,9 @@
 - Remove management profiles for multiple managed installations and their
   import/export from the implementation plan.
 - Remove the btClone application installer, its signing prerequisite and lifecycle
-  acceptance requirements. Phase 10 delivers the portable onedir/ZIP first release.
+  checks. Deliver the application as a portable onedir ZIP.
 - Retain mount/transfer profiles, configuration protection/recovery safeguards,
-  and external rclone/WinFsp installation and controlled maintenance. Update the
-  current phase status without changing implementation or acceptance results.
+  and external rclone/WinFsp installation and controlled maintenance.
 
 ## Recover blocked transfers after restart — 2026-10-22
 
@@ -1289,7 +1284,7 @@
   Keep mandatory preview/confirmation and add persistence, real-rclone and native
   regressions.
 
-## Phase 9 transfers — 2026-10-22
+## Transfers and previews — 2026-10-22
 
 - Add real rclone copy, move and one-way sync with config/remote UUID profiles,
   filters, bandwidth/concurrency limits, optional version backups and backend-aware
@@ -1300,22 +1295,9 @@
 - Add native English/German Transfers menus, measured progress, selectable
   review/details and bounded history. Keep external dependencies unbundled,
   plaintext free of credential-store access and secrets out of diagnostics.
-- Record validation and remaining manual/release acceptance separately in
-  the phase verification record. Scheduling and the first release remain Phase 10.
 - Require and lock virtualenv 21.14.9 for development tooling after the full
   gate's dependency audit identified CVE-2026-113722 in 21.14.7. Record the
   corrected audit and focused regression separately from that original exit.
-
-## First release after Phase 10; Phase 8 accepted — 2026-10-21
-
-- Move the first release to version 1.0 after completion and release acceptance
-  of all ten phases. Keep Phase 8/9 as development milestones; remove the
-  former Phase 10 1.5 release checkpoint. Final delivery includes the portable
-  build and signed installer, with the complete release verification matrix.
-- Record the user's acceptance of Phase 8. Preserve historical failures and
-  unrecorded manual/package release checks without claiming they passed.
-  Update the plan, status, decision and current project guidance; no runtime,
-  security, accessibility or localization behavior changes.
 
 ## Localized shortcut key names — 2026-10-21
 
@@ -1440,9 +1422,9 @@
   GHSA-6q48-6c7w-9gw2 / PYSEC-2026-4320. Remove the affected emSign ECC Root CA - G3
   from the HTTP client's real trusted certificates while retaining certificate
   and hostname validation. Rebuild the portable candidate with the corrected
-  bundle; earlier Phase 8 candidates are superseded.
+  bundle.
 
-## Phase 8 desktop integration — 2026-10-20
+## Desktop integration — 2026-10-20
 
 - Add explicit per-user Windows login startup and selective per-profile automount
   through the existing source/config UUID, credential and mount safety services.
@@ -1453,9 +1435,8 @@
   here was removed at the user's request on 2026-10-21.
 - Back up and transactionally migrate preferences; preserve old profiles with
   automount disabled. Add German text and native keyboard/focus regressions.
-- Produce a verified portable candidate ZIP, release inventory, SBOM, notices and
-  bilingual recovery guidance. Version 1.0 acceptance remains gated by actual
-  verification and manual packaged acceptance; Phase 9 is not started.
+- Produce a verified portable ZIP, release inventory, SBOM, notices and
+  bilingual recovery guidance.
 
 ## Focused native mount tests — 2026-10-20
 
@@ -1465,7 +1446,7 @@
   to retain every source/language and protection/language pair. Preserve worker,
   refresh/conflict, safe-stop, stale-editor, redaction, remount and Exit assertions;
   enforce the selection contract with a fast regression. Production behavior,
-  security rules, catalogs and phase acceptance are unchanged.
+  security rules and catalogs are unchanged.
 
 ## Automatic mount configuration refresh — 2026-10-20
 
@@ -1508,7 +1489,7 @@
   budget across automatic restarts, and keep explicit review before replay after
   a manager restart. Disabling persists the choice and revokes current retries.
 - Preserve existing profile settings and all retained launch/cache records. Legacy
-  profiles stay disabled until opted in. Startup/automount remains outside Phase 7.
+  profiles stay disabled until opted in.
 - Revoke current recovery on start cancellation or policy-storage failure without
   forgetting the saved choice. Read back partial preference saves after errors
   so the native UI cannot leave stale activation state actionable.
@@ -1529,7 +1510,7 @@
   wording when safe unmount cannot yet be confirmed; preserve measured counters,
   stop safeguards and keyboard focus in the table and Details.
 
-## Phase 7 — 2026-10-18–19
+## Mount resilience and recovery — 2026-10-18–19
 
 - Add desired/actual mount supervision with durable bounded retry budgets,
   exponential delay/jitter, explicit enable/pause/reset, conservative manager
@@ -1542,17 +1523,15 @@
 - Coordinate protection/password changes with confirmed graceful stops and
   optional fresh-mode restarts; defer mutation when any writer cannot quiesce.
 - Add policy/corruption, real crash/payload, source/protection, native recovery
-  and maintenance regression coverage. Record Phase 6 user acceptance separately
-  from fresh Phase 7 verification and pending manual acceptance.
+  and maintenance regression coverage.
 - Define thread-local modifiers in native F2 tests, preserve real modal and action
   guards, and verify Ctrl/Shift rejection and input-state restoration after errors.
 - Drive native settings navigation across Windows message turns, retaining exact
   focus checks and verifying queued input is delivered before deferred assertions.
 - Complete the unchanged full gate (1,687 passed, one privileged-link skip,
-  94.92% overall coverage) and fresh final-source package smoke/helper checks;
-  record new manual Phase 7 acceptance separately.
+  94.92% overall coverage) and package smoke and credential-helper checks.
 
-## Phase 6 — 2026-10-16
+## Real mounts and VFS controls — 2026-10-16
 
 - Add real independent WinFsp mounts, persistent configuration/remote UUID-bound
   profiles, fixed/network drive and fixed-folder targets, reservations and preflight.
@@ -1562,8 +1541,7 @@
   continuously bounded diagnostic draining, native English/German menus/forms,
   keyboard/context parity, Explorer action and explicit stop/remount/Exit consent.
 - Block unsafe configuration changes during mounts and preserve uncertain caches
-  after crash/force; recovery/retry remains in Phase 7. See Phase 6 verification
-  for actual results and separate pending manual/release acceptance.
+  after a crash or force stop.
 
 ## Unreleased
 
@@ -1603,8 +1581,8 @@
   regression coverage. The initial historical hash/legacy gates are superseded
   by the policy above.
 
-- Record user-confirmed green NVDA tests and the Phase 6 implementation audit.
-  Reconcile the phase table and plan with the implemented UI; document missing
+- Record user-confirmed green NVDA tests and the mount implementation audit.
+  Reconcile the specification with the implemented UI and document missing
   background-failure Activity events, exceptional-start UI cleanup, a reproduced
   orphaned-write/false-clean recovery blocker after remote rename, and remaining
   backend/package evidence. Record the two full-gate failures, reproduced F2
@@ -1752,7 +1730,7 @@
   Refresh the uv lock and development targets, and require the Python 3.15
   runtime and wx extension in standalone packages. Reject obsolete Python 3.14
   replacements in package regression tests. Existing dated validation reports
-  retain their original runtime; fresh manual accessibility acceptance is separate.
+  retain their original runtime; manual accessibility testing is separate.
 
 - Reduce repeated rclone work in synchronous remote operations. Reuse executable
   hash validation only while Windows handles prevent mutation/replacement, and
@@ -1764,7 +1742,7 @@
   static/catalog/Bandit checks. Support additional selected integration/native
   files or node IDs without marker exclusions. Preserve the default full quality
   gate, coverage thresholds and dependency audit; document focused selection and
-  the distinction between development feedback and final acceptance.
+  the distinction between development feedback and the full check suite.
 
 - Preserve valid backend names containing spaces in configuration metadata and
   the native Configuration list. Share the existing bounded identifier rule
@@ -1792,12 +1770,8 @@
   checks. Explain blocked tests in English/German and add real-rclone/SFTP
   regressions across configuration sources and protection modes (audit A1).
 
-- Audit the existing Phase 1–5 implementation and evidence. Record reproduced
-  underlying-wrapper trust and imported Crypt-boolean safety defects, reopen
-  current Phase 4–5 completion pending fixes, identify valid backend names shown
-  as unknown in configuration metadata, and preserve historical acceptance
-  and explicitly deferred manual/live-account checks. Correct the stale claim
-  that Phase 5 has not started. This documentation change does not fix the defects.
+- The audit reproduced underlying-wrapper trust and imported Crypt boolean
+  safety defects and identified valid backend names shown as unknown.
 
 - Rename the application to btClone throughout native UI, English/German catalogs,
   Python package/imports, helper commands, metadata, scripts and documentation.
@@ -1841,8 +1815,7 @@
   private-loopback browser opening, observable progress, cancellation/timeouts and
   conflict-safe token publication. Keep codes/tokens/client secrets out of diagnostics.
 - Deliver English/German native controls and disposable Crypt local/WebDAV, OAuth
-  peer, recovery and negative-path regressions. Record Phase 4 NVDA acceptance and
-  retain separate new Phase 5 manual/live-account/package evidence.
+  peer, recovery and negative-path regressions.
 
 - Consistently use Remote/Remotes in English menus, setup, help, validation and
   diagnostics. Preserve German Verbindung/Verbindungen wording and translations;
@@ -1891,13 +1864,13 @@
   Review field names without displaying submitted values or credentials.
 - Add complete German messages, native navigation/preservation regressions and
   refreshed accessibility procedures. Existing transactional services, source
-  identity checks and phase boundaries remain in force.
+  identity checks remain in force.
 
-### Phase 4: dynamic remote configuration
+### Dynamic remote configuration
 
 - Discover providers and typed option metadata from the selected external rclone;
   add native English/German Basic/Advanced forms, secure secret preservation,
-  explicit Keep/Set/Remove, noninteractive continuation and honest Phase 5 limits.
+  explicit Keep/Set/Remove and noninteractive continuation.
 - Add a functional Remotes view, keyboard/menu/context actions, selectable redacted
   diagnostics and real bounded read-only connection tests with distinct outcomes.
 - Add same-mode candidate/backup create/edit/duplicate/rename/delete using supported
@@ -1909,8 +1882,6 @@
 - Add real local/WebDAV/SFTP/FTP and private-key fixtures, both protection/source
   modes, native worker workflows, cancellation/faults, migration and package probes.
   Backend credentials never enter process arguments, logs or manager databases.
-- Record the user's preceding live/NVDA acceptance separately from new Phase 4
-  manual accessibility, fresh-session and clean-machine gates.
 
 ### Security coverage and installer outcome validation
 
@@ -1927,7 +1898,7 @@
 ### Rclone compatibility evidence
 
 - Replaced the discovery-only registry with version-specific Windows amd64
-  evidence: 1.75.1 dependency checks and the proven 1.75.2 Phase 3 integration
+  evidence: 1.75.1 dependency checks and the 1.75.2 configuration integration
   baseline, covering all three source modes and both protection modes and the packaged helper.
 - Documented operation/protection prerequisites, future unverified capabilities
   and outstanding manual gates. The coverage follow-up closes the earlier metric
@@ -1940,11 +1911,11 @@
 ### Local verification workflow
 
 - Removed the GitHub Actions workflow and hosted automation requirements from
-  the implementation plan, phase records and contributor documentation.
+  the product specification and contributor documentation.
 - Retained the manually invoked local quality, integration and packaging commands
   and their existing security, accessibility and localization requirements.
 
-### Phase 3: configurations, protection and recovery
+### Configurations, protection and recovery
 
 - Added native English/German source selection, direct default/explicit use,
   optional private creation/import, actual protection/readiness and redacted
@@ -1966,8 +1937,6 @@
 - Added real source/native/package and failure regressions, both-language
   workflows, catalog validation and packaged encrypted helper verification.
   Included the pywin32 timezone dependency needed by held file inspection.
-- Recorded implementation completion with manual fresh-login, NVDA/JAWS,
-  scaling/high-contrast and clean-machine acceptance explicitly pending.
 
 ### Compact installation UI
 
@@ -1981,7 +1950,7 @@
   ownership and error handling. Added English/German messages and native startup,
   menu, focus, selectable-detail and progress regressions.
 
-### Phase 1–2 completion
+### Runtime and dependency discovery verification
 
 - Fixed English fallback for empty/truncated German MO catalogs and invalid
   catalog character sets without altering damaged resources or suppressing
@@ -1990,20 +1959,17 @@
   starts and guaranteed restoration of the fresh build's original resource.
 - Passed the 174-test locked quality gate and rebuilt the Onedir package with
   two language starts, three recovery starts and external-payload exclusion.
-- Recorded user accessibility acceptance and explicitly deferred disposable
-  WinFsp/UAC/restart/clean-machine integration because no VM is available.
-  Phases 1–2 are complete under the agreed scope; later phases remain not started.
 
-### Phase 1–2 audit
+### Runtime and dependency discovery audit
 
 - Recorded a fresh 163-test locked quality run and retained-package validation,
   separating current checks from earlier network/build evidence and unrun manual
-  WinFsp/accessibility acceptance.
-- Corrected Phase 1 status after reproducing an unhandled truncated-catalog error
+  WinFsp and accessibility checks.
+- Reproduced an unhandled truncated-catalog error
   that prevents the required English fallback. That audit changed documentation
   only; the completion entry above records its subsequent correction.
 
-### Phase 2
+### Dependency discovery and selection
 
 - Added explicit native English/German dependency-installation consent, version/
   source/destination review, real byte/stage progress, download cancellation,
@@ -2021,7 +1987,7 @@
   repeating installations; unverified evidence is retained.
 - Added negative, native and real integration regressions, reproducible source
   verification, onedir manifest/helper proof, and explicit disposable Windows/
-  screen-reader acceptance instructions. Implementation complete; acceptance pending.
+  screen-reader test instructions.
 
 ### Packaging
 
@@ -2038,7 +2004,7 @@
 - Kept frozen Windows DLL lookup local to the manager so external rclone probes
   do not inherit the bootloader's bundled-library search directory.
 
-### Phase 1
+### Native runtime
 
 - Added the real native Dependencies, Activity and Preferences application,
   keyboard/menu actions, selectable errors and bounded background work.
@@ -2053,23 +2019,18 @@
   German resources, and catalog coverage/placeholder/plural checks.
 - Added standalone build/smoke, German wheel/sdist resources, forbidden external
   payload gates, license notices, manifest and labeled build-environment SBOM.
-- Updated architecture, acceptance status, limitations and manual accessibility
-  scripts. Implementation is complete; manual acceptance remains pending.
+- Updated architecture, limitations and manual accessibility instructions.
 
 The structural-preparation entries below describe the preceding repository state.
 
 ### Added
 
-- Structural repository preparation for the revised ten-phase plan: layer
-  directories, resource/test/script locations, contributor documentation, and
-  an explicit phase/acceptance status register.
+- Set up layer directories, resource, test and script locations, and contributor
+  documentation.
 
 ### Changed
 
 - Renamed the existing implementation plan to `docs/IMPLEMENTATION_PLAN.md`,
   matching AGENTS.md references.
 - Aligned AGENTS.md, the plan, and scaffold documentation on CPython 3.14 x64
-  and the latest stable wxPython release (4.3.1 verified on 2026-10-13), with an
-  exact dependency lock to be established in Phase 1.
-
-Structural preparation did not itself claim runtime or acceptance evidence.
+  and the latest stable wxPython release (4.3.1 verified on 2026-10-13).

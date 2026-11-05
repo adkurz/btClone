@@ -41,7 +41,7 @@ unless explicitly replaced or removed through Details. Only rclone's
 `IsPassword` metadata selects prefilled password controls; tokens/private keys
 and other concealed values remain hidden.
 
-## OAuth, Crypt and acceptance
+## OAuth and Crypt
 
 Crypt setup uses an explicit underlying remote and dedicated-directory/key-loss
 warning. Dependency review covers exact crypt/alias/chunker references; unknown

@@ -7,8 +7,8 @@ from uuid import uuid4
 import pytest
 import wx
 from native_focus_helpers import focus_state
+from test_crypt_remotes_integration import ready
 from test_native import pump
-from test_phase5_remotes import ready
 
 from btclone.application.mounts import MountService
 from btclone.application.services import PreferencesService

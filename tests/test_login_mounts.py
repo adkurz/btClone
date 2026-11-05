@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from test_phase7_mounts import fixture, idle
+from test_mount_recovery_integration import fixture, idle
 
 from btclone.application.login_mounts import LoginMounts
 from btclone.domain.configuration import (
@@ -43,7 +43,7 @@ def test_login_mounts_only_selected_bound_clean_profiles(
         assert result.configuration.state == ConfigState.READY
         assert len(result.observations) == 1 and result.observations[0].ready
         assert set(mounts.processes) == {profile.profile_id}
-        payload = b"Phase 8 login exact payload\x00\xff"
+        payload = b"Login exact payload\x00\xff"
         target = Path(result.observations[0].target)
         (target / "login.bin").write_bytes(payload)
         idle(mounts, profile.profile_id)

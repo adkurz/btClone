@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_phase7_mounts import fixture, idle
+from test_mount_recovery_integration import fixture, idle
 
 from btclone.domain.configuration import (
     ConfigProtectionMode,

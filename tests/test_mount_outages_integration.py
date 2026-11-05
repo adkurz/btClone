@@ -5,9 +5,9 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from phase5_servers import writable_webdav
-from test_phase5_remotes import ready
-from test_phase7_mounts import idle
+from remote_workflow_servers import writable_webdav
+from test_crypt_remotes_integration import ready
+from test_mount_recovery_integration import idle
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

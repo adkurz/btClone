@@ -1,4 +1,4 @@
-"""Timing hints may change ordering, never inventory or acceptance."""
+"""Timing hints only affect test ordering."""
 
 import json
 import os

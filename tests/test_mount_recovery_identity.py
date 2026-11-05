@@ -7,8 +7,8 @@ from uuid import uuid4
 
 import pytest
 from rclone_archive import extract_rclone
+from test_crypt_remotes_integration import ready
 from test_mount_restart import reconstructed
-from test_phase5_remotes import ready
 
 from btclone.application.mount_identity import cache_paths
 from btclone.application.mounts import MountService

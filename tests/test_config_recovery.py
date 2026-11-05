@@ -33,7 +33,7 @@ def test_conflicting_external_writer_never_overwritten(configs):
         original,
         path,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-conflict-test!",
+        "Config-conflict-test!",
         "replace",
     )
     newer = b"[local]\ntype = local\nunknown = newer-token\n"
@@ -72,7 +72,7 @@ def test_interrupted_conversion_reconciles_without_repeating_write(
         service.repository.active(),
         path,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-interruption-fixture!",
+        "Config-interruption-fixture!",
         "replace",
     )
     if failure_stage in {"prepared", "validated"}:
@@ -121,14 +121,14 @@ def test_cancellation_and_failed_store_preserve_plaintext(configs, monkeypatch):
     )
     with pytest.raises(OperationError) as failure:
         transactions.change_protection(
-            ConfigProtectionMode.ENCRYPTED, "Phase3-store-failure!"
+            ConfigProtectionMode.ENCRYPTED, "Config-store-failure!"
         )
     assert failure.value.issue == Issue.CREDENTIAL
     assert path.read_bytes() == original
     assert transactions.reconcile().state == ConfigState.READY
     service.cancel.set()
     with pytest.raises(OperationError) as failure:
-        transactions.change_protection(ConfigProtectionMode.ENCRYPTED, "Phase3-cancel!")
+        transactions.change_protection(ConfigProtectionMode.ENCRYPTED, "Config-cancel!")
     assert failure.value.issue == Issue.CANCELLED
     assert path.read_bytes() == original
 
@@ -207,7 +207,7 @@ def test_pending_first_creation_recovery_without_active_binding(configs, monkeyp
             None,
             ConfigSourceMode.MANAGED_PRIVATE,
             ConfigProtectionMode.ENCRYPTED,
-            "Phase3-create-fail!",
+            "Config-create-fail!",
         )
     assert service.reload().state == ConfigState.RECOVERY
     assert transactions.reconcile().state == ConfigState.MISSING

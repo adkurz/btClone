@@ -1,6 +1,6 @@
 # 0001: Native runtime and bounded external dependency discovery
 
-Status: Accepted implementation decision. Date: 2026-10-13. Phase: 1.
+Date: 2026-10-13.
 
 ## Context
 
@@ -14,7 +14,7 @@ Use wxPython 4.3.2 on CPython 3.15.2 Windows x64 and the exact uv lock, followin
 the user's runtime update request on 2026-10-15 and stable-dependency refresh
 on 2026-10-26. The latter advances the 3.15.0 pin to the 3.15.2 security release;
 wxPython 4.3.2 remains current. This supersedes the original
-CPython 3.14.7/wxPython 4.3.1 baseline; dated Phase 1 evidence remains historical.
+CPython 3.14.7/wxPython 4.3.1 baseline.
 
 Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
@@ -45,7 +45,7 @@ blocking reader thread after the direct child exits. Bound output/time/cancellat
 
 Inspect WinFsp registry views and its actual local x64 runtime PE/version,
 supporting the legitimate SxS bin link. Do not load a DLL into the manager.
-Installed presence is distinct from mount usability, which belongs to Phase 6.
+Installed presence is distinct from mount usability.
 
 Use Babel PO/POT as the translation sources, compiling MO at preparation/build.
 Discover compiled application and rclone catalogs relative to the package.
@@ -63,8 +63,7 @@ hook's null/chained/non-Windows alternatives. Use fresh output roots and
 isolated smoke state; retain failed builds with `build.incomplete`. The runtime
 ZIP is allowed only at `_internal/base_library.zip`; external dependencies,
 settings/configs and test payloads remain forbidden. No compiler installation or
-Onefile extraction is required. Packaged Phase 3 credential/helper verification
-remains future scope, not a claim established by Phase 1 resource inclusion.
+Onefile extraction is required. Verify the packaged credential helper separately.
 
 PyInstaller's Windows bootloader uses `SetDllDirectoryW`, which children inherit.
 Before workers start, register bundled DLL lookup through `AddDllDirectory` for
@@ -80,7 +79,7 @@ The user requested replacing Pyright and its Node.js dependency with mypy.
 Use locked mypy 2.4.1 with `strict = true`, Python 3.15, Windows and the existing
 local pywin32 stubs. Keep the same domain/application/infrastructure scope in
 both quick and full local gates. Real mypy subprocess regressions verify target
-configuration and local Windows stub acceptance/rejection. Following the user's
+configuration and valid and invalid local Windows stubs. Following the user's
 test review, omit regressions for upstream mypy's standard annotation and return
 type diagnostics. Strict checking of production code remains unchanged. Do not
 suppress error classes or ignore imports to make the migration pass. Historical
@@ -93,7 +92,7 @@ probes on startup and arbitrary exception logging conflict with the plan.
 Filesystem checks prevent unintended storage/links; they do not claim defense
 against a malicious process already running as the same Windows user. External
 updates may briefly find an executable busy during a probe; installations are
-never modified. Stronger sensitive-artifact storage is later Phase 3 scope.
+never modified. See ADR 0003 for sensitive-artifact storage.
 
 Development, quality checks and Windows builds are performed locally through
 manually invoked documented commands. No hosted workflow is required.
@@ -121,6 +120,4 @@ response tests supplement the ordinary startup/activation tests.
 ## Verification
 
 Follow [Testing](../TESTING.md) for current SQLite, dependency, activation,
-native-control and standalone verification. All implementation phases are
-accepted; artifact-specific manual/package checks remain separate. See
-[project status](../PHASE_STATUS.md) and [limitations](../KNOWN_LIMITATIONS.md).
+native-control and standalone verification.

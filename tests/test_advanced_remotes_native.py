@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 import wx
+from test_crypt_remotes_integration import ready
 from test_native import app as app
 from test_native import pump
-from test_phase5_remotes import ready
 
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

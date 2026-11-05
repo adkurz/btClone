@@ -253,7 +253,6 @@ def main() -> int:
         "application": "btClone",
         "application_version": str(version),
         "release_target": release_target,
-        "release_acceptance": "pending",
         "packager": {
             "name": "PyInstaller",
             "version": importlib.metadata.version("PyInstaller"),

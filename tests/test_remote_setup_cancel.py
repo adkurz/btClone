@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.application.remote_oauth import request_cancel
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

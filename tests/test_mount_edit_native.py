@@ -9,8 +9,8 @@ import pytest
 import wx
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
+from test_mount_recovery_integration import idle
 from test_native import pump
-from test_phase7_mounts import idle
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile, MountState

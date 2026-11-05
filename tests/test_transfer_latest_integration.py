@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from history_helpers import seed_history
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 from test_transfers_integration import run
 
 from btclone.application.transfers import TransferService

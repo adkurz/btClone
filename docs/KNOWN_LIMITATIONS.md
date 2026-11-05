@@ -1,14 +1,12 @@
 # Known limitations
 
-All ten implementation phases are accepted as of 2026-11-04. Current work is
-bug fixes and beta preparation. Acceptance does not certify the current tree
-or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md).
+See [Testing](TESTING.md) for local verification procedures.
 
 ## Verification still required
 
 - The 2026-11-05 complete package smoke and independent 1,989-file inventory
   check passed for `dist/beta-smoke-2026-11-05/`; evidence is recorded in the
-  changelog and the candidate's `package-evidence.json`. The transfer-menu
+  changelog and the build's `package-evidence.json`. The transfer-menu
   readiness race was reproduced and fixed. The full quality gate for the same
   recorded source passed 3,774 tests with nine native symlink skips, 96.04%
   coverage and all static/security checks. See
@@ -24,7 +22,6 @@ or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md
   100/150/200% scaling, high contrast, fresh Windows login, live-provider OAuth
   and clean-machine/recovery checks need artifact-specific results. Automated
   native tests and controlled protocol/browser peers do not establish these.
-  User-confirmed phase acceptance supplies no unreported scenario details.
 - Privileged native symlink fixtures may skip in an unelevated session; report
   those cases as unrun. Nine such cases skipped in the 2026-11-05 full gate
   because native symlink creation returned Windows error 1314.
@@ -112,7 +109,7 @@ or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md
 - Bisync has no upstream directional combined report. Sanitized dry-run output
   can be shortened without limiting execution, and skipped dry-run copies can
   appear as proposed deletions. Preview details do not remove independent-writer
-  races or establish complete cloud-account acceptance.
+  races or cover every live cloud-account workflow.
 
 ## Dependencies and portable deployment
 

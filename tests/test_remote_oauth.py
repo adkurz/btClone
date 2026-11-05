@@ -1,4 +1,4 @@
-"""Actual rclone OAuth with test-only HTTP peers; no provider-account acceptance."""
+"""Actual rclone OAuth with test-only HTTP peers; without provider accounts."""
 
 import json
 import queue
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-from phase5_servers import oauth_endpoint
-from test_phase5_remotes import ready, selected
+from remote_workflow_servers import oauth_endpoint
+from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.remote_oauth import reauthorize, request_cancel
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

@@ -6,8 +6,8 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from phase5_servers import writable_webdav
-from test_phase5_remotes import ready
+from remote_workflow_servers import writable_webdav
+from test_crypt_remotes_integration import ready
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

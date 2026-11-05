@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.mount_maintenance import change_configuration
@@ -33,7 +33,7 @@ def fixture(configs, monkeypatch, mode, source, *, delay=0):
         str(uuid4()),
         remote.config_id,
         remote.remote_id,
-        "Phase 7 fixture",
+        "Mount recovery fixture",
         str(backend),
         str(root / "mounted"),
         vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=delay),
@@ -70,7 +70,7 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
         assert service.start(identity).ready
         process = service.processes[identity]
         assert service.supervisor.pending()
-        payload = b"Phase 7 retained write - exact content\x00\xff"
+        payload = b"Retained write - exact content\x00\xff"
         (Path(process.target) / "pending.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:

@@ -377,7 +377,6 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
     assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
-    assert build["release_acceptance"] == "pending"
     assert build["release_target"] == "2.3"
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()

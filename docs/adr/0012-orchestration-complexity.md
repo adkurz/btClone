@@ -1,8 +1,7 @@
 # 0012: Separate orchestration stages and enforce a complexity budget
 
 Date: 2026-11-01. The user authorized correcting code-review problem 5 after
-the obsolete-code cleanup. This is a behavior-preserving refactor, not a new
-phase or new runtime policy. Current verification follows [Testing](../TESTING.md).
+the obsolete-code cleanup. The refactor preserves runtime behavior. See [Testing](../TESTING.md) for verification.
 
 The audit identified 18 production C901 diagnostics above 15, including nested
 worker functions. Keep the existing worker, modal ownership, workload guards,
@@ -54,4 +53,4 @@ and result classification leaves the central GUI controller. Other new stages
 remain beside the state they operate on, with explicit types and docstrings.
 There is no schema, credential backend, dependency-lock or reachable UI change.
 Catalog updates refresh source references only; accessibility and physical
-screen-reader/package acceptance remain separate from automated evidence.
+screen-reader and package checks remain separate from automated evidence.

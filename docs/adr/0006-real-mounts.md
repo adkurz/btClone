@@ -1,7 +1,6 @@
 # 0006: Real mounts, scoped ownership and conservative stopping
 
-Date: 2026-10-16. Status: Implemented. Current verification follows
-[Testing](../TESTING.md); accepted scope is in [project status](../PHASE_STATUS.md).
+Date: 2026-10-16. See [Testing](../TESTING.md) for verification.
 
 The VFS cache mode displays localized labels and stores the canonical rclone
 mode. The available modes and profile validation are defined by btClone.
@@ -39,7 +38,7 @@ bounded, private `mounts.sqlite3` database. UUID references survive renames;
 rclone's name-dependent cache namespaces require the additional guard below.
 Remote rename retains profile references; remote deletion requires removal of
 referencing profiles first. Other configuration bindings never retarget a profile.
-The mount database is separate from earlier-phase databases. Its schema-v1
+The mount database is separate from the configuration and preferences databases. Its schema-v1
 upgrade preserves existing profiles/runs. Unknown, foreign and corrupt schemas
 fail closed.
 
@@ -130,9 +129,8 @@ keeps ownership and the application open; it never escalates automatically to a
 kill. Force stop has separate explicit data-loss consent and kills only the owned
 Job. Every cache remains. Launch intent is durable before starting: uncertain,
 crashed, failed-after-launch or forced runs block reuse/edit/delete for recovery.
-There is no automatic adoption/restart or recovery replay in Phase 6; Phase 7 owns
-that workflow. The focused manual-resume addition below supersedes only the
-blanket prohibition on explicitly resuming a retained launch. Closing the frame
+See [ADR 0007](0007-mount-resilience.md) for automatic recovery and the manual
+review required before resuming a retained launch. Closing the frame
 asks to stop active mounts and retains the app when work or stopping is blocked
 or cancelled.
 

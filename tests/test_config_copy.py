@@ -23,20 +23,20 @@ def test_private_import_export_preserves_all_fields_and_original(
     service, root = configs
     transactions = ConfigTransactions(service)
     source = root / "external source ü.conf"
-    original = b"# sensitive fixture\n[local]\ntype = local\nfuture_field = phase3-secret-token-sentinel\n[crypt]\ntype = crypt\nremote = local:folder\npassword = phase3-crypt-secret-sentinel\npassword2 = phase3-crypt-salt-sentinel\nfilename_encryption = obfuscate\n"
+    original = b"# sensitive fixture\n[local]\ntype = local\nfuture_field = config-secret-token-sentinel\n[crypt]\ntype = crypt\nremote = local:folder\npassword = config-crypt-secret-sentinel\npassword2 = config-crypt-salt-sentinel\nfilename_encryption = obfuscate\n"
     write_private(source, original)
     view = service.accept(
         service.inspect(source, ConfigSourceMode.EXPLICIT_PATH).binding
     )
     if source_mode == ConfigProtectionMode.ENCRYPTED:
         view = transactions.change_protection(
-            source_mode, "Phase3-source-password-sentinel-ä!"
+            source_mode, "Config-source-password-sentinel-ä!"
         )
     source_bytes = source.read_bytes()
     imported = transactions.import_copy(
         view.binding,
         target_mode,
-        "Phase3-destination-password-sentinel-ß!"
+        "Config-destination-password-sentinel-ß!"
         if target_mode == ConfigProtectionMode.ENCRYPTED
         and source_mode == ConfigProtectionMode.PLAINTEXT
         else None,
@@ -59,8 +59,8 @@ def test_private_import_export_preserves_all_fields_and_original(
     saved = transactions.save()
     assert saved.state == ConfigState.READY
     definitions = service.definitions(saved.binding)
-    assert definitions["local"]["future_field"] == "phase3-secret-token-sentinel"
-    assert definitions["crypt"]["password2"] == "phase3-crypt-salt-sentinel"
+    assert definitions["local"]["future_field"] == "config-secret-token-sentinel"
+    assert definitions["crypt"]["password2"] == "config-crypt-salt-sentinel"
     allowed_plaintext = {
         Path(item.path)
         for item in service.repository.backups()
@@ -74,9 +74,9 @@ def test_private_import_export_preserves_all_fields_and_original(
     for file in root.rglob("*"):
         if file.is_file():
             data = file.read_bytes()
-            assert b"Phase3-source-password-sentinel" not in data
-            assert b"Phase3-destination-password-sentinel" not in data
-            if b"phase3-secret-token-sentinel" in data:
+            assert b"Config-source-password-sentinel" not in data
+            assert b"Config-destination-password-sentinel" not in data
+            if b"config-secret-token-sentinel" in data:
                 # Only explicitly accepted plaintext source/output, private live
                 # config and restricted same-mode backups/transaction candidates.
                 assert file in allowed_plaintext
@@ -134,14 +134,14 @@ def test_restore_with_explicit_target_mode_and_backup_password_recovery(configs)
     encrypted = transactions.restore(
         transactions.backup_source(plain_backup),
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-restore-target-password!",
+        "Config-restore-target-password!",
     )
     assert encrypted.binding.config_id == view.binding.config_id
     backup = transactions.backup()
     transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
     service.secrets.delete(backup.binding.credential)
     updated = transactions.register_backup_password(
-        backup, "Phase3-restore-target-password!"
+        backup, "Config-restore-target-password!"
     )
     assert updated.sha256 == backup.sha256
     restored = transactions.restore(transactions.backup_source(updated))
@@ -164,20 +164,20 @@ def test_encrypted_private_import_can_use_a_different_password(configs):
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-original-import-password!",
+        "Config-original-import-password!",
     ).binding
     original_bytes = Path(source.path).read_bytes()
     imported = transactions.import_copy(
-        source, ConfigProtectionMode.ENCRYPTED, "Phase3-new-import-password!"
+        source, ConfigProtectionMode.ENCRYPTED, "Config-new-import-password!"
     ).binding
     assert imported.config_id != source.config_id
     assert (
-        service.secrets.retrieve(imported.credential) == "Phase3-new-import-password!"
+        service.secrets.retrieve(imported.credential) == "Config-new-import-password!"
     )
     assert service.definitions(imported) == {}
     wrong = CredentialReference.new(imported.config_id, service.namespace)
     service.repository.retain_reference(wrong)
-    service.secrets.store(wrong, "Phase3-original-import-password!")
+    service.secrets.store(wrong, "Config-original-import-password!")
     with pytest.raises(OperationError):
         service.definitions(replace(imported, credential=wrong))
     assert Path(source.path).read_bytes() == original_bytes

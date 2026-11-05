@@ -33,7 +33,7 @@ def verify(package: Path) -> Path:
     rclone = shutil.which("rclone.exe")
     if not executable.is_file() or rclone is None:
         raise ValueError("Built package and external rclone required")
-    root = ROOT / "target" / f"phase3-package-{uuid4()}"
+    root = ROOT / "target" / f"config-package-{uuid4()}"
     root.parent.mkdir(exist_ok=True)
     prepare_directory(root)
     cancel = threading.Event()
@@ -62,7 +62,7 @@ def verify(package: Path) -> Path:
                 None,
                 ConfigSourceMode.MANAGED_PRIVATE,
                 mode,
-                "Disposable-phase3-package-secret-ä-29!"
+                "Disposable-config-package-secret-ä-29!"
                 if mode == ConfigProtectionMode.ENCRYPTED
                 else None,
             )
@@ -182,13 +182,13 @@ def verify(package: Path) -> Path:
                     arguments, capture_output=True, check=True, timeout=15
                 )
                 if (
-                    result.stdout != "Disposable-phase3-package-secret-ä-29!\n".encode()
+                    result.stdout != "Disposable-config-package-secret-ä-29!\n".encode()
                     or result.stderr
                 ):
                     raise ValueError("Packaged private helper delivery failed")
                 imported = CredentialReference.new(str(uuid4()), service.namespace)
                 service.repository.retain_reference(imported)
-                service.secrets.store(imported, "Disposable-phase3-import-secret-ü-30!")
+                service.secrets.store(imported, "Disposable-config-import-secret-ü-30!")
                 changed = [
                     str(executable),
                     "--config-password",
@@ -207,7 +207,7 @@ def verify(package: Path) -> Path:
                     env={**os.environ, "RCLONE_PASSWORD_CHANGE": "1"},
                 )
                 if (
-                    result.stdout != "Disposable-phase3-import-secret-ü-30!\n".encode()
+                    result.stdout != "Disposable-config-import-secret-ü-30!\n".encode()
                     or result.stderr
                 ):
                     raise ValueError("Packaged cross-identity helper delivery failed")
@@ -221,8 +221,8 @@ def verify(package: Path) -> Path:
             if file.is_file() and any(
                 secret in file.read_bytes()
                 for secret in (
-                    b"Disposable-phase3-package-secret",
-                    b"Disposable-phase3-import-secret",
+                    b"Disposable-config-package-secret",
+                    b"Disposable-config-import-secret",
                 )
             ):
                 raise ValueError("Unlock password leaked to disk")

@@ -40,7 +40,7 @@ def verify(package: Path) -> Path:
     rclone = shutil.which("rclone.exe")
     if not rclone or not (package / "btClone.exe").is_file():
         raise ValueError("Package and external rclone required")
-    root = ROOT / "target" / ("phase10-package-" + str(uuid4()))
+    root = ROOT / "target" / ("scheduling-package-" + str(uuid4()))
     prepare_directory(root)
     evidence = []
     for source in ConfigSourceMode:

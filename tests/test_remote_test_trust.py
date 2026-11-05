@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from remote_servers import sftp
-from test_phase5_remotes import ready, selected
+from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.remote_testing import test_connection as connection
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

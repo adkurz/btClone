@@ -5,8 +5,8 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from test_crypt_remotes_integration import ready, selected
 from test_live_configuration import token
-from test_phase5_remotes import ready, selected
 from test_scheduling import NOW
 from test_transfers_integration import wait
 

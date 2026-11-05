@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 from xml.sax.saxutils import escape
 
-USER, PASSWORD = "phase5-test", "Disposable-backend-password!"
+USER, PASSWORD = "remote-test", "Disposable-backend-password!"
 
 
 @contextlib.contextmanager

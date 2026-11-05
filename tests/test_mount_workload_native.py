@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, create_autospec
 
 import pytest
 import wx
+from test_mount_recovery_integration import fixture, idle
 from test_native import pump
-from test_phase7_mounts import fixture, idle
 
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

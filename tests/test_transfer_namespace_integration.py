@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 from test_transfers_integration import run, wait
 
 from btclone.application.transfers import TransferService

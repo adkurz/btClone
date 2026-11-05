@@ -1,4 +1,4 @@
-"""No-GUI real configuration acceptance probe; output is strictly nonsecret."""
+"""No-GUI real configuration verification probe; output is strictly nonsecret."""
 
 import sys
 import threading

@@ -1,6 +1,6 @@
 # Architecture decisions
 
-- [0001: Native runtime and bounded dependency discovery](0001-phase1-runtime.md)
+- [0001: Native runtime and bounded dependency discovery](0001-native-runtime.md)
 - [0002: External dependency detection and selection](0002-dependency-installation.md)
 - [0003: Direct configurations, credentials and recoverable mutations](0003-configurations-and-recovery.md)
 
@@ -15,7 +15,6 @@
 - [0011: Bisync in transfer profiles with rclone defaults](0011-bisync.md)
 - [0012: Separate orchestration stages and enforce a complexity budget](0012-orchestration-complexity.md)
 
-The [implementation plan](../IMPLEMENTATION_PLAN.md) and
+The [product specification](../IMPLEMENTATION_PLAN.md) and
 [AGENTS.md](../../AGENTS.md) remain authoritative. ADRs record decisions;
-current verification follows [Testing](../TESTING.md), with accepted scope in
-[project status](../PHASE_STATUS.md).
+see [Testing](../TESTING.md) for verification.

@@ -1,9 +1,7 @@
 # 0011: Bisync in transfer profiles with rclone defaults
 
-Date: 2026-11-01. Status: implemented. Follow [Testing](../TESTING.md) for
-verification. The user explicitly authorized Bisync beyond the
-original ten-phase release scope, requiring robustness, security and rclone
-defaults without artificial feature restrictions. Other P3 work remains deferred.
+Date: 2026-11-01. Follow [Testing](../TESTING.md) for verification. Bisync uses rclone defaults
+and shares the safety requirements of other transfer kinds.
 
 Reuse TransferService, immutable prepared contexts, TransferProfile/Run JSON
 payloads, owned CLI lifecycle, existing secret delivery and schedule authority.

@@ -34,12 +34,11 @@ refresh; the safe diagnostic does not identify the writer or imply expired
 authorization. Status/reload does not replace the immutable live launch context.
 The instructions describe safe unmount, configuration review and a fresh mount,
 and explain the explicit force-stop/retained-write path when failed uploads
-prevent quiescence needed for reauthorization. No automatic token-change
-acceptance, process termination, source rebinding or cache cleanup is added.
+prevent quiescence needed for reauthorization. No automatic approval of token changes, process termination, source rebinding or cache cleanup is added.
 
-Date: 2026-10-18. Status: Implemented; use [Testing](../TESTING.md) for verification.
+Date: 2026-10-18. Use [Testing](../TESTING.md) for verification.
 
-The user confirmed Phase 6 acceptance on 2026-10-18. Phase 7 builds on its
+Recovery builds on
 owned foreground processes, immutable launch contexts, retained run records,
 native target/cache reservations and explicit interrupted-write review.
 
@@ -193,5 +192,4 @@ The additional launch scope is a small wrapper around that lifecycle; moving its
 cleanup during this resilience change would expand the risk without isolating
 new policy. Both existing modules are narrow exceptions to the 400-line target;
 the new policy, storage and maintenance modules remain below that target. No new
-worker or GUI-thread I/O path is introduced. Phase 8 tray/login and Phase 9/10 transfer
-or scheduling features are outside this decision.
+worker or GUI-thread I/O path is introduced.

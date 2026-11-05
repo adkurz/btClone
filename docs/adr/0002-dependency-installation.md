@@ -1,6 +1,6 @@
 # 0002: External dependency detection and selection
 
-Status: Accepted scope revision. Date: 2026-10-27. Phases: 1, 2, 10.
+Date: 2026-10-27.
 Supersedes the 2026-10-13 assisted-installation decision at this path.
 
 ## Decision
@@ -51,11 +51,7 @@ fixture generator and exclusive tests. PATH/Windows registration, saved-path
 revalidation and native file browsing provide current discovery/selection.
 Existing files remain untouched.
 
-Installer/UAC/driver-maintenance acceptance is no longer
-required by this product; current discovery/selection, packaged keyboard/NVDA,
-clean-machine and actual mount checks remain required.
-
 ## Verification
 
-Follow [Testing](../TESTING.md) and [project status](../PHASE_STATUS.md).
-No historical installer or package pass certifies the revised application.
+Follow [Testing](../TESTING.md) for discovery and selection, packaged keyboard
+and NVDA checks, clean-machine setup and actual mounts.

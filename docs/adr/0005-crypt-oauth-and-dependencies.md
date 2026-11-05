@@ -1,6 +1,6 @@
 # 0005: Crypt, OAuth and transactional dependency graphs
 
-Status: Implemented design; Phase 5 acceptance pending. Date: 2026-10-14.
+Date: 2026-10-14.
 
 ## Crypt and references
 
@@ -21,7 +21,7 @@ reports an error; a saved definition is not a successful connection test.
 
 Crypt creation and changes to keys/path/filename options or either content-risk
 flag require explicit acknowledgement. The native warning explains plaintext
-content, damaged-data acceptance and loss of access; accepting prepares a draft
+content, handling of damaged data and loss of access; accepting prepares a draft
 and explicit Save publishes it. Candidate risk-field changes are rechecked against
 the in-memory acknowledgement before publication. Existing options are preserved
 on unrelated edits and read-only tests do not enforce the former option ban.
@@ -50,9 +50,7 @@ Renames show dependent names for confirmation and update every direct reference
 on the same-mode candidate. Deleting a referenced definition is prohibited.
 Clones preserve keys and references but receive a new manager UUID; the UI warns
 that a Crypt clone is the same encrypted store. A rename retains its UUID.
-Future profile references must use these immutable config-scoped UUIDs; this
-phase introduces no profiles, mounts or jobs and therefore has no persisted
-profile references to migrate. Never create a parallel name-based identity store.
+Profile references use these immutable config-scoped UUIDs. Never create a parallel name-based identity store.
 
 All operations reuse the restricted candidate, same-mode backup, held target,
 observable-revision comparison, durable commit intent and exact-byte recovery
@@ -64,7 +62,7 @@ not a universal cross-process transaction protocol.
 ## OAuth
 
 The 2026-11-01 code-review cleanup removes the superseded standalone OAuth
-progress dialog and unused Phase 4 independence/setup helpers. The shared
+progress dialog and unused independence and setup helpers. The shared
 assistant below remains the only production UI owner; dependency decisions
 continue to use `RemoteGraph`. Obsolete installer utilities and installation
 journal compatibility were subsequently removed; see ADR 0002.
@@ -153,7 +151,7 @@ require HTTPS. Plaintext token persistence is the authorized rclone-config excep
 Actual rclone 1.75.2 Crypt local/WebDAV content round trips and controlled OAuth
 peers are integration evidence. Controlled peers do not establish a live provider
 account's login, refresh, expiry or page accessibility. Native control/event-loop
-tests do not establish physical-keyboard NVDA or JAWS acceptance.
+tests do not establish manual NVDA or JAWS behavior.
 
 API references checked against the selected version:
 [OAuth continuation and status](https://github.com/rclone/rclone/blob/v1.75.2/lib/oauthutil/oauthutil.go),

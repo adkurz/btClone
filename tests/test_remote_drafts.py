@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_oauth import request_cancel

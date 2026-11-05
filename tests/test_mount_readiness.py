@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 
 import pytest
 from test_mount_boundaries import mount_service
-from test_phase7_mounts import fixture as mount_fixture
-from test_phase7_mounts import idle
+from test_mount_recovery_integration import fixture as mount_fixture
+from test_mount_recovery_integration import idle
 
 from btclone.application.mount_supervision import MountSupervisor
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode

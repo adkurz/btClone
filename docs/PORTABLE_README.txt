@@ -1,9 +1,6 @@
-btClone 1.0.0rc1 - portable candidate / portabler Kandidat
+btClone - portable build / portable Ausgabe
 
 ENGLISH
-Project status, 2026-11-04: Phase 10 is accepted. Current work is general bug
-fixes and preparation for the first beta test. Phase acceptance does not publish
-a release or certify this particular package; use its recorded build evidence.
 
 Extract the entire ZIP to a local folder. Keep btClone.exe and _internal together.
 Run btClone.exe without administrator privileges. Rclone and WinFsp are external
@@ -57,18 +54,13 @@ detection, rechecking and selection of existing rclone executables; installation
 updates and repairs are managed outside btClone. See the included SCHEDULING.md
 for trigger, protection, dependency detection and portable upgrade rules.
 Upgrade by extracting to a new folder, preserving existing state/configs/caches
-and password generations. Keep the old folder until acceptance; never overlay
+and password generations. Keep the old folder for rollback; never overlay
 a running copy or restore stale databases over newer configuration/cloud state.
 
 The build evidence records a SHA-256 checksum for the complete ZIP.
-This candidate has no release acceptance until the documented blocking gates pass.
 Do not delete the previous deployment or settings backups before validation.
 
 DEUTSCH
-Projektstand, 04.11.2026: Phase 10 ist abgenommen. Aktuell folgen allgemeine
-Fehlerbehebungen und die Vorbereitung auf den ersten Betatest. Die Phasenabnahme
-veröffentlicht keine Version und bestätigt nicht dieses konkrete Paket;
-maßgeblich sind dessen dokumentierte Prüfergebnisse.
 
 Das gesamte ZIP in einen lokalen Ordner entpacken. btClone.exe und _internal
 müssen zusammenbleiben. btClone.exe ohne Administratorrechte starten. Rclone und
@@ -128,11 +120,9 @@ erneute Prüfung und Auswahl vorhandener rclone-Dateien zur Verfügung. Installa
 Updates und Reparaturen erfolgen außerhalb von btClone. SCHEDULING.md beschreibt
 Zeitplanung, Schutzmodi, Abhängigkeitserkennung und portable Upgrades.
 Für Upgrades in einen neuen Ordner entpacken und vorhandene Einstellungen,
-Konfigurationen, Caches und Passwortgenerationen bewahren. Den alten Ordner bis
-zur Abnahme behalten. Laufende Kopien nicht überlagern und keine veralteten
+Konfigurationen, Caches und Passwortgenerationen bewahren. Den alten Ordner für eine
+Rückkehr zur vorherigen Version behalten. Laufende Kopien nicht überlagern und keine veralteten
 Datenbanken über neuere Konfigurations- oder Cloud-Änderungen zurückspielen.
 
 Der Build-Nachweis enthält eine SHA-256-Prüfsumme für die gesamte ZIP-Datei.
-Dieser Kandidat ist erst nach Bestehen der dokumentierten Pflichtprüfungen
-als Veröffentlichung abgenommen.
 Vorherige Programmversion und Einstellungssicherungen bis zur Prüfung aufbewahren.

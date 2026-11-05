@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
@@ -331,7 +331,7 @@ def test_real_cancel_missing_credentials_and_review_invalidation(
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, source):
-    from phase5_servers import writable_webdav
+    from remote_workflow_servers import writable_webdav
 
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     src, backend, download = (

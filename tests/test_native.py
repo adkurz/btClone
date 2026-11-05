@@ -1,4 +1,4 @@
-"""Automated native control/worker tests; these are not manual NVDA acceptance."""
+"""Automated native control/worker tests; these are not manual NVDA testing."""
 
 import threading
 import time

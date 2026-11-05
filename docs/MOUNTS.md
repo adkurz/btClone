@@ -17,8 +17,7 @@ the next UTC retry. **Disable automatic recovery** saves the disabled choice and
 cancels retries while preserving the running process and cache; it is also
 available while stopped or paused after a fault. Normal unmount cancels current
 retries while preserving the saved preference for the next regular mount.
-Saving the setting never mounts a profile. Startup/login mounting remains
-outside Phase 7. After an application restart, interrupted mounts still require
+Saving the setting never mounts a profile. After an application restart, interrupted mounts still require
 explicit reviewed resume before cached writes can be replayed.
 
 Review and retry on a live process resets its health budget and reads its current
@@ -168,5 +167,5 @@ write-back keeps btClone open. Configuration changes require stopping mounts fir
 since they may update tokens. After the last clean stop, btClone reloads and
 validates the final configuration, preserving refreshed tokens and stable UUIDs
 for the next startup. Source/protection changes and missing credentials retain
-their existing recovery requirements. Login startup, automount and tray integration
-remain Phase 8 work.
+their existing recovery requirements. See [desktop integration](adr/0008-desktop-integration.md)
+for login startup, automount and tray behavior.

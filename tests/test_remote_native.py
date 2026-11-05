@@ -47,7 +47,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         mode,
-        "Phase4-native-unlock-test-ä!"
+        "Remote-native-unlock-test-ä!"
         if mode == ConfigProtectionMode.ENCRYPTED
         else None,
     )

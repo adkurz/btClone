@@ -1,4 +1,4 @@
-"""Development selection must never silently replace full acceptance checks."""
+"""Verify the full and quick check selections."""
 
 import importlib.util
 import json
@@ -32,9 +32,7 @@ def invocations(checker, monkeypatch):
     return calls
 
 
-def test_default_preserves_full_coverage_and_dependency_acceptance(
-    checker, invocations, capsys
-):
+def test_default_runs_coverage_and_dependency_audit(checker, invocations):
     assert checker.main([]) == 0
     pytest_command = next(
         call for call in invocations if "scripts/test_runner.py" in call
@@ -51,7 +49,6 @@ def test_default_preserves_full_coverage_and_dependency_acceptance(
     ) > invocations.index(pytest_command)
     assert pytest_command[pytest_command.index("--workers") + 1] == "6"
     assert invocations[-1] == ["pip-audit", "--skip-editable"]
-    assert "Full quality gate passed." in capsys.readouterr().out
 
 
 def test_failed_full_suite_cannot_accept_stale_coverage(checker, monkeypatch, capsys):
@@ -70,7 +67,7 @@ def test_failed_full_suite_cannot_accept_stale_coverage(checker, monkeypatch, ca
 
 
 def test_quick_checks_exclude_expensive_layers_and_preserve_static_checks(
-    checker, invocations, capsys
+    checker, invocations
 ):
     assert checker.main(["--quick"]) == 0
     tests = [call for call in invocations if "scripts/test_runner.py" in call]
@@ -87,9 +84,6 @@ def test_quick_checks_exclude_expensive_layers_and_preserve_static_checks(
         assert required in invocations
     assert not any("--cov" in call or "pip-audit" in call for call in invocations)
     assert not any("scripts/check_coverage.py" in call for call in invocations)
-    assert "Full coverage, dependency audit and acceptance checks remain required" in (
-        capsys.readouterr().out
-    )
 
 
 def test_explicit_tests_include_native_and_integration_without_marker_filter(

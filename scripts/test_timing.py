@@ -12,7 +12,7 @@ def read_durations(directory: Path) -> dict[str, float]:
     """Read pytest JUnit timings, including setup/teardown, without trusting IDs.
 
     The caller intersects these hints with a fresh collection. Missing, damaged
-    or historical reports can affect scheduling quality only, never acceptance.
+    or historical reports can affect scheduling quality only, never test results.
     """
     durations: dict[str, float] = {}
     try:

@@ -1,9 +1,6 @@
 # Architecture
 
-Phase 10 was accepted by the user on 2026-11-04. Current work is bug fixing
-and preparation for the first beta test. The authoritative product scope remains
-[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); dated verification and the
-current acceptance decision are recorded in [PHASE_STATUS.md](PHASE_STATUS.md).
+See the [product specification](IMPLEMENTATION_PLAN.md) for functional requirements.
 
 `main.py` composes configuration, mount, transfer and scheduling services with
 Windows adapters and the native UI. Domain models, application services,
@@ -19,7 +16,7 @@ See [ADR 0006](adr/0006-real-mounts.md) and
 [ADR 0009](adr/0009-transfers.md), [ADR 0010](adr/0010-scheduling-maintenance.md)
 and [ADR 0011](adr/0011-bisync.md) cover transfers, schedules/VFS diagnostics and
 Bisync. The sections below describe the shared runtime and configuration/remote
-boundaries; phase numbers identify the decisions that introduced them.
+boundaries.
 
 The production package is `btclone`; user-facing identity and Windows executable
 metadata use btClone. Application storage, credential references and internal
@@ -86,9 +83,9 @@ See [ADR 0002](adr/0002-dependency-installation.md).
 renames through held Windows handles and rejects unsafe link/identity changes.
 Its shared file-safety operations remain in use; they are not an installer path.
 
-See [ADR 0001](adr/0001-phase1-runtime.md) and [TESTING.md](TESTING.md).
+See [ADR 0001](adr/0001-native-runtime.md) and [TESTING.md](TESTING.md).
 
-## Phase 3 configuration boundaries
+## Configuration boundaries
 
 - `domain/configuration.py` holds typed nonsecret identities, source/protection/
   readiness, observations, generation references and immutable launch contexts.
@@ -122,14 +119,14 @@ external writer limitations and recovery invariants. Remote forms extend these
 owners below; mounts, transfers and schedules use the same binding and workload
 coordination boundaries described in their ADRs.
 
-## Phase 4 remote boundaries
+## Remote boundaries
 
 `domain/remotes.py` models typed provider/options and immutable config-scoped,
 revision-bound remote identities. `provider_metadata.py` validates actual RC
 metadata. `application/remotes.py` and `remote_basics.py` implement continuation
 and verified candidate CRUD. `remote_safety.py` validates backend trust,
 command-execution boundaries and provider questions; dependency decisions use
-the Phase 5 graph below.
+the dependency graph below.
 `remote_testing.py` performs bounded real snapshot listings with sanitized outcomes.
 `remote_repository.py` shares the config database's connection owner and commits
 identities together with the config binding/journal. No option values enter it.
@@ -137,7 +134,7 @@ Native Remotes, forms and thin workflows use the existing single worker/result
 queue; they never run filesystem, network, vault or process work on the GUI thread.
 See [ADR 0004](adr/0004-dynamic-remotes.md).
 
-## Phase 5 advanced remote boundaries
+## Advanced remote boundaries
 
 `domain/remote_graph.py` owns exact single-target dependencies, bounded traversal,
 cycle/uncertainty rejection and reference rewriting. `remote_crypt.py` validates

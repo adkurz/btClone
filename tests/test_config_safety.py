@@ -60,7 +60,7 @@ def test_real_link_preserved_through_direct_use_and_protection_change(configs):
     assert view.binding.path == str(link)
     assert view.binding.observation.target == str(target)
     encrypted = ConfigTransactions(service).change_protection(
-        ConfigProtectionMode.ENCRYPTED, "Phase3-link-password!"
+        ConfigProtectionMode.ENCRYPTED, "Config-link-password!"
     )
     assert link.is_symlink()
     assert link.read_bytes() == target.read_bytes()
@@ -80,7 +80,7 @@ def test_disk_full_at_write_retains_original_and_journal(configs, monkeypatch):
         service.repository.active(),
         path,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-disk-full!",
+        "Config-disk-full!",
         "replace",
     )
     with monkeypatch.context() as patch:
@@ -126,7 +126,7 @@ def test_backend_failure_is_safe_and_never_falls_back(configs, monkeypatch, oper
     reference = CredentialReference.new(str(uuid4()), service.namespace)
     service.repository.retain_reference(reference)
     if operation != "store":
-        service.secrets.store(reference, "Phase3-retained-credential!")
+        service.secrets.store(reference, "Config-retained-credential!")
     with monkeypatch.context() as patch:
         patch.setattr(
             "btclone.infrastructure.credentials.backend",
@@ -134,7 +134,7 @@ def test_backend_failure_is_safe_and_never_falls_back(configs, monkeypatch, oper
         )
         with pytest.raises(OperationError) as failure:
             if operation == "store":
-                service.secrets.store(reference, "Phase3-candidate-credential!")
+                service.secrets.store(reference, "Config-candidate-credential!")
             elif operation == "retrieve":
                 service.secrets.retrieve(reference)
             else:
@@ -142,7 +142,7 @@ def test_backend_failure_is_safe_and_never_falls_back(configs, monkeypatch, oper
         assert failure.value.issue == Issue.CREDENTIAL
         assert str(failure.value) == "credential"
     if operation != "store":
-        assert service.secrets.retrieve(reference) == "Phase3-retained-credential!"
+        assert service.secrets.retrieve(reference) == "Config-retained-credential!"
 
 
 @pytest.mark.integration
@@ -202,7 +202,7 @@ def test_retained_backup_generation_cannot_be_retired_before_last_backup(configs
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-retained-backup!",
+        "Config-retained-backup!",
     )
     reference = encrypted.binding.credential
     assert service.repository.reference_in_use(reference)
@@ -218,7 +218,7 @@ def test_retained_backup_generation_cannot_be_retired_before_last_backup(configs
     for backup in service.repository.backups():
         transactions.delete_backup(backup)
     assert not service.repository.reference_in_use(reference)
-    assert service.secrets.retrieve(reference) == "Phase3-retained-backup!"
+    assert service.secrets.retrieve(reference) == "Config-retained-backup!"
     transactions.retire_reference(reference)
     assert reference not in service.repository.references()
     with pytest.raises(OperationError) as failure:
@@ -231,7 +231,7 @@ def test_retirement_excludes_concurrent_source_acceptance(configs):
     service, root = configs
     reference = CredentialReference.new(str(uuid4()), service.namespace)
     service.repository.retain_reference(reference)
-    service.secrets.store(reference, "Phase3-lease-retained!")
+    service.secrets.store(reference, "Config-lease-retained!")
     acquired, release = threading.Event(), threading.Event()
 
     def adopting_source():
@@ -246,7 +246,7 @@ def test_retirement_excludes_concurrent_source_acceptance(configs):
         with pytest.raises(OperationError) as failure:
             ConfigTransactions(service).retire_reference(reference)
         assert failure.value.issue == Issue.CONFIG_CONFLICT
-        assert service.secrets.retrieve(reference) == "Phase3-lease-retained!"
+        assert service.secrets.retrieve(reference) == "Config-lease-retained!"
     finally:
         release.set()
         thread.join(timeout=2)

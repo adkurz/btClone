@@ -1,13 +1,11 @@
 # AGENTS.md — btClone
 
-Repository-wide instructions for Codex. The detailed product specification and phase acceptance criteria belong in `docs/IMPLEMENTATION_PLAN.md`; this file defines the working rules and invariants that must remain true throughout development.
+Repository-wide instructions for Codex. The product specification belongs in `docs/IMPLEMENTATION_PLAN.md`; this file defines the working rules and invariants that must remain true throughout development.
 
 ## 1. Read first and keep the scope bounded
 
-- Before editing, read the current implementation plan, `docs/PHASE_STATUS.md`, relevant architecture decisions in `docs/adr/`, and the affected code and tests. Inspect the working tree and preserve existing user changes.
-- Use the revised ten-phase plan that includes direct use of existing configurations, optional configuration encryption, Windows Credential Manager through `keyring`, external dependencies, and Babel localization. Do not restore superseded requirements from older plans.
-- When assigned a phase, implement its complete end-to-end scope: backend, native UI, persistence, error handling, localization, tests, and documentation. Internal steps do not require separate approvals. Stop at the phase boundary; do not stop after scaffolding or implement later phases without authorization.
-- For a focused fix or smaller change, complete that request without expanding it into an entire phase. Reuse working code rather than restarting the project or adding speculative abstractions.
+- Before editing, read the product specification, relevant architecture decisions in `docs/adr/`, and the affected code and tests. Inspect the working tree and preserve existing user changes.
+- Complete the requested scope end to end, including applicable backend, native UI, persistence, error handling, localization, tests, and documentation. Reuse working code and keep changes within the request.
 - Explain significant refactors before making them. Verify unfamiliar APIs against the selected dependency versions or a small real experiment. Record unresolved conflicts or blockers instead of guessing or weakening requirements.
 
 ## 2. Git: suggest commit messages, never commit
@@ -15,9 +13,9 @@ Repository-wide instructions for Codex. The detailed product specification and p
 **Do not run `git commit`, amend commits, push, merge, create tags or releases, or otherwise publish changes. Leave the changes for the user to review and commit.**
 
 - Do not reset, discard, overwrite, or clean unrelated user changes. Inspect diffs before finishing.
-- After **every completed logical change**, provide a meaningful **English suggested commit message**. This includes small fixes, tests, translations, documentation changes, and complete phases; do not reserve messages for phase completion.
-- A logical change is a coherent deliverable, not each individual file save. Report its message when that deliverable is complete without pausing an assigned phase for approval. When several independent changes are reported together, provide a distinct message for each.
-- Use a specific imperative subject describing what actually changed. Add a short body when necessary to explain behavior or scope. Never imply that tests or acceptance gates passed when they did not. For partially completed work, describe only the changes actually made.
+- After **every completed logical change**, provide a meaningful **English suggested commit message**. This includes small fixes, tests, translations, and documentation changes.
+- A logical change is a coherent deliverable, not each individual file save. Report its message when that deliverable is complete without interrupting the requested work. When several independent changes are reported together, provide a distinct message for each.
+- Use a specific imperative subject describing what actually changed. Add a short body when necessary to explain behavior or scope. Never imply that checks passed when they did not. For partially completed work, describe only the changes actually made.
 
 ## 3. Technology and maintainability
 
@@ -28,14 +26,14 @@ Repository-wide instructions for Codex. The detailed product specification and p
 - Only the GUI thread may modify wx widgets. Keep filesystem, network, credential-store, and subprocess work off that thread; dispatch UI updates through the established queue or `wx.CallAfter`. Bound workers, queues, logs, waits, and retries.
 - Do not hide exceptions, insert unexplained type suppressions, remove safety checks, or weaken tests to obtain a green result. Preserve data through explicit migrations and recoverable transactions.
 
-## 4. Accessibility is a release requirement
+## 4. Accessibility requirements
 
 Use standard native wx controls, dialogs, menus, and file pickers. Do not replace them with web views, custom-drawn primary controls, or pointer-only interactions.
 
 - Every input needs a persistent label and a verified accessible name, role, state, and value. Password values must not leak through ordinary status or error announcements.
-- Provide complete keyboard navigation, predictable focus restoration, and the shortcuts defined in the plan. `Shift+F10` and the Menu key must expose the same contextual actions as right-click. All tray actions also need a main-window alternative.
+- Provide complete keyboard navigation, predictable focus restoration, and the shortcuts defined in the product specification. `Shift+F10` and the Menu key must expose the same contextual actions as right-click. All tray actions also need a main-window alternative.
 - Keep errors selectable and actionable. Status changes must remain reviewable without stealing focus or repeatedly interrupting speech. Never rely solely on color, icons, hover, or drag-and-drop.
-- Check German text expansion, scaling, high contrast, first-run setup, and recovery dialogs. Test relevant workflows with NVDA on Windows and the packaged build; retain JAWS compatibility and record JAWS checks when available. Automated label tests do not replace screen-reader acceptance.
+- Check German text expansion, scaling, high contrast, first-run setup, and recovery dialogs. Test relevant workflows with NVDA on Windows and the packaged build; retain JAWS compatibility and record JAWS checks when available. Automated label tests do not replace manual screen-reader testing.
 
 ## 5. Production behavior must be real
 
@@ -85,20 +83,20 @@ Support `RCLONE_DEFAULT`, `EXPLICIT_PATH`, and optional `MANAGED_PRIVATE` source
 
 ## 11. Verification, documentation, and final report
 
-Development, verification and builds are performed locally through manually invoked documented commands. Do not introduce GitHub Actions or other hosted automation unless the user explicitly requests it; hosted execution is not a phase requirement or blocker.
+Development, verification and builds are performed locally through manually invoked documented commands. Do not introduce GitHub Actions or other hosted automation unless the user explicitly requests it.
 
 Use the repository's documented commands and locked environment. Run relevant Ruff lint/format checks, mypy, pytest, Babel/catalog validation, security checks, and integration/package tests. Do not invent script names or assume an unexecuted command passed.
 
-- For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection cases; native UI and packaged workflow tests run in English only. Retain English/German catalog, translation, fallback and locale-formatting tests; see `docs/TESTING.md`. Run the unchanged full `scripts/check.py` gate for final phase/release evidence, broad refactors, or changes whose impact cannot be bounded. Quick results do not establish full coverage, dependency-audit, package, or manual acceptance.
+- For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection cases; native UI and packaged workflow tests run in English only. Retain English/German catalog, translation, fallback and locale-formatting tests; see `docs/TESTING.md`. Run the full suite with `scripts/check.py` for broad refactors or changes whose impact cannot be bounded. Quick results do not establish coverage, dependency-audit, packaging or manual test results.
 
 - Add regression and negative-path tests with each functional change. Use disposable files, isolated credential namespaces, and test backends, never production configurations or cloud data. Dependency/driver installation is outside product scope; test detection/selection without modifying existing components.
 - Wording and terminology are developer decisions, not standalone test contracts. Do not add tests for pure text changes, copy paragraphs into expected values, or enforce catalog-wide word bans. Add text assertions only when they provide concrete functional, security, or accessibility value; retain technical catalog, placeholder, plural, fallback, and locale-formatting checks.
-- From Phase 3 onward, cover applicable source modes and both protection modes, including direct-use preservation, external changes, missing credentials, and plaintext operation without keyring. Every phase requires real integration evidence appropriate to its scope, not only mocks.
-- Record actual checks separately from unrun Windows, NVDA/JAWS, live-account, and packaging checks. Missing environments do not excuse fake implementations. Use `Implementation complete — acceptance pending` only when implementation is complete but required acceptance remains unverified. Known security, data-loss, or critical accessibility defects block acceptance.
-- Update `CHANGELOG.md`, phase status, relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.
-- Keep documentation focused on current development needs. Consolidate verification procedures and unresolved blockers in `docs/TESTING.md` and `docs/KNOWN_LIMITATIONS.md`; record concise results in the changelog and detailed local evidence with the tested artifact. Do not create historical phase reports or documentation archives.
+- Cover applicable source modes and both protection modes, including direct-use preservation, external changes, missing credentials, and plaintext operation without keyring. Use real integration tests appropriate to the scope.
+- Record actual checks separately from unrun Windows, NVDA/JAWS, live-account, and packaging checks. The user decides when work or an artifact is ready.
+- Update `CHANGELOG.md`, relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.
+- Keep documentation focused on current development needs. Consolidate verification procedures and known issues in `docs/TESTING.md` and `docs/KNOWN_LIMITATIONS.md`; record concise results in the changelog and detailed local evidence with the tested artifact. Do not create documentation archives.
 
-Finish each change report with what now works, the main files changed, security/accessibility/localization effects, actual commands and results, unrun checks or blockers, and phase status when applicable. Always include the required English commit suggestion, for example:
+Finish each change report with what now works, the main files changed, security/accessibility/localization effects, commands, observed results, and any checks that were not run. Always include the required English commit suggestion, for example:
 
 **Suggested commit message**
 

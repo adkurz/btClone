@@ -1,18 +1,10 @@
 # 0008: Desktop lifetime, explicit login mounting and reviewable Activity
 
-Status: Accepted by the user on 2026-10-21; first-release acceptance belongs to
-Phase 10. Original decision date: 2026-10-20. Phase: 8.
+Date: 2026-10-20.
 
 User-directed revision (2026-10-27): remove the separate Desktop and recovery
 guidance Help entry, dialog and associated English/German application texts.
 The remaining Help commands and operational recovery workflows stay available.
-
-Release revision (2026-10-21): the user accepted the current Phase 8 and moved
-the first release to completion and release acceptance of Phase 10 as version
-1.0. Phase 8 portable packages are development artifacts. Retain historical
-test failures and unrecorded manual release checks for the final release gate;
-phase acceptance does not imply that those checks ran or passed. No separate
-1.5 release checkpoint remains in the implementation plan.
 
 Use the current user's Windows Run key with one value derived from the exact
 state root. Save is explicit consent. Quote an absolute windowed executable and
@@ -186,16 +178,15 @@ On 2026-10-21 the user removed support export from the product scope. Its ZIP
 writer and the technical report appended to desktop guidance are removed;
 Activity, installation details and localized recovery guidance remain available.
 
-The portable candidate keeps the existing locked onedir/helper/catalog policy,
+The portable build keeps the existing locked onedir/helper/catalog policy,
 ships bilingual recovery instructions and verifies every ZIP member after
 compression against an in-memory hash inventory. Ship the license notices and
 keep the build manifest and build-environment SBOM with local evidence.
 Exclude external rclone/WinFsp and user data. Integrity hashes are not publisher
 signatures.
-Keep incomplete outputs and mark release acceptance pending. Physical packaged
-NVDA/JAWS, scaling/high contrast, actual logout/login and clean-machine driver/
-installer acceptance remain separate gates. Portable deployment does not migrate
-Windows credentials. Phase 9/10 transfers and schedules remain outside this ADR.
+Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for packaged
+NVDA/JAWS, scaling, high contrast, login and clean-machine checks. Portable
+deployment does not migrate Windows credentials.
 
 The existing controller/module-size exceptions remain: lifecycle ownership and
 native continuation delivery stay together. New desktop, startup, login,

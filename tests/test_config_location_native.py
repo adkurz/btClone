@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import pytest
 import wx
 from native_setup_helpers import click
+from test_crypt_remotes_integration import ready
 from test_native import app as app
 from test_native import pump
-from test_phase5_remotes import ready
 
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import (

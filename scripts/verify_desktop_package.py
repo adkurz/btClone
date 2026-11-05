@@ -114,7 +114,7 @@ def verify(package: Path) -> Path:
     rclone = shutil.which("rclone.exe")
     if not rclone or not (package / "btClone.exe").is_file():
         raise ValueError("Built package and external rclone required")
-    root = ROOT / "target" / ("phase8-package-" + uuid4().hex)
+    root = ROOT / "target" / ("desktop-package-" + uuid4().hex)
     prepare_directory(root)
     evidence = []
     for mode, language in (
@@ -139,7 +139,7 @@ def verify(package: Path) -> Path:
                 case / "selected.conf",
                 ConfigSourceMode.EXPLICIT_PATH,
                 mode,
-                "Disposable-phase8-package-unlock!"
+                "Disposable-desktop-package-unlock!"
                 if mode == ConfigProtectionMode.ENCRYPTED
                 else None,
             )
@@ -148,7 +148,7 @@ def verify(package: Path) -> Path:
             remote = next(r for r in remotes.list() if r.name == "disk")
             backend = case / "backend"
             backend.mkdir()
-            payload = b"Phase 8 packaged login exact content\x00\xff"
+            payload = b"Packaged login exact content\x00\xff"
             (backend / "original.bin").write_bytes(payload)
             target = case / "mounted"
             mounts = MountService(config)

@@ -17,7 +17,7 @@ def ready(service, mode=ConfigProtectionMode.PLAINTEXT):
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         mode,
-        "Phase4-setup-unlock-test-ä!"
+        "Remote-setup-unlock-test-ä!"
         if mode == ConfigProtectionMode.ENCRYPTED
         else None,
     )

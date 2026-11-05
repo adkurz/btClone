@@ -8,9 +8,9 @@ from unittest.mock import create_autospec
 
 import pytest
 import wx
+from test_crypt_remotes_integration import ready
 from test_live_configuration import token as oauth_token
 from test_native import pump
-from test_phase5_remotes import ready
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.mounts import MountService

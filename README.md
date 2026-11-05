@@ -7,19 +7,9 @@ Activity and preferences in English or German. Rclone and WinFsp are external
 dependencies; btClone detects them and supports explicit selection of an existing
 rclone executable. Dependencies are installed and maintained outside btClone.
 
-**Project status — 2026-11-04:** the user accepted Phase 10. Development of the
-ten-phase implementation is complete. Current work is limited to general bug
-fixes and preparation for the first beta test. See [phase status](docs/PHASE_STATUS.md).
-The project version remains **1.0.0rc1**. Phase acceptance does not publish a
-release or certify a newly built package. Dated test and package results retain
-their original scope; record verification against the actual beta artifact.
-
 Usage: [mounts](docs/MOUNTS.md), [transfers](docs/TRANSFERS.md),
 [scheduling and portable upgrades](docs/SCHEDULING.md), and
-[portable deployment](docs/PORTABLE_README.txt). Current scope and open
-verification concerns are recorded in
-[project status](docs/PHASE_STATUS.md) and
-[verification](docs/TESTING.md).
+[portable deployment](docs/PORTABLE_README.txt).
 
 The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
 schedules, preserving rclone behavior defaults with a separate one-time
@@ -185,7 +175,7 @@ are deferred during snapshot tests to avoid silently changing their meaning.
 Use HTTPS for nonlocal WebDAV and trusted known-host files/pinned keys for SFTP.
 FTP transport is explicitly acknowledged; TLS/SSH checks are never disabled
 automatically. Absolute key files and approved working-directory relative paths
-remain supported. Do not use external password/SSH/server commands in this phase.
+remain supported. Do not use external password/SSH/server commands.
 
 Every mutation uses a same-mode backup and private candidate, preserves unrelated
 fields and commits only after validation. Confirm the quiet window for independent
@@ -215,15 +205,14 @@ old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
 reload the current view. The Connections tab retains Add connection and Details
 buttons; reload is available through both menus and the keyboard shortcuts.
 See [design](docs/adr/0004-dynamic-remotes.md) and
-[Phase 5 design](docs/adr/0005-crypt-oauth-and-dependencies.md), plus
+[Crypt, OAuth and dependency design](docs/adr/0005-crypt-oauth-and-dependencies.md), plus
 [new manual accessibility checks](docs/TESTING.md#manual-checks-and-recording-results).
 
 ## Verify and build
 
 For focused development feedback, use `uv run --locked python scripts/check.py --quick`.
 Add `--tests <file-or-node-id> ...` for affected integration/native tests.
-See [test selection](docs/TESTING.md#development-feedback) for scope and examples;
-the full gate below remains the final quality check.
+See [test selection](docs/TESTING.md#development-feedback) for scope and examples.
 
 ```powershell
 uv run --locked python scripts/check.py
@@ -244,12 +233,10 @@ build-environment SBOM and ZIP hash. Failed builds retain their work and
 `build.incomplete` for inspection.
 The [rclone compatibility notes](compatibility/README.md) record tested versions,
 scope and limitations. The package builder verifies every ZIP entry by SHA-256
-before replacing the published archive. Verification is independent of the
-completed development phases; the selected executable and operation prerequisites
-are still checked at runtime.
-It is an unsigned development artifact, not the accepted 1.0 release.
+before replacing the existing archive. The package is unsigned. The application
+checks the selected executable and operation prerequisites at runtime.
 
-See [verification](docs/TESTING.md), [phase status](docs/PHASE_STATUS.md),
+See [verification](docs/TESTING.md),
 [limitations](docs/KNOWN_LIMITATIONS.md), [architecture](docs/ARCHITECTURE.md), and
-[the implementation plan](docs/IMPLEMENTATION_PLAN.md). Git changes are left for
+[product specification](docs/IMPLEMENTATION_PLAN.md). Git changes are left for
 the user to review and commit.

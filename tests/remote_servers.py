@@ -23,7 +23,7 @@ from pyftpdlib.servers import FTPServer
 
 from btclone.infrastructure.config_files import write_private
 
-USER, PASSWORD = "phase4-fixture", "Phase4-backend-password-ä!"
+USER, PASSWORD = "remote-fixture", "Backend-password-ä!"
 
 
 @contextlib.contextmanager

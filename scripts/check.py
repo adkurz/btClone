@@ -1,4 +1,4 @@
-"""Run locked development checks or the full quality gate; stop on failure."""
+"""Run locked development checks or the full check suite; stop on failure."""
 
 import argparse
 import json
@@ -22,7 +22,7 @@ STATIC_COMMANDS = (
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Keep full acceptance as the default; explicitly select faster feedback."""
+    """Run the full check suite by default."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--quick",
@@ -45,11 +45,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--keep-going",
         action="store_true",
-        help="Run remaining tests after a failure for diagnostics; never accept a failed run",
+        help="Run remaining tests after a failure for diagnostics",
     )
     args = parser.parse_args(argv)
     if args.tests and not args.quick:
-        parser.error("--tests requires --quick; omit both for the full quality gate")
+        parser.error("--tests requires --quick; omit both for the full check suite")
 
     directory = ROOT / "target" / "checks" / uuid4().hex
     directory.mkdir(parents=True)
@@ -88,7 +88,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             *focused,
             ("bandit", "-r", "src", "-ll"),
         )
-    print("Quick development checks" if args.quick else "Full quality gate", flush=True)
+    print("Quick development checks" if args.quick else "Full check suite", flush=True)
     print(f"Check evidence: {directory}", flush=True)
     timings = []
     for command in commands:
@@ -116,9 +116,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             print(f"Check finished in {elapsed:.2f}s (exit {status}).", flush=True)
     print(
-        "Quick checks passed. Full coverage, dependency audit and acceptance checks remain required."
+        "Quick checks passed. Coverage and dependency audit were skipped."
         if args.quick
-        else "Full quality gate passed.",
+        else "Full check suite passed.",
         flush=True,
     )
     return 0

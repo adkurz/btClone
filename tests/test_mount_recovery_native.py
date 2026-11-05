@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, create_autospec
 
 import pytest
 import wx
+from test_mount_recovery_integration import fixture
 from test_native import pump
-from test_phase7_mounts import fixture
 
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
@@ -222,7 +222,7 @@ def test_native_protection_change_coordinates_live_mounts(
     )
     monkeypatch.setattr(
         "btclone.ui.config_operations.password_dialog",
-        lambda *args, **kw: "Native phase 7 conversion password!",
+        lambda *args, **kw: "Native mount recovery conversion password!",
     )
     monkeypatch.setattr(
         owner.configuration, "shared_confirmation", lambda caption: True

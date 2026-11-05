@@ -1,8 +1,8 @@
 """Real same-mode configuration updates between review and confirmed execution."""
 
 import pytest
+from test_crypt_remotes_integration import ready
 from test_live_configuration import token
-from test_phase5_remotes import ready
 from test_transfers_integration import wait
 
 from btclone.application.transfers import TransferService

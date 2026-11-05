@@ -1,19 +1,9 @@
-# btClone — Implementation Plan for Codex
+# btClone — Product specification
 
 Product naming: **btClone** in native UI and Windows executable metadata;
 `btclone` for the Python distribution, imports, source package, GUI command and
 gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone.
-
-**Document status:** implemented specification / authoritative product scope
-
-**Current project status (2026-11-04):** the user accepted Phase 10. The ten-phase
-implementation is complete; current work is general bug fixes and preparation
-for the first beta test. The phase instructions below retain their specification
-and historical execution context. They do not authorize starting another phase.
-Phase acceptance supersedes earlier pending-phase statements, without changing
-dated evidence or claiming a released or newly verified package. Record checks
-against the actual beta artifact; the project version remains 1.0.0rc1.
 
 **Automated test language revision (2026-11-03):** native UI and packaged workflow
 tests run in English only. Retain all configuration-source/protection and
@@ -29,84 +19,35 @@ include every `resources/locale/*/LC_MESSAGES/btclone.po` in addition to English
 source/fallback checks. New catalogs require no test-language list changes;
 plural validation follows each locale's Babel rule.
 
-**Bisync scope extension (2026-11-01):** explicitly authorized by the user in
-transfer profiles, using rclone defaults and the separate
-[Bisync safety specification](BISYNC.md) / [ADR 0011](adr/0011-bisync.md).
-This supersedes Bisync's deferred-P3 boundary below for this feature only;
-other P3 work and Phase 10 release acceptance remain separate.
-
-**Revised:** 2026-10-27 (rclone/WinFsp installation, updates and installer maintenance removed; dependency discovery and existing-rclone selection retained; first release remains version 1.0 after Phase 10)
-**Basis:** the user-supplied implementation plan dated 2026-10-08 and its 2026-10-13 revisions: ten complete phases, Windows Credential Manager through `keyring`, optional configuration encryption, and now direct use of existing configurations with default-path discovery delegated to rclone  
-**Primary platform:** Windows 11 x64 (Windows 11 24H2 is the initial test baseline)  
-**GUI:** Python + wxPython, using native controls  
-**Primary assistive-technology test target:** NVDA; JAWS compatibility is required, but NVDA is the release gate for the initial iteration  
-**Priority codes:** P1 = remote/mount foundations for 1.0; P2 = transfers, automation and release completion for 1.0; P3 = optional/advanced work after the first release. Both P1 and P2 are required for the first release.
-
-> **Instructions to Codex:** Treat this document as the project's functional and nonfunctional specification. Implement **one complete phase at a time**, in the order in Section 12. Each phase includes its real backend behavior, native UI, persistence where needed, failure handling, English/German localization, tests, and documentation. **Never sacrifice security, accessibility, reliability, or truthful behavior to finish a phase.** Verify unfamiliar APIs against the actual selected dependency versions. Never substitute a mock implementation or pretend progress for missing functionality. Leave the repository runnable, report actual checks, and stop at the phase boundary. Do not create Git commits; provide a meaningful English commit message for the user instead.
-
-**What this revision changes:** btClone only detects external rclone and WinFsp, validates existing rclone executables, lets users select detected installations or browse for `rclone.exe`, and rechecks availability. Dependency downloads, extraction/installation, elevation, update/repair actions, installation progress, and app-assisted maintenance/rollback are removed from product scope. Dependencies are installed and maintained outside btClone. Existing binaries, historical installation evidence, configurations, credentials and caches are preserved. This replaces the former installation requirements throughout all ten phases. Existing configuration reuse, both protection modes, Babel English/German and the Windows `keyring` policy remain unchanged. Current verification procedures are in [Testing](TESTING.md).
-
-### Phase overview
-
-**Release and acceptance decision (2026-10-21):** the user accepted Phase 8.
-The first release is **version 1.0 after completion and release acceptance of
-Phase 10**, including Phases 1–10. Phase 8 and Phase 9 are development milestones;
-portable builds before Phase 10 are development artifacts, not releases. There
-is no separate 1.5 release checkpoint in this plan. User-confirmed phase acceptance
-does not turn unrun checks or historical failures into passed release evidence.
-Outstanding full-gate, package, accessibility, real-login and clean-machine
-release checks remain recorded and must be resolved before the first release.
-
-**Phase 1–2 close-out decision (2026-10-13):** the user accepted accessibility
-and requested completion of both phases after fixing remaining code defects.
-The user explicitly deferred disposable Windows WinFsp/UAC/cancellation/rollback/
-restart and clean-machine integration because no VM is available. Both phases are complete under that agreed scope.
-Those installation/UAC/reboot checks remain historical and unverified; they
-are outside the revised product scope. Current dependency discovery, selection,
-mount and clean-machine portable checks remain required.
-
-| Phase | Priority | Working result at the end |
-|---|---|---|
-| 1. Application, localization, and dependency discovery | P1 | A real English/German native application that saves settings and detects/selects installed dependencies |
-| 2. Dependency detection and selection | P1 | Real rclone/WinFsp detection, existing-rclone selection, file browsing, rechecks and honest unavailable states |
-| 3. Existing configurations, protection, and recovery | P1 | Rclone-led discovery and direct use of existing files, optional private create/import, both protection modes, real backup/restore, and encrypted unlock through Windows Credential Manager using `keyring` |
-| 4. Dynamic remote management | P1 | Working provider-driven remote creation/editing/testing and safe basic CRUD |
-| 5. Crypt, OAuth, and dependent remotes | P1 | Completed advanced remote setup, guarded crypt configuration, and dependency-aware mutations |
-| 6. Real mounting and safe unmounting | P1 | Independent real drive-letter/folder mounts, authentic status, cache settings, and safe stop |
-| 7. Mount resilience and runtime reconciliation | P1 | Tested retry, recovery, external-binary change handling, and preservation of pending writes |
-| 8. Desktop integration and diagnostics | P1 | Login startup, tray/main-window parity, diagnostics, and English/German portable development build; accepted by the user on 2026-10-21 |
-| 9. Transfers and destructive-operation safety | P2 | Real copy/move/one-way sync jobs, previews, measured progress, cancellation, and history |
-| 10. Scheduling, maintenance, and first 1.0 release | P2 | Persistent automation, expanded diagnostics, dependency revalidation, final portable build, and release acceptance for all ten phases |
-
-Phases 1–10 together deliver the first release, version 1.0. Phase acceptance and release acceptance are separate decisions. P3 features require their own approved designs and phases; they are not hidden extra work in Phase 10.
+**Primary platform:** Windows 11 x64. The manual test baseline is Windows 11 24H2 or newer.
+**GUI:** Python and wxPython with native controls.
+**Assistive technology:** NVDA is the primary test target. JAWS compatibility is required.
 
 ## 1. Product definition and hard requirements
 
-Build a reliable, keyboard-first, screen-reader-friendly desktop manager for rclone. The main product is **remote configuration and persistent filesystem mounting**. Transfers, scheduled tasks, and advanced synchronization are added later. Rclone itself performs transfers, mounting, caching, encryption, and backend operations; the manager orchestrates and presents them.
+btClone is a keyboard-first desktop manager for rclone with native screen-reader support. The main product is **remote configuration and persistent filesystem mounting**. btClone also manages transfers, schedules, and Bisync profiles. Rclone itself performs transfers, mounting, caching, encryption, and backend operations; the manager orchestrates and presents them.
 
 ### Non-negotiable rules
 
 1. **Python and wxPython only for the main desktop application.** Do not use .NET, WinForms, WinUI, Electron, browser-based UI frameworks, or custom-drawn primary controls.
 2. **Native Windows UI.** Use standard wx controls, dialogs, menu bars, context menus, keyboard accelerators, and system-tray integration. Favor a reliable Windows accessibility tree over visual novelty.
-3. **Accessibility is P1, not polish.** Every shipped workflow must be executable with the keyboard and NVDA, including security prompts, failures, first-run setup, settings, and recovery.
-4. **Both unencrypted and encrypted rclone configurations are P1.** Existing files must be usable in place, with rclone itself resolving the default source. A private application copy is optional, never a prerequisite. Recommend encryption for newly created configs without requiring it; preserve existing protection and passwords unless an explicit change is chosen. Neither source nor protection choice may remove remote-management, mounting, automount, or later transfer features. `crypt` remote creation/management is also P1 in both protection modes.
-5. **Windows Credential Manager through Python `keyring` is P1 for config-unlock passwords.** Use the explicitly selected current-user Windows backend when an encrypted config or encrypted backup requires a saved unlock password. An unencrypted active config has no unlock password or active credential reference and must work without credential-store access. Do not implement direct DPAPI, application-managed password blobs, or fallback credential stores. See Section 6.
+3. **Keyboard and screen-reader access.** Every shipped workflow must be executable with the keyboard and NVDA, including security prompts, failures, first-run setup, settings, and recovery.
+4. **Both unencrypted and encrypted rclone configurations.** Existing files must be usable in place, with rclone itself resolving the default source. A private application copy is optional, never a prerequisite. Recommend encryption for newly created configs without requiring it; preserve existing protection and passwords unless an explicit change is chosen. Neither source nor protection choice may remove remote-management, mounting, automount, or transfer features. Both modes also support creating and managing `crypt` remotes.
+5. **Windows Credential Manager through Python `keyring` for config-unlock passwords.** Use the explicitly selected current-user Windows backend when an encrypted config or encrypted backup requires a saved unlock password. An unencrypted active config has no unlock password or active credential reference and must work without credential-store access. Do not implement direct DPAPI, application-managed password blobs, or fallback credential stores. See Section 6.
 6. **No secrets in logs, manager settings/SQLite, command-line arguments, diagnostics, or crash reports.** The deliberately selected unencrypted `rclone.conf` and explicitly authorized same-mode backup/export/transaction files are narrowly defined exceptions for rclone-managed backend settings, not a general plaintext credential store. Apply Section 6's path, permission, warning, and cleanup rules. Never store a config-unlock password in these files.
 7. **No destructive action without explicit, intelligible confirmation.** Deleting remotes, purging caches with pending writes, replacing files, or destructive synchronization must have appropriate safeguards.
 8. **Bounded, testable modules.** Separate UI, business logic, persistent data, OS-specific code, and rclone integration. Use typed APIs, unit tests, and documented error handling.
 9. **Rclone is an external dependency, never bundled.** Use an existing compatible `rclone.exe`. When none is found, offer browsing to an existing executable, rechecking, official instructions, or closing the selector. Never install it from btClone. Do not reimplement its backend protocol stack or cryptographic algorithms.
-10. **Windows-first, portable architecture.** Interfaces must allow a future Linux/macOS backend, but no premature cross-platform GUI work is required in 1.0.
+10. **Windows-first, portable architecture.** Interfaces must allow a future Linux/macOS backend, but the GUI targets Windows.
 11. **Only real production behavior.** No demo data, success-only service stubs, simulated mounts/transfers/installations, or invented progress. A missing prerequisite is an explicit state, not a reason to switch to a fake backend.
-12. **English source plus German translation is P1.** Use Python `gettext` at runtime and Babel for catalog extraction, update, validation, compilation, and locale-aware formatting. Deliver both languages for each completed phase.
+12. **English source plus German translation.** Use Python `gettext` at runtime and Babel for catalog extraction, update, validation, compilation, and locale-aware formatting. Deliver both languages with each change.
 13. **WinFsp is a separately installed dependency.** Detect its installed runtime and report absence or validation failures. Installation and maintenance happen outside btClone. Missing WinFsp blocks mounting, not configuration management or later non-mount transfers.
-14. **Existing configuration reuse is P1.** Prefer `Use rclone configuration` with discovery by the selected rclone, plus `Choose configuration file` and optional private create/import. Do not force `%APPDATA%/btClone/rclone.conf`, silently copy a live config, rewrite the user's environment, or switch configuration identity without confirmation. See Section 6.
+14. **Existing configuration reuse.** Prefer `Use rclone configuration` with discovery by the selected rclone, plus `Choose configuration file` and optional private create/import. Do not force `%APPDATA%/btClone/rclone.conf`, silently copy a live config, rewrite the user's environment, or switch configuration identity without confirmation. See Section 6.
 
 ### Production functionality and truthful progress contract
 
-A smaller working application is acceptable between phases. An application that appears to implement functionality it does not actually perform is not.
-
-- Introduce a screen, command, or setting only with its implemented behavior. Future feature tabs and menu commands remain absent until their phase. Do not fill the application with permanently disabled "coming soon" controls. Temporarily disabled **implemented** commands are appropriate for missing prerequisites, no selection, or a running operation; provide an accessible reason.
-- Every enabled action must reach the real application service and production adapter. A button whose handler only logs the requested action, changes a label, waits, or returns a canned result does not meet acceptance criteria. Settings must affect actual subsequent operations, not merely be saved and ignored.
+- Introduce a screen, command, or setting only with its implemented behavior. Future feature tabs and menu commands remain absent until their workflows are implemented. Do not fill the application with permanently disabled "coming soon" controls. Temporarily disabled **implemented** commands are appropriate for missing prerequisites, no selection, or a running operation; provide an accessible reason.
+- Every enabled action must reach the real application service and production adapter. A button whose handler only logs the requested action, changes a label, waits, or returns a canned result is a placeholder. Settings must affect actual subsequent operations, not merely be saved and ignored.
 - Mocks, fakes, recorded responses, fake clocks, and synthetic failure injection are permitted under tests only. The normal entry point and release artifact must not depend on test fixtures or quietly choose a simulation mode. Abstract protocol declarations are allowed; a production stub that stands in for a required implementation is not.
 - Report a mount as `Mounted` only after the selected rclone process and actual filesystem/mountpoint checks establish readiness. Process creation or a timer alone is not readiness. Report connection tests from real read-only operations; unsupported capacity reporting or an empty remote is not an authentication failure.
 - Progress requires an evidence source: rclone structured counters, job status, filesystem/process observations, or validated completion. Persist/log the operation identity and state transition, not invented percentages. A timer may request a fresh measurement or animate an explicitly indeterminate indicator; it may not manufacture completed work.
@@ -114,14 +55,14 @@ A smaller working application is acceptable between phases. An application that 
 - Dependency detection and executable validation do not establish mounting readiness; a queued request is not a completed operation; a closed local file is not proof of a completed cloud upload.
 - A cancellation request is not confirmed cancellation. Show `Cancelling` while waiting, then the actual terminal result. Failed or uncertain cleanup must remain visible.
 - State presented in the UI must come from the same typed operation state used by services and diagnostics. Include a timestamp when a status is stale. Unknown, failed, incomplete, and unverified are legitimate states.
-- Tests with fake dependencies prove orchestration, not real integration. Each phase needs at least one real end-to-end scenario appropriate to its scope. Missing Windows, WinFsp, credentials, or screen-reader access must be reported as **not run**, never converted into a passed test.
+- Tests with fake dependencies prove orchestration, not real integration. Verify workflows with real end-to-end scenarios appropriate to their scope. Missing Windows, WinFsp, credentials, or screen-reader access must be reported as **not run**, never converted into a passed test.
 
 ### Target and non-goals
 
-- Primary release: regular, **unelevated** Windows 11 user session, x64.
-- Initial manual acceptance environment: Windows 11 24H2 or newer, NVDA, Explorer, and supported WinFsp.
-- Windows 10, Windows on ARM, and non-Windows platforms are not initial release targets. Avoid arbitrary assumptions that make future support impossible.
-- Do **not** build a Windows Cloud Files API sync engine, Explorer overlay handler, or full two-pane file manager for 1.0.
+- Primary runtime: a regular, **unelevated** Windows 11 x64 user session.
+- Manual test environment: Windows 11 24H2 or newer, NVDA, Explorer, and supported WinFsp.
+- Windows 10, Windows on ARM, and non-Windows platforms are outside the platform scope. Avoid arbitrary assumptions that make future support impossible.
+- Do **not** build a Windows Cloud Files API sync engine, Explorer overlay handler, or full two-pane file manager within the current scope.
 - Do **not** claim that the rclone VFS cache is a dependable offline-files engine.
 - Do **not** claim uniform semantics for WebDAV, SFTP, FTP, S3, and other backends.
 - Do **not** use Rclone RC's highly privileged HTTP API as an unauthenticated public service.
@@ -142,11 +83,11 @@ A smaller working application is acceptable between phases. An application that 
 | Background tasks | `concurrent.futures.ThreadPoolExecutor` + subprocesses; a single GUI thread; no nested event loops |
 | Events | Typed in-process event dispatcher with explicit subscriptions/disposal; no unbounded global event bus |
 | Testing | `pytest`, `pytest-cov`, `hypothesis` for parsers/validation, isolated rclone integration tests |
-| Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
-| i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
+| Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local checks |
+| i18n | English source strings, complete German catalogs, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting |
 | Packaging | Portable Windows x64 ZIP containing the PyInstaller onedir layout; neither rclone nor WinFsp is included |
 
-**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
+**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime verification. Subsequent dependency updates require explicit lockfile changes and the same regression and accessibility checks, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
@@ -163,7 +104,7 @@ downloads, UPX or elevation. Build into a fresh destination, preserve failed
 artifacts, and verify runtime resources, external-payload exclusion and actual
 English/German launches before reporting success. A missing resource, failed
 build or smoke run blocks delivery; a successful build does not establish manual
-accessibility or clean-machine acceptance. Phase 3 must additionally verify its
+accessibility or clean-machine testing. Also verify the
 real packaged no-GUI password helper and Windows credential backend.
 
 Discovery order and behavior:
@@ -175,13 +116,13 @@ Discovery order and behavior:
 5. Persist the absolute path, discovered version, architecture, source/ownership category, last validation time, and observed file identity/hash as nonsecret metadata. An observed hash is a change detector, not provenance proof unless matched to a trusted release record.
 6. Start subsequent child processes using that exact absolute executable path and a purpose-scoped environment. **Do not discard config-location inputs indiscriminately:** default discovery preserves the supported path variables, including the exact `RCLONE_CONFIG` name, as specified in Section 6. Runtime operations then use the verified bound path. Inherited password commands, config passwords, RC/debug overrides, and backend-specific environment overrides are not implicitly approved by path discovery. Never rely on a shell to resolve `rclone`.
 
-Record tested external rclone versions, dates, test scope and limitations in `compatibility/README.md`, with links to actual integration evidence. The phases are complete and the retired JSON registry has been removed; no phase validator or compatibility-registry resource participates in current checks or builds. Record beta/release results against the actual source revision and artifact. Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
+Record tested external rclone versions, dates, test scope and limitations in `compatibility/README.md`, with links to actual integration evidence. Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
 
 - Select actual test versions through real integration tests, not guesses. Pin local verification tools independently from the user's runtime binary. Reproducible application builds do not imply a pinned user-installed rclone.
 - Distinguish `Verified/tested`, `Compatible but not regression-tested`, `Unsupported`, `Missing`, and `Invalid`. A newer or different version is not automatically unsupported merely because it differs from a tested version; require its relevant feature/security probes, explain untested status, and permit only the capabilities actually established.
 - Gate compatibility by the actual operation and selected protection mode. Encrypted-config operations require proven encryption and secure password delivery; normal unencrypted-config operations must not require those capabilities or Credential Manager. Both modes require secure authenticated RC for secret-bearing configuration operations. No override may bypass a capability/security requirement of the requested operation. Disable only affected actions and offer repair/selection guidance; never silently convert an encrypted config to work around incompatibility.
 - Revalidate a changed binary before launching new operations, invalidate version-dependent provider/capability caches, and show a clear compatibility result. Do not disrupt existing mounts merely because an external package manager updated the executable. Never replace or roll back a user-managed installation automatically.
-- 1.0 provides detection, existing-rclone selection, file browsing, validation and rechecking. All installation, updates, repair and removal remain with the external owner. No app-assisted installation, maintenance or rollback workflow is provided.
+- btClone provides detection, existing-rclone selection, file browsing, validation and rechecking. All installation, updates, repair and removal remain with the external owner. No app-assisted installation, maintenance or rollback workflow is provided.
 
 ### 2.2 Dependency detection and existing-rclone selection
 
@@ -195,11 +136,11 @@ Dependency discovery uses PATH and Windows registration, direct validation of th
 
 **Dependency states:** `Not checked`, `Checking`, `Missing`, `Ready`, `Invalid`, `Unsupported` where capability checks establish it, and `Failed`. All states reflect actual observations. Detection status uses persistent native text and selectable details; it has no download/installation progress or restart-completion claim.
 
-### 2.3 English/German localization with Babel — P1 from Phase 1
+### 2.3 English/German localization with Babel
 
 Use the standard gettext PO/MO catalog model with Babel tooling, rather than parallel hard-coded English/German dictionaries. Babel provides extraction, initialization, update, and compilation; Python `gettext` loads compiled catalogs at runtime [R5–R7].
 
-**Language behavior:** English is the canonical source language and fallback. Ship German (`de`) for every implemented application-owned string from the first phase onward. Settings offer system default, English and languages discovered from compiled application or rclone catalogs. A locale available only for rclone is identified as such. Prefer an exact locale and then its parent, with independent English fallback for each catalog domain. Initialize the translation service before creating widgets. Persist only the language preference, not translated state values. A language change takes effect after a user-controlled application restart in 1.0; never restart automatically or interrupt active mounts merely to change language. Keep both the language-selection control and restart notice accessible.
+**Language behavior:** English is the canonical source language and fallback. Ship German (`de`) for every implemented application-owned string. Settings offer system default, English and languages discovered from compiled application or rclone catalogs. A locale available only for rclone is identified as such. Prefer an exact locale and then its parent, with independent English fallback for each catalog domain. Initialize the translation service before creating widgets. Persist only the language preference, not translated state values. A language change takes effect after a user-controlled application restart; never restart automatically or interrupt active mounts merely to change language. Keep both the language-selection control and restart notice accessible.
 
 **Catalog and code rules:**
 
@@ -217,7 +158,7 @@ Use the standard gettext PO/MO catalog model with Babel tooling, rather than par
 - Use Babel for display formatting of numbers/dates where appropriate. Keep database values, timestamps, JSON, rclone option names/values, file paths, and protocol serialization canonical and locale-independent. Never pass localized decimal commas or translated backend keys to rclone.
 - Treat dynamically supplied rclone provider labels/help and upstream error details separately: static Babel extraction cannot translate arbitrary runtime metadata. Maintain separate sparse gettext catalogs generated from public metadata for tested backend fields, including WebDAV, SFTP, FTP, and crypt. Match help to the exact English source and scope option text by backend, option and variant. The selected rclone still determines the available fields and canonical values. Preserve original technical keys and offer the original help text. Unknown provider text falls back explicitly to English; do not claim all third-party metadata is translated and do not call an online translator at runtime.
 - Put a translated application explanation above sanitized original technical diagnostics. Machine-oriented log codes may remain English; the Activity presentation and user recovery instructions must be translated.
-- Resolve packaged catalogs using resource-aware paths, never the current working directory. Align wx locale behavior/catalogs for built-in controls where supported and verify actual native dialogs in both languages. Keep any required wx locale object alive. A missing/corrupt app catalog falls back safely to English with a diagnostic, but is a release-test failure, not accepted translation coverage.
+- Resolve packaged catalogs using resource-aware paths, never the current working directory. Align wx locale behavior/catalogs for built-in controls where supported and verify actual native dialogs in both languages. Keep any required wx locale object alive. A missing/corrupt app catalog falls back safely to English with a diagnostic, but is a localization test failure.
 
 **Required developer workflow** (from the repository root; pin Babel in the project lockfile):
 
@@ -238,13 +179,13 @@ uv run pybabel update -D btclone -i src/btclone/resources/locale/btclone.pot -d 
 uv run pybabel compile -D btclone -d src/btclone/resources/locale --statistics
 ```
 
-Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** The manually invoked local quality gate must reject missing/fuzzy German translations for application-owned strings introduced in a completed phase; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
+Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** Local catalog validation rejects missing or fuzzy German translations for application-owned strings; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
 
-Every phase's completion evidence includes English and German UI behavior, catalog validation, and the German expansion/focus/accessibility checks for its new controls. The final packaged release must contain and actually load the German catalog.
+Check English and German UI behavior, catalog validity, text expansion, focus and accessibility for changed controls. Verify that the packaged application contains and loads the German catalog.
 
 ## 3. Functional feature matrix
 
-### P1 — Version 1.0 foundations: usable and safe remote/mount manager
+### Remote and mount management
 
 **Remote management**
 
@@ -252,10 +193,10 @@ Every phase's completion evidence includes English and German UI behavior, catal
 - Present all backend types exposed by the selected compatible rclone version, not a hard-coded service list. Support dynamically defined field types, defaults, allowed values, secrets, validations, help text, and advanced options.
 - Drive backend setup from `rclone config providers` and rclone's documented **noninteractive** config create/update continuation protocol, implemented primarily via **authenticated local RC JSON calls** so that plaintext backend credentials never appear in process arguments. Support OAuth browser-based authorization and reauthorization without displaying tokens.
 - Provide a backend connection test (a safe, read-only operation, such as `lsd`/`about` where supported); clearly distinguish authentication failure from an unsupported capability or an empty remote.
-- **Use existing configs in place — P1:** default to `Use rclone configuration`, obtaining its path from the selected binary's `rclone config file`. Also offer a native file picker for another existing file. Display the actual path/protection and, after initial consent, load and manage that same file. No import, copying, relocation, encryption conversion, or password rotation is required. `Import a private copy` remains a separate optional operation that leaves its source unchanged. Follow Section 6 for changed paths, shared writers, and permissions.
+- **Use existing configs in place:** default to `Use rclone configuration`, obtaining its path from the selected binary's `rclone config file`. Also offer a native file picker for another existing file. Display the actual path/protection and, after initial consent, load and manage that same file. No import, copying, relocation, encryption conversion, or password rotation is required. `Import a private copy` remains a separate optional operation that leaves its source unchanged. Follow Section 6 for changed paths, shared writers, and permissions.
 - Keep a normalized view of standard backend settings, with clearly marked advanced options and a raw-configuration *read-only, redacted* diagnostic view.
 
-**Configuration protection and secrets — explicitly P1**
+**Configuration protection and secrets**
 
 - Create, detect, validate, edit, use, back up, export, and restore **both unencrypted and encrypted rclone configuration files**. Show the actual protection mode and distinguish it from validation/unlock status. Encryption is optional; support it fully without making it a prerequisite for normal unencrypted operation.
 - Directly open a plaintext or encrypted existing file **without conversion or copying**, preserving its current password and backend settings. Optional imports preserve protection by default; protection changes in either direction require explicit consent and verification. Distinguish a live file intentionally edited in place from an import source that must remain unchanged. Never promise secure deletion of old plaintext files/backups.
@@ -294,9 +235,9 @@ Every phase's completion evidence includes English and German UI behavior, catal
 - Closing the window minimizes/hides to tray by user preference; **Exit application** is a separate, explicit command. Define what happens to mounts and warn if operations may be interrupted.
 - Persistent app/mount settings (not plaintext Rclone secrets), user-friendly errors, sanitized rolling logs and reviewable diagnostics.
 - Single-instance UI behavior; opening a second instance activates the existing UI rather than independently writing the same configuration.
-- Native keyboard navigation, complete English/German application-owned UI text via Babel/gettext, and a full NVDA manual acceptance pass in both languages.
+- Native keyboard navigation, complete English/German application-owned UI text via Babel/gettext, and a full manual NVDA test in both languages.
 
-### P2 — Version 1.0 completion: transfer and automation management
+### Transfers and automation
 
 - Rclone `copy`, `move`, and **one-way `sync`** with source/destination selection, local-to-remote, remote-to-local, and remote-to-remote operations.
 - Per-job progress, throughput, ETA where actually available, cancel, result, retry, history and errors.
@@ -308,14 +249,14 @@ Every phase's completion evidence includes English and German UI behavior, catal
 - Read-only dependency revalidation and explicit selection of an existing compatible rclone. All external installations remain with their owner.
 - More advanced diagnostics and notification preferences, including quiet mode for screen-reader announcements.
 
-### P3 — Version 2.0+ / separate design decisions
+### Outside the current scope
 
 - Bidirectional `bisync` with a **separate safety specification** covering initial resync, conflicts, deletion thresholds, interruption recovery, backups, and dry-runs. Never expose it as a casual toggle.
 - Native two-pane remote file manager, remote links where supported, remote search, and advanced workflows.
 - Selective offline availability, pinning, prefetching, and offline mutation queue **only with a separately designed sync engine and conflict semantics**; do not relabel VFS caching as offline sync.
 - Sophisticated job dependencies and conditional triggers (network state, changed files, idle system).
 - Explorer integration with **dynamic file-context-menu entries**. Implement **outside Explorer in the main Python app** for most work, with a deliberately tiny **native Rust COM DLL** for the shell integration; do not host Python in `explorer.exe`. Use `IExplorerCommand`/`IEnumExplorerCommand` and current Windows 11 packaging/registration rules (for example, sparse package where required). Communicate using versioned, same-user authenticated IPC, and generate menus from a cached, sanitized snapshot without synchronous network calls. The DLL is a *separate future component*, not a switch away from Python/wxPython.
-- Linux/macOS ports via replacement adapters for mounting, platform-approved `keyring` credential storage behind `SecretStore`, startup, menus, and Explorer-specific features. Windows 1.0 must not auto-select a non-Windows credential backend.
+- Linux/macOS ports via replacement adapters for mounting, platform-approved `keyring` credential storage behind `SecretStore`, startup, menus, and Explorer-specific features. The Windows app must not auto-select a non-Windows credential backend.
 
 ## 4. UI navigation and keyboard contract
 
@@ -339,13 +280,13 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   Left/Right changes tabs while focus stays on the headers; Tab enters page
   controls. Leaving the shortcut page cancels recording. Validation errors reveal
   the shortcut page and field; save status stays visible on either page.
-- **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented. Phase 1 initially has functional dependency/status and Activity views, with working preferences. `Transfers` is absent until Phase 9, not a demo or empty future-feature screen.
+- **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved language/startup/close preferences authoritative, block dismissal during a pending save and preserve explicit registration-repair consent.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Offer existing-rclone selection, Browse, Check again and Details only; missing dependencies have honest external-setup guidance. Keep checks asynchronous.
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). The focused 2026-10-17 UI refinement removes the repetitive Notes column; see [layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
-- **Configuration source (from Phase 3):** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Native actions cover `Use rclone configuration`, `Choose configuration file`, `Import a private copy`, `Create configuration`, and `Reload configuration`; implemented actions have real effects. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
+- **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Native actions cover `Use rclone configuration`, `Choose configuration file`, `Import a private copy`, `Create configuration`, and `Reload configuration`; implemented actions have real effects. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back queue/summary if available, Autostart.
-- List actions use native main/context menus with keyboard alternatives. The Remotes view retains its Add and Details buttons; the focused 2026-10-17 Mounts refinement removes the redundant button row. Details remain available through the menus and Enter. Use native labelled controls in dialogs, not a custom grid. See [layout evidence](UI_LAYOUT.md) and the dated Mounts-tab entry in [phase status](PHASE_STATUS.md).
+- List actions use native main/context menus with keyboard alternatives. The Remotes view retains its Add and Details buttons; the focused 2026-10-17 Mounts refinement removes the redundant button row. Details remain available through the menus and Enter. Use native labelled controls in dialogs, not a custom grid. See [layout evidence](UI_LAYOUT.md).
 - Standard **File**, **Remote**, **Mount**, **Tools**, **View**, **Help** menus. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space show only actions that make sense; do not accidentally use the previously selected row.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
@@ -372,7 +313,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - Show accelerators in menus. Allow normal Alt-letter menu access. If an accelerator conflicts with a native text control, let normal text editing win.
 - `Escape` cancels a dialog or menu only; do not cancel running tasks unless explicitly requested.
 
-## 5. Accessibility specification — release blocking
+## 5. Accessibility specification
 
 **Test with NVDA on Windows using keyboard alone**, initially at system-recommended scaling and later at high DPI. Perform a smaller JAWS smoke pass where available. The app must remain useful with high contrast, dark/light themes, and without interpreting colors or icons.
 
@@ -391,10 +332,10 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 11. Preserve text size under Windows display scaling and make dialogs resizable if content is substantial; no clipped labels.
 12. The portable app's first-run experience and dependency detection and selection flows must meet the same keyboard and NVDA expectations.
 
-### Mandatory manual NVDA acceptance script (apply relevant steps in each phase)
+### Manual NVDA checks
 
 - Start application without the mouse; NVDA identifies the main window and active tab.
-- From Phase 3, select the rclone-discovered existing configuration without importing it, hear/copy the actual path and source, open a manually selected file, reload an external edit, and handle a missing/changed/read-only source entirely by keyboard. Test encrypted and unencrypted files, source switching, and default-location changes at login in English/German. Do not speak secret fields when describing a source.
+- Select the rclone-discovered existing configuration without importing it, hear/copy the actual path and source, open a manually selected file, reload an external edit, and handle a missing/changed/read-only source entirely by keyboard. Test encrypted and unencrypted files, source switching, and default-location changes at login in English/German. Do not speak secret fields when describing a source.
 - Navigate every main list with arrows, Home/End, and Tab; NVDA reads remote/mount names, status, relevant columns, and selection changes.
 - Create a WebDAV remote with keyboard only, including credentials and connection test; verify no secrets are spoken outside password entry.
 - Create an SFTP remote with SSH options and an FTP remote; backend-specific dynamic dialogs remain fully accessible.
@@ -406,13 +347,13 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - Let a background status update happen while typing in another field; typing focus and cursor do not move.
 - Minimize to tray and restore using **keyboard-accessible** UI, not solely a tray-icon mouse interaction.
 - Change UI scaling (100%, 150%, 200%) and high contrast; all important text remains available.
-- Record NVDA speech/behavior in a checked-in accessibility test log. Document exceptions as **release blockers**, not cosmetic issues.
+- Record NVDA speech, focus behavior and accessibility failures with the test results.
 
-Automated unit tests alone do **not** satisfy this section. Apply the relevant checks to the current phase; future unimplemented workflows are not pretend-tested. Phase 8 covers its implemented desktop workflows; the complete release script, extended for transfers and scheduling, is mandatory for Phase 10. Add keyboard/NVDA checks for dependency selection, file-picker cancellation, missing/invalid executables, both UI languages, locale restart, and missing/corrupt catalog recovery. Accessibility is verified on the **packaged binary**, not only the Python development environment. A packaging smoke path starts in Phase 1 and is extended with the password helper in Phase 3.
+Use the packaged binary for manual accessibility checks. Include dependency selection, file-picker cancellation, missing or invalid executables, both UI languages, locale restart, and missing or corrupt catalog recovery.
 
 ## 6. Secure configuration and Windows Credential Manager design
 
-### Configuration sources and rclone-owned discovery — P1
+### Configuration sources and rclone-owned discovery
 
 **User requirement:** use an already existing rclone configuration directly. Default-path selection belongs to rclone, not to an application-maintained list of guessed locations. Import is optional and is not a synonym for opening a file.
 
@@ -424,7 +365,7 @@ Keep `ConfigSourceMode` separate from `ConfigProtectionMode` and from ownership/
 | `EXPLICIT_PATH` | `Choose configuration file` | Use the chosen file directly at its existing path. No copy or move; subsequent launches do not fall back to a different file. |
 | `MANAGED_PRIVATE` | `Create private configuration` / `Import a private copy` | Optional independent configuration under application data. Only this mode uses the former mandatory private path. Its source, if any, remains unchanged. |
 
-All three source modes support plaintext and encrypted files. Version 1.0 has **one active config binding at a time**, not simultaneous multi-config operation. Retain inactive identities only as necessary for existing profiles, backup history, and credential recovery; do not add a speculative multi-config manager.
+All three source modes support plaintext and encrypted files. btClone has **one active config binding at a time**, not simultaneous multi-config operation. Retain inactive identities only as necessary for existing profiles, backup history, and credential recovery; do not add a speculative multi-config manager.
 
 **Discovery contract:**
 
@@ -462,7 +403,7 @@ Use the single **active `ConfigBinding`** as the source of truth for the live pa
 - The previous direct-DPAPI design stays superseded: no `dpapi.py`, custom secret envelope, direct `CryptProtectData` / `CryptUnprotectData`, or second encryption layer around values passed to Credential Manager. The unencrypted-config option is not a fallback store for encryption passwords.
 - Never log config dumps, RC secret-bearing output, tokens, private keys, crypt passwords, or credential values. Recovery-password reveal/export requires a separate explicit user action and warning; diagnostics exclude secrets regardless of protection mode.
 
-### Configuration protection modes and runtime contract — P1
+### Configuration protection modes and runtime contract
 
 Use an explicit `ConfigProtectionMode` with `PLAINTEXT` and `ENCRYPTED`. Keep validation/runtime states such as `Not configured`, `Ready`, `Locked`, `Invalid`, `Unavailable`, and `Changing protection` separate. A missing credential, empty/missing file, failed read, or unknown format does **not** prove that a config is unencrypted.
 
@@ -476,13 +417,13 @@ Use an explicit `ConfigProtectionMode` with `PLAINTEXT` and `ENCRYPTED`. Keep va
 | Login automount and later jobs | Supported without config-unlock prompts or credential-store access | Supported when the appropriate saved credential is available |
 | Remote/content encryption | Normal and `crypt` remotes work; stored crypt secrets are not protected by config encryption | Normal and `crypt` remotes work; config encryption also protects stored settings |
 
-- **Choice:** select the source first, then validate its actual protection. New-config setup offers `Encrypted (recommended)` and `Unencrypted`; opening an existing file preserves its current mode/password without forcing a new encryption choice. Optional imports default to the source mode. Explain plaintext exposure once on initial acceptance and retain an accessible status, not repeated prompts on every save/mount/login. Translate source controls, warnings, and protection changes through Babel.
+- **Choice:** select the source first, then validate its actual protection. New-config setup offers `Encrypted (recommended)` and `Unencrypted`; opening an existing file preserves its current mode/password without forcing a new encryption choice. Optional imports default to the source mode. Explain plaintext exposure once when the user first confirms use and retain an accessible status, not repeated prompts on every save/mount/login. Translate source controls, warnings, and protection changes through Babel.
 - **Detection:** validate the actual file using bounded, noninteractive rclone operations and narrowly scoped format recognition verified against the selected binary. Never infer plaintext merely from a nonzero `rclone config encryption check` exit: that also occurs on decryption failure [R13]. Recognize corruption, denied access, unsupported formats, and legitimate explicitly initialized empty configs separately. Prevent hidden console password prompts and unbounded waits.
-- **External changes:** compare the active binding, observed file identity/generation, and protection to stored metadata before use/mutation. Revalidate source changes separately from protection changes; an unexpected downgrade or different resolved file needs explicit acceptance. Normal rclone replacement saves may change file identity without changing the logical config UUID. Never trust a toggle, overwrite fresher data, silently rewrite protection, or replace a missing/locked/corrupt source with an empty config. Follow the live-change rules above.
+- **External changes:** compare the active binding, observed file identity/generation, and protection to stored metadata before use/mutation. Revalidate source changes separately from protection changes; an unexpected downgrade or different resolved file needs explicit confirmation. Normal rclone replacement saves may change file identity without changing the logical config UUID. Never trust a toggle, overwrite fresher data, silently rewrite protection, or replace a missing/locked/corrupt source with an empty config. Follow the live-change rules above.
 - **Execution:** normal plaintext operations omit `--password-command` and strip inherited config-password/password-command/password-change overrides. They neither initialize/probe keyring nor create/read/delete unlock credentials. Enabling encryption, restoring an encrypted backup, or explicit credential maintenance are separate operations with their own prerequisites. A keyring failure in those operations must not globally disable the unchanged plaintext config.
 - **Feature parity:** CRUD, OAuth/token refresh, crypt, connection tests, mounts, automount, and later transfers/schedules use the same real services in both modes. Authentication, redaction, backend TLS/SSH validation, permissions, cancellation, and write-safety requirements are unchanged. Plaintext mode is not a demo, unsupported override, or excuse to use unauthenticated RC.
 
-### Explicit Windows backend and persistence — P1
+### Explicit Windows backend and persistence
 
 The selected integration is Python `keyring`'s **`keyring.backends.Windows.WinVaultKeyring`**, which uses Windows generic credentials through the Credentials API; consult the matching source and API documentation [R9–R12]. This is not a custom Win32 credential implementation or a separate WinRT `PasswordVault` integration.
 
@@ -515,13 +456,13 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
 5. Rotation must handle Rclone's documented `RCLONE_PASSWORD_CHANGE=1` behavior and separate old/new credential references; never remove config encryption to rotate a key. Verify the selected binary's behavior using its official encryption-set operation; see [R8].
 6. Limit credentials in memory as far as Python permits, avoid keeping plaintext strings on long-lived objects, prevent accidental exception interpolation, and document that Python cannot guarantee all secret copies are zeroized.
 
-**Compatibility gate:** before the complete security UI, prove both paths with real external rclone. For plaintext, create/load/save/restart without any config password, helper, or credential-store access, including when the Windows store is unavailable. For encrypted mode, store a password through the explicit Windows adapter, validate source/packaged helper access, repeat after restart and fresh same-user login, inspect actual credential type/persistence, and exercise missing/wrong/deleted entries and failed store/read/delete. Prove mode-aware launch arguments, no inherited password overrides, no alternate backend, and no leaks outside the exact authorized plaintext config/backup/transaction paths. A failed path remains a blocker for that feature, not permission to silently change protection.
+**Protection-mode verification:** test both paths with real external rclone. For plaintext, create/load/save/restart without any config password, helper, or credential-store access, including when the Windows store is unavailable. For encrypted mode, store a password through the explicit Windows adapter, validate source/packaged helper access, repeat after restart and fresh same-user login, inspect actual credential type/persistence, and exercise missing/wrong/deleted entries and failed store/read/delete. Prove mode-aware launch arguments, no inherited password overrides, no alternate backend, and no leaks outside the exact authorized plaintext config/backup/transaction paths.
 
 ### Existing-file use, optional import, backups, and failure handling
 
 - **Existing plaintext or encrypted file → direct use:** the preferred path. Discover through rclone or use the explicit picker, validate/register the same file, and leave its location/bytes/protection/password unchanged during opening. No private live copy is created. Subsequent authorized edits and token updates target that original. Existing encrypted files use their supplied password through the verified keyring/helper path; plaintext files never need it. The following copy/import paths are optional, not prerequisites for reuse.
 
-- **Plaintext source → plaintext managed copy:** offer this as a complete P1 path. Obtain import consent, explain exposure, copy into restricted managed staging, preserve all backend fields/tokens/secrets, validate through rclone without a password helper, and adopt only after verification. Do not generate a password or invoke keyring. Preserve the original source unchanged.
+- **Plaintext source → plaintext managed copy:** Obtain import consent, explain exposure, copy into restricted managed staging, preserve all backend fields/tokens/secrets, validate through rclone without a password helper, and adopt only after verification. Do not generate a password or invoke keyring. Preserve the original source unchanged.
 - **Plaintext source → encrypted managed copy:** perform only when explicitly chosen. Prefer loading the existing source through a controlled rclone process and writing through supported APIs into an already encrypted private destination; no persisted decrypted dictionaries or additional plaintext snapshots. Stop unsupported imports without losing fields or damaging the source. Existing source plaintext remains sensitive after a successful import.
 - **Encrypted import source:** retain its mode/password by default. Request the existing password and consent to store it; verify a candidate reference and the private copy before adoption. Preserve the source and any working credential on failure. Choosing an unencrypted private destination requires the same downgrade/conversion safeguards below, applied only to the candidate. This import workflow is distinct from using the encrypted source directly in place.
 - **Backups before manager-requested mutation:** create and verify a restricted backup of the active binding in its actual protection mode, with bounded retention and metadata recording config UUID, original path/ownership, generation/hash, and optional password reference. Store automatic backups in the manager-owned per-config backup hierarchy, not as an undisclosed second live config. Plaintext backups follow the disclosed plaintext policy and do not require keyring. Encrypted backups never become plaintext for validation. Automatic writes by independent clients cannot be promised a manager-created pre-write backup; disclose this limit. Recheck backup permissions and never log contents.
@@ -532,7 +473,7 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
 - **Backup credentials:** retain or explicitly retire the password generation each encrypted backup needs, even when the active config is now plaintext. A backup with no usable password/recovery path must be marked accordingly. Cross-machine encrypted recovery requires the corresponding password and consent-based local registration; copied UUIDs/settings do not carry credentials. Plaintext recovery must not demand a dummy credential. Report optional old-entry cleanup failures without blocking normal plaintext operation.
 - **Existing implementations:** preserve current private or externally bound files, their protection, backups, profiles, and keyring identities. Migrate legacy private configurations to an explicit `MANAGED_PRIVATE` binding; do not auto-switch to rclone's discovered default or auto-decrypt. Inspect actual mode rather than assigning plaintext by default. If superseded DPAPI code remains, retain its data and use explicit password-based re-registration rather than a permanent legacy fallback.
 
-### Changing configuration protection — P1, explicit and recoverable
+### Changing configuration protection — explicit and recoverable
 
 Provide real `Enable configuration encryption` and `Remove configuration encryption` actions, with current/target protection, backup consequences, safe cancellation, and English/German confirmations. Only offer an action when the actual rclone capability has been verified; a label change is not a conversion.
 
@@ -558,22 +499,22 @@ For an externally shared active file, show its exact path and warn that other cl
 Use a single `RcloneFacade` (protocol/abstract interface) exposed to the application services. Split actual implementation into:
 
 - `ExecutableManager`: installed executable discovery, absolute-path selection, identity/version/capability validation, and external ownership handling.
-- `ConfigLocator` / `ConfigBindingService`: rclone-led default discovery, explicit/private selection, source/ownership/access validation, stable config identity, shared-file reload/change detection, source switching, and immutable per-operation binding context. Discovery is real from Phase 3; do not scatter private-path constants or independent search-order logic across adapters.
+- `ConfigLocator` / `ConfigBindingService`: rclone-led default discovery, explicit/private selection, source/ownership/access validation, stable config identity, shared-file reload/change detection, source switching, and immutable per-operation binding context. Do not scatter private-path constants or independent search-order logic across adapters.
 - `SecretStore` / `WindowsCredentialStore`: a separate, lazily initialized credential boundary for encrypted-config security and its password helper, not an rclone backend or a prerequisite for ordinary plaintext use. Only the explicit Windows `keyring` backend may serve production Windows credentials; see Section 6.
 - `ConfigRepository`: authenticated local RC config CRUD/read operations with secret-bearing JSON in memory, always scoped to a validated `ConfigBinding`; both-mode in-place or private-file lifecycle, current-file reload/conflict handling, and guarded protection/backup/restore through supported rclone operations. Preserve unknown fields, current tokens, and ownership; never hand-edit the internal format or classify plaintext from a failed encryption probe.
 - `RcloneCommandRunner`: synchronous bounded commands with `subprocess` argument lists, `shell=False`, sanitized environment and outputs, timeouts, exit-code interpretation and cancellation.
 - `RcloneRCClient`: local authenticated HTTP calls with JSON request bodies for secret-bearing operations; short connection/read timeouts, explicit API schema validation, error mapping, reconnect semantics.
 - `MountSupervisor`: process tracking, desired-vs-actual state, readiness probe, retries, graceful teardown, mount collision/cache isolation, crash reconciliation.
-- `TransferEngine`: Phase 9 real P2 jobs, structured measured progress and cancellation; do not add a fake production implementation before that phase.
+- `TransferEngine`: Real transfer jobs, measured progress and cancellation.
 
 Start a **separate, short-lived or supervisor-managed authenticated `rclone rcd` instance for remote configuration**, using the verified active binding at its actual path and protection mode: scoped password helper for encrypted mode, none for plaintext. Send backend passwords/tokens through authenticated loopback RC JSON, never secret-bearing CLI positional `key value` or `--result` arguments. Restrict/redact sensitive responses such as `config/get`/`config/dump` at the service boundary. Use documented provider metadata and noninteractive APIs for dynamic creation. OAuth, key files, and multi-step options need backend-aware validation and real tests. The generic wizard remains extensible without exposing raw config dumps. Encrypted mode must remain encrypted after writes/token refresh; plaintext mode must remain plaintext without spurious keyring access.
 
 ### Mount execution strategy
 
-For 1.0 use **one supervised `rclone mount` subprocess per active mount**. This provides failure isolation, straightforward resource ownership and per-mount logs/cache paths. Windows foreground mount processes are expected; do not use the ineffective Windows `--daemon` assumption.
+Use **one supervised `rclone mount` subprocess per active mount**. This provides failure isolation, straightforward resource ownership and per-mount logs/cache paths. Windows foreground mount processes are expected; do not use the ineffective Windows `--daemon` assumption.
 
 - Start subprocesses hidden (no flashing console window) and non-elevated, with a scoped environment and `--config` set to the immutable operation context's verified active path. Default path discovery occurs beforehand through rclone, never by copying to a private file. Build launch arguments from validated protection state: password helper for encrypted mode, no helper/password environment overrides for plaintext. Use this contract for configuration, tests, mounts, automount, and later transfer jobs; never blindly inherit an earlier mode's arguments.
-- Treat `--rc` as **optional per-mount control endpoint** used only when needed for VFS status/refresh/queue inspection; never run an unrestricted RC service reachable on the LAN. Separately, the **P1 remote-configuration controller** uses an authenticated short-lived `rclone rcd` process because secrets must not travel in CLI arguments.
+- Treat `--rc` as **optional per-mount control endpoint** used only when needed for VFS status/refresh/queue inspection; never run an unrestricted RC service reachable on the LAN. Separately, the **remote-configuration controller** uses an authenticated short-lived `rclone rcd` process because secrets must not travel in CLI arguments.
 - If enabled, bind RC exclusively to `127.0.0.1` at a dynamically allocated/managed **unique port**. Require authentication. **Never use `--rc-no-auth`.** Prefer a per-session `--rc-htpasswd` file with restrictive ACL to avoid exposing an RC password in process arguments. Verify the chosen htpasswd format against the selected compatible rclone binary. Hold the client credential in memory only.
 - If a secure authenticated endpoint cannot be initialized, do **not** start an unauthenticated endpoint as fallback. Degrade diagnostic/refresh features explicitly instead.
 - Reserve and release drive-letter/mountpoint resources transactionally; verify that a drive is actually mounted and accessible before reporting success.
@@ -601,7 +542,7 @@ Define immutable/typed models where practical:
 - `RemoteDescriptor`: stable manager ID, owning config UUID, rclone name, backend, dependent remote IDs within that config, last validation result, and redacted metadata. Do not conflate same-named remotes from different source files.
 - `MountProfile`: UUID, config UUID, remote ID/name, remote subpath, local target, mode, VFS settings, cache path, automount boolean, desired state. A binding mismatch requires revalidation/user action, not automatic retargeting.
 - `MountRuntimeState`: UUID, immutable launched config/executable context, actual state, subprocess identity, RC endpoint descriptor, ready flag, last health check, last failure, retry count; never blindly trust transient state after restart or rewrite a running process's binding.
-- `TransferProfile` / `TransferRun` / `JobSchedule`: P2 definitions bound to config UUID, with immutable execution context per run and separate desired state/history. Schedules never follow a same-named remote into a different config automatically.
+- `TransferProfile` / `TransferRun` / `JobSchedule`: Definitions bound to config UUID, with immutable execution context per run and separate desired state/history. Schedules never follow a same-named remote into a different config automatically.
 - `AppSettings`: schema-versioned nonsecret preferences, language selection, external executable path, and dependency ownership/validation metadata.
 - `ConfigSourceMode` / `ConfigBinding`: `RCLONE_DEFAULT`, `EXPLICIT_PATH`, or `MANAGED_PRIVATE`; stable config UUID; confirmed absolute path and last rclone-resolved path; external/private ownership; safe nonsecret resolution context and working directory; access status; observed generation; selection/impact consent; and pending source-change state. Preserve missing/unknown separately from ready. A binding is not a copy of rclone settings.
 - `ConfigOperationContext`: immutable config UUID, verified absolute path, protection/credential reference, executable identity, sanitized environment policy, working directory, and observed generation for a single controller/mount/job. Do not persist secret environment values.
@@ -642,7 +583,6 @@ btClone/
     UI_LAYOUT.md
     TEST_PERFORMANCE.md
     PORTABLE_README.txt
-    PHASE_STATUS.md
     KNOWN_LIMITATIONS.md
     TESTING.md
     adr/
@@ -737,39 +677,24 @@ btClone/
 - Do not use Python `eval`, unsafe `pickle` for external data, shell interpolation, unchecked subprocess argument assembly or untrusted string formatting into shell commands.
 - JSON and process output are **untrusted input**: validate types, sizes, encoding, schema and limits.
 - Keep dependencies minimal, pinned, auditable and license-compatible. Never download or install external dependency code at runtime.
-- Add accessible labels, shortcut mapping, Babel-extractable English messages, German translations, and corresponding tests **in the same phase** as each control or dialog. Do not postpone translation or real event handling to a cleanup phase.
+- Add accessible labels, shortcut mapping, English/German catalogs, and relevant tests with each changed control or dialog.
 
-### Codex-specific working agreement
+Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 
-Create or update the project-owned `AGENTS.md` to reflect this plan. Remove obsolete rules forcing every config into the private application path, treating adoption as mandatory copying, or discarding `RCLONE_CONFIG` during default-path discovery. Preserve existing working private data and add migration/source switching instead of auto-redirecting it. Retain the earlier corrections: no mandatory encryption, dummy plaintext credentials, direct-DPAPI/password blobs, bundled rclone, postponed German translation, or fake GUI workflows. Source selection/discovery, shared-file safety, and both-mode acceptance are requirements, not an optional future redesign.
-
-1. Read this plan, the existing code, `docs/PHASE_STATUS.md`, relevant ADRs, and the matching dependency documentation before modifying code. Reuse working code; do not restart an existing project because the phase structure changed.
-2. **One phase is the normal user-assigned work unit.** Finish its coherent end-to-end scope, including relevant backend, UI, persistence, localization, tests, and docs. Internal implementation steps are allowed, but they are not separate user approvals or excuses to stop after scaffolding. Do not implement all later phases in one pass.
-3. Keep scope bounded by the phase's named deliverables and exclusions. Do not add speculative frameworks, future-feature screens, or placeholder services. If the repository already implements part of a phase, verify it and complete the missing work instead of duplicating it.
-4. Before a large refactor, state the reason and preserve or explicitly migrate contracts. Do not alter unrelated working files or user changes. A practical implementation obstacle is resolved with a small real experiment, not a guessed API.
-5. Write unit tests for domain/security behavior and real integration scenarios for introduced adapters. Exercise negative paths. Mocks belong in tests; never make the normal application silently substitute them when rclone, WinFsp, or Windows APIs are missing.
-6. Run Ruff, formatting checks, mypy, unit tests, Babel/catalog validation, and the relevant integration/package checks before reporting completion. Report every command's real result and list environment-dependent checks not run. A green mock suite is not evidence of a working mount.
-7. Keep dependency locks, runtime compatibility checks, crypt semantics, protection-mode invariants, and credential namespace/backend/persistence contracts stable unless justified and tested. Do not reintroduce forced config copies/private paths, hand-written default discovery, mandatory encryption, silent source/protection changes, or dummy plaintext-mode credentials. Do not treat user-installed rclone as a bundled pin or auto-update it.
-8. Never suppress failures, remove safety assertions, insert unexplained `type: ignore`, or return artificial success to satisfy a test. Do not mark unfinished implementation as done with TODO comments.
-9. Update `CHANGELOG.md`, phase status, relevant ADRs, `KNOWN_LIMITATIONS.md`, and an accessibility/localization impact note. A phase record distinguishes implementation complete, automated checks passed, real integration checks passed, and pending manual acceptance.
-10. **Do not run `git commit`, `git push`, create a release/tag, or merge changes.** Leave changes available for user review. At the end of each completed change or phase, output a meaningful **English suggested commit message**, but do not execute it.
-11. End with: what now works; files changed; security/accessibility/localization effects; actual commands and results; real manual scenarios exercised; remaining blockers or unverified checks; phase status; suggested English commit message. Do not claim to have tested NVDA/JAWS or Windows when those environments were unavailable.
-12. Stop at the requested phase boundary. An unresolved security, data-loss, or critical accessibility failure is a blocker, not a reason to mark the phase complete and carry the defect into later phases.
-
-## 10. Testing and quality gates
+## 10. Testing
 
 ### Automated test layers
 
-**Existing-config/discovery integration matrix — mandatory from Phase 3:** use real selected external rclone processes with disposable configs outside the manager's private directory. For each discovery fixture compare the manager's result to `rclone config file` in the same approved user/environment/working-directory context; do not use an application-written search algorithm as the oracle. Cover normal default, portable config beside the selected executable, legacy/XDG paths when selected by rclone, exact `RCLONE_CONFIG` override, present-empty/special memory-only override, explicit picker precedence, absent config, inaccessible file/directory, locked encrypted config, spaces/Unicode, relative input, and changed executable/default resolution. Do not require all fixtures simultaneously; isolate the intended precedence case.
+**Existing-config/discovery integration matrix:** use real selected external rclone processes with disposable configs outside the manager's private directory. For each discovery fixture compare the manager's result to `rclone config file` in the same approved user/environment/working-directory context; do not use an application-written search algorithm as the oracle. Cover normal default, portable config beside the selected executable, legacy/XDG paths when selected by rclone, exact `RCLONE_CONFIG` override, present-empty/special memory-only override, explicit picker precedence, absent config, inaccessible file/directory, locked encrypted config, spaces/Unicode, relative input, and changed executable/default resolution. Do not require all fixtures simultaneously; isolate the intended precedence case.
 
 - Verify direct opening in plaintext and encrypted modes creates no private live copy, changes no source bytes/ACLs/protection/password, and loads the actual existing remotes. Plaintext does not call keyring; encrypted direct use registers the existing password and works after restart. Discovering a locked path alone needs no password/helper.
 - Verify real CRUD/backup/restore against the original selected path, preservation of unknown settings/current tokens, allowed write failures, independent CLI edits followed by Reload, stale-controller detection, conflicting writes/rollback, and external protection/password changes. Test manual/scheduled operations use the binding's original path, not a hard-coded app path. Mere file existence or a successful mocked lookup is insufficient.
-- Verify parent-directory/reparse/relative-reference handling, source switching with same-named remotes, old-profile isolation, migration of an existing private installation without auto-switch, and preservation of external configs on detach/cleanup/cancellation. Default-resolution changes at login must block or request confirmation rather than redirect automount/jobs. Extend real mount/job acceptance when those phases implement them.
+- Verify parent-directory/reparse/relative-reference handling, source switching with same-named remotes, old-profile isolation, migration of an existing private installation without auto-switch, and preservation of external configs on detach/cleanup/cancellation. Default-resolution changes at login must block or request confirmation rather than redirect automount/jobs. Exercise mounts and jobs with the same binding rules.
 - Test that runtime launch pinning uses the path supplied by rclone, while the default-discovery probe supplies no manager `--config` and retains supported location inputs. Prove that secret/password-command/RC overrides remain sanitized. Do not test user files, execute an inherited password command, or create an empty config to make discovery tests pass.
 
 **Unit tests — fast and deterministic:** validation, backend metadata, dependency graphs, mountpoint collisions, retry/backoff, mode-aware launch planning, protection/runtime-state separation, conversion transactions, backup-to-mode/password mapping, no-credential plaintext paths, redaction, filters, scheduler rules, dependency detection/selection, truthful progress, locale resolution, and error mapping. Use mocks/fakes of rclone/Win32 APIs **only in the test harness**; label this layer accurately.
 
-**Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type/persistence/fresh-login access with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone and is not an application acceptance workflow. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
+**Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type/persistence/fresh-login access with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
 
 **Security tests:** scan logs/SQLite/arguments/environments/diagnostics and generated files for secrets; permit only exact authorized plaintext config/backup/export/transaction artifacts, validating recorded mode, contents, and cleanup. Verify restrictive ACLs for new application-owned sensitive artifacts and accurate permission assessment/consent for existing external files; opening a source must not silently rewrite its ACLs. Do not exempt entire directories or disable leak checks for plaintext mode. Exercise unknown/corrupt/locked config classification, protection mismatches, no automatic downgrades, missing/deleted/invalid credential references, unexpected backend/environment overrides, credential read/write/delete failures, wrong-user access, interrupted rotation/conversion/rebinding, backup credential retention, and conflict-aware rollback. Keep existing hostile name/path/JSON, RC authentication/loopback, command injection, executable identity/path discovery, selection and dependency audit coverage. Developer fixture download/hash/archive checks remain separate from product behavior. Encrypted-mode operations must not create unapproved decrypted snapshots.
 
@@ -779,20 +704,19 @@ Create or update the project-owned `AGENTS.md` to reflect this plan. Remove obso
 
 **No-fake-behavior tests:** launch the production composition root with real adapters. Missing dependencies/invalid credentials stay real failures; missing/rejected credential stores never select fake/fallback stores. A verified plaintext config still works without them or a dummy password. Confirm actual file protection and retained fields after creation, saves, token refresh, imports, and conversions; metadata changes alone are not evidence. Connection tests reach actual fixtures, mounted status requires a real mount, progress uses observed counters, and terminal states await confirmation. Enabled controls must do more than log clicks. Fake timers are test tools, never production progress sources.
 
-**Backend matrix (representative):** local filesystem fixture, WebDAV test server, SFTP test server, FTP test server, an object-storage-compatible fixture, and `crypt` layered on two distinct backend types. Run shared config/CRUD/launch acceptance in **both protection modes**, with focused real OAuth/token-refresh, mount, automount, backup/restore, and later job regressions for each. Test protection changes with existing backend/crypt settings; never test destructive operations on production data.
+**Backend matrix (representative):** local filesystem fixture, WebDAV test server, SFTP test server, FTP test server, an object-storage-compatible fixture, and `crypt` layered on two distinct backend types. Run shared config, CRUD and launch tests in **both protection modes**, with focused real OAuth/token-refresh, mount, automount, backup/restore, and job regressions for each. Test protection changes with existing backend/crypt settings; never test destructive operations on production data.
 
 **Chaos/recovery tests:** no internet, DNS failure, incorrect password, expired OAuth token, server returns 429/5xx, timeout, permission denied, drive conflict, full local cache disk, crash during write-back, Rclone process killed, manager process killed, Windows user sign-out, interrupted configuration write.
 
 ### Quality thresholds
 
-- No release with failing lint, type checks, unit tests, applicable Windows integration tests, high-severity dependency/security alerts, or **critical NVDA failures**.
 - Target **85%+ line coverage overall and 95%+ for security-sensitive/domain modules** (coverage is a metric, not a license for meaningless tests).
 - All protection-mode/conversion/Windows-Credential-Manager/`keyring`/password-helper behavior requires negative-path tests: backend/storage/deletion failures, classification ambiguity, interrupted changes, no-credential plaintext operation, and recovery without silent protection changes.
-- No unhandled exceptions during the accessibility acceptance flows and main mount lifecycle.
+- No unhandled exceptions during the manual accessibility workflows and main mount lifecycle.
 - Document and deliberately triage medium/low risk issues; never mislabel a known data-loss bug as a minor defect.
 - Development, verification and builds are performed locally through manually invoked documented commands; no hosted automation is required. Local Windows x64 build evidence includes the build manifest, SBOM, ZIP checksum, exact Python dependency versions, the external-dependency test versions and actual smoke-test results. Record the external rclone/WinFsp versions used in tests, **not a bundled rclone hash**. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
 - All newly shipped application-owned strings have reviewed German translations, valid placeholders/plurals, and passing catalog/build checks. A deliberately untranslated upstream metadata fallback is documented separately and must not conceal untranslated application UI.
-- Never relabel a skipped environment-dependent integration/manual test as passed. A missing-prerequisite release test verifies the correct blocked state; it does not prove the corresponding success path.
+- Never relabel a skipped environment-dependent integration/manual test as passed. A test with a missing prerequisite verifies the correct blocked state; it does not prove the corresponding success path.
 
 ## 11. UX safety and error taxonomy
 
@@ -807,77 +731,51 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 - Rate-limit toast notifications and accessibility announcements. Every failure remains available in a persistent Activity pane.
 - Avoid auto-opening dialogs during keyboard editing. Present nonurgent messages unobtrusively.
 
-## 12. Phases and Codex execution order
+## 12. Workflow requirements
 
-### Execution contract for every phase
-
-Each phase is a **complete user-visible increment**, not a collection of empty architectural layers. It is the normal unit to give Codex in one instruction. Implement all listed scope before stopping; internal steps need not be assigned separately. Do not continue into a later phase merely because time remains.
-
-For every phase, deliver the actual workflow, relevant persistence, user-facing failure/recovery states, native accessible controls, English source text plus German translations, meaningful tests, and updated documentation. Use the quality and security rules in the preceding sections; the phase summaries do not replace them.
-
-**Gate policy:** fix failures before declaring the phase accepted or starting dependent work. If the environment lacks Windows, WinFsp, a real test account, or NVDA/JAWS, complete the implementable phase scope and available tests, then mark it `Implementation complete — acceptance pending` with precise unrun checks. This is not `Accepted`. Do not fabricate evidence or ask the user to approve every internal step. The user may explicitly authorize subsequent development with recorded outstanding manual checks, but release gates and known safety blockers remain mandatory.
-
-Record explicit user acceptance as a dated phase decision without inventing test
-scenarios or results. The user accepted Phase 8 on 2026-10-21; its historical
-pending status is superseded for phase acceptance. Preserve unresolved evidence
-and release gates separately. No phase acceptance permits a release before
-completion and release acceptance of Phase 10.
-
-`docs/PHASE_STATUS.md` must have one row per phase: scope status, automated result, real integration result, English/German result, NVDA result, packaging result where relevant, blockers, and evidence locations. No runtime app screen should display this development checklist as if it were actual transfer or installation progress.
-
-### Phase 1 — Functional application, localization, and dependency discovery
-
-**Priority:** P1. **Prerequisite:** none; inspect/reuse the existing repository first.
+### Functional application, localization, and dependency discovery
 
 **Working outcome:** the user can launch a real native application in English or German, inspect real dependency state, select an existing rclone executable, and save working preferences. This is not an empty frame or a demonstration list.
 
-**Implement as one phase:**
+**Requirements**
 
 - Python/wx project baseline, `uv` lockfile, essential typed modules, manually invoked local Ruff/mypy/pytest checks, real application paths, SQLite settings with initial migrations, a same-user single-instance lock/activation path, sanitized logging, and project-owned `AGENTS.md` working rules. Add modules as needed, not as a forest of empty placeholders.
 - A native main window with functional dependency status, Activity, Preferences, menu actions, and accessible error presentation. Add keyboard/menu alternatives and focus restoration from the beginning.
-- Background discovery, real version/architecture probing, absolute-path selection, missing/invalid/ambiguous executable handling, and actual WinFsp presence/version checks. Explain when mount functionality has not yet been verified. Save and revalidate the selected rclone path on restart.
+- Background discovery, real version/architecture probing, absolute-path selection, missing/invalid/ambiguous executable handling, and actual WinFsp presence/version checks. Distinguish WinFsp installation from verified mount usability. Save and revalidate the selected rclone path on restart.
 - The complete Babel/gettext foundation: source extraction, German catalog, translation service before UI creation, language preference, explicit restart-to-apply behavior, catalog validation, and resource lookup.
-- A minimal PyInstaller onedir build/smoke command that opens these **working** screens and includes German resources but no rclone/WinFsp payload. It is an early packaging proof, not the full 1.0 release.
+- A PyInstaller onedir build and smoke command that opens the native screens and includes German resources but no rclone/WinFsp payload.
 
-**Prove:** with and without an installed rclone, the application reports the real state and remains responsive; a chosen valid executable and language preference survive restart; a wrong/nonexistent executable produces a real failure; installed WinFsp is not inferred from a canned result; both language catalogs actually load. Run a keyboard/NVDA smoke test on the new screens and packaged artifact when Windows/NVDA is available.
+**Verification:** with and without an installed rclone, the application reports the real state and remains responsive; a chosen valid executable and language preference survive restart; a wrong/nonexistent executable produces a real failure; installed WinFsp is not inferred from a canned result; both language catalogs actually load. Run a keyboard/NVDA smoke test on the new screens and packaged artifact when Windows/NVDA is available.
 
-**Boundary:** no remote CRUD, crypt, mounting, transfers, or fake future-feature tabs. Missing dependencies can be browsed/rechecked or explained through official instructions. No Install action is part of this or any later phase.
-
-### Phase 2 — Dependency detection and selection
-
-**Priority:** P1. **Prerequisite:** Phase 1. **Scope revised:** 2026-10-27; replaces the historical installation phase without renumbering later phases.
+### Dependency detection and selection
 
 **Working outcome:** users can detect installed rclone/WinFsp, select one of the detected rclone installations, browse for an existing `rclone.exe`, review evidence and check again after external changes.
 
-**Implement as one phase:**
+**Requirements**
 
 - Native keyboard-accessible selector with labelled list, paths/versions/states, Use selected rclone, Browse, Check again, Details and Close. Keep startup/recheck behavior and predictable focus restoration.
 - Real safe executable discovery, PE/x64/version/identity validation, persistent absolute-path selection and saved-executable revalidation. Never switch versions silently or accept an invalid candidate.
 - Independent read-only WinFsp detection; absence blocks only mounting. Missing rclone keeps its dependent operations unavailable and explains external setup.
 - Preserve existing executables and evidence; ignore obsolete installation databases. Never resume installation, change `PATH`, download dependencies, launch installers or elevate.
 
-**Prove:** detect real existing installations, choose among candidates, browse/select a valid executable, cancel the file picker without changing selection, reject missing/invalid/changed executables, preserve selection across restart, report missing/failing WinFsp honestly, and show no installation or maintenance actions in either language. Check native labels, keyboard/focus behavior and packaged discovery. No dependency installation/UAC/reboot workflow is part of acceptance.
+**Verification:** detect real existing installations, choose among candidates, browse/select a valid executable, cancel the file picker without changing selection, reject missing/invalid/changed executables, preserve selection across restart, report missing/failing WinFsp honestly, and show no installation or maintenance actions in either language. Check native labels, keyboard/focus behavior and packaged discovery.
 
-**Boundary:** detection and existing-rclone selection only; no downloads, installer/update/repair/rollback services, bundled payload, remote setup or mount workflow yet.
-
-### Phase 3 — Existing configurations, both protection modes, credentials, and recovery
-
-**Priority:** P1. **Prerequisite:** Phase 2 and a selected external rclone compatible with the relevant operation.
+### Existing configurations, both protection modes, credentials, and recovery
 
 **Working outcome:** the user can let rclone find an existing config and use it **directly in place**, or choose another file, with either protection mode. Optional private create/import, real save/reload/backup/export/restore, and verified protection changes also work. Plaintext needs no unlock password/helper/keyring; encrypted use retains its existing password through the specified backend. No mandatory import or path migration.
 
-**Implement as one phase:**
+**Requirements**
 
 - The real `ConfigLocator`/`ConfigBindingService` and the complete source/discovery contract in Section 6: `rclone config file` without a manager path override for default discovery, safe location-environment preservation, parsed/validated result, explicit picker, optional private setup, stable identity, migration, and immutable runtime context. Include missing/read-only/special paths, changed defaults, guarded switching, real Reload, and external-write conflicts; no home-grown search order or fake result.
 - Ownership-aware active/staging/backup paths, new-artifact ACLs and existing-file permission inspection, explicit protection/validation states, bounded noninteractive detection, real initialization in both modes only after consent, mode-aware launch arguments, serialized writes, and conflict-aware backup/restore. A failed encryption check, bad password, unreadable file, or missing credential is never valid plaintext.
 - The real typed `SecretStore` / `WindowsCredentialStore`, explicit `WinVaultKeyring`, verified same-user local persistence, immutable credential generations, and packaged helper. Initialize them only for required credential operations; no fallback backend, dummy password, or plaintext-mode keyring prerequisite. Retain encrypted rotation/rebinding and recoverable credential/config transactions.
-- Accessible source-first setup: `Use rclone configuration` (default), direct file selection, optional private create/import, and full selectable path/status. Existing files retain their protection/password and remain byte-unchanged on opening; no forced copy. New files offer `Encrypted (recommended)` / `Unencrypted`. Translate source/ownership/shared-write warnings, mode choices, errors, and recovery in this phase. Preserve unknown fields, token values, and external references using supported rclone operations.
-- The minimal real authenticated loopback RC controller for secure import/read/write in both modes, with JSON validation, output redaction, timeouts, cleanup, and no unauthenticated fallback. Verify empty-config initialization and failed operations before building the complete dialogs. Phase 4 extends this controller rather than replacing a stub.
+- Accessible source-first setup: `Use rclone configuration` (default), direct file selection, optional private create/import, and full selectable path/status. Existing files retain their protection/password and remain byte-unchanged on opening; no forced copy. New files offer `Encrypted (recommended)` / `Unencrypted`. Translate source/ownership/shared-write warnings, mode choices, errors, and recovery. Preserve unknown fields, token values, and external references using supported rclone operations.
+- The minimal real authenticated loopback RC controller for secure import/read/write in both modes, with JSON validation, output redaction, timeouts, cleanup, and no unauthenticated fallback. Verify empty-config initialization and failed operations before building the complete dialogs.
 - Mode-preserving automatic backups, user exports, verified restore, and recovery instructions. Plaintext backups need no config-unlock password; encrypted backups track the required credential generation. Handle missing/deleted/wrong credentials without changing protection. Optional password recovery/re-registration remains scoped to encrypted material.
 - Real `Enable configuration encryption` / `Remove configuration encryption` actions with confirmation, source-mode backup, private candidate, safe writer coordination, actual target-mode/field validation, commit/rollback journal, and cancellation/crash recovery as specified in Section 6. Do not change crypt secrets, lose tokens, delete needed old backup passwords, or leak a decrypted copy when rotating an encrypted password.
 - Source and PyInstaller tests for both paths, including spaces/Unicode, lazy backend availability, no-GUI encrypted helper access, process restart/fresh login, and no-secret diagnostics. No rclone/WinFsp bundling. Credential tests create and clean only their own entries.
 
-**Prove:**
+**Verification:**
 
 1. With a real existing plaintext config outside application data, rclone-led discovery → consent → load → exit/restart → load works without copying, changing source bytes on opening, or calling keyring/helper. After explicit edits, confirm that rclone reloads the changes from that same original path; prove backup/restore. Also test direct picker use and the retained optional private create/import path with an unavailable credential store.
 2. The equivalent existing encrypted path uses the original file/password through real Windows keyring and source/packaged helpers, without automatic rotation/relocation. Include fresh-login retrieval, credential persistence, missing/wrong/deleted entries and failed store/read/delete. Retain encrypted private create/import tests. Discovery alone does not request the password; use/validation does. All states are truthful and accessible.
@@ -885,23 +783,13 @@ completion and release acceptance of Phase 10.
 4. Negative detection tests do not confuse locked/corrupt/unreadable/missing configs with plaintext. Leak scans find no secrets outside exact authorized plaintext artifacts; those files have verified permissions and cleanup/retention records. Plaintext mode does not relax RC authentication or logging protections. Report real keyboard/NVDA and both-language checks, and list unavailable Windows tests as unrun.
 5. Complete the Section 10 discovery/source matrix with real CLI evidence, including `RCLONE_CONFIG`, portable/default/manual paths, absent/read-only sources, an external edit and reload, a conflicting write, changed default resolution, same-name remote isolation, and legacy private-config migration. Prove source switching never redirects workloads silently and does not delete external files or required old credentials.
 
-**Boundary:** no placeholder remote manager. Source discovery/direct reuse, optional private setup, both protection modes, recovery, and redacted existing-remote metadata are usable now; interactive backend creation/editing follows in Phase 4. Existing-file use and both protection modes are requirements of this same phase, not postponed extras. No simultaneous multi-config feature expansion.
+Support one active configuration at a time.
 
-Phase 3 close-out: on 2026-10-13 the user accepted its live tests and NVDA
-behavior. Unrecorded/deferred Windows checks remain separate; use
-[Testing](TESTING.md#manual-checks-and-recording-results).
-
-### Phase 4 — Dynamic remote configuration and safe basic CRUD
-
-**Priority:** P1. **Prerequisite:** Phase 3.
-
-Implementation complete on 2026-10-13; the user confirmed NVDA acceptance on
-2026-10-14 and authorized Phase 5 under the agreed scope. Unrecorded manual
-release gates remain explicit.
+### Dynamic remote configuration and safe basic CRUD
 
 **Working outcome:** real remotes can be created, edited, tested, duplicated, renamed, and removed where the operation is dependency-safe, using native provider-driven forms rather than hard-coded demo providers.
 
-**Implement as one phase:**
+**Requirements**
 
 - Discover provider/option metadata from the actual selected rclone version. Implement typed fields, defaults, validation, secrets, choices, advanced options, and the documented noninteractive continuation state machine over authenticated RC JSON.
 - Present remote setup as a native Name / Remote settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged secrets and concealed unsupported values, and provide intentional removal through on-demand field details. Loaded password fields additionally support deliberate clearing as specified below. Back retains input and Cancel never submits changes.
@@ -916,57 +804,44 @@ release gates remain explicit.
 - A functional Remotes view, create/edit dialogs, redacted details, read-only diagnostics, real safe connection tests, and correct error distinctions. Preserve untouched fields and existing secrets when editing; do not overwrite a secret with a mask or blank field by accident.
 - Backed-by-tests create/read/update/delete and duplicate/rename services using actual supported commands/APIs, **mode-preserving transactional backups**, config-scoped persistent manager IDs, the active binding's original path, current-file conflict checks, and partial-write protection. Do not invent a `config/rename` API, force encryption during edits, or decrypt an encrypted config to simplify a mutation.
 - Backend-aware verification for local, WebDAV, SFTP, and FTP fixtures, including credential/key-file handling and meaningful server responses. TLS and SSH checks must follow secure defaults; do not disable verification merely to pass a test.
-- Conservative existing/imported-wrapper/dependency detection sufficient to **block** unsafe renames/deletes until Phase 5's complete dependency-aware workflow exists. Never claim a remote has no dependents merely because its wrapper metadata is not yet understood.
+- Block unsafe renames and deletions when wrapper or dependency semantics are uncertain. Never claim a remote has no dependents merely because its wrapper metadata is not yet understood.
 - German application text plus curated common-field translations, with explicit original-English fallback for unknown upstream metadata.
 
-**Prove:** in both config protection modes and with external in-place and private bindings, create/edit/test/restart/reload/duplicate/rename/delete disposable independent remotes, including real WebDAV/SFTP/FTP fixtures and keyboard-only UI. Bad credentials genuinely fail; supported empty remotes succeed; cancelled continuations leave no unintended changes; untouched settings/secrets and the chosen protection survive edits. Plaintext operations use no keyring or helper; dependent/uncertain mutations are blocked safely.
+**Verification:** in both config protection modes and with external in-place and private bindings, create/edit/test/restart/reload/duplicate/rename/delete disposable independent remotes, including real WebDAV/SFTP/FTP fixtures and keyboard-only UI. Bad credentials genuinely fail; supported empty remotes succeed; cancelled continuations leave no unintended changes; untouched settings/secrets and the chosen protection survive edits. Plaintext operations use no keyring or helper; dependent/uncertain mutations are blocked safely.
 
-**Boundary:** no mounts, transfers, or pretend OAuth completion. Provider discovery remains dynamic; a setup flow not yet implemented must report that limitation honestly, not fabricate a remote or authorization result. Crypt and browser authorization are completed next.
+Report unsupported setup flows without fabricating a remote or authorization result.
 
-### Phase 5 — Crypt, OAuth, and dependency-aware remote changes
+### Crypt, OAuth, and dependency-aware remote changes
 
-Implemented on 2026-10-14; accepted under the agreed development-phase scope on
-2026-10-16 after the user's green NVDA/real-account OAuth confirmations and the
-corrected full quality gate. Deferred release checks remain separate.
+**Working outcome:** btClone supports Crypt remotes, browser authorization and guarded changes to dependent remote graphs.
 
-**Priority:** P1. **Prerequisite:** Phase 4.
-
-**Working outcome:** the advanced P1 remote-management requirements are complete: genuine crypt remotes, browser authorization/re-authorization, and guarded changes to dependent remote graphs.
-
-**Implement as one phase:**
+**Requirements**
 
 - A `crypt` workflow selecting an existing underlying remote/path, supported filename/directory options, password/password2, validation, and warnings about nonempty/unencrypted targets and loss of access after key/filename-setting changes. Keep configuration encryption and cloud-content encryption clearly separate. Rclone owns backend option semantics via authenticated HTTP RC; do not add blanket bans for valid Crypt settings or duplicate backend allowlists. Warn and require explicit acknowledgement for creation and changes to content/integrity protection (`no_data_encryption`, `pass_bad_blocks`) as well as keys/path/filename settings, including actual candidate changes before publication. Preserve existing values during unrelated edits and report backend errors without secrets. See [the clarified option-authority decision](adr/0005-crypt-oauth-and-dependencies.md).
 - Graph-based relationships for the wrappers exposed by the selected binary, including tested crypt/alias/chunker cases; nested dependencies, cycles, rename propagation, delete restrictions, profile references, and consistent rollback. Unknown dependency semantics block destructive changes rather than guessing.
 - Complete the provider-driven multi-step/OAuth flow using documented mechanisms, real browser authorization and reauthorization, cancellation/timeouts, and token-safe diagnostics. Do not claim provider login pages are accessible solely because the native app is accessible; record provider-specific limitations.
 - Cover crypt edits, clone/rename/delete, credential preservation, backend extensions, and shared-file concurrent changes **in both config protection modes**, with in-place source bindings as well as private configs. Do not require config encryption merely to create/use crypt. Tests verify unrelated fresh tokens/fields survive failures, config protection is preserved during token refresh, and plaintext mode does not access the config-unlock store.
 
-**Prove:** crypt over at least two fixture backends, including WebDAV, writes encrypted remote content and reads it back through rclone. Run crypt configuration/read-write regression in both config protection modes; converting config protection does not change keys or existing content. Wrong secrets fail, unsafe edits warn, and dependency changes preserve references or block safely. Real OAuth test-account flows complete/cancel/expire/reauthorize; token persistence preserves protection. Store no test tokens in the repository. Record keyboard/NVDA acceptance.
+**Verification:** crypt over at least two fixture backends, including WebDAV, writes encrypted remote content and reads it back through rclone. Run crypt configuration/read-write regression in both config protection modes; converting config protection does not change keys or existing content. Wrong secrets fail, unsafe edits warn, and dependency changes preserve references or block safely. Real OAuth test-account flows complete/cancel/expire/reauthorize; token persistence preserves protection. Store no test tokens in the repository. Record keyboard and NVDA test results.
 
-**Boundary:** no file-manager GUI, offline engine, or browser-UI replacement. Where a live OAuth test account is unavailable, leave that acceptance item explicitly unverified; a mocked OAuth callback is not its replacement.
+Record live provider test results separately from mocked callbacks.
 
-### Phase 6 — Real mounts, VFS settings, and safe unmounting
-
-**Priority:** P1. **Prerequisite:** Phase 5 and usable WinFsp.
+### Real mounts, VFS settings, and safe unmounting
 
 **Working outcome:** the user can create mount profiles and actually mount/unmount them as independent drive letters or valid folders. All displayed status is derived from real process/filesystem/API evidence.
 
-**Implement as one phase:**
+**Requirements**
 
 - Functional Mounts view, profile persistence, real preflight, target reservation/collision checking, fixed/network mode for drive letters, fixed-only folder mounts, and correct same-user/unelevated behavior.
 - One supervised foreground external-rclone subprocess per mount; hidden console, scoped environment, the immutable verified binding's original absolute config path and mode-correct helper policy (encrypted: helper; plaintext: none), owned-process identity, bounded pipe draining, real ready/failed/stopping/stopped transitions, and background-safe UI events. Plaintext mounts need no config-unlock credential-store access.
 - Validated VFS `off`/`minimal`/`writes`/`full` settings, unique cache hierarchy, limits and presets, and remote-specific polling capability checks. Implement settings together with their real command/API effect, not as unused form fields.
 - Secure per-mount RC where supported/needed, actual manual directory refresh, actionable sanitized logs/details, `Open in Explorer`, and authenticated status/queue inspection needed for safe stopping. If secure RC is unavailable, disable only those diagnostics/actions and show uncertainty; do not start no-auth RC.
 - Start/stop/remount, bounded graceful stop, pending/failed/unknown write-back handling, safe cancellation, and explicit warned force-stop. Never equate process termination with successful cloud upload or clear caches during stop.
-- A simple, safe explicit Exit policy immediately: ask before stopping active mounts, retain the application if stop is blocked/cancelled, and preserve caches. More desktop preferences arrive in Phase 8, but shutdown safety is not postponed.
+- Safe exit: ask before stopping active mounts, retain the application if stop is blocked/cancelled, and preserve caches.
 
-**Prove:** mount disposable local, WebDAV/SFTP, and crypt fixtures using both protection modes and an existing external config; verify the launched config path, real Explorer access, a test write at the backend, independent mounts, both drive modes, and folder mounts. Plaintext mounting works without the unlock store/helper. Reject folder/network combinations and collisions; test failed starts/blocked unmounts, report unknown queue data honestly, and verify every state against observations. A fixture-backed GUI screenshot is not a mount test.
+**Verification:** mount disposable local, WebDAV/SFTP, and crypt fixtures using both protection modes and an existing external config; verify the launched config path, real Explorer access, a test write at the backend, independent mounts, both drive modes, and folder mounts. Plaintext mounting works without the unlock store/helper. Reject folder/network combinations and collisions; test failed starts/blocked unmounts, report unknown queue data honestly, and verify every state against observations. A fixture-backed GUI screenshot is not a mount test.
 
-**Boundary:** retry/reboot reconciliation is completed in Phase 7. Until then, failures remain truthful and manually recoverable; do not add simulated `Recovering` loops. No separate transfer-job UI yet.
-
-User-requested focused follow-up on 2026-10-16: persisted profiles now support
-explicit, warned manual resume after an interrupted manager, using the original
-reserved target/cache and fresh configuration validation. Automatic restart,
-adoption and retry/reboot policy remain Phase 7 work.
+An interrupted run can be resumed explicitly after a warning and fresh configuration validation, using its original reserved target and cache.
 
 User-directed recovery policy revision on 2026-10-18: backend definitions,
 tokens and their compatibility are handled by rclone using the reviewed current
@@ -980,13 +855,11 @@ evidence so a different empty namespace cannot falsely complete a run with
 recorded prior cache paths. Old runs without those observations rely on rclone's
 cache reload.
 
-### Phase 7 — Mount resilience, recovery, and external-dependency changes
-
-**Priority:** P1. **Prerequisite:** Phase 6.
+### Mount resilience, recovery, and external-dependency changes
 
 **Working outcome:** mount supervision handles actual failures and restarts without uncontrolled retry loops, unrelated process termination, lost profiles, or discarded pending writes.
 
-**Implement as one phase:**
+**Requirements**
 
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, manual retry/reset, and authentication/config failures that require user intervention.
 - Automatic recovery is an explicitly chosen, durable per-profile preference,
@@ -996,8 +869,7 @@ cache reload.
   Saving the preference never starts a mount, adopts a process or authorizes
   replay after a manager restart. Interrupted writes still require explicit
   reviewed resume. Existing profiles default to disabled without rewriting or
-  migrating previous session flags. This user-directed revision (2026-10-20)
-  does not introduce Phase 8 startup/automount behavior.
+  migrating previous session flags.
 - App/rclone crash and restart reconciliation, PID reuse/ownership checks, stale target handling, suspended/offline sessions, full cache disk, and preserved VFS write-back state. Reconcile live manager-owned processes conservatively; never kill arbitrary rclone instances by name.
 - Safe external executable-change detection before new launches, invalidated capability/provider caches, compatibility re-probing, and explicit behavior when a configured binary disappears or becomes unsupported. Running mounts retain their current process identity; do not force a global restart.
   A supported update, after executable validation and fresh capability probes,
@@ -1019,52 +891,42 @@ and remaining health/write failures still require action. Keep launch contexts
 immutable, retry budgets unchanged and retained-write consent explicit. No
 persistent compatibility fingerprint or automatic transaction replay is added.
 
-**Prove:** in both protection modes, kill an owned mount process, interrupt network access, invalidate backend credentials, crash/restart the manager, fill a test cache volume, remove/replace the external binary, and interrupt write-back on disposable data. Exercise protection changes with active mounts, blocked quiescence, and post-change restart; plaintext recovery must not require an old unlock credential. Confirm bounded retries, ownership, cache retention, accurate stale/unknown status, and verified recovery where possible.
+**Verification:** in both protection modes, kill an owned mount process, interrupt network access, invalidate backend credentials, crash/restart the manager, fill a test cache volume, remove/replace the external binary, and interrupt write-back on disposable data. Exercise protection changes with active mounts, blocked quiescence, and post-change restart; plaintext recovery must not require an old unlock credential. Confirm bounded retries, ownership, cache retention, accurate stale/unknown status, and verified recovery where possible.
 Also prove a real supported rclone version update at the same selected path with
 queued writes, for both protection modes and schema-v1/v2 retained runs: revalidate
 the new executable, resume using the preserved cache, read the exact uploaded
 payload at the backend and clear recovery only after a verified normal stop.
 
-**Boundary:** no autonomous dependency updater, scheduled transfers, or promise of conflict-free offline files. Login startup and complete tray behavior follow in Phase 8.
+VFS caching provides no conflict-free offline synchronization.
 
-### Phase 8 — Desktop integration and diagnostics
+### Desktop integration and diagnostics
 
 User-directed desktop addition (2026-10-21): a configurable global window-toggle
 shortcut, default Ctrl+Alt+Shift+C, follows btText's parsing/recording/apply
 pattern. Save through native Preferences, retain the previous binding across
 conflicts or failed saves, report unavailable registration, and preserve modal,
-shutdown, tray and pending-write safety. No later-phase work is included.
-
-**Priority:** P1. **Prerequisite:** Phase 7. **Status:** accepted by the user on 2026-10-21. **Release checkpoint:** none; first release follows Phase 10.
+shutdown, tray and pending-write safety.
 
 **Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the portable packaged build.
 
-**Implement as one phase:**
+**Requirements**
 
 - Per-user login startup and selective automount use the persisted source choice and config UUID. Resolve default bindings through rclone in the actual login environment; revalidate explicit/private paths. Changed/missing sources must not auto-switch or recreate a file; offer explicit pinning for shell-only location settings. In both config protection modes: plaintext uses no unlock prompt, helper, or credential-store prerequisite; encrypted uses the verified keyring/helper path. Integrate existing single-instance activation with hidden/tray state, keyboard-accessible tray/menu parity, close-to-tray preference, explicit Exit/restoration, and no focus stealing.
-- Define 1.0 lifetime precisely: hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested. No such service is in 1.0 scope.
+- Hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
-- PyInstaller onedir/portable development packaging, migration/recovery validation, local build evidence, license notices, and clean-machine setup preparation. Final release packaging and the complete clean-machine release gate belong to Phase 10. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
-- Full regression/quality matrix and NVDA acceptance on the packaged app in English and German; JAWS smoke where available; scaling/high-contrast checks; dependency-selection accessibility; documented known limitations and rollback/recovery guidance.
+- PyInstaller onedir portable packaging, migration/recovery validation, local build evidence, license notices, and clean-machine setup preparation. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
+- Regression checks and NVDA testing on the packaged app in English and German; JAWS smoke where available; scaling/high-contrast checks; dependency-selection accessibility; documented known limitations and rollback/recovery guidance.
 
-**Prove:** clean Windows with neither dependency, existing-dependency machines, external setup followed by rechecking and file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable. All P1 paths work end-to-end; no fake/demo substitutes.
+**Verification:** clean Windows with neither dependency, existing-dependency machines, external setup followed by rechecking and file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable.
 
-**Boundary:** no release in this phase. Phase 8 acceptance completes the desktop development milestone; it does not certify the first release. Continue with Phase 9 only when assigned. Preserve outstanding release checks for the Phase 10 close-out; the first 1.0 release is the final portable build.
-
-### Phase 9 — Real transfers, previews, and destructive-operation safety
-
-**Priority:** P2. **Prerequisite:** accepted Phase 8 (confirmed by the user on 2026-10-21). This is required development before the first release, not post-release work.
-
-**Status:** Accepted by the user on 2026-10-27; preceding acceptance tests reported
-passed.
-Unrecorded deferred release scenarios remain separate from phase acceptance.
+### Real transfers, previews, and destructive-operation safety
 
 **Working outcome:** real copy, move, and one-way sync jobs can be prepared, reviewed, executed, monitored, cancelled, and inspected afterward.
 
-**Implement as one phase:**
+**Requirements**
 
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
-- The Transfers view appears now, connected to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
+- The Transfers view connects to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
 - **Size display (user clarification, 2026-10-24):** automatically choose decimal
   KB/MB/GB (1,000/1,000,000/1,000,000,000 bytes) for measured transferred and total
   sizes in lists, review and history details. Show units after each number, with
@@ -1151,23 +1013,15 @@ Unrecorded deferred release scenarios remain separate from phase acceptance.
   delayed mount visibility. Recheck at execution; preserve configuration mutation,
   single-transfer, endpoint and new-mount/recovery guards.
 
-**Prove:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. Keyboard/NVDA exposes genuine progress without excessive speech; German/package checks cover new UI.
+**Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. Keyboard/NVDA exposes genuine progress without excessive speech; German/package checks cover new UI.
 
-**Boundary:** no scheduler or bidirectional sync in this phase. No simulated job progression when a backend cannot report a total.
+Keep the total unknown when the backend cannot report it.
 
-### Phase 10 — Scheduling, controlled maintenance, and first accepted 1.0 release
+### Scheduling and controlled maintenance
 
-**Status:** accepted by the user on 2026-11-04. Current work is limited to
-general bug fixes and preparation for the first beta test. See
-[ADR 0010](adr/0010-scheduling-maintenance.md), [usage](SCHEDULING.md) and
-[current verification](TESTING.md). Phase acceptance does not certify a new
-beta package or publish the first 1.0 release.
+**Working outcome:** saved jobs run under defined scheduling rules without unintended overlap or unapproved destructive behavior, dependency detection and existing-rclone selection respect ownership and accessibility.
 
-**Priority:** P2. **Prerequisite:** Phase 9. **Release checkpoint:** first release, version 1.0, only after this phase is complete and all blocking release gates pass.
-
-**Working outcome:** saved jobs run under defined scheduling rules without unintended overlap or unapproved destructive behavior, dependency detection and existing-rclone selection respect ownership and accessibility, and the portable application meets the first-release gates.
-
-**Implement as one phase:**
+**Requirements**
 
 - Persistent scheduler with supported login/time/interval/event triggers, collision/deduplication locks, history, missed-run/restart policy, local Windows time/DST tests, and explicit automatic-execution consent. **Local-time clarification, 2026-10-27:** remove per-schedule time-zone selection; daily HH:MM uses current Windows yearly/DST settings. Recalculate future deadlines when those settings change and when migrating old zones, without executing an overdue deadline from the old zone. **User clarification, 2026-10-27:** the checkbox authorizes unattended COPY/MOVE/SYNC, including overwrites, moves, deletions and execution alongside mounts. Explain those effects briefly in EN/DE. Successful automatic runs need no human review; internal previews and safety validation remain. Only errors, interruptions or invalidated settings require intervention. Former additions-only consent must not silently grant this broader authority. Revalidate each job's bound config UUID/path and its current protection at execution time; pause a missing/changed source rather than following a new default; plaintext jobs have no unlock-store prerequisite and encrypted credential failures require action, not a downgrade. Pause launches during protection changes. In-process schedules run only while the app/tray supervisor runs; any OS scheduler integration must be explicitly implemented and separately tested.
 - Richer real VFS queue/cache and capability diagnostics, notification preferences/quiet mode, and safe supported cache actions. Never synthesize an empty queue when the API cannot supply it.
@@ -1188,13 +1042,11 @@ beta package or publish the first 1.0 release.
   guards. Dismissal preserves readable preview/history data and never starts a job.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references, and existing entries; they do not force a private copy or redirect an old private configuration to a new default. Retain passwords still needed by configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries.
-- Final portable onedir/ZIP release candidates covering all ten phases. Run the full regression/quality/security matrix, source/protection and migration/recovery checks, English/German packaged NVDA acceptance, JAWS smoke where available, scaling/high contrast, actual login, and clean-machine portable/dependency-discovery acceptance. Resolve recorded earlier failures and deferred release checks; historical phase acceptance and isolated counterchecks do not replace current successful release evidence. Refresh the build manifest, ZIP checksum, SBOM, license notices, compatibility evidence, known limitations and rollback guidance for the final artifacts.
+- Generate the portable onedir ZIP with a build manifest, ZIP checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source, package and manual checks.
 
-**Prove:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections, missing/invalid/changed-dependency recovery, and the complete English/German/NVDA regression on the final portable 1.0 build. The first release requires accepted outcomes for all ten phases and successful blocking release gates.
+**Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections, missing/invalid/changed-dependency recovery, and English and German NVDA workflows on the portable build.
 
-**Boundary:** P3 features are not included. Prepare separately approved designs/phases for bisync, an actual offline sync engine, the Rust Explorer COM extension, extended file management, and other operating systems.
-
-## 13. Decisions, defaults, and unresolved validation experiments
+## 13. Decisions, defaults, and integration checks
 
 | Topic | Decision / required proof |
 |---|---|
@@ -1206,12 +1058,12 @@ beta package or publish the first 1.0 release.
 | Runtime config path | Explicit verified absolute path from the active binding, frozen per operation; default mode is re-resolved at startup/context changes, never silently switched |
 | External config ownership | Reuse without moving/taking ownership; original edits/refresh disclosed, existing permissions respected, no deletion on detach/cleanup, conflict-aware shared-file recovery |
 | Source switching | Safe idle boundary, explicit confirmation, config-scoped profiles/credentials, no implicit merge/retargeting or overwrite |
-| Credential storage | P1 Windows Credential Manager via explicit `WinVaultKeyring` for encrypted unlock passwords only; no fallback/password blobs, no keyring access for normal plaintext operation |
+| Credential storage | Windows Credential Manager via explicit `WinVaultKeyring` for encrypted unlock passwords only; no fallback/password blobs, no keyring access for normal plaintext operation |
 | Credential persistence | Explicit `persist = "local machine"` / `CRED_PERSIST_LOCAL_MACHINE`; current user across logins on this computer, not machine-wide access or enterprise roaming |
 | Credential recovery/rotation | Separate generations, verified re-registration, recoverable transitions, and retention of credentials required by encrypted backups even if the active config is plaintext |
-| Protection conversion | P1 explicit enable/remove, validated candidate and target state, safe writer quiescence, mode-aware backup, rollback/reconciliation, no automatic downgrade |
+| Protection conversion | explicit enable/remove, validated candidate and target state, safe writer quiescence, mode-aware backup, rollback/reconciliation, no automatic downgrade |
 | Config backups | Same-mode by default; plaintext backups do not require keyring; encrypted backups record required credential generations; export/restore downgrade requires consent |
-| Crypt | Full configuration and dependency validation, P1 |
+| Crypt | Full configuration and dependency validation |
 | Windows mount mode | Both fixed/disk and network for drive letters; folder only fixed/disk |
 | Process model | One supervised foreground rclone subprocess per mount |
 | RC security | Loopback only, authenticated, unique endpoint, no `--rc-no-auth`; secret-bearing remote config operations use RC JSON, not CLI args |
@@ -1219,21 +1071,20 @@ beta package or publish the first 1.0 release.
 | Mount lifecycle | Safe reconciliation, no unbounded retries, preserve pending cache writes |
 | Tray | Optional convenience, never the only way to perform an action |
 | Offline files | Not claimed for VFS cache; real offline sync needs new design |
-| Explorer dynamic menu | P3 native Rust DLL + IPC; not Python in Explorer |
-| Shipping | First release is 1.0 only after Phase 10: final portable standalone ZIP; earlier builds are development artifacts; application artifacts exclude rclone/WinFsp |
+| Explorer dynamic menu | Possible native Rust DLL + IPC; not Python in Explorer |
+| Portable distribution | Standalone ZIP excludes rclone and WinFsp |
 | Missing rclone | Offer detected-executable selection, Browse, Check again, official instructions or Close |
 | Missing WinFsp | Report missing runtime and external-setup guidance; recheck; only mounting is blocked |
-| Localization | Babel catalogs and Python gettext; English source plus German per completed phase |
+| Localization | Babel catalogs and Python gettext; English source plus German translation |
 | Language switching | Persist System/English/Deutsch; apply at a safe user-controlled next startup |
 | User-facing progress | Actual measurements or explicitly indeterminate stages; never fabricated percentages |
-| Codex work unit | One complete phase, with all its applicable implementation/test/docs obligations |
 | Git changes | No automatic commits/pushes/tags; output a meaningful English suggested commit message |
 
-**Experiments to run early (do not skip):**
+**Integration checks**
 
-1. Verify wxPython 4.3.2 with CPython 3.15 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Complete tray-specific checks when Phase 8 implements tray behavior.
-2. In Phase 3, first prove actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, fresh-login access, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
-3. In Phase 3, verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
+1. Verify wxPython 4.3.2 with CPython 3.15 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Include tray interactions.
+2. Verify actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, fresh-login access, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
+3. Verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
 4. Verify authenticated RC `config/create`/`config/update`/`config/password` and crypt continuations in both config modes. Secret-bearing input belongs in protected JSON/process memory, not CLI arguments, ordinary stdout/logs, or diagnostics. Persistence is limited to the chosen rclone config and authorized mode-aware files; the helper's private password pipe is the encrypted-only exception. Test config protection preservation during backend token refresh.
 5. Verify authenticated per-mount RC with htpasswd and dynamic ports against the selected compatible external rclone version; provide a controlled no-RC mode if support is missing.
 6. Verify native directory mount behavior, fixed/network modes, healthy mount readiness, and unmount under pending write-back on Windows 11 with WinFsp.
@@ -1242,73 +1093,9 @@ beta package or publish the first 1.0 release.
 9. Verify discovery and operation with multiple external rclone versions, an invalid explicit path, a replaced executable, and no global PATH change. Record a proven minimum API baseline instead of inventing one.
 10. Verify Babel extraction/update/compile and the additional validation script catch untranslated/fuzzy application strings, broken placeholders, plural mistakes, missing package resources, and locale-dependent command serialization.
 
-These are **verification gates**, not invitations to skip required P1 features. If an experiment disproves an assumption, update an Architecture Decision Record and implement a safe supported design while preserving the functional/security requirement.
+If testing disproves an assumption, update the relevant architecture decision and preserve the underlying product requirement. Record observed results and checks that were not run separately.
 
-## 14. Definition of done and Codex instructions
-
-A phase is **accepted** only when its implemented behavior, tests, documentation, English/German catalogs, accessibility, and recovery match its criteria and relevant earlier requirements still pass. From Phase 3 onward, applicable workflows must support **existing configurations in place and optional private configs, each plaintext or encrypted**. Rclone-led discovery, manual selection, ownership/conflict safety, and source identity are acceptance gates. Forced private copies, guessed discovery paths, silent source switches, mandatory encryption, or dummy plaintext credentials are regressions. The app must work from its documented entry point without test fixtures or undocumented config/database edits. Checkboxes, screenshots, mock suites, success logs, and animated gauges are not evidence of a working backend.
-
-Each phase report must separate these results:
-
-- **Implemented:** named workflows connected to actual adapters and persisted state where needed.
-- **Verified automatically/in integration:** commands executed and observed results, with actual dependency versions and disposable fixtures used.
-- **Verified manually:** exact keyboard/NVDA/JAWS/packaged-language scenarios actually performed.
-- **Pending or blocked:** missing environments, credentials, unresolved failures, or incomplete implementation, without representing any of these as passed.
-
-If implementation is complete but a required manual gate could not be run, use the status `Implementation complete — acceptance pending`. Do not state "all tests pass" when that statement omits required checks. Known security/data-loss defects are blockers even if the current automated suite is green.
-
-### First phase instruction
-
-```text
-Read docs/IMPLEMENTATION_PLAN.md, the existing repository, and any existing
-AGENTS.md, architecture decisions, and phase-status records.
-
-Implement Phase 1 completely and only Phase 1. Reuse working existing code.
-Deliver a real native Python/wxPython application with persisted settings,
-actual external rclone/WinFsp discovery, working executable selection,
-English-source/German UI via Babel and gettext, and a standalone packaging
-smoke path without bundled rclone or WinFsp.
-
-Complete all Phase 1 code, applicable negative paths, tests, translations,
-and documentation. Do not stop after scaffolding. Do not add fake data,
-placeholder services, invented progress, or screens for later features.
-
-Run and report available checks. Explicitly list Windows/NVDA/package checks
-that could not be performed; do not mark them passed. Update phase status.
-Do not commit, push, or tag. End with a meaningful English suggested commit
-message. Stop after Phase 1.
-```
-
-### Subsequent phase instruction
-
-Replace `N` with one phase number from Section 12:
-
-```text
-Implement Phase N completely from docs/IMPLEMENTATION_PLAN.md. Inspect the
-existing code and phase evidence first, preserve working behavior, and verify
-the prerequisites. Do not implement later phases or restart the project.
-
-The phase includes all its real adapter/service/UI/persistence behavior,
-error and recovery handling, accessibility, Babel-managed English/German
-text, relevant tests, and documentation. No production mocks, fake progress,
-no-op handlers, or later-feature screens. Treat unknown state honestly.
-For applicable phases, preserve both plaintext and encrypted configuration
-support. Use existing files in place and delegate default discovery to rclone;
-do not force a private copy, reimplement the search order, silently switch
-sources, force encryption, or access keyring for ordinary plaintext use.
-
-Run all available relevant checks and record their actual results. Report
-unrun checks and blockers separately; do not silently reduce scope to make
-the phase look complete. Update docs/PHASE_STATUS.md.
-Do not create a Git commit or push. Provide a meaningful English suggested
-commit message and stop at the phase boundary.
-```
-
-For an existing repository, the current implemented phase is determined from code **and evidence**, not the old M0–M7 labels. Map existing work to the new phase outcomes and complete only the gaps. There is no requirement to throw away working earlier implementations.
-
-## 15. Authoritative documentation and constraints
-
-The supplied **Keyring + Config Modes revision** remains the basis for retained product, accessibility, backend, phase, localization, and optional-encryption requirements. The 2026-10-27 scope revision removes all product dependency-installation and maintenance requirements. **This revision implements the user's new specification in the plan:** existing configurations are usable directly, and default-path discovery is delegated to the selected installed rclone. It supersedes the mandatory private-path/copy-based adoption rule, not the established safety or keyring requirements. Binding/ownership, source switching, shared-write handling, and tests are application design decisions, not claims that code exists or Windows tests ran. References [R16–R18] and the relevant general rclone documentation/source were checked on 2026-10-13 for discovery and shared-file behavior. The original CPython 3.14/wxPython 4.3.1 baseline was confirmed on 2026-10-13; the user's 2026-10-15 request supersedes it with CPython 3.15/wxPython 4.3.2 as described in Section 2. Other references and version choices are retained from prior revisions, not independently reverified here. Codex must inspect the matching selected versions and produce actual integration evidence; documentation is not acceptance.
+## 14. References
 
 **References for additions and changed integration choices:**
 
@@ -1343,7 +1130,7 @@ The supplied **Keyring + Config Modes revision** remains the basis for retained 
 - Rclone RC, security warnings, config, VFS and job APIs: <https://rclone.org/rc/>
 - Rclone bidirectional sync warnings: <https://rclone.org/commands/rclone_bisync/>
 - wxPython `wx.Accessible` and Windows accessibility support: <https://docs.wxpython.org/wx.Accessible.html>
-- Windows 11 Explorer extension API for later P3 integration: <https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/integrate-packaged-app-with-file-explorer>
+- Windows 11 Explorer extension API for a possible Explorer integration: <https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/integrate-packaged-app-with-file-explorer>
 - wxPython release history: <https://www.wxpython.org/pages/changes/>
 
 **Final rule:** Deliver a real native Windows application, not a convincing simulation. It must be practical with NVDA, work in English and German, use separately installed dependencies, and use existing rclone configurations in place with rclone-led default discovery and optional encryption. Private copies remain a choice, not a requirement. Changed paths, shared-file edits, network errors, crashed processes, invalid backends, missing dependencies, or lost credentials must not silently switch source/protection, corrupt configuration, lose pending files, invent success, or cause uncontrolled background behavior.

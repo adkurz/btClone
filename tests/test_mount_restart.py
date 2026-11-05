@@ -11,8 +11,8 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from test_crypt_remotes_integration import ready
 from test_mount_launch_failures import arranged
-from test_phase5_remotes import ready
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.mounts import MountService

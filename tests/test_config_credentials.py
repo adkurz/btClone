@@ -30,7 +30,7 @@ def test_actual_credential_persistence_deleted_wrong_password_and_rebind(configs
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         ConfigProtectionMode.ENCRYPTED,
-        "Phase3-real-vault-ä-123!",
+        "Config-real-vault-ä-123!",
     )
     reference = created.binding.credential
     record = win32cred.CredRead(reference.service, win32cred.CRED_TYPE_GENERIC)
@@ -40,7 +40,7 @@ def test_actual_credential_persistence_deleted_wrong_password_and_rebind(configs
     encrypted_bytes = Path(created.binding.path).read_bytes()
     wrong = CredentialReference.new(created.binding.config_id, service.namespace)
     service.repository.retain_reference(wrong)
-    service.secrets.store(wrong, "Phase3-wrong-password!")
+    service.secrets.store(wrong, "Config-wrong-password!")
     with pytest.raises(OperationError):
         service.definitions(replace(created.binding, credential=wrong))
     service.secrets.delete(reference)
@@ -48,7 +48,7 @@ def test_actual_credential_persistence_deleted_wrong_password_and_rebind(configs
     with pytest.raises(OperationError):
         transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
     assert Path(created.binding.path).read_bytes() == encrypted_bytes
-    recovered = service.accept(created.binding, "Phase3-real-vault-ä-123!")
+    recovered = service.accept(created.binding, "Config-real-vault-ä-123!")
     assert recovered.binding.credential != reference
     assert Path(created.binding.path).read_bytes() == encrypted_bytes
     assert service.reload(startup=True).state == ConfigState.READY
@@ -67,7 +67,7 @@ def test_actual_authenticated_rc_json_read_write(configs, mode):
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         mode,
-        "Phase3-rc-password!" if mode == ConfigProtectionMode.ENCRYPTED else None,
+        "Config-rc-password!" if mode == ConfigProtectionMode.ENCRYPTED else None,
     )
     with ConfigController(
         service.context(view.binding), root / "state/config-runtime", service.cancel
@@ -176,13 +176,13 @@ def test_credential_collision_never_relocates_another_username(configs):
     reference = CredentialReference.new(str(uuid4()), service.namespace)
     vault = backend()
     username = "fixture-foreign-user"
-    vault.set_password(reference.service, username, "Phase3-existing-fixture-entry!")
+    vault.set_password(reference.service, username, "Config-existing-fixture-entry!")
     try:
         with pytest.raises(OperationError):
-            service.secrets.store(reference, "Phase3-never-overwrite!")
+            service.secrets.store(reference, "Config-never-overwrite!")
         assert (
             vault.get_password(reference.service, username)
-            == "Phase3-existing-fixture-entry!"
+            == "Config-existing-fixture-entry!"
         )
         with pytest.raises(pywintypes.error):
             win32cred.CredRead(

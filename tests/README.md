@@ -7,7 +7,7 @@ See [verification](../docs/TESTING.md) for individual commands and evidence.
 Native/Windows tests use disposable local fixture directories and real processes.
 Mocks/fakes are restricted to negative-path test fixtures. Tests never use
 production rclone configs, credential entries or cloud accounts. Screen-reader
-and clean-machine acceptance are separate from automated native tests.
+and clean-machine checks are separate from automated native tests.
 
 ## Native configuration matrices
 
@@ -29,7 +29,7 @@ search reset/native imports in an isolated process and fails closed on loader
 registration/reset errors. Real build/English/German starts are separate from
 these fixtures and run through `scripts/package.py --smoke`.
 
-## Phase 2
+## Dependency tests
 
 Current dependency tests cover discovery, validation, explicit selection,
 browsing/rechecks and preservation of existing binaries and legacy journals.

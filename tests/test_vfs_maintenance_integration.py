@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from test_phase5_remotes import ready
+from test_crypt_remotes_integration import ready
 
 from btclone.application.mounts import MountService
 from btclone.application.vfs_diagnostics import diagnostics, forget_directories

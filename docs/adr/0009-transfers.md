@@ -1,7 +1,6 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
-Date: 2026-10-22. Status: implemented. Use [Testing](../TESTING.md) for
-verification and [project status](../PHASE_STATUS.md) for accepted scope.
+Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
 ## Action readiness after background work — 2026-11-04
 
@@ -467,7 +466,7 @@ preview/review/history details use the same saved preference. This presentation
 setting does not revoke review authority or change execution; stored byte counters
 and precise saved bandwidth limits remain unchanged.
 
-Physical NVDA/JAWS and packaged accessibility remain separate acceptance gates.
+Test packaged accessibility separately with physical keyboard and NVDA or JAWS.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 
 Per the user clarification on 2026-10-23, transfer review/history summaries omit
@@ -524,6 +523,6 @@ can request another attempt. Successful recovery resets the episode guard.
 The worker revokes review authority and uses the existing same-source reload,
 publishing its exact ConfigView before refreshing transfer actions. Changed
 default paths, location context or protection still require existing source
-acceptance; missing/locked/unavailable states open Configuration, and missing
+confirmation. Missing/locked/unavailable states open Configuration, and missing
 rclone opens Installations. Recovery does not restart jobs, modify config bytes,
 clear caches, change credentials or bypass workload/executable/endpoint checks.

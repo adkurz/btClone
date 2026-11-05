@@ -98,7 +98,7 @@ def verify(package: Path) -> Path:
     rclone = shutil.which("rclone.exe")
     if rclone is None or not (package / "btClone.exe").is_file():
         raise ValueError("Built package and external rclone required")
-    root = ROOT / "target" / ("phase9-package-" + str(uuid4()))
+    root = ROOT / "target" / ("transfer-package-" + str(uuid4()))
     prepare_directory(root)
     evidence = []
     for mode in ConfigProtectionMode:
@@ -128,7 +128,7 @@ def verify(package: Path) -> Path:
                     case / "selected.conf",
                     ConfigSourceMode.EXPLICIT_PATH,
                     mode,
-                    "Disposable-phase9-package-unlock!"
+                    "Disposable-transfer-package-unlock!"
                     if mode == ConfigProtectionMode.ENCRYPTED
                     else None,
                 )
@@ -136,7 +136,7 @@ def verify(package: Path) -> Path:
                 src.mkdir()
                 backend.mkdir()
                 (backend / "current").mkdir()
-                payload = b"Phase 9 packaged exact bytes\x00\xff" * 100
+                payload = b"Packaged transfer exact bytes\x00\xff" * 100
                 (src / "payload.bin").write_bytes(payload)
                 remotes = RemoteService(config)
                 remotes.begin("package-target", "alias", {"remote": str(backend)})

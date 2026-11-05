@@ -25,7 +25,7 @@ def test_real_empty_bad_credentials_and_host_trust(
             None,
             source,
             mode,
-            "Phase4-connection-unlock-ä!"
+            "Remote-connection-unlock-ä!"
             if mode == ConfigProtectionMode.ENCRYPTED
             else None,
         )
@@ -36,7 +36,7 @@ def test_real_empty_bad_credentials_and_host_trust(
             monkeypatch.setenv("RCLONE_CONFIG", str(path))
         service.accept(service.inspect(path, source, root).binding)
         if mode == ConfigProtectionMode.ENCRYPTED:
-            tx.change_protection(mode, "Phase4-connection-unlock-ä!")
+            tx.change_protection(mode, "Remote-connection-unlock-ä!")
     remotes = RemoteService(service)
     if backend == "webdav":
         server = webdav()
@@ -87,7 +87,7 @@ def test_real_untrusted_https_certificate_is_rejected(configs, mode):
         None,
         ConfigSourceMode.MANAGED_PRIVATE,
         mode,
-        "Phase4-TLS-unlock-ä!" if mode == ConfigProtectionMode.ENCRYPTED else None,
+        "Remote-TLS-unlock-ä!" if mode == ConfigProtectionMode.ENCRYPTED else None,
     )
     remotes = RemoteService(service)
     with webdav(root) as fields:

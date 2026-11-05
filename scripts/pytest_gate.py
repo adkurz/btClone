@@ -68,7 +68,7 @@ PARALLEL_TESTS = {
         "test_verified_renewals_survive_restart_but_new_grants_require_reapproval",
         "test_source_and_backup_alias_changes_also_revoke_authority",
     ),
-    "tests/test_phase5_remotes.py": (
+    "tests/test_crypt_remotes_integration.py": (
         "test_crypt_nested_graph_modes_sources",
         "test_crypt_over_real_writable_webdav",
     ),
@@ -93,7 +93,7 @@ PARALLEL_TESTS = {
         "test_retained_writes_refuse_renamed_and_changed_chain_then_resume",
         "test_real_in_place_rclone_update_resumes_retained_writes",
     ),
-    "tests/test_phase7_mounts.py": (
+    "tests/test_mount_recovery_integration.py": (
         "test_owned_crash_automatic_recovery_uploads_exact_payload",
         "test_saved_recovery_after_manager_restart_requires_review_before_replay",
         "test_protection_change_blocks_open_writes_then_rebuilds_launch",
@@ -106,10 +106,10 @@ PARALLEL_TESTS = {
         "test_new_mount_refreshes_stale_binding_once_without_touching_file",
         "test_in_place_reversion_recovers_ready_view_without_regranting_authority",
     ),
-    "tests/test_phase10_vfs_integration.py": (
+    "tests/test_vfs_maintenance_integration.py": (
         "test_real_queue_cache_capability_and_metadata_safety",
     ),
-    "tests/test_phase7_outages.py": (
+    "tests/test_mount_outages_integration.py": (
         "test_live_backend_outage_never_restarts_or_discards_writes",
     ),
     "tests/test_mounts.py": (
