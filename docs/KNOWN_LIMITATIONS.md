@@ -18,10 +18,6 @@ See [Testing](TESTING.md) for local verification procedures.
   keep investigating any recurrence rather than weakening the assertions.
   The SFTP snapshot cleanup path now handles a reproduced Windows delete-pending
   directory race with bounded handle-preserving deletion retries.
-- Physical packaged keyboard/NVDA, JAWS where available, German text expansion,
-  100/150/200% scaling, high contrast, fresh Windows login, live-provider OAuth
-  and clean-machine/recovery checks need artifact-specific results. Automated
-  native tests and controlled protocol/browser peers do not establish these.
 - Privileged native symlink fixtures may skip in an unelevated session; report
   those cases as unrun. Nine such cases skipped in the 2026-11-05 full gate
   because native symlink creation returned Windows error 1314.

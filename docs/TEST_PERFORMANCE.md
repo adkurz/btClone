@@ -11,8 +11,7 @@ uv run --locked python scripts/check.py
 The default is six processes for explicitly reviewed, independent integration
 workflows. All other tests run serially after that group. No test is dropped.
 Ruff, strict mypy, policy/catalog checks, complete coverage thresholds, Bandit
-and pip-audit remain part of the full gate. Packaging and manual checks are
-still separate. Use `--workers 1` for a completely serial comparison. Worker
+and pip-audit remain part of the full gate. Package verification runs separately. Use `--workers 1` for a completely serial comparison. Worker
 counts are bounded to 1–8 and capped to the number of selected independent cases;
 a single case runs without an xdist worker. The runner never chooses the machine's
 entire CPU count. Use `--workers 3` on machines where six concurrent external

@@ -52,5 +52,4 @@ to meet a line count. Transfer argument construction leaves the process module,
 and result classification leaves the central GUI controller. Other new stages
 remain beside the state they operate on, with explicit types and docstrings.
 There is no schema, credential backend, dependency-lock or reachable UI change.
-Catalog updates refresh source references only; accessibility and physical
-screen-reader and package checks remain separate from automated evidence.
+Catalog updates refresh source references only.

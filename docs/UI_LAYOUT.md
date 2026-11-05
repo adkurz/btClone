@@ -50,8 +50,7 @@ user-controlled exit/restart. No automatic restart interrupts mounts or transfer
 Settings schema v6 adds a constrained, nonsecret appearance value, defaulting to
 System. Upgrades from v1–v5 retain a protected original database backup and all
 existing values. No rclone configuration, credential or dependency changes are
-involved. Native automated evidence and outstanding physical NVDA/JAWS,
-high-contrast, scaling and packaged checks follow [Testing](TESTING.md).
+involved. See [Testing](TESTING.md) for native and package verification.
 
 ## Separate preferences dialog (2026-10-21)
 
@@ -91,8 +90,6 @@ the language choice and returns to the invoking control. OK/Cancel/Apply use a
 standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
 Scrollable content and DPI-aware minimum sizing retain access on small windows.
 No configuration, credential, remote or mount-cache policy changes are involved.
-Manual NVDA/JAWS, scaling/high contrast and packaged checks remain separate
-from automated native tests; follow [Testing](TESTING.md).
 
 ## Remote list without repetitive notes (2026-10-17)
 
@@ -141,5 +138,3 @@ retain their specific status instead of implying a missing installation.
 Detected WinFsp reads Installed/Installiert in summaries and details. This is
 installation presence only; actual mount readiness and failures remain governed
 by the existing checks. No configuration, credential or execution policy changes.
-Physical NVDA/JAWS, scaling/high contrast and fresh packaging checks
-remain separate; follow [Testing](TESTING.md#manual-checks-and-recording-results).

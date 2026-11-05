@@ -184,9 +184,8 @@ compression against an in-memory hash inventory. Ship the license notices and
 keep the build manifest and build-environment SBOM with local evidence.
 Exclude external rclone/WinFsp and user data. Integrity hashes are not publisher
 signatures.
-Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for packaged
-NVDA/JAWS, scaling, high contrast, login and clean-machine checks. Portable
-deployment does not migrate Windows credentials.
+Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for package
+verification. Portable deployment does not migrate Windows credentials.
 
 The existing controller/module-size exceptions remain: lifecycle ownership and
 native continuation delivery stay together. New desktop, startup, login,

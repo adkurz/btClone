@@ -53,5 +53,4 @@ Existing files remain untouched.
 
 ## Verification
 
-Follow [Testing](../TESTING.md) for discovery and selection, packaged keyboard
-and NVDA checks, clean-machine setup and actual mounts.
+Follow [Testing](../TESTING.md) for discovery, selection and mount integration tests.

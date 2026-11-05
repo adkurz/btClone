@@ -466,7 +466,6 @@ preview/review/history details use the same saved preference. This presentation
 setting does not revoke review authority or change execution; stored byte counters
 and precise saved bandwidth limits remain unchanged.
 
-Test packaged accessibility separately with physical keyboard and NVDA or JAWS.
 Scheduling, unattended authorization and bidirectional sync belong to later work.
 
 Per the user clarification on 2026-10-23, transfer review/history summaries omit

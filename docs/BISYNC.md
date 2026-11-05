@@ -161,9 +161,6 @@ keeps only the existing bounded redacted diagnostics, never complete reports.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.
 
-Manual packaged NVDA/JAWS, high-contrast/scaling and live cloud-account checks
-are separate from automated/native development tests.
-
 Upstream contracts: [Bisync manual](https://rclone.org/bisync/),
 [command options](https://rclone.org/commands/rclone_bisync/),
 [selected-version defaults](https://github.com/rclone/rclone/blob/v1.75.2/cmd/bisync/cmd.go),

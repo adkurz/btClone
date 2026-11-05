@@ -150,8 +150,7 @@ require HTTPS. Plaintext token persistence is the authorized rclone-config excep
 
 Actual rclone 1.75.2 Crypt local/WebDAV content round trips and controlled OAuth
 peers are integration evidence. Controlled peers do not establish a live provider
-account's login, refresh, expiry or page accessibility. Native control/event-loop
-tests do not establish manual NVDA or JAWS behavior.
+account's login, refresh, expiry or page accessibility.
 
 API references checked against the selected version:
 [OAuth continuation and status](https://github.com/rclone/rclone/blob/v1.75.2/lib/oauthutil/oauthutil.go),

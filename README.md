@@ -136,8 +136,7 @@ Review backups before deleting them and retain their passwords for recovery.
 Retire only unused manager password generations after reviewing external copies.
 Recovery password display has a separate warning and explicit action.
 
-See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md)
-and [keyboard and screen-reader procedure](docs/TESTING.md#manual-checks-and-recording-results).
+See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md).
 
 ## Remote workflows
 
@@ -161,8 +160,7 @@ Common field labels and application guidance
 are translated; original provider help and unknown labels are identified as English.
 Step-by-step setup is available for creation and expires after ten minutes.
 Cancelling an unfinished setup preserves the live original.
-See [assistant behavior](docs/CONNECTION_ASSISTANT.md) and the refreshed
-[keyboard/screen-reader procedure](docs/TESTING.md#manual-checks-and-recording-results).
+See [assistant behavior](docs/CONNECTION_ASSISTANT.md).
 
 The Remote menu and native context menu provide real connection tests, duplicate, rename,
 definition deletion, reload and selectable redacted Details. Tests perform a
@@ -205,8 +203,7 @@ old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
 reload the current view. The Connections tab retains Add connection and Details
 buttons; reload is available through both menus and the keyboard shortcuts.
 See [design](docs/adr/0004-dynamic-remotes.md) and
-[Crypt, OAuth and dependency design](docs/adr/0005-crypt-oauth-and-dependencies.md), plus
-[new manual accessibility checks](docs/TESTING.md#manual-checks-and-recording-results).
+[Crypt, OAuth and dependency design](docs/adr/0005-crypt-oauth-and-dependencies.md).
 
 ## Verify and build
 

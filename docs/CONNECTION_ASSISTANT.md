@@ -60,7 +60,4 @@ external-change rejection and recoverable publication remain required.
 Back/Cancel never publishes the draft or skips candidate cleanup.
 
 For architecture boundaries see [dynamic remotes](adr/0004-dynamic-remotes.md)
-and [Crypt/OAuth](adr/0005-crypt-oauth-and-dependencies.md). Follow the
-[current manual procedure](TESTING.md#manual-checks-and-recording-results) for
-both languages, native protected fields, read-only names, advanced controls,
-browser authorization, cancellation, error selection and packaged focus/speech.
+and [Crypt/OAuth](adr/0005-crypt-oauth-and-dependencies.md).

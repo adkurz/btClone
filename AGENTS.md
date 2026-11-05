@@ -33,7 +33,7 @@ Use standard native wx controls, dialogs, menus, and file pickers. Do not replac
 - Every input needs a persistent label and a verified accessible name, role, state, and value. Password values must not leak through ordinary status or error announcements.
 - Provide complete keyboard navigation, predictable focus restoration, and the shortcuts defined in the product specification. `Shift+F10` and the Menu key must expose the same contextual actions as right-click. All tray actions also need a main-window alternative.
 - Keep errors selectable and actionable. Status changes must remain reviewable without stealing focus or repeatedly interrupting speech. Never rely solely on color, icons, hover, or drag-and-drop.
-- Check German text expansion, scaling, high contrast, first-run setup, and recovery dialogs. Test relevant workflows with NVDA on Windows and the packaged build; retain JAWS compatibility and record JAWS checks when available. Automated label tests do not replace manual screen-reader testing.
+- Keep first-run setup and recovery dialogs accessible. Support German text expansion, Windows display scaling, and high contrast.
 
 ## 5. Production behavior must be real
 
@@ -87,12 +87,12 @@ Development, verification and builds are performed locally through manually invo
 
 Use the repository's documented commands and locked environment. Run relevant Ruff lint/format checks, mypy, pytest, Babel/catalog validation, security checks, and integration/package tests. Do not invent script names or assume an unexecuted command passed.
 
-- For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection cases; native UI and packaged workflow tests run in English only. Retain English/German catalog, translation, fallback and locale-formatting tests; see `docs/TESTING.md`. Run the full suite with `scripts/check.py` for broad refactors or changes whose impact cannot be bounded. Quick results do not establish coverage, dependency-audit, packaging or manual test results.
+- For a bounded focused change, use `uv run --locked python scripts/check.py --quick` for development feedback and add affected integration/native files or node IDs with `--tests`. Select workflows by behavioral impact, including applicable source/protection cases; native UI and packaged workflow tests run in English only. Retain English/German catalog, translation, fallback and locale-formatting tests; see `docs/TESTING.md`. Run the full suite with `scripts/check.py` for broad refactors or changes whose impact cannot be bounded. Quick results do not establish coverage, dependency-audit or packaging results.
 
 - Add regression and negative-path tests with each functional change. Use disposable files, isolated credential namespaces, and test backends, never production configurations or cloud data. Dependency/driver installation is outside product scope; test detection/selection without modifying existing components.
 - Wording and terminology are developer decisions, not standalone test contracts. Do not add tests for pure text changes, copy paragraphs into expected values, or enforce catalog-wide word bans. Add text assertions only when they provide concrete functional, security, or accessibility value; retain technical catalog, placeholder, plural, fallback, and locale-formatting checks.
 - Cover applicable source modes and both protection modes, including direct-use preservation, external changes, missing credentials, and plaintext operation without keyring. Use real integration tests appropriate to the scope.
-- Record actual checks separately from unrun Windows, NVDA/JAWS, live-account, and packaging checks. The user decides when work or an artifact is ready.
+- Report the checks that ran and any skipped automated cases. Manual verification is the user's responsibility. The user decides when work or an artifact is ready.
 - Update `CHANGELOG.md`, relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.
 - Keep documentation focused on current development needs. Consolidate verification procedures and known issues in `docs/TESTING.md` and `docs/KNOWN_LIMITATIONS.md`; record concise results in the changelog and detailed local evidence with the tested artifact. Do not create documentation archives.
 

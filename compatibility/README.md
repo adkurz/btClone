@@ -16,9 +16,8 @@ No executable is silently replaced, updated or downgraded.
 Follow [current verification](../docs/TESTING.md) for local checks.
 Record newly tested versions with the date, source revision, operation scope,
 source/protection cases, failures/skips and artifact identity. Keep the build
-manifest, complete portable inventory, ZIP checksum and actual smoke/manual
-results. Missing live-provider, screen-reader, login, symlink or clean-machine
-results remain unrun; see [known limitations](../docs/KNOWN_LIMITATIONS.md).
+manifest, complete portable inventory, ZIP checksum and smoke-test results.
+Report skipped cases explicitly. See [known limitations](../docs/KNOWN_LIMITATIONS.md).
 
 Portable inventory verification compares hashes for every shipped file, including
 notices, SBOM and the build manifest.

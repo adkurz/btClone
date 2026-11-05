@@ -78,8 +78,7 @@ PO catalog retains translation, placeholder, plural, fallback and locale-formatt
 coverage in addition to English source/fallback checks.
 
 Do not add tests for pure wording changes or copy prose into expected values.
-Retain text assertions with functional, security or accessibility value. Native
-label checks do not replace manual keyboard or screen-reader testing.
+Retain text assertions with functional, security or accessibility value.
 
 Keep posted keyboard input scoped to owned test windows and restore modifier
 state even on failure. Wait for the actual native workflow/callback result
@@ -129,7 +128,7 @@ using exact counts. A failed test run, missing inventory or stale coverage repor
 cannot establish current coverage. The runner verifies that all selected tests
 completed and writes evidence under `target/checks/<id>/`; see
 [test-run evidence](TEST_PERFORMANCE.md#complete-selection-and-current-coverage).
-Run packaging and manual checks separately.
+Run package verification separately.
 
 ## Catalog workflow
 
@@ -208,74 +207,8 @@ have been removed. Old caches/evidence remain untouched; `BTCLONE_REVIEW_DIR`
 is no longer used. Installer/UAC/driver-maintenance procedures are outside current product scope. Current detection, selection and
 real mounts still need evidence.
 
-## Manual checks and recording results
+## Recording results
 
-Use the package you want to test with disposable files/configurations and isolated
-credential references. Record commands, source revision, ZIP hash, Windows/tool
-versions, language, source/protection pair, reader/version, scaling/contrast,
-expected and observed results, failures, skips and evidence locations.
-
-Repeat workflows in English and German with physical keyboard/NVDA, JAWS where
-available, 100/150/200% scaling and high contrast. Check persistent labels,
-names/roles/states/values, visible focus, German expansion, selectable errors and
-focus restoration. Passwords must stay masked in ordinary speech, status and logs.
-Right-click, Shift+F10, Menu key and main menus must expose equivalent actions;
-tray actions need a main-window alternative. Background work must preserve focus
-and leave results reviewable without repeated speech.
-
-1. **Startup, dependencies and preferences:** test missing/invalid/saved rclone,
-   multiple candidates, Browse cancellation, explicit selection, restart and
-   Check again after external setup. Never switch a missing saved executable
-   silently. Missing WinFsp blocks mounts only. Check second-instance activation,
-   Preferences page/Tab/arrow navigation, shortcut recording, OK/Apply/Cancel,
-   failed-save drafts, language/appearance restart and English catalog recovery.
-2. **Configuration and recovery:** test all three sources and both protection
-   modes; plaintext with unavailable vault, encrypted restart/fresh same-user
-   login, missing credentials and consent cancellation. Check active-path copy/
-   open-folder without editing, default-context changes, external reload,
-   source UUID isolation, backup/export/restore, rotation/conversion, interrupted
-   transactions and explicitly revealed recovery passwords. Preserve newer or
-   unknown bytes, retained password generations and external files.
-3. **Remotes, Crypt and OAuth:** exercise add/edit/review/Save, Back/Cancel,
-   advanced-field visibility, native dropdowns/custom values, read-only-name
-   focus, saved masks/hidden tokens, explicit removal/reversal and stale draft
-   rejection. Test local/WebDAV/SFTP/FTP errors, TLS/SSH trust, selectable
-   connection results and no dialog replay on reload. Check dependent rename/
-   delete guards, Crypt key-loss warnings and actual test-account browser
-   authorization/refresh without recording secrets. Controlled peers do not
-   establish provider-page accessibility or live token renewal.
-4. **Mounts and desktop lifetime:** verify actual drive/folder read/write,
-   readiness, occupied letters, unavailable counters, open-writer stop refusal,
-   pending-upload recovery, saved automatic-recovery preference and reviewed
-   resume after restart. Preserve caches; never adopt unknown processes. Check
-   tray/main-window parity, shortcut activation, quiet notifications and safe
-   Exit. Use a fresh Windows login and later login/reboot to verify startup,
-   exact saved authority and no same-logon replay; restarting alone is insufficient.
-5. **Transfers, Bisync and schedules:** use disposable COPY/MOVE/SYNC/Bisync
-   destinations, destructive previews, filters/deletion limits, changing files,
-   cancellation and selectable history. Check concurrent-mount consent and
-   unknown progress. For exact saved-profile automatic consent, observe COPY
-   overwrites, MOVE removals and SYNC deletions without another review; without
-   consent require review. Modal dialogs defer dispatch. Missing/changed
-   profile/source/credential pauses instead of retargeting; disabling survives
-   restart. Interrupted work is not replayed automatically. Exercise interval,
-   daily/DST, successful-transfer and login triggers, deduplication, quiet mode
-   and history. Bisync initialization/resync needs explicit review and preserves
-   baseline/state. With a real pending/failed/unknown VFS queue, block metadata
-   forgetting; after fresh clear evidence and closed-writer consent, forget only
-   metadata and verify cached/remote contents survive.
-6. **Clean machine and portable upgrade:** test missing/externally installed
-   dependencies without installer/elevation actions, fresh-user encrypted
-   recovery and plaintext without vault access. Extract beside the old deployment
-   and preserve bindings, profiles, migration backups, credentials and retained
-   caches. Explicitly update login registration after moving. Keep old deployment
-   and consistent backups for rollback. Do not overwrite newer config/cloud
-   state. Check the extracted application and notices and compare the ZIP hash
-   with the local package evidence.
-   Check the local build manifest and SBOM for the package.
-
-Keep actual automated results separate from package, live-account, physical
-screen-reader, login and clean-machine outcomes. See [known limitations](KNOWN_LIMITATIONS.md)
-for known issues. Record concise new results in `CHANGELOG.md`
-and retain detailed machine evidence with the tested artifact under `target/`
-or its build output.
+Record concise automated results and skips in `CHANGELOG.md`. Retain detailed
+machine evidence with the tested artifact under `target/` or its build output.
+See [known limitations](KNOWN_LIMITATIONS.md) for known issues.

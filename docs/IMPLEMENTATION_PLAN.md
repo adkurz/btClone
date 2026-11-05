@@ -19,9 +19,8 @@ include every `resources/locale/*/LC_MESSAGES/btclone.po` in addition to English
 source/fallback checks. New catalogs require no test-language list changes;
 plural validation follows each locale's Babel rule.
 
-**Primary platform:** Windows 11 x64. The manual test baseline is Windows 11 24H2 or newer.
+**Primary platform:** Windows 11 x64.
 **GUI:** Python and wxPython with native controls.
-**Assistive technology:** NVDA is the primary test target. JAWS compatibility is required.
 
 ## 1. Product definition and hard requirements
 
@@ -31,7 +30,7 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 
 1. **Python and wxPython only for the main desktop application.** Do not use .NET, WinForms, WinUI, Electron, browser-based UI frameworks, or custom-drawn primary controls.
 2. **Native Windows UI.** Use standard wx controls, dialogs, menu bars, context menus, keyboard accelerators, and system-tray integration. Favor a reliable Windows accessibility tree over visual novelty.
-3. **Keyboard and screen-reader access.** Every shipped workflow must be executable with the keyboard and NVDA, including security prompts, failures, first-run setup, settings, and recovery.
+3. **Keyboard and screen-reader access.** Every shipped workflow must be executable with the keyboard and a screen reader, including security prompts, failures, first-run setup, settings, and recovery.
 4. **Both unencrypted and encrypted rclone configurations.** Existing files must be usable in place, with rclone itself resolving the default source. A private application copy is optional, never a prerequisite. Recommend encryption for newly created configs without requiring it; preserve existing protection and passwords unless an explicit change is chosen. Neither source nor protection choice may remove remote-management, mounting, automount, or transfer features. Both modes also support creating and managing `crypt` remotes.
 5. **Windows Credential Manager through Python `keyring` for config-unlock passwords.** Use the explicitly selected current-user Windows backend when an encrypted config or encrypted backup requires a saved unlock password. An unencrypted active config has no unlock password or active credential reference and must work without credential-store access. Do not implement direct DPAPI, application-managed password blobs, or fallback credential stores. See Section 6.
 6. **No secrets in logs, manager settings/SQLite, command-line arguments, diagnostics, or crash reports.** The deliberately selected unencrypted `rclone.conf` and explicitly authorized same-mode backup/export/transaction files are narrowly defined exceptions for rclone-managed backend settings, not a general plaintext credential store. Apply Section 6's path, permission, warning, and cleanup rules. Never store a config-unlock password in these files.
@@ -55,12 +54,11 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 - Dependency detection and executable validation do not establish mounting readiness; a queued request is not a completed operation; a closed local file is not proof of a completed cloud upload.
 - A cancellation request is not confirmed cancellation. Show `Cancelling` while waiting, then the actual terminal result. Failed or uncertain cleanup must remain visible.
 - State presented in the UI must come from the same typed operation state used by services and diagnostics. Include a timestamp when a status is stale. Unknown, failed, incomplete, and unverified are legitimate states.
-- Tests with fake dependencies prove orchestration, not real integration. Verify workflows with real end-to-end scenarios appropriate to their scope. Missing Windows, WinFsp, credentials, or screen-reader access must be reported as **not run**, never converted into a passed test.
+- Tests with fake dependencies prove orchestration, not real integration. Verify workflows with real end-to-end scenarios appropriate to their scope. Missing Windows, WinFsp, or credentials must be reported as **not run**, never converted into a passed test.
 
 ### Target and non-goals
 
 - Primary runtime: a regular, **unelevated** Windows 11 x64 user session.
-- Manual test environment: Windows 11 24H2 or newer, NVDA, Explorer, and supported WinFsp.
 - Windows 10, Windows on ARM, and non-Windows platforms are outside the platform scope. Avoid arbitrary assumptions that make future support impossible.
 - Do **not** build a Windows Cloud Files API sync engine, Explorer overlay handler, or full two-pane file manager within the current scope.
 - Do **not** claim that the rclone VFS cache is a dependable offline-files engine.
@@ -103,9 +101,7 @@ its hooks in `uv.lock`; use its prebuilt Windows x64 bootloader without compiler
 downloads, UPX or elevation. Build into a fresh destination, preserve failed
 artifacts, and verify runtime resources, external-payload exclusion and actual
 English/German launches before reporting success. A missing resource, failed
-build or smoke run blocks delivery; a successful build does not establish manual
-accessibility or clean-machine testing. Also verify the
-real packaged no-GUI password helper and Windows credential backend.
+build or smoke run blocks delivery. Also verify the real packaged no-GUI password helper and Windows credential backend.
 
 Discovery order and behavior:
 
@@ -181,7 +177,7 @@ uv run pybabel compile -D btclone -d src/btclone/resources/locale --statistics
 
 Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** Local catalog validation rejects missing or fuzzy German translations for application-owned strings; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
 
-Check English and German UI behavior, catalog validity, text expansion, focus and accessibility for changed controls. Verify that the packaged application contains and loads the German catalog.
+Run catalog and locale checks for English and German. Check focus and accessible labels through the native UI tests. Verify that the packaged application contains and loads the German catalog.
 
 ## 3. Functional feature matrix
 
@@ -235,7 +231,7 @@ Check English and German UI behavior, catalog validity, text expansion, focus an
 - Closing the window minimizes/hides to tray by user preference; **Exit application** is a separate, explicit command. Define what happens to mounts and warn if operations may be interrupted.
 - Persistent app/mount settings (not plaintext Rclone secrets), user-friendly errors, sanitized rolling logs and reviewable diagnostics.
 - Single-instance UI behavior; opening a second instance activates the existing UI rather than independently writing the same configuration.
-- Native keyboard navigation, complete English/German application-owned UI text via Babel/gettext, and a full manual NVDA test in both languages.
+- Native keyboard navigation and complete English/German application-owned UI text via Babel/gettext.
 
 ### Transfers and automation
 
@@ -315,13 +311,13 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 
 ## 5. Accessibility specification
 
-**Test with NVDA on Windows using keyboard alone**, initially at system-recommended scaling and later at high DPI. Perform a smaller JAWS smoke pass where available. The app must remain useful with high contrast, dark/light themes, and without interpreting colors or icons.
+The app must remain useful with high contrast, dark/light themes, and without interpreting colors or icons.
 
 ### Controls and accessible properties
 
 1. Every input has a persistent **visible label**; use native wx control relationships and programmatic names where needed. Do not rely on placeholder text or tooltips as labels.
 2. Custom/compound controls require verified accessible **name, role, state, value, and focus**, or must be replaced with native alternatives. `wx.Accessible`/MSAA is a fallback for Windows-specific problems, not a reason to build custom controls indiscriminately.
-3. Screen-reader output must identify a row as a unique entity, with its current status and important columns. Test selected/unselected and multi-selection announcements.
+3. Screen-reader output must identify a row as a unique entity, with its current status and important columns. It must convey selection state and changes to multi-selection.
 4. Keyboard Tab navigation follows visual/logical order; focus is visible and restored to the launching control after a dialog closes or an item is removed.
 5. Status updates should be reflected in persistent text/list state. Avoid unsolicited focus changes, modal progress dialogs, or excessive screen-reader speech for every progress percentage.
 6. Critical background changes appear in a **reviewable Activity log** and, when necessary, a **small number of deliberate notifications**. Only interrupt speech for user-action-required errors.
@@ -330,26 +326,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 9. Any verification/conflict/warning dialog offers clear, default-safe actions; destructive actions are never the default button.
 10. No controls that function only on hover, drag-and-drop, color, pointer gestures, or invisible toolbars.
 11. Preserve text size under Windows display scaling and make dialogs resizable if content is substantial; no clipped labels.
-12. The portable app's first-run experience and dependency detection and selection flows must meet the same keyboard and NVDA expectations.
-
-### Manual NVDA checks
-
-- Start application without the mouse; NVDA identifies the main window and active tab.
-- Select the rclone-discovered existing configuration without importing it, hear/copy the actual path and source, open a manually selected file, reload an external edit, and handle a missing/changed/read-only source entirely by keyboard. Test encrypted and unencrypted files, source switching, and default-location changes at login in English/German. Do not speak secret fields when describing a source.
-- Navigate every main list with arrows, Home/End, and Tab; NVDA reads remote/mount names, status, relevant columns, and selection changes.
-- Create a WebDAV remote with keyboard only, including credentials and connection test; verify no secrets are spoken outside password entry.
-- Create an SFTP remote with SSH options and an FTP remote; backend-specific dynamic dialogs remain fully accessible.
-- Create a `crypt` remote referencing another remote; edit it and hear clear warnings when changing crypt settings.
-- Create and import an unencrypted config, acknowledge its protection warning, and exercise save/restart/backup/restore without a config password prompt or credential-store requirement. Test encrypted unlock, bad password, missing/deleted credential, unavailable backend, recovery/re-registration, and fresh-login autounlock. Enable/disable configuration encryption and verify clear confirmation, failure rollback, and actual resulting state. Run these checks in English/German without speaking secrets in ordinary status announcements.
-- Add/start/stop a mount from the keyboard, switch between disk/network modes, and inspect status and errors.
-- Open the same contextual commands through both right-click (tester can use pointer) and `Shift+F10`/Menu key; focus remains predictable.
-- Produce a failed mount; review and copy error details entirely with the keyboard.
-- Let a background status update happen while typing in another field; typing focus and cursor do not move.
-- Minimize to tray and restore using **keyboard-accessible** UI, not solely a tray-icon mouse interaction.
-- Change UI scaling (100%, 150%, 200%) and high contrast; all important text remains available.
-- Record NVDA speech, focus behavior and accessibility failures with the test results.
-
-Use the packaged binary for manual accessibility checks. Include dependency selection, file-picker cancellation, missing or invalid executables, both UI languages, locale restart, and missing or corrupt catalog recovery.
+12. The portable app's first-run experience and dependency detection and selection flows must meet the same keyboard and screen-reader requirements.
 
 ## 6. Secure configuration and Windows Credential Manager design
 
@@ -694,11 +671,11 @@ Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 
 **Unit tests — fast and deterministic:** validation, backend metadata, dependency graphs, mountpoint collisions, retry/backoff, mode-aware launch planning, protection/runtime-state separation, conversion transactions, backup-to-mode/password mapping, no-credential plaintext paths, redaction, filters, scheduler rules, dependency detection/selection, truthful progress, locale resolution, and error mapping. Use mocks/fakes of rclone/Win32 APIs **only in the test harness**; label this layer accurately.
 
-**Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type/persistence/fresh-login access with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
+**Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type and persistence with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
 
 **Security tests:** scan logs/SQLite/arguments/environments/diagnostics and generated files for secrets; permit only exact authorized plaintext config/backup/export/transaction artifacts, validating recorded mode, contents, and cleanup. Verify restrictive ACLs for new application-owned sensitive artifacts and accurate permission assessment/consent for existing external files; opening a source must not silently rewrite its ACLs. Do not exempt entire directories or disable leak checks for plaintext mode. Exercise unknown/corrupt/locked config classification, protection mismatches, no automatic downgrades, missing/deleted/invalid credential references, unexpected backend/environment overrides, credential read/write/delete failures, wrong-user access, interrupted rotation/conversion/rebinding, backup credential retention, and conflict-aware rollback. Keep existing hostile name/path/JSON, RC authentication/loopback, command injection, executable identity/path discovery, selection and dependency audit coverage. Developer fixture download/hash/archive checks remain separate from product behavior. Encrypted-mode operations must not create unapproved decrypted snapshots.
 
-**Accessibility tests:** automated assertions for assigned labels and shortcut bindings wherever possible, plus the **manual NVDA script** in Section 5. Record speech/focus failures as reproducible tickets, with environment/version metadata. JAWS validation when available.
+**Accessibility tests:** automated assertions for assigned labels and shortcut bindings wherever possible.
 
 **Localization and packaging tests:** English fallback; German selection on German and non-German Windows; system language resolution; persistence across restart; named placeholders and plural forms; extraction drift; no fuzzy/untranslated active application messages; locale-independent rclone arguments and JSON; translated accessible names; high-DPI German label expansion; packaged MO resource lookup; corrupt-catalog recovery; packaged Windows `keyring` backend/bindings and real helper retrieval; and build assertions excluding rclone/WinFsp payloads and test fixtures.
 
@@ -712,11 +689,11 @@ Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 
 - Target **85%+ line coverage overall and 95%+ for security-sensitive/domain modules** (coverage is a metric, not a license for meaningless tests).
 - All protection-mode/conversion/Windows-Credential-Manager/`keyring`/password-helper behavior requires negative-path tests: backend/storage/deletion failures, classification ambiguity, interrupted changes, no-credential plaintext operation, and recovery without silent protection changes.
-- No unhandled exceptions during the manual accessibility workflows and main mount lifecycle.
+- No unhandled exceptions during the main mount lifecycle.
 - Document and deliberately triage medium/low risk issues; never mislabel a known data-loss bug as a minor defect.
 - Development, verification and builds are performed locally through manually invoked documented commands; no hosted automation is required. Local Windows x64 build evidence includes the build manifest, SBOM, ZIP checksum, exact Python dependency versions, the external-dependency test versions and actual smoke-test results. Record the external rclone/WinFsp versions used in tests, **not a bundled rclone hash**. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
 - All newly shipped application-owned strings have reviewed German translations, valid placeholders/plurals, and passing catalog/build checks. A deliberately untranslated upstream metadata fallback is documented separately and must not conceal untranslated application UI.
-- Never relabel a skipped environment-dependent integration/manual test as passed. A test with a missing prerequisite verifies the correct blocked state; it does not prove the corresponding success path.
+- Never relabel a skipped environment-dependent integration test as passed. A test with a missing prerequisite verifies the correct blocked state; it does not prove the corresponding success path.
 
 ## 11. UX safety and error taxonomy
 
@@ -745,7 +722,7 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 - The complete Babel/gettext foundation: source extraction, German catalog, translation service before UI creation, language preference, explicit restart-to-apply behavior, catalog validation, and resource lookup.
 - A PyInstaller onedir build and smoke command that opens the native screens and includes German resources but no rclone/WinFsp payload.
 
-**Verification:** with and without an installed rclone, the application reports the real state and remains responsive; a chosen valid executable and language preference survive restart; a wrong/nonexistent executable produces a real failure; installed WinFsp is not inferred from a canned result; both language catalogs actually load. Run a keyboard/NVDA smoke test on the new screens and packaged artifact when Windows/NVDA is available.
+**Verification:** with and without an installed rclone, the application reports the real state and remains responsive; a chosen valid executable and language preference survive restart; a wrong/nonexistent executable produces a real failure; installed WinFsp is not inferred from a canned result; both language catalogs actually load.
 
 ### Dependency detection and selection
 
@@ -773,14 +750,14 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 - The minimal real authenticated loopback RC controller for secure import/read/write in both modes, with JSON validation, output redaction, timeouts, cleanup, and no unauthenticated fallback. Verify empty-config initialization and failed operations before building the complete dialogs.
 - Mode-preserving automatic backups, user exports, verified restore, and recovery instructions. Plaintext backups need no config-unlock password; encrypted backups track the required credential generation. Handle missing/deleted/wrong credentials without changing protection. Optional password recovery/re-registration remains scoped to encrypted material.
 - Real `Enable configuration encryption` / `Remove configuration encryption` actions with confirmation, source-mode backup, private candidate, safe writer coordination, actual target-mode/field validation, commit/rollback journal, and cancellation/crash recovery as specified in Section 6. Do not change crypt secrets, lose tokens, delete needed old backup passwords, or leak a decrypted copy when rotating an encrypted password.
-- Source and PyInstaller tests for both paths, including spaces/Unicode, lazy backend availability, no-GUI encrypted helper access, process restart/fresh login, and no-secret diagnostics. No rclone/WinFsp bundling. Credential tests create and clean only their own entries.
+- Source and PyInstaller tests for both paths, including spaces/Unicode, lazy backend availability, no-GUI encrypted helper access, process restart, and no-secret diagnostics. No rclone/WinFsp bundling. Credential tests create and clean only their own entries.
 
 **Verification:**
 
 1. With a real existing plaintext config outside application data, rclone-led discovery → consent → load → exit/restart → load works without copying, changing source bytes on opening, or calling keyring/helper. After explicit edits, confirm that rclone reloads the changes from that same original path; prove backup/restore. Also test direct picker use and the retained optional private create/import path with an unavailable credential store.
-2. The equivalent existing encrypted path uses the original file/password through real Windows keyring and source/packaged helpers, without automatic rotation/relocation. Include fresh-login retrieval, credential persistence, missing/wrong/deleted entries and failed store/read/delete. Retain encrypted private create/import tests. Discovery alone does not request the password; use/validation does. All states are truthful and accessible.
+2. The equivalent existing encrypted path uses the original file/password through real Windows keyring and source/packaged helpers, without automatic rotation/relocation. Include credential persistence, missing/wrong/deleted entries and failed store/read/delete. Retain encrypted private create/import tests. Discovery alone does not request the password; use/validation does. All states are truthful and accessible.
 3. Plaintext → encrypted → plaintext preserves definitions, crypt settings, and backend credentials. Test failed conversion, permission/full-disk/conflict/cancel/crash paths, metadata/file reconciliation, retained encrypted-backup passwords, and restore across modes with explicit downgrade confirmation. Never treat a changed UI label as completion.
-4. Negative detection tests do not confuse locked/corrupt/unreadable/missing configs with plaintext. Leak scans find no secrets outside exact authorized plaintext artifacts; those files have verified permissions and cleanup/retention records. Plaintext mode does not relax RC authentication or logging protections. Report real keyboard/NVDA and both-language checks, and list unavailable Windows tests as unrun.
+4. Negative detection tests do not confuse locked/corrupt/unreadable/missing configs with plaintext. Leak scans find no secrets outside exact authorized plaintext artifacts; those files have verified permissions and cleanup/retention records. Plaintext mode does not relax RC authentication or logging protections.
 5. Complete the Section 10 discovery/source matrix with real CLI evidence, including `RCLONE_CONFIG`, portable/default/manual paths, absent/read-only sources, an external edit and reload, a conflicting write, changed default resolution, same-name remote isolation, and legacy private-config migration. Prove source switching never redirects workloads silently and does not delete external files or required old credentials.
 
 Support one active configuration at a time.
@@ -822,9 +799,7 @@ Report unsupported setup flows without fabricating a remote or authorization res
 - Complete the provider-driven multi-step/OAuth flow using documented mechanisms, real browser authorization and reauthorization, cancellation/timeouts, and token-safe diagnostics. Do not claim provider login pages are accessible solely because the native app is accessible; record provider-specific limitations.
 - Cover crypt edits, clone/rename/delete, credential preservation, backend extensions, and shared-file concurrent changes **in both config protection modes**, with in-place source bindings as well as private configs. Do not require config encryption merely to create/use crypt. Tests verify unrelated fresh tokens/fields survive failures, config protection is preserved during token refresh, and plaintext mode does not access the config-unlock store.
 
-**Verification:** crypt over at least two fixture backends, including WebDAV, writes encrypted remote content and reads it back through rclone. Run crypt configuration/read-write regression in both config protection modes; converting config protection does not change keys or existing content. Wrong secrets fail, unsafe edits warn, and dependency changes preserve references or block safely. Real OAuth test-account flows complete/cancel/expire/reauthorize; token persistence preserves protection. Store no test tokens in the repository. Record keyboard and NVDA test results.
-
-Record live provider test results separately from mocked callbacks.
+**Verification:** crypt over at least two fixture backends, including WebDAV, writes encrypted remote content and reads it back through rclone. Run crypt configuration/read-write regression in both config protection modes; converting config protection does not change keys or existing content. Wrong secrets fail, unsafe edits warn, and dependency changes preserve references or block safely. OAuth integration tests cover completion, cancellation, expiry and reauthorization. Token persistence preserves protection. Store no test tokens in the repository.
 
 ### Real mounts, VFS settings, and safe unmounting
 
@@ -915,9 +890,9 @@ shutdown, tray and pending-write safety.
 - Hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
 - PyInstaller onedir portable packaging, migration/recovery validation, local build evidence, license notices, and clean-machine setup preparation. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
-- Regression checks and NVDA testing on the packaged app in English and German; JAWS smoke where available; scaling/high-contrast checks; dependency-selection accessibility; documented known limitations and rollback/recovery guidance.
+- Automated package regression checks, accessible dependency selection, and documented known limitations and rollback/recovery guidance.
 
-**Verification:** clean Windows with neither dependency, existing-dependency machines, external setup followed by rechecking and file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable.
+**Verification:** missing and available dependency states, rechecking after dependency changes, file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable.
 
 ### Real transfers, previews, and destructive-operation safety
 
@@ -1013,7 +988,7 @@ shutdown, tray and pending-write safety.
   delayed mount visibility. Recheck at execution; preserve configuration mutation,
   single-transfer, endpoint and new-mount/recovery guards.
 
-**Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. Keyboard/NVDA exposes genuine progress without excessive speech; German/package checks cover new UI.
+**Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. The UI exposes genuine progress to keyboard and screen-reader users without excessive announcements. Catalog and package checks cover new UI.
 
 Keep the total unknown when the backend cannot report it.
 
@@ -1042,16 +1017,16 @@ Keep the total unknown when the backend cannot report it.
   guards. Dismissal preserves readable preview/history data and never starts a job.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references, and existing entries; they do not force a private copy or redirect an old private configuration to a new default. Retain passwords still needed by configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries.
-- Generate the portable onedir ZIP with a build manifest, ZIP checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source, package and manual checks.
+- Generate the portable onedir ZIP with a build manifest, ZIP checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
 
-**Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections, missing/invalid/changed-dependency recovery, and English and German NVDA workflows on the portable build.
+**Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections and missing/invalid/changed-dependency recovery.
 
 ## 13. Decisions, defaults, and integration checks
 
 | Topic | Decision / required proof |
 |---|---|
 | Main GUI | Native wxPython, never embedded web UI |
-| wxPython baseline | 4.3.2 as requested on 2026-10-15; pin the exact release and verify NVDA/packaging |
+| wxPython baseline | 4.3.2 as requested on 2026-10-15; pin the exact release and verify native UI and packaging |
 | Rclone version | Use an existing compatible external binary; record tested API baselines, not a bundled pin; no implicit update |
 | Configuration file | One active `ConfigBinding`; default discovered by rclone and used in place, explicit file used in place, or optional private setup/import. Both protection modes supported; no mandatory copy |
 | Default discovery | Selected executable + `rclone config file`, no manager `--config` during discovery; preserve supported location inputs including exact `RCLONE_CONFIG`; validate the result, no guessed search order |
@@ -1083,7 +1058,7 @@ Keep the total unknown when the backend cannot report it.
 **Integration checks**
 
 1. Verify wxPython 4.3.2 with CPython 3.15 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Include tray interactions.
-2. Verify actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, fresh-login access, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
+2. Verify actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
 3. Verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
 4. Verify authenticated RC `config/create`/`config/update`/`config/password` and crypt continuations in both config modes. Secret-bearing input belongs in protected JSON/process memory, not CLI arguments, ordinary stdout/logs, or diagnostics. Persistence is limited to the chosen rclone config and authorized mode-aware files; the helper's private password pipe is the encrypted-only exception. Test config protection preservation during backend token refresh.
 5. Verify authenticated per-mount RC with htpasswd and dynamic ports against the selected compatible external rclone version; provide a controlled no-RC mode if support is missing.
@@ -1093,7 +1068,7 @@ Keep the total unknown when the backend cannot report it.
 9. Verify discovery and operation with multiple external rclone versions, an invalid explicit path, a replaced executable, and no global PATH change. Record a proven minimum API baseline instead of inventing one.
 10. Verify Babel extraction/update/compile and the additional validation script catch untranslated/fuzzy application strings, broken placeholders, plural mistakes, missing package resources, and locale-dependent command serialization.
 
-If testing disproves an assumption, update the relevant architecture decision and preserve the underlying product requirement. Record observed results and checks that were not run separately.
+If testing disproves an assumption, update the relevant architecture decision and preserve the underlying product requirement. Record automated results and skipped cases separately.
 
 ## 14. References
 
@@ -1133,4 +1108,4 @@ If testing disproves an assumption, update the relevant architecture decision an
 - Windows 11 Explorer extension API for a possible Explorer integration: <https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/integrate-packaged-app-with-file-explorer>
 - wxPython release history: <https://www.wxpython.org/pages/changes/>
 
-**Final rule:** Deliver a real native Windows application, not a convincing simulation. It must be practical with NVDA, work in English and German, use separately installed dependencies, and use existing rclone configurations in place with rclone-led default discovery and optional encryption. Private copies remain a choice, not a requirement. Changed paths, shared-file edits, network errors, crashed processes, invalid backends, missing dependencies, or lost credentials must not silently switch source/protection, corrupt configuration, lose pending files, invent success, or cause uncontrolled background behavior.
+**Final rule:** Deliver a real native Windows application, not a convincing simulation. It must be accessible with the keyboard and a screen reader, work in English and German, use separately installed dependencies, and use existing rclone configurations in place with rclone-led default discovery and optional encryption. Private copies remain a choice, not a requirement. Changed paths, shared-file edits, network errors, crashed processes, invalid backends, missing dependencies, or lost credentials must not silently switch source/protection, corrupt configuration, lose pending files, invent success, or cause uncontrolled background behavior.

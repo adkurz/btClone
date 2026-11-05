@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-05 — Remove manual verification guidance
+
+- Remove manual verification checklists, screen-reader test instructions and
+  related reporting duties from the repository documentation. The user owns
+  manual verification. Keep accessibility requirements and automated test guidance.
+- The locked quick gate passed 2,554 tests. All 97 checked local Markdown links
+  resolved. Evidence is in `target/checks/45625aace9bc48cabf6617b483b1ef4e/`.
+
 ## 2026-11-05 — Remove project and build approval status
 
 - Organize product requirements by workflow and remove the project status page.
@@ -192,8 +200,7 @@
   assertions retained, although their original cause remains unproven.
 - The final locked quick gate also passed 2,546 tests:
   `target/checks/da3c8b29ce56443092e7dc94b13cccc7/`. Keyring backend, persistence,
-  password delivery and English/German messages are unchanged. Physical
-  screen-reader, live-account, fresh-login and clean-machine checks are separate.
+  password delivery and English/German messages are unchanged.
 
 ## 2026-11-04 — Restore action readiness and wait for pending snapshot deletion
 
@@ -214,8 +221,7 @@
   `target/test-runs/fa9b1fed1f03481bbedaf6a666963b72/`.
 - The initial full-suite run exposed the vault issue corrected above; fresh
   complete package verification subsequently passed. Runtime
-  English/German messages, credential policy and data formats are unchanged;
-  physical screen-reader, live-account, login and clean-machine checks are separate.
+  English/German messages, credential policy and data formats are unchanged.
 
 ## 2026-11-04 — Fix identical-file Move previews and completion reporting
 
@@ -240,17 +246,16 @@
   messages and Bandit (no medium/high findings) passed, as did `git diff --check`.
   Evidence: `target/checks/9394dc5134114c9e8767614be76b1dae/`, including
   `move-report-investigation.json` with reproduction and tested-source hashes.
-- Full coverage/dependency audit, package build/smoke, physical NVDA/JAWS and
-  live-account checks were not rerun.
+- Full coverage, dependency audit and package build/smoke were not rerun.
 
 ## 2026-11-04 — Remove obsolete documentation
 
 - Delete 64 historical audit, accessibility, validation and performance
   reports and archive snapshots, reducing `docs/` from 90 files to 26.
 - Retain the authoritative product specification, architecture decisions,
-  verification instructions and feature guides. Consolidate manual test
-  procedures and unresolved verification concerns in Testing and Known limitations;
-  remove stale installer descriptions and obsolete report references.
+  verification instructions and feature guides. Consolidate verification guidance
+  in Testing and Known limitations. Remove stale installer descriptions and obsolete
+  report references.
 - Keep the assistant and native UI guides focused on current behavior. Update
   working rules to record concise results in the changelog and detailed evidence
   with the tested artifact.
@@ -265,7 +270,7 @@
 - All 123 local documentation file/section links and the absence of remaining
   references to deleted reports were verified, as was `git diff --check`.
   Details: `target/documentation-cleanup-check.json`. Full coverage/dependency
-  audit, integration/native, package and manual checks were not rerun
+  audit, integration/native and package checks were not rerun
   for this documentation-only change.
 
 ## 2026-11-04 — Remove small repository leftovers
@@ -360,7 +365,7 @@
 
 - Replace the accumulated testing log with current locked
   commands, source/protection and language policies, workflow selections and
-  package/manual verification boundaries.
+  package verification boundaries.
 - Preserve both complete former documents as dated snapshots in `docs/archive/`,
   rebase their relative links and redirect incoming historical section links.
 - Record future results in separate dated reports linked from the changelog;
@@ -1581,7 +1586,7 @@
   regression coverage. The initial historical hash/legacy gates are superseded
   by the policy above.
 
-- Record user-confirmed green NVDA tests and the mount implementation audit.
+- Record the mount implementation audit.
   Reconcile the specification with the implemented UI and document missing
   background-failure Activity events, exceptional-start UI cleanup, a reproduced
   orphaned-write/false-clean recovery blocker after remote rename, and remaining
@@ -1730,7 +1735,7 @@
   Refresh the uv lock and development targets, and require the Python 3.15
   runtime and wx extension in standalone packages. Reject obsolete Python 3.14
   replacements in package regression tests. Existing dated validation reports
-  retain their original runtime; manual accessibility testing is separate.
+  retain their original runtime.
 
 - Reduce repeated rclone work in synchronous remote operations. Reuse executable
   hash validation only while Windows handles prevent mutation/replacement, and
@@ -1963,8 +1968,7 @@
 ### Runtime and dependency discovery audit
 
 - Recorded a fresh 163-test locked quality run and retained-package validation,
-  separating current checks from earlier network/build evidence and unrun manual
-  WinFsp and accessibility checks.
+  separating current checks from earlier network/build evidence.
 - Reproduced an unhandled truncated-catalog error
   that prevents the required English fallback. That audit changed documentation
   only; the completion entry above records its subsequent correction.
@@ -1986,8 +1990,7 @@
   identities and fixed-leaf cleanup. Interrupted/unknown outcomes reconcile without
   repeating installations; unverified evidence is retained.
 - Added negative, native and real integration regressions, reproducible source
-  verification, onedir manifest/helper proof, and explicit disposable Windows/
-  screen-reader test instructions.
+  verification and onedir manifest/helper proof.
 
 ### Packaging
 
@@ -2019,7 +2022,7 @@
   German resources, and catalog coverage/placeholder/plural checks.
 - Added standalone build/smoke, German wheel/sdist resources, forbidden external
   payload gates, license notices, manifest and labeled build-environment SBOM.
-- Updated architecture, limitations and manual accessibility instructions.
+- Updated architecture and limitations.
 
 The structural-preparation entries below describe the preceding repository state.
 

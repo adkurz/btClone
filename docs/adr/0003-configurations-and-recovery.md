@@ -190,14 +190,13 @@ runtime bindings. It exceeds 400 logical lines to keep resource ownership and
 concurrency boundaries together. Configuration controllers and services are split
 into focused modules.
 
-Follow [Testing](../TESTING.md) for current commands and manual checks. Record fresh-login, packaged NVDA/JAWS, clean-machine and native
-link results separately from automated tests.
+Follow [Testing](../TESTING.md) for current commands and report skipped native link cases.
 
 The local security coverage gate measures all production Python files, including
 unimported namespace adapters, and requires 95% per domain/service/adapter/helper
 module and 85% overall. Native ABI fault fixtures assert ownership, redaction and
 durable recovery rather than weakening failure checks. Coverage does not
-replace manual and native testing.
+replace native testing.
 
 Primary references: [rclone config file](https://rclone.org/commands/rclone_config_file/),
 [versioned config RC source](https://github.com/rclone/rclone/blob/v1.75.1/fs/config/rc.go),

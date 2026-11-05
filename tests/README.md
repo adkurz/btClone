@@ -6,8 +6,7 @@ Run `uv run --locked python scripts/check.py` for the full quality gate.
 See [verification](../docs/TESTING.md) for individual commands and evidence.
 Native/Windows tests use disposable local fixture directories and real processes.
 Mocks/fakes are restricted to negative-path test fixtures. Tests never use
-production rclone configs, credential entries or cloud accounts. Screen-reader
-and clean-machine checks are separate from automated native tests.
+production rclone configs, credential entries or cloud accounts.
 
 ## Native configuration matrices
 

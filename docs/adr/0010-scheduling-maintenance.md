@@ -179,8 +179,7 @@ errors (default), completion and errors, or quiet (status/history only). Quiet
 suppresses automated transfer modals, never explicit validation/consent. Completion
 uses status and the native tray balloon where available, limited by a monotonic
 30-second deadline without a notification queue. All results stay in history.
-English/German texts ship
-together. Automated native tests do not establish physical screen-reader behavior.
+English and German texts ship together.
 
 ## Maintenance and portable upgrades
 
