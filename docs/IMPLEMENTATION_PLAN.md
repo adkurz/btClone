@@ -154,8 +154,9 @@ A smaller working application is acceptable between phases. An application that 
 
 **Packaging mode:** explicitly use PyInstaller `--onedir`, never `--onefile`.
 Use `target/package-<id>` for isolated build work and evidence. Deliver the
-verified ZIP directly in `dist` by default and remove the staging application
-directory after successful packaging.
+verified ZIP directly in `dist` by default, atomically replacing any ZIP with
+the same versioned filename, and remove the staging application directory
+after successful packaging.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock`; use its prebuilt Windows x64 bootloader without compiler
 downloads, UPX or elevation. Build into a fresh destination, preserve failed

@@ -306,8 +306,9 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
 
 
 @pytest.mark.parametrize("archive_fails", [False, True])
+@pytest.mark.parametrize("existing_archive", [False, True])
 def test_build_publishes_only_the_versioned_zip_after_verification(
-    packager, artifact, tmp_path, monkeypatch, archive_fails
+    packager, artifact, tmp_path, monkeypatch, archive_fails, existing_archive
 ):
     from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 
@@ -321,6 +322,11 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
         (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
     output = root / "dist"
+    archive = output / "btClone-2.3.4rc2-windows-x64.zip"
+    previous = b"previous package"
+    if existing_archive:
+        output.mkdir()
+        archive.write_bytes(previous)
     monkeypatch.setattr(packager, "ROOT", root)
     monkeypatch.setattr(sys, "argv", ["package.py"])
     # Installed distribution metadata deliberately disagrees with the source.
@@ -367,12 +373,15 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
         (work,) = (root / "target").glob("package-*")
         assert (work / "btClone" / "btClone.exe").is_file()
         assert (work / "build.incomplete").is_file()
-        assert not list(output.iterdir())
+        if existing_archive:
+            assert list(output.iterdir()) == [archive]
+            assert archive.read_bytes() == previous
+        else:
+            assert not list(output.iterdir())
         return
 
     assert packager.main() == 0
     assert observed == ["2.3.4rc2", "2.3.4rc2"]
-    archive = output / "btClone-2.3.4rc2-windows-x64.zip"
     assert list(output.iterdir()) == [archive]
     with zipfile.ZipFile(archive) as contents:
         release = json.loads(contents.read("btClone/release-manifest.json"))
@@ -389,9 +398,6 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))
-    original = archive.read_bytes()
     assert evidence["portable_zip"] == str(archive)
-    assert evidence["portable_zip_sha256"] == hashlib.sha256(original).hexdigest()
-    with pytest.raises(FileExistsError):
-        packager.main()
-    assert archive.read_bytes() == original
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    assert evidence["portable_zip_sha256"] == digest

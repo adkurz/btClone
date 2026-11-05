@@ -1,4 +1,4 @@
-"""Build and verify a portable Windows ZIP without overwriting an existing ZIP."""
+"""Build and verify a portable Windows ZIP before replacing any previous build."""
 
 import argparse
 import hashlib
@@ -222,8 +222,8 @@ def main() -> int:
     output = args.output_dir.absolute()
     prepare_output(output)
     destination = output / f"btClone-{version}-windows-x64.zip"
-    if destination.exists() or destination.is_symlink():
-        raise FileExistsError(f"Portable ZIP already exists: {destination}")
+    if destination.is_symlink() or destination.is_junction():
+        raise ValueError(f"Linked portable ZIP destination: {destination}")
     target = ROOT / "target"
     prepare_output(target)
     work = target / f"package-{uuid.uuid4().hex}"
@@ -348,8 +348,8 @@ def main() -> int:
 
         evidence["schedule_smoke_evidence"] = str(verify_schedules(directory))
     evidence_path = work / "package-evidence.json"
-    # Stage on the destination volume so Windows rename publishes the verified
-    # ZIP atomically and refuses a destination created by a concurrent build.
+    # Stage on the destination volume so the old ZIP stays intact until the
+    # verified replacement is ready to publish atomically.
     with tempfile.TemporaryDirectory(prefix=".package-", dir=output) as staging:
         archive = create_portable(directory, Path(staging) / destination.name)
         with archive.open("rb") as stream:
@@ -360,7 +360,7 @@ def main() -> int:
         evidence_path.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
         if directory.resolve() != directory or not directory.is_relative_to(target):
             raise ValueError(f"Unexpected build cleanup path: {directory}")
-        archive.rename(destination)
+        archive.replace(destination)
     shutil.rmtree(directory)
     marker.unlink()
     print(destination)

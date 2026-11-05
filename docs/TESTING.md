@@ -183,8 +183,9 @@ desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
 No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)
 and [portable usage](PORTABLE_README.txt).
 
-Existing ZIPs are preserved. Use `--output-dir` for another destination when
-building the same version again. Assembly and smoke state stay under
+The verified ZIP atomically replaces any existing ZIP with the same versioned
+filename. Use `--output-dir` to keep builds of the same version separately.
+Assembly and smoke state stay under
 `target/package-<id>`, along with the build manifest and build-environment SBOM.
 The script removes the assembled application directory
 after publishing the verified ZIP. Failed builds retain their work and

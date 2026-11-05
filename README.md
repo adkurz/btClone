@@ -232,16 +232,16 @@ uv run --locked python scripts/package.py --smoke
 uv build --no-sources
 ```
 
-The PyInstaller build uses the locked prebuilt Windows x64 bootloader and explicit
-Onedir mode (no Onefile or MSVC requirement). It creates
-`<output-dir>/btClone/btClone.exe`. Use a fresh output directory for the beta
-candidate and record its build manifest, ZIP hash and actual verification results.
-Keep the entire directory, including `_internal`, together.
-Builds refuse existing output destinations;
-use a new `--output-dir` for another build. A failed build
-retains `build.incomplete` and its files for inspection; it is not deliverable.
-It includes the application and rclone option catalogs, license notices, a build manifest,
-and a labeled build-environment SBOM; it contains neither rclone nor WinFsp.
+The PyInstaller build uses the locked prebuilt Windows x64 bootloader and
+Onedir mode. It delivers `dist/btClone-<version>-windows-x64.zip` by default.
+The verified ZIP replaces any existing ZIP with the same versioned filename.
+Use `--output-dir` to keep builds of the same version separately. Keep the
+entire extracted application directory, including `_internal`, together.
+The ZIP includes the application and rclone option catalogs, license notices
+and the release manifest. rclone and WinFsp are external dependencies.
+The isolated build directory under `target` holds the build manifest,
+build-environment SBOM and ZIP hash. Failed builds retain their work and
+`build.incomplete` for inspection.
 The [rclone compatibility notes](compatibility/README.md) record tested versions,
 scope and limitations. New packages use their build manifest, complete hashed
 portable inventory and actual smoke results. Verification is independent of the

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-05 — Replace existing portable ZIPs after verification
+
+- Replace the existing ZIP for the same version and platform atomically after
+  the new ZIP passes verification. Keep the previous ZIP if the new build or
+  ZIP verification fails.
+- The quick gate passed 2,558 tests and 51 focused packaging tests.
+  Evidence: `target/checks/508e4718edd1405aac25e6cb9c9e173f/`.
+- A Windows build replaced an existing ZIP in a separate test directory, and
+  the extracted package passed its 1,990-file inventory check.
+  Evidence: `target/package-57f5026196e44e88939fb18a3e1a52af/package-evidence.json`.
+  The full smoke run stopped at rclone validation and left the previous ZIP
+  intact.
+
 ## 2026-11-05 — Keep build metadata outside the portable ZIP
 
 - Store the build manifest and build-environment SBOM with the local build
