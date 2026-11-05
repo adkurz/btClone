@@ -370,6 +370,11 @@ class Controller:
         finally:
             self._delivering -= 1
             self._continue_foreground()
+            if not self.busy and not self.closing:
+                # Selection during a background batch can disable another
+                # panel's actions. Refresh after delivery and queued follow-ups,
+                # without changing focus or enabling work while still busy.
+                self._enable(True)
 
     def activity_status(self, issue: Issue) -> None:
         """Keep a separate, nonmodal warning without changing operation outcomes."""

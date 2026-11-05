@@ -174,6 +174,19 @@ def test_queued_foreground_work_precedes_further_supervision(polling):
     assert polling.calls == ["mount", "foreground", "transfer"]
 
 
+def test_background_completion_does_not_enable_actions_during_queued_follow_up(polling):
+    owner = polling.owner
+    owner._drain(None)
+    owner.submit(lambda: None, lambda _: None, "configuration")
+    polling.finish()
+    assert owner.busy and not owner.background
+    assert owner._enable.call_args_list
+    assert all(call.args == (False,) for call in owner._enable.call_args_list)
+    polling.finish()
+    assert not owner.busy
+    assert owner._enable.call_args.args == (True,)
+
+
 def test_closing_delivers_no_new_background_work(polling):
     polling.owner._drain(None)
     polling.owner.closing = True

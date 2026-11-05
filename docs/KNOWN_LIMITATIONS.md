@@ -6,24 +6,29 @@ or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md
 
 ## Verification still required
 
-- Run the full quality gate and fresh complete package smoke for the actual
-  candidate. Earlier source/package results do not cover subsequent changes.
-  A 2026-11-04 complete package smoke stopped at a transfer-menu readiness
-  timeout; standalone packaged scheduling and structure checks passed, which
-  does not close that smoke failure. Failed builds remain incomplete.
+- The 2026-11-05 complete package smoke and independent 1,989-file inventory
+  check passed for `dist/beta-smoke-2026-11-05/`; evidence is recorded in the
+  changelog and the candidate's `package-evidence.json`. The transfer-menu
+  readiness race was reproduced and fixed. The full quality gate for the same
+  recorded source passed 3,774 tests with nine native symlink skips, 96.04%
+  coverage and all static/security checks. See
+  `target/checks/06115887874040a08f95600d14c02004/verification-summary.json`.
+  These results do not certify later source changes or another artifact.
 - Earlier native runs reported intermittent successful-transfer/main-window
-  focus failures and SFTP snapshot/temporary-directory cleanup failures.
-  Isolated counterchecks passed without establishing their causes. Preserve
-  strict focus, ownership and cleanup assertions; investigate recurrence on the
-  current revision rather than treating old failures or isolated passes as a
-  current full-gate result.
+  focus failures. All 46 selected native workflows and the subsequent full gate
+  passed with strict focus assertions. Their original cause remains unproven;
+  keep investigating any recurrence rather than weakening the assertions.
+  The SFTP snapshot cleanup path now handles a reproduced Windows delete-pending
+  directory race with bounded handle-preserving deletion retries.
 - Physical packaged keyboard/NVDA, JAWS where available, German text expansion,
   100/150/200% scaling, high contrast, fresh Windows login, live-provider OAuth
   and clean-machine/recovery checks need artifact-specific results. Automated
   native tests and controlled protocol/browser peers do not establish these.
   User-confirmed phase acceptance supplies no unreported scenario details.
 - Privileged native symlink fixtures may skip in an unelevated session; report
-  those cases as unrun. Installer/UAC/driver-maintenance checks are outside
+  those cases as unrun. Nine such cases skipped in the 2026-11-05 full gate
+  because native symlink creation returned Windows error 1314.
+  Installer/UAC/driver-maintenance checks are outside
   product scope. Builds are unsigned; inventory hashes are not signatures.
 
 ## Configuration, credentials and state

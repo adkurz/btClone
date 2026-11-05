@@ -3,6 +3,15 @@
 Date: 2026-10-22. Status: implemented. Use [Testing](../TESTING.md) for
 verification and [project status](../PHASE_STATUS.md) for accepted scope.
 
+## Action readiness after background work — 2026-11-04
+
+Selection events can disable actions while an unrelated background batch owns
+the worker. Refresh availability after result delivery and queued continuations
+have returned to idle; otherwise Review and start can remain disabled indefinitely.
+Do not enable actions during a new foreground operation or closing, change focus,
+or relax profile/configuration/process checks. Native regressions control the
+selection/completion order in plaintext and encrypted cases.
+
 ## Order-independent workload guards — 2026-11-01
 
 Code-review problem 3 replaces constructor-installed callback chains with one

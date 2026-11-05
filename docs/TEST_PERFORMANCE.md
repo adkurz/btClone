@@ -69,6 +69,11 @@ its own workspace, SQLite state, configuration identity and exact credential nam
 RC and writable WebDAV listeners use OS-assigned loopback ports. Test credentials
 are deleted through the original real fixture cleanup. No configuration,
 credential, process, controller or mutable database is shared between cases.
+The underlying same-user Windows vault is shared even by unique namespaces.
+Production SecretStore operations therefore serialize through the bounded private
+vault mutex, including helpers. A separate serial integration regression starts
+six owned Python process trees, verifies 600 write/read/delete cycles and checks
+that no credentials remain in its newly allocated test namespace.
 
 New functions default to serial, including new functions in approved files.
 Native-marked tests always run serially, even if their function is listed.

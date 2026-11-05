@@ -23,6 +23,56 @@ from btclone.ui.transfer_controller import TransferController
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_transfer_selection_during_background_work_regains_start_without_refocusing(
+    native_mount,
+):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+
+    def setup():
+        service = TransferService(state.config)
+        profile = TransferProfile.new(
+            state.config.repository.active().config_id,
+            "selection during background work",
+            Endpoint(str(state.backend)),
+            Endpoint(str(state.root / "destination")),
+        )
+        service.save(profile)
+        return service, profile
+
+    service, profile = state.read_on_worker(setup)
+    owner.transfers = ui = TransferController(owner, service)
+    ui.next_poll = float("inf")
+    ui.render((None, (profile,), (), ()))
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    frame.transfers.table.SetFocus()
+    app.Yield()
+    started, release = threading.Event(), threading.Event()
+
+    def background():
+        started.set()
+        assert release.wait(5), "Background test work was not released"
+
+    try:
+        owner.submit(background, lambda _: None, "desktop", background=True)
+        pump(app, started.is_set)
+        frame.transfers.table.Select(0)
+        assert frame.transfers.selected() == profile
+        assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+        release.set()
+        pump(app, lambda: not owner.busy)
+        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+        assert wx.Window.FindFocus() == frame.transfers.table, focus_state(
+            frame.transfers.table
+        )
+    finally:
+        release.set()
+        pump(app, lambda: not owner.busy)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 @pytest.mark.parametrize("cancelled", [False, True])
 def test_slow_mount_checks_allow_transfer_completion_and_cancel(
     native_mount, monkeypatch, cancelled

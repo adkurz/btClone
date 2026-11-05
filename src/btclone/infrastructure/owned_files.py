@@ -3,6 +3,7 @@
 import ctypes
 import hashlib
 import os
+import time
 from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
 from ctypes import wintypes
@@ -118,25 +119,34 @@ def dispose_leaf(
                     data = win32file.ReadFile(handle, size)[1] if size else b""
                     if hashlib.sha256(data).hexdigest() != expected_sha256:
                         raise OperationError(Issue.CONFIG_CONFLICT)
-                api = ctypes.WinDLL(
-                    "kernel32", use_last_error=True
-                ).SetFileInformationByHandle
-                api.argtypes = [
-                    wintypes.HANDLE,
-                    ctypes.c_int,
-                    ctypes.c_void_p,
-                    wintypes.DWORD,
-                ]
-                api.restype = wintypes.BOOL
-                disposition = wintypes.BOOL(True)
-                if not api(
-                    int(handle),
-                    4,
-                    ctypes.byref(disposition),
-                    ctypes.sizeof(disposition),
-                ):
-                    raise OperationError(Issue.CLEANUP)
+                _mark_deleted(int(handle), directory=directory)
             finally:
                 handle.Close()
         except pywintypes.error as exc:
             raise OperationError(Issue.CLEANUP) from exc
+
+
+def _mark_deleted(handle: int, *, directory: bool) -> None:
+    """Retain the verified identity while a delete-pending child releases I/O.
+
+    Windows may retain an already-deleted child's directory entry until another
+    reader closes its handle. Retry only ERROR_DIR_NOT_EMPTY for at most one
+    second on the same held directory. Unknown children are never removed.
+    """
+    api = ctypes.WinDLL("kernel32", use_last_error=True).SetFileInformationByHandle
+    api.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    api.restype = wintypes.BOOL
+    disposition = wintypes.BOOL(True)
+    deadline: float | None = None
+    while not api(handle, 4, ctypes.byref(disposition), ctypes.sizeof(disposition)):
+        error = ctypes.get_last_error()
+        if directory and error == 145:
+            now = time.monotonic()
+            if deadline is None:
+                deadline = now + 1
+            if now < deadline:
+                time.sleep(0.02)
+                continue
+        raise OperationError(Issue.CLEANUP) from pywintypes.error(
+            error, "SetFileInformationByHandle", "Native deletion failed"
+        )

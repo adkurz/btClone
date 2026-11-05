@@ -1,5 +1,70 @@
 # Changelog
 
+## 2026-11-05 — Coordinate same-user Windows vault operations
+
+- Investigate a full-gate credential readback failure with isolated real parallel
+  writes/deletes. Unique namespaces still share the Windows vault; uncoordinated
+  cycles left test entries behind and eventually exhausted vault write resources.
+  Clean only this investigation's exact test namespaces and retain diagnostics
+  under `target/credential-adapter-*-summary.json`.
+- Hold a private same-user global mutex around SecretStore read/write/delete
+  operations and their confirmation, including source and packaged helpers.
+  Bound acquisition to five seconds and missing new-write readback to one second;
+  never repeat writes, accept another value or select a fallback backend.
+  Plaintext workflows never acquire the mutex or initialize keyring.
+- Add lock timeout/error/abandonment and write-confirmation regressions, plus six
+  owned process trees performing 600 actual vault cycles and asserting complete
+  exact-namespace cleanup. All 32 selected credential/persistence/helper tests
+  passed: `target/test-runs/bef8e144b61748be8035bce60343e1c5/`. The independent
+  integrated 600-cycle probe also passed without errors or retained entries:
+  `target/credential-adapter-31d05e8c1f03-summary.json`.
+- A fresh complete package smoke and independent 1,989-file structure/inventory
+  check passed for `dist/beta-smoke-2026-11-05/`, including ordinary start,
+  three catalog-recovery probes, configuration/helper, desktop/mount, transfers
+  and all-six-pair scheduling. The portable ZIP passed the build's complete
+  inventory verification; SHA-256 is
+  `3876769a9badf71ad357050a3e1d1628e5742d353fb29db5d62f8311bede3ecb`.
+  See the candidate's `package-evidence.json` for workflow evidence.
+- The unchanged full locked quality gate passed 3,774 tests with nine native
+  symlink skips (Windows error 1314) and no failures. Coverage is 96.04%; every
+  non-UI security/domain module meets its 95% floor. Ruff, strict mypy (100 files),
+  all 877 German messages, Bandit and the dependency audit passed, with no
+  medium/high security findings or known dependency vulnerabilities. Evidence:
+  `target/checks/06115887874040a08f95600d14c02004/`, including environment,
+  tested-source hashes and `verification-summary.json`. All 447 recorded source,
+  test, script, dependency and resource files remained unchanged through the
+  full gate and final package verification. Earlier focused native checks also
+  passed all 46 cases; historical focus failures did not recur with strict
+  assertions retained, although their original cause remains unproven.
+- The final locked quick gate also passed 2,546 tests:
+  `target/checks/da3c8b29ce56443092e7dc94b13cccc7/`. Keyring backend, persistence,
+  password delivery and English/German messages are unchanged. Physical
+  screen-reader, live-account, fresh-login and clean-machine acceptance remain
+  separate from these automated checks. All ten phases remain accepted.
+
+## 2026-11-04 — Restore action readiness and wait for pending snapshot deletion
+
+- Refresh native action availability after worker result delivery and queued
+  continuations return to idle. Selecting a transfer during unrelated background
+  work no longer leaves Review and start disabled indefinitely. Busy/closing,
+  configuration and process safety checks remain in effect; focus is unchanged.
+- Reproduce Windows snapshot cleanup failure with a real delete-pending file
+  held by another reader. Retry only directory-not-empty for at most one second
+  on the already verified directory handle. Preserve unknown children and fail
+  immediately on other native errors, retaining their numeric cause.
+- Add deterministic native selection/completion and real NTFS pending-delete
+  regressions, plus negative cases for queued foreground work and native errors.
+  Worker/queue regressions passed 20 cases; the affected native workflow files
+  passed all 46 cases, including strict focus assertions; filesystem/RC checks
+  passed 44 cases. Evidence: `target/test-runs/0f53b3a5f0aa476a85ee948f530d24ce/`,
+  `target/test-runs/b173c4f7fcc7428c88f8e798844f2b48/` and
+  `target/test-runs/fa9b1fed1f03481bbedaf6a666963b72/`.
+- The initial full-suite run exposed the vault issue corrected above; fresh
+  complete package verification subsequently passed. Runtime
+  English/German messages, credential policy and data formats are unchanged;
+  physical screen-reader, live-account, login and clean-machine acceptance are
+  separate. All ten phases remain accepted; current work is beta preparation.
+
 ## 2026-11-04 — Fix identical-file Move previews and completion reporting
 
 - Reproduce rclone 1.75.2 emitting both a matching-file record and a report-error

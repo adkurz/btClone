@@ -69,6 +69,13 @@ the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
 References are recorded before storage, entries are immutable and read back, and
 rclone must actually unlock before binding adoption. Collision checks include
 other usernames so the upstream backend cannot relocate an existing entry.
+Vault reads, writes and deletion confirmations hold a private same-user global
+mutex shared by source, packaged app and password helpers, with a five-second
+acquisition limit. Separate credential namespaces do not isolate simultaneous
+Windows vault mutations. A missing new-write readback is retried for at most one
+second without repeating the write; a different value still fails immediately.
+Plaintext paths never acquire the mutex or initialize keyring. Independent
+applications do not honor this exclusion, so native errors still fail closed.
 Deletion checks live/inactive bindings, backups and pending journals and verifies
 the exact entry's disappearance; unrelated entries are never enumerated/deleted.
 Retirement holds the reference's configuration lease through check/delete/metadata

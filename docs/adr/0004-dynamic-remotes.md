@@ -227,6 +227,10 @@ edits make them stale. Activity records failed results as failed checks.
 Completed snapshot tests remove only their held owned file and empty directory.
 Unknown children are preserved; 100 retained snapshot directories block new tests
 for explicit cleanup review. There is no recursive cleanup or automatic pruning.
+Windows can retain a delete-pending snapshot entry until its last reader closes.
+Empty-directory removal retries only `ERROR_DIR_NOT_EMPTY` for at most one second
+while retaining the same verified directory handle. Other native errors fail
+immediately; neither retries nor timeout remove unknown children.
 
 Snapshot token writes never overwrite the shared original, which is checked again
 after testing. Config-directory macro references anywhere in the snapshot are
