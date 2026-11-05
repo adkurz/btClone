@@ -20,7 +20,7 @@ class PreferencesDialog(wx.Dialog):
     """Keep unsaved values local and prevent dismissal during a worker save."""
 
     def __init__(
-        self, parent: wx.Frame, translation: Translation, language: Language
+        self, parent: wx.Frame, translation: Translation, language: str
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -28,6 +28,7 @@ class PreferencesDialog(wx.Dialog):
             title=_("Preferences"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
+        self.translation = translation
         self.pending = False
         self.available = True
         self.startup_available = False
@@ -76,10 +77,8 @@ class PreferencesDialog(wx.Dialog):
             wx.ALL,
             margin,
         )
-        self.language = wx.Choice(
-            self.panel, choices=[_("System default"), "English", "Deutsch"]
-        )
-        self.language.SetSelection(list(Language).index(language))
+        self.language = wx.Choice(self.panel)
+        self._select_language(language)
         self.language.SetMinSize(self.FromDIP((220, -1)))
         content.Add(self.language, 0, wx.LEFT | wx.RIGHT, margin)
         notice = Summary(
@@ -176,10 +175,25 @@ class PreferencesDialog(wx.Dialog):
         # Let the native notebook retain header focus during arrow navigation.
         event.Skip()
 
-    def values(self) -> tuple[Language, SizeUnit, bool, bool, str, Appearance]:
+    def _select_language(self, saved: str) -> None:
+        _ = self.translation.gettext
+        self.language_codes = (Language.SYSTEM.value, *self.translation.languages)
+        labels = [_("System default")]
+        for code in self.translation.languages:
+            name = self.translation.language_name(code)
+            if not self.translation.has_application_language(code):
+                name = _("%(language)s (rclone only)") % {"language": name}
+            labels.append(name)
+        if saved not in self.language_codes:
+            self.language_codes += (saved,)
+            labels.append(_("Unavailable language (%(code)s)") % {"code": saved})
+        self.language.SetItems(labels)
+        self.language.SetSelection(self.language_codes.index(saved))
+
+    def values(self) -> tuple[str, SizeUnit, bool, bool, str, Appearance]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
-            list(Language)[self.language.GetSelection()],
+            self.language_codes[self.language.GetSelection()],
             list(SizeUnit)[self.size_unit.GetSelection()],
             self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
@@ -190,7 +204,7 @@ class PreferencesDialog(wx.Dialog):
     def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.appearance.SetSelection(list(Appearance).index(settings.appearance))
-        self.language.SetSelection(list(Language).index(settings.language))
+        self._select_language(settings.language)
         self.size_unit.SetSelection(list(SizeUnit).index(settings.size_unit))
         self.notifications.SetSelection(
             list(NotificationMode).index(settings.notifications)

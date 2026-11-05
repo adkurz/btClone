@@ -2,6 +2,7 @@
 
 import gettext
 import importlib.util
+import sys
 from io import BytesIO
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from babel.messages.pofile import write_po
 from btclone.domain.models import Language
 from btclone.domain.remotes import Option, Provider
 from btclone.infrastructure.localization import Translation
-from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
+from btclone.infrastructure.remote_metadata_text import DOMAIN, RemoteMetadataText
 
 spec = importlib.util.spec_from_file_location(
     "rclone_translations",
@@ -21,6 +22,60 @@ spec = importlib.util.spec_from_file_location(
 )
 rclone_translations = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rclone_translations)
+
+
+@pytest.mark.parametrize(
+    "path",
+    rclone_translations.catalog_paths(rclone_translations.LOCALE),
+    ids=lambda path: path.parent.parent.name,
+)
+def test_every_discovered_rclone_catalog_matches_its_compiled_messages(path):
+    catalog = rclone_translations.validate(path)
+    with path.with_suffix(".mo").open("rb") as stream:
+        compiled = gettext.GNUTranslations(stream)
+    for message in catalog:
+        if message.id:
+            assert compiled.pgettext(message.context, message.id) == (
+                message.string or message.id
+            )
+
+
+def test_new_catalog_is_checked_compiled_and_loaded_by_locale(tmp_path, monkeypatch):
+    for lang in ("en", "de", "fr", "fr_CA"):
+        path = tmp_path / lang / "LC_MESSAGES" / f"{DOMAIN}.po"
+        path.parent.mkdir(parents=True)
+        catalog = Catalog(locale=lang, fuzzy=False)
+        if lang == "fr":
+            catalog.add("mode", "Base language label", context="option/label")
+        if lang == "fr_CA":
+            catalog.add("Original help", "Regional help", context="fixture/mode/help")
+        with path.open("wb") as stream:
+            write_po(stream, catalog)
+
+    monkeypatch.setattr(rclone_translations, "LOCALE", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["rclone_translations.py", "compile"])
+    assert rclone_translations.main() == 0
+    monkeypatch.setattr("locale.getlocale", lambda: ("fr_CA", "UTF-8"))
+    translation = Translation(Language.SYSTEM, tmp_path)
+    assert translation.languages == ("en", "de", "fr", "fr_CA")
+    assert translation.language == "fr_CA"
+    assert translation.ui_language == "en"
+    assert not translation.catalog_failed
+    assert not translation.has_application_language("fr_CA")
+    option = Option("mode", "Original help")
+    metadata = translation.remote_metadata("fixture")
+    assert metadata.help(option) == "Regional help"
+    assert metadata.label(option) == "Base language label"
+
+    app = Catalog(locale="fr", fuzzy=False)
+    app.add("Example", "Translated application text")
+    with (tmp_path / "fr/LC_MESSAGES/btclone.mo").open("wb") as stream:
+        write_mo(stream, app)
+    translation = Translation("fr-CA", tmp_path)
+    assert translation.language == "fr_CA"
+    assert translation.ui_language == "fr"
+    assert translation.has_application_language("fr_CA")
+    assert translation.gettext("Example") == "Translated application text"
 
 
 def test_context_and_original_text_control_lookup():

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-05 20:15+0100\n"
+"POT-Creation-Date: 2026-11-05 20:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,17 +17,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:199 ui/controller.py:671 ui/transfer_form.py:350
+#: main.py:201 ui/controller.py:671 ui/transfer_form.py:350
 msgid "Error"
 msgstr ""
 
-#: main.py:202
+#: main.py:204
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
 msgstr ""
 
-#: main.py:204 ui/config_location.py:90 ui/controller.py:674
+#: main.py:206 ui/config_location.py:90 ui/controller.py:674
 #: ui/transfer_form.py:353 ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -627,7 +627,7 @@ msgstr ""
 msgid "btClone — %(name)s"
 msgstr ""
 
-#: ui/config_location.py:35 ui/frame.py:20
+#: ui/config_location.py:35 ui/frame.py:19
 msgid "btClone"
 msgstr ""
 
@@ -812,7 +812,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:367 ui/controller.py:390 ui/frame.py:148
+#: ui/controller.py:367 ui/controller.py:390 ui/frame.py:147
 msgid "Ready"
 msgstr ""
 
@@ -875,7 +875,7 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:701 ui/preferences_dialog.py:47
+#: ui/controller.py:701 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -941,7 +941,7 @@ msgstr ""
 msgid "Check &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:97 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:35 ui/frame.py:96 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr ""
 
@@ -949,7 +949,7 @@ msgstr ""
 msgid "No rclone selected."
 msgstr ""
 
-#: ui/dependencies_dialog.py:44 ui/frame.py:174
+#: ui/dependencies_dialog.py:44 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1033,231 +1033,231 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/frame.py:28
+#: ui/frame.py:27
 msgid "Overview"
 msgstr ""
 
-#: ui/frame.py:29
+#: ui/frame.py:28
 msgid "Activity"
 msgstr ""
 
-#: ui/frame.py:37 ui/remote_controller.py:242
+#: ui/frame.py:36 ui/remote_controller.py:242
 msgid "Remotes"
 msgstr ""
 
-#: ui/frame.py:39
+#: ui/frame.py:38
 msgid "Mounts"
 msgstr ""
 
-#: ui/frame.py:41
+#: ui/frame.py:40
 msgid "Transfers"
 msgstr ""
 
-#: ui/frame.py:52
+#: ui/frame.py:51
 msgid "&Add transfer..."
 msgstr ""
 
-#: ui/frame.py:53 ui/frame.py:67
+#: ui/frame.py:52 ui/frame.py:66
 msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:54 ui/frame.py:68 ui/frame.py:96
+#: ui/frame.py:53 ui/frame.py:67 ui/frame.py:95
 msgid "&Remove..."
 msgstr ""
 
-#: ui/frame.py:55
+#: ui/frame.py:54
 msgid "Review and &start..."
 msgstr ""
 
-#: ui/frame.py:56
+#: ui/frame.py:55
 msgid "&Initialize / resync Bisync..."
 msgstr ""
 
-#: ui/frame.py:57
+#: ui/frame.py:56
 msgid "&Cancel transfer"
 msgstr ""
 
-#: ui/frame.py:58
+#: ui/frame.py:57
 msgid "Transfer &details..."
 msgstr ""
 
-#: ui/frame.py:59
+#: ui/frame.py:58
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/frame.py:66
+#: ui/frame.py:65
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:69 ui/frame.py:124
+#: ui/frame.py:68 ui/frame.py:123
 msgid "&Mount"
 msgstr ""
 
-#: ui/frame.py:70
+#: ui/frame.py:69
 msgid "&Unmount..."
 msgstr ""
 
-#: ui/frame.py:71
+#: ui/frame.py:70
 msgid "Mount a&gain..."
 msgstr ""
 
-#: ui/frame.py:72
+#: ui/frame.py:71
 msgid "Refresh root dire&ctory"
 msgstr ""
 
-#: ui/frame.py:73
+#: ui/frame.py:72
 msgid "VFS &queue and capabilities..."
 msgstr ""
 
-#: ui/frame.py:74
+#: ui/frame.py:73
 msgid "Forget d&irectory metadata..."
 msgstr ""
 
-#: ui/frame.py:75
+#: ui/frame.py:74
 msgid "Open in E&xplorer"
 msgstr ""
 
-#: ui/frame.py:76
+#: ui/frame.py:75
 msgid "Mount &details..."
 msgstr ""
 
-#: ui/frame.py:77
+#: ui/frame.py:76
 msgid "Resolve &problem..."
 msgstr ""
 
-#: ui/frame.py:78
+#: ui/frame.py:77
 msgid "&Force stop..."
 msgstr ""
 
-#: ui/frame.py:79
+#: ui/frame.py:78
 msgid "Cancel &start"
 msgstr ""
 
-#: ui/frame.py:80 ui/mount_actions.py:67
+#: ui/frame.py:79 ui/mount_actions.py:67
 msgid "Review and retr&y..."
 msgstr ""
 
-#: ui/frame.py:81
+#: ui/frame.py:80
 msgid "Enable automatic rec&overy..."
 msgstr ""
 
-#: ui/frame.py:82
+#: ui/frame.py:81
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/frame.py:89
+#: ui/frame.py:88
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:90
+#: ui/frame.py:89
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/frame.py:91
+#: ui/frame.py:90
 msgid "&Test..."
 msgstr ""
 
-#: ui/frame.py:92
+#: ui/frame.py:91
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/frame.py:93
+#: ui/frame.py:92
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/frame.py:94
+#: ui/frame.py:93
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/frame.py:95
+#: ui/frame.py:94
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/frame.py:98
+#: ui/frame.py:97
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:103
+#: ui/frame.py:102
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:104
+#: ui/frame.py:103
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:105 ui/mount_actions.py:76
+#: ui/frame.py:104 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:106 ui/mount_actions.py:74
+#: ui/frame.py:105 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr ""
 
-#: ui/frame.py:107
+#: ui/frame.py:106
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:108
+#: ui/frame.py:107
 msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:109
+#: ui/frame.py:108
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:110 ui/frame.py:190
+#: ui/frame.py:109 ui/frame.py:189
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:115
+#: ui/frame.py:114
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:116
+#: ui/frame.py:115
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:120
+#: ui/frame.py:119
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:122
+#: ui/frame.py:121
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:123 ui/mount_form.py:59
+#: ui/frame.py:122 ui/mount_form.py:59
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:125
+#: ui/frame.py:124
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:126
+#: ui/frame.py:125
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:127
+#: ui/frame.py:126
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:128
+#: ui/frame.py:127
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:169 ui/frame.py:185
+#: ui/frame.py:168 ui/frame.py:184
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:173
+#: ui/frame.py:172
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:177
+#: ui/frame.py:176
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:218
+#: ui/frame.py:217
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -1897,8 +1897,8 @@ msgstr ""
 
 #: ui/messages.py:253
 msgid ""
-"The German catalog is missing or damaged. English is being used. Repair "
-"the application resources."
+"A language catalog is missing or damaged. Fallback text is being used. "
+"Repair the application resources."
 msgstr ""
 
 #: ui/messages.py:256
@@ -2526,12 +2526,12 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:130 ui/option_input.py:203 ui/transfer_text.py:98
+#: ui/mounts_panel.py:130 ui/option_input.py:202 ui/transfer_text.py:98
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:132 ui/option_input.py:205 ui/transfer_text.py:98
+#: ui/mounts_panel.py:132 ui/option_input.py:204 ui/transfer_text.py:98
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr ""
@@ -2634,36 +2634,36 @@ msgstr ""
 msgid "Choose an existing key or known hosts file"
 msgstr ""
 
-#: ui/option_input.py:134
+#: ui/option_input.py:133
 msgid "Field help"
 msgstr ""
 
-#: ui/option_input.py:142
+#: ui/option_input.py:141
 msgid "Custom value"
 msgstr ""
 
-#: ui/option_input.py:149
+#: ui/option_input.py:148
 msgid "Remove saved value and use the default"
 msgstr ""
 
-#: ui/option_input.py:183
+#: ui/option_input.py:182
 msgid "Original upstream help (English)"
 msgstr ""
 
-#: ui/option_input.py:186
+#: ui/option_input.py:185
 #, python-format
 msgid "Default: %(value)s"
 msgstr ""
 
-#: ui/option_input.py:187
+#: ui/option_input.py:186
 msgid "Secret; hidden"
 msgstr ""
 
-#: ui/option_input.py:200
+#: ui/option_input.py:199
 msgid "Use default"
 msgstr ""
 
-#: ui/option_input.py:223
+#: ui/option_input.py:222
 msgid "Saved value will be removed."
 msgstr ""
 
@@ -2671,97 +2671,107 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/preferences_dialog.py:46
+#: ui/preferences_dialog.py:47
 msgid "General"
 msgstr ""
 
-#: ui/preferences_dialog.py:49
+#: ui/preferences_dialog.py:50
 msgid "Design"
 msgstr ""
 
-#: ui/preferences_dialog.py:53
+#: ui/preferences_dialog.py:54
 msgid "Appeara&nce"
 msgstr ""
 
-#: ui/preferences_dialog.py:54
+#: ui/preferences_dialog.py:55
 msgid "Use &system setting"
 msgstr ""
 
-#: ui/preferences_dialog.py:54
+#: ui/preferences_dialog.py:55
 msgid "&Light"
 msgstr ""
 
-#: ui/preferences_dialog.py:54
+#: ui/preferences_dialog.py:55
 msgid "&Dark"
 msgstr ""
 
-#: ui/preferences_dialog.py:63
+#: ui/preferences_dialog.py:64
 msgid ""
 "Appearance changes apply after you exit and restart btClone. Hiding the "
 "window does not restart it. It will not restart automatically."
 msgstr ""
 
-#: ui/preferences_dialog.py:74
+#: ui/preferences_dialog.py:75
 msgid "&Interface language"
 msgstr ""
 
-#: ui/preferences_dialog.py:80
-msgid "System default"
-msgstr ""
-
-#: ui/preferences_dialog.py:88
+#: ui/preferences_dialog.py:87
 msgid ""
 "Language changes apply after you exit and restart the application. Hiding"
 " the window does not restart it. It will not restart automatically."
 msgstr ""
 
-#: ui/preferences_dialog.py:93
+#: ui/preferences_dialog.py:92
 msgid "&Size display unit"
 msgstr ""
 
-#: ui/preferences_dialog.py:100
+#: ui/preferences_dialog.py:99
 msgid "Standard (automatic)"
 msgstr ""
 
-#: ui/preferences_dialog.py:100
+#: ui/preferences_dialog.py:99
 msgid "Bytes"
 msgstr ""
 
-#: ui/preferences_dialog.py:106
+#: ui/preferences_dialog.py:105
 msgid "Start btClone at Windows &login"
 msgstr ""
 
-#: ui/preferences_dialog.py:110
+#: ui/preferences_dialog.py:109
 msgid "Close window to &notification area"
 msgstr ""
 
-#: ui/preferences_dialog.py:114
+#: ui/preferences_dialog.py:113
 msgid "&Transfer notifications"
 msgstr ""
 
-#: ui/preferences_dialog.py:122
+#: ui/preferences_dialog.py:121
 msgid "Errors only"
 msgstr ""
 
-#: ui/preferences_dialog.py:123
+#: ui/preferences_dialog.py:122
 msgid "Completion and errors"
 msgstr ""
 
-#: ui/preferences_dialog.py:124
+#: ui/preferences_dialog.py:123
 msgid "Quiet — status and history only"
 msgstr ""
 
-#: ui/preferences_dialog.py:139
+#: ui/preferences_dialog.py:138
 msgid "&OK"
 msgstr ""
 
-#: ui/preferences_dialog.py:140 ui/remote_form.py:146 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:139 ui/remote_form.py:146 ui/transfer_preview.py:37
 #: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr ""
 
-#: ui/preferences_dialog.py:141
+#: ui/preferences_dialog.py:140
 msgid "&Apply"
+msgstr ""
+
+#: ui/preferences_dialog.py:181
+msgid "System default"
+msgstr ""
+
+#: ui/preferences_dialog.py:185
+#, python-format
+msgid "%(language)s (rclone only)"
+msgstr ""
+
+#: ui/preferences_dialog.py:189
+#, python-format
+msgid "Unavailable language (%(code)s)"
 msgstr ""
 
 #: ui/preview_browser.py:39

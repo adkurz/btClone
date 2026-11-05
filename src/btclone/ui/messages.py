@@ -250,7 +250,7 @@ def activity_text(code: str, _: Callable[[str], str]) -> str:
         ),
         "error": _("An operation failed."),
         "catalog": _(
-            "The German catalog is missing or damaged. English is being used. Repair the application resources."
+            "A language catalog is missing or damaged. Fallback text is being used. Repair the application resources."
         ),
         "configuration": _(
             "A configuration operation completed. Review Configuration for its current source, protection and recovery status."

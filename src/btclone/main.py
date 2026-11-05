@@ -12,7 +12,7 @@ from btclone.application.mounts import MountService
 from btclone.application.scheduling import Scheduler
 from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language, OperationError, language_preference
 from btclone.infrastructure.activity import activity_logger, history, record
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
@@ -58,7 +58,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--language",
-        choices=("en", "de"),
+        type=language_preference,
         help="Temporary language override for verification",
     )
     args = parser.parse_args()
@@ -86,9 +86,7 @@ def main() -> int:
         store = SqliteSettings(directory)
         probe = WindowsDependencies(cancel)
         service = PreferencesService(store, probe)
-        translation = Translation(
-            Language(args.language) if args.language else service.settings.language
-        )
+        translation = Translation(args.language or service.settings.language)
         logger = activity_logger(directory)
         events = history(directory)
         events += (record(logger, "startup"),)
@@ -117,8 +115,12 @@ def main() -> int:
         theme.apply_to_app(app, service.settings.appearance)
         app.SetAppName("btClone")
         app.SetAppDisplayName("btClone")
+        ui_language = translation.ui_language
+        language_info = wx.Locale.FindLanguageInfo(
+            ui_language
+        ) or wx.Locale.FindLanguageInfo(ui_language.split("_", 1)[0])
         wx_locale = wx.Locale(
-            wx.LANGUAGE_GERMAN if translation.language == "de" else wx.LANGUAGE_ENGLISH
+            language_info.Language if language_info else wx.LANGUAGE_ENGLISH
         )
         frame = MainFrame(translation, service.settings.language)
         controller = Controller(

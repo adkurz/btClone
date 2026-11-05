@@ -9,7 +9,6 @@ from btclone.domain.models import (
     DependencyProbe,
     Discovery,
     Issue,
-    Language,
     NotificationMode,
     OperationError,
     Settings,
@@ -60,13 +59,13 @@ class PreferencesService:
         self.settings = self.store.save(replace(self.settings, selected=validated))
         return validated
 
-    def language(self, language: Language) -> Settings:
+    def language(self, language: str) -> Settings:
         self.settings = self.store.save(replace(self.settings, language=language))
         return self.settings
 
     def desktop(
         self,
-        language: Language,
+        language: str,
         login: bool,
         close_to_tray: bool,
         registration: LoginRegistration | None,

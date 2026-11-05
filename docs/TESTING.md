@@ -154,7 +154,9 @@ uv run --locked python scripts/rclone_translations.py compile
 Babel validation discovers all `resources/locale/*/LC_MESSAGES/btclone.po`
 catalogs and rejects extraction drift, missing/fuzzy entries, invalid
 placeholders/plurals and nonliteral translation calls. MO resources are generated
-and included in builds; compilation alone does not establish catalog validity.
+and included in builds. The rclone domain discovers and checks its own PO
+files and permits untranslated upstream messages. Tests load every compiled
+catalog, including added locales.
 Documentation-only changes do not require new runtime translations or prose tests.
 
 ## Real integration and packaging

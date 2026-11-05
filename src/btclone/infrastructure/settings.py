@@ -11,12 +11,12 @@ from btclone.domain.models import (
     Appearance,
     Assessment,
     Issue,
-    Language,
     NotificationMode,
     OperationError,
     Settings,
     SizeUnit,
     State,
+    language_preference,
 )
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.settings_migration import migrate
@@ -109,7 +109,7 @@ class SqliteSettings:
                 if any(type(v) is not int or v not in {0, 1} for v in row[3:5]):
                     raise OperationError(Issue.STATE_STORAGE)
                 return Settings(
-                    Language(row[0]),
+                    language_preference(row[0]),
                     selected,
                     int(row[2]),
                     bool(row[3]),
@@ -145,7 +145,7 @@ class SqliteSettings:
                     "UPDATE settings SET language=?, selected=?, login_startup=?, close_to_tray=?, toggle_window_hotkey=?, size_unit=?, notifications=?, appearance=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
-                        settings.language.value,
+                        language_preference(settings.language),
                         selected,
                         settings.login_startup,
                         settings.close_to_tray,

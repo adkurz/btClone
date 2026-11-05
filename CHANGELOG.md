@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-05 — Discover additional language catalogs
+
+- Discover compiled application and rclone locales for Preferences and system
+  language matching. Preserve saved language codes when a resource is removed.
+  Mark rclone-only locales and resolve fallback independently per domain.
+- Discover added catalogs in the Windows, wheel and source distribution builds.
+  Verify the compiled messages for each discovered rclone catalog.
+- The quick gate passed 2,555 tests, 23 focused cases and static, catalog and
+  Bandit checks. A disposable fr_CA catalog was verified in the wheel, source
+  archive and the frozen runtime. The final Windows package passed its
+  structure check. Transfer and scheduling smokes passed on separate retries
+  after intermittent menu-readiness timeouts.
+  Evidence: `target/checks/2f72f3cffd6f41419cad827cea07476f/`,
+  `target/catalog-runtime-230ae751/evidence.json` and
+  `dist/catalog-discovery-final/package-evidence.json`.
+
 ## 2026-11-05 — Localize Remote metadata and Mount cache modes
 
 - Localize selected provider descriptions, field labels, help and choice labels

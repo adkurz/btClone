@@ -48,9 +48,11 @@ supporting the legitimate SxS bin link. Do not load a DLL into the manager.
 Installed presence is distinct from mount usability, which belongs to Phase 6.
 
 Use Babel PO/POT as the translation sources, compiling MO at preparation/build.
-Resolve resources relative to the package. Missing/damaged catalogs fall back to
-English with a diagnostic. Persist language keys and apply at the user's next
-launch. Narrow local pywin32 stubs correct factory/handle/bytes declaration gaps;
+Discover compiled application and rclone catalogs relative to the package.
+Preferences list both domains' languages by their own names and identify
+rclone-only languages. Each domain prefers the selected locale, then its parent
+and English. Missing or damaged required application resources produce a
+diagnostic. Persist language keys and apply at the user's next launch. Narrow local pywin32 stubs correct factory/handle/bytes declaration gaps;
 strict checking stays enabled. Real tests verify those adapter boundaries.
 
 Package with locked PyInstaller 6.22.3 in explicit Onedir mode, with a windowed

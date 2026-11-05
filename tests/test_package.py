@@ -248,6 +248,39 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
         packager.main()
 
 
+def test_new_catalogs_join_package_and_assembly_validation(
+    packager, artifact, tmp_path, monkeypatch
+):
+    root = tmp_path / "source"
+    monkeypatch.setattr(packager, "ROOT", root)
+    locale = root / "src/btclone/resources/locale"
+    for filename in (
+        "fr_CA/LC_MESSAGES/rclone_options.mo",
+        "pt_BR/LC_MESSAGES/btclone.po",
+    ):
+        resource = locale / filename
+        resource.parent.mkdir(parents=True, exist_ok=True)
+        resource.touch()
+    resources = packager.locale_resources()
+    extra = ("fr_CA/LC_MESSAGES/rclone_options.mo", "pt_BR/LC_MESSAGES/btclone.mo")
+    assert set(extra).issubset(resources)
+    command = packager.build_command(tmp_path / "output", tmp_path / "work")
+    for filename in extra:
+        assert any(
+            arg.startswith(f"--add-data={locale / filename}:") for arg in command
+        )
+    original_count = packager.check_artifact(artifact)["files"]
+    with pytest.raises(ValueError, match="Missing"):
+        packager.check_artifact(artifact, resources=resources)
+    for filename in extra:
+        resource = artifact / "_internal/btclone/resources/locale" / filename
+        resource.parent.mkdir(parents=True, exist_ok=True)
+        resource.touch()
+    assert packager.check_artifact(artifact, resources=resources) == {
+        "files": original_count + len(extra)
+    }
+
+
 def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
     command = packager.build_command(tmp_path / "output ä", tmp_path / "work ä")
     assert command[:3] == [sys.executable, "-m", "PyInstaller"]

@@ -1,5 +1,6 @@
 """Immutable nonsecret state exchanged across worker and GUI boundaries."""
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -8,9 +9,21 @@ from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
 
 
 class Language(StrEnum):
+    """Built-in preference keys, alongside dynamically discovered locales."""
+
     SYSTEM = "system"
     ENGLISH = "en"
     GERMAN = "de"
+
+
+def language_preference(value: object) -> str:
+    """Validate stored and CLI locale identifiers before resource lookup."""
+    if isinstance(value, str) and (
+        value == Language.SYSTEM
+        or re.fullmatch(r"[A-Za-z]{2,3}(?:[_-][A-Za-z0-9]{1,8}){0,4}", value)
+    ):
+        return value
+    raise ValueError("Invalid language identifier")
 
 
 class Appearance(StrEnum):
@@ -130,7 +143,7 @@ class Assessment:
 
 @dataclass(frozen=True)
 class Settings:
-    language: Language = Language.SYSTEM
+    language: str = Language.SYSTEM
     selected: Assessment | None = None
     revision: int = 0
     login_startup: bool = False

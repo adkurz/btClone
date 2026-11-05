@@ -5,7 +5,6 @@ from typing import Literal
 
 import wx
 
-from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.mounts_panel import MountsPanel
@@ -15,7 +14,7 @@ from btclone.ui.transfers_panel import TransfersPanel
 
 
 class MainFrame(wx.Frame):
-    def __init__(self, translation: Translation, language: Language) -> None:
+    def __init__(self, translation: Translation, language: str) -> None:
         _ = translation.gettext
         super().__init__(None, title=_("btClone"), size=(820, 540))
         self.SetMinSize(self.FromDIP((640, 420)))

@@ -14,9 +14,10 @@ from btclone.infrastructure.localization import Translation, resolve_language
     [("de_DE", "de"), ("de-AT", "de"), ("en_US", "en"), ("fr_FR", "en"), ("", "en")],
 )
 def test_language_resolution(system, expected):
-    assert resolve_language(Language.SYSTEM, system) == expected
-    assert resolve_language(Language.ENGLISH, system) == "en"
-    assert resolve_language(Language.GERMAN, system) == "de"
+    available = ("en", "de")
+    assert resolve_language(Language.SYSTEM, system, available=available) == expected
+    assert resolve_language(Language.ENGLISH, system, available=available) == "en"
+    assert resolve_language(Language.GERMAN, system, available=available) == "de"
 
 
 def test_real_catalog_and_fallback(tmp_path, monkeypatch):

@@ -34,12 +34,24 @@ def prepare_output(output: Path) -> None:
     )
 
 
-LOCALE_RESOURCES = (
+REQUIRED_LOCALE_RESOURCES = (
     "de/LC_MESSAGES/btclone.mo",
     "de/LC_MESSAGES/rclone_options.mo",
     "en/LC_MESSAGES/rclone_options.mo",
     "rclone_options.LICENSE.txt",
 )
+
+
+def locale_resources() -> tuple[str, ...]:
+    root = ROOT / "src/btclone/resources/locale"
+    discovered = {
+        path.with_suffix(".mo").relative_to(root).as_posix()
+        for domain in ("btclone", "rclone_options")
+        for suffix in (".po", ".mo")
+        for path in root.glob(f"*/LC_MESSAGES/{domain}{suffix}")
+        if path.is_file()
+    }
+    return tuple(sorted(discovered.union(REQUIRED_LOCALE_RESOURCES)))
 
 
 def build_command(output: Path, work: Path) -> list[str]:
@@ -81,14 +93,17 @@ def build_command(output: Path, work: Path) -> list[str]:
                 PurePosixPath("btclone/resources/locale")
                 / PurePosixPath(resource).parent
             )
-            for resource in LOCALE_RESOURCES
+            for resource in locale_resources()
         ),
         str(ROOT / "src/btclone/__main__.py"),
     ]
 
 
 def check_artifact(
-    directory: Path, *, require_manifest: bool = False
+    directory: Path,
+    *,
+    require_manifest: bool = False,
+    resources: tuple[str, ...] = REQUIRED_LOCALE_RESOURCES,
 ) -> dict[str, int]:
     """Check resources during assembly; completed delivery also needs its manifest."""
     for parent in (directory, *directory.parents):
@@ -115,7 +130,7 @@ def check_artifact(
         directory / "btClone.exe",
         *(
             directory / "_internal/btclone/resources/locale" / name
-            for name in LOCALE_RESOURCES
+            for name in resources
         ),
         directory / "_internal/python315.dll",
         directory / "_internal/base_library.zip",
@@ -123,7 +138,7 @@ def check_artifact(
         directory / "_internal/wx/_core.cp315-win_amd64.pyd",
     )
     if not all(file.is_file() for file in required):
-        raise ValueError("Missing executable, onedir runtime or German resource")
+        raise ValueError("Missing executable, onedir runtime or language resource")
     manifest = directory / "build-manifest.json"
     if require_manifest and not manifest.is_file():
         raise ValueError("Missing build manifest")
@@ -228,7 +243,7 @@ def main() -> int:
         )
     subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
     directory = output / "btClone"
-    check_artifact(directory)
+    check_artifact(directory, resources=locale_resources())
     manifest = {
         "application": "btClone",
         "application_version": str(version),

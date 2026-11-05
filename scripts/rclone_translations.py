@@ -74,6 +74,15 @@ def metadata_catalog(backends: tuple[Provider, ...]) -> Catalog:
     return catalog
 
 
+def catalog_paths(root: Path) -> tuple[Path, ...]:
+    """Discover every maintained rclone catalog while requiring baseline locales."""
+    paths = tuple(sorted(root.glob(f"*/LC_MESSAGES/{DOMAIN}.po")))
+    required = {root / lang / "LC_MESSAGES" / f"{DOMAIN}.po" for lang in ("en", "de")}
+    if not required.issubset(paths):
+        raise ValueError("Missing English or German rclone option catalog.")
+    return paths
+
+
 def validate(path: Path) -> Catalog:
     language = path.parent.parent.name
     with path.open("rb") as stream:
@@ -112,13 +121,7 @@ def main() -> int:
                 write_po(stream, catalog, sort_output=True)
             print(f"Extracted {len(catalog)} public rclone messages to {args.output}")
         else:
-            paths = sorted(LOCALE.glob(f"*/LC_MESSAGES/{DOMAIN}.po"))
-            required = {
-                LOCALE / lang / "LC_MESSAGES" / f"{DOMAIN}.po" for lang in ("en", "de")
-            }
-            if not required.issubset(paths):
-                raise ValueError("Missing English or German rclone option catalog.")
-            catalogs = [(path, validate(path)) for path in paths]
+            catalogs = [(path, validate(path)) for path in catalog_paths(LOCALE)]
             for path, catalog in catalogs:
                 if args.command == "compile":
                     with path.with_suffix(".mo").open("wb") as stream:

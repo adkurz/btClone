@@ -2,11 +2,14 @@
 
 import threading
 import time
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
 import win32con
 import wx
+from babel.messages.catalog import Catalog
+from babel.messages.mofile import write_mo
 from native_focus_helpers import focus_state
 from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import app as app
@@ -15,6 +18,7 @@ from test_native import pump
 from btclone.application.services import PreferencesService
 from btclone.domain.hotkeys import Hotkey
 from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.remotes import Option
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.activity import history as activity_history
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -24,6 +28,7 @@ from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.hotkey_text import HotkeyText
+from btclone.ui.preferences_dialog import PreferencesDialog
 
 pytestmark = pytest.mark.native
 
@@ -54,6 +59,45 @@ def owner(app, workspace, language):
         app.Yield()
         for handler in logger.handlers:
             handler.close()
+
+
+def test_native_additional_catalog_language_survives_preferences_restart(
+    app, workspace
+):
+    store = SqliteSettings(workspace)
+    root = workspace / "locale"
+    resource = root / "fr_CA/LC_MESSAGES/rclone_options.mo"
+    resource.parent.mkdir(parents=True)
+    catalog = Catalog(locale="fr_CA", fuzzy=False)
+    catalog.add("mode", "Localized fixture", context="option/label")
+    with resource.open("wb") as stream:
+        write_mo(stream, catalog)
+
+    initial = store.load()
+    view = PreferencesDialog(None, Translation("en", root), initial.language)
+    try:
+        view.language.SetSelection(view.language_codes.index("fr_CA"))
+        store.save(replace(initial, language=view.values()[0]))
+    finally:
+        view.Destroy()
+        app.Yield()
+
+    saved = SqliteSettings(workspace).load()
+    assert saved.language == "fr_CA"
+    restarted = Translation(saved.language, root)
+    assert (
+        restarted.remote_metadata("fixture").label(Option("mode", ""))
+        == "Localized fixture"
+    )
+    resource.unlink()
+    fallback = Translation(saved.language, root)
+    assert fallback.language == "en" and fallback.catalog_failed
+    view = PreferencesDialog(None, fallback, saved.language)
+    try:
+        assert view.values()[0] == "fr_CA"
+    finally:
+        view.Destroy()
+        app.Yield()
 
 
 def click(button):
@@ -352,9 +396,11 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         original_shortcut_display = view.hotkey.text.GetValue()
         children = list(view.panel.GetChildren())
         assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
-        assert view.language.GetSelection() == list(Language).index(initial.language)
+        assert view.language.GetSelection() == view.language_codes.index(
+            initial.language
+        )
         assert view.login_startup.IsEnabled() and not view.apply.IsEnabled()
-        change(view.language, list(Language).index(Language.GERMAN))
+        change(view.language, view.language_codes.index(Language.GERMAN))
         change(view.login_startup, True)
         change(view.close_to_tray, True)
         assert view.apply.IsEnabled()
@@ -368,7 +414,7 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         assert owner.service.settings.login_startup
         assert owner.service.settings.close_to_tray
         # Cancel only discards changes made after the last successful Apply.
-        change(view.language, list(Language).index(Language.ENGLISH))
+        change(view.language, view.language_codes.index(Language.ENGLISH))
         click(view.cancel)
 
     def menu():
@@ -383,7 +429,7 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
 
     def reopen():
         view = owner.frame.preferences_window
-        assert view.language.GetSelection() == list(Language).index(saved.language)
+        assert view.language.GetSelection() == view.language_codes.index(saved.language)
         assert view.login_startup.GetValue() and view.close_to_tray.GetValue()
         change(view.login_startup, False)
         change(view.close_to_tray, False)
@@ -409,7 +455,7 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
         opened.append(True)
         with keyboard_modifiers():
             if dismiss != "enter":
-                change(view.language, list(Language).index(Language.GERMAN))
+                change(view.language, view.language_codes.index(Language.GERMAN))
                 change(view.close_to_tray, True)
             if dismiss == "escape":
                 post_key(view.language, win32con.VK_ESCAPE)
@@ -447,12 +493,14 @@ def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
     )
 
     def edit():
-        change(view.language, list(Language).index(Language.GERMAN))
+        change(view.language, view.language_codes.index(Language.GERMAN))
         change(view.close_to_tray, True)
         click(view.ok)
         yield lambda: not view.pending
         assert view.IsModal() and view.apply.IsEnabled()
-        assert view.language.GetSelection() == list(Language).index(Language.GERMAN)
+        assert view.language.GetSelection() == view.language_codes.index(
+            Language.GERMAN
+        )
         assert (
             view.close_to_tray.GetValue() and not owner.service.settings.close_to_tray
         )

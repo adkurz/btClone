@@ -31,7 +31,12 @@
   and edit `msgstr`. For changed help, review the new text and use its newly
   extracted entry. Specific labels take priority over the existing shared
   `option/label` entries. Missing entries use the English fallback. The quality
-  gate checks and compiles both catalog types without invoking rclone.
+  gate checks and compiles both catalog types without invoking rclone. Add a
+  locale under `resources/locale/<locale>/LC_MESSAGES/`, using Babel locale
+  names such as `fr_CA`. The Windows package and Python distributions include
+  compiled catalogs by path. On restart, Preferences discovers the compiled
+  locale and marks it as rclone-only if the application uses its English
+  fallback for that locale.
 - `package.py --smoke`: PyInstaller onedir, manifest, license notices, labeled
   build-environment SBOM, forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.
