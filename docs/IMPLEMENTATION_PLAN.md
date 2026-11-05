@@ -144,7 +144,7 @@ A smaller working application is acceptable between phases. An application that 
 | Testing | `pytest`, `pytest-cov`, `hypothesis` for parsers/validation, isolated rclone integration tests |
 | Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local quality gates |
 | i18n | English source strings, complete German catalogs per phase, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting from Phase 1 |
-| Packaging | PyInstaller **onedir directory** plus x64 portable ZIP for the first 1.0 release after Phase 10; neither rclone nor WinFsp is included. Earlier phases provide development builds |
+| Packaging | Portable Windows x64 ZIP containing the PyInstaller onedir layout; neither rclone nor WinFsp is included |
 
 **Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime acceptance. Subsequent dependency updates require explicit lockfile changes and the same regression/accessibility gates, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
 
@@ -153,8 +153,9 @@ A smaller working application is acceptable between phases. An application that 
 **No bundling means no `rclone.exe` or rclone archive in the source distribution, wheel, PyInstaller output, or portable ZIP.** btClone never downloads or installs these dependencies. Test infrastructure may install approved rclone versions in its own tool cache, which must never enter release artifacts.
 
 **Packaging mode:** explicitly use PyInstaller `--onedir`, never `--onefile`.
-Use tool-independent build paths: `dist/phase1/btClone` for the current
-development package and `target/package-<id>` for isolated build work.
+Use `target/package-<id>` for isolated build work and evidence. Deliver the
+verified ZIP directly in `dist` by default and remove the staging application
+directory after successful packaging.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock`; use its prebuilt Windows x64 bootloader without compiler
 downloads, UPX or elevation. Build into a fresh destination, preserve failed

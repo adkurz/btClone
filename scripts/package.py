@@ -1,4 +1,4 @@
-"""Build a PyInstaller onedir application; never overwrite an existing build."""
+"""Build and verify a portable Windows ZIP without overwriting an existing ZIP."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -22,16 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def prepare_output(output: Path) -> None:
-    """Reserve a fresh destination, retaining incomplete builds for inspection."""
+    """Allow a shared output directory without following symlinks or junctions."""
     if not output.is_absolute():
         raise ValueError("Build output must be absolute")
     for path in (*output.parents, output):
         if path.is_symlink() or path.is_junction():
             raise ValueError("Linked build output is forbidden")
-    output.mkdir(parents=True, exist_ok=False)
-    (output / "build.incomplete").write_text(
-        "Build not yet verified\n", encoding="utf-8"
-    )
+    output.mkdir(parents=True, exist_ok=True)
 
 
 REQUIRED_LOCALE_RESOURCES = (
@@ -218,7 +216,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--check-only", type=Path)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/beta-next")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
@@ -231,8 +229,15 @@ def main() -> int:
     release_target = f"{version.major}.{version.minor}"
     output = args.output_dir.absolute()
     prepare_output(output)
-    work = ROOT / "target" / f"package-{uuid.uuid4().hex}"
-    work.mkdir(parents=True)
+    destination = output / f"btClone-{version}-windows-x64.zip"
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(f"Portable ZIP already exists: {destination}")
+    target = ROOT / "target"
+    prepare_output(target)
+    work = target / f"package-{uuid.uuid4().hex}"
+    work.mkdir()
+    marker = work / "build.incomplete"
+    marker.write_text("Build not yet verified\n", encoding="utf-8")
     write_windows_version(work / "windows_version_info.txt", version)
     for script in ("translations.py", "rclone_translations.py"):
         subprocess.run(
@@ -241,8 +246,8 @@ def main() -> int:
             check=True,
             timeout=60,
         )
-    subprocess.run(build_command(output, work), cwd=ROOT, check=True, timeout=1200)
-    directory = output / "btClone"
+    subprocess.run(build_command(work, work), cwd=ROOT, check=True, timeout=1200)
+    directory = work / "btClone"
     check_artifact(directory, resources=locale_resources())
     manifest = {
         "application": "btClone",
@@ -350,17 +355,24 @@ def main() -> int:
         from verify_scheduling_package import verify as verify_schedules
 
         evidence["schedule_smoke_evidence"] = str(verify_schedules(directory))
-    evidence["portable_zip"] = str(
-        create_portable(
-            directory,
-            output / f"btClone-{version}-windows-x64.zip",
-        )
-    )
-    (output / "package-evidence.json").write_text(
-        json.dumps(evidence, indent=2), encoding="utf-8"
-    )
-    (output / "build.incomplete").unlink()
-    print(directory)
+    evidence_path = work / "package-evidence.json"
+    # Stage on the destination volume so Windows rename publishes the verified
+    # ZIP atomically and refuses a destination created by a concurrent build.
+    with tempfile.TemporaryDirectory(prefix=".package-", dir=output) as staging:
+        archive = create_portable(directory, Path(staging) / destination.name)
+        with archive.open("rb") as stream:
+            evidence["portable_zip_sha256"] = hashlib.file_digest(
+                stream, "sha256"
+            ).hexdigest()
+        evidence["portable_zip"] = str(destination)
+        evidence_path.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+        if directory.resolve() != directory or not directory.is_relative_to(target):
+            raise ValueError(f"Unexpected build cleanup path: {directory}")
+        archive.rename(destination)
+    shutil.rmtree(directory)
+    marker.unlink()
+    print(destination)
+    print(f"Build evidence: {evidence_path}")
     return 0
 
 

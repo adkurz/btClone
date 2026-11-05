@@ -227,7 +227,7 @@ the full gate below remains the final quality check.
 
 ```powershell
 uv run --locked python scripts/check.py
-uv run --locked python scripts/package.py --smoke --output-dir dist/beta-next
+uv run --locked python scripts/package.py --smoke
 # Optional source/wheel build, after compiling catalogs:
 uv build --no-sources
 ```

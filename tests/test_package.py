@@ -1,5 +1,6 @@
 """Packaging policy and failure preservation; actual builds use package --smoke."""
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -192,14 +193,13 @@ def test_previous_python_abi_cannot_replace_current_runtime(
         packager.check_artifact(artifact)
 
 
-def test_build_retains_existing_and_incomplete_outputs(packager, tmp_path):
-    output = tmp_path / "fresh"
+def test_output_directory_can_be_reused(packager, tmp_path):
+    output = tmp_path / "dist"
     packager.prepare_output(output)
-    marker = output / "build.incomplete"
-    original = marker.read_bytes()
-    with pytest.raises(FileExistsError):
-        packager.prepare_output(output)
-    assert marker.read_bytes() == original
+    previous = output / "btClone-0.1-windows-x64.zip"
+    previous.write_bytes(b"existing package")
+    packager.prepare_output(output)
+    assert previous.read_bytes() == b"existing package"
     with pytest.raises(ValueError, match="absolute"):
         packager.prepare_output(Path("relative"))
 
@@ -239,10 +239,12 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     monkeypatch.setattr(packager.subprocess, "run", fail)
     with pytest.raises(subprocess.CalledProcessError):
         packager.main()
-    assert (output / "build.incomplete").is_file()
-    assert not (output / "package-evidence.json").exists()
+    (work,) = (tmp_path / "target").glob("package-*")
+    assert (work / "build.incomplete").is_file()
+    assert not (work / "package-evidence.json").exists()
+    assert not list(output.iterdir())
     monkeypatch.setattr(
-        sys, "argv", ["package.py", "--check-only", str(output / "btClone")]
+        sys, "argv", ["package.py", "--check-only", str(work / "btClone")]
     )
     with pytest.raises(ValueError, match="Incomplete"):
         packager.main()
@@ -313,8 +315,9 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
     assert not any("dependency_sources.json" in item for item in command)
 
 
-def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
-    packager, artifact, tmp_path, monkeypatch
+@pytest.mark.parametrize("archive_fails", [False, True])
+def test_build_publishes_only_the_versioned_zip_after_verification(
+    packager, artifact, tmp_path, monkeypatch, archive_fails
 ):
     from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 
@@ -327,9 +330,9 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
     (root / "docs").mkdir(exist_ok=True)
     for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
         (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
-    output = root / "dist/new"
+    output = root / "dist"
     monkeypatch.setattr(packager, "ROOT", root)
-    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
+    monkeypatch.setattr(sys, "argv", ["package.py"])
     # Installed distribution metadata deliberately disagrees with the source.
     monkeypatch.setattr(packager.importlib.metadata, "version", lambda name: "0.0.1")
     monkeypatch.setattr(packager.importlib.metadata, "distributions", lambda: ())
@@ -350,25 +353,51 @@ def test_toml_bump_reaches_exe_manifests_and_zip_with_stale_installed_metadata(
                 for item in native.kids[0].kids[0].kids
                 if item.name in {"FileVersion", "ProductVersion"}
             )
+            dist_path = Path(
+                next(
+                    item for item in command if item.startswith("--distpath=")
+                ).removeprefix("--distpath=")
+            )
             shutil.copytree(
-                artifact,
-                output / "btClone",
-                ignore=shutil.ignore_patterns("source"),
+                artifact, dist_path / "btClone", ignore=shutil.ignore_patterns("source")
             )
         elif Path(command[0]).name == "cyclonedx-py.exe":
             Path(command[-1]).write_text("{}", encoding="utf-8")
 
     monkeypatch.setattr(packager.subprocess, "run", run)
+    if archive_fails:
+
+        def fail_after_writing_archive(directory, path):
+            path.write_bytes(b"incomplete ZIP")
+            raise ValueError("Portable ZIP hash mismatch")
+
+        monkeypatch.setattr(packager, "create_portable", fail_after_writing_archive)
+        with pytest.raises(ValueError, match="ZIP hash mismatch"):
+            packager.main()
+        (work,) = (root / "target").glob("package-*")
+        assert (work / "btClone" / "btClone.exe").is_file()
+        assert (work / "build.incomplete").is_file()
+        assert not list(output.iterdir())
+        return
+
     assert packager.main() == 0
     assert observed == ["2.3.4rc2", "2.3.4rc2"]
-    directory = output / "btClone"
-    build = json.loads((directory / "build-manifest.json").read_text(encoding="utf-8"))
-    release = json.loads(
-        (directory / "release-manifest.json").read_text(encoding="utf-8")
-    )
+    archive = output / "btClone-2.3.4rc2-windows-x64.zip"
+    assert list(output.iterdir()) == [archive]
+    with zipfile.ZipFile(archive) as contents:
+        build = json.loads(contents.read("btClone/build-manifest.json"))
+        release = json.loads(contents.read("btClone/release-manifest.json"))
+        assert contents.read("btClone/PORTABLE_README.txt") == b"Preserve documentation"
     assert build["application_version"] == "2.3.4rc2"
     assert build["release_acceptance"] == release["acceptance"] == "pending"
     assert build["release_target"] == release["release_target"] == "2.3"
-    assert (output / "btClone-2.3.4rc2-windows-x64.zip").is_file()
-    assert (directory / "PORTABLE_README.txt").read_text() == "Preserve documentation"
-    assert not (output / "build.incomplete").exists()
+    (work,) = (root / "target").glob("package-*")
+    assert not (work / "btClone").exists()
+    assert not (work / "build.incomplete").exists()
+    evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))
+    original = archive.read_bytes()
+    assert evidence["portable_zip"] == str(archive)
+    assert evidence["portable_zip_sha256"] == hashlib.sha256(original).hexdigest()
+    with pytest.raises(FileExistsError):
+        packager.main()
+    assert archive.read_bytes() == original

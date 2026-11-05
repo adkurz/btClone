@@ -161,19 +161,20 @@ Documentation-only changes do not require new runtime translations or prose test
 
 ## Real integration and packaging
 
-After the full gate and the relevant source workflows, build into a **new**
-output directory; choose another name if the example already exists:
+After the full gate and the relevant source workflows, build the portable ZIP:
 
 ```powershell
-uv run --locked python scripts/package.py --smoke --output-dir dist/beta-next
-uv run --locked python scripts/package.py --check-only dist/beta-next/btClone
+uv run --locked python scripts/package.py --smoke
 # Optional source/wheel delivery, after compiling catalogs:
 uv build --no-sources
 
 git diff --check
 ```
 
-Keep the entire Onedir application directory, including `_internal`, together.
+The only deliverable is `dist/btClone-<version>-windows-x64.zip`.
+To recheck it, extract it into a fresh directory and pass the extracted
+`btClone` directory to `scripts/package.py --check-only`. Keep the entire
+application directory, including `_internal`, together.
 The package gate checks resources, forbidden payloads and the build manifest.
 The complete portable inventory covers every shipped file, including notices/SBOM.
 Smoke additionally
@@ -182,9 +183,12 @@ desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
 No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)
 and [portable usage](PORTABLE_README.txt).
 
-Output destinations are never overwritten. Failed builds retain `build.incomplete`
-and are not deliverable. Per-build work/state stays under `target/package-<id>`;
-successful evidence is written to `<output-dir>/package-evidence.json`.
+Existing ZIPs are preserved. Use `--output-dir` for another destination when
+building the same version again. Assembly and smoke state stay under
+`target/package-<id>`. The script removes the assembled application directory
+after publishing the verified ZIP. Failed builds retain their work and
+`build.incomplete` marker for diagnosis. The script prints the location of
+`package-evidence.json`, which records the ZIP path and SHA-256.
 A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.

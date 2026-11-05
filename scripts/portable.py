@@ -64,8 +64,4 @@ def create(directory: Path, destination: Path) -> Path:
             with archive.open("btClone/" + name) as stream:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != entry["sha256"]:
                     raise ValueError("Portable ZIP hash mismatch")
-    with destination.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    with destination.with_suffix(".zip.sha256").open("x", encoding="ascii") as stream:
-        stream.write(f"{digest}  {destination.name}\n")
     return destination

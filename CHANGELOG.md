@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-05 — Deliver the portable ZIP directly in dist
+
+- Build and verify the onedir payload under `target` and remove it after
+  publishing the verified Windows x64 ZIP directly in `dist`. Keep the
+  SHA-256 and build evidence under `target` and preserve existing archives.
+- The quick gate passed 2,556 tests and 38 focused package tests. The Windows
+  package smoke passed for `dist/btClone-0.1-windows-x64.zip`.
+  Evidence: `target/checks/ab43709357ca43e0aea1137736ed8279/` and
+  `target/package-64893a6ace2642869a29c8be55654094/package-evidence.json`.
+
 ## 2026-11-05 — Discover additional language catalogs
 
 - Discover compiled application and rclone locales for Preferences and system

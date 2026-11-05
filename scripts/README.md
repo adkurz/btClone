@@ -43,6 +43,8 @@
   Seals all payload files and the build manifest, verifies a portable candidate ZIP and
   runs `verify_desktop_package.py` for hidden login, second-instance restoration,
   real both-mode mount read/write and native safe Exit on disposable data.
+  Publishes only the ZIP to `dist` by default and keeps evidence, including the
+  ZIP checksum, in the isolated work directory under `target`.
 - `portable.py`: exclusive release manifest/ZIP creation and complete SHA-256
   member validation; not a signature or a replacement for release acceptance.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary

@@ -1,6 +1,5 @@
-"""Candidate manifest, archive inventory, checksums and overwrite refusal."""
+"""Candidate manifest, archive inventory and overwrite refusal."""
 
-import hashlib
 import json
 import zipfile
 from pathlib import Path
@@ -23,11 +22,6 @@ def test_portable_integrity_and_failure_preservation(tmp_path, monkeypatch):
         portable.seal(directory, release_target="2.3")
     assert (directory / "release-manifest.json").read_bytes() == original
     archive = portable.create(directory, tmp_path / "portable.zip")
-    assert (
-        archive.with_suffix(".zip.sha256")
-        .read_text()
-        .startswith(hashlib.sha256(archive.read_bytes()).hexdigest())
-    )
     with zipfile.ZipFile(archive) as contents:
         assert set(contents.namelist()) == {
             "btClone/btClone.exe",
