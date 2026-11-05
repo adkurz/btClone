@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-05 — Cover Crypt option overrides within the six-pair save matrix
+
+- Save Crypt through the native assistant once for every source/protection pair.
+  Use provider defaults in five cases and override filename and directory-name
+  encryption in the encrypted explicit-path case.
+- Compare those two values in the staged and saved definitions against the
+  provider defaults or the requested overrides. Verify that the saved binding
+  retains its configuration ID, source, path and protection mode.
+- The quick gate passed 2,544 tests and all static, catalog and security checks.
+  All 13 selected native tests passed. The six Crypt save cases took 89.52
+  seconds in total, compared with 99.25 seconds for the previous seven.
+  Evidence: `target/checks/2460f27301c94e209ec0c9e1d1bbcf07/`.
+
 ## 2026-11-05 — Streamline native focus and Crypt assistant tests
 
 - Check transfer action availability and focus on real native controls and

@@ -101,15 +101,16 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
         pytest.param(source, mode, False, id=f"{source.value}-{mode.value}-defaults")
         for source in ConfigSourceMode
         for mode in ConfigProtectionMode
+        if (source, mode)
+        != (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED)
     ]
     + [
-        # The questionnaire uses the same values regardless of file ownership
-        # or protection. Keep one real save with explicitly changed options.
+        # Cover the override through an encrypted in-place save in the matrix.
         pytest.param(
             ConfigSourceMode.EXPLICIT_PATH,
-            ConfigProtectionMode.PLAINTEXT,
+            ConfigProtectionMode.ENCRYPTED,
             True,
-            id="explicit_path-plaintext-changed",
+            id="explicit_path-encrypted-changed",
         ),
     ],
 )
@@ -121,7 +122,8 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     service, remotes, form, setup, closed = native_setup(
         mode, source, language, backend="crypt"
     )
-    original = Path(read_on_worker(app, setup, service.repository.active).path)
+    binding = read_on_worker(app, setup, service.repository.active)
+    original = Path(binding.path)
     before = fixture_io(app, original.read_bytes)
     previous = read_on_worker(
         app, setup, lambda: service.definitions(service.verified_active())
@@ -133,14 +135,20 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     form.advanced.SetValue(True)
     form.variants()
     form.ask_all.SetValue(True)
-    if changed:
-        form.inputs["filename_encryption", ""].set_value("off")
-        form.inputs["directory_name_encryption", ""].set_value("false")
     expected = {
         name: input_.value() or input_.option.default
         for (name, _), input_ in form.inputs.items()
         if not input_.option.secret and input_.option.applies_to(form.variant())
     }
+    for name in ("filename_encryption", "directory_name_encryption"):
+        expected[name] = form.inputs[name, ""].option.default
+    if changed:
+        overrides = {"filename_encryption": "off", "directory_name_encryption": "false"}
+        for name, value in overrides.items():
+            field = form.inputs[name, ""]
+            assert value != field.option.default
+            field.set_value(value)
+        expected.update(overrides)
     click(form.next)
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
@@ -162,7 +170,9 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_OK]
     active = read_on_worker(app, setup, service.verified_active)
-    assert active.path == str(original) and active.observation.protection == mode
+    assert active.config_id == binding.config_id
+    assert active.source == source and active.path == str(original)
+    assert active.observation.protection == mode
     stored = read_on_worker(app, setup, lambda: service.definitions(active))
     assert "config_fs_advanced" not in stored["question-vault"]
     assert {k: v for k, v in stored.items() if k != "question-vault"} == previous

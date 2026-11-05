@@ -187,8 +187,10 @@ The remote dialog matrix exercises each visible origin, both Escape exits
 and all unavailable-origin states. Settings-page tests cover visible fields,
 checkbox-only settings, re-entry and one real Dropbox provider schema.
 The Crypt assistant still performs a real save for all six source/protection
-pairs with default advanced values and one additional save with changed
-values. Its cancel, back and recollection cases keep both protection modes.
+pairs. Five use the provider defaults. The encrypted explicit-path case saves
+changed filename and directory-name encryption options in place. Both modes
+still exercise defaults. Cancel, Back and recollection keep both protection
+modes.
 
 ## Run evidence
 
