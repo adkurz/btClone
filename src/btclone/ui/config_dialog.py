@@ -1,4 +1,4 @@
-"""Native source/status and redacted remote metadata, with keyboard actions."""
+"""Native configuration summary, active path and state-specific actions."""
 
 import secrets
 from collections.abc import Callable
@@ -33,13 +33,13 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
     return {
         ConfigState.READY: _("Configuration ready"),
         ConfigState.LOCKED: _(
-            "Configuration locked; register or recover its existing password."
+            "Configuration locked. Enter its existing password to unlock it."
         ),
         ConfigState.MISSING: _(
             "No usable configuration file. Choose an existing file or explicitly create one."
         ),
         ConfigState.CHANGED: _(
-            "Configuration or default location changed. Review and accept the source again; running contexts remain unchanged."
+            "The configuration or its location changed. Review the file before using it."
         ),
         ConfigState.INVALID: _(
             "Configuration is invalid. Preserve it and restore a verified backup."
@@ -48,7 +48,7 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
             "Configuration unavailable. Check the selected rclone, file permissions and credential store, then reload."
         ),
         ConfigState.RECOVERY: _(
-            "An interrupted configuration transaction needs reconciliation. Preserve its files and review recovery."
+            "A configuration change was interrupted. Check the result before continuing."
         ),
     }[state]
 
@@ -69,45 +69,36 @@ class ConfigurationDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.translation = translation
-        self.SetSize(self.FromDIP((850, 650)))
-        self.SetMinSize(self.FromDIP((700, 550)))
+        self.SetSize(self.FromDIP((720, 390)))
+        self.SetMinSize(self.FromDIP((640, 350)))
+        self.details_text = ""
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(
-            wx.StaticText(self, label=_("Configuration &source, path and protection")),
-            0,
-            wx.ALL,
-            12,
-        )
-        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.details.SetMinSize(self.FromDIP((-1, 115)))
-        layout.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        margin = self.FromDIP(12)
+        self.source = Summary(self, _("No active configuration"))
+        layout.Add(self.source, 0, wx.EXPAND | wx.ALL, margin)
         layout.Add(
             wx.StaticText(self, label=_("Active configuration path")),
             0,
-            wx.LEFT | wx.RIGHT | wx.TOP,
-            12,
+            wx.LEFT | wx.RIGHT,
+            margin,
         )
         self.active_path = ConfigurationPath(self, style=wx.TE_READONLY)
         self.active_path.SetName(_("Active configuration path"))
-        layout.Add(self.active_path, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        layout.Add(self.active_path, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         self.status = Summary(self, status_text(ConfigState.MISSING, _))
-        layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
         self.buttons: dict[str, wx.Button] = {}
         for row in (
-            (
-                ("default", _("Use &rclone configuration")),
-                ("choose", _("Choose configuration &file...")),
-                ("reload", _("Re&load configuration")),
-            ),
-            (
-                ("create", _("Cr&eate configuration...")),
-                ("import", _("Import a &private copy...")),
-                ("actions", _("Configuration &actions...")),
-            ),
             (
                 ("copy_path", _("Copy pat&h")),
                 ("open_folder", _("Open f&older")),
             ),
+            (
+                ("source", _("Set &up configuration...")),
+                ("reload", _("Re&load")),
+                ("backups", _("&Backups...")),
+                ("encryption", _("&Encryption...")),
+            ),
+            (("details", _("Technical &details...")),),
         ):
             controls = wx.BoxSizer(wx.HORIZONTAL)
             for key, caption in row:
@@ -115,31 +106,33 @@ class ConfigurationDialog(wx.Dialog):
                 self.buttons[key] = button
                 if key in {"copy_path", "open_folder"}:
                     button.Disable()
-                controls.Add(button, 0, wx.RIGHT, 8)
-            layout.Add(controls, 0, wx.ALL, 12)
-        self.buttons["default"].SetDefault()
-        layout.Add(
-            wx.StaticText(
-                self, label=_("Existing re&motes (names and backend types only)")
-            ),
-            0,
-            wx.LEFT | wx.RIGHT,
-            12,
-        )
-        self.remotes = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
-        self.remotes.InsertColumn(0, _("Remote"), width=350)
-        self.remotes.InsertColumn(1, _("Backend"), width=260)
-        layout.Add(self.remotes, 1, wx.EXPAND | wx.ALL, 12)
+                controls.Add(button, 0, wx.RIGHT, self.FromDIP(8))
+            layout.Add(controls, 0, wx.ALL, margin)
+            if row[0][0] == "copy_path":
+                layout.Add(self.status, 0, wx.EXPAND | wx.ALL, margin)
+                self.recovery = wx.Button(self)
+                self.recovery.Hide()
+                layout.Add(self.recovery, 0, wx.LEFT | wx.RIGHT, margin)
+        self.buttons["source"].SetDefault()
+        layout.AddStretchSpacer()
         close = wx.Button(self, wx.ID_CLOSE, _("&Close"))
         close.Bind(wx.EVT_BUTTON, lambda event: self.Close())
-        layout.Add(close, 0, wx.ALIGN_RIGHT | wx.ALL, 12)
+        layout.Add(close, 0, wx.ALIGN_RIGHT | wx.ALL, margin)
         self.SetSizer(layout)
         self.Bind(wx.EVT_CLOSE, self._close)
 
     def open(self) -> None:
         self.Show()
         self.Raise()
-        self.details.SetFocus()
+        self.focus_overview()
+
+    def focus_overview(self) -> None:
+        if self.active_path.GetValue():
+            self.active_path.SetFocus()
+        elif self.recovery.IsShown() and self.recovery.IsEnabled():
+            self.recovery.SetFocus()
+        elif self.buttons["source"].IsEnabled():
+            self.buttons["source"].SetFocus()
 
     def _close(self, event: wx.CloseEvent) -> None:
         self.Hide()
@@ -147,14 +140,52 @@ class ConfigurationDialog(wx.Dialog):
 
     def render(self, view: ConfigView, extra: str = "") -> None:
         _ = self.translation.gettext
-        self.status.set_text(status_text(view.state, _))
+        binding = view.binding
+        active = binding is not None and not view.is_preview
+        self.buttons["source"].SetLabel(
+            _("Change &file...") if active else _("Set &up configuration...")
+        )
+        status = status_text(view.state, _)
+        if view.is_preview and binding:
+            status = _(
+                "An older private configuration was found. Review it before use."
+            )
+        elif active and view.state == ConfigState.MISSING:
+            status = _(
+                "The active file is missing. Restore a backup or choose another file."
+            )
+        self.status.set_text(status)
+        if binding and active:
+            self.source.set_text(
+                _("Source: %(source)s   Protection: %(mode)s")
+                % {
+                    "source": source_text(binding.source, _),
+                    "mode": mode_text(binding.observation.protection, _),
+                }
+            )
+        else:
+            self.source.set_text(_("No active configuration"))
+        action = ""
+        if view.state == ConfigState.RECOVERY:
+            action = _("Check &interrupted change...")
+        elif binding and view.is_preview:
+            action = _("Use &found file...")
+        elif binding and view.state == ConfigState.LOCKED:
+            action = _("Save existing &password...")
+        elif binding and view.state == ConfigState.CHANGED:
+            action = _("Review changed &file...")
+        elif binding and view.state in {ConfigState.MISSING, ConfigState.INVALID}:
+            action = _("Restore from &backup...")
+        focused = wx.Window.FindFocus() == self.recovery
+        if action:
+            self.recovery.SetLabel(action)
+        self.recovery.Show(bool(action))
         text = ""
-        if binding := view.binding:
+        if binding:
             text = _(
-                "Source: %(source)s\nPath: %(path)s\nProtection: %(mode)s\nWorking directory: %(cwd)s\nConfig ID: %(identity)s"
+                "Source: %(source)s\nProtection: %(mode)s\nWorking directory: %(cwd)s\nConfig ID: %(identity)s"
             ) % {
                 "source": source_text(binding.source, _),
-                "path": binding.path,
                 "mode": mode_text(binding.observation.protection, _),
                 "cwd": binding.cwd,
                 "identity": binding.config_id,
@@ -175,22 +206,16 @@ class ConfigurationDialog(wx.Dialog):
                     "Other principals may access this file. Its existing permissions have not been changed."
                 )
             )
+        if binding and view.is_preview:
+            text += "\n" + _("File found: %(path)s") % {"path": binding.path}
         if view.discovered_path:
             text += "\n" + _("Rclone now reports: %(path)s") % {
                 "path": view.discovered_path
             }
-        self.details.ChangeValue(text + extra)
-        selected = self.remotes.GetFirstSelected()
-        selected_name = self.remotes.GetItemText(selected) if selected >= 0 else ""
-        self.remotes.DeleteAllItems()
-        for index, remote in enumerate(view.remotes):
-            self.remotes.InsertItem(index, remote.name)
-            self.remotes.SetItem(
-                index, 1, remote.backend or _("Unknown upstream backend")
-            )
-            if remote.name == selected_name:
-                self.remotes.Select(index)
+        self.details_text = (text + extra).strip()
         self.Layout()
+        if focused and not action:
+            self.focus_overview()
 
 
 def confirmation(parent: wx.Window, title: str, message: str) -> bool:

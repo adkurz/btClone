@@ -22,6 +22,7 @@ from btclone.ui.config_dialog import (
     source_text,
 )
 from btclone.ui.config_location import ConfigurationLocation
+from btclone.ui.config_operations import ConfigurationOperations
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -39,25 +40,24 @@ class ConfigurationController:
         self.startup_setup_pending = True
         self.create_path: Path | None = None
         self.create_cwd: Path | None = None
+        self.operations = ConfigurationOperations(self)
         for key, handler in (
-            ("default", self.default),
-            ("choose", self.choose),
-            ("create", self.create),
-            ("import", self.import_copy),
+            ("source", self.operations.select_source),
             ("reload", self.reload),
-            ("actions", self.actions),
+            ("backups", self.operations.backup_actions.show),
+            ("encryption", self.operations.encryption_menu),
+            ("details", self.operations.review),
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
-        self.view.remotes.Bind(wx.EVT_CONTEXT_MENU, self.actions)
-        self.view.remotes.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.review)
+        self.view.recovery.Bind(wx.EVT_BUTTON, self.operations.recover)
         self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
         owner.frame.Bind(
             wx.EVT_MENU, self.open, id=owner.frame.actions["configuration"]
         )
 
     def open(self, event: wx.Event | None = None) -> None:
-        self.view.open()
         self.enable()
+        self.view.open()
 
     def key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_F5 or (
@@ -97,17 +97,18 @@ class ConfigurationController:
         if self.owner.view.IsShown():
             self.owner.view.Close()
         self.open()
-        if view.state == ConfigState.MISSING:
-            self.view.buttons["default"].SetFocus()
 
     def enable(self) -> None:
-        available = (
-            not self.owner.busy
-            and not self.owner.closing
-            and bool(self.owner.selected and self.owner.selected.state == State.READY)
+        idle = not self.owner.busy and not self.owner.closing
+        available = idle and bool(
+            self.owner.selected and self.owner.selected.state == State.READY
         )
-        for button in self.view.buttons.values():
-            button.Enable(available)
+        self.view.buttons["source"].Enable(available)
+        self.view.buttons["reload"].Enable(available)
+        self.view.buttons["backups"].Enable(idle)
+        self.view.buttons["encryption"].Enable(idle)
+        self.view.buttons["details"].Enable(idle and bool(self.view.details_text))
+        self.view.recovery.Enable(available)
         self.location.enable()
 
     def render(self, view: ConfigView) -> None:
@@ -126,8 +127,8 @@ class ConfigurationController:
             extra += "\n" + self._(
                 "The selected rclone has no verified protection-change commands. Only unchanged protection is available; select a compatible executable for conversion."
             )
-        self.view.render(view, extra)
         self.location.render(view)
+        self.view.render(view, extra)
         self.owner.frame.set_overview_status("configuration", self.view.status.text)
         if self.owner.remotes:
             self.owner.remotes.configuration_changed(view)
@@ -140,8 +141,10 @@ class ConfigurationController:
     def reload(self, event: wx.Event | None = None) -> None:
         self.owner.submit(self.service.reload, self.render, "configuration")
 
-    def default(self, event: wx.Event | None = None) -> None:
-        cwd = Path.cwd()
+    def default(
+        self, event: wx.Event | None = None, *, cwd: Path | None = None
+    ) -> None:
+        cwd = cwd or Path.cwd()
 
         def work() -> ConfigView:
             path = self.service.discover(cwd)
@@ -396,30 +399,28 @@ class ConfigurationController:
 
         self.owner.submit(work, self.render, "configuration")
 
-    def shared_confirmation(self, caption: str) -> bool:
+    def shared_confirmation(self, caption: str, *, restore: bool = False) -> bool:
         binding = self.current.binding
         return bool(
             binding
             and confirmation(
                 self.view,
                 caption,
-                self._(
-                    "Change %(path)s? Stop all independent editors and rclone token writers until completion. The manager will create a mode-preserving backup and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                (
+                    self._(
+                        "Replace the entire contents of %(path)s with the selected configuration?"
+                    )
+                    if restore
+                    else self._("Change %(path)s?")
                 )
                 % {"path": binding.path}
+                + "\n\n"
+                + self._(
+                    "Stop all independent editors and rclone token writers until completion. The manager will preserve the current file if available and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                )
                 + "\n\n"
                 + self._(
                     "Enabling encryption does not encrypt earlier plaintext copies or backups. Deletion cannot guarantee secure erasure."
                 ),
             )
-        )
-
-    def actions(self, event: wx.Event | None = None) -> None:
-        from btclone.ui.config_operations import ConfigurationOperations
-
-        ConfigurationOperations(self).menu()
-
-    def review(self, event: wx.Event | None = None) -> None:
-        show_details(
-            self.view, self._("Configuration details"), self.view.details.GetValue()
         )

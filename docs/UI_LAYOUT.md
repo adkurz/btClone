@@ -1,5 +1,18 @@
 # Native UI layout
 
+## Configuration workflows
+
+Tools > Configuration shows source, protection, active path and readiness.
+Change file (Set up configuration on first use) groups default discovery,
+existing file selection, creation and private copy. A recovery button appears
+next to the relevant status, including the offer to adopt an older private
+file. Backups has a native selection list with explicit create, restore,
+export and delete actions. Restore from the list is limited to the active
+configuration identity. Encryption shows actions for the current protection
+mode and opens separate management for unused passwords. Technical details
+holds selectable source diagnostics and the explicit file rewrite action.
+Manage remote definitions in the main Remotes view.
+
 ## Active configuration location — 2026-11-04
 
 The main-window title includes the adopted configuration's filename. Tools >

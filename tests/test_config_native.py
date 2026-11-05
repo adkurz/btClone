@@ -12,6 +12,7 @@ from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
+    ConfigView,
 )
 from btclone.domain.models import Language, State
 from btclone.infrastructure.activity import activity_logger
@@ -19,9 +20,14 @@ from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
-from btclone.ui.config_operations import ConfigurationOperations
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+
+
+def click(button):
+    assert button.IsEnabled() and button.IsShown()
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+    button.GetEventHandler().ProcessEvent(event)
 
 
 @pytest.mark.native
@@ -45,8 +51,27 @@ def test_native_source_create_export_protection_and_recovery_actions(
     frame.Show()
     config.open()
     counter = []
+    choose_backup = None
+    other_backup = None
 
     def modal(dialog):
+        if dialog.GetTitle() == frame.translation.gettext("Configuration backups"):
+            choices = next(
+                child for child in dialog.GetChildren() if isinstance(child, wx.ListBox)
+            )
+            assert choose_backup is not None and other_backup is not None
+            backups = service.repository.backups()
+            restore = dialog.FindWindow(wx.ID_REVERT)
+            for item, allowed in ((other_backup, False), (choose_backup, True)):
+                choices.SetSelection(backups.index(item))
+                event = wx.CommandEvent(wx.EVT_LISTBOX.typeId, choices.GetId())
+                choices.GetEventHandler().ProcessEvent(event)
+                assert restore.IsEnabled() is allowed
+            return wx.ID_REVERT
+        if dialog.GetTitle() == config.view.buttons[
+            "source"
+        ].GetLabelText().removesuffix("..."):
+            dialog.SetSelection(1)
         if dialog.GetTitle() == frame.translation.gettext("New configuration password"):
             counter.append(len(counter) + 1)
             value = f"Config-native-flow-{counter[-1]}-strong!"
@@ -66,7 +91,7 @@ def test_native_source_create_export_protection_and_recovery_actions(
     monkeypatch.setattr(wx.Dialog, "ShowModal", modal)
     monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", modal)
     monkeypatch.setattr(config, "use_consent", lambda binding: True)
-    monkeypatch.setattr(config, "shared_confirmation", lambda caption: True)
+    monkeypatch.setattr(config, "shared_confirmation", lambda *args, **kwargs: True)
     monkeypatch.setattr(config, "plaintext_consent", lambda: True)
     monkeypatch.setattr(
         config,
@@ -84,14 +109,18 @@ def test_native_source_create_export_protection_and_recovery_actions(
         original = b"[local]\ntype = local\nsecret = never-show-in-ui\n"
         write_private(source, original)
         monkeypatch.setattr(config, "picker", lambda *args, **kwargs: source)
-        config.choose()
+        click(config.view.buttons["source"])
         completed()
         assert config.current.binding.path == str(source)
+        assert not config.view.recovery.IsShown()
+        operations = config.operations
+        operations.backup()
+        completed()
+        (other_backup,) = service.repository.backups()
         config.create()
         completed()
         assert config.current.binding.source == ConfigSourceMode.MANAGED_PRIVATE
         assert source.read_bytes() == original
-        operations = ConfigurationOperations(config)
         destination = root / "gui-export.conf"
         monkeypatch.setattr(config, "picker", lambda *args, **kwargs: destination)
         operations.export()
@@ -110,25 +139,23 @@ def test_native_source_create_export_protection_and_recovery_actions(
         operations.decrypt()
         completed()
         assert config.current.binding.credential is None
-        backup = next(
+        choose_backup = next(
             item
             for item in service.repository.backups()
             if item.binding.credential == first
         )
-        monkeypatch.setattr(
-            operations.backup_actions, "choose_backup", lambda *args: backup
-        )
-        operations.backup_actions.restore_choices((backup,))
+        click(config.view.buttons["backups"])
         completed()
         assert config.current.binding.credential == first
         Path(config.current.binding.path).unlink()
         config.reload()
         completed()
         assert config.current.state == ConfigState.MISSING
-        operations.backup_actions.restore_choices((backup,))
+        click(config.view.recovery)
         completed()
         assert config.current.state == ConfigState.READY
-        assert "Config-native-flow" not in config.view.details.GetValue()
+        assert not config.view.recovery.IsShown()
+        assert "Config-native-flow" not in config.view.details_text
         app.Yield()
         size = config.view.GetClientSize()
         bitmap = wx.Bitmap(size.width, size.height)
@@ -203,8 +230,8 @@ def test_startup_opens_configuration_only_without_an_active_binding(
         assert service.repository.active() == original
         assert config.view.IsShown() is (original is None)
         if original is None:
-            assert wx.Window.FindFocus() == config.view.buttons["default"]
-            assert config.view.buttons["choose"].IsEnabled()
+            assert wx.Window.FindFocus() == config.view.buttons["source"]
+            assert config.view.buttons["source"].IsEnabled()
             config.view.Close()
             owner.open_installations()
             owner.refresh()
@@ -243,16 +270,19 @@ def test_native_configuration_worker_labels_focus_and_localization(
     config.open()
     try:
         app.Yield()
-        assert wx.Window.FindFocus() == config.view.details
-        assert config.view.GetTitle() == ("Configuration")
-        for control in (config.view.details, config.view.remotes):
-            children = list(config.view.GetChildren())
-            assert isinstance(children[children.index(control) - 1], wx.StaticText)
+        assert wx.Window.FindFocus() == config.view.buttons["source"]
+        assert config.view.GetTitle() == "Configuration"
+        children = list(config.view.GetChildren())
+        assert isinstance(
+            children[children.index(config.view.active_path) - 1], wx.StaticText
+        )
         source = root / "native config ü.conf"
         write_private(
             source, b"[local]\ntype = local\nsecret = never-show-option-values\n"
         )
-        focus = wx.Window.FindFocus()
+        config.view.active_path.SetFocus()
+        assert wx.Window.FindFocus() == config.view.active_path
+        focus = config.view.active_path
         thread_ids = []
 
         def work():
@@ -266,14 +296,13 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert errors == []
         assert thread_ids[0] != threading.get_ident()
         assert config.current.state == ConfigState.READY
-        assert config.view.remotes.GetItemCount() == 1
         assert config.view.status.text in frame.overview_text.GetValue()
         assert "never-show-option-values" not in frame.overview_text.GetValue()
-        assert "never-show-option-values" not in config.view.details.GetValue()
+        assert "never-show-option-values" not in config.view.details_text
         assert wx.Window.FindFocus() == focus
-        assert str(source) in config.view.details.GetValue()
+        assert str(source) == config.view.active_path.GetValue()
         assert config.view.buttons["reload"].IsEnabled()
-        assert config.view.details.GetWindowStyle() & wx.TE_READONLY
+        assert config.view.active_path.GetWindowStyle() & wx.TE_READONLY
         confirmations = []
         monkeypatch.setattr(
             config,
@@ -282,7 +311,7 @@ def test_native_configuration_worker_labels_focus_and_localization(
         )
         binding = service.repository.active()
         definitions = service.definitions(service.verified_active())
-        ConfigurationOperations(config).save()
+        config.operations.save()
         pump(app, lambda: not controller.busy)
         assert not confirmations and errors == []
         assert service.repository.active().config_id == binding.config_id
@@ -290,23 +319,40 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert service.definitions(service.verified_active()) == definitions
         assert service.repository.backups() and not service.repository.pending()
         assert wx.Window.FindFocus() == focus
-        config.view.details.SelectAll()
-        assert (
-            config.view.details.GetStringSelection() == config.view.details.GetValue()
-        )
-        config.view.buttons["choose"].SetFocus()
+
+        def inspect_details(dialog):
+            text = next(
+                child
+                for child in dialog.GetChildren()
+                if isinstance(child, wx.TextCtrl)
+            )
+            assert text.GetWindowStyle() & wx.TE_READONLY
+            text.SelectAll()
+            assert text.GetStringSelection() == config.view.details_text
+            return wx.ID_OK
+
+        monkeypatch.setattr(wx.Dialog, "ShowModal", inspect_details)
+        click(config.view.buttons["details"])
+        config.view.buttons["source"].SetFocus()
         assert config.view.Close()
         app.Yield()
         assert not config.view.IsShown()
         config.open()
         app.Yield()
-        assert wx.Window.FindFocus() == config.view.details
-        assert str(source) in config.view.details.GetValue()
-        config.view.remotes.SetFocus()
+        assert wx.Window.FindFocus() == config.view.active_path
+        assert str(source) == config.view.active_path.GetValue()
+        config.view.active_path.SetFocus()
         controller.submit(service.reload, config.render, "configuration")
         pump(app, lambda: not controller.busy)
         assert errors == []
-        assert wx.Window.FindFocus() == config.view.remotes
+        assert wx.Window.FindFocus() == config.view.active_path
+        config.render(ConfigView(config.current.binding, ConfigState.CHANGED))
+        assert config.view.recovery.IsShown()
+        monkeypatch.setattr(config, "use_consent", lambda binding: False)
+        click(config.view.recovery)
+        pump(app, lambda: not controller.busy)
+        assert config.current.state == ConfigState.CHANGED
+        assert service.repository.active().config_id == binding.config_id
     finally:
         frame.Close()
         app.Yield()

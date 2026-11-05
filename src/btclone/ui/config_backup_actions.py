@@ -1,6 +1,7 @@
 """Explicit backup/protection/recovery actions, kept separate from source setup."""
 
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import wx
@@ -13,7 +14,7 @@ from btclone.domain.configuration import (
     ConfigView,
     CredentialReference,
 )
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue, OperationError, State
 from btclone.ui.config_dialog import confirmation, mode_text, password_dialog
 from btclone.ui.dialogs import show_details
 
@@ -31,52 +32,134 @@ class ConfigurationBackupActions:
         )
         self.view, self._ = parent.view, parent._
 
-    def show(self) -> None:
-        self.owner.submit(
-            self.service.repository.backups, self.restore_choices, "configuration"
-        )
+    def show(self, event: wx.Event | None = None) -> None:
+        self.owner.submit(self.service.repository.backups, self.manage, "configuration")
 
-    def choose_backup(
-        self, backups: tuple[ConfigBackup, ...], caption: str
-    ) -> ConfigBackup | None:
-        if not backups:
-            show_details(
-                self.view, caption, self._("No retained manager backups are available.")
-            )
-            return None
-        dialog = wx.SingleChoiceDialog(
+    def manage(self, backups: tuple[ConfigBackup, ...]) -> None:
+        view = self.parent.current
+        binding = view.binding if not view.is_preview else None
+        selected = self.owner.selected
+        available = bool(selected and selected.state == State.READY)
+        ready = available and binding is not None and view.state == ConfigState.READY
+        dialog = wx.Dialog(
             self.view,
-            self._(
-                "Choose a verified backup by timestamp, protection and config identity."
-            ),
-            caption,
-            [
-                f"{self.view.translation.time(datetime.fromisoformat(item.created_at))} | {mode_text(item.binding.observation.protection, self._)} | {item.binding.config_id} | {item.backup_id}"
-                for item in backups
-            ],
+            title=self._("Configuration backups"),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         try:
-            return (
-                backups[dialog.GetSelection()]
-                if dialog.ShowModal() == wx.ID_OK
-                else None
+            margin = dialog.FromDIP(12)
+            layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(
+                wx.StaticText(dialog, label=self._("Saved &backups")),
+                0,
+                wx.ALL,
+                margin,
             )
+            choices = wx.ListBox(
+                dialog,
+                choices=[
+                    f"{self.view.translation.time(datetime.fromisoformat(item.created_at))} | "
+                    f"{Path(item.binding.path).name} | "
+                    f"{mode_text(item.binding.observation.protection, self._)} | "
+                    f"{item.binding.config_id} | {item.backup_id}"
+                    for item in backups
+                ],
+                style=wx.LB_SINGLE | wx.LB_HSCROLL,
+            )
+            layout.Add(choices, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+            hint = (
+                self._("Only backups of the active configuration can be restored here.")
+                if backups
+                else self._("No retained manager backups are available.")
+            )
+            layout.Add(wx.StaticText(dialog, label=hint), 0, wx.ALL, margin)
+            restore = wx.Button(
+                dialog, wx.ID_REVERT, self._("&Restore selected backup...")
+            )
+            delete = wx.Button(
+                dialog, wx.ID_DELETE, self._("&Delete selected backup...")
+            )
+            for buttons in (
+                (
+                    wx.Button(dialog, wx.ID_NEW, self._("&Create backup")),
+                    restore,
+                    delete,
+                ),
+                (
+                    wx.Button(
+                        dialog, wx.ID_OPEN, self._("Restore from another &file...")
+                    ),
+                    wx.Button(dialog, wx.ID_SAVEAS, self._("Export a co&py...")),
+                ),
+            ):
+                row = wx.BoxSizer(wx.HORIZONTAL)
+                for button in buttons:
+                    row.Add(button, 0, wx.RIGHT, dialog.FromDIP(8))
+                    button.Bind(
+                        wx.EVT_BUTTON,
+                        lambda event: dialog.EndModal(event.GetId()),
+                    )
+                    button.Enable(ready)
+                layout.Add(row, 0, wx.ALL, margin)
+
+            def selection_changed(event: wx.Event | None = None) -> None:
+                index = choices.GetSelection()
+                delete.Enable(
+                    index != wx.NOT_FOUND and view.state != ConfigState.RECOVERY
+                )
+                restore.Enable(
+                    available
+                    and binding is not None
+                    and index != wx.NOT_FOUND
+                    and backups[index].binding.config_id == binding.config_id
+                )
+
+            if backups:
+                index = next(
+                    (
+                        i
+                        for i, item in enumerate(backups)
+                        if binding and item.binding.config_id == binding.config_id
+                    ),
+                    0,
+                )
+                choices.SetSelection(index)
+            choices.Bind(wx.EVT_LISTBOX, selection_changed)
+            selection_changed()
+            layout.Add(
+                dialog.CreateButtonSizer(wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, margin
+            )
+            dialog.SetSizerAndFit(layout)
+            dialog.SetMinSize(dialog.GetSize())
+            width, height = dialog.FromDIP((760, 390))
+            minimum = dialog.GetMinSize()
+            dialog.SetSize((max(width, minimum.width), max(height, minimum.height)))
+            dialog.CentreOnParent()
+            choices.SetFocus()
+            action = dialog.ShowModal()
+            index = choices.GetSelection()
         finally:
             dialog.Destroy()
 
-    def restore_choices(self, backups: tuple[ConfigBackup, ...]) -> None:
+        if action == wx.ID_NEW:
+            self.parent.operations.backup()
+        elif action == wx.ID_SAVEAS:
+            self.parent.operations.export()
+        elif action == wx.ID_OPEN:
+            self.restore_file()
+        elif index != wx.NOT_FOUND:
+            if action == wx.ID_REVERT:
+                self.restore_backup(backups[index])
+            elif action == wx.ID_DELETE:
+                self.delete_backup(backups[index])
+
+    def restore_backup(self, backup: ConfigBackup) -> None:
         binding = self.parent.current.binding
-        if binding is None:
-            return
-        backups = tuple(
-            item for item in backups if item.binding.config_id == binding.config_id
-        )
-        backup = self.choose_backup(backups, self._("Restore manager backup"))
-        if backup is None:
+        if binding is None or backup.binding.config_id != binding.config_id:
             return
         mode = self.parent.mode_choice(backup.binding.observation.protection)
         if mode is None or not self.parent.shared_confirmation(
-            self._("Restore configuration")
+            self._("Restore configuration"), restore=True
         ):
             return
         if (
@@ -152,7 +235,7 @@ class ConfigurationBackupActions:
             return
         mode = self.parent.mode_choice(binding.observation.protection)
         if mode is None or not self.parent.shared_confirmation(
-            self._("Restore configuration")
+            self._("Restore configuration"), restore=True
         ):
             return
         if (
@@ -194,14 +277,8 @@ class ConfigurationBackupActions:
 
         self.owner.submit(work, self.parent.render, "configuration")
 
-    def retention(self) -> None:
-        self.owner.submit(
-            self.service.repository.backups, self.delete_choice, "configuration"
-        )
-
-    def delete_choice(self, backups: tuple[ConfigBackup, ...]) -> None:
-        backup = self.choose_backup(backups, self._("Delete retained backup"))
-        if backup and confirmation(
+    def delete_backup(self, backup: ConfigBackup) -> None:
+        if confirmation(
             self.view,
             self._("Delete backup"),
             self._(

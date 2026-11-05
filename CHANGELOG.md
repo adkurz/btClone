@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-05 — Simplify configuration management
+
+- Show the active file, protection and readiness in a compact Configuration
+  dialog. Group source selection, backups and encryption in separate actions.
+- Offer recovery next to the relevant status and move file rewrite and
+  diagnostics to Technical details. Update English and German recovery guidance.
+- The locked quick gate passed 2,554 tests. The focused native, rclone
+  and package regression selection passed 263 tests (1 skipped). Evidence is in
+  `target/checks/87b90d896eed4ae1849ca43e13dc89d8/`.
+
 ## 2026-11-05 — Continue startup to configuration selection
 
 - Open Configuration after rclone is ready on interactive startup when no

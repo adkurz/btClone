@@ -1,4 +1,4 @@
-"""Explicit backup/protection/recovery actions, kept separate from source setup."""
+"""Native action dialogs for the configuration summary."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -7,6 +7,7 @@ import wx
 
 from btclone.domain.configuration import (
     ConfigProtectionMode,
+    ConfigSourceMode,
     ConfigState,
     ConfigView,
 )
@@ -30,75 +31,102 @@ class ConfigurationOperations:
         self.view, self._ = parent.view, parent._
         self.backup_actions = ConfigurationBackupActions(parent)
 
-    def menu(self) -> None:
-        menu = wx.Menu()
+    def select_source(self, event: wx.Event | None = None) -> None:
+        options = (
+            (self._("Use rclone's default file"), self.parent.default),
+            (self._("Choose an existing file..."), self.parent.choose),
+            (self._("Create a new file..."), self.parent.create),
+            (self._("Import a file as a private copy..."), self.parent.import_copy),
+        )
+        dialog = wx.SingleChoiceDialog(
+            self.view,
+            self._("Choose how to open or create a configuration file."),
+            self.view.buttons["source"].GetLabelText().removesuffix("..."),
+            [label for label, _handler in options],
+        )
+        dialog.SetSelection(0)
+        try:
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            _label, handler = options[dialog.GetSelection()]
+        finally:
+            dialog.Destroy()
+        handler()
+
+    def recover(self, event: wx.Event | None = None) -> None:
+        view = self.parent.current
+        binding = view.binding
+        if view.state == ConfigState.RECOVERY:
+            self.reconcile()
+        elif binding and view.is_preview:
+            self.parent.accept(view)
+        elif binding and view.state == ConfigState.LOCKED:
+            self.register()
+        elif binding and view.state == ConfigState.CHANGED:
+            if binding.source == ConfigSourceMode.RCLONE_DEFAULT:
+                self.parent.default(cwd=Path(binding.cwd))
+            else:
+                self.owner.submit(
+                    lambda: self.service.inspect(
+                        Path(binding.path), binding.source, Path(binding.cwd)
+                    ),
+                    self.parent.accept,
+                    "configuration",
+                )
+        elif binding and view.state in {ConfigState.MISSING, ConfigState.INVALID}:
+            self.backup_actions.show()
+
+    def review(self, event: wx.Event | None = None) -> None:
         binding = self.parent.current.binding
-        ready = self.parent.current.state == ConfigState.READY
-        available = not self.owner.busy and not self.owner.closing
+        can_save = (
+            self.view.buttons["reload"].IsEnabled()
+            and self.parent.current.state == ConfigState.READY
+            and not self.parent.current.is_preview
+            and binding is not None
+            and binding.observation.writable
+        )
+        if show_details(
+            self.view,
+            self._("Technical details"),
+            self.view.details_text,
+            action=self._("Rewrite configuration file...") if can_save else None,
+        ) and self.parent.shared_confirmation(self._("Rewrite configuration file")):
+            self.save()
+
+    def encryption_menu(self, event: wx.Event | None = None) -> None:
+        view = self.parent.current
+        binding = view.binding
+        ready = (
+            binding is not None
+            and view.state == ConfigState.READY
+            and not view.is_preview
+            and self.view.buttons["reload"].IsEnabled()
+        )
         encrypted = bool(
             binding and binding.observation.protection == ConfigProtectionMode.ENCRYPTED
         )
+        can_change = self.service.protection_available
         entries = (
             (
-                self._("Use reviewed configuration..."),
-                lambda: self.parent.accept(self.parent.current),
-                bool(binding),
-            ),
-            (self._("Review source details"), self.parent.review, True),
-            (
-                self._("Save through rclone"),
-                self.save,
-                ready and bool(binding and binding.observation.writable),
-            ),
-            (self._("Create mode-preserving backup"), self.backup, ready),
-            (self._("Export configuration..."), self.export, ready),
-            (
-                self._("Restore manager backup..."),
-                self.backup_actions.show,
-                bool(binding),
-            ),
-            (
-                self._("Restore configuration file..."),
-                self.backup_actions.restore_file,
-                ready,
-            ),
-            (
-                self._("Enable configuration encryption..."),
-                self.encrypt,
-                ready and not encrypted and self.service.protection_available,
-            ),
-            (
-                self._("Remove configuration encryption..."),
-                self.decrypt,
-                ready and encrypted and self.service.protection_available,
-            ),
-            (
-                self._("Rotate configuration password..."),
-                self.rotate,
-                ready and encrypted and self.service.protection_available,
-            ),
-            (
-                self._("Register or recover existing password..."),
-                self.register,
-                bool(binding) and encrypted,
-            ),
-            (self._("Reveal recovery password..."), self.reveal, ready and encrypted),
-            (
-                self._("Reconcile interrupted transaction"),
-                self.reconcile,
-                bool(binding) or self.parent.current.state == ConfigState.RECOVERY,
-            ),
-            (self._("Manage retained backups..."), self.backup_actions.retention, True),
-            (
-                self._("Retire unused password generation..."),
-                self.backup_actions.retire,
-                True,
-            ),
+                (self._("Change password..."), self.rotate, can_change),
+                (self._("Show saved password..."), self.reveal, True),
+                (self._("Remove encryption..."), self.decrypt, can_change),
+            )
+            if encrypted
+            else ((self._("Encrypt file..."), self.encrypt, can_change),)
         )
+        menu = wx.Menu()
         try:
-            for caption, handler, enabled in entries:
+            for caption, handler, enabled in (
+                *(entries if ready else ()),
+                (
+                    self._("Manage old saved passwords..."),
+                    self.backup_actions.retire,
+                    True,
+                ),
+            ):
                 item = menu.Append(wx.ID_ANY, caption)
-                menu.Enable(item.GetId(), available and enabled)
+                menu.Enable(item.GetId(), enabled)
                 menu.Bind(
                     wx.EVT_MENU,
                     lambda event, handler=handler: handler(),

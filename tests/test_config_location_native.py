@@ -179,8 +179,8 @@ def test_candidates_cancelled_and_failed_selection_preserve_active_location(
     assert "hidden-value" not in owner.frame.GetTitle()
 
 
-def test_legacy_adoption_offer_and_its_errors_never_claim_an_active_source(
-    configs, location_ui, monkeypatch
+def test_legacy_adoption_requires_consent_before_claiming_an_active_source(
+    app, configs, location_ui, monkeypatch
 ):
     service, root = configs
     service.private_directory.mkdir()
@@ -195,6 +195,15 @@ def test_legacy_adoption_offer_and_its_errors_never_claim_an_active_source(
     assert owner.frame.GetTitle() == "btClone"
     assert not config.view.active_path.GetValue()
     assert not config.view.buttons["copy_path"].IsEnabled()
+    monkeypatch.setattr(config, "use_consent", lambda binding: False)
+    click(config.view.recovery)
+    assert service.repository.active() is None
+    assert config.view.active_path.GetValue() == ""
+    monkeypatch.setattr(config, "use_consent", lambda binding: True)
+    click(config.view.recovery)
+    pump(app, lambda: not owner.busy)
+    assert config.view.active_path.GetValue() == str(legacy)
+    assert not config.view.recovery.IsShown()
 
 
 @pytest.mark.parametrize("failure", ["open", "set", "flush"])

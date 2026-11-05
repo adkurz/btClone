@@ -6,9 +6,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: btClone 1.0.0rc1\n"
+"Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-05 20:32+0100\n"
+"POT-Creation-Date: 2026-11-05 23:40+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -257,25 +257,49 @@ msgstr ""
 "Resync aus und prüfen Sie den neuen Testlauf vor dem Start. btClone lässt"
 " den Zugriffstest eingeschaltet."
 
-#: ui/config_backup_actions.py:44
+#: ui/config_backup_actions.py:46
+msgid "Configuration backups"
+msgstr "Konfigurationssicherungen"
+
+#: ui/config_backup_actions.py:53
+msgid "Saved &backups"
+msgstr "Gespeicherte &Sicherungen"
+
+#: ui/config_backup_actions.py:71
+msgid "Only backups of the active configuration can be restored here."
+msgstr ""
+"Hier lassen sich nur Sicherungen der aktiven Konfiguration "
+"wiederherstellen."
+
+#: ui/config_backup_actions.py:73
 msgid "No retained manager backups are available."
 msgstr "Keine aufbewahrten Manager-Sicherungen verfügbar."
 
-#: ui/config_backup_actions.py:50
-msgid "Choose a verified backup by timestamp, protection and config identity."
-msgstr ""
-"Wählen Sie eine geprüfte Sicherung anhand von Zeitpunkt, Schutzmodus und "
-"Konfigurationsidentität."
+#: ui/config_backup_actions.py:77
+msgid "&Restore selected backup..."
+msgstr "Ausgewählte Sicherung &wiederherstellen..."
 
-#: ui/config_backup_actions.py:74
-msgid "Restore manager backup"
-msgstr "Manager-Sicherung wiederherstellen"
+#: ui/config_backup_actions.py:80
+msgid "&Delete selected backup..."
+msgstr "Ausgewählte Sicherung &löschen..."
 
-#: ui/config_backup_actions.py:79 ui/config_backup_actions.py:155
+#: ui/config_backup_actions.py:84
+msgid "&Create backup"
+msgstr "Sicherung &erstellen"
+
+#: ui/config_backup_actions.py:90
+msgid "Restore from another &file..."
+msgstr "Aus anderer &Datei wiederherstellen..."
+
+#: ui/config_backup_actions.py:92
+msgid "Export a co&py..."
+msgstr "Kopie e&xportieren..."
+
+#: ui/config_backup_actions.py:162 ui/config_backup_actions.py:238
 msgid "Restore configuration"
 msgstr "Konfiguration wiederherstellen"
 
-#: ui/config_backup_actions.py:104
+#: ui/config_backup_actions.py:187
 msgid ""
 "Choose saved credentials or explicitly register the backup's recovery "
 "password. The backup stays encrypted."
@@ -284,31 +308,27 @@ msgstr ""
 "ausdrücklich das Wiederherstellungspasswort der Sicherung. Die Sicherung "
 "bleibt verschlüsselt."
 
-#: ui/config_backup_actions.py:106
+#: ui/config_backup_actions.py:189
 msgid "Encrypted backup recovery"
 msgstr "Wiederherstellung einer verschlüsselten Sicherung"
 
-#: ui/config_backup_actions.py:108
+#: ui/config_backup_actions.py:191
 msgid "Use saved password generation"
 msgstr "Gespeicherte Passwortgeneration verwenden"
 
-#: ui/config_backup_actions.py:109
+#: ui/config_backup_actions.py:192
 msgid "Register backup recovery password"
 msgstr "Wiederherstellungspasswort der Sicherung registrieren"
 
-#: ui/config_backup_actions.py:141
+#: ui/config_backup_actions.py:224
 msgid "Restore configuration file"
 msgstr "Konfigurationsdatei wiederherstellen"
 
-#: ui/config_backup_actions.py:203
-msgid "Delete retained backup"
-msgstr "Aufbewahrte Sicherung löschen"
-
-#: ui/config_backup_actions.py:206
+#: ui/config_backup_actions.py:283
 msgid "Delete backup"
 msgstr "Sicherung löschen"
 
-#: ui/config_backup_actions.py:208
+#: ui/config_backup_actions.py:285
 #, python-format
 msgid ""
 "Delete only manager backup %(path)s? This removes that recovery copy, "
@@ -319,11 +339,11 @@ msgstr ""
 "Wiederherstellungskopie und bewahrt die aktive Datei und "
 "Passwortgenerationen. Sichere Datenlöschung wird nicht garantiert."
 
-#: ui/config_backup_actions.py:233
+#: ui/config_backup_actions.py:310
 msgid "Retained password generations"
 msgstr "Aufbewahrte Passwortgenerationen"
 
-#: ui/config_backup_actions.py:235
+#: ui/config_backup_actions.py:312
 msgid ""
 "Every retained generation is still required by a binding, backup or "
 "pending transaction. Nothing was deleted."
@@ -331,7 +351,7 @@ msgstr ""
 "Jede aufbewahrte Generation wird noch von einer Bindung, Sicherung oder "
 "ausstehenden Transaktion benötigt. Es wurde nichts gelöscht."
 
-#: ui/config_backup_actions.py:242
+#: ui/config_backup_actions.py:319
 msgid ""
 "Choose an unused application-owned generation. Do not retire a password "
 "needed for an external recovery copy."
@@ -339,15 +359,15 @@ msgstr ""
 "Wählen Sie eine ungenutzte anwendungseigene Generation. Löschen Sie kein "
 "Passwort, das für eine externe Wiederherstellungskopie benötigt wird."
 
-#: ui/config_backup_actions.py:244
+#: ui/config_backup_actions.py:321
 msgid "Retire password generation"
 msgstr "Passwortgeneration löschen"
 
-#: ui/config_backup_actions.py:255
+#: ui/config_backup_actions.py:332
 msgid "Delete credential generation"
 msgstr "Anmeldeinformationsgeneration löschen"
 
-#: ui/config_backup_actions.py:257
+#: ui/config_backup_actions.py:334
 #, python-format
 msgid ""
 "Delete %(reference)s from Windows Credential Manager? No active binding, "
@@ -361,11 +381,11 @@ msgstr ""
 "bestätigen Sie, dass Sie deren Wiederherstellungspasswort aufbewahrt "
 "haben."
 
-#: ui/config_controller.py:94 ui/config_controller.py:179
+#: ui/config_controller.py:120 ui/config_controller.py:207
 msgid "Approved location inputs (unset variables are absent):"
 msgstr "Bestätigte Standortvariablen (nicht gesetzte Variablen fehlen):"
 
-#: ui/config_controller.py:102 ui/config_controller.py:226
+#: ui/config_controller.py:128 ui/config_controller.py:254
 msgid ""
 "The selected rclone has no verified protection-change commands. Only "
 "unchanged protection is available; select a compatible executable for "
@@ -375,11 +395,11 @@ msgstr ""
 " Nur unveränderter Schutz ist verfügbar; wählen Sie für eine Umwandlung "
 "eine kompatible Programmdatei."
 
-#: ui/config_controller.py:135 ui/config_controller.py:271
+#: ui/config_controller.py:163 ui/config_controller.py:299
 msgid "Create configuration"
 msgstr "Konfiguration erstellen"
 
-#: ui/config_controller.py:137
+#: ui/config_controller.py:165
 #, python-format
 msgid ""
 "No file exists at %(path)s. Create a new configuration there? A "
@@ -389,15 +409,15 @@ msgstr ""
 "erstellen? Eine zuvor verwendete, nun fehlende Datei muss stattdessen "
 "wiederhergestellt werden."
 
-#: ui/config_controller.py:151
+#: ui/config_controller.py:179
 msgid "Configuration files (*.conf)|*.conf|All files (*.*)|*.*"
 msgstr "Konfigurationsdateien (*.conf)|*.conf|Alle Dateien (*.*)|*.*"
 
-#: ui/config_controller.py:160
+#: ui/config_controller.py:188
 msgid "Choose existing configuration"
 msgstr "Vorhandene Konfiguration auswählen"
 
-#: ui/config_controller.py:170
+#: ui/config_controller.py:198
 #, python-format
 msgid ""
 "Use %(source)s at %(path)s in place? Opening preserves its bytes and "
@@ -411,7 +431,7 @@ msgstr ""
 "verwenden %(cwd)s. Beim Quellenwechsel bleiben frühere Identitäten, "
 "Sicherungen und Passwörter erhalten."
 
-#: ui/config_controller.py:185
+#: ui/config_controller.py:213
 msgid ""
 "This unencrypted file can expose backend passwords, tokens and crypt "
 "keys. Accept this protection mode explicitly; no unlock credential will "
@@ -421,7 +441,7 @@ msgstr ""
 "Schlüssel offenlegen. Bestätigen Sie diesen Schutzmodus ausdrücklich; es "
 "wird kein Entsperrkennwort gespeichert."
 
-#: ui/config_controller.py:189
+#: ui/config_controller.py:217
 msgid ""
 "Its existing password is preserved. Register it in Windows Credential "
 "Manager only with your consent; keep a recovery password separately."
@@ -430,15 +450,15 @@ msgstr ""
 " in der Windows-Anmeldeinformationsverwaltung registriert; bewahren Sie "
 "ein Wiederherstellungspasswort separat auf."
 
-#: ui/config_controller.py:191
+#: ui/config_controller.py:219
 msgid "Use this configuration"
 msgstr "Diese Konfiguration verwenden"
 
-#: ui/config_controller.py:224 ui/config_controller.py:234
+#: ui/config_controller.py:252 ui/config_controller.py:262
 msgid "Configuration protection"
 msgstr "Konfigurationsschutz"
 
-#: ui/config_controller.py:232
+#: ui/config_controller.py:260
 msgid ""
 "Choose the destination protection. Existing imports and exports keep "
 "their mode by default."
@@ -446,37 +466,37 @@ msgstr ""
 "Wählen Sie den Schutzmodus des Ziels. Import und Export behalten "
 "standardmäßig den vorhandenen Modus."
 
-#: ui/config_controller.py:236
+#: ui/config_controller.py:264
 msgid "Encrypted (recommended)"
 msgstr "Verschlüsselt (empfohlen)"
 
-#: ui/config_controller.py:238 ui/config_dialog.py:28
+#: ui/config_controller.py:266 ui/config_dialog.py:28
 msgid "Unencrypted"
 msgstr "Unverschlüsselt"
 
-#: ui/config_controller.py:269
+#: ui/config_controller.py:297
 msgid "Choose where to create a new file. Existing files are never overwritten."
 msgstr ""
 "Wählen Sie den Speicherort für eine neue Datei. Vorhandene Dateien werden"
 " nicht überschrieben."
 
-#: ui/config_controller.py:272 ui/config_dialog.py:22
+#: ui/config_controller.py:300 ui/config_dialog.py:22
 msgid "Private configuration"
 msgstr "Private Konfiguration"
 
-#: ui/config_controller.py:272 ui/config_dialog.py:21
+#: ui/config_controller.py:300 ui/config_dialog.py:21
 msgid "Selected file"
 msgstr "Ausgewählte Datei"
 
-#: ui/config_controller.py:280
+#: ui/config_controller.py:308
 msgid "Create configuration file"
 msgstr "Konfigurationsdatei erstellen"
 
-#: ui/config_controller.py:310
+#: ui/config_controller.py:338
 msgid "Unencrypted sensitive file"
 msgstr "Unverschlüsselte vertrauliche Datei"
 
-#: ui/config_controller.py:312
+#: ui/config_controller.py:340
 msgid ""
 "The destination will contain backend secrets without configuration "
 "encryption. Restrictive permissions limit access but do not encrypt it. "
@@ -487,11 +507,11 @@ msgstr ""
 "Datei jedoch nicht. Frühere Klartextkopien und Sicherungen bleiben "
 "vertraulich. Fortfahren?"
 
-#: ui/config_controller.py:317 ui/config_controller.py:332
+#: ui/config_controller.py:345 ui/config_controller.py:360
 msgid "Import a private copy"
 msgstr "Private Kopie importieren"
 
-#: ui/config_controller.py:334
+#: ui/config_controller.py:362
 #, python-format
 msgid ""
 "Copy %(path)s into an independent private configuration? The original "
@@ -501,22 +521,33 @@ msgstr ""
 "bleibt unverändert; relative Verweise behalten das Arbeitsverzeichnis der"
 " Quelle."
 
-#: ui/config_controller.py:382
+#: ui/config_controller.py:411
 #, python-format
-msgid ""
-"Change %(path)s? Stop all independent editors and rclone token writers "
-"until completion. The manager will create a mode-preserving backup and "
-"reject observable conflicts. This also affects other clients; keep the "
-"required recovery passwords. Confirm a quiet write window."
+msgid "Replace the entire contents of %(path)s with the selected configuration?"
 msgstr ""
-"%(path)s ändern? Beenden Sie bis zum Abschluss alle unabhängigen Editoren"
-" und rclone-Prozesse, die Tokens schreiben. Der Manager erstellt eine "
-"Sicherung im bestehenden Schutzmodus und lehnt erkennbare Konflikte ab. "
-"Dies betrifft auch andere Programme; bewahren Sie benötigte "
-"Wiederherstellungspasswörter auf. Bestätigen Sie, dass kein anderes "
-"Programm schreibt."
+"Den gesamten Inhalt von %(path)s durch die ausgewählte Konfiguration "
+"ersetzen?"
 
-#: ui/config_controller.py:387
+#: ui/config_controller.py:414
+#, python-format
+msgid "Change %(path)s?"
+msgstr "%(path)s ändern?"
+
+#: ui/config_controller.py:419
+msgid ""
+"Stop all independent editors and rclone token writers until completion. "
+"The manager will preserve the current file if available and reject "
+"observable conflicts. This also affects other clients; keep the required "
+"recovery passwords. Confirm a quiet write window."
+msgstr ""
+"Beenden Sie bis zum Abschluss alle anderen Editoren und rclone-Prozesse, "
+"die Tokens in die Datei schreiben. btClone sichert die bisherige Datei, "
+"sofern sie vorhanden ist, und bricht bei erkennbaren Konflikten ab. Die "
+"Änderung betrifft auch andere Programme, die diese Datei verwenden. "
+"Bewahren Sie die benötigten Wiederherstellungspasswörter auf. Bestätigen "
+"Sie, dass währenddessen kein anderes Programm die Datei ändert."
+
+#: ui/config_controller.py:423
 msgid ""
 "Enabling encryption does not encrypt earlier plaintext copies or backups."
 " Deletion cannot guarantee secure erasure."
@@ -524,10 +555,6 @@ msgstr ""
 "Das Aktivieren der Verschlüsselung verschlüsselt frühere Klartextkopien "
 "oder Sicherungen nicht nachträglich. Eine Löschung garantiert keine "
 "sichere Datenvernichtung."
-
-#: ui/config_controller.py:399
-msgid "Configuration details"
-msgstr "Konfigurationsdetails"
 
 #: ui/config_dialog.py:20
 msgid "Rclone default"
@@ -542,10 +569,10 @@ msgid "Configuration ready"
 msgstr "Konfiguration bereit"
 
 #: ui/config_dialog.py:36
-msgid "Configuration locked; register or recover its existing password."
+msgid "Configuration locked. Enter its existing password to unlock it."
 msgstr ""
-"Konfiguration gesperrt; registrieren Sie das vorhandene Passwort oder "
-"stellen Sie es wieder her."
+"Die Konfiguration ist gesperrt. Geben Sie ihr vorhandenes Passwort ein, "
+"um sie zu entsperren."
 
 #: ui/config_dialog.py:39
 msgid ""
@@ -557,11 +584,11 @@ msgstr ""
 
 #: ui/config_dialog.py:42
 msgid ""
-"Configuration or default location changed. Review and accept the source "
-"again; running contexts remain unchanged."
+"The configuration or its location changed. Review the file before using "
+"it."
 msgstr ""
-"Konfiguration oder Standardspeicherort geändert. Prüfen und bestätigen "
-"Sie die Quelle erneut; laufende Kontexte bleiben unverändert."
+"Die Konfiguration oder ihr Speicherort hat sich geändert. Prüfen Sie die "
+"Datei vor der Übernahme."
 
 #: ui/config_dialog.py:45
 msgid "Configuration is invalid. Preserve it and restore a verified backup."
@@ -580,88 +607,111 @@ msgstr ""
 
 #: ui/config_dialog.py:51
 msgid ""
-"An interrupted configuration transaction needs reconciliation. Preserve "
-"its files and review recovery."
+"A configuration change was interrupted. Check the result before "
+"continuing."
 msgstr ""
-"Eine unterbrochene Konfigurationstransaktion muss abgeglichen werden. "
-"Bewahren Sie ihre Dateien auf und prüfen Sie die Wiederherstellung."
+"Eine Konfigurationsänderung wurde unterbrochen. Prüfen Sie das Ergebnis, "
+"bevor Sie fortfahren."
 
 #: ui/config_dialog.py:68
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:76
-msgid "Configuration &source, path and protection"
-msgstr "&Konfigurationsquelle, Pfad und Schutz"
+#: ui/config_dialog.py:77 ui/config_dialog.py:167
+msgid "No active configuration"
+msgstr "Keine aktive Konfiguration"
 
-#: ui/config_dialog.py:85 ui/config_dialog.py:91
+#: ui/config_dialog.py:80 ui/config_dialog.py:86
 msgid "Active configuration path"
 msgstr "Aktiver Konfigurationspfad"
 
-#: ui/config_dialog.py:98
-msgid "Use &rclone configuration"
-msgstr "&Rclone-Konfiguration verwenden"
-
-#: ui/config_dialog.py:99
-msgid "Choose configuration &file..."
-msgstr "Konfigurations&datei auswählen..."
-
-#: ui/config_dialog.py:100
-msgid "Re&load configuration"
-msgstr "Konfiguration &neu laden"
-
-#: ui/config_dialog.py:103
-msgid "Cr&eate configuration..."
-msgstr "Konfiguration &erstellen..."
-
-#: ui/config_dialog.py:104
-msgid "Import a &private copy..."
-msgstr "&Private Kopie importieren..."
-
-#: ui/config_dialog.py:105
-msgid "Configuration &actions..."
-msgstr "Konfigurations&aktionen..."
-
-#: ui/config_dialog.py:108
+#: ui/config_dialog.py:92
 msgid "Copy pat&h"
 msgstr "Pfad kop&ieren"
 
-#: ui/config_dialog.py:109
+#: ui/config_dialog.py:93
 msgid "Open f&older"
 msgstr "Ordner ö&ffnen"
 
-#: ui/config_dialog.py:123
-msgid "Existing re&motes (names and backend types only)"
-msgstr "Vorhandene &Verbindungen (nur Namen und Verbindungstypen)"
+#: ui/config_dialog.py:96 ui/config_dialog.py:146
+msgid "Set &up configuration..."
+msgstr "&Konfiguration einrichten..."
 
-#: ui/config_dialog.py:130 ui/mounts_panel.py:174
-msgid "Remote"
-msgstr "Verbindung"
+#: ui/config_dialog.py:97
+msgid "Re&load"
+msgstr "&Neu laden"
 
-#: ui/config_dialog.py:131 ui/remotes_panel.py:36
-msgid "Backend"
-msgstr "Verbindungstyp"
+#: ui/config_dialog.py:98
+msgid "&Backups..."
+msgstr "Sicher&ungen..."
 
-#: ui/config_dialog.py:133 ui/dependencies_dialog.py:53
+#: ui/config_dialog.py:99
+msgid "&Encryption..."
+msgstr "&Verschlüsselung..."
+
+#: ui/config_dialog.py:101
+msgid "Technical &details..."
+msgstr "Technische D&etails..."
+
+#: ui/config_dialog.py:118 ui/dependencies_dialog.py:53
 msgid "&Close"
 msgstr "&Schließen"
 
-#: ui/config_dialog.py:154
+#: ui/config_dialog.py:146
+msgid "Change &file..."
+msgstr "&Datei wechseln..."
+
+#: ui/config_dialog.py:151
+msgid "An older private configuration was found. Review it before use."
+msgstr ""
+"Eine ältere private Konfiguration wurde gefunden. Prüfen Sie sie vor der "
+"Übernahme."
+
+#: ui/config_dialog.py:155
+msgid "The active file is missing. Restore a backup or choose another file."
+msgstr ""
+"Die aktive Datei fehlt. Stellen Sie eine Sicherung wieder her oder wählen"
+" Sie eine andere Datei."
+
+#: ui/config_dialog.py:160
+#, python-format
+msgid "Source: %(source)s   Protection: %(mode)s"
+msgstr "Quelle: %(source)s   Schutz: %(mode)s"
+
+#: ui/config_dialog.py:170
+msgid "Check &interrupted change..."
+msgstr "Unterbrochene Änderung &prüfen..."
+
+#: ui/config_dialog.py:172
+msgid "Use &found file..."
+msgstr "Gefundene Datei &übernehmen..."
+
+#: ui/config_dialog.py:174
+msgid "Save existing &password..."
+msgstr "Vorhandenes Passwor&t hinterlegen..."
+
+#: ui/config_dialog.py:176
+msgid "Review changed &file..."
+msgstr "Geänderte Datei p&rüfen..."
+
+#: ui/config_dialog.py:178
+msgid "Restore from &backup..."
+msgstr "Aus Sicherung &wiederherstellen..."
+
+#: ui/config_dialog.py:186
 #, python-format
 msgid ""
 "Source: %(source)s\n"
-"Path: %(path)s\n"
 "Protection: %(mode)s\n"
 "Working directory: %(cwd)s\n"
 "Config ID: %(identity)s"
 msgstr ""
 "Quelle: %(source)s\n"
-"Pfad: %(path)s\n"
 "Schutz: %(mode)s\n"
 "Arbeitsverzeichnis: %(cwd)s\n"
 "Konfigurations-ID: %(identity)s"
 
-#: ui/config_dialog.py:164
+#: ui/config_dialog.py:195
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
@@ -669,7 +719,7 @@ msgstr ""
 "Dateischreibzugriff geprüft; Ersetzung und unabhängige Token-Schreiber "
 "erfordern weiterhin ein Zeitfenster ohne andere Schreibzugriffe."
 
-#: ui/config_dialog.py:168
+#: ui/config_dialog.py:199
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
@@ -677,11 +727,11 @@ msgstr ""
 "Datei schreibgeschützt oder belegt. Prüfung ist möglich; Schreibzugriffe "
 "erfordern korrigierte Berechtigungen oder beendete Schreiber."
 
-#: ui/config_dialog.py:172
+#: ui/config_dialog.py:203
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr "Eingeschränkte Berechtigungen für aktuellen Benutzer und SYSTEM geprüft."
 
-#: ui/config_dialog.py:175
+#: ui/config_dialog.py:206
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
@@ -689,52 +739,53 @@ msgstr ""
 "Andere Benutzer können möglicherweise auf diese Datei zugreifen. Ihre "
 "bestehenden Berechtigungen wurden nicht geändert."
 
-#: ui/config_dialog.py:179
+#: ui/config_dialog.py:210
+#, python-format
+msgid "File found: %(path)s"
+msgstr "Gefundene Datei: %(path)s"
+
+#: ui/config_dialog.py:212
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:189
-msgid "Unknown upstream backend"
-msgstr "Unbekanntes Upstream-Backend"
-
-#: ui/config_dialog.py:211
+#: ui/config_dialog.py:236
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:213
+#: ui/config_dialog.py:238
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:218
+#: ui/config_dialog.py:243
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:227
+#: ui/config_dialog.py:252
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:258
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:256
+#: ui/config_dialog.py:281
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:257
+#: ui/config_dialog.py:282
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:283
+#: ui/config_dialog.py:308
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:290
+#: ui/config_dialog.py:315
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -742,7 +793,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:295
+#: ui/config_dialog.py:320
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -779,71 +830,65 @@ msgstr ""
 msgid "Configuration location"
 msgstr "Konfigurationspfad"
 
+#: ui/config_operations.py:36
+msgid "Use rclone's default file"
+msgstr "rclone-Standarddatei verwenden"
+
+#: ui/config_operations.py:37
+msgid "Choose an existing file..."
+msgstr "Vorhandene Datei auswählen..."
+
+#: ui/config_operations.py:38
+msgid "Create a new file..."
+msgstr "Neue Datei erstellen..."
+
+#: ui/config_operations.py:39
+msgid "Import a file as a private copy..."
+msgstr "Datei als private Kopie importieren..."
+
 #: ui/config_operations.py:43
-msgid "Use reviewed configuration..."
-msgstr "Geprüfte Konfiguration verwenden..."
+msgid "Choose how to open or create a configuration file."
+msgstr ""
+"Wählen Sie, wie Sie eine Konfigurationsdatei öffnen oder erstellen "
+"möchten."
 
-#: ui/config_operations.py:47
-msgid "Review source details"
-msgstr "Quelldetails prüfen"
+#: ui/config_operations.py:90
+msgid "Technical details"
+msgstr "Technische Details"
 
-#: ui/config_operations.py:49
-msgid "Save through rclone"
-msgstr "Über rclone speichern"
-
-#: ui/config_operations.py:53
-msgid "Create mode-preserving backup"
-msgstr "Sicherung im bestehenden Schutzmodus erstellen"
-
-#: ui/config_operations.py:54
-msgid "Export configuration..."
-msgstr "Konfiguration exportieren..."
-
-#: ui/config_operations.py:56
-msgid "Restore manager backup..."
-msgstr "Manager-Sicherung wiederherstellen..."
-
-#: ui/config_operations.py:61
-msgid "Restore configuration file..."
-msgstr "Konfigurationsdatei wiederherstellen..."
-
-#: ui/config_operations.py:66
-msgid "Enable configuration encryption..."
-msgstr "Konfigurationsverschlüsselung aktivieren..."
-
-#: ui/config_operations.py:71
-msgid "Remove configuration encryption..."
-msgstr "Konfigurationsverschlüsselung entfernen..."
-
-#: ui/config_operations.py:76
-msgid "Rotate configuration password..."
-msgstr "Konfigurationspasswort wechseln..."
-
-#: ui/config_operations.py:81
-msgid "Register or recover existing password..."
-msgstr "Vorhandenes Passwort registrieren oder wiederherstellen..."
-
-#: ui/config_operations.py:85
-msgid "Reveal recovery password..."
-msgstr "Wiederherstellungspasswort anzeigen..."
-
-#: ui/config_operations.py:87
-msgid "Reconcile interrupted transaction"
-msgstr "Unterbrochene Transaktion abgleichen"
-
-#: ui/config_operations.py:91
-msgid "Manage retained backups..."
-msgstr "Aufbewahrte Sicherungen verwalten..."
+#: ui/config_operations.py:92
+msgid "Rewrite configuration file..."
+msgstr "Konfigurationsdatei neu schreiben..."
 
 #: ui/config_operations.py:93
-msgid "Retire unused password generation..."
-msgstr "Ungenutzte Passwortgeneration löschen..."
+msgid "Rewrite configuration file"
+msgstr "Konfigurationsdatei neu schreiben"
 
-#: ui/config_operations.py:122
+#: ui/config_operations.py:111
+msgid "Change password..."
+msgstr "Passwort ändern..."
+
+#: ui/config_operations.py:112
+msgid "Show saved password..."
+msgstr "Gespeichertes Passwort anzeigen..."
+
+#: ui/config_operations.py:113
+msgid "Remove encryption..."
+msgstr "Verschlüsselung entfernen..."
+
+#: ui/config_operations.py:116
+msgid "Encrypt file..."
+msgstr "Datei verschlüsseln..."
+
+#: ui/config_operations.py:123
+msgid "Manage old saved passwords..."
+msgstr "Alte gespeicherte Passwörter verwalten..."
+
+#: ui/config_operations.py:150
 msgid "Backup created"
 msgstr "Sicherung erstellt"
 
-#: ui/config_operations.py:124
+#: ui/config_operations.py:152
 #, python-format
 msgid ""
 "Verified %(mode)s backup at %(path)s. Keep its required password; this "
@@ -853,15 +898,15 @@ msgstr ""
 "das benötigte Passwort auf; diese Datei wird aus Diagnosen "
 "ausgeschlossen."
 
-#: ui/config_operations.py:158
+#: ui/config_operations.py:186
 msgid "Export configuration (new file only)"
 msgstr "Konfiguration exportieren (nur neue Datei)"
 
-#: ui/config_operations.py:165
+#: ui/config_operations.py:193
 msgid "Export completed"
 msgstr "Export abgeschlossen"
 
-#: ui/config_operations.py:167
+#: ui/config_operations.py:195
 #, python-format
 msgid ""
 "Verified %(mode)s export at %(path)s. The active configuration is "
@@ -870,11 +915,11 @@ msgstr ""
 "Geprüfter Export mit Schutzmodus %(mode)s unter %(path)s. Die aktive "
 "Konfiguration bleibt unverändert."
 
-#: ui/config_operations.py:180
+#: ui/config_operations.py:208
 msgid "Stop mounts for configuration change"
 msgstr "Einhängungen für Konfigurationsänderung beenden"
 
-#: ui/config_operations.py:182
+#: ui/config_operations.py:210
 msgid ""
 "Save your changes and close every file and application using the mounts. "
 "Stop all mounts safely before changing protection or the password? "
@@ -890,11 +935,11 @@ msgstr ""
 "Einhängungen beendet werden können, bleiben diese zur manuellen Prüfung "
 "beendet."
 
-#: ui/config_operations.py:189
+#: ui/config_operations.py:217
 msgid "Restart mounts after configuration change"
 msgstr "Einhängungen nach Konfigurationsänderung neu starten"
 
-#: ui/config_operations.py:191
+#: ui/config_operations.py:219
 msgid ""
 "After a successful change, restart the stopped profiles using the newly "
 "verified protection mode? Failed or interrupted changes leave them "
@@ -907,19 +952,19 @@ msgstr ""
 "gespeicherte Einstellung zur automatischen Wiederherstellung des "
 "jeweiligen Profils."
 
-#: ui/config_operations.py:197
+#: ui/config_operations.py:225
 msgid "Rotate configuration password"
 msgstr "Konfigurationspasswort wechseln"
 
-#: ui/config_operations.py:199
+#: ui/config_operations.py:227
 msgid "Change configuration protection"
 msgstr "Konfigurationsschutz ändern"
 
-#: ui/config_operations.py:254
+#: ui/config_operations.py:282
 msgid "Register existing password"
 msgstr "Vorhandenes Passwort registrieren"
 
-#: ui/config_operations.py:256
+#: ui/config_operations.py:284
 #, python-format
 msgid ""
 "Register the existing password for %(path)s? Its bytes and protection "
@@ -932,11 +977,11 @@ msgstr ""
 " wird geprüft, bevor die aktive Referenz ersetzt wird; frühere "
 "Wiederherstellungspasswörter bleiben erhalten."
 
-#: ui/config_operations.py:281
+#: ui/config_operations.py:309
 msgid "Reveal recovery password"
 msgstr "Wiederherstellungspasswort anzeigen"
 
-#: ui/config_operations.py:283
+#: ui/config_operations.py:311
 msgid ""
 "Reveal this configuration's unlock password in a selectable field? Store "
 "it securely for recovery; ordinary diagnostics exclude it."
@@ -945,15 +990,15 @@ msgstr ""
 "anzeigen? Bewahren Sie es sicher für die Wiederherstellung auf; "
 "gewöhnliche Diagnosen schließen es aus."
 
-#: ui/config_operations.py:289
+#: ui/config_operations.py:317
 msgid "Recovery password"
 msgstr "Wiederherstellungspasswort"
 
-#: ui/config_operations.py:297
+#: ui/config_operations.py:325
 msgid "Reconcile configuration"
 msgstr "Konfiguration abgleichen"
 
-#: ui/config_operations.py:299
+#: ui/config_operations.py:327
 msgid ""
 "Validate the retained transaction against current bytes? Reconciliation "
 "never repeats a write or restores stale data. Unknown or damaged bytes "
@@ -2959,91 +3004,92 @@ msgid ""
 "original configuration and remains owned by btClone. Automatic recovery "
 "is paused. Save and close files, then choose Unmount. If uploads block "
 "unmounting, resolve them first. After a clean stop, open Tools > "
-"Configuration, choose Reload and review the file and remote. Use Actions "
-"> Use reviewed configuration if the source or protection changed. Then "
-"mount again. Checking status or reloading alone does not apply changed "
-"settings to a running mount."
+"Configuration, choose Reload and review the file. Check the connection in"
+" Remotes. If the source or protection changed, use Review changed file "
+"next to the status. Then mount again. Checking status or reloading alone "
+"does not apply changed settings to a running mount."
 msgstr ""
-"Die automatische Aktualisierung der Konfiguration konnte diese Änderung "
-"nicht sicher auflösen. Normale Erneuerungen von Zugriffstoken werden "
-"automatisch übernommen, wenn Autorisierung und Einstellungen der "
-"Einbindung unverändert bleiben. Quelle, Autorisierung, Ziel, Schlüssel "
-"oder andere Einstellungen können sich geändert haben, oder rclone konnte "
-"das Einlesen der aktuellen Datei nicht bestätigen. Die laufende "
-"Einbindung behält ihre ursprüngliche Konfiguration und bleibt unter der "
-"Kontrolle von btClone. Die automatische Wiederherstellung ist pausiert. "
-"Speichern und schließen Sie Dateien und wählen Sie dann Aushängen. Falls "
-"Uploads das Aushängen verhindern, beheben Sie diese zuerst. Nach einem "
-"sauberen Stopp öffnen Sie Extras > Konfiguration, wählen Neu laden und "
-"prüfen Datei und Verbindung. Wählen Sie Aktionen > Geprüfte Konfiguration"
-" verwenden, falls sich Quelle oder Schutz geändert haben. Hängen Sie "
-"anschließend erneut ein. Statusprüfung oder Neuladen allein übernimmt "
-"keine geänderten Einstellungen in eine laufende Einbindung."
+"Die automatische Aktualisierung konnte diese Änderung nicht sicher "
+"übernehmen. Ein gewöhnlicher Tokenwechsel wird automatisch verarbeitet, "
+"wenn die Berechtigung und die Einstellungen des Mounts gleich bleiben. "
+"Quelle, Berechtigung, Ziel, Schlüssel oder andere Einstellungen können "
+"sich geändert haben. Möglicherweise konnte rclone auch das Laden der "
+"aktuellen Datei nicht bestätigen. Der laufende Mount verwendet weiterhin "
+"seine ursprüngliche Konfiguration und bleibt unter Kontrolle von btClone."
+" Die automatische Wiederherstellung ist pausiert. Speichern und schließen"
+" Sie offene Dateien und wählen Sie Aushängen. Klären Sie ausstehende "
+"Uploads, falls diese das Aushängen blockieren. Öffnen Sie danach Extras >"
+" Konfiguration, wählen Sie Neu laden und prüfen Sie die Datei. Prüfen Sie"
+" die Verbindung unter Verbindungen. Wenn sich Quelle oder Schutz geändert"
+" haben, wählen Sie neben dem Status Geänderte Datei prüfen. Hängen Sie "
+"den Mount danach erneut ein. Statusprüfung und Neuladen übernehmen keine "
+"geänderten Einstellungen in einen laufenden Mount."
 
 #: ui/mount_guidance.py:87
 msgid ""
-"Open Tools > Configuration, choose Reload and review the source path, "
-"protection and remotes. If a change needs approval, choose Actions > Use "
-"reviewed configuration. Select the configuration belonging to this "
-"profile; profiles are never silently moved to another source. Then choose"
-" Mount > Review and retry. Retained writes require a separate resume "
-"confirmation."
+"Open Tools > Configuration, choose Reload and review the source path and "
+"protection. Check the connection in Remotes. If a change needs approval, "
+"use Review changed file next to the status. Select the configuration "
+"belonging to this profile; profiles are never silently moved to another "
+"source. Then choose Mount > Review and retry. Retained writes require a "
+"separate resume confirmation."
 msgstr ""
 "Öffnen Sie Extras > Konfiguration, wählen Sie Neu laden und prüfen Sie "
-"Quellpfad, Schutz und Verbindungen. Falls eine Änderung bestätigt werden "
-"muss, wählen Sie Aktionen > Geprüfte Konfiguration verwenden. Wählen Sie "
-"die zu diesem Profil gehörende Konfiguration; Profile werden niemals "
-"unbemerkt einer anderen Quelle zugeordnet. Wählen Sie dann Einhängen > "
-"Prüfen und erneut versuchen. Aufbewahrte Schreibdaten erfordern eine "
-"separate Bestätigung zum Fortsetzen."
+"Pfad und Schutz. Prüfen Sie die Verbindung unter Verbindungen. Wenn die "
+"Änderung bestätigt werden muss, wählen Sie neben dem Status Geänderte "
+"Datei prüfen. Wählen Sie die zu diesem Profil gehörende Konfiguration. "
+"btClone weist Profile keiner anderen Quelle automatisch zu. Wählen Sie "
+"anschließend Mount > Prüfen und erneut versuchen. Bestätigen Sie die "
+"Wiederaufnahme zurückgehaltener Schreibvorgänge separat."
 
 #: ui/mount_guidance.py:91
 msgid ""
-"Open Tools > Configuration. Under Actions, choose Register or recover "
+"Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
 " retry the mount. If Windows Credential Manager is unavailable, restore "
 "same-user access first. Do not change encryption or reset backend keys to"
 " repair an unlock failure."
 msgstr ""
-"Öffnen Sie Extras > Konfiguration. Wählen Sie unter Aktionen Vorhandenes "
-"Passwort registrieren oder wiederherstellen und geben Sie das bestehende "
-"Passwort der Datei ein. Laden Sie anschließend neu und versuchen Sie das "
-"Einhängen erneut. Ist die Windows-Anmeldeinformationsverwaltung nicht "
-"verfügbar, stellen Sie zuerst den Zugriff für denselben Benutzer wieder "
-"her. Ändern Sie weder die Verschlüsselung noch Backend-Schlüssel, um "
-"einen Entsperrfehler zu beheben."
+"Öffnen Sie Extras > Konfiguration. Wählen Sie neben dem Status "
+"Vorhandenes Passwort hinterlegen und geben Sie das aktuelle Dateipasswort"
+" ein. Laden Sie anschließend neu und versuchen Sie den Mount erneut. Wenn"
+" die Windows-Anmeldeinformationsverwaltung nicht verfügbar ist, stellen "
+"Sie zuerst den Zugriff für dasselbe Benutzerkonto wieder her. Ändern Sie "
+"zur Behebung eines Entsperrfehlers weder die Verschlüsselung noch die "
+"Backend-Schlüssel."
 
 #: ui/mount_guidance.py:95
 msgid ""
-"Open Tools > Configuration > Actions > Reconcile interrupted transaction."
-" If reconciliation cannot establish the saved result, use Restore manager"
-" backup and review its warning. Preserve the settings directory, "
-"transaction files and backups. Stop active mounts safely before changing "
-"the configuration."
+"Open Tools > Configuration and choose Check interrupted change next to "
+"the status. If the result cannot be verified, open Backups, select a "
+"backup, and choose Restore selected backup. Preserve the settings "
+"directory, transaction files and backups. Stop active mounts safely "
+"before changing the configuration."
 msgstr ""
-"Öffnen Sie Extras > Konfiguration > Aktionen > Unterbrochene Transaktion "
-"abgleichen. Kann der Abgleich das gespeicherte Ergebnis nicht "
-"feststellen, wählen Sie Manager-Sicherung wiederherstellen und prüfen Sie"
-" die Warnung. Bewahren Sie Einstellungsverzeichnis, Transaktionsdateien "
-"und Sicherungen auf. Hängen Sie aktive Einbindungen sicher aus, bevor Sie"
-" die Konfiguration ändern."
+"Öffnen Sie Extras > Konfiguration und wählen Sie neben dem Status "
+"Unterbrochene Änderung prüfen. Wenn sich das Ergebnis nicht bestätigen "
+"lässt, öffnen Sie Sicherungen, wählen Sie eine Sicherung und dann "
+"Ausgewählte Sicherung wiederherstellen. Bewahren Sie den "
+"Einstellungsordner, Transaktionsdateien und Sicherungen auf. Hängen Sie "
+"aktive Mounts vor der Konfigurationsänderung sicher aus."
 
 #: ui/mount_guidance.py:99
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
-" a missing or damaged file, use Actions > Restore manager backup; choose "
-"an existing configuration only after checking its identity. For access "
-"failures, close independent editors and check the file's Windows "
-"permissions. Stop active mounts safely before replacing or restoring a "
-"file."
+" a missing or damaged file, open Backups, select a backup, and choose "
+"Restore selected backup; choose an existing configuration only after "
+"checking its identity. For access failures, close independent editors and"
+" check the file's Windows permissions. Stop active mounts safely before "
+"replacing or restoring a file."
 msgstr ""
-"Öffnen Sie Extras > Konfiguration, um den gewählten Pfad zu prüfen und "
-"neu zu laden. Wählen Sie bei einer fehlenden oder beschädigten Datei "
-"Aktionen > Manager-Sicherung wiederherstellen; prüfen Sie vor der Auswahl"
-" einer vorhandenen Konfiguration deren Identität. Schließen Sie bei "
-"Zugriffsfehlern unabhängige Editoren und prüfen Sie die Windows-"
-"Dateiberechtigungen. Hängen Sie aktive Einbindungen sicher aus, bevor Sie"
-" eine Datei ersetzen oder wiederherstellen."
+"Öffnen Sie Extras > Konfiguration, prüfen Sie den ausgewählten Pfad und "
+"wählen Sie Neu laden. Wenn die Datei fehlt oder beschädigt ist, öffnen "
+"Sie Sicherungen, wählen Sie eine Sicherung und dann Ausgewählte Sicherung"
+" wiederherstellen. Wählen Sie eine vorhandene Konfigurationsdatei erst "
+"aus, nachdem Sie ihre Identität geprüft haben. Schließen Sie bei "
+"Zugriffsproblemen andere Editoren und prüfen Sie die Windows-"
+"Dateiberechtigungen. Hängen Sie aktive Mounts sicher aus, bevor Sie eine "
+"Datei ersetzen oder wiederherstellen."
 
 #: ui/mounts_panel.py:23
 msgid "Stopped"
@@ -3243,6 +3289,10 @@ msgstr "Einbindungs&profile"
 #: ui/remote_form.py:220 ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
+
+#: ui/mounts_panel.py:174
+msgid "Remote"
+msgstr "Verbindung"
 
 #: ui/mounts_panel.py:175
 msgid "Mountpoint"
@@ -4305,6 +4355,10 @@ msgstr "Verbindungsdetails"
 #: ui/remotes_panel.py:27
 msgid "Remotes in the active &configuration"
 msgstr "Verbindungen der aktiven &Konfiguration"
+
+#: ui/remotes_panel.py:36
+msgid "Backend"
+msgstr "Verbindungstyp"
 
 #: ui/remotes_panel.py:37
 msgid "Validation"
