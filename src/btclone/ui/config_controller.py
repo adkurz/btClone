@@ -36,7 +36,7 @@ class ConfigurationController:
         self._ = owner._
         self.current = ConfigView(None, ConfigState.MISSING)
         self.location = ConfigurationLocation(self)
-        self.startup = True
+        self.startup_setup_pending = True
         self.create_path: Path | None = None
         self.create_cwd: Path | None = None
         for key, handler in (
@@ -72,8 +72,33 @@ class ConfigurationController:
         self.enable()
         if self.owner.selected and self.owner.selected.state == State.READY:
             self.owner.submit(
-                lambda: self.service.reload(startup=True), self.render, "configuration"
+                lambda: self.service.reload(startup=True),
+                self._dependency_reloaded,
+                "configuration",
             )
+
+    def _dependency_reloaded(self, view: ConfigView) -> None:
+        self.render(view)
+        if not self.startup_setup_pending or not self.owner.started:
+            return
+        self.startup_setup_pending = False
+        if (
+            (view.binding is not None and not view.is_preview)
+            or self.owner.desktop.login
+            or not self.owner.frame.IsShown()
+            or self.owner.frame.IsIconized()
+            or self.view.IsShown()
+            or any(
+                isinstance(window, wx.Dialog) and window.IsModal()
+                for window in wx.GetTopLevelWindows()
+            )
+        ):
+            return
+        if self.owner.view.IsShown():
+            self.owner.view.Close()
+        self.open()
+        if view.state == ConfigState.MISSING:
+            self.view.buttons["default"].SetFocus()
 
     def enable(self) -> None:
         available = (

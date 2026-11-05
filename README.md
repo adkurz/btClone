@@ -51,8 +51,8 @@ uv run --locked python -m btclone
 ```
 
 The installation selector opens at startup only when no rclone choice is saved
-or its revalidation fails. A valid saved choice is checked in the background
-without opening a dialog. Reopen selection through **Tools > Installations**.
+or its revalidation fails. A valid saved choice is checked in the background.
+Reopen selection through **Tools > Installations**.
 Browse for an existing rclone executable or explicitly use a verified candidate.
 Check again revalidates the saved path without reopening the selector. An invalid/missing
 selection is never silently replaced. WinFsp's installed runtime is checked
@@ -101,8 +101,12 @@ the same user, state directory, and interactive Windows session.
 
 ## Configuration workflows
 
-Open **Tools > Configuration**. Use rclone configuration asks the selected binary
-for its default location; Choose existing file opens a native picker. Review the
+On interactive startup, btClone opens **Configuration** as soon as the selected
+rclone is ready if there is no active configuration. You can close the dialog
+and return to it through **Tools > Configuration**.
+
+Use rclone configuration asks the selected binary for its default location.
+Choose configuration file opens a native picker. Review the
 full path, approved location inputs, permissions and actual protection before
 consenting. Existing files are used in place and remain byte-unchanged on opening.
 An encrypted file keeps its existing password; register it only when accepting

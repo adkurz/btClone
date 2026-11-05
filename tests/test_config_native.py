@@ -13,7 +13,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import Language
+from btclone.domain.models import Language, State
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -154,6 +154,70 @@ def app():
     application.SetExitOnFrameDelete(False)
     yield application
     application.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("setup", ["fresh", "saved_rclone", "ready", "missing"])
+def test_startup_opens_configuration_only_without_an_active_binding(
+    app, configs, monkeypatch, setup
+):
+    service, root = configs
+    executable = service.executable.path
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
+    )
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
+    )
+    monkeypatch.setenv("PATH", str(Path(executable).parent))
+    if setup != "fresh":
+        preferences.select(executable)
+    if setup in {"ready", "missing"}:
+        source = root / "startup.conf"
+        write_private(source, b"[local]\ntype = local\n")
+        service.accept(service.inspect(source, ConfigSourceMode.EXPLICIT_PATH).binding)
+        if setup == "missing":
+            source.unlink()
+    original = service.repository.active()
+
+    logger = activity_logger(root / "state")
+    language = Language.ENGLISH
+    frame = MainFrame(Translation(language), language)
+    owner = Controller(frame, preferences, logger, service.cancel, (), service)
+    config = owner.configuration
+    frame.Show()
+    try:
+        owner.start()
+        pump(app, lambda: not owner.busy)
+        if setup == "fresh":
+            assert owner.view.IsShown() and not config.view.IsShown()
+            assert preferences.settings.selected is None
+            button = owner.view.buttons["select"]
+            assert button.IsEnabled()
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            button.GetEventHandler().ProcessEvent(event)
+            pump(app, lambda: not owner.busy)
+
+        assert owner.selected.state == State.READY
+        assert not owner.view.IsShown()
+        assert service.repository.active() == original
+        assert config.view.IsShown() is (original is None)
+        if original is None:
+            assert wx.Window.FindFocus() == config.view.buttons["default"]
+            assert config.view.buttons["choose"].IsEnabled()
+            config.view.Close()
+            owner.open_installations()
+            owner.refresh()
+            pump(app, lambda: not owner.busy)
+            assert owner.view.IsShown() and not config.view.IsShown()
+        else:
+            expected = ConfigState.READY if setup == "ready" else ConfigState.MISSING
+            assert config.current.state == expected
+    finally:
+        frame.Close()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
 
 
 @pytest.mark.native

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-05 — Continue startup to configuration selection
+
+- Open Configuration after rclone is ready on interactive startup when no
+  configuration is selected. The dialog can be dismissed and opened again
+  through Tools > Configuration.
+- The locked quick gate passed 2,554 tests, and 27 focused native and
+  integration tests passed. Evidence is in
+  `target/checks/195705cc308c431d88f12ecc5d23143f/`.
+
 ## 2026-11-05 — Remove manual verification guidance
 
 - Remove manual verification checklists, screen-reader test instructions and
