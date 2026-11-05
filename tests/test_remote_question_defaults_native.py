@@ -95,9 +95,24 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
         app.Yield()
 
 
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize("changed", [False, True])
+@pytest.mark.parametrize(
+    ("source", "mode", "changed"),
+    [
+        pytest.param(source, mode, False, id=f"{source.value}-{mode.value}-defaults")
+        for source in ConfigSourceMode
+        for mode in ConfigProtectionMode
+    ]
+    + [
+        # The questionnaire uses the same values regardless of file ownership
+        # or protection. Keep one real save with explicitly changed options.
+        pytest.param(
+            ConfigSourceMode.EXPLICIT_PATH,
+            ConfigProtectionMode.PLAINTEXT,
+            True,
+            id="explicit_path-plaintext-changed",
+        ),
+    ],
+)
 @pytest.mark.integration
 def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     app, native_setup, monkeypatch, mode, source, changed

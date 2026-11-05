@@ -176,6 +176,20 @@ batch helper for their first 198 filler rows, followed by three real `record()`
 calls across the retention boundary. Their original paging, migration, status
 and selectable-error assertions remain intact.
 
+## Native focus and assistant coverage
+
+The transfer-selection regression exercises the real native list, menu and
+worker completion with a prepared profile and ready remote state. The
+separate slow-poll workflows still run real mounts and transfers with
+plaintext and encrypted configurations.
+
+The remote dialog matrix exercises each visible origin, both Escape exits
+and all unavailable-origin states. Settings-page tests cover visible fields,
+checkbox-only settings, re-entry and one real Dropbox provider schema.
+The Crypt assistant still performs a real save for all six source/protection
+pairs with default advanced values and one additional save with changed
+values. Its cancel, back and recollection cases keep both protection modes.
+
 ## Run evidence
 
 Every invocation prints its evidence directory under `target/checks/<id>` or

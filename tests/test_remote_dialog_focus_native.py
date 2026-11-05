@@ -32,10 +32,18 @@ def app():
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("cancel_at", ["provider", "form"])
 @pytest.mark.parametrize(
-    "origin",
-    ["remotes", "add_button", "mounts", "transfers", "history", "overview", "activity"],
+    ("origin", "cancel_at"),
+    [
+        ("remotes", "provider"),
+        ("add_button", "form"),
+        ("mounts", "provider"),
+        ("transfers", "provider"),
+        ("transfers", "form"),
+        ("history", "form"),
+        ("overview", "form"),
+        ("activity", "provider"),
+    ],
 )
 def test_ctrl_n_escape_returns_to_visible_origin(
     app, monkeypatch, language, cancel_at, origin

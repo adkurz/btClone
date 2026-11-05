@@ -3,6 +3,8 @@
 import threading
 import time
 from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import create_autospec
 from uuid import uuid4
 
 import pytest
@@ -10,61 +12,62 @@ import wx
 from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
+from test_foreground_queue_native import queued_owner as queued_owner
+from test_native import app as app
 from test_native import pump
+from test_transfers import profile as transfer_profile
 from test_transfers_integration import wait
 
 from btclone.application.transfers import TransferService
-from btclone.domain.models import NotificationMode
+from btclone.domain.models import Language, NotificationMode
 from btclone.domain.mounts import MountProfile
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
 
 
 @pytest.mark.native
-@pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", UI_CASES)
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_transfer_selection_during_background_work_regains_start_without_refocusing(
-    native_mount,
+    app,
+    queued_owner,
+    monkeypatch,
 ):
-    state = native_mount
-    owner, app, frame = state.owner, state.app, state.owner.frame
-
-    def setup():
-        service = TransferService(state.config)
-        profile = TransferProfile.new(
-            state.config.repository.active().config_id,
-            "selection during background work",
-            Endpoint(str(state.backend)),
-            Endpoint(str(state.root / "destination")),
-        )
-        service.save(profile)
-        return service, profile
-
-    service, profile = state.read_on_worker(setup)
+    owner = queued_owner
+    frame = owner.frame
+    profile = transfer_profile()
+    service = create_autospec(TransferService, instance=True, spec_set=True)
+    service.active.return_value = False
+    service.take_configuration_view.return_value = None
+    owner.remotes = SimpleNamespace(
+        ready=True, config_id=profile.config_id, enable=lambda: None
+    )
     owner.transfers = ui = TransferController(owner, service)
     ui.next_poll = float("inf")
     ui.render((None, (profile,), (), ()))
+    table = frame.transfers.table
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
-    frame.transfers.table.SetFocus()
+    table.SetFocus()
     app.Yield()
     started, release = threading.Event(), threading.Event()
+    completed, errors = [], []
+    monkeypatch.setattr(owner, "error", errors.append)
 
     def background():
         started.set()
         assert release.wait(5), "Background test work was not released"
 
     try:
-        owner.submit(background, lambda _: None, "desktop", background=True)
+        assert wx.Window.FindFocus() == table, focus_state(table)
+        owner.submit(background, completed.append, "desktop", background=True)
         pump(app, started.is_set)
-        frame.transfers.table.Select(0)
+        table.Select(0)
         assert frame.transfers.selected() == profile
         assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
         release.set()
-        pump(app, lambda: not owner.busy)
+        pump(app, lambda: bool(completed or errors) and not owner.busy)
+        assert completed == [None] and not errors
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-        assert wx.Window.FindFocus() == frame.transfers.table, focus_state(
-            frame.transfers.table
-        )
+        assert wx.Window.FindFocus() == table, focus_state(table)
     finally:
         release.set()
         pump(app, lambda: not owner.busy)

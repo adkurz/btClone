@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-05 — Streamline native focus and Crypt assistant tests
+
+- Check transfer action availability and focus on real native controls and
+  worker completion using a prepared profile. Keep the real mount/transfer
+  polling scenarios for both protection modes.
+- Reduce repeated Remote dialog and settings-page combinations while keeping
+  every launch origin, both cancellation stages, unavailable focus targets,
+  read-only name navigation and a real Dropbox metadata case.
+- Save Crypt defaults through the native assistant for all six source/protection
+  pairs and save changed values in one additional case.
+- The quick gate passed 2,544 tests and all static, catalog and security
+  checks. All 44 selected tests passed serially in 4:21. The focused
+  transfer-selection test took 0.39 seconds; the seven Crypt save cases took
+  99.25 seconds in total. Evidence:
+  `target/checks/ec42b3db9c50491caba2c2c112df6d09/`.
+
 ## 2026-11-05 — Speed up isolated integration and quick tests
 
 - Run six directory-mount round trips and thirteen identical-file Move tests in

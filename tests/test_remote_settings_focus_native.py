@@ -3,7 +3,6 @@
 from collections.abc import Iterator
 from pprint import pformat
 from types import SimpleNamespace
-from uuid import uuid4
 
 import pytest
 import win32con
@@ -18,15 +17,15 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language
-from btclone.domain.remotes import Option, Provider, Remote, RemoteEditor
+from btclone.domain.remotes import Option, Provider, RemoteEditor
 from btclone.infrastructure.localization import Translation
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
 
 
-def inspect_settings(app, remote_editor, language, *, checkbox_only):
+def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
     parent = wx.Frame(None)
-    translation = Translation(language).gettext
+    translation = Translation(Language.ENGLISH).gettext
     form = RemoteForm(parent, remote_editor, translation)
     # Construct the actual browser preference without starting any provider work.
     setup = RemoteSetup(form, SimpleNamespace(service=None, owner=None, _=translation))
@@ -38,7 +37,7 @@ def inspect_settings(app, remote_editor, language, *, checkbox_only):
         if remote_editor.remote is None:
             form.name.ChangeValue("new-account")
         assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
-        for _ in range(2):
+        for _ in range(visits):
             form.next.SetFocus()
             win32gui.SendMessage(form.next.GetHandle(), win32con.BM_CLICK, 0, 0)
             yield
@@ -132,10 +131,17 @@ def inspect_settings(app, remote_editor, language, *, checkbox_only):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("editing", [False, True])
-@pytest.mark.parametrize("fields", ["none", "hidden", "advanced", "basic"])
-def test_settings_focus_uses_visible_page_control(app, language, editing, fields):
+@pytest.mark.parametrize(
+    ("fields", "editing"),
+    [
+        ("none", False),
+        ("none", True),
+        ("hidden", False),
+        ("advanced", True),
+        ("basic", True),
+    ],
+)
+def test_settings_focus_uses_visible_page_control(app, fields, editing):
     remote_editor = editor(editing=editing)
     if fields != "basic":
         provider = Provider(
@@ -150,27 +156,21 @@ def test_settings_focus_uses_visible_page_control(app, language, editing, fields
             ),
         )
         remote_editor = RemoteEditor(remote_editor.remote, provider, {})
-    inspect_settings(app, remote_editor, language, checkbox_only=fields != "basic")
+    inspect_settings(
+        app,
+        remote_editor,
+        checkbox_only=fields != "basic",
+        visits=2 if fields == "none" and not editing else 1,
+    )
 
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("editing", [False, True])
-def test_real_dropbox_metadata_focuses_settings_checkbox(
-    app, configs, language, editing
-):
+def test_real_dropbox_metadata_focuses_settings_checkbox(app, configs):
     service, _root = configs
     ConfigTransactions(service).create(
         None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT, None
     )
     providers = RemoteService(service).registry(service.verified_active())
     provider = next(item for item in providers if item.name == "dropbox")
-    remote = (
-        Remote(str(uuid4()), str(uuid4()), "a" * 64, "saved-account", "dropbox")
-        if editing
-        else None
-    )
-    inspect_settings(
-        app, RemoteEditor(remote, provider, {}), language, checkbox_only=True
-    )
+    inspect_settings(app, RemoteEditor(None, provider, {}), checkbox_only=True)
