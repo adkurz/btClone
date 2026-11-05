@@ -28,6 +28,7 @@ from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.mount_targets import target_free
 from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.process_tree import ProcessTree
 
 
 def reconstructed(config: ConfigBindingService) -> ConfigBindingService:
@@ -43,14 +44,21 @@ def reconstructed(config: ConfigBindingService) -> ConfigBindingService:
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize(
-    "mode,source,network",
-    [(m, s, False) for s in ConfigSourceMode for m in ConfigProtectionMode]
-    + [(m, ConfigSourceMode.EXPLICIT_PATH, True) for m in ConfigProtectionMode],
-)
-def test_real_manager_crash_resume_and_clean_restart(
-    configs, monkeypatch, mode, source, network
-):
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_directory_mount_manager_restart(configs, monkeypatch, mode, source):
+    _check_manager_restart(configs, monkeypatch, mode, source, network=False)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_automatic_drive_manager_restart(configs, monkeypatch, mode):
+    _check_manager_restart(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, network=True
+    )
+
+
+def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
     remote = next(r for r in remotes.list() if r.name == "disk")
@@ -75,27 +83,40 @@ def test_real_manager_crash_resume_and_clean_restart(
         "executable": config.executable.path,
         "profile": profile.profile_id,
     }
-    worker = subprocess.run(
+    worker = subprocess.Popen(
         [
             sys.executable,
             str(Path(__file__).with_name("mount_restart_worker.py")),
             json.dumps(settings),
         ],
-        capture_output=True,
-        timeout=90,
-        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,  # CREATE_SUSPENDED.
     )
-    assert worker.returncode == 0, (worker.stdout, worker.stderr)
-    assert not (backend / "pending.txt").exists()
-    deadline = time.monotonic() + 10
-    while True:
+    tree = None
+    with worker:
         try:
-            target_free(mounts.store.previous(profile.profile_id)[0])
-            break
-        except OperationError:
-            if time.monotonic() >= deadline:
-                raise
-            time.sleep(0.1)
+            tree = ProcessTree(worker.pid)
+            stdout, stderr = worker.communicate(timeout=90)
+            assert worker.returncode == 0, (stdout, stderr)
+            assert not (backend / "pending.txt").exists()
+            # Prove the child manager's own job released its mount before
+            # closing the outer test job, which only contains failure cleanup.
+            deadline = time.monotonic() + 10
+            while True:
+                try:
+                    target_free(mounts.store.previous(profile.profile_id)[0])
+                    break
+                except OperationError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.1)
+        finally:
+            if tree is not None:
+                tree.close()
+            if worker.poll() is None:
+                worker.kill()
+            worker.wait(timeout=5)
     # Model rclone persisting an OAuth refresh: real rclone rewrites the file in
     # its current protection mode, without changing this remote's durable UUID.
     command(

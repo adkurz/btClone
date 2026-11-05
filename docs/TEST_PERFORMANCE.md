@@ -82,6 +82,11 @@ login changes and other unreviewed Windows resources remain serial. Directory
 mounts on the list use targets and caches within their own UUID workspace,
 ephemeral authenticated RC ports, and finally cleanup of only their owned
 processes. Mixed directory/automatic-drive matrices remain serial in full.
+The manager-crash recovery test separates the six directory-mount source and
+protection pairs from the two automatic-drive cases. Both use the same recovery
+assertions. Only the directory cases are allowlisted. The test contains the
+child manager's process tree on failure and verifies that the manager's own job
+releases the mount before closing the outer test job.
 The groups never overlap in time. A function's new parameters must retain its reviewed
 isolation assumptions. To extend the list, inspect all fixtures, environment and
 process ownership, shared ports/names/volumes, module fixture scope, teardown and

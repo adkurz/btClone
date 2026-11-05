@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-05 — Run isolated directory-mount restart cases in parallel
+
+- Share one crash-and-resume workflow across six source/protection cases with
+  isolated directory mounts and two automatic-drive cases. Allow parallel
+  execution for the directory cases only. Keep all eight real recovery cases,
+  including explicit review, retained target/cache, exact upload and clean stop.
+- Start the disposable crash worker in an owned Windows job for failure cleanup.
+  Check that the mount is released before closing the outer test job.
+- The quick gate passed 2,546 tests and all its static, catalog and security
+  checks. The same 68 selected mount and runner tests passed with one and six
+  workers. Collection and execution took 4:35 serially and 1:57 with the
+  directory cases parallel, about 57% less elapsed time. Timing evidence:
+  `target/test-runs/bd282d808a614740ba902c383d3cc0b8/` and
+  `target/checks/ae86821cde184aa4abaedef216761c84/focused/`.
+
 ## 2026-11-05 — Coordinate same-user Windows vault operations
 
 - Investigate a full-gate credential readback failure with isolated real parallel

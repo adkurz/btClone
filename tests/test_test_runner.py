@@ -137,7 +137,7 @@ def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
         ("tests/test_mounts.py", "test_real_mount_round_trip"),
         (
             "tests/test_mount_restart.py",
-            "test_real_manager_crash_resume_and_clean_restart",
+            "test_real_automatic_drive_manager_restart",
         ),
         ("tests/test_phase5_oauth.py", "test_local_oauth"),
         ("tests/test_login_mounts.py", "test_login"),

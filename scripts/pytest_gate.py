@@ -88,6 +88,7 @@ PARALLEL_TESTS = {
     # Each mount below has a UUID workspace/directory target, an isolated cache,
     # an authenticated ephemeral RC port, and finally cleanup of owned processes.
     # Mixed directory/automatic-drive matrices deliberately remain serial.
+    "tests/test_mount_restart.py": ("test_real_directory_mount_manager_restart",),
     "tests/test_mount_recovery_identity.py": (
         "test_retained_writes_refuse_renamed_and_changed_chain_then_resume",
         "test_real_in_place_rclone_update_resumes_retained_writes",
