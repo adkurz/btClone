@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-05 — Keep build metadata outside the portable ZIP
+
+- Store the build manifest and build-environment SBOM with the local build
+  evidence under `target/package-<id>`. Ship the release manifest and license
+  notices in the ZIP. Verify the extracted application against the release
+  manifest.
+- The quick gate passed 2,556 tests and 38 focused packaging tests.
+  Evidence: `target/checks/c27a35b3cfb64ca28ae8a9e4633cbc36/`.
+- Windows package smoke and the extracted package check passed. Verified the
+  1,990 ZIP entries and archive checksum.
+  Evidence: `target/package-a70d5f29b2414665955d0bcd79d0bd3a/package-evidence.json`.
+
 ## 2026-11-05 — Deliver the portable ZIP directly in dist
 
 - Build and verify the onedir payload under `target` and remove it after

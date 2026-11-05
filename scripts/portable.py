@@ -22,7 +22,7 @@ def inventory(directory: Path) -> dict[str, dict[str, str | int]]:
 
 
 def seal(directory: Path, *, release_target: str) -> None:
-    """Bind all shipped bytes, including the build manifest, SBOM and notices."""
+    """Record hashes for all shipped files before writing the manifest."""
     manifest = {
         "schema": 1,
         "release_target": release_target,

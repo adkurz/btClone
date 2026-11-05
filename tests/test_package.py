@@ -46,40 +46,30 @@ def test_accepts_onedir_runtime_zip_and_german_catalog(packager, artifact):
     assert packager.check_artifact(artifact) == {"files": 9}
 
 
-@pytest.mark.parametrize("name", ["btClone.exe", "build-manifest.json"])
-def test_complete_package_inventory_detects_changes_without_phase_metadata(
-    packager, artifact, name
+@pytest.mark.parametrize("require_manifest", [False, True])
+def test_complete_package_inventory_detects_payload_changes(
+    packager, artifact, require_manifest
 ):
-    manifest = artifact / "build-manifest.json"
-    manifest.write_text(
-        json.dumps({"application": "btClone", "application_version": "1.0.0rc1"}),
-        encoding="utf-8",
-    )
     packager.seal(artifact, release_target="1.0")
-    assert packager.check_artifact(artifact, require_manifest=True) == {"files": 11}
-    target = artifact / name
+    assert packager.check_artifact(artifact, require_manifest=require_manifest) == {
+        "files": 10
+    }
+    target = artifact / "btClone.exe"
     changed = target.read_bytes() + b"\n"
     target.write_bytes(changed)
     with pytest.raises(ValueError, match="release manifest"):
-        packager.check_artifact(artifact, require_manifest=True)
+        packager.check_artifact(artifact, require_manifest=require_manifest)
     assert target.read_bytes() == changed
 
 
-def test_complete_package_requires_both_manifests(packager, artifact):
-    manifest = artifact / "build-manifest.json"
-    manifest.write_text("{}", encoding="utf-8")
-    with pytest.raises(FileNotFoundError):
-        packager.check_artifact(artifact, require_manifest=True)
-    packager.seal(artifact, release_target="1.0")
-    manifest.unlink()
-    with pytest.raises(ValueError, match="Missing build manifest"):
+def test_complete_package_requires_release_manifest(packager, artifact):
+    with pytest.raises(FileNotFoundError, match="release-manifest"):
         packager.check_artifact(artifact, require_manifest=True)
 
 
-def test_invalid_build_manifest_rejected(packager, artifact):
-    (artifact / "build-manifest.json").write_text("[]", encoding="utf-8")
-    packager.seal(artifact, release_target="1.0")
-    with pytest.raises(ValueError, match="Invalid build manifest"):
+def test_invalid_release_manifest_rejected(packager, artifact):
+    (artifact / "release-manifest.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="release manifest"):
         packager.check_artifact(artifact, require_manifest=True)
 
 
@@ -385,13 +375,17 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     archive = output / "btClone-2.3.4rc2-windows-x64.zip"
     assert list(output.iterdir()) == [archive]
     with zipfile.ZipFile(archive) as contents:
-        build = json.loads(contents.read("btClone/build-manifest.json"))
         release = json.loads(contents.read("btClone/release-manifest.json"))
         assert contents.read("btClone/PORTABLE_README.txt") == b"Preserve documentation"
+        assert {"build-manifest.json", "build-environment-sbom.json"}.isdisjoint(
+            Path(name).name for name in contents.namelist()
+        )
+    (work,) = (root / "target").glob("package-*")
+    build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
+    assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
     assert build["release_acceptance"] == release["acceptance"] == "pending"
     assert build["release_target"] == release["release_target"] == "2.3"
-    (work,) = (root / "target").glob("package-*")
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))

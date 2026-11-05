@@ -60,9 +60,8 @@ Upgrade by extracting to a new folder, preserving existing state/configs/caches
 and password generations. Keep the old folder until acceptance; never overlay
 a running copy or restore stale databases over newer configuration/cloud state.
 
-The build-environment SBOM includes development tools; it is not a shipped-module
-inventory. release-manifest.json hashes every shipped file except itself. The ZIP
-checksum detects corruption; it is not a publisher signature.
+release-manifest.json hashes every shipped file except itself. The ZIP checksum
+detects corruption and provides no publisher signature.
 This candidate has no release acceptance until the documented blocking gates pass.
 Do not delete the previous deployment or settings backups before validation.
 
@@ -134,8 +133,8 @@ Konfigurationen, Caches und Passwortgenerationen bewahren. Den alten Ordner bis
 zur Abnahme behalten. Laufende Kopien nicht überlagern und keine veralteten
 Datenbanken über neuere Konfigurations- oder Cloud-Änderungen zurückspielen.
 
-Die SBOM beschreibt auch Entwicklungswerkzeuge. release-manifest.json enthält
-Prüfsummen der ausgelieferten Dateien außer sich selbst. Die ZIP-Prüfsumme erkennt
-Beschädigungen, ist aber keine Herausgebersignatur. Dieser Kandidat ist erst nach
-Bestehen der dokumentierten Pflichtprüfungen als Veröffentlichung abgenommen.
+release-manifest.json enthält Prüfsummen der ausgelieferten Dateien außer sich
+selbst. Die ZIP-Prüfsumme dient zur Erkennung von Beschädigungen. Dieser Kandidat
+ist erst nach Bestehen der dokumentierten Pflichtprüfungen als Veröffentlichung
+abgenommen.
 Vorherige Programmversion und Einstellungssicherungen bis zur Prüfung aufbewahren.

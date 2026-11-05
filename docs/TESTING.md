@@ -175,8 +175,8 @@ The only deliverable is `dist/btClone-<version>-windows-x64.zip`.
 To recheck it, extract it into a fresh directory and pass the extracted
 `btClone` directory to `scripts/package.py --check-only`. Keep the entire
 application directory, including `_internal`, together.
-The package gate checks resources, forbidden payloads and the build manifest.
-The complete portable inventory covers every shipped file, including notices/SBOM.
+The package gate checks resources, forbidden payloads and the release manifest.
+The complete portable inventory covers every shipped file, including notices.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
@@ -185,7 +185,8 @@ and [portable usage](PORTABLE_README.txt).
 
 Existing ZIPs are preserved. Use `--output-dir` for another destination when
 building the same version again. Assembly and smoke state stay under
-`target/package-<id>`. The script removes the assembled application directory
+`target/package-<id>`, along with the build manifest and build-environment SBOM.
+The script removes the assembled application directory
 after publishing the verified ZIP. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of
 `package-evidence.json`, which records the ZIP path and SHA-256.
@@ -273,7 +274,8 @@ and leave results reviewable without repeated speech.
    and preserve bindings, profiles, migration backups, credentials and retained
    caches. Explicitly update login registration after moving. Keep old deployment
    and consistent backups until acceptance; never overwrite newer config/cloud
-   state. Verify the complete Onedir, manifest, SBOM/notices and ZIP inventory.
+   state. Verify the complete Onedir, release manifest, notices and ZIP inventory.
+   Check the local build manifest and SBOM for the candidate.
 
 Any security/data-loss or critical accessibility defect blocks release acceptance.
 Keep actual automated results separate from package, live-account, physical

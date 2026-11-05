@@ -121,8 +121,8 @@ or a new package; use [project status](PHASE_STATUS.md) and [Testing](TESTING.md
   update, repair, rollback or elevation. Missing WinFsp blocks mounting only.
   Old binaries/evidence remain untouched; installation journals are ignored.
 - Keep the complete PyInstaller Onedir directory and `_internal` together.
-  Build into a new destination; `build.incomplete` blocks delivery. The SBOM
-  describes the build environment and can include development-only tools.
+  Build into a new destination. `build.incomplete` blocks delivery. The local
+  build-environment SBOM can include development-only tools.
 - Upgrade into a new directory while preserving state/config/cache and retained
   credential generations. Moving a deployment requires explicit login
   re-registration. Windows can delay/disable startup. Hiding keeps supervision

@@ -103,7 +103,7 @@ def check_artifact(
     require_manifest: bool = False,
     resources: tuple[str, ...] = REQUIRED_LOCALE_RESOURCES,
 ) -> dict[str, int]:
-    """Check resources during assembly; completed delivery also needs its manifest."""
+    """Check runtime resources and verify the release inventory when present."""
     for parent in (directory, *directory.parents):
         if parent.is_symlink() or parent.is_junction():
             raise ValueError(f"Linked distribution directory: {parent}")
@@ -137,15 +137,7 @@ def check_artifact(
     )
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or language resource")
-    manifest = directory / "build-manifest.json"
-    if require_manifest and not manifest.is_file():
-        raise ValueError("Missing build manifest")
-    if manifest.exists():
-        recorded = json.loads(manifest.read_text(encoding="utf-8"))
-        if not isinstance(recorded, dict):
-            raise ValueError("Invalid build manifest")
-        # Every completed build must match its sealed inventory, independently
-        # of the former development phase or any recorded acceptance decision.
+    if require_manifest or (directory / "release-manifest.json").exists():
         verify_portable(directory)
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
@@ -269,7 +261,7 @@ def main() -> int:
         },
         "note": "Build environment includes quality tools; the SBOM describes that environment, not only shipped modules.",
     }
-    (directory / "build-manifest.json").write_text(
+    (work / "build-manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
     subprocess.run(
@@ -279,14 +271,14 @@ def main() -> int:
             "--gather-license-texts",
             "--output-reproducible",
             "-o",
-            str(directory / "build-environment-sbom.json"),
+            str(work / "build-environment-sbom.json"),
         ],
         check=True,
         cwd=ROOT,
         timeout=120,
     )
     notices = [
-        "Build-environment notices include development tools as well as runtime dependencies. See the SBOM for package identities."
+        "Build-environment notices include development tools as well as runtime dependencies."
     ]
     for distribution in sorted(
         importlib.metadata.distributions(),
@@ -294,7 +286,7 @@ def main() -> int:
     ):
         name = distribution.metadata["Name"]
         notices.append(
-            f"{name} {distribution.version}: {distribution.metadata.get('License-Expression') or distribution.metadata.get('License') or 'See SBOM and upstream distribution'}"
+            f"{name} {distribution.version}: {distribution.metadata.get('License-Expression') or distribution.metadata.get('License') or 'See upstream distribution'}"
         )
         for file in distribution.files or ():
             if "license" in file.name.casefold() or "copying" in file.name.casefold():
