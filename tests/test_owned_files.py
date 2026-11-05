@@ -3,6 +3,7 @@
 import ctypes
 import os
 import threading
+from itertools import count
 from types import SimpleNamespace
 
 import pytest
@@ -15,7 +16,9 @@ from btclone.infrastructure.owned_files import dispose_leaf, held_directory, hel
 from btclone.infrastructure.paths import prepare_directory
 
 
-def test_held_handles_reject_replacement_hardlinks_and_nonempty_delete(workspace):
+def test_held_handles_reject_replacement_hardlinks_and_nonempty_delete(
+    workspace, monkeypatch
+):
     prepare_directory(workspace)
     directory = workspace / "held-artifacts"
     directory.mkdir()
@@ -34,6 +37,14 @@ def test_held_handles_reject_replacement_hardlinks_and_nonempty_delete(workspace
         pass
     with held_directory(directory), pytest.raises(OSError):
         directory.rename(directory.with_name("replaced"))
+    # Native deletion still sees a directory with a real foreign child.
+    # Only the waiting clock is controlled, so no one-second sleep is needed.
+    clock = count()
+    monkeypatch.setattr(
+        owned_files,
+        "time",
+        SimpleNamespace(monotonic=clock.__next__, sleep=lambda _: None),
+    )
     with pytest.raises(OperationError):
         dispose_leaf(directory, directory=True)
     assert target.read_bytes() == alias.read_bytes() == b"original"

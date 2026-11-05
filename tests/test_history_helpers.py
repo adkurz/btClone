@@ -13,45 +13,46 @@ from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_store import TransferStore
 
 
-@pytest.mark.parametrize(
-    "state", [TransferState.REVIEW, TransferState.SUCCEEDED, TransferState.FAILED]
-)
-def test_bulk_setup_matches_individual_writes_after_real_boundary_records(
-    workspace, state
-):
+def test_bulk_setup_matches_individual_writes_after_real_boundary_records(workspace):
     workspace.mkdir()
     sequential, bulk = (
         TransferStore(workspace / name) for name in ("sequential", "bulk")
     )
-    original, other = profile(), profile()
-    old = run(
-        profile=original,
-        state=state,
-        issue=Issue.TRANSFER_FAILED if state == TransferState.FAILED else Issue.NONE,
+    other = profile()
+    old_runs = (
+        run(profile=profile(), state=TransferState.REVIEW),
+        run(profile=profile(), state=TransferState.SUCCEEDED),
+        run(profile=profile(), state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED),
     )
     filler = [run(profile=other, state=TransferState.SUCCEEDED) for _ in range(201)]
     for store in (sequential, bulk):
-        store.save(original)
         store.save(other)
-        store.record(old)
+        for old in old_runs:
+            store.save(old.profile)
+            store.record(old)
     for item in filler:
         sequential.record(item)
-    seed_history(bulk, filler[:198])
-    # These production calls cross the first pruning boundary exactly as before.
-    for item in filler[198:]:
+    bulk_count = 199 - len(old_runs)
+    seed_history(bulk, filler[:bulk_count])
+    # Real writes take both stores through the first pruning boundary.
+    for item in filler[bulk_count:]:
         bulk.record(item)
-    assert bulk.history() == sequential.history()
-    assert bulk.latest() == sequential.latest()
-    assert bulk.history(bulk.history()[-1].run_id) == sequential.history(
-        sequential.history()[-1].run_id
-    )
-    newer = replace(
-        old, run_id=run().run_id, state=TransferState.SUCCEEDED, issue=Issue.NONE
-    )
-    for store in (sequential, bulk):
-        store.record(newer)
-    assert bulk.history() == sequential.history()
-    assert bulk.latest() == sequential.latest()
+
+    def assert_same_history():
+        page = bulk.history()
+        assert page == sequential.history()
+        assert bulk.latest() == sequential.latest()
+        cursor = page[-1].run_id
+        assert bulk.history(cursor) == sequential.history(cursor)
+
+    assert_same_history()
+    for old in old_runs:
+        newer = replace(
+            old, run_id=run().run_id, state=TransferState.SUCCEEDED, issue=Issue.NONE
+        )
+        sequential.record(newer)
+        bulk.record(newer)
+        assert_same_history()
 
 
 def test_bulk_setup_failure_rolls_back_all_filler(workspace):

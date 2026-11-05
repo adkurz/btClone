@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-05 — Speed up isolated integration and quick tests
+
+- Run six directory-mount round trips and thirteen identical-file Move tests in
+  the reviewed parallel group. Keep all twelve automatic-drive round trips
+  serial and preserve all eighteen mount cases. Bound cleanup of owned Move
+  processes and discard preview artifacts even after an assertion failure.
+- Share one SQLite comparison history across the review, success and failure
+  cases. Use a test clock for the wait on a real nonempty NTFS directory.
+  The two focused files took 3.25 seconds, down from 6.27 seconds:
+  `target/test-runs/52ce2e341d6846a6a90a08b48307082f/` and
+  `target/test-runs/ad5552316c354eb5a732cbf1d3349abb/`.
+- The quick gate passed 2,544 tests and all static, catalog and security
+  checks. All 89 selected cases passed, including 34 in the six-worker group
+  in 88.33 seconds. The 19 newly parallel cases previously accounted for
+  224.88 seconds of serial case time in the full gate. The focused run does
+  not measure a new full-gate duration.
+  Evidence: `target/checks/4068f696a75448b1937885d4aa029790/`.
+
 ## 2026-11-05 — Run isolated directory-mount restart cases in parallel
 
 - Share one crash-and-resume workflow across six source/protection cases with

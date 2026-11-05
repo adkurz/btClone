@@ -35,11 +35,25 @@ def test_write_status_never_invents_known_empty_queue():
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize(
-    "mount_mode,folder",
-    [(MountMode.FIXED, True), (MountMode.FIXED, False), (MountMode.NETWORK, False)],
-)
-def test_real_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, folder):
+def test_real_directory_mount_round_trip(configs, monkeypatch, mode, source):
+    _check_mount_round_trip(
+        configs, monkeypatch, mode, source, MountMode.FIXED, folder=True
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mount_mode", [MountMode.FIXED, MountMode.NETWORK])
+def test_real_automatic_drive_round_trip(
+    configs, monkeypatch, mode, source, mount_mode
+):
+    _check_mount_round_trip(
+        configs, monkeypatch, mode, source, mount_mode, folder=False
+    )
+
+
+def _check_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, *, folder):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
     remote = next(r for r in remotes.list() if r.name == "disk")

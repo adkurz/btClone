@@ -113,6 +113,7 @@ PARALLEL_TESTS = {
         "test_live_backend_outage_never_restarts_or_discards_writes",
     ),
     "tests/test_mounts.py": (
+        "test_real_directory_mount_round_trip",
         "test_webdav_and_crypt_mount_content",
         "test_independent_mounts_pending_stop_and_force_recovery",
         "test_actual_vfs_modes_and_readonly_enforcement",
@@ -154,6 +155,10 @@ PARALLEL_TESTS = {
     ),
     "tests/test_transfer_review_release_integration.py": (
         "test_expired_manual_authority_allows_fresh_scheduled_transfer",
+    ),
+    "tests/test_move_identical_integration.py": (
+        "test_real_move_identical_files_review_then_remove_sources",
+        "test_real_move_failed_source_deletion_is_not_normalized",
     ),
     "tests/test_transfers_integration.py": (
         "test_real_selected_rclone_defaults_match_public_metadata",

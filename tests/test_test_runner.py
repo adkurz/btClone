@@ -134,7 +134,7 @@ def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
 @pytest.mark.parametrize(
     "path,name",
     [
-        ("tests/test_mounts.py", "test_real_mount_round_trip"),
+        ("tests/test_mounts.py", "test_real_automatic_drive_round_trip"),
         (
             "tests/test_mount_restart.py",
             "test_real_automatic_drive_manager_restart",

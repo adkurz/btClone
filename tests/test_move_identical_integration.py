@@ -26,12 +26,27 @@ from btclone.domain.transfers import (
 )
 
 
+def _owned_service(config, request):
+    service = TransferService(config)
+
+    def cleanup():
+        try:
+            if service.process is not None:
+                service.cancel.set()
+                wait(service, timeout=5)
+        finally:
+            service.discard_preview()
+
+    request.addfinalizer(cleanup)
+    return service
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mixed", [False, True], ids=["identical", "mixed"])
 def test_real_move_identical_files_review_then_remove_sources(
-    configs, monkeypatch, source, mode, mixed
+    configs, monkeypatch, request, source, mode, mixed
 ):
     config, _, root = ready(configs, mode, source, monkeypatch)
     src, dst = root / "move-source", root / "move-destination"
@@ -55,7 +70,7 @@ def test_real_move_identical_files_review_then_remove_sources(
     (dst / "destination-only.txt").write_bytes(b"preserve destination")
     binding = config.verified_active()
     original_config = Path(binding.path).read_bytes()
-    service = TransferService(config)
+    service = _owned_service(config, request)
     profile = replace(
         TransferProfile.new(
             binding.config_id, "identical Move", Endpoint(str(src)), Endpoint(str(dst))
@@ -117,11 +132,12 @@ def test_real_move_identical_files_review_then_remove_sources(
     assert (src / "excluded.tmp").read_bytes() == b"excluded source"
     assert (dst / "destination-only.txt").read_bytes() == b"preserve destination"
     assert Path(binding.path).read_bytes() == original_config
-    service.discard_preview()
 
 
 @pytest.mark.integration
-def test_real_move_failed_source_deletion_is_not_normalized(configs, monkeypatch):
+def test_real_move_failed_source_deletion_is_not_normalized(
+    configs, monkeypatch, request
+):
     import win32con
     import win32file
 
@@ -137,7 +153,7 @@ def test_real_move_failed_source_deletion_is_not_normalized(configs, monkeypatch
     for directory in (src, dst):
         (directory / "locked.txt").write_bytes(b"preserve identical content")
         os.utime(directory / "locked.txt", ns=(1700000000000000000,) * 2)
-    service = TransferService(config)
+    service = _owned_service(config, request)
     profile = replace(
         TransferProfile.new(
             config.verified_active().config_id,

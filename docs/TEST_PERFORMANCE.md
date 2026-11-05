@@ -87,6 +87,10 @@ protection pairs from the two automatic-drive cases. Both use the same recovery
 assertions. Only the directory cases are allowlisted. The test contains the
 child manager's process tree on failure and verifies that the manager's own job
 releases the mount before closing the outer test job.
+The ordinary WinFsp round trip likewise runs its six directory cases in
+parallel and keeps the twelve automatic-drive cases serial. The identical-file
+Move previews and locked-source deletion test work inside per-case local
+directories and clean up the owned transfer and preview on failure.
 The groups never overlap in time. A function's new parameters must retain its reviewed
 isolation assumptions. To extend the list, inspect all fixtures, environment and
 process ownership, shared ports/names/volumes, module fixture scope, teardown and
@@ -159,6 +163,13 @@ latest-result, error retention, restart and recovery assertions. Differential
 tests compare batch preparation with the former individual writes and verify
 rollback on an insertion error. No production transaction or durability setting
 is changed.
+
+The differential comparison shares one history of individually recorded filler
+across three saved profiles with older review, success and failure records.
+Real writes cross the pruning boundary and replace each profile's latest run.
+The NTFS test for rejecting a nonempty directory advances the retry clock in the
+test. Its native filesystem calls still run, as does the separate real
+delete-pending reader regression.
 
 The newer real and EN/DE native latest-result paging tests now use this same
 batch helper for their first 198 filler rows, followed by three real `record()`
