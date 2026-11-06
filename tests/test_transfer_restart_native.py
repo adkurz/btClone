@@ -1,4 +1,4 @@
-"""Blocked transfers recover automatically without granting execution authority."""
+"""Blocked transfers recheck automatically and leave recovery dialogs to the user."""
 
 import threading
 from pathlib import Path
@@ -7,6 +7,7 @@ import pytest
 import wx
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
+from test_config_native import click
 from test_crypt_remotes_integration import ready
 from test_live_configuration import token
 from test_native import pump
@@ -157,7 +158,7 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES[:2])
 @pytest.mark.parametrize("problem", ["missing_file", "changed_default"])
-def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_source(
+def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_source(
     native_mount, monkeypatch, problem
 ):
     state = native_mount
@@ -167,6 +168,8 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
 
     owner.transfers = ui = TransferController(owner, service)
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    frame.transfers.table.SetFocus()
+    app.Yield()
     binding = state.read_on_worker(state.config.repository.active)
     path = Path(binding.path)
     temporary = state.root / "held-original.conf"
@@ -182,10 +185,13 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
     # A real editor-default query fails on the worker before the GUI knows the
     # source is blocked. Its failure must schedule recovery without any menu/F5.
     ui.create()
-    pump(
-        app, lambda: not owner.busy and ui.loaded and owner.configuration.view.IsShown()
-    )
+    pump(app, lambda: not owner.busy and ui.loaded and ui.recovery.attempted)
+    assert not owner.configuration.view.IsShown()
+    assert wx.Window.FindFocus() == frame.transfers.table
     assert owner.configuration.current.state == expected
+    reason = owner.configuration.view.status.text
+    assert reason and reason in frame.remotes.status.text
+    assert reason == frame.transfers.status.text
     assert not owner.remotes.ready
     assert "transfer_resolve" not in frame.actions
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
@@ -196,14 +202,29 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
     state.errors.clear()
     assert state.read_on_worker(state.config.repository.active) == binding
     assert not service.active() and service.review is None
-    owner.configuration.view.Close()
     for _ in range(5):
         assert not ui.recovery.poll()
         app.Yield()
     assert not owner.configuration.view.IsShown()
     # Explicit refresh remains available for a deliberate retry.
     owner.refresh()
-    pump(app, lambda: not owner.busy and owner.configuration.view.IsShown())
+    pump(app, lambda: not owner.busy)
+    assert not owner.configuration.view.IsShown()
+    action = frame.transfers.configuration_action
+    action.SetFocus()
+    click(action)
+    app.Yield()
+    assert owner.configuration.view.IsShown()
+    owner.configuration.view.Close()
+    app.Yield()
+    assert wx.Window.FindFocus() == action
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+    app.Yield()
+    action = frame.remotes.configuration_action
+    action.SetFocus()
+    click(action)
+    app.Yield()
+    assert owner.configuration.view.IsShown()
     if problem == "missing_file":
         state.read_on_worker(lambda: temporary.rename(path))
     else:
@@ -212,5 +233,9 @@ def test_unresolved_transfer_prerequisite_opens_recovery_without_switching_sourc
     owner.configuration.reload()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
+    assert not frame.transfers.configuration_action.IsShown()
+    assert not frame.remotes.configuration_action.IsShown()
     owner.configuration.view.Close()
+    app.Yield()
+    assert wx.Window.FindFocus() == frame.remotes.table
     assert not state.errors

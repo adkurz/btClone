@@ -31,6 +31,35 @@ def click(button):
 
 
 @pytest.mark.native
+def test_configuration_entry_opens_installations_without_selected_rclone(app, configs):
+    service, root = configs
+    preferences = PreferencesService(
+        SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
+    )
+    logger = activity_logger(root / "state")
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    owner = Controller(
+        frame, preferences, logger, service.cancel, (), configurations=service
+    )
+    frame.Show()
+    try:
+        action = frame.remotes.configuration_action
+        action.SetFocus()
+        click(action)
+        app.Yield()
+        assert frame.installation_window.IsShown()
+        assert not owner.configuration.view.IsShown()
+        frame.installation_window.Close()
+        app.Yield()
+        assert wx.Window.FindFocus() == action
+    finally:
+        frame.Close()
+        app.Yield()
+        for handler in logger.handlers:
+            handler.close()
+
+
+@pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_source_create_export_protection_and_recovery_actions(
     app, configs, monkeypatch, language
@@ -220,9 +249,15 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             assert owner.view.IsShown() and not config.view.IsShown()
             assert preferences.settings.selected is None
             button = owner.view.buttons["select"]
-            assert button.IsEnabled()
-            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-            button.GetEventHandler().ProcessEvent(event)
+            assert not button.IsEnabled()
+            row = next(
+                i
+                for i, candidate in enumerate(owner.candidates)
+                if candidate.path.casefold() == executable.casefold()
+            )
+            owner.view.rclone_list.Select(row)
+            app.Yield()
+            click(button)
             pump(app, lambda: not owner.busy)
 
         assert owner.selected.state == State.READY

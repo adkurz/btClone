@@ -282,6 +282,11 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). The focused 2026-10-17 UI refinement removes the repetitive Notes column; see [layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
 - **Configuration setup at startup:** on a visible interactive launch, once the selected rclone is ready and the configuration check confirms there is no active binding, continue from Installations to Configuration. Offer the existing native source actions and leave the choice explicit. Prompt once per launch and allow dismissal. A saved binding with a missing or locked file remains a recovery case.
+- **Configuration recovery from the main window:** show the current file state
+  in Remotes independently of connection test results. When Remotes or Transfer
+  profiles lack a usable configuration, offer a native action to open Configuration
+  or Installations if rclone needs attention. Leave focus in the current view
+  during automatic checks.
 - **Unavailable profile remotes:** When editing a mount or transfer profile,
   show unavailable saved remotes in their native choices. Require an explicit
   replacement for each endpoint still in use before saving. Clearing an
@@ -990,7 +995,7 @@ shutdown, tray and pending-write safety.
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation
   failures on the active Transfers page. Defer during transfers/modal input;
-  bound automatic attempts and open existing recovery only when needed. Keep
+  bound automatic attempts and let the user open recovery from the blocked status. Keep
   deliberate F5/Ctrl+R retry and fresh explicit transfer review/start authority.
 - **Concurrent mounts (user clarification, 2026-10-22):** allow profile edits,
   previews and transfers with existing mounts. After explicit review, warn only

@@ -30,6 +30,42 @@ class ConfigurationOperations:
         )
         self.view, self._ = parent.view, parent._
         self.backup_actions = ConfigurationBackupActions(parent)
+        self.recovery_panels = (self.owner.frame.remotes, self.owner.frame.transfers)
+        for panel in self.recovery_panels:
+            panel.configuration_action.Bind(
+                wx.EVT_BUTTON,
+                lambda event, entry=panel: self.open_recovery(entry.table),
+            )
+
+    def open_recovery(self, fallback: wx.ListCtrl) -> None:
+        if self.owner.closing:
+            return
+        if self.parent.rclone_ready():
+            self.parent.enable()
+            self.view.open(fallback=fallback)
+        else:
+            self.owner.open_installations(fallback=fallback)
+
+    def update_recovery_entries(self, rclone_ready: bool) -> None:
+        remotes = self.owner.remotes
+        blocked = not rclone_ready or not remotes or not remotes.ready
+        label = (
+            self._("Open &configuration...")
+            if rclone_ready
+            else self._("Open &installations...")
+        )
+        for panel, controller in zip(
+            self.recovery_panels, (remotes, self.owner.transfers), strict=True
+        ):
+            button = panel.configuration_action
+            if button.GetLabel() != label:
+                button.SetLabel(label)
+            visible = blocked and controller is not None
+            if button.IsShown() != visible:
+                if not visible and wx.Window.FindFocus() == button:
+                    panel.table.SetFocus()
+                button.Show(visible)
+                button.GetParent().Layout()
 
     def select_source(self, event: wx.Event | None = None) -> None:
         options = (

@@ -15,6 +15,7 @@ class DependenciesDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.return_focus: wx.Window | None = None
+        self.fallback_focus: wx.Window | None = None
         layout = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
         self.selected_status = Summary(self, _("No rclone selected."))
@@ -65,9 +66,10 @@ class DependenciesDialog(wx.Dialog):
         table.SetColumnWidth(2, max(self.FromDIP(230), available))
         event.Skip()
 
-    def open(self) -> None:
+    def open(self, *, fallback: wx.Window | None = None) -> None:
         if not self.IsShown():
             self.return_focus = wx.Window.FindFocus()
+            self.fallback_focus = fallback
             self.CentreOnParent()
             self.Show()
             self.rclone_list.SetFocus()
@@ -75,5 +77,13 @@ class DependenciesDialog(wx.Dialog):
 
     def _hide(self, event: wx.Event) -> None:
         self.Hide()
-        if self.return_focus and not self.return_focus.IsBeingDeleted():
-            self.return_focus.SetFocus()
+        for control in (self.return_focus, self.fallback_focus):
+            if (
+                control
+                and not control.IsBeingDeleted()
+                and control.IsShownOnScreen()
+                and control.IsEnabled()
+            ):
+                control.SetFocus()
+                break
+        self.return_focus = self.fallback_focus = None

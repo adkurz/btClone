@@ -163,6 +163,8 @@ class Controller:
             for key in frame.transfer_captions:
                 frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
             frame.GetMenuBar().Enable(frame.actions["transfer_run_details"], False)
+        if self.configuration:
+            self.configuration.enable()
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""
@@ -174,8 +176,10 @@ class Controller:
             self.open_installations()
         self._discover()
 
-    def open_installations(self, event: wx.Event | None = None) -> None:
-        self.view.open()
+    def open_installations(
+        self, event: wx.Event | None = None, *, fallback: wx.Window | None = None
+    ) -> None:
+        self.view.open(fallback=fallback)
 
     def _selector_key(self, event: wx.KeyEvent) -> None:
         # The modeless dialog has no menu bar of its own. Preserve the usual

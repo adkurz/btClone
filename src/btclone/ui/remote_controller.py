@@ -8,7 +8,12 @@ from btclone.application.remote_testing import test_connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.remotes import ConnectionResult, Remote
-from btclone.ui.config_dialog import confirmation, mode_text, source_text
+from btclone.ui.config_dialog import (
+    configuration_status,
+    confirmation,
+    mode_text,
+    source_text,
+)
 from btclone.ui.dialogs import show_details
 from btclone.ui.remote_text import connection_status, connection_text
 from btclone.ui.remote_workflows import RemoteWorkflows
@@ -89,8 +94,9 @@ class RemoteController:
 
     def configuration_changed(self, view: ConfigView) -> None:
         self.ready = view.state == ConfigState.READY and view.remote_rows is not None
-        self.writable = bool(view.binding and view.binding.observation.writable)
-        identity = view.binding.config_id if view.binding else ""
+        binding = None if view.is_preview else view.binding
+        self.writable = bool(binding and binding.observation.writable)
+        identity = binding.config_id if binding else ""
         if not self.ready or identity != self.config_id:
             previous = self.view.selected()
             if identity != self.config_id:
@@ -101,33 +107,21 @@ class RemoteController:
                 self.unavailable_selection = (identity, previous.remote_id)
             self.view.render(())
         self.config_id = identity
-        if view.binding:
-            self.view.status.set_text(
-                self._(
-                    "Source: %(source)s\nConfiguration: %(path)s\nConfiguration protection: %(protection)s"
-                )
-                % {
-                    "source": source_text(view.binding.source, self._),
-                    "path": view.binding.path,
-                    "protection": mode_text(
-                        view.binding.observation.protection, self._
-                    ),
-                }
+        message = configuration_status(view, self._)
+        if binding:
+            message += "\n" + self._(
+                "Source: %(source)s\nConfiguration: %(path)s\nConfiguration protection: %(protection)s"
+            ) % {
+                "source": source_text(binding.source, self._),
+                "path": binding.path,
+                "protection": mode_text(binding.observation.protection, self._),
+            }
+        if self.ready and not self.writable:
+            message += "\n" + self._(
+                "This configuration is read-only. Details, reload and remote tests remain available; configuration changes are disabled."
             )
-            if not self.writable:
-                self.view.status.set_text(
-                    self.view.status.text
-                    + "\n"
-                    + self._(
-                        "This configuration is read-only. Details, reload and remote tests remain available; configuration changes are disabled."
-                    )
-                )
-        else:
-            self.view.status.set_text(
-                self._(
-                    "Select a ready configuration through Tools > Configuration, then reload remotes."
-                )
-            )
+        if self.view.status.text != message:
+            self.view.status.set_text(message)
         self.enable()
         if self.ready:
             self.listed(view.remote_rows or ())

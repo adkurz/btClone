@@ -59,6 +59,9 @@ class ConfigurationController:
         self.enable()
         self.view.open()
 
+    def rclone_ready(self) -> bool:
+        return bool(self.owner.selected and self.owner.selected.state == State.READY)
+
     def key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_F5 or (
             event.ControlDown() and event.GetKeyCode() == ord("R")
@@ -70,7 +73,7 @@ class ConfigurationController:
     def dependency_changed(self) -> None:
         self.service.executable = self.owner.selected
         self.enable()
-        if self.owner.selected and self.owner.selected.state == State.READY:
+        if self.rclone_ready():
             self.owner.submit(
                 lambda: self.service.reload(startup=True),
                 self._dependency_reloaded,
@@ -100,9 +103,8 @@ class ConfigurationController:
 
     def enable(self) -> None:
         idle = not self.owner.busy and not self.owner.closing
-        available = idle and bool(
-            self.owner.selected and self.owner.selected.state == State.READY
-        )
+        ready = self.rclone_ready()
+        available = idle and ready
         self.view.buttons["source"].Enable(available)
         self.view.buttons["reload"].Enable(available)
         self.view.buttons["backups"].Enable(idle)
@@ -110,6 +112,7 @@ class ConfigurationController:
         self.view.buttons["details"].Enable(idle and bool(self.view.details_text))
         self.view.recovery.Enable(available)
         self.location.enable()
+        self.operations.update_recovery_entries(ready)
 
     def render(self, view: ConfigView) -> None:
         self.current = view

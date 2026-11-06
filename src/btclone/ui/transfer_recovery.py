@@ -6,7 +6,8 @@ import wx
 
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, State
-from btclone.ui.config_dialog import status_text
+from btclone.ui.config_dialog import configuration_status
+from btclone.ui.dependency_text import rclone_summary
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -42,6 +43,8 @@ class TransferRecovery:
             or not ui.loaded
             or not owner.started
             or owner.startup_discovery
+            or not owner.selected
+            or owner.selected.state != State.READY
             or owner.busy
             or not self.available()
             or not owner.frame.IsShown()
@@ -73,21 +76,21 @@ class TransferRecovery:
     def blocked_text(self) -> str:
         owner = self.controller.owner
         configuration = owner.configuration
-        reason = (
-            status_text(configuration.current.state, owner._) if configuration else ""
-        )
+        if not owner.selected or owner.selected.state != State.READY:
+            return rclone_summary(owner.selected, owner._)
         return (
-            reason
-            + "\n"
-            + owner._(
-                "Configuration-dependent actions are unavailable. The selected source is checked automatically when this page is active. If it still needs attention, the Configuration dialog opens for recovery. Press F5 to try again. Saved profiles and history are preserved."
-            )
+            configuration_status(configuration.current, owner._)
+            if configuration
+            else ""
         )
 
     def refresh(self) -> None:
         ui = self.controller
         if ui.service.active() or (ui.owner.remotes and ui.owner.remotes.ready):
             ui.reload()
+        elif not ui.owner.selected or ui.owner.selected.state != State.READY:
+            if self.available():
+                ui.owner.open_installations()
         else:
             self.check()
 
@@ -98,9 +101,6 @@ class TransferRecovery:
             return
         self.attempted = True
         self.pending = False
-        if not owner.selected or owner.selected.state != State.READY:
-            owner.open_installations()
-            return
         ui.review_id = ""
         owner.submit(
             ui.service.recheck_configuration,
@@ -120,13 +120,6 @@ class TransferRecovery:
         ui = self.controller
         ui.reload()
         self.attempted = view.state != ConfigState.READY
-        if (
-            view.state != ConfigState.READY
-            and ui.owner.configuration
-            and ui.owner.frame.IsShown()
-            and ui.owner.frame.notebook.GetCurrentPage() == ui.view
-        ):
-            ui.owner.configuration.open()
 
     def help(self) -> None:
         ui = self.controller
@@ -134,7 +127,7 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active; unresolved prerequisites open Configuration or Installations once. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
+                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active. If the problem remains, use the Configuration or Installations button next to the status. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
             )
             + "\n\n"
             + ui._(

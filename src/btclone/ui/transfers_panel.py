@@ -73,6 +73,9 @@ class TransfersPanel(wx.Panel):
             ),
         )
         profiles.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
+        self.configuration_action = wx.Button(self.profiles_page)
+        self.configuration_action.Hide()
+        profiles.Add(self.configuration_action, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.profiles_page.SetSizer(profiles)
 
         history = wx.BoxSizer(wx.VERTICAL)

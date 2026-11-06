@@ -4,7 +4,7 @@ import wx
 
 from btclone.domain.remotes import ConnectionResult, Remote
 from btclone.infrastructure.localization import Translation
-from btclone.ui.remote_text import connection_status, connection_text
+from btclone.ui.remote_text import connection_status
 from btclone.ui.summary import Summary
 
 
@@ -16,13 +16,11 @@ class RemotesPanel(wx.Panel):
         self.rows: tuple[Remote, ...] = ()
         self.tests: dict[str, ConnectionResult] = {}
         layout = wx.BoxSizer(wx.VERTICAL)
-        self.status = Summary(
-            self,
-            _(
-                "Select a ready configuration through Tools > Configuration, then reload remotes."
-            ),
-        )
+        self.status = Summary(self, _("Configuration has not been checked yet."))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
+        self.configuration_action = wx.Button(self)
+        self.configuration_action.Hide()
+        layout.Add(self.configuration_action, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         layout.Add(
             wx.StaticText(self, label=_("Remotes in the active &configuration")),
             0,
@@ -92,5 +90,4 @@ class RemotesPanel(wx.Panel):
         self.tests[result.remote.remote_id] = result
         if len(self.tests) > 200:
             self.tests.pop(next(iter(self.tests)))
-        self.status.set_text(connection_text(result.state, self.translation.gettext))
         self.render(self.rows)

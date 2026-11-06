@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-07 — Open configuration recovery from the affected view
+
+- Show the configuration state in Remotes independently of connection tests.
+  Remotes and Transfer profiles offer a direct action for unresolved configuration
+  or rclone prerequisites in English and German.
+- Transfer checks remain automatic and bounded. Recovery opens on request,
+  and closing it returns focus to the action or the list when recovery succeeded.
+- The locked quick checks passed 2,555 tests. All 89 focused cases passed
+  across the initial run and the rerun after updating the first-start test
+  to select the detected rclone explicitly. Evidence is in
+  `target/checks/38b24829b5ca40f79c2811807a5fab96/`
+  and `target/config-recovery-native-701eb77f168e4a85928694d232de5eb3/`.
+
 ## 2026-11-06 — Separate transfer profiles from run history
 
 - Give transfer profiles and run history their own native tabs. Add direct

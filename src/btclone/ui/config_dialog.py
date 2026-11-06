@@ -53,6 +53,15 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
     }[state]
 
 
+def configuration_status(view: ConfigView, _: Callable[[str], str]) -> str:
+    """Describe the current source without presenting a candidate as active."""
+    if view.is_preview and view.binding:
+        return _("An older private configuration was found. Review it before use.")
+    if view.binding and view.state == ConfigState.MISSING:
+        return _("The active file is missing. Restore a backup or choose another file.")
+    return status_text(view.state, _)
+
+
 class ConfigurationPath(wx.TextCtrl):
     """Keep the read-only path reachable through native keyboard navigation."""
 
@@ -72,6 +81,8 @@ class ConfigurationDialog(wx.Dialog):
         self.SetSize(self.FromDIP((720, 390)))
         self.SetMinSize(self.FromDIP((640, 350)))
         self.details_text = ""
+        self.return_focus: wx.Window | None = None
+        self.fallback_focus: wx.Window | None = None
         layout = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
         self.source = Summary(self, _("No active configuration"))
@@ -121,7 +132,10 @@ class ConfigurationDialog(wx.Dialog):
         self.SetSizer(layout)
         self.Bind(wx.EVT_CLOSE, self._close)
 
-    def open(self) -> None:
+    def open(self, *, fallback: wx.Window | None = None) -> None:
+        if not self.IsShown():
+            self.return_focus = wx.Window.FindFocus()
+            self.fallback_focus = fallback
         self.Show()
         self.Raise()
         self.focus_overview()
@@ -136,7 +150,16 @@ class ConfigurationDialog(wx.Dialog):
 
     def _close(self, event: wx.CloseEvent) -> None:
         self.Hide()
-        self.GetParent().SetFocus()
+        for control in (self.return_focus, self.fallback_focus, self.GetParent()):
+            if (
+                control
+                and not control.IsBeingDeleted()
+                and control.IsShownOnScreen()
+                and control.IsEnabled()
+            ):
+                control.SetFocus()
+                break
+        self.return_focus = self.fallback_focus = None
 
     def render(self, view: ConfigView, extra: str = "") -> None:
         _ = self.translation.gettext
@@ -145,16 +168,7 @@ class ConfigurationDialog(wx.Dialog):
         self.buttons["source"].SetLabel(
             _("Change &file...") if active else _("Set &up configuration...")
         )
-        status = status_text(view.state, _)
-        if view.is_preview and binding:
-            status = _(
-                "An older private configuration was found. Review it before use."
-            )
-        elif active and view.state == ConfigState.MISSING:
-            status = _(
-                "The active file is missing. Restore a backup or choose another file."
-            )
-        self.status.set_text(status)
+        self.status.set_text(configuration_status(view, _))
         if binding and active:
             self.source.set_text(
                 _("Source: %(source)s   Protection: %(mode)s")

@@ -86,12 +86,13 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state, ex
         panel.table.Select(0)
         panel.table.SetFocus()
         app.Yield()
+        configuration_status = panel.status.text
         owner.remotes.tested(result)
         app.Yield()
         assert len(dialogs) == 1
         assert panel.selected() == remote
         assert wx.Window.FindFocus() == panel.table
-        assert panel.status.text == connection_text(state, owner._)
+        assert configuration_status and panel.status.text == configuration_status
         untested = owner._("Not tested for this configuration revision")
         for changed in (
             replace(remote, revision="b" * 64),

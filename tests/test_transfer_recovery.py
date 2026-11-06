@@ -45,7 +45,7 @@ def test_automatic_recovery_is_once_per_blocked_episode_and_never_starts(recover
     )
     assert ui.review_id == ""
     recovery.checked(ConfigView(None, ConfigState.MISSING))
-    owner.configuration.open.assert_called_once_with()
+    owner.configuration.open.assert_not_called()
     for _ in range(5):
         assert not recovery.poll()
     assert owner.submit.call_count == 1
@@ -150,10 +150,11 @@ def test_unrelated_errors_do_not_trigger_configuration_work(recovery):
     recovery.controller.owner.submit.assert_not_called()
 
 
-def test_missing_rclone_opens_installations_once_without_config_io(recovery):
+def test_missing_rclone_only_opens_installations_on_explicit_refresh(recovery):
     owner = recovery.controller.owner
     owner.selected = None
-    assert recovery.poll()
     assert not recovery.poll()
+    owner.open_installations.assert_not_called()
+    recovery.refresh()
     owner.open_installations.assert_called_once_with()
     owner.submit.assert_not_called()

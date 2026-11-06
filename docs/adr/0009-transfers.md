@@ -2,6 +2,13 @@
 
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
+## Configuration recovery entry — 2026-11-07
+
+Keep the bounded read-only check for transfer profiles. Unresolved prerequisites
+stay visible with an explicit action for Configuration or Installations.
+Automatic checks leave the dialogs closed and retain the existing rules for
+configuration identity, review and transfer start.
+
 ## Action readiness after background work — 2026-11-04
 
 Selection events can disable actions while an unrelated background batch owns
