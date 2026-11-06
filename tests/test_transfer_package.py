@@ -209,3 +209,34 @@ def test_package_transfer_table_keeps_construction_deadline(
     monkeypatch.setattr(module, "wait_for", timeout)
     with pytest.raises(ValueError, match="Construction timeout"):
         module.transfer_table(1, "Profiles")
+
+
+def test_package_waits_for_observed_profile_selection(transfer_package, monkeypatch):
+    module = transfer_package
+    count = presses = 0
+
+    def send(handle, message, wparam, lparam):
+        nonlocal presses
+        assert handle == 20
+        if message == module.commctrl.LVM_GETITEMCOUNT:
+            return count
+        if message == module.commctrl.LVM_GETSELECTEDCOUNT:
+            return int(presses == 2)
+        assert (message, wparam, lparam) == (
+            module.win32con.WM_KEYDOWN,
+            module.win32con.VK_HOME,
+            0,
+        )
+        presses += 1
+
+    def wait(predicate):
+        nonlocal count
+        assert not predicate() and presses == 0
+        count = 1
+        assert not predicate() and presses == 1
+        assert not predicate() and presses == 2
+        assert predicate() and presses == 2
+
+    monkeypatch.setattr(module.win32gui, "SendMessage", send)
+    monkeypatch.setattr(module, "wait_for", wait)
+    module.select_transfer_profile(20)

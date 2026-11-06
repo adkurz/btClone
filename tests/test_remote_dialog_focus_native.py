@@ -134,6 +134,10 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     frame.Show()
     frame.Raise()
     frame.notebook.SetSelection(frame.notebook.FindPage(page))
+    if origin == "history":
+        frame.transfers.notebook.SetSelection(
+            frame.transfers.notebook.FindPage(frame.transfers.history_page)
+        )
     app.Yield()
     focus.SetFocus()
     app.Yield()

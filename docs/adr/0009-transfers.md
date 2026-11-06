@@ -425,9 +425,14 @@ reloads the actual same-mode configuration so token updates invalidate stale UI.
 Exit waits for an active transfer to be explicitly cancelled and observed stopped;
 closing to the tray keeps it supervised.
 
-The native Transfers tab and main Transfer menu expose profiles, progress, history,
-review/start, cancellation and details. Right-click, Shift+F10 and
-the Menu key use the same handlers. Polling preserves selection/focus and changes
+The native Transfers tab separates Profiles and Run history. Profiles has
+direct Add transfer and Review and start buttons backed by the same actions
+as the Transfer menu. After saving, the profile is selected by its stable ID
+and scrolled into view. Transfer details uses the selected profile and its
+latest result. Run details uses the selected history entry and is available
+from the history button, Transfer menu, context menu and Enter.
+Right-click, Shift+F10 and the Menu key use the same handlers.
+Polling preserves selection/focus and changes
 only observed values; failures stay reviewable with one modal notification per
 newly completed failed run and no repeated polling alerts.
 English/German labels, numeric display and selectable review/details are included.

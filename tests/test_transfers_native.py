@@ -137,12 +137,23 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         return result
 
     monkeypatch.setattr(TransferForm, "ShowModal", edited)
-    ui.create()
+
+    def click(button):
+        assert button.IsEnabled() and button.IsShownOnScreen()
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        event.SetEventObject(button)
+        assert button.ProcessWindowEvent(event)
+
+    assert not frame.transfers.start.IsEnabled()
+    assert frame.transfers.table.IsShownOnScreen()
+    assert not frame.transfers.history.IsShownOnScreen()
+    click(frame.transfers.add)
     pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
     p = frame.transfers.rows[0]
     assert p.max_delete == defaults.max_delete
     assert state.read_on_worker(service.profiles) == (p,)
-    frame.transfers.table.Select(0)
+    assert frame.transfers.selected() == p
+    assert frame.transfers.table.GetFocusedItem() == 0
     frame.transfers.table.SetFocus()
     app.Yield()
     from btclone.ui.transfer_preview import TransferPreviewDialog
@@ -165,7 +176,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         "btclone.ui.transfer_controller.confirm_transfer",
         lambda *args: reviews.append(args[2]) or False,
     )
-    ui.start()
+    click(frame.transfers.start)
     pump(app, lambda: not owner.busy and not ui.preparing)
     assert reviews and not ui.review_id
     assert service.review is None
@@ -208,16 +219,36 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     ui.details()
     assert expected_amount in captured[-1]
+    frame.transfers.notebook.SetSelection(
+        frame.transfers.notebook.FindPage(frame.transfers.history_page)
+    )
+    assert not table.IsShownOnScreen()
+    assert frame.transfers.history.IsShownOnScreen()
+    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
     frame.transfers.history.Select(1)
     frame.transfers.history.SetFocus()
     assert wx.Window.FindFocus() == frame.transfers.history, pformat(
         focus_state(frame.transfers.history)
     )
-    ui.details()
+    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_details"])
+    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
+    frame.transfers.run_details.SetFocus()
+    click(frame.transfers.run_details)
     assert captured[-1] == detail_text(
         frame.transfers.runs[1], owner._, frame.transfers.translation.language, unit
     )
     assert frame.transfers.runs[1].run_id not in captured[-1]
+    menu_event = wx.CommandEvent(
+        wx.EVT_MENU.typeId, frame.actions["transfer_run_details"]
+    )
+    assert frame.ProcessWindowEvent(menu_event)
+    assert captured[-1] == captured[-2]
+    frame.transfers.notebook.SetSelection(
+        frame.transfers.notebook.FindPage(frame.transfers.profiles_page)
+    )
+    assert frame.transfers.selected() == p and frame.transfers.start.IsEnabled()
+    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
     # A real second read preserves complete profile settings; retry is a new
     # preview and never silently replays the historical destructive operation.
     assert state.read_on_worker(lambda: TransferService(state.config).profiles()) == (
@@ -459,19 +490,30 @@ def test_native_transfer_context_parity_and_empty_space(
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         frame.transfers.render((p,), (run(profile=p),))
         table.Select(0)
+        frame.transfers.notebook.SetSelection(
+            frame.transfers.notebook.FindPage(frame.transfers.history_page)
+        )
+        run_details = []
+        monkeypatch.setattr(
+            ui.history,
+            "details",
+            lambda event: run_details.append(frame.transfers.selected_run()),
+        )
         table = frame.transfers.history
         monkeypatch.setattr(table, "PopupMenu", capture)
         table.Select(0)
         table.Focus(0)
         context(wx.DefaultPosition)
-        assert menus[-1] == [(frame.transfer_captions["details"], True)]
+        assert menus[-1] == [(frame.transfer_run_details_caption, True)]
+        assert run_details == [frame.transfers.runs[0]]
         table.Select(0, False)
         count = len(menus)
         context(wx.DefaultPosition)
         assert len(menus) == count
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
-        assert menus[-1] == [(frame.transfer_captions["details"], True)]
+        assert menus[-1] == [(frame.transfer_run_details_caption, True)]
+        assert run_details == [frame.transfers.runs[0]] * 2
         count = len(menus)
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
         assert len(menus) == count

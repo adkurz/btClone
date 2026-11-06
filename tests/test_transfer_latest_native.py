@@ -148,7 +148,7 @@ def test_old_profile_status_and_details_survive_paging(
             assert view.table.GetFocusedItem() == row
             assert wx.Window.FindFocus() == view.table
             assert view._("Failed / partial results possible") in view.status.text
-        history.details()
+        history.profile_details()
         assert not errors, errors
         assert wx.Window.FindFocus() == view.table
     finally:

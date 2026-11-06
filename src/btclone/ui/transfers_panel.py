@@ -1,4 +1,4 @@
-"""Native job and history lists with stable selection and selectable details."""
+"""Separate native profile and run-history views with stable row selection."""
 
 from datetime import datetime
 
@@ -13,9 +13,9 @@ from btclone.ui.schedule_dialog import state_text as schedule_state_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
 from btclone.ui.transfer_text import detail_text as detail_text
+from btclone.ui.transfer_text import operation_text, run_state_text
 from btclone.ui.transfer_text import profile_text as profile_text
 from btclone.ui.transfer_text import review_text as review_text
-from btclone.ui.transfer_text import run_state_text
 from btclone.ui.transfer_text import run_status_text as run_status_text
 from btclone.ui.transfer_text import state_text as state_text
 
@@ -31,47 +31,90 @@ class TransfersPanel(wx.Panel):
         self.latest_runs: tuple[TransferRun, ...] = ()
         self.schedules: tuple[Schedule, ...] = ()
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(self, label=_("Transfer profiles")), 0, wx.ALL, 8)
-        self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
-        for i, caption in enumerate(
+        self.notebook = wx.Notebook(self)
+        self.profiles_page = wx.Panel(self.notebook)
+        self.history_page = wx.Panel(self.notebook)
+        self.notebook.AddPage(self.profiles_page, _("Profiles"))
+        self.notebook.AddPage(self.history_page, _("Run history"))
+        layout.Add(self.notebook, 1, wx.EXPAND)
+        self.SetSizer(layout)
+
+        profiles = wx.BoxSizer(wx.VERTICAL)
+        actions = wx.BoxSizer(wx.HORIZONTAL)
+        self.add = wx.Button(self.profiles_page, label=_("&Add transfer..."))
+        self.start = wx.Button(self.profiles_page, label=_("Review and &start..."))
+        for button in (self.add, self.start):
+            button.Disable()
+            actions.Add(button, 0, wx.RIGHT, 8)
+        profiles.Add(actions, 0, wx.ALL, 8)
+        caption = _("Transfer profiles")
+        profiles.Add(wx.StaticText(self.profiles_page, label=caption), 0, wx.LEFT, 8)
+        self.table = wx.ListCtrl(
+            self.profiles_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=caption
+        )
+        for i, (label, width) in enumerate(
             (
-                _("Profile"),
-                _("Operation"),
-                _("State"),
-                _("Transferred"),
-                _("Total"),
-                _("Speed"),
-                _("ETA seconds"),
-                _("Schedule"),
+                (_("Profile"), 150),
+                (_("Operation"), 115),
+                (_("State"), 160),
+                (_("Transferred"), 105),
+                (_("Total"), 85),
+                (_("Speed"), 90),
+                (_("ETA seconds"), 95),
+                (_("Schedule"), 120),
             )
         ):
-            self.table.InsertColumn(i, caption, width=self.FromDIP(220))
-        layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
+            self.table.InsertColumn(i, label, width=self.FromDIP(width))
+        profiles.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
         self.status = Summary(
-            self,
+            self.profiles_page,
             _(
-                "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; running mounts require an additional start confirmation."
+                "Add a transfer profile to get started. Review and start first creates a preview."
             ),
         )
-        layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(
-            wx.StaticText(self, label=_("Run history (newest first)")), 0, wx.ALL, 8
+        profiles.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
+        self.profiles_page.SetSizer(profiles)
+
+        history = wx.BoxSizer(wx.VERTICAL)
+        caption = _("Run history (newest first)")
+        history.Add(wx.StaticText(self.history_page, label=caption), 0, wx.ALL, 8)
+        self.history = wx.ListCtrl(
+            self.history_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=caption
         )
-        self.history = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
-        for i, caption in enumerate((_("Profile"), _("State"), _("Started"))):
-            self.history.InsertColumn(i, caption, width=self.FromDIP(220))
-        layout.Add(self.history, 1, wx.EXPAND | wx.ALL, 8)
+        for i, (label, width) in enumerate(
+            ((_("Profile"), 180), (_("State"), 245), (_("Started"), 165))
+        ):
+            self.history.InsertColumn(i, label, width=self.FromDIP(width))
+        history.Add(self.history, 1, wx.EXPAND | wx.ALL, 8)
         paging = wx.BoxSizer(wx.HORIZONTAL)
-        self.newest = wx.Button(self, label=_("Ne&west runs"))
-        self.older = wx.Button(self, label=_("&Older runs"))
-        paging.Add(self.newest, 0, wx.ALL, 8)
-        paging.Add(self.older, 0, wx.ALL, 8)
-        layout.Add(paging, 0, wx.ALIGN_RIGHT)
-        self.SetSizer(layout)
+        self.run_details = wx.Button(self.history_page, label=_("Run detai&ls..."))
+        self.newest = wx.Button(self.history_page, label=_("Ne&west runs"))
+        self.older = wx.Button(self.history_page, label=_("&Older runs"))
+        for button in (self.run_details, self.newest, self.older):
+            button.Disable()
+        paging.Add(self.run_details, 0, wx.ALL, 8)
+        paging.AddStretchSpacer()
+        for button in (self.newest, self.older):
+            paging.Add(button, 0, wx.ALL, 8)
+        history.Add(paging, 0, wx.EXPAND)
+        self.history_page.SetSizer(history)
 
     def selected(self) -> TransferProfile | None:
         row = self.table.GetFirstSelected()
         return self.rows[row] if 0 <= row < len(self.rows) else None
+
+    def selected_run(self) -> TransferRun | None:
+        row = self.history.GetFirstSelected()
+        return self.runs[row] if 0 <= row < len(self.runs) else None
+
+    def select_profile(self, profile_id: str) -> None:
+        """Reveal a saved profile after the worker returns its updated row."""
+        for row, profile in enumerate(self.rows):
+            if profile.profile_id == profile_id:
+                self.table.Select(row)
+                self.table.Focus(row)
+                self.table.EnsureVisible(row)
+                break
 
     def render(
         self,
@@ -81,10 +124,7 @@ class TransfersPanel(wx.Panel):
         schedules: tuple[Schedule, ...] | None = None,
     ) -> None:
         selection = self.selected()
-        history_row = self.history.GetFirstSelected()
-        history_id = (
-            self.runs[history_row].run_id if 0 <= history_row < len(self.runs) else None
-        )
+        selected_run = self.selected_run()
         focused = {}
         for table, values in ((self.table, self.rows), (self.history, self.runs)):
             index = table.GetFocusedItem()
@@ -127,12 +167,7 @@ class TransfersPanel(wx.Panel):
                 elif table.GetItemText(i) != name:
                     table.SetItem(i, 0, name)
                 operation = (
-                    {
-                        TransferKind.COPY: self._("Copy"),
-                        TransferKind.MOVE: self._("Move"),
-                        TransferKind.SYNC: self._("One-way sync"),
-                        TransferKind.BISYNC: self._("Bisync"),
-                    }[item.kind]
+                    operation_text(item.kind, self._)
                     if isinstance(item, TransferProfile)
                     else run_state_text(item, self._)
                 )
@@ -152,7 +187,11 @@ class TransfersPanel(wx.Panel):
                     selection
                     and isinstance(item, TransferProfile)
                     and selection.profile_id == item.profile_id
-                ) or bool(isinstance(item, TransferRun) and history_id == item.run_id)
+                ) or bool(
+                    selected_run
+                    and isinstance(item, TransferRun)
+                    and selected_run.run_id == item.run_id
+                )
                 if bool(table.GetItemState(i, wx.LIST_STATE_SELECTED)) != chosen:
                     table.Select(i, chosen)
                 identity = (

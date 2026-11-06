@@ -53,6 +53,7 @@ class TransferController:
         self.loaded = False
         self.preparing = False
         self.current: TransferRun | None = None
+        self.saved_profile_id = ""
         self.review_id = ""
         self.preview_dialog: TransferPreviewDialog | None = None
         self.recovery = TransferRecovery(self)
@@ -73,13 +74,44 @@ class TransferController:
             owner.frame.Bind(
                 wx.EVT_MENU, handler, id=owner.frame.actions["transfer_" + key]
             )
-        for table in (self.view.table, self.view.history):
-            table.Bind(wx.EVT_LIST_ITEM_SELECTED, self.selection_changed)
-            table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
-            table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
+        for table, details, selection_changed in (
+            (self.view.table, self.details, self.selection_changed),
+            (self.view.history, self.history.details, self.history_selection_changed),
+        ):
+            table.Bind(wx.EVT_LIST_ITEM_SELECTED, selection_changed)
+            table.Bind(wx.EVT_LIST_ITEM_DESELECTED, selection_changed)
+            table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
+        self.view.add.Bind(wx.EVT_BUTTON, self.create)
+        self.view.start.Bind(wx.EVT_BUTTON, self.start)
+        self.view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
+        owner.frame.Bind(
+            wx.EVT_MENU,
+            self.history.details,
+            id=owner.frame.actions["transfer_run_details"],
+        )
+        for notebook in (self.view.notebook, owner.frame.notebook):
+            notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.page_changed)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
+
+    def history_active(self) -> bool:
+        return (
+            self.owner.frame.notebook.GetCurrentPage() == self.view
+            and self.view.notebook.GetCurrentPage() == self.view.history_page
+        )
+
+    def page_changed(self, event: wx.BookCtrlEvent) -> None:
+        self.enable()
+        event.Skip()
+
+    def history_selection_changed(self, event: wx.ListEvent | None = None) -> None:
+        selected = self.view.selected_run() is not None
+        self.view.run_details.Enable(selected)
+        frame = self.owner.frame
+        frame.GetMenuBar().Enable(
+            frame.actions["transfer_run_details"], self.history_active() and selected
+        )
 
     def selection_changed(self, event=None) -> None:
         self.enable()
@@ -107,7 +139,7 @@ class TransferController:
                 else self._("No recorded run")
                 if profile
                 else self._(
-                    "Use Transfer > Add to prepare a real job. Preview is required before every start. Only one transfer runs at a time; running mounts require an additional start confirmation."
+                    "Add a transfer profile to get started. Review and start first creates a preview."
                 )
             )
         if self.view.status.text != message:
@@ -122,7 +154,7 @@ class TransferController:
             and self.preview_dialog is None
         )
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
-        selected = self.view.selected()
+        selected = None if self.history_active() else self.view.selected()
         correct = bool(
             selected
             and self.owner.remotes
@@ -141,12 +173,15 @@ class TransferController:
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
             "cancel": (self.service.active() or self.preparing)
             and not self.owner.closing,
-            "details": bool(selected or self.view.history.GetFirstSelected() >= 0),
+            "details": selected is not None,
         }
         for key, enabled in flags.items():
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["transfer_" + key], enabled
             )
+        self.view.add.Enable(flags["create"])
+        self.view.start.Enable(flags["start"])
+        self.history_selection_changed()
         self.history.enable()
 
     def poll(self) -> None:
@@ -209,6 +244,9 @@ class TransferController:
         self.loaded = True
         self.poll_issue = Issue.NONE
         self.view.render(profiles, history, latest, schedules[0] if schedules else None)
+        if self.saved_profile_id:
+            self.view.select_profile(self.saved_profile_id)
+            self.saved_profile_id = ""
         if run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
@@ -256,9 +294,12 @@ class TransferController:
         if binding is None:
             return
         rows = self.owner.frame.remotes.rows
+        focus = wx.Window.FindFocus()
         self.owner.submit(
             lambda: self.service.defaults(binding.config_id),
-            lambda defaults: self.show_form(binding.config_id, rows, profile, defaults),
+            lambda defaults: self.show_form(
+                binding.config_id, rows, profile, defaults, focus
+            ),
             "transfer",
             failed=self.failed,
         )
@@ -269,6 +310,7 @@ class TransferController:
         rows,
         profile: TransferProfile | None,
         defaults: TransferDefaults,
+        focus: wx.Window | None,
     ) -> None:
         """Build widgets only after the worker resolved the selected rclone defaults."""
 
@@ -295,14 +337,26 @@ class TransferController:
             submit=submit,
         )
         try:
-            if dialog.ShowModal() == wx.ID_OK and dialog.result:
-                self.reload()
-                self.owner.frame.notebook.SetSelection(
-                    self.owner.frame.notebook.FindPage(self.view)
-                )
+            saved = dialog.ShowModal() == wx.ID_OK and dialog.result
         finally:
             dialog.Destroy()
+        if saved:
+            self.saved_profile_id = saved.profile_id
+            self.owner.frame.notebook.SetSelection(
+                self.owner.frame.notebook.FindPage(self.view)
+            )
+            self.view.notebook.SetSelection(
+                self.view.notebook.FindPage(self.view.profiles_page)
+            )
             self.view.table.SetFocus()
+            self.reload()
+        elif (
+            focus
+            and not focus.IsBeingDeleted()
+            and focus.IsShownOnScreen()
+            and focus.IsEnabled()
+        ):
+            focus.SetFocus()
 
     def delete(self, event=None) -> None:
         if (profile := self.view.selected()) and confirmation(
@@ -416,7 +470,7 @@ class TransferController:
         self.next_poll = 0
 
     def details(self, event=None) -> None:
-        self.history.details(event)
+        self.history.profile_details()
 
     def context(self, event) -> None:
         table = event.GetEventObject()
@@ -435,15 +489,20 @@ class TransferController:
         menu = wx.Menu()
         try:
             self.enable()
-            captions = self.owner.frame.transfer_captions
+            frame = self.owner.frame
+            if table == self.view.history:
+                if self.view.selected_run() is not None:
+                    item = menu.Append(wx.ID_ANY, frame.transfer_run_details_caption)
+                    menu.Bind(wx.EVT_MENU, self.history.details, id=item.GetId())
+                    table.PopupMenu(menu)
+                return
+            captions = frame.transfer_captions
             selected = self.view.selected()
             for key in (
                 "start",
                 "resync",
                 *(key for key in captions if key not in {"start", "resync"}),
             ):
-                if table == self.view.history and key != "details":
-                    continue
                 if row < 0 and key != "create":
                     continue
                 if key == "resync" and (

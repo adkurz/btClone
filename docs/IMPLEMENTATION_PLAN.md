@@ -907,6 +907,12 @@ shutdown, tray and pending-write safety.
 
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
 - The Transfers view connects to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
+- **Transfer navigation:** Use separate native Profiles and Run history tabs
+  within Transfers. Profiles offers direct Add transfer and Review and start
+  actions with the same availability as the Transfer menu. Select and reveal
+  the saved profile after creating or editing it. Run history provides its
+  own Run details action and paging controls. Enter and the context menu
+  open details for the selected row in the corresponding list.
 - **Size display (user clarification, 2026-10-24):** automatically choose decimal
   KB/MB/GB (1,000/1,000,000/1,000,000,000 bytes) for measured transferred and total
   sizes in lists, review and history details. Show units after each number, with

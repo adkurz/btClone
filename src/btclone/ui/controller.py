@@ -162,6 +162,7 @@ class Controller:
         if not self.transfers:
             for key in frame.transfer_captions:
                 frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
+            frame.GetMenuBar().Enable(frame.actions["transfer_run_details"], False)
 
     def start(self) -> None:
         """Revalidate the saved choice; show selection only when it needs attention."""

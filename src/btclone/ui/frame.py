@@ -61,6 +61,10 @@ class MainFrame(wx.Frame):
             self.actions["transfer_" + key] = transfer_menu.Append(
                 wx.ID_ANY, caption
             ).GetId()
+        self.transfer_run_details_caption = _("Run detai&ls...")
+        self.actions["transfer_run_details"] = transfer_menu.Append(
+            wx.ID_ANY, self.transfer_run_details_caption
+        ).GetId()
         self.mount_captions = {
             "create": _("&Add mount...\tCtrl+M"),
             "edit": _("&Edit..."),

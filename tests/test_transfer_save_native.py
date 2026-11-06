@@ -188,7 +188,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         assert len({attempt.profile_id for attempt in attempts}) == 1
         saved = state.read_on_worker(service.profiles)[0]
         assert saved == attempts[2]
-        frame.transfers.table.Select(0)
+        assert frame.transfers.selected() == saved
 
         def fail_store(profile):
             assert threading.current_thread() is not threading.main_thread()
@@ -214,7 +214,7 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         )[0]
         assert corrected.name == "corrected transfer"
         assert corrected.profile_id == saved.profile_id
-        frame.transfers.table.Select(0)
+        assert frame.transfers.selected() == corrected
 
         def cancel(dialog):
             assert dialog.collect() == corrected

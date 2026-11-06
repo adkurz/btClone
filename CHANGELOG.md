@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-06 — Separate transfer profiles from run history
+
+- Give transfer profiles and run history their own native tabs. Add direct
+  profile creation and preview actions, use narrower profile columns, and
+  select the profile after saving it.
+- Give run history its own details action so that the selected run determines
+  the result independently of the focused control. The new labels and
+  guidance are available in English and German.
+- Wait for observed row selection in the packaged transfer probe and resolve
+  the start command by its caption. All four packaged transfer cases passed.
+  Evidence is in `target/transfer-package-d5e997e2-50cc-4c7d-bd41-2584899cef3e/`.
+- The locked quick gate passed 2,555 tests and the focused selection passed
+  105 tests. Evidence is in `target/checks/99c3b183aaa2466e8487075b138937ec/`
+  and `target/checks/389c75489c0844419ef2ebcd9d718938/`.
+
 ## 2026-11-06 — Preserve unavailable remote choices in profile editors
 
 - Show an unavailable saved remote in the mount and transfer editors in English

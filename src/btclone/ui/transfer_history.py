@@ -83,27 +83,37 @@ class TransferHistory:
 
     def details(self, event=None) -> None:
         ui = self.controller
-        row = ui.view.history.GetFirstSelected()
+        if run := ui.view.selected_run():
+            self.show(run)
+
+    def profile_details(self) -> None:
+        ui = self.controller
         selected = ui.view.selected()
-        run = (
-            ui.view.runs[row]
-            if wx.Window.FindFocus() == ui.view.history and 0 <= row < len(ui.view.runs)
-            else next(
-                (
-                    r
-                    for r in ui.view.latest_runs
-                    if selected and r.profile.profile_id == selected.profile_id
-                ),
-                None,
-            )
+        if selected is None:
+            return
+        run = next(
+            (
+                r
+                for r in ui.view.latest_runs
+                if r.profile.profile_id == selected.profile_id
+            ),
+            None,
         )
-        if run or selected:
+        if run:
+            self.show(run)
+        else:
             show_details(
                 ui.owner.frame,
                 ui._("Transfer details"),
-                detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit)
-                if run
-                else profile_text(selected, ui._, ui.view.translation.language)
+                profile_text(selected, ui._, ui.view.translation.language)
                 + "\n\n"
                 + ui._("No recorded run"),
             )
+
+    def show(self, run: TransferRun) -> None:
+        ui = self.controller
+        show_details(
+            ui.owner.frame,
+            ui._("Transfer details"),
+            detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
+        )

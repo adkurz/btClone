@@ -10,10 +10,11 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+import commctrl
 import pywintypes
 import win32con
 import win32gui
-from verify_desktop_package import main_window, wait_for, windows
+from verify_desktop_package import main_window, menu_command, wait_for, windows
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
@@ -68,6 +69,21 @@ def transfer_table(frame: int, caption: str) -> int:
             return None
 
     return wait_for(observe)
+
+
+def select_transfer_profile(table: int) -> None:
+    """Wait for the single fixture row and confirm its native selection."""
+
+    def selected() -> bool:
+        if win32gui.SendMessage(table, commctrl.LVM_GETITEMCOUNT, 0, 0) != 1:
+            return False
+        if win32gui.SendMessage(table, commctrl.LVM_GETSELECTEDCOUNT, 0, 0) == 1:
+            return True
+        # Target only this fixture's list control, without global keyboard input.
+        win32gui.SendMessage(table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+        return False
+
+    wait_for(selected)
 
 
 def review_text_control(dialog: int) -> int:
@@ -176,18 +192,13 @@ def verify(package: Path) -> Path:
                 frame = wait_for(lambda process=process: main_window(process.pid))
                 _ = Translation(language).gettext
                 table = transfer_table(frame, _("Transfer profiles"))
-                wait_for(
-                    lambda table=table: win32gui.SendMessage(table, 0x1004, 0, 0) == 1
-                )
-                # Direct native control messages target only this fixture's own
-                # process. No global keyboard injection or production UI state.
-                win32gui.SendMessage(table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+                select_transfer_profile(table)
                 menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
-                start_id = win32gui.GetMenuItemID(menu, 3)
+                start_id = menu_command(menu, _("Review and &start..."))
                 wait_for(
-                    lambda menu=menu: (
-                        not win32gui.GetMenuState(menu, 3, win32con.MF_BYPOSITION)
-                        & win32con.MF_GRAYED
+                    lambda menu=menu, start_id=start_id: (
+                        not win32gui.GetMenuState(menu, start_id, win32con.MF_BYCOMMAND)
+                        & (win32con.MF_GRAYED | win32con.MF_DISABLED)
                     )
                 )
                 win32gui.PostMessage(frame, win32con.WM_COMMAND, start_id, 0)
