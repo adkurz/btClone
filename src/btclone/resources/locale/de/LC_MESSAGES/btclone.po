@@ -1038,8 +1038,8 @@ msgstr ""
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:520 ui/dependency_text.py:31 ui/dependency_text.py:39
-#: ui/dependency_text.py:47 ui/mount_controller.py:437 ui/mounts_panel.py:96
+#: ui/controller.py:520 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
 #: ui/transfers_panel.py:197 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1175,7 +1175,7 @@ msgstr ""
 msgid "Installations"
 msgstr "Installationen"
 
-#: ui/dependencies_dialog.py:20 ui/dependency_text.py:29
+#: ui/dependencies_dialog.py:20 ui/dependency_text.py:28
 msgid "No rclone selected."
 msgstr "Kein rclone ausgewählt."
 
@@ -1235,7 +1235,6 @@ msgid ""
 "Architecture: %(architecture)s\n"
 "Checked: %(checked)s\n"
 "SHA-256 (change detection only): %(hash)s\n"
-"Ownership: %(ownership)s\n"
 "Only dependency discovery has been verified; configuration and mounting "
 "capabilities have not been tested."
 msgstr ""
@@ -1245,30 +1244,25 @@ msgstr ""
 "Architektur: %(architecture)s\n"
 "Geprüft: %(checked)s\n"
 "SHA-256 (nur zur Änderungserkennung): %(hash)s\n"
-"Eigentümerschaft: %(ownership)s\n"
 "Nur die Abhängigkeitserkennung wurde geprüft; Konfigurationsverwaltung "
 "und Einbindung wurden noch nicht getestet."
 
-#: ui/dependency_text.py:23
-msgid "External installation"
-msgstr "Externe Installation"
-
-#: ui/dependency_text.py:30
+#: ui/dependency_text.py:29
 #, python-format
 msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
 
-#: ui/dependency_text.py:37
+#: ui/dependency_text.py:36
 #, python-format
 msgid "%(state)s; version: %(version)s; path: %(path)s"
 msgstr "%(state)s; Version: %(version)s; Pfad: %(path)s"
 
-#: ui/dependency_text.py:45
+#: ui/dependency_text.py:44
 #, python-format
 msgid "WinFsp: %(state)s; %(version)s"
 msgstr "WinFsp: %(state)s; %(version)s"
 
-#: ui/dependency_text.py:53
+#: ui/dependency_text.py:52
 msgid "Installed"
 msgstr "Installiert"
 

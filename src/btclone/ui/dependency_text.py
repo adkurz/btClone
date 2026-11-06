@@ -12,7 +12,7 @@ def rclone_details(assessment: Assessment | None, _: Callable[[str], str]) -> st
             "No rclone has been selected. Choose a verified candidate or browse for an executable. Configuration management remains unavailable until rclone is selected."
         )
     return _(
-        "Path: %(path)s\nVersion: %(version)s\nState: %(state)s\nArchitecture: %(architecture)s\nChecked: %(checked)s\nSHA-256 (change detection only): %(hash)s\nOwnership: %(ownership)s\nOnly dependency discovery has been verified; configuration and mounting capabilities have not been tested."
+        "Path: %(path)s\nVersion: %(version)s\nState: %(state)s\nArchitecture: %(architecture)s\nChecked: %(checked)s\nSHA-256 (change detection only): %(hash)s\nOnly dependency discovery has been verified; configuration and mounting capabilities have not been tested."
     ) % {
         "path": assessment.path,
         "version": assessment.version,
@@ -20,7 +20,6 @@ def rclone_details(assessment: Assessment | None, _: Callable[[str], str]) -> st
         "architecture": assessment.architecture,
         "checked": assessment.checked_at,
         "hash": assessment.sha256,
-        "ownership": _("External installation"),
     } + _issue(assessment, _)
 
 

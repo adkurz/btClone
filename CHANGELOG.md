@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-06 — Simplify rclone installation details
+
+- Remove the redundant ownership line from rclone installation details in
+  English and German. Every rclone installation is managed externally.
+- Static, catalog and security checks passed, along with 69 focused tests.
+  The quick run stopped at a Windows hard-link permission error. The real
+  rclone test could not start the installed executable in the test environment.
+
 ## 2026-11-06 — Simplify rclone installation selection
 
 - Show the saved rclone above the candidate list and mark its row. Preserve a
