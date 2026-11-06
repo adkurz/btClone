@@ -87,17 +87,26 @@ def test_check_again_finds_relocated_rclone_without_switching(
         assert owner.selected.path == str(old)
         assert store.load().selected == original
         assert not owner.view.buttons["select"].IsEnabled()
-        assert owner.view.rclone_list.GetItemCount() == 2
+        table = owner.view.rclone_list
+        assert table.GetItemCount() == 2
+        assert table.GetFirstSelected() == -1
+        table.Select(1)
+        table.Focus(1)
+        recheck()
+        assert table.GetItemText(table.GetFirstSelected(), 2) == str(new)
+        assert store.load().selected == original
 
-        # Removing the result from PATH must also remove its stale candidate row.
+        # Removing the result from PATH also clears its highlight.
         monkeypatch.setenv("PATH", str(old.parent))
         recheck()
         assert owner.candidates == (owner.selected,)
+        assert table.GetFirstSelected() == -1
+        assert not owner.view.buttons["select"].IsEnabled()
         monkeypatch.setenv("PATH", str(new.parent))
         recheck()
-        owner.view.rclone_list.Select(0, False)
-        owner.view.rclone_list.Select(1)
-        owner.view.rclone_list.Focus(1)
+        assert table.GetFirstSelected() == -1
+        table.Select(1)
+        table.Focus(1)
         app.Yield()
         button = owner.view.buttons["select"]
         assert button.IsEnabled()
@@ -106,6 +115,8 @@ def test_check_again_finds_relocated_rclone_without_switching(
         pump(app, lambda: not owner.busy)
         assert owner.selected.path == str(new)
         assert store.load().selected.path == str(new)
+        assert table.GetItemText(1) != owner.selected.version
+        assert not button.IsEnabled()
         restarted = PreferencesService(
             SqliteSettings(workspace / "settings"), service.probe
         )

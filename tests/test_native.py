@@ -87,7 +87,11 @@ def test_real_views_preferences_background_discovery(
         pump(app, lambda: not controller.busy)
         assert controller.selected.state == State.READY
         assert frame.installation_window.rclone_list.GetItemCount() == 1
-        assert frame.installation_window.buttons["select"].IsEnabled()
+        table = frame.installation_window.rclone_list
+        assert table.GetFirstSelected() == 0
+        assert table.GetItemText(0, 2) == external_rclone
+        assert table.GetItemText(0) != controller.selected.version
+        assert not frame.installation_window.buttons["select"].IsEnabled()
         assert controller.selected.path == external_rclone
         assert controller.selected.version in frame.overview_text.GetValue()
         assert not frame.overview_text.IsEditable()
@@ -125,6 +129,7 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
         controller.refresh()
         pump(app, lambda: not controller.busy)
         assert controller.candidates == ()
+        assert frame.installation_window.search_status.GetLabel()
         assert not frame.installation_window.buttons["select"].IsEnabled()
         assert frame.installation_window.buttons["browse"].IsEnabled()
         assert store.load().selected is None
@@ -191,6 +196,14 @@ def test_existing_rclone_file_picker_selection_and_cancel(
         assert owner.selected.path == expected
         assert service.settings.selected.path == expected
         assert errors.called is (choice == "invalid")
+        table = owner.view.rclone_list
+        if choice == "valid":
+            assert table.GetItemCount() == 1
+            assert table.GetFirstSelected() == 0
+            assert table.GetItemText(0, 2) == expected
+            assert not owner.view.buttons["select"].IsEnabled()
+        else:
+            assert table.GetItemCount() == 0
         if choice == "cancel":
             assert store.path.read_bytes() == before
         assert wx.Window.FindFocus() == owner.view.rclone_list

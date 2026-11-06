@@ -110,6 +110,16 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         assert view.IsShown()
         pump(app, lambda: not owner.busy)
         assert not any(isinstance(child, wx.TextCtrl) for child in view.GetChildren())
+        table = view.rclone_list
+        selector_children = list(view.GetChildren())
+        label = selector_children[selector_children.index(table) - 1]
+        assert isinstance(label, wx.StaticText)
+        assert table.GetName() == label.GetLabelText()
+        path_width = table.GetColumnWidth(2)
+        size = view.GetSize()
+        view.SetSize((size.width + view.FromDIP(100), size.height))
+        app.Yield()
+        assert table.GetColumnWidth(2) > path_width
         text = frame.overview_text
         children = list(frame.overview.GetChildren())
         label = children[children.index(text) - 1]

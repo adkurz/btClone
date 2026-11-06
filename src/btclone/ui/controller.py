@@ -67,6 +67,7 @@ class Controller:
         self.view = frame.installation_window
         self.started = False
         self.startup_discovery = False
+        self.discovering = False
         self.winfsp_details = ""
         self.winfsp_ready = False
         self.winfsp_state = State.NOT_CHECKED
@@ -431,6 +432,12 @@ class Controller:
 
     def _discover(self, *, rescan: bool = False) -> None:
         """Check dependencies even when startup leaves the selector hidden."""
+        if self.discovering or self.closing or (self.busy and not self.background):
+            return
+        self.discovering = True
+        self.view.search_status.set_text(
+            self._("Searching for rclone installations...")
+        )
         focus = wx.Window.FindFocus() if rescan else None
 
         def work() -> Discovery:
@@ -438,6 +445,7 @@ class Controller:
             return self.service.discover(rescan=rescan)
 
         def complete(discovery: Discovery) -> None:
+            self.discovering = False
             self.discovered(discovery)
             current = wx.Window.FindFocus()
             if (
@@ -450,28 +458,38 @@ class Controller:
             ):
                 focus.SetFocus()
 
-        self.submit(work, complete, "discovery")
+        def failed(issue: Issue) -> None:
+            self.discovering = False
+            self.view.search_status.set_text(
+                self._("Could not check for rclone installations.")
+            )
+
+        self.submit(work, complete, "discovery", failed=failed)
 
     def discovered(self, discovery: Discovery) -> None:
         self.desktop.render_registration()
+        marked = self._candidate()
         self.candidates = discovery.candidates
         self.selected = discovery.selected
-        table = self.view.rclone_list
-        table.DeleteAllItems()
-        for index, candidate in enumerate(self.candidates):
-            table.InsertItem(index, candidate.path)
-            table.SetItem(index, 1, candidate.version)
-            table.SetItem(index, 2, state_text(candidate.state, self._))
-            table.SetItemData(index, index)
-        if self.candidates:
-            table.Select(0)
-            table.Focus(0)
+        self._render_candidates(marked.path if marked is not None else "")
+        self.view.search_status.set_text(
+            ""
+            if self.candidates
+            else self._(
+                "No rclone installations found. Choose an existing rclone.exe, "
+                "or install rclone outside btClone and search again."
+            )
+        )
         self.winfsp_state = discovery.winfsp.state
         self.render_selected()
         self.winfsp_details = winfsp_details(discovery.winfsp, self._)
         self.winfsp_ready = discovery.winfsp.state == State.READY
         message = winfsp_summary(discovery.winfsp, self._)
-        self.view.winfsp.set_text(message)
+        self.view.winfsp.set_text(
+            self._("WinFsp is missing. Mounting is unavailable.")
+            if self.winfsp_state == State.MISSING
+            else message
+        )
         self.frame.set_overview_status("winfsp", message)
         if self.mounts:
             if not self.winfsp_ready:
@@ -479,7 +497,6 @@ class Controller:
                     issue_text(Issue.MOUNT_DEPENDENCY, self._)
                 )
             self.mounts.enable()
-        self._row(None)
 
         if self.startup_discovery:
             self.startup_discovery = False
@@ -495,10 +512,34 @@ class Controller:
         if self.configuration:
             self.configuration.dependency_changed()
 
+    def _render_candidates(self, marked_path: str) -> None:
+        table = self.view.rclone_list
+        saved_path = self.selected.path.casefold() if self.selected else ""
+        marked_path = marked_path.casefold()
+        table.DeleteAllItems()
+        for index, candidate in enumerate(self.candidates):
+            path = candidate.path.casefold()
+            version = candidate.version or self._("Unknown")
+            if path == saved_path:
+                version = self._("%(version)s (saved)") % {"version": version}
+            table.InsertItem(index, version)
+            table.SetItem(index, 1, state_text(candidate.state, self._))
+            table.SetItem(index, 2, candidate.path)
+            table.SetItemData(index, index)
+            if path == marked_path:
+                table.Select(index)
+                table.Focus(index)
+                table.EnsureVisible(index)
+        self._row(None)
+
     def render_selected(self) -> None:
         message = rclone_summary(self.selected, self._)
         self.frame.set_overview_status("rclone", message)
-        self.view.selected_status.set_text(message)
+        self.view.selected_status.set_text(
+            self._("Saved selection: %(summary)s") % {"summary": message}
+            if self.selected is not None
+            else message
+        )
         needs_setup = (
             self.selected is None
             or self.selected.state == State.MISSING
@@ -535,14 +576,21 @@ class Controller:
         identity = self.view.rclone_list.GetItemData(row)
         return self.candidates[identity] if identity < len(self.candidates) else None
 
-    def _row(self, event: wx.Event | None) -> None:
-        candidate = self._candidate()
-        self.view.buttons["select"].Enable(
+    def _can_use(self, candidate: Assessment | None) -> bool:
+        return (
             not self.busy
             and not self.closing
             and candidate is not None
             and candidate.state == State.READY
+            and (
+                self.selected is None
+                or self.selected.path.casefold() != candidate.path.casefold()
+            )
         )
+
+    def _row(self, event: wx.Event | None) -> None:
+        candidate = self._candidate()
+        self.view.buttons["select"].Enable(self._can_use(candidate))
         self.view.buttons["details"].Enable(candidate is not None)
 
     def _review(self, event: wx.Event | None) -> None:
@@ -573,15 +621,10 @@ class Controller:
         menu = wx.Menu()
         try:
             item = menu.Append(wx.ID_ANY, self._("Review details"))
-            use = menu.Append(wx.ID_ANY, self._("Use selected rclone"))
-            menu.Enable(item.GetId(), self._candidate() is not None)
+            use = menu.Append(wx.ID_ANY, self._("Use selection"))
             candidate = self._candidate()
-            menu.Enable(
-                use.GetId(),
-                not self.busy
-                and candidate is not None
-                and candidate.state == State.READY,
-            )
+            menu.Enable(item.GetId(), candidate is not None)
+            menu.Enable(use.GetId(), self._can_use(candidate))
             menu.Bind(wx.EVT_MENU, self._review, id=item.GetId())
             menu.Bind(wx.EVT_MENU, self.select, id=use.GetId())
             table.PopupMenu(menu)
@@ -609,7 +652,7 @@ class Controller:
 
     def select(self, event: wx.Event) -> None:
         candidate = self._candidate()
-        if candidate is not None:
+        if candidate is not None and self._can_use(candidate):
             self.submit(
                 lambda: self.service.select(candidate.path),
                 self.selected_result,
@@ -618,6 +661,20 @@ class Controller:
 
     def selected_result(self, assessment: Assessment) -> None:
         self.selected = assessment
+        path = assessment.path.casefold()
+        for index, candidate in enumerate(self.candidates):
+            if candidate.path.casefold() == path:
+                self.candidates = (
+                    self.candidates[:index]
+                    + (assessment,)
+                    + self.candidates[index + 1 :]
+                )
+                break
+        else:
+            self.candidates = (assessment, *self.candidates)
+        self._render_candidates(assessment.path)
+        if not self.discovering:
+            self.view.search_status.set_text("")
         self.render_selected()
         if self.configuration:
             self.configuration.dependency_changed()
@@ -693,7 +750,7 @@ class Controller:
             self.view if self.view.IsShown() else self.frame,
             self._("Help"),
             self._(
-                "Use Tools > Installations to select an existing rclone installation, browse for rclone.exe, or check dependencies again. WinFsp is detected separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
+                "Open Tools > Installations to review the saved rclone selection. Use a detected installation, choose an existing rclone.exe, or search again. WinFsp is checked separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
             ),
             self._(
                 "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"

@@ -35,8 +35,10 @@ needed. English/German catalogs include the new labels and error guidance.
 
 ## Dependency selector
 
-Tools > Installations provides the native rclone path/version/state list,
-Use selected rclone, Browse, Check again, Details, independent WinFsp status and
+Tools > Installations shows the saved rclone above a native version/state/path
+list. The saved row has a text marker, and the path column expands with the
+window. Search again preserves the highlighted executable while its path remains
+in the results. Use selection, Choose rclone.exe, Details, independent WinFsp status and
 Close. Browsing uses a native file picker; rechecking refreshes actual discovery.
 Dependencies are installed externally. Missing WinFsp blocks mounting only.
 Selection stays explicit; old installer journals are ignored. All checks use

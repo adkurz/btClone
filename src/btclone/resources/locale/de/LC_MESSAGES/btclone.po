@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-05 23:40+0100\n"
+"POT-Creation-Date: 2026-11-06 17:46+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:201 ui/controller.py:671 ui/transfer_form.py:350
+#: main.py:201 ui/controller.py:724 ui/transfer_form.py:350
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:206 ui/config_location.py:90 ui/controller.py:674
+#: main.py:206 ui/config_location.py:90 ui/controller.py:727
 #: ui/transfer_form.py:353 ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -653,7 +653,7 @@ msgstr "&Verschlüsselung..."
 msgid "Technical &details..."
 msgstr "Technische D&etails..."
 
-#: ui/config_dialog.py:118 ui/dependencies_dialog.py:53
+#: ui/config_dialog.py:118 ui/dependencies_dialog.py:50
 msgid "&Close"
 msgstr "&Schließen"
 
@@ -1009,15 +1009,55 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/controller.py:230 ui/desktop.py:251
+#: ui/controller.py:231 ui/desktop.py:251
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:367 ui/controller.py:390 ui/frame.py:147
+#: ui/controller.py:368 ui/controller.py:391 ui/frame.py:147
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:510
+#: ui/controller.py:438
+msgid "Searching for rclone installations..."
+msgstr "Suche nach rclone-Installationen..."
+
+#: ui/controller.py:462
+msgid "Could not check for rclone installations."
+msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
+
+#: ui/controller.py:477
+msgid ""
+"No rclone installations found. Choose an existing rclone.exe, or install "
+"rclone outside btClone and search again."
+msgstr ""
+"Keine rclone-Installation gefunden. Wählen Sie eine vorhandene rclone.exe"
+" aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
+"erneut."
+
+#: ui/controller.py:487
+msgid "WinFsp is missing. Mounting is unavailable."
+msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
+
+#: ui/controller.py:520 ui/dependency_text.py:31 ui/dependency_text.py:39
+#: ui/dependency_text.py:47 ui/mount_controller.py:437 ui/mounts_panel.py:96
+#: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
+#: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
+#: ui/transfers_panel.py:197 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
+#: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: ui/controller.py:522
+#, python-format
+msgid "%(version)s (saved)"
+msgstr "%(version)s (gespeichert)"
+
+#: ui/controller.py:537
+#, python-format
+msgid "Saved selection: %(summary)s"
+msgstr "Gespeicherte Auswahl: %(summary)s"
+
+#: ui/controller.py:549
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1025,57 +1065,57 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:519
+#: ui/controller.py:558
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:552
+#: ui/controller.py:598
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:575
+#: ui/controller.py:621
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:576
-msgid "Use selected rclone"
-msgstr "Ausgewähltes rclone verwenden"
+#: ui/controller.py:622
+msgid "Use selection"
+msgstr "Auswahl verwenden"
 
-#: ui/controller.py:595
+#: ui/controller.py:636
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:596
+#: ui/controller.py:637
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:673 ui/transfer_form.py:352
+#: ui/controller.py:726 ui/transfer_form.py:352
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:694
+#: ui/controller.py:747
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:696
+#: ui/controller.py:749
 msgid ""
-"Use Tools > Installations to select an existing rclone installation, "
-"browse for rclone.exe, or check dependencies again. WinFsp is detected "
-"separately and is required only for mounting. Install dependencies "
-"outside btClone. Installation details are available from the overview. "
-"Use Preferences to save the interface language. Activity keeps recent "
-"results and errors."
+"Open Tools > Installations to review the saved rclone selection. Use a "
+"detected installation, choose an existing rclone.exe, or search again. "
+"WinFsp is checked separately and is required only for mounting. Install "
+"dependencies outside btClone. Installation details are available from the"
+" overview. Use Preferences to save the interface language. Activity keeps"
+" recent results and errors."
 msgstr ""
-"Wählen Sie über Extras > Installationen eine vorhandene rclone-"
-"Installation aus, suchen Sie nach rclone.exe oder prüfen Sie "
-"Abhängigkeiten erneut. WinFsp wird separat erkannt und nur zum Einhängen "
-"benötigt. Installieren Sie Abhängigkeiten außerhalb von btClone. "
-"Installationsdetails sind in der Übersicht verfügbar. Speichern Sie die "
-"Oberflächensprache in den Einstellungen. Aktivitäten enthält aktuelle "
-"Ergebnisse und Fehler."
+"Öffnen Sie Extras > Installationen, um die gespeicherte rclone-Auswahl zu"
+" prüfen. Sie können eine gefundene Installation verwenden, eine "
+"vorhandene rclone.exe auswählen oder erneut suchen. WinFsp wird separat "
+"geprüft und ist nur zum Einhängen nötig. Installieren Sie Abhängigkeiten "
+"außerhalb von btClone. In der Übersicht finden Sie Installationsdetails. "
+"Die Oberflächensprache speichern Sie in den Einstellungen. Unter "
+"Aktivität finden Sie die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:699
+#: ui/controller.py:752
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1091,11 +1131,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:701 ui/preferences_dialog.py:48
+#: ui/controller.py:754 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:728
+#: ui/controller.py:781
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1135,59 +1175,46 @@ msgstr ""
 msgid "Installations"
 msgstr "Installationen"
 
-#: ui/dependencies_dialog.py:21
+#: ui/dependencies_dialog.py:20 ui/dependency_text.py:29
+msgid "No rclone selected."
+msgstr "Kein rclone ausgewählt."
+
+#: ui/dependencies_dialog.py:22
 msgid "&Rclone installations"
 msgstr "&Rclone-Installationen"
 
-#: ui/dependencies_dialog.py:25
-msgid "Executable path"
-msgstr "Programmpfad"
-
-#: ui/dependencies_dialog.py:25
+#: ui/dependencies_dialog.py:28
 msgid "Version"
 msgstr "Version"
 
-#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:40
+#: ui/dependencies_dialog.py:28 ui/transfers_panel.py:40
 #: ui/transfers_panel.py:61
 msgid "State"
 msgstr "Status"
 
-#: ui/dependencies_dialog.py:32
-msgid "&Use selected rclone"
-msgstr "Ausgewähltes rclone &verwenden"
+#: ui/dependencies_dialog.py:28
+msgid "Executable path"
+msgstr "Programmpfad"
 
-#: ui/dependencies_dialog.py:33
-msgid "&Browse..."
-msgstr "S&uchen..."
+#: ui/dependencies_dialog.py:38
+msgid "&Use selection"
+msgstr "Auswahl &verwenden"
 
-#: ui/dependencies_dialog.py:34
-msgid "Check &again"
-msgstr "Erneut &prüfen"
+#: ui/dependencies_dialog.py:39
+msgid "Choose rclone.e&xe..."
+msgstr "rclone.e&xe auswählen..."
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:96 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:40
+msgid "Search &again"
+msgstr "Erneut s&uchen"
+
+#: ui/dependencies_dialog.py:41 ui/frame.py:96 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:41 ui/dependency_text.py:29
-msgid "No rclone selected."
-msgstr "Kein rclone ausgewählt."
-
-#: ui/dependencies_dialog.py:44 ui/frame.py:173
+#: ui/dependencies_dialog.py:48 ui/frame.py:173
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
-
-#: ui/dependencies_dialog.py:49
-msgid ""
-"Check again searches for existing rclone installations, including PATH. "
-"Choose a result and use Use selected rclone to change the saved "
-"selection. WinFsp is required only for mounting. Install dependencies "
-"outside btClone, then check again."
-msgstr ""
-"Erneut prüfen sucht nach vorhandenen rclone-Installationen, auch im PATH."
-" Wählen Sie einen Fund und verwenden Sie Ausgewähltes rclone verwenden, "
-"um die gespeicherte Auswahl zu ändern. WinFsp wird nur zum Einhängen "
-"benötigt. Installieren Sie Abhängigkeiten außerhalb von btClone und "
-"prüfen Sie danach erneut."
 
 #: ui/dependency_text.py:12
 msgid ""
@@ -1230,15 +1257,6 @@ msgstr "Externe Installation"
 #, python-format
 msgid "Rclone: %(version)s — %(state)s"
 msgstr "Rclone: %(version)s — %(state)s"
-
-#: ui/dependency_text.py:31 ui/dependency_text.py:39 ui/dependency_text.py:47
-#: ui/mount_controller.py:437 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_text.py:153 ui/transfer_text.py:275 ui/transfers_panel.py:197
-#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
-#: ui/vfs_diagnostics.py:53
-msgid "Unknown"
-msgstr "Unbekannt"
 
 #: ui/dependency_text.py:37
 #, python-format
@@ -2909,16 +2927,16 @@ msgstr ""
 
 #: ui/mount_guidance.py:44
 msgid ""
-"Open Tools > Installations. Review WinFsp and the selected rclone "
-"executable, use Browse or the offered installation action, then choose "
-"Check again. Follow any restart instruction before retrying the mount. "
-"Existing installations are never silently replaced."
+"Open Tools > Installations and review WinFsp and the saved rclone "
+"selection. Choose rclone.exe if you already have an executable elsewhere."
+" After installing or repairing a dependency outside btClone, choose "
+"Search again. Then retry the mount."
 msgstr ""
-"Öffnen Sie Extras > Installationen. Prüfen Sie WinFsp und die gewählte "
-"rclone-Programmdatei, verwenden Sie Durchsuchen oder die angebotene "
-"Installation und wählen Sie dann Erneut prüfen. Befolgen Sie etwaige "
-"Neustarthinweise, bevor Sie das Einhängen erneut versuchen. Vorhandene "
-"Installationen werden niemals unbemerkt ersetzt."
+"Öffnen Sie Extras > Installationen und prüfen Sie WinFsp und die "
+"gespeicherte rclone-Auswahl. Wenn rclone bereits an einem anderen Ort "
+"liegt, verwenden Sie rclone.exe auswählen. Nach einer Installation oder "
+"Reparatur außerhalb von btClone wählen Sie Erneut suchen. Versuchen Sie "
+"anschließend erneut, das Laufwerk einzuhängen."
 
 #: ui/mount_guidance.py:48
 msgid ""
@@ -5509,3 +5527,44 @@ msgstr ""
 "erneut einliest? Ausstehende, fehlgeschlagene oder unbekannte "
 "Schreibvorgänge blockieren diese Aktion. Zwischengespeicherte "
 "Dateiinhalte und Upload-Daten bleiben erhalten."
+
+#~ msgid "&Browse..."
+#~ msgstr "S&uchen..."
+
+#~ msgid ""
+#~ "Check again searches for existing rclone"
+#~ " installations, including PATH. Choose a"
+#~ " result and use Use selected rclone"
+#~ " to change the saved selection. "
+#~ "WinFsp is required only for mounting."
+#~ " Install dependencies outside btClone, then"
+#~ " check again."
+#~ msgstr ""
+#~ "Erneut prüfen sucht nach vorhandenen "
+#~ "rclone-Installationen, auch im PATH. Wählen"
+#~ " Sie einen Fund und verwenden Sie "
+#~ "Ausgewähltes rclone verwenden, um die "
+#~ "gespeicherte Auswahl zu ändern. WinFsp "
+#~ "wird nur zum Einhängen benötigt. "
+#~ "Installieren Sie Abhängigkeiten außerhalb von"
+#~ " btClone und prüfen Sie danach "
+#~ "erneut."
+
+#~ msgid ""
+#~ "Open Tools > Installations. Review "
+#~ "WinFsp and the selected rclone "
+#~ "executable, use Browse or the offered"
+#~ " installation action, then choose Check "
+#~ "again. Follow any restart instruction "
+#~ "before retrying the mount. Existing "
+#~ "installations are never silently replaced."
+#~ msgstr ""
+#~ "Öffnen Sie Extras > Installationen. "
+#~ "Prüfen Sie WinFsp und die gewählte "
+#~ "rclone-Programmdatei, verwenden Sie "
+#~ "Durchsuchen oder die angebotene Installation"
+#~ " und wählen Sie dann Erneut prüfen."
+#~ " Befolgen Sie etwaige Neustarthinweise, "
+#~ "bevor Sie das Einhängen erneut "
+#~ "versuchen. Vorhandene Installationen werden "
+#~ "niemals unbemerkt ersetzt."

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-06 — Simplify rclone installation selection
+
+- Show the saved rclone above the candidate list and mark its row. Preserve a
+  highlighted path across searches and show newly chosen files immediately.
+- Use a flexible executable path column, clearer action labels, and contextual
+  search and WinFsp messages in English and German.
+- The locked quick gate passed 2,554 tests. The focused native, rclone and
+  package regression selection passed 68 tests. Evidence is in
+  `target/checks/d6307de13b744ebc8095c8ce004848e7/`.
+
 ## 2026-11-05 — Simplify configuration management
 
 - Show the active file, protection and readiness in a compact Configuration

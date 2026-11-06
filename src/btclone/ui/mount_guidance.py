@@ -41,7 +41,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             | Issue.CHANGED
         ):
             return _(
-                "Open Tools > Installations. Review WinFsp and the selected rclone executable, use Browse or the offered installation action, then choose Check again. Follow any restart instruction before retrying the mount. Existing installations are never silently replaced."
+                "Open Tools > Installations and review WinFsp and the saved rclone selection. Choose rclone.exe if you already have an executable elsewhere. After installing or repairing a dependency outside btClone, choose Search again. Then retry the mount."
             )
         case Issue.RC | Issue.TIMEOUT | Issue.MOUNT_START:
             return _(

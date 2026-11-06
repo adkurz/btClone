@@ -13,7 +13,7 @@ keyboard/context actions and focus restoration in English and German.
 
 Remove installation/download consent and progress, installer workers and launch
 helpers, MSI/UAC execution, rclone update/rollback and WinFsp maintenance actions.
-Missing dependencies require external setup followed by Check again. Help retains
+Missing dependencies require external setup followed by Search again. Help retains
 official instructions. Missing WinFsp blocks mounting only; a detected runtime is
 not proof of mount readiness. All normal app/rclone operations stay unelevated.
 
@@ -25,14 +25,14 @@ executable still passes normal validation and must be explicitly selected.
 No global PATH changes or bundling.
 
 The 2026-11-01 correction separates saved-choice revalidation from explicit
-discovery. Startup continues to check only the saved choice. Check again / F5 /
+discovery. Startup continues to check only the saved choice. Search again / F5 /
 Ctrl+R while Installations is visible searches PATH and the existing discovery
 sources anew, even if the saved executable is missing, invalid or still ready.
 Include its current assessment once beside newly validated alternatives; never
 select a replacement automatically. The selector owns rechecks regardless of the
 underlying main-window tab and restores its initiating control's keyboard focus
 after completion while focus remains in that dialog. EN/DE guidance describes
-the explicit Use selected rclone step. Search still uses the process's inherited
+the explicit Use selection step. Search still uses the process's inherited
 PATH and never modifies system or user environment settings.
 
 The 2026-11-04 cleanup removes the obsolete developer downloader, artifact

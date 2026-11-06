@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-05 23:40+0100\n"
+"POT-Creation-Date: 2026-11-06 17:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:201 ui/controller.py:671 ui/transfer_form.py:350
+#: main.py:201 ui/controller.py:724 ui/transfer_form.py:350
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:206 ui/config_location.py:90 ui/controller.py:674
+#: main.py:206 ui/config_location.py:90 ui/controller.py:727
 #: ui/transfer_form.py:353 ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -544,7 +544,7 @@ msgstr ""
 msgid "Technical &details..."
 msgstr ""
 
-#: ui/config_dialog.py:118 ui/dependencies_dialog.py:53
+#: ui/config_dialog.py:118 ui/dependencies_dialog.py:50
 msgid "&Close"
 msgstr ""
 
@@ -846,64 +846,101 @@ msgid ""
 "remain blocked until an explicitly chosen verified backup is restored."
 msgstr ""
 
-#: ui/controller.py:230 ui/desktop.py:251
+#: ui/controller.py:231 ui/desktop.py:251
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:367 ui/controller.py:390 ui/frame.py:147
+#: ui/controller.py:368 ui/controller.py:391 ui/frame.py:147
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:510
+#: ui/controller.py:438
+msgid "Searching for rclone installations..."
+msgstr ""
+
+#: ui/controller.py:462
+msgid "Could not check for rclone installations."
+msgstr ""
+
+#: ui/controller.py:477
+msgid ""
+"No rclone installations found. Choose an existing rclone.exe, or install "
+"rclone outside btClone and search again."
+msgstr ""
+
+#: ui/controller.py:487
+msgid "WinFsp is missing. Mounting is unavailable."
+msgstr ""
+
+#: ui/controller.py:520 ui/dependency_text.py:31 ui/dependency_text.py:39
+#: ui/dependency_text.py:47 ui/mount_controller.py:437 ui/mounts_panel.py:96
+#: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
+#: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
+#: ui/transfers_panel.py:197 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
+#: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+msgid "Unknown"
+msgstr ""
+
+#: ui/controller.py:522
+#, python-format
+msgid "%(version)s (saved)"
+msgstr ""
+
+#: ui/controller.py:537
+#, python-format
+msgid "Saved selection: %(summary)s"
+msgstr ""
+
+#: ui/controller.py:549
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/controller.py:519
+#: ui/controller.py:558
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:552
+#: ui/controller.py:598
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:575
+#: ui/controller.py:621
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:576
-msgid "Use selected rclone"
+#: ui/controller.py:622
+msgid "Use selection"
 msgstr ""
 
-#: ui/controller.py:595
+#: ui/controller.py:636
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:596
+#: ui/controller.py:637
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:673 ui/transfer_form.py:352
+#: ui/controller.py:726 ui/transfer_form.py:352
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:694
+#: ui/controller.py:747
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:696
+#: ui/controller.py:749
 msgid ""
-"Use Tools > Installations to select an existing rclone installation, "
-"browse for rclone.exe, or check dependencies again. WinFsp is detected "
-"separately and is required only for mounting. Install dependencies "
-"outside btClone. Installation details are available from the overview. "
-"Use Preferences to save the interface language. Activity keeps recent "
-"results and errors."
+"Open Tools > Installations to review the saved rclone selection. Use a "
+"detected installation, choose an existing rclone.exe, or search again. "
+"WinFsp is checked separately and is required only for mounting. Install "
+"dependencies outside btClone. Installation details are available from the"
+" overview. Use Preferences to save the interface language. Activity keeps"
+" recent results and errors."
 msgstr ""
 
-#: ui/controller.py:699
+#: ui/controller.py:752
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -913,11 +950,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:701 ui/preferences_dialog.py:48
+#: ui/controller.py:754 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:728
+#: ui/controller.py:781
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -950,53 +987,45 @@ msgstr ""
 msgid "Installations"
 msgstr ""
 
-#: ui/dependencies_dialog.py:21
+#: ui/dependencies_dialog.py:20 ui/dependency_text.py:29
+msgid "No rclone selected."
+msgstr ""
+
+#: ui/dependencies_dialog.py:22
 msgid "&Rclone installations"
 msgstr ""
 
-#: ui/dependencies_dialog.py:25
-msgid "Executable path"
-msgstr ""
-
-#: ui/dependencies_dialog.py:25
+#: ui/dependencies_dialog.py:28
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:25 ui/transfers_panel.py:40
+#: ui/dependencies_dialog.py:28 ui/transfers_panel.py:40
 #: ui/transfers_panel.py:61
 msgid "State"
 msgstr ""
 
-#: ui/dependencies_dialog.py:32
-msgid "&Use selected rclone"
+#: ui/dependencies_dialog.py:28
+msgid "Executable path"
 msgstr ""
 
-#: ui/dependencies_dialog.py:33
-msgid "&Browse..."
+#: ui/dependencies_dialog.py:38
+msgid "&Use selection"
 msgstr ""
 
-#: ui/dependencies_dialog.py:34
-msgid "Check &again"
+#: ui/dependencies_dialog.py:39
+msgid "Choose rclone.e&xe..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:35 ui/frame.py:96 ui/remotes_panel.py:47
+#: ui/dependencies_dialog.py:40
+msgid "Search &again"
+msgstr ""
+
+#: ui/dependencies_dialog.py:41 ui/frame.py:96 ui/remotes_panel.py:47
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:41 ui/dependency_text.py:29
-msgid "No rclone selected."
-msgstr ""
-
-#: ui/dependencies_dialog.py:44 ui/frame.py:173
+#: ui/dependencies_dialog.py:48 ui/frame.py:173
 msgid "WinFsp: checking..."
-msgstr ""
-
-#: ui/dependencies_dialog.py:49
-msgid ""
-"Check again searches for existing rclone installations, including PATH. "
-"Choose a result and use Use selected rclone to change the saved "
-"selection. WinFsp is required only for mounting. Install dependencies "
-"outside btClone, then check again."
 msgstr ""
 
 #: ui/dependency_text.py:12
@@ -1027,15 +1056,6 @@ msgstr ""
 #: ui/dependency_text.py:30
 #, python-format
 msgid "Rclone: %(version)s — %(state)s"
-msgstr ""
-
-#: ui/dependency_text.py:31 ui/dependency_text.py:39 ui/dependency_text.py:47
-#: ui/mount_controller.py:437 ui/mounts_panel.py:96 ui/mounts_panel.py:128
-#: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_text.py:153 ui/transfer_text.py:275 ui/transfers_panel.py:197
-#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
-#: ui/vfs_diagnostics.py:53
-msgid "Unknown"
 msgstr ""
 
 #: ui/dependency_text.py:37
@@ -2337,10 +2357,10 @@ msgstr ""
 
 #: ui/mount_guidance.py:44
 msgid ""
-"Open Tools > Installations. Review WinFsp and the selected rclone "
-"executable, use Browse or the offered installation action, then choose "
-"Check again. Follow any restart instruction before retrying the mount. "
-"Existing installations are never silently replaced."
+"Open Tools > Installations and review WinFsp and the saved rclone "
+"selection. Choose rclone.exe if you already have an executable elsewhere."
+" After installing or repairing a dependency outside btClone, choose "
+"Search again. Then retry the mount."
 msgstr ""
 
 #: ui/mount_guidance.py:48
@@ -2401,21 +2421,6 @@ msgid ""
 "next to the status. Then mount again. Checking status or reloading alone "
 "does not apply changed settings to a running mount."
 msgstr ""
-"Die automatische Aktualisierung konnte diese Änderung nicht sicher "
-"übernehmen. Ein gewöhnlicher Tokenwechsel wird automatisch verarbeitet, "
-"wenn die Berechtigung und die Einstellungen des Mounts gleich bleiben. "
-"Quelle, Berechtigung, Ziel, Schlüssel oder andere Einstellungen können "
-"sich geändert haben. Möglicherweise konnte rclone auch das Laden der "
-"aktuellen Datei nicht bestätigen. Der laufende Mount verwendet weiterhin "
-"seine ursprüngliche Konfiguration und bleibt unter Kontrolle von btClone."
-" Die automatische Wiederherstellung ist pausiert. Speichern und schließen"
-" Sie offene Dateien und wählen Sie Aushängen. Klären Sie ausstehende "
-"Uploads, falls diese das Aushängen blockieren. Öffnen Sie danach Extras >"
-" Konfiguration, wählen Sie Neu laden und prüfen Sie die Datei. Prüfen Sie"
-" die Verbindung unter Verbindungen. Wenn sich Quelle oder Schutz geändert"
-" haben, wählen Sie neben dem Status Geänderte Datei prüfen. Hängen Sie "
-"den Mount danach erneut ein. Statusprüfung und Neuladen übernehmen keine "
-"geänderten Einstellungen in einen laufenden Mount."
 
 #: ui/mount_guidance.py:87
 msgid ""
@@ -2426,13 +2431,6 @@ msgid ""
 "source. Then choose Mount > Review and retry. Retained writes require a "
 "separate resume confirmation."
 msgstr ""
-"Öffnen Sie Extras > Konfiguration, wählen Sie Neu laden und prüfen Sie "
-"Pfad und Schutz. Prüfen Sie die Verbindung unter Verbindungen. Wenn die "
-"Änderung bestätigt werden muss, wählen Sie neben dem Status Geänderte "
-"Datei prüfen. Wählen Sie die zu diesem Profil gehörende Konfiguration. "
-"btClone weist Profile keiner anderen Quelle automatisch zu. Wählen Sie "
-"anschließend Mount > Prüfen und erneut versuchen. Bestätigen Sie die "
-"Wiederaufnahme zurückgehaltener Schreibvorgänge separat."
 
 #: ui/mount_guidance.py:91
 msgid ""

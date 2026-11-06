@@ -17,46 +17,53 @@ class DependenciesDialog(wx.Dialog):
         self.return_focus: wx.Window | None = None
         layout = wx.BoxSizer(wx.VERTICAL)
         margin = self.FromDIP(12)
-        layout.Add(
-            wx.StaticText(self, label=_("&Rclone installations")), 0, wx.ALL, margin
+        self.selected_status = Summary(self, _("No rclone selected."))
+        layout.Add(self.selected_status, 0, wx.EXPAND | wx.ALL, margin)
+        label = wx.StaticText(self, label=_("&Rclone installations"))
+        layout.Add(label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+        self.rclone_list = wx.ListCtrl(
+            self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=label.GetLabelText()
         )
-        self.rclone_list = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for index, (caption, width) in enumerate(
-            ((_("Executable path"), 390), (_("Version"), 100), (_("State"), 180))
+            ((_("Version"), 160), (_("State"), 120), (_("Executable path"), 360))
         ):
             self.rclone_list.InsertColumn(index, caption, width=self.FromDIP(width))
+        self.rclone_list.Bind(wx.EVT_SIZE, self._resize_path_column)
         layout.Add(self.rclone_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+        self.search_status = Summary(self)
+        layout.Add(self.search_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         self.buttons: dict[str, wx.Button] = {}
         row = wx.WrapSizer(wx.HORIZONTAL)
         for key, label in (
-            ("select", _("&Use selected rclone")),
-            ("browse", _("&Browse...")),
-            ("refresh", _("Check &again")),
+            ("select", _("&Use selection")),
+            ("browse", _("Choose rclone.e&xe...")),
+            ("refresh", _("Search &again")),
             ("details", _("&Details...")),
         ):
             button = wx.Button(self, label=label)
             self.buttons[key] = button
             row.Add(button, 0, wx.ALL, self.FromDIP(4))
         layout.Add(row, 0, wx.ALL, self.FromDIP(8))
-        self.selected_status = Summary(self, _("No rclone selected."))
-        layout.Add(self.selected_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        layout.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.ALL, margin)
+        layout.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         self.winfsp = Summary(self, _("WinFsp: checking..."))
-        layout.Add(self.winfsp, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        notice = Summary(
-            self,
-            _(
-                "Check again searches for existing rclone installations, including PATH. Choose a result and use Use selected rclone to change the saved selection. WinFsp is required only for mounting. Install dependencies outside btClone, then check again."
-            ),
-        )
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
+        layout.Add(self.winfsp, 0, wx.EXPAND | wx.ALL, margin)
         close = wx.Button(self, wx.ID_CANCEL, _("&Close"))
         close.Bind(wx.EVT_BUTTON, self._hide)
         layout.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, margin)
         self.SetSizer(layout)
-        self.SetSize(self.FromDIP((780, 570)))
-        self.SetMinSize(self.FromDIP((620, 480)))
+        self.SetSize(self.FromDIP((740, 450)))
+        self.SetMinSize(self.FromDIP((620, 420)))
         self.Bind(wx.EVT_CLOSE, self._hide)
+
+    def _resize_path_column(self, event: wx.SizeEvent) -> None:
+        table = self.rclone_list
+        available = (
+            table.GetClientSize().width
+            - table.GetColumnWidth(0)
+            - table.GetColumnWidth(1)
+        )
+        table.SetColumnWidth(2, max(self.FromDIP(230), available))
+        event.Skip()
 
     def open(self) -> None:
         if not self.IsShown():
