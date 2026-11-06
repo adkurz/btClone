@@ -7,8 +7,8 @@ import wx
 import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.bisync import BisyncOptions
+from btclone.domain.remotes import Remote
 from btclone.domain.transfers import (
-    Endpoint,
     TransferDefaults,
     TransferKind,
     TransferProfile,
@@ -16,23 +16,16 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.localization import Translation
 from btclone.ui.bisync_options import BisyncOptionError, BisyncOptionsPanel
 from btclone.ui.dialogs import show_error
-
-
-class TransferInputError(ValueError):
-    """A safe, translated validation message and its correction target."""
-
-    def __init__(self, message: str, control: wx.Window) -> None:
-        super().__init__(message)
-        self.control = control
+from btclone.ui.transfer_endpoint import TransferEndpoint, TransferInputError
 
 
 class TransferForm(wx.Dialog):
     def __init__(
         self,
-        parent,
+        parent: wx.Window,
         translation: Translation,
         config_id: str,
-        remotes,
+        remotes: tuple[Remote, ...],
         profile: TransferProfile | None = None,
         *,
         defaults: TransferDefaults,
@@ -44,30 +37,37 @@ class TransferForm(wx.Dialog):
             title=_("Transfer profile"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.config_id, self.remotes, self.profile = config_id, remotes, profile
+        self.config_id = config_id
         self.profile_id = profile.profile_id if profile else str(uuid4())
         self.submit = submit
         self.pending = False
         self.result = None
-        self.fields = {}
-        self.locations = {}
-        self.browse_buttons = {}
-        self.endpoint_controls = {}
+        self.fields: dict[str, wx.TextCtrl] = {}
+        self.endpoints: dict[str, TransferEndpoint] = {}
         self.SetSize(self.FromDIP((660, 700)))
         self.SetMinSize(self.FromDIP((560, 420)))
-        body = scrolled.ScrolledPanel(self)
+        self.body = body = scrolled.ScrolledPanel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
+        body.SetSizer(layout)
 
-        def text(key, caption, value="", multiline=False):
-            label = wx.StaticText(body, label=caption)
+        def text(
+            key: str,
+            caption: str,
+            value: str = "",
+            *,
+            multiline: bool = False,
+            parent: wx.Window = body,
+        ) -> wx.StaticText:
+            section = parent.GetSizer()
+            label = wx.StaticText(parent, label=caption)
             label.Wrap(self.FromDIP(520))
-            layout.Add(label, 0, wx.LEFT | wx.TOP, 10)
+            section.Add(label, 0, wx.LEFT | wx.TOP, 10)
             control = wx.TextCtrl(
-                body, value=value, style=wx.TE_MULTILINE if multiline else 0
+                parent, value=value, style=wx.TE_MULTILINE if multiline else 0
             )
-            layout.Add(control, 0, wx.EXPAND | wx.ALL, 10)
+            section.Add(control, 0, wx.EXPAND | wx.ALL, 10)
             self.fields[key] = control
-            return control
+            return label
 
         text("name", _("Profile &name"), profile.name if profile else "")
         layout.Add(wx.StaticText(body, label=_("&Operation")), 0, wx.LEFT | wx.TOP, 10)
@@ -83,73 +83,86 @@ class TransferForm(wx.Dialog):
         self.kind.SetSelection(list(TransferKind).index(profile.kind) if profile else 0)
         layout.Add(self.kind, 0, wx.EXPAND | wx.ALL, 10)
 
-        def limit_value(key: str) -> str:
+        def limit_value(key: str) -> int:
             value = getattr(profile, key) if profile else None
-            return str(value if value is not None else getattr(defaults, key))
+            return value if value is not None else getattr(defaults, key)
 
-        for key, caption, path_caption, browse_caption in (
+        self.inactive_max_delete = limit_value("max_delete")
+
+        def add_endpoint(
+            key: str, parent: wx.Window, captions: tuple[str, str, str]
+        ) -> None:
+            endpoint = TransferEndpoint(
+                parent,
+                _,
+                remotes,
+                getattr(profile, key) if profile else None,
+                captions,
+                self.update_advanced,
+                optional=key in {"backup", "source_backup"},
+            )
+            self.endpoints[key] = endpoint
+            self.fields[key] = endpoint.path
+
+        add_endpoint(
+            "source",
+            body,
             (
-                "source",
                 _("&Source location"),
                 _("Source &directory"),
                 _("Choose source folder..."),
             ),
+        )
+        add_endpoint(
+            "destination",
+            body,
             (
-                "destination",
                 _("Destination &location"),
                 _("Destination d&irectory"),
                 _("Choose destination folder..."),
             ),
-            (
-                "backup",
-                _("&Backup location"),
-                _("Backup director&y (empty disables version backups)"),
-                _("Choose backup folder..."),
+        )
+        notice = wx.StaticText(
+            body,
+            label=_(
+                "Directories transfer their contents. Remote directories are relative to the selected remote: /test means test, and / means its root. Manual starts require a preview and confirmation."
             ),
+        )
+        notice.Wrap(self.FromDIP(520))
+        layout.Add(notice, 0, wx.EXPAND | wx.ALL, 10)
+        self.deletion_label = text(
+            "max_delete",
+            _(
+                "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
+            ),
+            str(self.inactive_max_delete),
+        )
+        self.bisync_notice = wx.StaticText(
+            body,
+            label=_(
+                "Bisync changes both directories. Source is Path1 and destination is Path2. Use Initialize / resync separately for the first run or recovery. Schedules never initialize automatically."
+            ),
+        )
+        self.bisync_notice.Wrap(self.FromDIP(520))
+        layout.Add(self.bisync_notice, 0, wx.EXPAND | wx.ALL, 10)
+        self.advanced = wx.CheckBox(body, label=_("Show advanc&ed settings"))
+        layout.Add(self.advanced, 0, wx.ALL, 10)
+        self.advanced_settings = advanced = wx.Panel(body)
+        settings = wx.BoxSizer(wx.VERTICAL)
+        advanced.SetSizer(settings)
+        layout.Add(advanced, 0, wx.EXPAND)
+        self.backup_notice = wx.StaticText(advanced)
+        settings.Add(self.backup_notice, 0, wx.EXPAND | wx.ALL, 10)
+        add_endpoint("backup", advanced, ("", "", ""))
+        add_endpoint(
+            "source_backup",
+            advanced,
             (
-                "source_backup",
                 _("Path1 backup location (Bisync)"),
                 _("Path1 backup directory (empty disables version backups)"),
                 _("Choose Path1 backup folder..."),
             ),
-        ):
-            before = len(body.GetChildren())
-            endpoint = getattr(profile, key) if profile else None
-            layout.Add(wx.StaticText(body, label=caption), 0, wx.LEFT | wx.TOP, 10)
-            location = wx.Choice(
-                body, choices=[_("Local folder"), *(r.name for r in remotes)]
-            )
-            selected = next(
-                (
-                    i + 1
-                    for i, r in enumerate(remotes)
-                    if endpoint and endpoint.remote_id == r.remote_id
-                ),
-                wx.NOT_FOUND,
-            )
-            if selected == wx.NOT_FOUND:
-                selected = (
-                    location.Append(_("(Remote unavailable)"))
-                    if endpoint and endpoint.remote_id
-                    else 0
-                )
-            location.SetSelection(selected)
-            self.locations[key] = location
-            layout.Add(location, 0, wx.EXPAND | wx.ALL, 10)
-            path = endpoint.path if endpoint else ""
-            if endpoint and not path and key in {"backup", "source_backup"}:
-                # Keep an existing remote-root backup distinct from a cleared field.
-                path = "/"
-            text(key, path_caption, path)
-            browse = wx.Button(body, label=browse_caption)
-            layout.Add(browse, 0, wx.ALL, 10)
-            self.browse_buttons[key] = browse
-            browse.Show(selected == 0)
-            browse.Bind(wx.EVT_BUTTON, lambda event, key=key: self.browse(key))
-            location.Bind(
-                wx.EVT_CHOICE, lambda event, key=key: self.update_location(key)
-            )
-            self.endpoint_controls[key] = list(body.GetChildren())[before:]
+        )
         for key, caption, value in (
             (
                 "includes",
@@ -164,56 +177,48 @@ class TransferForm(wx.Dialog):
             (
                 "bandwidth",
                 _("Bandwidth limit (bytes/second; 0 is unlimited)"),
-                limit_value("bandwidth"),
+                str(limit_value("bandwidth")),
             ),
             (
                 "transfers",
                 _("Concurrent file transfers (positive integer)"),
-                limit_value("transfers"),
+                str(limit_value("transfers")),
             ),
             (
                 "checkers",
                 _("Concurrent checks (positive integer)"),
-                limit_value("checkers"),
-            ),
-            (
-                "max_delete",
-                _(
-                    "Maximum destination deletions per sync (-1 is unlimited; 0 blocks deletions)"
-                ),
-                limit_value("max_delete"),
+                str(limit_value("checkers")),
             ),
         ):
-            text(key, caption, value, key in {"includes", "excludes"})
-            if key == "max_delete":
-                self.deletion_controls = list(body.GetChildren())[-2:]
+            text(
+                key,
+                caption,
+                value,
+                multiline=key in {"includes", "excludes"},
+                parent=self.advanced_settings,
+            )
         self.bisync_options = BisyncOptionsPanel(
-            body, _, profile.bisync if profile else BisyncOptions(), defaults.bisync
+            self.advanced_settings,
+            _,
+            profile.bisync if profile else BisyncOptions(),
+            defaults.bisync,
         )
-        layout.Add(self.bisync_options, 0, wx.EXPAND | wx.ALL, 8)
+        settings.Add(self.bisync_options, 0, wx.EXPAND | wx.ALL, 8)
         self.checksum = wx.CheckBox(
-            body,
+            self.advanced_settings,
             label=_("Compare with &checksums where supported (otherwise size only)"),
         )
         self.checksum.SetValue(profile.checksum if profile else defaults.checksum)
-        layout.Add(self.checksum, 0, wx.ALL, 10)
+        settings.Add(self.checksum, 0, wx.ALL, 10)
         defaults_notice = wx.StaticText(
-            body,
+            self.advanced_settings,
             label=_(
                 "New profiles start with defaults read from the selected rclone installation. Saved profiles keep their values."
             ),
         )
         defaults_notice.Wrap(self.FromDIP(520))
-        layout.Add(defaults_notice, 0, wx.EXPAND | wx.ALL, 10)
-        notice = wx.StaticText(
-            body,
-            label=_(
-                "Directories transfer their contents. Remote directories are relative to the selected remote: /test means test, and / means its root. Backups must use a separate directory on the destination filesystem. Rclone verifies supported checksums after copying; providers differ. Every start requires a preview and confirmation."
-            ),
-        )
-        notice.Wrap(self.FromDIP(580))
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, 10)
-        body.SetSizer(layout)
+        settings.Add(defaults_notice, 0, wx.EXPAND | wx.ALL, 10)
+        self.advanced_settings.Hide()
         body.SetupScrolling(scroll_x=False)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(body, 1, wx.EXPAND)
@@ -226,83 +231,77 @@ class TransferForm(wx.Dialog):
         self.Bind(wx.EVT_CLOSE, self.close)
         self.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.kind.Bind(wx.EVT_CHOICE, self.update_kind)
+        self.advanced.Bind(wx.EVT_CHECKBOX, self.update_advanced)
         self.update_kind()
         self.CentreOnParent()
         self.fields["name"].SetFocus()
 
-    def update_kind(self, event=None) -> None:
-        bisync = list(TransferKind)[self.kind.GetSelection()] == TransferKind.BISYNC
+    def operation(self) -> TransferKind:
+        return list(TransferKind)[self.kind.GetSelection()]
+
+    def update_kind(self, event: wx.CommandEvent | None = None) -> None:
+        _ = self._
+        bisync = self.operation() == TransferKind.BISYNC
+        sync = self.operation() == TransferKind.SYNC
+        self.bisync_notice.Show(bisync)
         self.bisync_options.Show(bisync)
-        for control in self.endpoint_controls["source_backup"]:
-            control.Show(bisync)
-        if bisync:
-            self.update_location("source_backup")
-        for control in self.deletion_controls:
-            control.Show(not bisync)
-        body = self.kind.GetParent()
-        body.Layout()
-        body.FitInside()
+        self.endpoints["source_backup"].show(bisync)
+        self.deletion_label.Show(sync)
+        self.fields["max_delete"].Show(sync)
+        backup = self.endpoints["backup"]
+        backup.label.SetLabel(
+            _("Path2 &backup location (Bisync)")
+            if bisync
+            else _("Destination &backup location")
+        )
+        backup.path_label.SetLabel(
+            _("Path2 backup director&y (empty disables version backups)")
+            if bisync
+            else _("Backup director&y (empty disables version backups)")
+        )
+        backup.path_label.Wrap(self.FromDIP(520))
+        backup.button.SetLabel(
+            _("Choose Path2 backup folder...")
+            if bisync
+            else _("Choose backup folder...")
+        )
+        self.backup_notice.SetLabel(
+            _("Use separate directories for Path1 and Path2 version backups.")
+            if bisync
+            else _("Use a separate backup directory on the destination filesystem.")
+        )
+        self.backup_notice.Wrap(self.FromDIP(520))
+        self.update_advanced()
 
-    def update_location(self, key: str) -> None:
-        """Offer the native directory picker only for local endpoints."""
-        button = self.browse_buttons[key]
-        button.Show(self.locations[key].GetSelection() == 0)
-        body = button.GetParent()
-        body.Layout()
-        body.FitInside()
-
-    def browse(self, key: str) -> None:
-        if self.locations[key].GetSelection() != 0:
-            return
-        dialog = wx.DirDialog(self, self._("Choose a local directory"))
-        try:
-            if dialog.ShowModal() == wx.ID_OK:
-                self.locations[key].SetSelection(0)
-                self.fields[key].ChangeValue(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-            self.fields[key].SetFocus()
+    def update_advanced(self, event: wx.CommandEvent | None = None) -> None:
+        self.advanced_settings.Show(self.advanced.GetValue())
+        self.advanced_settings.InvalidateBestSize()
+        self.body.Layout()
+        self.advanced_settings.Layout()
+        self.body.FitInside()
 
     def collect(self) -> TransferProfile:
-        def endpoint(key: str) -> Endpoint:
-            location = self.locations[key]
-            index = location.GetSelection()
-            if not 0 <= index <= len(self.remotes):
-                raise TransferInputError(
-                    self._(
-                        "The saved remote is unavailable. Choose an available remote or a local folder."
-                    ),
-                    location,
-                )
-            path = self.fields[key].GetValue()
-            # The editor accepts /folder and / as remote-relative notation.
-            # Keep the domain/persisted representation relative and reject //.
-            if index > 0:
-                path = path.removeprefix("/")
+        def limit(key: str, minimum: int) -> int:
+            control = self.fields[key]
             try:
-                return Endpoint(
-                    path, self.remotes[index - 1].remote_id if index > 0 else ""
-                )
-            except ValueError, IndexError:
-                raise TransferInputError(
-                    self._(
-                        "Review this directory. Local directories must be absolute and below the drive root. Remote directories use forward slashes; / means the selected remote's root. Parent traversal and inline remote names are not allowed."
-                    ),
-                    self.fields[key],
-                ) from None
-
-        limits = []
-        for key in ("bandwidth", "transfers", "checkers", "max_delete"):
-            try:
-                limits.append(int(self.fields[key].GetValue()))
+                value = int(control.GetValue())
             except ValueError:
-                raise TransferInputError(
-                    self._("Enter a whole number within the range shown in the label."),
-                    self.fields[key],
-                ) from None
-        source, destination = endpoint("source"), endpoint("destination")
-        kind = list(TransferKind)[self.kind.GetSelection()]
-        backup = endpoint("backup") if self.fields["backup"].GetValue() else None
+                value = None
+            if value is not None and minimum <= value <= 2**63 - 1:
+                return value
+            raise TransferInputError(
+                self._("Enter a whole number within the range shown in the label."),
+                control,
+            )
+
+        source = self.endpoints["source"].collect()
+        destination = self.endpoints["destination"].collect()
+        kind = self.operation()
+        backup = (
+            self.endpoints["backup"].collect()
+            if self.fields["backup"].GetValue()
+            else None
+        )
         if (
             backup
             and kind != TransferKind.BISYNC
@@ -310,11 +309,11 @@ class TransferForm(wx.Dialog):
         ):
             raise TransferInputError(
                 self._("The backup must use the same location as the destination."),
-                self.locations["backup"],
+                self.endpoints["backup"].location,
             )
 
         source_backup = (
-            endpoint("source_backup")
+            self.endpoints["source_backup"].collect()
             if kind == TransferKind.BISYNC and self.fields["source_backup"].GetValue()
             else None
         )
@@ -343,7 +342,12 @@ class TransferForm(wx.Dialog):
             kind,
             tuple(self.fields["includes"].GetValue().splitlines()),
             tuple(self.fields["excludes"].GetValue().splitlines()),
-            *limits,
+            limit("bandwidth", 0),
+            limit("transfers", 1),
+            limit("checkers", 1),
+            limit("max_delete", -1)
+            if kind == TransferKind.SYNC
+            else self.inactive_max_delete,
             self.checksum.GetValue(),
             backup,
             bisync,
@@ -375,6 +379,9 @@ class TransferForm(wx.Dialog):
                 if isinstance(exc, TransferInputError)
                 else self.fields["name"]
             )
+            if self.advanced_settings.IsDescendant(control):
+                self.advanced.SetValue(True)
+                self.update_advanced()
             control.SetFocus()
             return
         if self.submit is not None:
@@ -388,9 +395,10 @@ class TransferForm(wx.Dialog):
         self.pending = pending
         for control in (
             *self.fields.values(),
-            *self.locations.values(),
-            *self.browse_buttons.values(),
+            *(endpoint.location for endpoint in self.endpoints.values()),
+            *(endpoint.button for endpoint in self.endpoints.values()),
             self.kind,
+            self.advanced,
             self.checksum,
             self.bisync_options,
             self.FindWindowById(wx.ID_OK, self),

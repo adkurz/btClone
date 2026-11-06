@@ -26,7 +26,8 @@ from btclone.infrastructure.localization import Translation
 from btclone.ui.bisync_options import BisyncOptionsPanel, choose_resync
 from btclone.ui.bisync_text import access_check_notice
 from btclone.ui.transfer_controller import TransferController
-from btclone.ui.transfer_form import TransferForm, TransferInputError
+from btclone.ui.transfer_endpoint import TransferInputError
+from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
 from btclone.ui.transfers_panel import TransfersPanel
 
@@ -101,6 +102,11 @@ def test_native_bisync_form_defaults_options_and_report(
         assert form.kind.GetStringSelection() == _(
             "Bisync (bidirectional synchronization)"
         )
+        assert form.bisync_notice.IsShownOnScreen()
+        assert not form.bisync_options.IsShownOnScreen()
+        form.advanced.SetValue(True)
+        form.update_advanced()
+        assert form.bisync_options.IsShownOnScreen()
         assert form.bisync_options.IsShown()
         assert form.bisync_options.access_notice.IsShown()
         assert " ".join(
@@ -134,7 +140,10 @@ def test_native_bisync_form_defaults_options_and_report(
         form.update_kind()
         assert not form.bisync_options.IsShown()
         assert not form.fields["source_backup"].IsShown()
-        assert form.fields["max_delete"].IsShown()
+        assert not form.fields["max_delete"].IsShown()
+        form.kind.SetSelection(list(TransferKind).index(TransferKind.SYNC))
+        form.update_kind()
+        assert form.fields["max_delete"].IsShownOnScreen()
     finally:
         form.Destroy()
     r = run(profile=p, state=TransferState.REVIEW)

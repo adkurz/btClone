@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-07 — Simplify mount and transfer profile editors
+
+- Keep mount targets and VFS presets visible. Expand advanced settings for
+  cache tuning, login mounting and recovery. Choosing Custom opens the section.
+- Lead with the transfer operation and directories. Group filters, performance,
+  checksums and backups in advanced settings. Show Sync's deletion limit only
+  for Sync, and show both backup sides for Bisync.
+- Preserve collapsed drafts, skip the inactive Sync limit when saving another
+  transfer operation, and reveal advanced inputs that need correction. New
+  controls and guidance are available in English and German.
+- All 2,555 quick tests and 106 selected native and integration cases passed
+  across the main run and focused reruns. The reruns verified the corrected
+  English mnemonic and passed the intermittent Windows focus checks.
+  Evidence is in `target/checks/f334f2ac987c4894bf1566b946d850ff/`,
+  `target/profile-editors-recheck-de765ffb414b48759043f1fb2c7edc19/`,
+  and `target/profile-editors-forms-d5d170bb1e7f45eb804ad6e37f11ded1/`.
+
 ## 2026-11-07 — Open configuration recovery from the affected view
 
 - Show the configuration state in Remotes independently of connection tests.

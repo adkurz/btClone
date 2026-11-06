@@ -49,6 +49,9 @@ def test_native_window_and_menu_mnemonics(app, language):
             preferences.notebook.SetSelection(i)
             assert_unique_mnemonics(control_labels(preferences))
         assert_unique_mnemonics(control_labels(mount))
+        mount.advanced.SetValue(True)
+        mount.update_advanced()
+        assert_unique_mnemonics(control_labels(mount))
         menu_bar = frame.GetMenuBar()
         headings = [menu_bar.GetMenuLabel(i) for i in range(menu_bar.GetMenuCount())]
         assert_unique_mnemonics(headings)

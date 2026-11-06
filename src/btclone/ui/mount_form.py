@@ -1,6 +1,7 @@
 """Native labelled mount profile editor; every setting changes launch options."""
 
 from dataclasses import asdict
+from pathlib import Path
 from uuid import uuid4
 
 import wx
@@ -39,18 +40,20 @@ class MountForm(wx.Dialog):
         self.result: MountProfile | None = None
         self.SetSize(self.FromDIP((620, 680)))
         self.SetMinSize(self.FromDIP((560, 420)))
-        body = scrolled.ScrolledPanel(self)
+        self.body = body = scrolled.ScrolledPanel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
         self.fields: dict[str, wx.TextCtrl] = {}
 
-        def text(key: str, caption: str, value: str) -> wx.TextCtrl:
-            layout.Add(
-                wx.StaticText(body, label=caption), 0, wx.TOP | wx.LEFT | wx.RIGHT, 10
+        def text(
+            key: str, caption: str, value: str, *, parent: wx.Window = body
+        ) -> None:
+            section = parent.GetSizer() if parent is not body else layout
+            section.Add(
+                wx.StaticText(parent, label=caption), 0, wx.TOP | wx.LEFT | wx.RIGHT, 10
             )
-            control = wx.TextCtrl(body, value=value)
-            layout.Add(control, 0, wx.EXPAND | wx.ALL, 10)
+            control = wx.TextCtrl(parent, value=value)
+            section.Add(control, 0, wx.EXPAND | wx.ALL, 10)
             self.fields[key] = control
-            return control
 
         text(
             "name",
@@ -117,38 +120,6 @@ class MountForm(wx.Dialog):
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
         layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
-        self.automount = wx.CheckBox(
-            body, label=_("Mount &automatically when btClone starts with Windows")
-        )
-        self.automount.SetValue(profile.automount if profile else False)
-        layout.Add(self.automount, 0, wx.ALL, 10)
-        layout.Add(
-            wx.StaticText(
-                body,
-                label=_(
-                    "Enable login startup in Preferences as well. Only this configuration's selected profiles start; interrupted mounts require review."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.ALL,
-            10,
-        )
-        self.automatic_recovery = wx.CheckBox(body, label=_("Automatic reco&very"))
-        self.automatic_recovery.SetValue(
-            profile.automatic_recovery if profile else False
-        )
-        layout.Add(self.automatic_recovery, 0, wx.ALL, 10)
-        layout.Add(
-            wx.StaticText(
-                body,
-                label=_(
-                    "Save automatic recovery for this profile. Each regular mount or confirmed resume allows up to five recovery attempts with increasing delays. Retained writes may overwrite newer cloud changes. After an application restart, interrupted mounts still require review; this setting does not mount profiles at startup."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.ALL,
-            10,
-        )
         layout.Add(wx.StaticText(body, label=_("VFS pre&set")), 0, wx.ALL, 10)
         self.preset = wx.Choice(
             body,
@@ -160,21 +131,30 @@ class MountForm(wx.Dialog):
             ],
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
-        layout.Add(wx.StaticText(body, label=_("VFS cac&he mode")), 0, wx.ALL, 10)
+        self.advanced = wx.CheckBox(body, label=_("Show advanc&ed settings"))
+        layout.Add(self.advanced, 0, wx.ALL, 10)
+        self.advanced_settings = advanced = wx.Panel(body)
+        settings = wx.BoxSizer(wx.VERTICAL)
+        advanced.SetSizer(settings)
+        layout.Add(advanced, 0, wx.EXPAND)
+        settings.Add(wx.StaticText(advanced, label=_("VFS cac&he mode")), 0, wx.ALL, 10)
         cache_labels = {
             CacheMode.OFF: _("Off"),
             CacheMode.MINIMAL: _("Minimal"),
             CacheMode.WRITES: _("Writes only"),
             CacheMode.FULL: _("Full"),
         }
-        self.cache_mode = wx.Choice(body, choices=[cache_labels[m] for m in CacheMode])
-        layout.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
-        self.read_only = wx.CheckBox(body, label=_("Read-onl&y filesystem"))
-        layout.Add(self.read_only, 0, wx.ALL, 10)
+        self.cache_mode = wx.Choice(
+            advanced, choices=[cache_labels[m] for m in CacheMode]
+        )
+        settings.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
+        self.read_only = wx.CheckBox(advanced, label=_("Read-onl&y filesystem"))
+        settings.Add(self.read_only, 0, wx.ALL, 10)
         text(
             "cache_root",
             _("Private cache d&irectory (empty for application default)"),
             profile.cache_root if profile else "",
+            parent=advanced,
         )
         for key, caption in (
             ("max_size_mib", _("Cache maximum size (MiB)")),
@@ -187,7 +167,39 @@ class MountForm(wx.Dialog):
             ("buffer_mib", _("Buffer per open file (MiB; maximum 1024)")),
             ("read_ahead_mib", _("Read ahead (MiB; full cache only)")),
         ):
-            text(key, caption, "")
+            text(key, caption, "", parent=advanced)
+        self.automount = wx.CheckBox(
+            advanced, label=_("Mount &automatically when btClone starts with Windows")
+        )
+        self.automount.SetValue(profile.automount if profile else False)
+        settings.Add(self.automount, 0, wx.ALL, 10)
+        settings.Add(
+            wx.StaticText(
+                advanced,
+                label=_(
+                    "Enable login startup in Preferences as well. Only this configuration's selected profiles start; interrupted mounts require review."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
+        self.automatic_recovery = wx.CheckBox(advanced, label=_("Automatic reco&very"))
+        self.automatic_recovery.SetValue(
+            profile.automatic_recovery if profile else False
+        )
+        settings.Add(self.automatic_recovery, 0, wx.ALL, 10)
+        settings.Add(
+            wx.StaticText(
+                advanced,
+                label=_(
+                    "Save automatic recovery for this profile. Each regular mount or confirmed resume allows up to five recovery attempts with increasing delays. Retained writes may overwrite newer cloud changes. After an application restart, interrupted mounts still require review; this setting does not mount profiles at startup."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
         self.apply_vfs(profile.vfs if profile else PRESETS["general"])
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
         for key in asdict(VfsSettings()):
@@ -210,17 +222,24 @@ class MountForm(wx.Dialog):
             10,
         )
         body.SetSizer(layout)
-        for child in body.GetChildren():
+        for child in (*body.GetChildren(), *advanced.GetChildren()):
             if isinstance(child, wx.StaticText):
                 child.Wrap(self.FromDIP(520))
+        advanced.Hide()
         body.SetupScrolling(scroll_x=False)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(body, 1, wx.EXPAND)
         outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(outer)
         self.target_changed()
+        self.advanced.Bind(wx.EVT_CHECKBOX, self.update_advanced)
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
         self.fields["name"].SetFocus()
+
+    def update_advanced(self, event: wx.CommandEvent | None = None) -> None:
+        self.advanced_settings.Show(self.advanced.GetValue())
+        self.body.Layout()
+        self.body.FitInside()
 
     def target_changed(self, event: wx.Event | None = None) -> None:
         kind = self.target_type.GetSelection()
@@ -277,6 +296,23 @@ class MountForm(wx.Dialog):
         index = self.preset.GetSelection()
         if 0 <= index < len(PRESETS):
             self.apply_vfs(tuple(PRESETS.values())[index])
+        elif index == len(PRESETS):
+            self.advanced.SetValue(True)
+            self.update_advanced()
+
+    def input_error(self, message: str, control: wx.Window) -> None:
+        show_error(
+            self,
+            self._("Invalid mount profile"),
+            message,
+            self._("Safe diagnostic code: %(code)s")
+            % {"code": Issue.MOUNT_INPUT.value},
+            self._("Details"),
+        )
+        if control.GetParent() == self.advanced_settings:
+            self.advanced.SetValue(True)
+            self.update_advanced()
+        control.SetFocus()
 
     def save(self, event: wx.Event) -> None:
         remote_index = self.remote.GetSelection()
@@ -305,18 +341,39 @@ class MountForm(wx.Dialog):
                     self,
                 )
                 return
+        values: dict[str, int] = {}
+        for key in asdict(VfsSettings()):
+            if key not in self.fields:
+                continue
+            control = self.fields[key]
+            try:
+                values[key] = int(control.GetValue())
+            except ValueError:
+                self.input_error(
+                    self._("Enter a whole number for this setting."), control
+                )
+                return
         try:
-            remote = self.remotes[remote_index]
-            values = {
-                key: int(self.fields[key].GetValue())
-                for key in asdict(VfsSettings())
-                if key not in {"cache_mode", "read_only"}
-            }
             settings = VfsSettings(
                 cache_mode=list(CacheMode)[self.cache_mode.GetSelection()],
                 read_only=self.read_only.GetValue(),
                 **values,
             )
+        except OperationError:
+            self.input_error(
+                self._("Review the numeric VFS settings and cache mode."),
+                self.cache_mode,
+            )
+            return
+        cache_root = self.fields["cache_root"].GetValue()
+        if cache_root and not Path(cache_root).is_absolute():
+            self.input_error(
+                self._("Enter an absolute cache directory or leave it empty."),
+                self.fields["cache_root"],
+            )
+            return
+        try:
+            remote = self.remotes[remote_index]
             target = "auto" if kind == 0 else self.fields["target"].GetValue().strip()
             if kind == 1:
                 target = self.drive.value()
@@ -328,7 +385,7 @@ class MountForm(wx.Dialog):
                 self.fields["subpath"].GetValue(),
                 target,
                 list(MountMode)[self.mode.GetSelection()],
-                self.fields["cache_root"].GetValue(),
+                cache_root,
                 settings,
                 automatic_recovery=self.automatic_recovery.GetValue(),
                 automount=self.automount.GetValue(),
@@ -336,7 +393,7 @@ class MountForm(wx.Dialog):
         except ValueError, IndexError, OperationError:
             wx.MessageBox(
                 self._(
-                    "Review the profile, target and numeric VFS settings. Folder targets require fixed disk mode. Values must be nonnegative integers; cache cleanup must be at least one second."
+                    "Review the profile name and mount target. Folder targets require fixed disk mode."
                 ),
                 self._("Invalid mount profile"),
                 wx.OK | wx.ICON_ERROR,

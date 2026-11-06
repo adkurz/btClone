@@ -217,6 +217,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.
 - Support `off`, `minimal`, `writes`, and `full` VFS cache modes; cache directory, maximum size, maximum age, minimum disk-free reserve, cache polling, write-back delay, directory cache time, poll interval, buffer and advanced options.
 - Offer sensible, tested presets (`Conservative`, `General purpose`, `Read-only`, `Custom`); never silently override the user's choices.
+- Keep the profile name, remote, target, mount mode and VFS preset in the main form. Put detailed cache, login and recovery settings behind a native advanced-settings control. Choosing Custom opens that section. Collapsing it preserves the draft.
 - Maintain a unique per-mount cache hierarchy; never run two overlapping writable mounts with the same VFS cache path.
 - Start at user login, selectively auto-mount profiles, and recover from process failures/network interruptions with capped exponential backoff and no restart storm.
 - Detect readiness and distinguish `Starting`, `Mounted`, `Degraded`, `Recovering`, `Stopping`, `Stopped`, `Failed`, and `Needs user action`; a running PID alone is not proof of a healthy mount.
@@ -240,6 +241,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Mandatory preview / `--dry-run` option with deletion summary before destructive sync or move; conservative defaults and explicit confirmation.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
+- Show the operation, source and destination first. Keep filters, performance, checksum and version backup settings in a collapsible advanced section. Show the file-count deletion limit only for one-way Sync. For Bisync, identify both backup sides and keep the initialization guidance visible while its detailed settings are collapsed. Operation switches retain in-dialog drafts and validate only the inputs applicable to the selected operation.
 - Clear cache visibility: cache usage, current upload queue, failed writes, pending transfers, safe refresh/forget, and diagnostic actions via supported RC/VFS methods.
 - Backend capability detection and adaptation for polling, modtime, hashes, server-side operations, and storage capacity; show unknown rather than make unsupported assertions.
 - Read-only dependency revalidation and explicit selection of an existing compatible rclone. All external installations remain with their owner.

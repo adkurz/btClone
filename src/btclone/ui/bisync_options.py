@@ -26,14 +26,6 @@ class BisyncOptionsPanel(wx.Panel):
         self.original = options
         self.defaults = defaults
         layout = wx.BoxSizer(wx.VERTICAL)
-        notice = wx.StaticText(
-            self,
-            label=_(
-                "Bisync changes both directories. Source is Path1; destination is Path2. Empty options use rclone defaults. Use Initialize / resync separately for the first run or recovery; schedules never initialize automatically."
-            ),
-        )
-        notice.Wrap(self.FromDIP(520))
-        layout.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         for key, caption, values, labels in (
             (
                 "conflict_resolve",

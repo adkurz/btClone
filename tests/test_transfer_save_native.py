@@ -290,7 +290,7 @@ def test_native_remote_slash_paths_save_without_backup(native_mount):
             ("destination", "Rattenschlüssel", "/"),
         ):
             index = next(i + 1 for i, row in enumerate(rows) if row.name == name)
-            dialog.locations[key].SetSelection(index)
+            dialog.endpoints[key].location.SetSelection(index)
             dialog.fields[key].ChangeValue(path)
         assert dialog.fields["backup"].GetValue() == ""
         expected = dialog.collect()

@@ -25,8 +25,6 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
     translation = Translation(language)
     form = MountForm(None, translation, (remote,), selected=remote)
     try:
-        body = form.fields["name"].GetParent()
-        children = list(body.GetChildren())
         for control in (
             *form.fields.values(),
             form.remote,
@@ -35,7 +33,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
             form.preset,
             form.cache_mode,
         ):
-            label = children[children.index(control) - 1]
+            label = control.GetPrevSibling()
             assert isinstance(label, wx.StaticText) and label.GetLabel()
         assert not form.automatic_recovery.GetValue()
         assert form.automatic_recovery.GetLabel() == translation.gettext(
@@ -62,6 +60,9 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         # Retain the actual modal lifecycle and first meaningful control focus.
         form.Show()
         app.Yield()
+        assert form.preset.IsShownOnScreen()
+        assert not form.cache_mode.IsShownOnScreen()
+        assert not form.automount.IsShownOnScreen()
         assert wx.Window.FindFocus() == form.fields["name"], pformat(
             focus_state(form.fields["name"])
         )
@@ -72,6 +73,50 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
         assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_mount_advanced_settings_preserve_draft_and_reveal_invalid_field(
+    app, monkeypatch
+):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    form = MountForm(None, Translation(Language.ENGLISH), (remote,), selected=remote)
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)
+    )
+    try:
+        form.Show()
+        app.Yield()
+        form.advanced.SetFocus()
+        form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
+        assert wx.Window.FindFocus() == form.FindWindowById(wx.ID_OK)
+
+        form.preset.SetSelection(len(PRESETS))
+        form.choose_preset(wx.CommandEvent())
+        field = form.fields["buffer_mib"]
+        assert form.advanced.GetValue() and field.IsShownOnScreen()
+        form.advanced.SetFocus()
+        form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
+        assert wx.Window.FindFocus() == form.cache_mode
+        field.SetValue("invalid")
+        form.advanced.SetValue(False)
+        form.update_advanced()
+        assert not field.IsShownOnScreen()
+
+        form.save(wx.CommandEvent())
+        assert form.result is None and len(errors) == 1
+        assert field.IsShownOnScreen() and wx.Window.FindFocus() == field
+        assert field.GetValue() == "invalid"
+        field.SetValue("42")
+        form.advanced.SetValue(False)
+        form.update_advanced()
+        wx.CallAfter(form.save, wx.CommandEvent())
+        assert form.ShowModal() == wx.ID_OK
+        assert form.result.vfs.buffer_mib == 42
     finally:
         form.Destroy()
         app.Yield()

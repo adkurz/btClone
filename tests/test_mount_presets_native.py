@@ -178,7 +178,9 @@ def test_custom_profile_save_and_invalid_edit_cancel(
         assert saved == profile
         form = MountForm(None, translation, (remote,), saved)
         errors = []
-        monkeypatch.setattr(wx, "MessageBox", lambda *args: errors.append(args))
+        monkeypatch.setattr(
+            "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)
+        )
         try:
             assert form.preset.GetSelection() == 3
             assert_settings(form, settings)

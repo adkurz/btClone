@@ -6,7 +6,9 @@ import pytest
 import wx
 
 from btclone.domain.models import Language
+from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.localization import Translation
+from btclone.ui.transfer_endpoint import TransferInputError
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfers_panel import profile_text
 
@@ -59,7 +61,7 @@ def test_native_transfer_rclone_defaults_and_saved_values(
     parent = wx.Frame(None)
     parent.Show()
     defaults = replace(rclone_defaults, transfers=transfers, checkers=checkers)
-    p = profile()
+    p = replace(profile(), kind=TransferKind.SYNC)
     if explicit:
         # Values saved by earlier versions remain explicit, including 0 and -1.
         p = replace(p, transfers=2, checkers=4, bandwidth=0, max_delete=-1)
@@ -100,6 +102,48 @@ def test_native_transfer_rclone_defaults_and_saved_values(
     finally:
         dialog.Destroy()
         parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+def test_transfer_operation_switch_preserves_but_ignores_inactive_deletion_draft(
+    rclone_defaults,
+):
+    from test_transfers import profile
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    saved = replace(profile(), kind=TransferKind.SYNC, max_delete=5)
+    dialog = TransferForm(
+        None,
+        Translation(Language.ENGLISH),
+        saved.config_id,
+        (),
+        saved,
+        defaults=rclone_defaults,
+    )
+    try:
+        dialog.Show()
+        app.Yield()
+        field = dialog.fields["max_delete"]
+        assert field.IsShownOnScreen()
+        field.ChangeValue("invalid")
+        for kind in (TransferKind.COPY, TransferKind.MOVE, TransferKind.BISYNC):
+            dialog.kind.SetSelection(list(TransferKind).index(kind))
+            dialog.update_kind()
+            assert not field.IsShownOnScreen()
+            assert dialog.collect().max_delete == saved.max_delete
+        dialog.kind.SetSelection(list(TransferKind).index(TransferKind.SYNC))
+        dialog.update_kind()
+        assert field.IsShownOnScreen() and field.GetValue() == "invalid"
+        with pytest.raises(TransferInputError) as error:
+            dialog.collect()
+        assert error.value.control == field
+        field.ChangeValue("0")
+        assert dialog.collect().max_delete == 0
+    finally:
+        dialog.Destroy()
         app.Yield()
         app.Destroy()
 
@@ -152,13 +196,26 @@ def test_native_transfer_folder_picker_tracks_location(
         app.Yield()
         if saved_remote:
             assert dialog.collect() == p
+        assert not dialog.fields["includes"].IsShownOnScreen()
+        dialog.fields["destination"].SetFocus()
+        dialog.fields["destination"].Navigate(wx.NavigationKeyEvent.IsForward)
+        app.Yield()
+        expected = (
+            dialog.advanced if saved_remote else dialog.endpoints["destination"].button
+        )
+        assert wx.Window.FindFocus() == expected
+        dialog.advanced.SetValue(True)
+        event = wx.CommandEvent(wx.wxEVT_CHECKBOX, dialog.advanced.GetId())
+        event.SetEventObject(dialog.advanced)
+        dialog.advanced.GetEventHandler().ProcessEvent(event)
+        assert dialog.fields["includes"].IsShownOnScreen()
         for key, following in (
-            ("source", dialog.locations["destination"]),
-            ("destination", dialog.locations["backup"]),
+            ("source", dialog.endpoints["destination"].location),
+            ("destination", dialog.advanced),
             ("backup", dialog.fields["includes"]),
         ):
-            button = dialog.browse_buttons[key]
-            location = dialog.locations[key]
+            button = dialog.endpoints[key].button
+            location = dialog.endpoints[key].location
             field = dialog.fields[key]
             assert button.IsShown() is not saved_remote
             field.ChangeValue(f"{key}/retained")
@@ -173,7 +230,7 @@ def test_native_transfer_folder_picker_tracks_location(
                 assert wx.Window.FindFocus() == location
                 assert field.GetValue() == f"{key}/retained"
                 if index:
-                    dialog.browse(key)
+                    dialog.endpoints[key].browse()
                     assert location.GetSelection() == index
                 field.SetFocus()
                 field.Navigate(wx.NavigationKeyEvent.IsForward)
@@ -181,7 +238,7 @@ def test_native_transfer_folder_picker_tracks_location(
                 assert wx.Window.FindFocus() == (button if index == 0 else following)
         dialog.fields["name"].ChangeValue("retained profile")
         for key in ("source", "destination", "backup"):
-            dialog.locations[key].SetSelection(2)
+            dialog.endpoints[key].location.SetSelection(2)
         collected = dialog.collect()
         for key in ("source", "destination", "backup"):
             assert getattr(collected, key) == Endpoint(
@@ -230,9 +287,11 @@ def test_native_transfer_local_picker_result_and_focus(
     try:
         dialog.Show()
         app.Yield()
+        dialog.advanced.SetValue(True)
+        dialog.update_advanced()
         for key in ("source", "destination", "backup"):
             original = dialog.fields[key].GetValue()
-            button = dialog.browse_buttons[key]
+            button = dialog.endpoints[key].button
             assert button.IsShown()
             event = wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId())
             event.SetEventObject(button)
@@ -241,7 +300,7 @@ def test_native_transfer_local_picker_result_and_focus(
             assert dialog.fields[key].GetValue() == (
                 "C:\\chosen" if accept else original
             )
-            assert dialog.locations[key].GetSelection() == 0
+            assert dialog.endpoints[key].location.GetSelection() == 0
             assert wx.Window.FindFocus() == dialog.fields[key]
         assert len(destroyed) == 3
     finally:
@@ -289,8 +348,8 @@ def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
         dialog.Show()
         app.Yield()
         dialog.fields["name"].ChangeValue("retained draft")
-        dialog.locations["source"].SetSelection(1)
-        dialog.locations["destination"].SetSelection(2)
+        dialog.endpoints["source"].location.SetSelection(1)
+        dialog.endpoints["destination"].location.SetSelection(2)
         dialog.fields["destination"].ChangeValue("/")
         for invalid in ("/../secret", "//absolute", "a:b", "a\\b", "x\nsecret"):
             dialog.fields["source"].ChangeValue(invalid)
@@ -302,10 +361,11 @@ def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
             assert invalid not in errors[-1]
         dialog.fields["source"].ChangeValue("/test")
         dialog.fields["backup"].ChangeValue("/versions")
-        dialog.locations["backup"].SetSelection(1)
+        dialog.endpoints["backup"].location.SetSelection(1)
         dialog.save()
         app.Yield()
-        assert wx.Window.FindFocus() == dialog.locations["backup"]
+        assert dialog.advanced.GetValue() and dialog.advanced_settings.IsShownOnScreen()
+        assert wx.Window.FindFocus() == dialog.endpoints["backup"].location
         assert errors[-1] == dialog._(
             "The backup must use the same location as the destination."
         )
@@ -361,11 +421,11 @@ def test_transfer_editor_requires_explicit_replacement_for_unavailable_remote(
     try:
         dialog.Show()
         app.Yield()
-        choice = dialog.locations[key]
+        choice = dialog.endpoints[key].location
         assert choice.GetSelection() == 2
         assert choice.GetStringSelection() == dialog._("(Remote unavailable)")
         assert dialog.fields[key].GetValue() == (saved_path or "/")
-        assert not dialog.browse_buttons[key].IsShown()
+        assert not dialog.endpoints[key].button.IsShown()
         dialog.fields["name"].ChangeValue("renamed transfer")
         dialog.save()
         assert len(errors) == 1 and not submitted and not dialog.pending

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 00:05+0100\n"
+"POT-Creation-Date: 2026-11-07 00:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:201 ui/controller.py:733 ui/transfer_form.py:368
+#: main.py:201 ui/controller.py:733 ui/transfer_form.py:372
 msgid "Error"
 msgstr ""
 
@@ -28,155 +28,149 @@ msgid ""
 msgstr ""
 
 #: main.py:206 ui/config_location.py:90 ui/controller.py:736
-#: ui/mount_form.py:290 ui/transfer_form.py:371 ui/transfer_history.py:78
+#: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:375
+#: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
 
 #: ui/bisync_options.py:32
-msgid ""
-"Bisync changes both directories. Source is Path1; destination is Path2. "
-"Empty options use rclone defaults. Use Initialize / resync separately for"
-" the first run or recovery; schedules never initialize automatically."
-msgstr ""
-
-#: ui/bisync_options.py:40
 msgid "Conflict winner"
 msgstr ""
 
-#: ui/bisync_options.py:43
+#: ui/bisync_options.py:35
 msgid "Keep both versions"
 msgstr ""
 
-#: ui/bisync_options.py:44 ui/bisync_options.py:172
+#: ui/bisync_options.py:36 ui/bisync_options.py:164
 msgid "Path1"
 msgstr ""
 
-#: ui/bisync_options.py:45 ui/bisync_options.py:173
+#: ui/bisync_options.py:37 ui/bisync_options.py:165
 msgid "Path2"
 msgstr ""
 
-#: ui/bisync_options.py:46 ui/bisync_options.py:174
+#: ui/bisync_options.py:38 ui/bisync_options.py:166
 msgid "Newer"
 msgstr ""
 
-#: ui/bisync_options.py:47 ui/bisync_options.py:175
+#: ui/bisync_options.py:39 ui/bisync_options.py:167
 msgid "Older"
 msgstr ""
 
-#: ui/bisync_options.py:48 ui/bisync_options.py:176
+#: ui/bisync_options.py:40 ui/bisync_options.py:168
 msgid "Larger"
 msgstr ""
 
-#: ui/bisync_options.py:49 ui/bisync_options.py:177
+#: ui/bisync_options.py:41 ui/bisync_options.py:169
 msgid "Smaller"
 msgstr ""
 
-#: ui/bisync_options.py:54
+#: ui/bisync_options.py:46
 msgid "Conflict loser"
 msgstr ""
 
-#: ui/bisync_options.py:56
+#: ui/bisync_options.py:48
 msgid "Rename with number"
 msgstr ""
 
-#: ui/bisync_options.py:56
+#: ui/bisync_options.py:48
 msgid "Rename with path name"
 msgstr ""
 
-#: ui/bisync_options.py:56 ui/hotkey_text.py:33 ui/preview_text.py:20
+#: ui/bisync_options.py:48 ui/hotkey_text.py:33 ui/preview_text.py:20
 msgid "Delete"
 msgstr ""
 
-#: ui/bisync_options.py:60
+#: ui/bisync_options.py:52
 msgid "Final listing check"
 msgstr ""
 
-#: ui/bisync_options.py:62 ui/schedule_dialog.py:21
+#: ui/bisync_options.py:54 ui/schedule_dialog.py:21
 msgid "Enabled"
 msgstr ""
 
-#: ui/bisync_options.py:62 ui/schedule_dialog.py:22 ui/transfer_text.py:85
+#: ui/bisync_options.py:54 ui/schedule_dialog.py:22 ui/transfer_text.py:85
 #: ui/transfer_text.py:106 ui/transfers_panel.py:223
 msgid "Disabled"
 msgstr ""
 
-#: ui/bisync_options.py:62
+#: ui/bisync_options.py:54
 msgid "Check only"
 msgstr ""
 
-#: ui/bisync_options.py:77
+#: ui/bisync_options.py:69
 msgid ""
 "Maximum deletions on either side (percent, 0 to 100; empty uses rclone "
 "default)"
 msgstr ""
 
-#: ui/bisync_options.py:83
+#: ui/bisync_options.py:75
 msgid "Compare (empty uses rclone default; comma-separated size,modtime,checksum)"
 msgstr ""
 
-#: ui/bisync_options.py:86
+#: ui/bisync_options.py:78
 msgid "Conflict suffix (empty uses rclone default)"
 msgstr ""
 
-#: ui/bisync_options.py:87
+#: ui/bisync_options.py:79
 msgid "Access-check filename (empty uses rclone default)"
 msgstr ""
 
-#: ui/bisync_options.py:90
+#: ui/bisync_options.py:82
 msgid "Expire locks after (rclone duration; empty uses rclone default)"
 msgstr ""
 
-#: ui/bisync_options.py:101
+#: ui/bisync_options.py:93
 msgid "Check access using the test file on both sides"
 msgstr ""
 
-#: ui/bisync_options.py:104
+#: ui/bisync_options.py:96
 msgid "Allow later retries after recoverable errors (--resilient)"
 msgstr ""
 
-#: ui/bisync_options.py:106
+#: ui/bisync_options.py:98
 msgid "Recover from interrupted listings (--recover)"
 msgstr ""
 
-#: ui/bisync_options.py:107
+#: ui/bisync_options.py:99
 msgid "Bypass the deletion safety check (--force)"
 msgstr ""
 
-#: ui/bisync_options.py:108
+#: ui/bisync_options.py:100
 msgid "Synchronize empty directories"
 msgstr ""
 
-#: ui/bisync_options.py:109
+#: ui/bisync_options.py:101
 msgid "Remove all empty directories"
 msgstr ""
 
-#: ui/bisync_options.py:110
+#: ui/bisync_options.py:102
 msgid "Retain working files (--no-cleanup)"
 msgstr ""
 
-#: ui/bisync_options.py:111
+#: ui/bisync_options.py:103
 msgid "Ignore checksums in listings"
 msgstr ""
 
-#: ui/bisync_options.py:112
+#: ui/bisync_options.py:104
 msgid "Ignore slow listing checksums"
 msgstr ""
 
-#: ui/bisync_options.py:113
+#: ui/bisync_options.py:105
 msgid "Use slow checksums only while transferring"
 msgstr ""
 
-#: ui/bisync_options.py:116
+#: ui/bisync_options.py:108
 msgid "Download to compute unavailable hashes (may use substantial data)"
 msgstr ""
 
-#: ui/bisync_options.py:155
+#: ui/bisync_options.py:147
 msgid ""
 "Enter a comma-separated list of size,modtime,checksum, or leave the "
 "comparison empty for the rclone default."
 msgstr ""
 
-#: ui/bisync_options.py:167
+#: ui/bisync_options.py:159
 msgid ""
 "Resync rebuilds the comparison baseline and can restore previously "
 "deleted files. Source is Path1; destination is Path2. Choose which "
@@ -184,11 +178,11 @@ msgid ""
 "follow; nothing starts when you cancel."
 msgstr ""
 
-#: ui/bisync_options.py:169
+#: ui/bisync_options.py:161
 msgid "Initialize / resync Bisync"
 msgstr ""
 
-#: ui/bisync_options.py:171 ui/transfer_text.py:62 ui/transfer_text.py:76
+#: ui/bisync_options.py:163 ui/transfer_text.py:62 ui/transfer_text.py:76
 #: ui/transfer_text.py:79 ui/transfer_text.py:105 ui/transfer_text.py:114
 #: ui/transfer_text.py:182
 msgid "rclone default"
@@ -929,7 +923,8 @@ msgstr ""
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:735 ui/mount_form.py:288 ui/transfer_form.py:370
+#: ui/controller.py:735 ui/mount_form.py:308 ui/mount_form.py:324
+#: ui/transfer_form.py:374
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -1290,7 +1285,7 @@ msgstr ""
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:126 ui/mount_form.py:60
+#: ui/frame.py:126 ui/mount_form.py:63
 msgid "&Remote"
 msgstr ""
 
@@ -2140,73 +2135,161 @@ msgid ""
 "when mounting."
 msgstr ""
 
-#: ui/mount_form.py:35
+#: ui/mount_form.py:36
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:57 ui/transfer_form.py:72
+#: ui/mount_form.py:60 ui/transfer_form.py:72
 msgid "Profile &name"
 msgstr ""
 
-#: ui/mount_form.py:72 ui/transfer_form.py:132
+#: ui/mount_form.py:75 ui/transfer_endpoint.py:48
 msgid "(Remote unavailable)"
 msgstr ""
 
-#: ui/mount_form.py:77
+#: ui/mount_form.py:80
 msgid "Remote &directory (empty for root)"
 msgstr ""
 
-#: ui/mount_form.py:80
+#: ui/mount_form.py:83
 msgid "Mount &target type"
 msgstr ""
 
-#: ui/mount_form.py:84
+#: ui/mount_form.py:87
 msgid "Automatic drive letter"
 msgstr ""
 
-#: ui/mount_form.py:85
+#: ui/mount_form.py:88
 msgid "Drive letter"
 msgstr ""
 
-#: ui/mount_form.py:86
+#: ui/mount_form.py:89
 msgid "Folder (must not exist)"
 msgstr ""
 
-#: ui/mount_form.py:97
+#: ui/mount_form.py:100
 msgid "Target &path"
 msgstr ""
 
-#: ui/mount_form.py:113
+#: ui/mount_form.py:116
 msgid "Choose parent &folder..."
 msgstr ""
 
-#: ui/mount_form.py:116
+#: ui/mount_form.py:119
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:117 ui/mounts_panel.py:231
+#: ui/mount_form.py:120 ui/mounts_panel.py:231
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:117 ui/mounts_panel.py:233
+#: ui/mount_form.py:120 ui/mounts_panel.py:233
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:121
-msgid "Mount &automatically when btClone starts with Windows"
+#: ui/mount_form.py:123
+msgid "VFS pre&set"
+msgstr ""
+
+#: ui/mount_form.py:127
+msgid "Conservative"
+msgstr ""
+
+#: ui/mount_form.py:128
+msgid "General purpose"
 msgstr ""
 
 #: ui/mount_form.py:129
+msgid "Read-only"
+msgstr ""
+
+#: ui/mount_form.py:130
+msgid "Custom"
+msgstr ""
+
+#: ui/mount_form.py:134 ui/transfer_form.py:148
+msgid "Show advanc&ed settings"
+msgstr "Erweiterte Einstell&ungen anzeigen"
+
+#: ui/mount_form.py:140
+msgid "VFS cac&he mode"
+msgstr ""
+
+#: ui/mount_form.py:142 ui/mounts_panel.py:236
+msgid "Off"
+msgstr ""
+
+#: ui/mount_form.py:143
+msgid "Minimal"
+msgstr ""
+
+#: ui/mount_form.py:144
+msgid "Writes only"
+msgstr ""
+
+#: ui/mount_form.py:145
+msgid "Full"
+msgstr ""
+
+#: ui/mount_form.py:151
+msgid "Read-onl&y filesystem"
+msgstr ""
+
+#: ui/mount_form.py:155
+msgid "Private cache d&irectory (empty for application default)"
+msgstr ""
+
+#: ui/mount_form.py:160
+msgid "Cache maximum size (MiB)"
+msgstr ""
+
+#: ui/mount_form.py:161
+msgid "Cache maximum age (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:162
+msgid "Minimum free disk space (MiB)"
+msgstr ""
+
+#: ui/mount_form.py:163
+msgid "Cache cleanup interval (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:164
+msgid "Write-back delay (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:165
+msgid "Directory cache duration (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:166
+msgid "Remote polling interval (seconds; 0 disables)"
+msgstr ""
+
+#: ui/mount_form.py:167
+msgid "Buffer per open file (MiB; maximum 1024)"
+msgstr ""
+
+#: ui/mount_form.py:168
+msgid "Read ahead (MiB; full cache only)"
+msgstr ""
+
+#: ui/mount_form.py:172
+msgid "Mount &automatically when btClone starts with Windows"
+msgstr ""
+
+#: ui/mount_form.py:180
 msgid ""
 "Enable login startup in Preferences as well. Only this configuration's "
 "selected profiles start; interrupted mounts require review."
 msgstr ""
 
-#: ui/mount_form.py:136
+#: ui/mount_form.py:187
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:145
+#: ui/mount_form.py:196
 msgid ""
 "Save automatic recovery for this profile. Each regular mount or confirmed"
 " resume allows up to five recovery attempts with increasing delays. "
@@ -2215,120 +2298,48 @@ msgid ""
 "mount profiles at startup."
 msgstr ""
 
-#: ui/mount_form.py:152
-msgid "VFS pre&set"
-msgstr ""
-
-#: ui/mount_form.py:156
-msgid "Conservative"
-msgstr ""
-
-#: ui/mount_form.py:157
-msgid "General purpose"
-msgstr ""
-
-#: ui/mount_form.py:158
-msgid "Read-only"
-msgstr ""
-
-#: ui/mount_form.py:159
-msgid "Custom"
-msgstr ""
-
-#: ui/mount_form.py:163
-msgid "VFS cac&he mode"
-msgstr ""
-
-#: ui/mount_form.py:165 ui/mounts_panel.py:236
-msgid "Off"
-msgstr ""
-
-#: ui/mount_form.py:166
-msgid "Minimal"
-msgstr ""
-
-#: ui/mount_form.py:167
-msgid "Writes only"
-msgstr ""
-
-#: ui/mount_form.py:168
-msgid "Full"
-msgstr ""
-
-#: ui/mount_form.py:172
-msgid "Read-onl&y filesystem"
-msgstr ""
-
-#: ui/mount_form.py:176
-msgid "Private cache d&irectory (empty for application default)"
-msgstr ""
-
-#: ui/mount_form.py:180
-msgid "Cache maximum size (MiB)"
-msgstr ""
-
-#: ui/mount_form.py:181
-msgid "Cache maximum age (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:182
-msgid "Minimum free disk space (MiB)"
-msgstr ""
-
-#: ui/mount_form.py:183
-msgid "Cache cleanup interval (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:184
-msgid "Write-back delay (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:185
-msgid "Directory cache duration (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:186
-msgid "Remote polling interval (seconds; 0 disables)"
-msgstr ""
-
-#: ui/mount_form.py:187
-msgid "Buffer per open file (MiB; maximum 1024)"
-msgstr ""
-
-#: ui/mount_form.py:188
-msgid "Read ahead (MiB; full cache only)"
-msgstr ""
-
-#: ui/mount_form.py:205
+#: ui/mount_form.py:217
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:243
+#: ui/mount_form.py:262
 msgid "Choose the existing parent; append a new folder name in Target path."
 msgstr ""
 
-#: ui/mount_form.py:286 ui/mount_form.py:303 ui/mount_form.py:341
+#: ui/mount_form.py:306 ui/mount_form.py:322 ui/mount_form.py:339
+#: ui/mount_form.py:398
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:287
+#: ui/mount_form.py:323
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:301
+#: ui/mount_form.py:337
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:339
+#: ui/mount_form.py:353
+msgid "Enter a whole number for this setting."
+msgstr ""
+
+#: ui/mount_form.py:364
+msgid "Review the numeric VFS settings and cache mode."
+msgstr ""
+
+#: ui/mount_form.py:371
+msgid "Enter an absolute cache directory or leave it empty."
+msgstr ""
+
+#: ui/mount_form.py:396
 msgid ""
-"Review the profile, target and numeric VFS settings. Folder targets "
-"require fixed disk mode. Values must be nonnegative integers; cache "
-"cleanup must be at least one second."
+"Review the profile name and mount target. Folder targets require fixed "
+"disk mode."
 msgstr ""
 
 #: ui/mount_guidance.py:18
@@ -3755,7 +3766,28 @@ msgid ""
 "result before exiting."
 msgstr ""
 
-#: ui/transfer_form.py:44
+#: ui/transfer_endpoint.py:35
+msgid "Local folder"
+msgstr ""
+
+#: ui/transfer_endpoint.py:84
+msgid "Choose a local directory"
+msgstr ""
+
+#: ui/transfer_endpoint.py:98
+msgid ""
+"The saved remote is unavailable. Choose an available remote or a local "
+"folder."
+msgstr ""
+
+#: ui/transfer_endpoint.py:113
+msgid ""
+"Review this directory. Local directories must be absolute and below the "
+"drive root. Remote directories use forward slashes; / means the selected "
+"remote's root. Parent traversal and inline remote names are not allowed."
+msgstr ""
+
+#: ui/transfer_form.py:37
 msgid "Transfer profile"
 msgstr ""
 
@@ -3779,135 +3811,139 @@ msgstr ""
 msgid "Bisync (bidirectional synchronization)"
 msgstr ""
 
-#: ui/transfer_form.py:93
+#: ui/transfer_form.py:111
 msgid "&Source location"
 msgstr ""
 
-#: ui/transfer_form.py:94
+#: ui/transfer_form.py:112
 msgid "Source &directory"
 msgstr ""
 
-#: ui/transfer_form.py:95
+#: ui/transfer_form.py:113
 msgid "Choose source folder..."
 msgstr ""
 
-#: ui/transfer_form.py:99
+#: ui/transfer_form.py:120
 msgid "Destination &location"
 msgstr ""
 
-#: ui/transfer_form.py:100
+#: ui/transfer_form.py:121
 msgid "Destination d&irectory"
 msgstr ""
 
-#: ui/transfer_form.py:101
+#: ui/transfer_form.py:122
 msgid "Choose destination folder..."
 msgstr ""
 
-#: ui/transfer_form.py:105
-msgid "&Backup location"
+#: ui/transfer_form.py:128
+msgid ""
+"Directories transfer their contents. Remote directories are relative to "
+"the selected remote: /test means test, and / means its root. Manual "
+"starts require a preview and confirmation."
 msgstr ""
 
-#: ui/transfer_form.py:106
-msgid "Backup director&y (empty disables version backups)"
-msgstr ""
-
-#: ui/transfer_form.py:107
-msgid "Choose backup folder..."
-msgstr ""
-
-#: ui/transfer_form.py:111
-msgid "Path1 backup location (Bisync)"
-msgstr ""
-
-#: ui/transfer_form.py:112
-msgid "Path1 backup directory (empty disables version backups)"
-msgstr ""
-
-#: ui/transfer_form.py:113
-msgid "Choose Path1 backup folder..."
-msgstr ""
-
-#: ui/transfer_form.py:120
-msgid "Local folder"
-msgstr ""
-
-#: ui/transfer_form.py:156
-msgid "Include patterns (one per line; empty includes all)"
-msgstr ""
-
-#: ui/transfer_form.py:161
-msgid "Exclude patterns (one per line)"
-msgstr ""
-
-#: ui/transfer_form.py:166
-msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
-msgstr ""
-
-#: ui/transfer_form.py:171
-msgid "Concurrent file transfers (positive integer)"
-msgstr ""
-
-#: ui/transfer_form.py:176
-msgid "Concurrent checks (positive integer)"
-msgstr ""
-
-#: ui/transfer_form.py:182
+#: ui/transfer_form.py:136
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
 msgstr ""
 
-#: ui/transfer_form.py:196
+#: ui/transfer_form.py:143
+msgid ""
+"Bisync changes both directories. Source is Path1 and destination is "
+"Path2. Use Initialize / resync separately for the first run or recovery. "
+"Schedules never initialize automatically."
+msgstr ""
+
+#: ui/transfer_form.py:161
+msgid "Path1 backup location (Bisync)"
+msgstr ""
+
+#: ui/transfer_form.py:162
+msgid "Path1 backup directory (empty disables version backups)"
+msgstr ""
+
+#: ui/transfer_form.py:163
+msgid "Choose Path1 backup folder..."
+msgstr ""
+
+#: ui/transfer_form.py:169
+msgid "Include patterns (one per line; empty includes all)"
+msgstr ""
+
+#: ui/transfer_form.py:174
+msgid "Exclude patterns (one per line)"
+msgstr ""
+
+#: ui/transfer_form.py:179
+msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
+msgstr ""
+
+#: ui/transfer_form.py:184
+msgid "Concurrent file transfers (positive integer)"
+msgstr ""
+
+#: ui/transfer_form.py:189
+msgid "Concurrent checks (positive integer)"
+msgstr ""
+
+#: ui/transfer_form.py:209
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr ""
 
-#: ui/transfer_form.py:203
+#: ui/transfer_form.py:216
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
 msgstr ""
 
-#: ui/transfer_form.py:211
-msgid ""
-"Directories transfer their contents. Remote directories are relative to "
-"the selected remote: /test means test, and / means its root. Backups must"
-" use a separate directory on the destination filesystem. Rclone verifies "
-"supported checksums after copying; providers differ. Every start requires"
-" a preview and confirmation."
+#: ui/transfer_form.py:253
+msgid "Path2 &backup location (Bisync)"
 msgstr ""
 
-#: ui/transfer_form.py:257
-msgid "Choose a local directory"
+#: ui/transfer_form.py:255
+msgid "Destination &backup location"
 msgstr ""
 
-#: ui/transfer_form.py:273
-msgid ""
-"The saved remote is unavailable. Choose an available remote or a local "
-"folder."
+#: ui/transfer_form.py:258
+msgid "Path2 backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:289
-msgid ""
-"Review this directory. Local directories must be absolute and below the "
-"drive root. Remote directories use forward slashes; / means the selected "
-"remote's root. Parent traversal and inline remote names are not allowed."
+#: ui/transfer_form.py:260
+msgid "Backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:300
+#: ui/transfer_form.py:264
+msgid "Choose Path2 backup folder..."
+msgstr ""
+
+#: ui/transfer_form.py:266
+msgid "Choose backup folder..."
+msgstr ""
+
+#: ui/transfer_form.py:269
+msgid "Use separate directories for Path1 and Path2 version backups."
+msgstr ""
+
+#: ui/transfer_form.py:271
+msgid "Use a separate backup directory on the destination filesystem."
+msgstr ""
+
+#: ui/transfer_form.py:293
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 
-#: ui/transfer_form.py:312
+#: ui/transfer_form.py:311
 msgid "The backup must use the same location as the destination."
 msgstr ""
 
-#: ui/transfer_form.py:332
+#: ui/transfer_form.py:331
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
 msgstr ""
 
-#: ui/transfer_form.py:363
+#: ui/transfer_form.py:367
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
