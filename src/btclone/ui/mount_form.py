@@ -6,7 +6,7 @@ from uuid import uuid4
 import wx
 import wx.lib.scrolledpanel as scrolled
 
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import (
     PRESETS,
     CacheMode,
@@ -16,6 +16,7 @@ from btclone.domain.mounts import (
 )
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
+from btclone.ui.dialogs import show_error
 from btclone.ui.mount_drive_choice import MountDriveChoice
 
 
@@ -58,12 +59,18 @@ class MountForm(wx.Dialog):
         )
         layout.Add(wx.StaticText(body, label=_("&Remote")), 0, wx.ALL, 10)
         self.remote = wx.Choice(body, choices=[r.name for r in remotes])
-        identity = (
-            profile.remote_id if profile else selected.remote_id if selected else ""
+        binding = (
+            (profile.config_id, profile.remote_id)
+            if profile
+            else ((selected.config_id, selected.remote_id) if selected else None)
         )
-        self.remote.SetSelection(
-            next((i for i, r in enumerate(remotes) if r.remote_id == identity), 0)
+        index = next(
+            (i for i, r in enumerate(remotes) if (r.config_id, r.remote_id) == binding),
+            wx.NOT_FOUND,
         )
+        if index == wx.NOT_FOUND:
+            index = self.remote.Append(_("(Remote unavailable)")) if profile else 0
+        self.remote.SetSelection(index)
         layout.Add(self.remote, 0, wx.EXPAND | wx.ALL, 10)
         text(
             "subpath",
@@ -272,6 +279,18 @@ class MountForm(wx.Dialog):
             self.apply_vfs(tuple(PRESETS.values())[index])
 
     def save(self, event: wx.Event) -> None:
+        remote_index = self.remote.GetSelection()
+        if not 0 <= remote_index < len(self.remotes):
+            show_error(
+                self,
+                self._("Invalid mount profile"),
+                self._("The saved remote is unavailable. Choose an available remote."),
+                self._("Safe diagnostic code: %(code)s")
+                % {"code": Issue.REMOTE_STALE.value},
+                self._("Details"),
+            )
+            self.remote.SetFocus()
+            return
         kind = self.target_type.GetSelection()
         if kind == 1:
             try:
@@ -287,7 +306,7 @@ class MountForm(wx.Dialog):
                 )
                 return
         try:
-            remote = self.remotes[self.remote.GetSelection()]
+            remote = self.remotes[remote_index]
             values = {
                 key: int(self.fields[key].GetValue())
                 for key in asdict(VfsSettings())

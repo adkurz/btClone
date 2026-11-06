@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-06 — Preserve unavailable remote choices in profile editors
+
+- Show an unavailable saved remote in the mount and transfer editors in English
+  and German. Saving requires an explicit replacement for each affected
+  endpoint still in use. Existing profiles keep their stored references until
+  a replacement is saved.
+- The locked quick gate passed 2,554 tests. The focused native and integration
+  selection passed 32 tests, including seven new cases. Evidence is in
+  `target/checks/e4ba981842ff430eaaf3bad8ea1c2ba2/`.
+
 ## 2026-11-06 — Simplify rclone installation details
 
 - Remove the redundant ownership line from rclone installation details in

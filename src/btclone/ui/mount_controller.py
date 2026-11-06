@@ -238,7 +238,7 @@ class MountController:
         previous_focus = wx.Window.FindFocus()
 
         def ready(remotes: tuple[Remote, ...]) -> None:
-            if not remotes:
+            if not remotes and profile is None:
                 self.owner.error(Issue.CONFIG_MISSING)
                 return
             dialog = MountForm(

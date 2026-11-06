@@ -125,12 +125,22 @@ class TransferForm(wx.Dialog):
                     for i, r in enumerate(remotes)
                     if endpoint and endpoint.remote_id == r.remote_id
                 ),
-                0,
+                wx.NOT_FOUND,
             )
+            if selected == wx.NOT_FOUND:
+                selected = (
+                    location.Append(_("(Remote unavailable)"))
+                    if endpoint and endpoint.remote_id
+                    else 0
+                )
             location.SetSelection(selected)
             self.locations[key] = location
             layout.Add(location, 0, wx.EXPAND | wx.ALL, 10)
-            text(key, path_caption, endpoint.path if endpoint else "")
+            path = endpoint.path if endpoint else ""
+            if endpoint and not path and key in {"backup", "source_backup"}:
+                # Keep an existing remote-root backup distinct from a cleared field.
+                path = "/"
+            text(key, path_caption, path)
             browse = wx.Button(body, label=browse_caption)
             layout.Add(browse, 0, wx.ALL, 10)
             self.browse_buttons[key] = browse
@@ -255,7 +265,15 @@ class TransferForm(wx.Dialog):
 
     def collect(self) -> TransferProfile:
         def endpoint(key: str) -> Endpoint:
-            index = self.locations[key].GetSelection()
+            location = self.locations[key]
+            index = location.GetSelection()
+            if not 0 <= index <= len(self.remotes):
+                raise TransferInputError(
+                    self._(
+                        "The saved remote is unavailable. Choose an available remote or a local folder."
+                    ),
+                    location,
+                )
             path = self.fields[key].GetValue()
             # The editor accepts /folder and / as remote-relative notation.
             # Keep the domain/persisted representation relative and reject //.

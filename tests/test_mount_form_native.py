@@ -9,7 +9,7 @@ from native_focus_helpers import focus_state
 from test_native import app as app
 
 from btclone.domain.models import Language
-from btclone.domain.mounts import PRESETS, CacheMode, MountMode
+from btclone.domain.mounts import PRESETS, CacheMode, MountMode, MountProfile
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
 from btclone.ui.mount_form import MountForm
@@ -72,6 +72,52 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
         assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("available", ["none", "same_config", "other_config"])
+def test_mount_editor_requires_explicit_replacement_for_unavailable_remote(
+    app, monkeypatch, available
+):
+    config_id, remote_id = str(uuid4()), str(uuid4())
+    profile = MountProfile(str(uuid4()), config_id, remote_id, "saved", "", "auto")
+    replacement = Remote(
+        str(uuid4()) if available == "other_config" else config_id,
+        remote_id if available == "other_config" else str(uuid4()),
+        "a" * 64,
+        "disk",
+        "local",
+    )
+    remotes = () if available == "none" else (replacement,)
+    form = MountForm(None, Translation(Language.ENGLISH), remotes, profile)
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)
+    )
+
+    outcomes = []
+    monkeypatch.setattr(form, "EndModal", outcomes.append)
+    try:
+        form.Show()
+        app.Yield()
+        assert form.remote.GetSelection() == len(remotes)
+        assert form.remote.GetStringSelection() == form._("(Remote unavailable)")
+        form.fields["name"].ChangeValue("renamed profile")
+        form.save(wx.CommandEvent())
+        assert form.result is None and len(errors) == 1 and not outcomes
+        assert wx.Window.FindFocus() == form.remote
+
+        if remotes:
+            form.remote.SetSelection(0)
+            form.save(wx.CommandEvent())
+            assert outcomes == [wx.ID_OK]
+            assert form.result.profile_id == profile.profile_id
+            assert form.result.config_id == replacement.config_id
+            assert form.result.remote_id == replacement.remote_id
+            assert form.result.name == "renamed profile"
     finally:
         form.Destroy()
         app.Yield()

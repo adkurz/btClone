@@ -317,3 +317,78 @@ def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
         parent.Destroy()
         app.Yield()
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize(
+    "key,saved_path",
+    [
+        ("source", "source"),
+        ("destination", "destination"),
+        ("backup", ""),
+        ("source_backup", "versions"),
+    ],
+)
+def test_transfer_editor_requires_explicit_replacement_for_unavailable_remote(
+    monkeypatch, rclone_defaults, key, saved_path
+):
+    from uuid import uuid4
+
+    from test_transfers import profile
+
+    from btclone.domain.remotes import Remote
+    from btclone.domain.transfers import Endpoint, TransferKind
+
+    saved_endpoint = Endpoint(saved_path, str(uuid4()))
+    saved = replace(profile(), kind=TransferKind.BISYNC, **{key: saved_endpoint})
+    replacement = Remote(saved.config_id, str(uuid4()), "a" * 64, "disk", "local")
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    submitted = []
+    dialog = TransferForm(
+        None,
+        Translation(Language.ENGLISH),
+        saved.config_id,
+        (replacement,),
+        saved,
+        defaults=rclone_defaults,
+        submit=submitted.append,
+    )
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.transfer_form.show_error", lambda *args: errors.append(args)
+    )
+    try:
+        dialog.Show()
+        app.Yield()
+        choice = dialog.locations[key]
+        assert choice.GetSelection() == 2
+        assert choice.GetStringSelection() == dialog._("(Remote unavailable)")
+        assert dialog.fields[key].GetValue() == (saved_path or "/")
+        assert not dialog.browse_buttons[key].IsShown()
+        dialog.fields["name"].ChangeValue("renamed transfer")
+        dialog.save()
+        assert len(errors) == 1 and not submitted and not dialog.pending
+        assert wx.Window.FindFocus() == choice
+
+        if key in {"backup", "source_backup"}:
+            dialog.fields[key].ChangeValue("")
+            assert getattr(dialog.collect(), key) is None
+            dialog.fields[key].ChangeValue(saved_path or "/")
+
+        choice.SetSelection(1)
+        assert getattr(dialog.collect(), key) == Endpoint(
+            saved_path, replacement.remote_id
+        )
+        choice.SetSelection(0)
+        local = "C:\\replacement"
+        dialog.fields[key].ChangeValue(local)
+        dialog.save()
+        assert len(submitted) == 1
+        assert getattr(submitted[0], key) == Endpoint(local)
+        assert submitted[0].profile_id == saved.profile_id
+        assert submitted[0].name == "renamed transfer"
+    finally:
+        dialog.Destroy()
+        app.Yield()
+        app.Destroy()
