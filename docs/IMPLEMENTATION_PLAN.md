@@ -1016,6 +1016,10 @@ Keep the total unknown when the backend cannot report it.
 
 **Requirements**
 
+- Open the native schedule dialog on Settings with the saved status and next
+  due time in local Windows time. Show only the fields for the chosen trigger.
+  Keep the automatic-execution warning beside its checkbox, and put the saved
+  profile and occurrence history on separate, keyboard-accessible tabs.
 - Persistent scheduler with supported login/time/interval/event triggers, collision/deduplication locks, history, missed-run/restart policy, local Windows time/DST tests, and explicit automatic-execution consent. **Local-time clarification, 2026-10-27:** remove per-schedule time-zone selection; daily HH:MM uses current Windows yearly/DST settings. Recalculate future deadlines when those settings change and when migrating old zones, without executing an overdue deadline from the old zone. **User clarification, 2026-10-27:** the checkbox authorizes unattended COPY/MOVE/SYNC, including overwrites, moves, deletions and execution alongside mounts. Explain those effects briefly in EN/DE. Successful automatic runs need no human review; internal previews and safety validation remain. Only errors, interruptions or invalidated settings require intervention. Former additions-only consent must not silently grant this broader authority. Revalidate each job's bound config UUID/path and its current protection at execution time; pause a missing/changed source rather than following a new default; plaintext jobs have no unlock-store prerequisite and encrypted credential failures require action, not a downgrade. Pause launches during protection changes. In-process schedules run only while the app/tray supervisor runs; any OS scheduler integration must be explicitly implemented and separately tested.
 - Richer real VFS queue/cache and capability diagnostics, notification preferences/quiet mode, and safe supported cache actions. Never synthesize an empty queue when the API cannot supply it.
 - **Scheduled authority correction, 2026-10-28:** automatic consent pins all

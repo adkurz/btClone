@@ -8,7 +8,13 @@ import wx
 import wx.lib.scrolledpanel as scrolled
 
 from btclone.domain.models import Issue
-from btclone.domain.scheduling import Occurrence, Schedule, ScheduleState, Trigger
+from btclone.domain.scheduling import (
+    Occurrence,
+    OccurrenceState,
+    Schedule,
+    ScheduleState,
+    Trigger,
+)
 from btclone.domain.transfers import TransferProfile
 from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
@@ -24,11 +30,9 @@ def state_text(state: ScheduleState, _: Callable[[str], str]) -> str:
     }[state]
 
 
-def schedule_information(
-    trigger: Trigger, automatic: bool, _: Callable[[str], str]
-) -> str:
-    """Describe only the selected trigger and execution authority."""
-    timing = {
+def trigger_information(trigger: Trigger, _: Callable[[str], str]) -> str:
+    """Explain when the selected trigger runs and how missed events are handled."""
+    return {
         Trigger.INTERVAL: _(
             "Interval schedules wait the selected number of minutes before the first run. Each following interval starts when a run is dispatched. Missed intervals produce at most one run."
         ),
@@ -42,22 +46,41 @@ def schedule_information(
             "This schedule runs after a newly completed successful transfer of the selected preceding profile. Previews and old history do not trigger it. Pending events are discarded when btClone exits."
         ),
     }[trigger]
-    execution = (
-        _(
-            "Automatic transfers follow the saved profile: files may be overwritten, moved or deleted. Avoid editing the same files through other programs or mounts during a run."
-        )
-        if automatic
-        else _("Without automatic execution, each run waits for your review.")
-    )
+
+
+def history_text(
+    schedule: Schedule, history: tuple[Occurrence, ...], translation: Translation
+) -> str:
+    _ = translation.gettext
+    states = {
+        OccurrenceState.PREVIEW: _("Preparing preview"),
+        OccurrenceState.RUNNING: _("Running"),
+        OccurrenceState.REVIEW: _("Review required"),
+        OccurrenceState.SUCCEEDED: _("Completed"),
+        OccurrenceState.FAILED: _("Failed / partial results possible"),
+        OccurrenceState.INTERRUPTED: _("Interrupted / review required"),
+    }
     return "\n\n".join(
-        (
-            timing,
-            execution,
-            _(
-                "btClone must stay running, including in the notification area. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
-            ),
-        )
-    )
+        _("%(time)s · %(state)s\n%(issue)s\nTransfer run: %(run)s")
+        % {
+            "time": translation.time(datetime.fromisoformat(item.started_at)),
+            "state": states[item.state],
+            "issue": issue_text(item.issue, _),
+            "run": item.run_id or _("No recorded run"),
+        }
+        for item in history
+        if item.schedule_id == schedule.schedule_id
+    ) or _("This schedule has no recorded occurrences.")
+
+
+def read_only_field(
+    parent: wx.Window, layout: wx.BoxSizer, label: str, value: str, *, proportion: int
+) -> wx.TextCtrl:
+    layout.Add(wx.StaticText(parent, label=label), 0, wx.ALL, 6)
+    control = wx.TextCtrl(parent, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    control.SetName(label.replace("&", ""))
+    layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+    return control
 
 
 class ScheduleDialog(wx.Dialog):
@@ -80,16 +103,37 @@ class ScheduleDialog(wx.Dialog):
         )
         self.original, self.submit = schedule, submit
         self.pending = False
-        self.panel = panel = scrolled.ScrolledPanel(self)
+        self.notebook = wx.Notebook(self)
+        self.panel = panel = scrolled.ScrolledPanel(self.notebook)
         content = wx.BoxSizer(wx.VERTICAL)
+        self.notebook.AddPage(panel, _("Settings"))
+        due = (
+            translation.time(datetime.fromisoformat(schedule.next_at))
+            if schedule.next_at and schedule.state == ScheduleState.ENABLED
+            else _("No time scheduled")
+        )
+        saved = [
+            state_text(schedule.state, _),
+            _("Next due (local Windows time): %(time)s") % {"time": due},
+        ]
+        if schedule.issue != Issue.NONE:
+            saved.append(issue_text(schedule.issue, _))
+        self.saved_status = read_only_field(
+            panel, content, _("Saved schedule status"), "\n".join(saved), proportion=0
+        )
+        self.saved_status.SetMinSize(self.FromDIP((-1, 86)))
+
+        self.trigger_labels: dict[wx.Window, wx.StaticText] = {}
 
         def field(label, factory):
-            content.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 6)
+            caption = wx.StaticText(panel, label=label)
+            content.Add(caption, 0, wx.ALL, 6)
             # Windows associates preceding native static labels with inputs;
             # create the label before the control, including composite spinners.
             control = factory()
             content.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
             control.SetName(label.replace("&", ""))
+            self.trigger_labels[control] = caption
             return control
 
         self.enabled = wx.CheckBox(panel, label=_("&Enable this schedule"))
@@ -135,15 +179,8 @@ class ScheduleDialog(wx.Dialog):
                 0 if self.predecessors and not schedule.after_profile else wx.NOT_FOUND,
             )
         )
-        self.profile_details = field(
-            _("Saved transfer profile"),
-            lambda: wx.TextCtrl(
-                panel,
-                value=profile_text(schedule.profile, _, translation.language),
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
-            ),
-        )
-        self.profile_details.SetMinSize(self.FromDIP((-1, 100)))
+        self.timing = Summary(panel)
+        content.Add(self.timing, 0, wx.EXPAND | wx.ALL, 6)
         self.automatic = wx.CheckBox(
             panel,
             label=_("&Run transfers automatically without confirmation"),
@@ -151,72 +188,72 @@ class ScheduleDialog(wx.Dialog):
         self.automatic.SetValue(schedule.automatic_run)
         self.automatic.SetName(self.automatic.GetLabel().replace("&", ""))
         content.Add(self.automatic, 0, wx.ALL, 6)
-        self.rules = field(
-            _("Schedule information"),
-            lambda: wx.TextCtrl(
-                panel,
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
+        self.execution = Summary(
+            panel,
+            _(
+                "Automatic runs can overwrite, move or delete files, even while mounts are running. Avoid editing the same files during a run. Without automatic execution, each run waits for your review."
             ),
         )
-        self.rules.SetMinSize(self.FromDIP((-1, 160)))
-        details = state_text(schedule.state, _) + "\n" + issue_text(schedule.issue, _)
-        if schedule.next_at:
-            details += "\n" + _("Next due (local Windows time): %(time)s") % {
-                "time": translation.time(datetime.fromisoformat(schedule.next_at))
-            }
-        for item in history:
-            if item.schedule_id == schedule.schedule_id:
-                details += "\n\n" + _(
-                    "%(time)s · %(state)s\n%(issue)s\nTransfer run: %(run)s"
-                ) % {
-                    "time": translation.time(
-                        datetime.fromisoformat(item.started_at).astimezone()
-                    ),
-                    "state": {
-                        "preview": _("Preparing preview"),
-                        "running": _("Running"),
-                        "review": _("Review required"),
-                        "succeeded": _("Completed"),
-                        "failed": _("Failed / partial results possible"),
-                        "interrupted": _("Interrupted / review required"),
-                    }[item.state.value],
-                    "issue": issue_text(item.issue, _),
-                    "run": item.run_id or _("No recorded run"),
-                }
-        self.history = field(
-            _("Schedule status and &history (latest 200 occurrences)"),
-            lambda: wx.TextCtrl(
-                panel, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
+        content.Add(self.execution, 0, wx.EXPAND | wx.ALL, 6)
+        guidance = Summary(
+            panel,
+            _(
+                "btClone must stay running, including in the notification area. Errors, interruptions or changed profiles or sources pause the schedule; resolve the problem and enable it again."
             ),
         )
-        self.history.SetMinSize(self.FromDIP((-1, 130)))
+        content.Add(guidance, 0, wx.EXPAND | wx.ALL, 6)
         panel.SetSizer(content)
         panel.SetupScrolling(scroll_x=False)
+        self.profile_details = self.details_page(
+            _("Profile"),
+            _("Saved transfer profile"),
+            profile_text(schedule.profile, _, translation.language),
+        )
+        self.history = self.details_page(
+            _("History"),
+            _("Schedule history (latest 200 occurrences)"),
+            history_text(schedule, history, translation),
+        )
         self.status = Summary(self)
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(panel, 1, wx.EXPAND)
+        layout.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         layout.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(layout)
         self.SetMinSize(self.FromDIP((500, 380)))
-        self.SetSize(self.FromDIP((720, 700)))
+        self.SetSize(self.FromDIP((680, 550)))
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
         self.Bind(wx.EVT_BUTTON, self.cancel, id=wx.ID_CANCEL)
         self.Bind(wx.EVT_CLOSE, self.close)
         self.trigger.Bind(wx.EVT_CHOICE, self.update)
-        self.automatic.Bind(wx.EVT_CHECKBOX, self.update)
         self.update()
         self.enabled.SetFocus()
         self.CentreOnParent()
 
+    def details_page(self, title: str, label: str, value: str) -> wx.TextCtrl:
+        page = wx.Panel(self.notebook)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        control = read_only_field(page, layout, label, value, proportion=1)
+        page.SetSizer(layout)
+        self.notebook.AddPage(page, title)
+        return control
+
     def update(self, event: wx.Event | None = None) -> None:
         trigger = list(Trigger)[self.trigger.GetSelection()]
-        information = schedule_information(trigger, self.automatic.GetValue(), self._)
-        if self.rules.GetValue() != information:
-            self.rules.ChangeValue(information)
-        self.interval.Enable(not self.pending and trigger == Trigger.INTERVAL)
-        self.wall.Enable(not self.pending and trigger == Trigger.DAILY)
-        self.after.Enable(not self.pending and trigger == Trigger.SUCCESS)
+        information = trigger_information(trigger, self._)
+        if self.timing.text != information:
+            self.timing.set_text(information)
+        for control, applies_to in (
+            (self.interval, Trigger.INTERVAL),
+            (self.wall, Trigger.DAILY),
+            (self.after, Trigger.SUCCESS),
+        ):
+            visible = trigger == applies_to
+            self.trigger_labels[control].Show(visible)
+            control.Show(visible)
+            control.Enable(visible and not self.pending)
+        self.panel.Layout()
+        self.panel.FitInside()
         for control in (self.enabled, self.trigger, self.automatic):
             control.Enable(not self.pending)
         for identity in (wx.ID_OK, wx.ID_CANCEL):
@@ -240,25 +277,39 @@ class ScheduleDialog(wx.Dialog):
                 self,
             )
             return
+        trigger = list(Trigger)[self.trigger.GetSelection()]
+        selection = self.after.GetSelection()
         try:
-            selection = self.after.GetSelection()
             result = replace(
                 self.original,
-                trigger=list(Trigger)[self.trigger.GetSelection()],
-                interval_s=self.interval.GetValue() * 60,
-                local_time=self.wall.GetValue(),
-                after_profile=self.predecessors[selection].profile_id
-                if selection >= 0
-                else "",
+                trigger=trigger,
+                interval_s=self.interval.GetValue() * 60
+                if trigger == Trigger.INTERVAL
+                else self.original.interval_s,
+                local_time=self.wall.GetValue()
+                if trigger == Trigger.DAILY
+                else self.original.local_time,
+                after_profile=(
+                    self.predecessors[selection].profile_id if selection >= 0 else ""
+                )
+                if trigger == Trigger.SUCCESS
+                else self.original.after_profile,
                 automatic_run=self.automatic.GetValue(),
                 state=ScheduleState.ENABLED,
                 next_at="",
                 issue=Issue.NONE,
             )
         except ValueError:
+            self.notebook.SetSelection(0)
+            control = {
+                Trigger.INTERVAL: self.interval,
+                Trigger.DAILY: self.wall,
+                Trigger.SUCCESS: self.after,
+            }.get(trigger, self.trigger)
+            control.SetFocus()
             self.status.set_text(
                 self._(
-                    "Enter a valid trigger, interval and time. Event schedules need a different preceding profile."
+                    "Review the setting for the selected trigger. Enter a valid interval or time, or select a preceding profile."
                 )
             )
             return
@@ -270,8 +321,11 @@ class ScheduleDialog(wx.Dialog):
         self.pending = False
         if issue == Issue.SCHEDULE_CHANGED:
             self.enabled.SetValue(False)
+            self.notebook.SetSelection(0)
         self.status.set_text(issue_text(issue, self._))
         self.update()
+        if issue == Issue.SCHEDULE_CHANGED:
+            self.enabled.SetFocus()
 
     def cancel(self, event: wx.Event | None = None) -> None:
         if not self.pending:

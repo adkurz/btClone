@@ -1,6 +1,7 @@
 """Changed authority is actionable and selectable in both native UI languages."""
 
 from dataclasses import replace
+from datetime import UTC, datetime
 
 import pytest
 import wx
@@ -22,11 +23,13 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
     app.SetExitOnFrameDelete(False)
     frame = wx.Frame(None)
     translation = Translation(language)
+    old_deadline = datetime(2026, 10, 28, 9, tzinfo=UTC)
     paused = replace(
         schedule,
         state=ScheduleState.PAUSED,
         automatic_run=True,
         issue=Issue.SCHEDULE_CHANGED,
+        next_at=old_deadline.isoformat(),
     )
     submitted = []
     dialog = ScheduleDialog(
@@ -42,18 +45,23 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
         dialog.Show()
         app.Yield()
         message = issue_text(Issue.SCHEDULE_CHANGED, translation.gettext)
-        assert message in dialog.history.GetValue()
+        assert message in dialog.saved_status.GetValue()
+        assert translation.time(old_deadline) not in dialog.saved_status.GetValue()
         assert ("remote settings") in message
-        assert not dialog.history.IsEditable() and dialog.history.GetName()
-        dialog.history.SelectAll()
-        assert dialog.history.GetStringSelection() == dialog.history.GetValue()
+        assert not dialog.saved_status.IsEditable() and dialog.saved_status.GetName()
+        dialog.saved_status.SelectAll()
+        assert (
+            dialog.saved_status.GetStringSelection() == dialog.saved_status.GetValue()
+        )
         assert not dialog.enabled.GetValue() and dialog.automatic.GetValue()
         assert not submitted
         dialog.enabled.SetValue(True)
         dialog.save()
         assert len(submitted) == 1 and submitted[0].state == ScheduleState.ENABLED
+        dialog.notebook.SetSelection(2)
         dialog.failed(Issue.SCHEDULE_CHANGED)
         assert not dialog.enabled.GetValue() and not dialog.pending
+        assert dialog.notebook.GetSelection() == 0 and dialog.enabled.HasFocus()
         assert message == dialog.status.text
     finally:
         dialog.Destroy()

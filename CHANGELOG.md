@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-07 — Simplify the transfer schedule dialog
+
+- Show the saved status and next local due time above the schedule settings.
+  Display fields for the selected trigger and keep the automatic execution
+  warning beside its checkbox in English and German.
+- Give the saved profile and occurrence history separate native tabs. Keep
+  draft values while navigating and validate only the selected trigger.
+- The locked quick gate passed 2,555 tests and the focused native and
+  integration selection passed 71 tests. Evidence is in
+  `target/checks/51039857c2c1430e930cc2407ed0de53/`.
+
 ## 2026-11-07 — Streamline remote setup and editing
 
 - Filter the native provider list by rclone abbreviation or displayed name.

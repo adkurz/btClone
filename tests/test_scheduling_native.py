@@ -15,8 +15,14 @@ from test_scheduling import schedule as schedule
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language, NotificationMode
-from btclone.domain.scheduling import Schedule, ScheduleState, Trigger
+from btclone.domain.models import Issue, Language, NotificationMode
+from btclone.domain.scheduling import (
+    Occurrence,
+    OccurrenceState,
+    Schedule,
+    ScheduleState,
+    Trigger,
+)
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.schedule_dialog import ScheduleDialog
@@ -41,12 +47,22 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         profile_id="00000000-0000-4000-8000-000000000001",
         name="predecessor",
     )
+    occurrence = Occurrence(
+        schedule.schedule_id,
+        "schedule-event",
+        schedule.next_at,
+        OccurrenceState.SUCCEEDED,
+        schedule.profile.profile_id,
+    )
+    unrelated = replace(
+        occurrence, schedule_id=second.profile_id, run_id=second.profile_id
+    )
     dialog = ScheduleDialog(
         frame,
         translation,
         schedule,
         (schedule.profile, second),
-        (),
+        (occurrence, unrelated),
         lambda value, dialog: submissions.append(value),
     )
     try:
@@ -61,31 +77,46 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
             dialog.wall,
             dialog.after,
             dialog.profile_details,
-            dialog.rules,
+            dialog.saved_status,
             dialog.history,
         ):
             siblings = list(control.GetParent().GetChildren())
             assert isinstance(siblings[siblings.index(control) - 1], wx.StaticText)
             assert control.GetName()
-        assert not dialog.history.IsEditable()
-        assert not hasattr(dialog, "zone")
-        assert not dialog.profile_details.IsEditable() and not dialog.rules.IsEditable()
-        assert schedule.profile.source.path in dialog.profile_details.GetValue()
-        assert schedule.profile.destination.path in dialog.profile_details.GetValue()
-        assert dialog.rules.GetValue() and dialog.automatic.GetLabel()
-        assert "Interval schedules" in dialog.rules.GetValue()
-        assert "Next due (local Windows time):" in dialog.history.GetValue()
-        expected = "&Run transfers automatically without confirmation"
-        assert dialog.automatic.GetLabel() == expected
-        assert dialog.automatic.GetName() == expected.replace("&", "")
+        assert dialog.notebook.GetSelection() == 0
+        assert dialog.saved_status.IsShownOnScreen()
+        assert not dialog.saved_status.IsEditable()
+        due = translation.time(datetime.fromisoformat(schedule.next_at))
+        assert due in dialog.saved_status.GetValue()
+        assert not dialog.profile_details.IsShownOnScreen()
+        assert not dialog.history.IsShownOnScreen()
+        assert dialog.automatic.GetName()
         assert not dialog.automatic.GetValue()
         dialog.automatic.SetValue(True)
         dialog.trigger.SetSelection(list(Trigger).index(Trigger.DAILY))
         dialog.update()
-        assert dialog.wall.IsEnabled() and not dialog.interval.IsEnabled()
+        dialog.wall.SetValue("02:15")
+        dialog.notebook.SetSelection(1)
+        assert dialog.profile_details.IsShownOnScreen()
+        assert not dialog.profile_details.IsEditable()
+        assert schedule.profile.source.path in dialog.profile_details.GetValue()
+        assert schedule.profile.destination.path in dialog.profile_details.GetValue()
+        dialog.notebook.SetSelection(2)
+        assert dialog.history.IsShownOnScreen()
+        assert not dialog.history.IsEditable()
+        dialog.history.SelectAll()
+        history_text = dialog.history.GetStringSelection()
+        assert (
+            occurrence.run_id in history_text and unrelated.run_id not in history_text
+        )
+        dialog.notebook.SetSelection(0)
+        assert dialog.wall.GetValue() == "02:15" and dialog.automatic.GetValue()
         dialog.wall.SetValue("25:00")
+        dialog.notebook.SetSelection(2)
         dialog.save()
         assert not submissions and dialog.status.text
+        assert dialog.notebook.GetSelection() == 0
+        assert dialog.wall.HasFocus()
         dialog.wall.SetValue("02:30")
         dialog.save()
         assert len(submissions) == 1
@@ -104,8 +135,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("trigger", list(Trigger))
-@pytest.mark.parametrize("automatic", [False, True])
-def test_schedule_information_follows_selection(schedule, language, trigger, automatic):
+def test_schedule_shows_only_selected_trigger_fields(schedule, language, trigger):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     parent = wx.Frame(None)
@@ -115,7 +145,6 @@ def test_schedule_information_follows_selection(schedule, language, trigger, aut
     original = replace(
         schedule,
         trigger=trigger,
-        automatic_run=automatic,
         after_profile=preceding.profile_id,
     )
     submissions = []
@@ -133,24 +162,28 @@ def test_schedule_information_follows_selection(schedule, language, trigger, aut
         "Login schedules",
         "preceding profile",
     )
-    automatic_marker, manual_marker = (
-        "files may be overwritten",
-        "Without automatic execution",
-    )
 
-    def assert_information(selected, is_automatic):
-        text = dialog.rules.GetValue()
+    def assert_information(selected):
+        text = dialog.timing.GetLabel()
         for candidate, marker in zip(Trigger, markers, strict=True):
             assert (marker in text) == (candidate == selected)
-        assert (automatic_marker in text) == is_automatic
-        assert (manual_marker in text) != is_automatic
-        assert not dialog.rules.IsEditable() and dialog.rules.IsEnabled()
-        assert dialog.rules.GetName()
+        for candidate, control in (
+            (Trigger.INTERVAL, dialog.interval),
+            (Trigger.DAILY, dialog.wall),
+            (Trigger.SUCCESS, dialog.after),
+        ):
+            assert control.IsShownOnScreen() == (candidate == selected)
+            assert dialog.trigger_labels[control].IsShownOnScreen() == (
+                candidate == selected
+            )
 
     try:
         dialog.Show()
         app.Yield()
-        assert_information(trigger, automatic)
+        assert_information(trigger)
+        siblings = list(dialog.panel.GetChildren())
+        assert siblings[siblings.index(dialog.automatic) + 1] == dialog.execution
+        assert dialog.execution.IsShownOnScreen()
         dialog.trigger.SetFocus()
         app.Yield()
         # Exercise the native event bindings, not just the update method.
@@ -158,12 +191,8 @@ def test_schedule_information_follows_selection(schedule, language, trigger, aut
             dialog.trigger.SetSelection(list(Trigger).index(selected))
             event = wx.CommandEvent(wx.EVT_CHOICE.typeId, dialog.trigger.GetId())
             dialog.trigger.GetEventHandler().ProcessEvent(event)
-            assert_information(selected, automatic)
+            assert_information(selected)
             assert dialog.trigger.HasFocus()
-        dialog.automatic.SetValue(not automatic)
-        event = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, dialog.automatic.GetId())
-        dialog.automatic.GetEventHandler().ProcessEvent(event)
-        assert_information(Trigger.SUCCESS, not automatic)
         assert not submissions and dialog.original == original
     finally:
         dialog.Destroy()
@@ -200,8 +229,17 @@ def test_missing_predecessor_is_not_replaced_by_first_available_profile(
         assert dialog.after.GetSelection() == wx.NOT_FOUND
         dialog.save()
         assert not submissions and dialog.status.text and not dialog.pending
-        dialog.enabled.SetValue(False)
         dialog.wall.SetValue("invalid edited time")
+        dialog.trigger.SetSelection(list(Trigger).index(Trigger.LOGIN))
+        dialog.update()
+        dialog.save()
+        assert len(submissions) == 1
+        login = submissions.pop()[0]
+        assert login.trigger == Trigger.LOGIN
+        assert login.after_profile == missing
+        assert login.local_time == original.local_time
+        dialog.failed(Issue.SCHEDULE_CHANGED)
+        dialog.enabled.SetValue(False)
         dialog.save()
         assert dialog.pending and len(submissions) == 1
         disabled = submissions[0][0]
