@@ -781,7 +781,7 @@ Support one active configuration at a time.
 **Requirements**
 
 - Discover provider/option metadata from the actual selected rclone version. Implement typed fields, defaults, validation, secrets, choices, advanced options, and the documented noninteractive continuation state machine over authenticated RC JSON.
-- Present remote setup as a native Name / Remote settings / Review and save assistant. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged secrets and concealed unsupported values, and provide intentional removal through on-demand field details. Loaded password fields additionally support deliberate clearing as specified below. Back retains input and Cancel never submits changes.
+- Filter the native provider list by rclone abbreviation or displayed name. New remotes use the Name / Remote settings / Review and save assistant. Editing starts at Remote settings and retains the review. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged secrets and concealed unsupported values, and provide intentional removal through on-demand field details. Loaded password fields additionally support deliberate clearing as specified below. Back retains input and Cancel never submits changes.
 - Populate existing `IsPassword` values directly in native protected password
   fields masked with asterisks, without a separate saved-password display.
   Preserve unchanged/reverted values and save real replacements. Clearing a

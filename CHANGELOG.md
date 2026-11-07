@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-07 — Streamline remote setup and editing
+
+- Filter the native provider list by rclone abbreviation or displayed name.
+  Keep the selected provider when it still matches and disable confirmation
+  when the list has no matches.
+- Open existing remotes at their settings, including for reauthorization.
+  Preserve the redacted review and explicit Save. The new labels and
+  guidance are available in English and German.
+- The 2,555 quick tests passed outside the Windows sandbox. All 137
+  selected native and integration cases passed across the initial run and
+  a rerun after updating five outdated expectations. Evidence is in
+  `target/checks/4b462dbdee1443f2812cfaf3d47683e3/` and
+  `target/remote-assistant-recheck-b1ea219673b1459181b79d58566b44af/`.
+
 ## 2026-11-07 — Simplify mount and transfer profile editors
 
 - Keep mount targets and VFS presets visible. Expand advanced settings for

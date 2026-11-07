@@ -65,7 +65,6 @@ def test_menu_opens_shared_assistant_without_configuration_consent(
 
 
 def start(app, form, setup):
-    click(form.next)
     assert form.step == 1 and not form.name.IsEditable()
     click(form.next)
     pump(app, lambda: bool(setup.url) or not setup.busy, timeout=45)

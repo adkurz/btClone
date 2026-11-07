@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 00:32+0100\n"
+"POT-Creation-Date: 2026-11-07 00:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2209,7 +2209,7 @@ msgstr ""
 
 #: ui/mount_form.py:134 ui/transfer_form.py:148
 msgid "Show advanc&ed settings"
-msgstr "Erweiterte Einstell&ungen anzeigen"
+msgstr ""
 
 #: ui/mount_form.py:140
 msgid "VFS cac&he mode"
@@ -2570,7 +2570,7 @@ msgid ""
 "Suppressed diagnostic bytes: %(bytes)s"
 msgstr ""
 
-#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:337
+#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:341
 msgid "None"
 msgstr ""
 
@@ -2646,7 +2646,7 @@ msgid "Mount &profiles"
 msgstr ""
 
 #: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:220 ui/remotes_panel.py:33
+#: ui/remote_form.py:222 ui/remotes_panel.py:33
 msgid "Name"
 msgstr ""
 
@@ -2839,7 +2839,7 @@ msgstr ""
 msgid "&OK"
 msgstr ""
 
-#: ui/preferences_dialog.py:139 ui/remote_form.py:146 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:139 ui/remote_form.py:148 ui/transfer_preview.py:37
 #: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr ""
@@ -3056,6 +3056,26 @@ msgid ""
 "%(explanation)s"
 msgstr ""
 
+#: ui/provider_picker.py:20
+msgid "Choose remote type"
+msgstr ""
+
+#: ui/provider_picker.py:29
+msgid "Search by provider &name or abbreviation"
+msgstr ""
+
+#: ui/provider_picker.py:33
+msgid "Available &providers"
+msgstr ""
+
+#: ui/provider_picker.py:37
+msgid "No matching providers."
+msgstr ""
+
+#: ui/provider_picker.py:40
+msgid "Untranslated descriptions appear in English."
+msgstr ""
+
 #: ui/remote_advanced.py:55
 msgid "Dependent remotes"
 msgstr ""
@@ -3140,112 +3160,112 @@ msgid ""
 "mode."
 msgstr ""
 
-#: ui/remote_form.py:38
+#: ui/remote_form.py:27
 msgid "Edit remote"
 msgstr ""
 
-#: ui/remote_form.py:38
+#: ui/remote_form.py:27
 msgid "Add remote"
 msgstr ""
 
-#: ui/remote_form.py:61
+#: ui/remote_form.py:51
 msgid "&Remote name"
 msgstr ""
 
-#: ui/remote_form.py:70
+#: ui/remote_form.py:60
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr ""
 
-#: ui/remote_form.py:83
-msgid ""
-"Enter your remote details. Unchanged settings and saved passwords are "
-"kept. Open advanced settings only when needed."
-msgstr ""
-
-#: ui/remote_form.py:103
-msgid "Schow advanced settings"
-msgstr ""
-
-#: ui/remote_form.py:113
-msgid "Ask additional provider questions"
-msgstr ""
-
-#: ui/remote_form.py:123
-msgid "Review your remote"
-msgstr ""
-
-#: ui/remote_form.py:131
-msgid "Validation details"
-msgstr ""
-
-#: ui/remote_form.py:136
-msgid "Remote &help..."
-msgstr ""
-
-#: ui/remote_form.py:139
-msgid "Remote setup help"
-msgstr ""
-
-#: ui/remote_form.py:144
-msgid "&Back"
-msgstr ""
-
-#: ui/remote_form.py:145 ui/remote_form.py:237 ui/remote_setup.py:270
-msgid "&Next"
-msgstr ""
-
-#: ui/remote_form.py:221
-msgid "Remote settings"
-msgstr ""
-
-#: ui/remote_form.py:222
-msgid "Review and save"
-msgstr ""
-
-#: ui/remote_form.py:225
-#, python-format
-msgid "Step %(number)s of 3: %(title)s"
-msgstr ""
-
-#: ui/remote_form.py:237
-msgid "&Save remote"
-msgstr ""
-
-#: ui/remote_form.py:328
+#: ui/remote_form.py:73 ui/remote_form.py:332
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Storage provider: %(provider)s"
 msgstr ""
 
-#: ui/remote_form.py:332
-#, python-format
-msgid "Changed fields: %(fields)s"
+#: ui/remote_form.py:85
+msgid ""
+"Enter your remote details. Unchanged settings and saved passwords are "
+"kept. Open advanced settings only when needed."
 msgstr ""
 
-#: ui/remote_form.py:334
-msgid "None; existing values or defaults are kept"
+#: ui/remote_form.py:105
+msgid "Schow advanced settings"
+msgstr ""
+
+#: ui/remote_form.py:115
+msgid "Ask additional provider questions"
+msgstr ""
+
+#: ui/remote_form.py:125
+msgid "Review your remote"
+msgstr ""
+
+#: ui/remote_form.py:133
+msgid "Validation details"
+msgstr ""
+
+#: ui/remote_form.py:138
+msgid "Remote &help..."
+msgstr ""
+
+#: ui/remote_form.py:141
+msgid "Remote setup help"
+msgstr ""
+
+#: ui/remote_form.py:146
+msgid "&Back"
+msgstr ""
+
+#: ui/remote_form.py:147 ui/remote_form.py:240 ui/remote_setup.py:270
+msgid "&Next"
+msgstr ""
+
+#: ui/remote_form.py:223
+msgid "Remote settings"
+msgstr ""
+
+#: ui/remote_form.py:224
+msgid "Review and save"
+msgstr ""
+
+#: ui/remote_form.py:227
+#, python-format
+msgid "Step %(number)s of %(total)s: %(title)s"
+msgstr ""
+
+#: ui/remote_form.py:240
+msgid "&Save remote"
 msgstr ""
 
 #: ui/remote_form.py:336
 #, python-format
+msgid "Changed fields: %(fields)s"
+msgstr ""
+
+#: ui/remote_form.py:338
+msgid "None; existing values or defaults are kept"
+msgstr ""
+
+#: ui/remote_form.py:340
+#, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr ""
 
-#: ui/remote_form.py:341
+#: ui/remote_form.py:345
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
 msgstr ""
 
-#: ui/remote_form.py:344
+#: ui/remote_form.py:348
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
 msgstr ""
 
-#: ui/remote_form.py:358
+#: ui/remote_form.py:362
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -3470,35 +3490,27 @@ msgid ""
 "validation."
 msgstr ""
 
-#: ui/remote_workflows.py:47
-msgid "Choose the remote type. Untranslated descriptions appear in English."
-msgstr ""
-
-#: ui/remote_workflows.py:49
-msgid "Choose remote type"
-msgstr ""
-
-#: ui/remote_workflows.py:98
+#: ui/remote_workflows.py:96
 msgid "Authorize remote again"
 msgstr ""
 
-#: ui/remote_workflows.py:150
+#: ui/remote_workflows.py:148
 msgid "New remote name"
 msgstr ""
 
-#: ui/remote_workflows.py:151
+#: ui/remote_workflows.py:149
 msgid "Duplicate remote"
 msgstr ""
 
-#: ui/remote_workflows.py:153
+#: ui/remote_workflows.py:151
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:164
+#: ui/remote_workflows.py:162
 msgid "Remove remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:166
+#: ui/remote_workflows.py:164
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -3506,17 +3518,17 @@ msgid ""
 "mode backup is retained."
 msgstr ""
 
-#: ui/remote_workflows.py:176
+#: ui/remote_workflows.py:174
 msgid "Duplicate crypt remote"
 msgstr ""
 
-#: ui/remote_workflows.py:178
+#: ui/remote_workflows.py:176
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
 msgstr ""
 
-#: ui/remote_workflows.py:201
+#: ui/remote_workflows.py:199
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3527,16 +3539,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:210
+#: ui/remote_workflows.py:208
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:220
+#: ui/remote_workflows.py:218
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:229
+#: ui/remote_workflows.py:227
 msgid "Remote details"
 msgstr ""
 

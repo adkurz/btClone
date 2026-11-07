@@ -26,6 +26,7 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_text import connection_status, connection_text
 
@@ -88,12 +89,19 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         diagnostics.append(args[-1])
 
     monkeypatch.setattr("btclone.ui.remote_controller.show_details", result_dialog)
-    monkeypatch.setattr(
-        wx.SingleChoiceDialog,
-        "GetSelection",
-        lambda dialog: next(i for i, p in enumerate(providers) if p.name == "local"),
-    )
-    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", lambda dialog: wx.ID_OK)
+
+    def choose_local(dialog):
+        dialog.search.SetValue("local")
+        dialog.providers.SetSelection(
+            next(
+                i
+                for i, provider in enumerate(dialog.matches)
+                if provider.name == "local"
+            )
+        )
+        return wx.ID_OK
+
+    monkeypatch.setattr(ProviderPicker, "ShowModal", choose_local)
 
     def enter_name(dialog):
         if dialog.GetTitle() == frame.translation.gettext("Rename remote"):
@@ -128,10 +136,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     def form_choice(form):
         assert threading.get_ident() == gui_thread
-        form.name.ChangeValue(
-            form.editor.remote.name if form.editor.remote else "native-created"
-        )
-        form.validate(wx.CommandEvent())
+        if not form.editor.remote:
+            form.name.ChangeValue("native-created")
+            form.validate(wx.CommandEvent())
         assert form.step == 1
         option = form.inputs["nounc", ""]
         option.control.SetSelection(
@@ -253,9 +260,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         routes.clear()
         route_threads.clear()
         assert set(panel.buttons) == {"create", "details"}
-        assert {
-            child for child in panel.GetChildren() if isinstance(child, wx.Button)
-        } == set(panel.buttons.values())
         owner.configuration.render(
             read_on_worker(
                 lambda: service.inspect(
@@ -270,6 +274,11 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert routes == ["core/version", "config/dump"]
         assert all(thread != gui_thread for thread in route_threads)
         assert panel.rows == () and remote_controller.allowed("remote_create")
+        assert {
+            child
+            for child in panel.GetChildren()
+            if isinstance(child, wx.Button) and child.IsShown()
+        } == set(panel.buttons.values())
         menu("remote_create")
         assert panel.selected().name == "native-created"
         assert len(reload_events) == 1
@@ -296,7 +305,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                     wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
                 )
 
-            addition.setattr(wx.SingleChoiceDialog, "ShowModal", cancel_provider)
+            addition.setattr(ProviderPicker, "ShowModal", cancel_provider)
             addition.setattr(wx.Window, "PopupMenu", add_from_context)
             remote_controller.context(wx.ContextMenuEvent())
             completed()
@@ -477,13 +486,19 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert "native-copy" in {r.name for r in panel.rows}
         with monkeypatch.context() as choices:
             offered = []
-            choices.setattr(
-                wx.SingleChoiceDialog,
-                "GetSelection",
-                lambda dialog: next(
-                    i for i, p in enumerate(providers) if p.name == "crypt"
-                ),
-            )
+
+            def choose_crypt(dialog):
+                dialog.search.SetValue("crypt")
+                dialog.providers.SetSelection(
+                    next(
+                        i
+                        for i, provider in enumerate(dialog.matches)
+                        if provider.name == "crypt"
+                    )
+                )
+                return wx.ID_OK
+
+            choices.setattr(ProviderPicker, "ShowModal", choose_crypt)
             choices.setattr(
                 remote_controller.workflows,
                 "form",

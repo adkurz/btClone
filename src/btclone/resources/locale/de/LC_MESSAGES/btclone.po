@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 00:32+0100\n"
+"POT-Creation-Date: 2026-11-07 00:39+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3230,7 +3230,7 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:337
+#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:341
 msgid "None"
 msgstr "Keine"
 
@@ -3327,7 +3327,7 @@ msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
 #: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:220 ui/remotes_panel.py:33
+#: ui/remote_form.py:222 ui/remotes_panel.py:33
 msgid "Name"
 msgstr "Name"
 
@@ -3532,7 +3532,7 @@ msgstr "Ruhemodus — nur Status und Verlauf"
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:139 ui/remote_form.py:146 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:139 ui/remote_form.py:148 ui/transfer_preview.py:37
 #: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr "&Abbrechen"
@@ -3773,6 +3773,26 @@ msgstr ""
 "\n"
 "%(explanation)s"
 
+#: ui/provider_picker.py:20
+msgid "Choose remote type"
+msgstr "Verbindungstyp wählen"
+
+#: ui/provider_picker.py:29
+msgid "Search by provider &name or abbreviation"
+msgstr "Nach &Anbieternamen oder Kürzel suchen"
+
+#: ui/provider_picker.py:33
+msgid "Available &providers"
+msgstr "Verfügbare An&bieter"
+
+#: ui/provider_picker.py:37
+msgid "No matching providers."
+msgstr "Keine passenden Anbieter gefunden."
+
+#: ui/provider_picker.py:40
+msgid "Untranslated descriptions appear in English."
+msgstr "Unübersetzte Beschreibungen erscheinen auf Englisch."
+
 #: ui/remote_advanced.py:55
 msgid "Dependent remotes"
 msgstr "Abhängige Verbindungen"
@@ -3889,82 +3909,24 @@ msgstr ""
 "Verzeichnisse sind gültig. Bei Konfigurationsänderungen bleibt ein Backup"
 " im gleichen Schutzmodus erhalten."
 
-#: ui/remote_form.py:38
+#: ui/remote_form.py:27
 msgid "Edit remote"
 msgstr "Verbindung bearbeiten"
 
-#: ui/remote_form.py:38
+#: ui/remote_form.py:27
 msgid "Add remote"
 msgstr "Verbindung hinzufügen"
 
-#: ui/remote_form.py:61
+#: ui/remote_form.py:51
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:70
+#: ui/remote_form.py:60
 #, python-format
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:83
-msgid ""
-"Enter your remote details. Unchanged settings and saved passwords are "
-"kept. Open advanced settings only when needed."
-msgstr ""
-"Geben Sie Ihre Verbindungsdaten ein. Unveränderte Einstellungen und "
-"gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
-"Einstellungen bei Bedarf."
-
-#: ui/remote_form.py:103
-msgid "Schow advanced settings"
-msgstr "Erweiterte Einstellungen anzeigen"
-
-#: ui/remote_form.py:113
-msgid "Ask additional provider questions"
-msgstr "Zusätzliche Fragen des Anbieters stellen"
-
-#: ui/remote_form.py:123
-msgid "Review your remote"
-msgstr "Verbindung prüfen"
-
-#: ui/remote_form.py:131
-msgid "Validation details"
-msgstr "Validierungsdetails"
-
-#: ui/remote_form.py:136
-msgid "Remote &help..."
-msgstr "&Hilfe zur Verbindung..."
-
-#: ui/remote_form.py:139
-msgid "Remote setup help"
-msgstr "Hilfe zur Verbindungseinrichtung"
-
-#: ui/remote_form.py:144
-msgid "&Back"
-msgstr "&Zurück"
-
-#: ui/remote_form.py:145 ui/remote_form.py:237 ui/remote_setup.py:270
-msgid "&Next"
-msgstr "&Weiter"
-
-#: ui/remote_form.py:221
-msgid "Remote settings"
-msgstr "Verbindungseinstellungen"
-
-#: ui/remote_form.py:222
-msgid "Review and save"
-msgstr "Prüfen und speichern"
-
-#: ui/remote_form.py:225
-#, python-format
-msgid "Step %(number)s of 3: %(title)s"
-msgstr "Schritt %(number)s von 3: %(title)s"
-
-#: ui/remote_form.py:237
-msgid "&Save remote"
-msgstr "Verbindung &speichern"
-
-#: ui/remote_form.py:328
+#: ui/remote_form.py:73 ui/remote_form.py:332
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -3973,21 +3935,79 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Verbindungstyp: %(provider)s"
 
-#: ui/remote_form.py:332
+#: ui/remote_form.py:85
+msgid ""
+"Enter your remote details. Unchanged settings and saved passwords are "
+"kept. Open advanced settings only when needed."
+msgstr ""
+"Geben Sie Ihre Verbindungsdaten ein. Unveränderte Einstellungen und "
+"gespeicherte Passwörter bleiben erhalten. Öffnen Sie die erweiterten "
+"Einstellungen bei Bedarf."
+
+#: ui/remote_form.py:105
+msgid "Schow advanced settings"
+msgstr "Erweiterte Einstellungen anzeigen"
+
+#: ui/remote_form.py:115
+msgid "Ask additional provider questions"
+msgstr "Zusätzliche Fragen des Anbieters stellen"
+
+#: ui/remote_form.py:125
+msgid "Review your remote"
+msgstr "Verbindung prüfen"
+
+#: ui/remote_form.py:133
+msgid "Validation details"
+msgstr "Validierungsdetails"
+
+#: ui/remote_form.py:138
+msgid "Remote &help..."
+msgstr "&Hilfe zur Verbindung..."
+
+#: ui/remote_form.py:141
+msgid "Remote setup help"
+msgstr "Hilfe zur Verbindungseinrichtung"
+
+#: ui/remote_form.py:146
+msgid "&Back"
+msgstr "&Zurück"
+
+#: ui/remote_form.py:147 ui/remote_form.py:240 ui/remote_setup.py:270
+msgid "&Next"
+msgstr "&Weiter"
+
+#: ui/remote_form.py:223
+msgid "Remote settings"
+msgstr "Verbindungseinstellungen"
+
+#: ui/remote_form.py:224
+msgid "Review and save"
+msgstr "Prüfen und speichern"
+
+#: ui/remote_form.py:227
+#, python-format
+msgid "Step %(number)s of %(total)s: %(title)s"
+msgstr "Schritt %(number)s von %(total)s: %(title)s"
+
+#: ui/remote_form.py:240
+msgid "&Save remote"
+msgstr "Verbindung &speichern"
+
+#: ui/remote_form.py:336
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:334
+#: ui/remote_form.py:338
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:336
+#: ui/remote_form.py:340
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:341
+#: ui/remote_form.py:345
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -3995,7 +4015,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:344
+#: ui/remote_form.py:348
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -4004,7 +4024,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:358
+#: ui/remote_form.py:362
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."
@@ -4301,37 +4321,27 @@ msgstr ""
 "Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
 " der Prüfung gespeichert."
 
-#: ui/remote_workflows.py:47
-msgid "Choose the remote type. Untranslated descriptions appear in English."
-msgstr ""
-"Wählen Sie den Verbindungstyp. Unübersetzte Beschreibungen erscheinen auf"
-" Englisch."
-
-#: ui/remote_workflows.py:49
-msgid "Choose remote type"
-msgstr "Verbindungstyp wählen"
-
-#: ui/remote_workflows.py:98
+#: ui/remote_workflows.py:96
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:150
+#: ui/remote_workflows.py:148
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:151
+#: ui/remote_workflows.py:149
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:153
+#: ui/remote_workflows.py:151
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:164
+#: ui/remote_workflows.py:162
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:166
+#: ui/remote_workflows.py:164
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Cloud files are "
@@ -4342,11 +4352,11 @@ msgstr ""
 " werden nicht gelöscht. Abhängige oder unklare Konfigurationen werden "
 "gesperrt; eine Sicherung mit unveränderter Schutzart bleibt erhalten."
 
-#: ui/remote_workflows.py:176
+#: ui/remote_workflows.py:174
 msgid "Duplicate crypt remote"
 msgstr "Crypt-Verbindung duplizieren"
 
-#: ui/remote_workflows.py:178
+#: ui/remote_workflows.py:176
 msgid ""
 "The duplicate will use the same target, passwords and encryption keys. It"
 " does not create an independent encrypted store. Continue?"
@@ -4355,7 +4365,7 @@ msgstr ""
 "Verschlüsselungsschlüssel. Es wird kein eigenständiger verschlüsselter "
 "Speicher erstellt. Fortfahren?"
 
-#: ui/remote_workflows.py:201
+#: ui/remote_workflows.py:199
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -4372,16 +4382,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:210
+#: ui/remote_workflows.py:208
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:220
+#: ui/remote_workflows.py:218
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:229
+#: ui/remote_workflows.py:227
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 

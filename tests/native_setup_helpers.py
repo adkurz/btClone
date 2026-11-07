@@ -160,7 +160,8 @@ def native_setup(app, configs, monkeypatch):
         resources.append((configs_service, owner, frame, form, setup))
         form.Show()
         app.Yield()
-        assert wx.Window.FindFocus() == form.name, focus_state(form.name)
+        expected_focus = form.advanced if endpoint is not None else form.name
+        assert wx.Window.FindFocus() == expected_focus, focus_state(expected_focus)
         return configs_service, remotes, form, setup, closed
 
     yield create

@@ -1,11 +1,13 @@
 # Connection assistant
 
-The native assistant has three steps: Name, Remote settings, Review and save.
-Back retains input, Next validates, and only the final Save submits to the existing
-serialized service. Provider selection and continuation use simpler application
-guidance. English application text uses Remote/Remotes consistently; German uses
-Verbindung/Verbindungen. This includes create/edit commands, the primary button,
-provider selection, review, help and test results.
+For new remotes, filter the native provider list by rclone abbreviation or
+displayed name, then proceed through Name, Remote settings, and Review and save.
+Editing starts at Remote settings with the existing remote name and provider
+visible. Back retains input, Next validates, and only the final Save publishes
+the draft through the serialized service. English application text uses
+Remote/Remotes consistently. German uses Verbindung/Verbindungen. This includes
+create/edit commands, the primary button, provider selection, review, help and
+test results.
 
 Inputs have persistent native labels. Text fields stay editable; suggested values
 use native non-editable dropdowns. Unchanged values are
@@ -49,10 +51,10 @@ or cyclic relationships block unsafe changes. OAuth questions/browser sign-in
 remain inside the assistant before final review. Optional client IDs/secrets and
 tokens belong to advanced settings. Provider metadata determines support.
 
-On edit, the read-only name remains selectable and receives focus on entry and
-Back/Next. Crypt settings initially focus the underlying-remote choice;
-checkbox-only settings pages focus the advanced-settings checkbox. Cancelling
-field Details preserves pending removals and restores the initiating control.
+The settings page focuses the first visible editable control on entry.
+Crypt settings focus the underlying-remote choice. Settings pages without
+visible backend fields focus the advanced-settings checkbox. Cancelling field
+Details preserves pending removals and restores the initiating control.
 
 Save authorizes writing to the selected binding without another path prompt.
 Configuration UUID/revision checks, same-mode backup, private draft validation,

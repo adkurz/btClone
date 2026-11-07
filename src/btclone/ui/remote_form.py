@@ -1,4 +1,4 @@
-"""Native three-step remote assistant with optional advanced settings."""
+"""Native remote assistant with optional advanced settings."""
 
 from collections.abc import Callable
 
@@ -11,17 +11,6 @@ from btclone.ui.crypt_target import CryptTarget
 from btclone.ui.dialogs import show_details
 from btclone.ui.option_input import OptionInput
 from btclone.ui.remote_text import security_help
-
-
-class _RemoteNameCtrl(wx.TextCtrl):
-    def AcceptsFocusFromKeyboard(self) -> bool:
-        """Keep the single-line name in tab order even when it is read-only.
-
-        wxMSW otherwise skips noneditable single-line text controls, leaving
-        the empty identity panel as the keyboard/accessibility focus target.
-        Preserve the native edit role, label, value and read-only state.
-        """
-        return self.AcceptsFocus()
 
 
 class RemoteForm(wx.Dialog):
@@ -39,6 +28,7 @@ class RemoteForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.editor, self._, self.step = editor, _, 0
+        self.first_step = 1 if editor.remote else 0
         self.metadata = metadata or RemoteMetadataText(editor.provider.name)
         self.parameters: dict[str, str] = {}
         self.removed: tuple[str, ...] = ()
@@ -60,7 +50,7 @@ class RemoteForm(wx.Dialog):
         identity.Add(
             wx.StaticText(self.pages[0], label=_("&Remote name")), 0, wx.ALL, 8
         )
-        self.name = _RemoteNameCtrl(
+        self.name = wx.TextCtrl(
             self.pages[0], value=editor.remote.name if editor.remote else ""
         )
         self.name.SetEditable(editor.remote is None)
@@ -77,6 +67,18 @@ class RemoteForm(wx.Dialog):
         identity.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         self.pages[0].SetSizer(identity)
         settings = wx.BoxSizer(wx.VERTICAL)
+        if editor.remote:
+            context = wx.StaticText(
+                self.pages[1],
+                label=_("Remote: %(name)s\nStorage provider: %(provider)s")
+                % {
+                    "name": editor.remote.name,
+                    "provider": self.metadata.description(editor.provider)
+                    or editor.provider.name,
+                },
+            )
+            context.Wrap(self.FromDIP(500))
+            settings.Add(context, 0, wx.EXPAND | wx.ALL, 8)
         notice = wx.StaticText(
             self.pages[1],
             label=_(
@@ -159,7 +161,7 @@ class RemoteForm(wx.Dialog):
             )
             provider_input.on_change = self.variants
         self.variants()
-        self.show_step(0)
+        self.show_step(self.first_step)
 
     def add_field(self, parent: wx.Window, layout: wx.BoxSizer, field: Option) -> None:
         holder = wx.Panel(parent)
@@ -222,9 +224,10 @@ class RemoteForm(wx.Dialog):
             self._("Review and save"),
         ]
         self.heading.SetLabel(
-            self._("Step %(number)s of 3: %(title)s")
+            self._("Step %(number)s of %(total)s: %(title)s")
             % {
-                "number": step + 1,
+                "number": step + 1 - self.first_step,
+                "total": 3 - self.first_step,
                 "title": titles[step],
             }
         )
@@ -233,7 +236,7 @@ class RemoteForm(wx.Dialog):
         self.error.ChangeValue("")
         self.error.Hide()
         self.error_label.Hide()
-        self.back.Enable(step > 0)
+        self.back.Enable(step > self.first_step)
         self.next.SetLabel(self._("&Save remote") if step == 2 else self._("&Next"))
         self.next.SetDefault()
         self.Layout()
@@ -247,7 +250,8 @@ class RemoteForm(wx.Dialog):
                 (
                     input_.control
                     for key, input_ in self.inputs.items()
-                    if self.holders[key].IsShownOnScreen()
+                    if self.holders[key].IsShown()
+                    and self.holders[key].GetParent().IsShown()
                     and input_.control.IsEnabled()
                 ),
                 # Providers with only hidden/advanced options still have a
@@ -371,7 +375,7 @@ class RemoteForm(wx.Dialog):
     def previous(self, event: wx.Event) -> None:
         if self.step == 2 and self.on_back:
             self.on_back()
-        else:
+        elif self.step > self.first_step:
             self.show_step(self.step - 1)
 
     def dispose(self) -> None:

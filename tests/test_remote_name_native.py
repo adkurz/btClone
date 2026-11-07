@@ -1,4 +1,4 @@
-"""Real Windows focus and read-only remote-name regressions; no NVDA claim."""
+"""Real Windows focus and keyboard navigation for the new-remote name."""
 
 import pytest
 import win32con
@@ -21,11 +21,10 @@ def app():
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("editing", [False, True])
-def test_remote_name_focus_tab_order_and_read_only_state(app, language, editing):
+def test_new_remote_name_focus_and_tab_order(app, language):
     parent = wx.Frame(None)
     translation = Translation(language).gettext
-    form = RemoteForm(parent, editor(editing=editing), translation)
+    form = RemoteForm(parent, editor(), translation)
     failures = []
 
     def inspect():
@@ -33,12 +32,12 @@ def test_remote_name_focus_tab_order_and_read_only_state(app, language, editing)
             assert wx.Window.FindFocus() == form.name
             assert form.name.AcceptsFocusFromKeyboard()
             assert form.name.IsEnabled()
-            assert form.name.IsEditable() == (not editing)
+            assert form.name.IsEditable()
             handle = form.name.GetHandle()
             assert win32gui.GetClassName(handle) == "Edit"
             style = win32gui.GetWindowLong(handle, win32con.GWL_STYLE)
             assert style & win32con.WS_TABSTOP
-            assert bool(style & win32con.ES_READONLY) == editing
+            assert not style & win32con.ES_READONLY
             children = list(form.pages[0].GetChildren())
             label = children[children.index(form.name) - 1]
             assert isinstance(label, wx.StaticText)
@@ -48,12 +47,7 @@ def test_remote_name_focus_tab_order_and_read_only_state(app, language, editing)
             assert wx.Window.FindFocus() != form.pages[0]
             assert wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsBackward)
             assert wx.Window.FindFocus() == form.name
-            if editing:
-                original = form.name.GetValue()
-                win32gui.SendMessage(handle, win32con.WM_CHAR, ord("x"), 0)
-                assert form.name.GetValue() == original
-            else:
-                form.name.ChangeValue("new-remote")
+            form.name.ChangeValue("new-remote")
             click(form.next)
             assert form.step == 1
             click(form.back)

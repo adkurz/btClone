@@ -17,6 +17,7 @@ from btclone.domain.remotes import (
     RemoteEditor,
 )
 from btclone.infrastructure.localization import Translation
+from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_workflows import RemoteWorkflows
 
@@ -83,7 +84,12 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
         )
     )
     # The real native dialog is constructed; only the user's modal choice is injected.
-    catalog = ProviderCatalog("fixture-config", "a" * 64, (editor().provider,))
+    parent.translation = translation
+    catalog = ProviderCatalog(
+        "fixture-config",
+        "a" * 64,
+        (Provider("local", "Local Disk", ()), Provider("fixture", "Cloud Storage", ())),
+    )
     opened = []
     monkeypatch.setattr(workflow, "form", opened.append)
 
@@ -95,17 +101,24 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
             if isinstance(child, wx.StaticText)
         ]
         assert any(labels)
-        dialog.SetSelection(0)
+        dialog.search.SetValue("Disk")
+        assert dialog.selected == catalog.providers[0]
+        dialog.search.SetValue("CLOUD STORAGE")
+        assert dialog.selected == catalog.providers[1]
+        dialog.search.SetValue("no such provider")
+        assert dialog.selected is None and not dialog.ok.IsEnabled()
+        dialog.search.SetValue("  FIXTURE  ")
+        assert dialog.selected == catalog.providers[1] and dialog.ok.IsEnabled()
         return result
 
-    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", choose)
+    monkeypatch.setattr(ProviderPicker, "ShowModal", choose)
     try:
         parent.Show()
         workflow.choose_provider(catalog)
         app.Yield()
         if result == wx.ID_OK:
             assert len(opened) == 1
-            assert opened[0].provider.name == "webdav"
+            assert opened[0].provider == catalog.providers[1]
             assert opened[0].scope == (catalog.config_id, catalog.revision)
         else:
             assert opened == []
@@ -135,7 +148,8 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
         assert not form.inputs["port", ""].control.IsShownOnScreen()
         assert all(input_.control.IsEnabled() for input_ in form.inputs.values())
         click(form.next)
-        assert form.step == 1 and "Server" in form.error.GetValue()
+        assert form.step == 1 and form.error.IsShown()
+        assert form.inputs["url", ""].caption in form.error.GetValue()
         form.inputs["url", ""].control.ChangeValue("https://example.invalid/private")
         form.inputs["pass", ""].control.ChangeValue("test-secret-do-not-display")
         click(form.next)
@@ -208,7 +222,7 @@ def test_advanced_invalid_value_and_cancel(app):
         click(form.next)
         assert form.step == 1 and form.error.IsShown()
         assert form.advanced.GetValue() and form.advanced_panel.IsShown()
-        assert "Port" in form.error.GetValue()
+        assert form.inputs["port", ""].caption in form.error.GetValue()
         form.inputs["port", ""].control.ChangeValue("8443")
         form.collect()
         assert form.parameters["port"] == "8443"
@@ -263,8 +277,14 @@ def test_native_advanced_checkbox_visibility_and_retained_input(app, language, e
                 form.ask_all.SetValue(True)
             assert field.GetValue() == "8443"
             assert form.ask_all.GetValue()
-        click(form.back)
-        click(form.next)
+        if editing:
+            assert not form.back.IsEnabled()
+            click(form.next)
+            assert form.step == 2
+            click(form.back)
+        else:
+            click(form.back)
+            click(form.next)
         assert form.step == 1 and checkbox.GetValue()
         assert field.GetValue() == "8443" and field.IsShownOnScreen()
     finally:
@@ -303,7 +323,7 @@ def test_field_details_removal_is_explicit_and_cancel_preserves_it(app, monkeypa
     response = [wx.ID_OK, True]
 
     def choose(dialog):
-        assert dialog.GetTitle() == "Password"
+        assert dialog.GetTitle() == field.caption
         reset = next(c for c in dialog.GetChildren() if isinstance(c, wx.CheckBox))
         assert reset.IsShown()
         reset.SetValue(response[1])

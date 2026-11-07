@@ -34,17 +34,17 @@ def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
     pending: wx.CallLater | None = None
 
     def steps() -> Iterator[None]:
-        if remote_editor.remote is None:
+        editing = remote_editor.remote is not None
+        if not editing:
             form.name.ChangeValue("new-account")
-        assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
+            assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
         for _ in range(visits):
-            form.next.SetFocus()
-            win32gui.SendMessage(form.next.GetHandle(), win32con.BM_CLICK, 0, 0)
-            yield
+            if not editing:
+                form.next.SetFocus()
+                win32gui.SendMessage(form.next.GetHandle(), win32con.BM_CLICK, 0, 0)
+                yield
             assert form.step == 1
-            assert form.heading.GetLabel() == translation(
-                "Step %(number)s of 3: %(title)s"
-            ) % {"number": 2, "title": translation("Remote settings")}
+            assert form.back.IsEnabled() != editing
             assert [page.IsShownOnScreen() for page in form.pages] == [
                 False,
                 True,
@@ -73,13 +73,15 @@ def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
                 assert wx.Window.FindFocus() == form.inputs["url", ""].control, pformat(
                     focus_state(form.inputs["url", ""].control)
                 )
-            # Model the actual native Back action, including its initial button
-            # focus. Do not hide a focused page via a direct command event.
-            form.back.SetFocus()
-            win32gui.SendMessage(form.back.GetHandle(), win32con.BM_CLICK, 0, 0)
-            yield
-            assert form.step == 0
-            assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
+            if not editing:
+                # Model the native Back action, including its initial focus.
+                form.back.SetFocus()
+                win32gui.SendMessage(form.back.GetHandle(), win32con.BM_CLICK, 0, 0)
+                yield
+                assert form.step == 0
+                assert wx.Window.FindFocus() == form.name, pformat(
+                    focus_state(form.name)
+                )
         assert form.parameters == {} and form.removed == ()
         assert not setup.started
 

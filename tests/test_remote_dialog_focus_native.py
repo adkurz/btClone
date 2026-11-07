@@ -17,6 +17,7 @@ from btclone.domain.models import Language
 from btclone.domain.remotes import Provider, ProviderCatalog
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
+from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_controller import RemoteController
 from btclone.ui.remote_form import RemoteForm
 
@@ -81,7 +82,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         "activity": (frame.activity, frame.notebook),
     }[origin]
     opened, closed, failures = [], [], []
-    original_choice = wx.SingleChoiceDialog.ShowModal
+    original_choice = ProviderPicker.ShowModal
     original_form = RemoteForm.ShowModal
 
     def show(dialog, original, stage):
@@ -93,6 +94,9 @@ def test_ctrl_n_escape_returns_to_visible_origin(
                 assert frame.notebook.GetCurrentPage() == page
                 target = wx.Window.FindFocus()
                 assert target and dialog.IsDescendant(target)
+                if stage == "provider":
+                    assert target == dialog.search
+                    dialog.search.SetValue("LOCAL")
                 key = (
                     win32con.VK_RETURN
                     if stage == "provider" and cancel_at == "form"
@@ -124,7 +128,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         return result
 
     monkeypatch.setattr(
-        wx.SingleChoiceDialog,
+        ProviderPicker,
         "ShowModal",
         lambda dialog: show(dialog, original_choice, "provider"),
     )
@@ -183,7 +187,7 @@ def test_closed_dialog_does_not_focus_unavailable_origin(
         "fixture-config", "a" * 64, (Provider("local", "Local", ()),)
     )
     focus = frame.transfers.table
-    dialog_class = wx.SingleChoiceDialog if stage == "provider" else RemoteForm
+    dialog_class = ProviderPicker if stage == "provider" else RemoteForm
     original = dialog_class.ShowModal
     closed = []
 

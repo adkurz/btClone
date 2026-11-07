@@ -9,6 +9,7 @@ from btclone.domain.models import Issue
 from btclone.domain.remotes import ProviderCatalog, RemoteEditor, RemoteResult
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
+from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
@@ -39,25 +40,22 @@ class RemoteWorkflows:
 
     def choose_provider(self, catalog: ProviderCatalog) -> None:
         focus = wx.Window.FindFocus()
-        providers = catalog.providers
         metadata = self.view.translation.remote_metadata
-        dialog = wx.SingleChoiceDialog(
+        dialog = ProviderPicker(
             wx.GetTopLevelParent(self.view),
-            self._(
-                "Choose the remote type. Untranslated descriptions appear in English."
-            ),
-            self._("Choose remote type"),
-            [f"{p.name} — {metadata(p.name).description(p)}" for p in providers],
+            catalog.providers,
+            lambda provider: metadata(provider.name).description(provider),
+            self._,
         )
         try:
-            if dialog.ShowModal() == wx.ID_OK:
+            if dialog.ShowModal() == wx.ID_OK and (provider := dialog.selected):
                 # Leave the owner's result-timer callback before entering the
                 # modal setup loop: that timer must deliver every worker step.
                 wx.CallAfter(
                     self.form,
                     RemoteEditor(
                         None,
-                        providers[dialog.GetSelection()],
+                        provider,
                         {},
                         scope=(catalog.config_id, catalog.revision),
                         targets=catalog.remotes,
