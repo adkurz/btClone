@@ -74,7 +74,7 @@ class RemoteSetup:
         self.page.Hide()
         self.manual.Hide()
         self.open.Hide()
-        self.cancel = form.FindWindowById(wx.ID_CANCEL)
+        self.cancel = form.cancel
         self.cancel.Bind(wx.EVT_BUTTON, self.close)
         form.Bind(wx.EVT_CLOSE, self.close)
         self.browser = wx.CheckBox(

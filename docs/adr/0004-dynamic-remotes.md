@@ -150,6 +150,10 @@ cleanup retains recovery. After commit intent, uncertainty retains the journal
 and never retries/rolls back automatically. App close/crash retains unfinished
 evidence for explicit reconciliation.
 
+The native setup handler binds to the Cancel button created by its own form.
+Other dialogs can use the same standard wx ID. Cancellation and its disabled
+state during preparation must apply to the visible assistant's button.
+
 ### Scoped executable validation and provider metadata reuse — 2026-10-15
 
 Synchronous remote worker operations hold the selected executable and its ancestor

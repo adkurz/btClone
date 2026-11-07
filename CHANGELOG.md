@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-07 — Keep connections visible after cancelling a remote edit
+
+- Bind Cancel to the remote assistant's own button so it discards the draft
+  even when another dialog has a Cancel button. The existing configuration and
+  its connections remain available after cancellation and restart.
+- All 2,555 quick tests and 58 focused native and integration cases passed,
+  including Dropbox cancellation in both configuration protection modes.
+  Evidence is in `target/checks/44c534dc81e94bcebdedd5df572b6c58/`.
+
 ## 2026-11-07 — Simplify the transfer schedule dialog
 
 - Show the saved status and next local due time above the schedule settings.

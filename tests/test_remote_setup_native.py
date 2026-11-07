@@ -66,6 +66,42 @@ def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode):
+    other = wx.Dialog(None)
+    other_cancel = wx.Button(other, wx.ID_CANCEL)
+    try:
+        service, remotes, form, setup, closed = native_setup(
+            mode, ConfigSourceMode.RCLONE_DEFAULT, endpoint="http://127.0.0.1:1"
+        )
+        setup.authorize_again = False
+        cancel = form.FindWindow(wx.ID_CANCEL)
+        original = Path(read_on_worker(app, setup, service.repository.active).path)
+        before = fixture_io(app, original.read_bytes)
+        rows = setup.owner.remotes.view.rows
+        assert len(rows) == 2
+
+        click(form.next)
+        cancel_blocked = not cancel.IsEnabled() and other_cancel.IsEnabled()
+        pump(app, lambda: not setup.busy, timeout=45)
+        assert cancel_blocked
+        assert setup.question.option.name == "config_refresh_token"
+        assert read_on_worker(app, setup, service.repository.pending) is not None
+
+        click(cancel)
+        pump(app, lambda: bool(closed), timeout=45)
+        assert closed == [wx.ID_CANCEL] and remotes.setup is None
+        assert read_on_worker(app, setup, service.repository.pending) is None
+        assert fixture_io(app, original.read_bytes) == before
+        reloaded = read_on_worker(app, setup, lambda: service.reload(startup=True))
+        assert reloaded.remote_rows == rows
+    finally:
+        other.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_inline_oauth_real_source_protection_matrix(
     app, native_setup, monkeypatch, mode, source

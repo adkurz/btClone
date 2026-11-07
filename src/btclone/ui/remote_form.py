@@ -145,8 +145,8 @@ class RemoteForm(wx.Dialog):
         buttons.AddStretchSpacer()
         self.back = wx.Button(self, label=_("&Back"))
         self.next = wx.Button(self, wx.ID_OK, _("&Next"))
-        cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
-        for button in (self.back, self.next, cancel):
+        self.cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
+        for button in (self.back, self.next, self.cancel):
             buttons.Add(button, 0, wx.LEFT, 8)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(layout)
