@@ -124,8 +124,8 @@ revision. Rows and display text are not authority. Removed/recreated names get
 new UUIDs; external renames cannot be inferred as authorized identity-preserving
 renames. Manager-requested renames retain the original UUID.
 
-Use the existing lease, same-mode backup, restricted same-mode candidate and
-durable journal. Create/update/delete/unset use supported rclone APIs. Duplicate
+Use a config lease and a restricted same-mode candidate. Create/update/delete/unset
+use supported rclone APIs. Duplicate
 and rename create an exact verified candidate definition; rename then deletes
 the old definition on that candidate. There is no `config/rename` API. Unrelated
 definitions and omitted fields/secrets must remain exactly unchanged. Validate
@@ -135,20 +135,24 @@ candidates are never decrypted for CRUD.
 Schema 2 adds only nonsecret config-scoped identities in a transaction over
 schema 1, after a private, verified SQLite recovery backup with a deadline and
 explicit retention bound. Failed backups are preserved and prevent migration.
-The journal records the intended identity set before live commit. Final
+At Save, recheck the binding, revision and workload quiescence and retain a
+same-mode backup. The first durable journal entry records live-write intent and
+the intended identity set together. Final
 binding, UUIDs and journal retirement commit in the same SQLite transaction.
 Exact-byte reconciliation uses that path too, including crashes after file writes.
 The private-pipe password helper accepts both registered-reference schemas;
 unknown schemas and unregistered credentials remain rejected.
 
 Controllers stop after each noninteractive step. While a dialog waits, only the
-bounded in-memory parameters/state and private candidate/journal remain. At most
-1,024 steps and ten minutes are allowed. Only the service-issued current question
-can be answered. Raw rclone errors become a safe retry indicator. Cancellation/
-failure before commit removes the owned candidate without live writes; uncertain
-cleanup retains recovery. After commit intent, uncertainty retains the journal
-and never retries/rolls back automatically. App close/crash retains unfinished
-evidence for explicit reconciliation.
+bounded in-memory parameters/state and private candidate remain. Reload reads
+the confirmed live file through rclone throughout the draft. At most 1,024 steps
+and ten minutes are allowed. Only the service-issued current question can be
+answered. Raw rclone errors become a safe retry indicator. Cancellation or failure
+before write intent removes the owned draft when cleanup can verify it. A crash
+can leave the restricted draft under `config-transactions/remote-drafts`. Startup
+does not replay it, and 100 retained entries block further draft creation for
+cleanup review. After write intent, uncertainty retains the journal and its
+candidate for explicit reconciliation.
 
 The native setup handler binds to the Cancel button created by its own form.
 Other dialogs can use the same standard wx ID. Cancellation and its disabled
@@ -206,7 +210,7 @@ unchanged by that change.
 
 ### One source read during remote draft preparation — 2026-10-16
 
-Creation/editing now read the source once inside the config lease and use an
+Remote mutations read the source once inside the config lease and use an
 operation-scoped `SourceSnapshot` for the same-mode in-place candidate preparation.
 The snapshot records the immutable launch context and sanitized environment; its
 readback is excluded from repr. It belongs to one service/thread, shares expiry
@@ -221,9 +225,9 @@ existing operation-entry boundary; the removed source dump did not rediscover th
 default either. Compare complete source observations before/after copying and the
 copied bytes with the recorded hash before creating the private candidate.
 Continue validating the candidate through rclone, including its protection and
-definitions; post-mutation readback, backups, commit intent, held-target comparison
-and final target readback remain unchanged. Other preparation workflows retain
-their independent source dump.
+definitions. Publication keeps post-mutation readback, same-mode backup,
+commit intent, held-target comparison and final target readback. Other
+configuration workflows retain their independent source dump.
 
 Tests perform real bounded nonrecursive directory listings against restricted
 same-mode snapshots using original working/profile context. Empty listings

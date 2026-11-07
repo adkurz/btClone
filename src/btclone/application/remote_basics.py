@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from btclone.application.config_source_snapshot import source_snapshot
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import Remote, RemoteResult, remote_name
@@ -25,8 +26,15 @@ def basic(
         remote.config_id, remote.remote_id
     ):
         raise OperationError(Issue.MOUNT_BUSY)
-    with config_lease(active.config_id):
-        binding, definitions, remotes = service.snapshot()
+    with (
+        config_lease(active.config_id),
+        source_snapshot(service.service, active) as source,
+    ):
+        binding = source.context.binding
+        definitions = source.definitions()
+        remotes = service.identities.refresh(
+            binding.config_id, binding.observation.sha256, definitions
+        )
         service.selected(remote, binding)
         if action not in {"duplicate", "rename", "delete"}:
             raise OperationError(Issue.REMOTE_INPUT)
@@ -47,38 +55,35 @@ def basic(
             remote_name(name)
             if name in {r.name for r in remotes}:
                 raise OperationError(Issue.REMOTE_INPUT)
-        service.transactions.backup(binding)
-        pending, before = service.transactions.commit.prepare(
-            binding,
-            Path(binding.path),
-            binding.observation.protection,
-            None,
-            "replace",
-        )
-        candidate = replace(
-            pending.after,
-            path=pending.candidate,
-            observation=observe(Path(pending.candidate)),
-        )
-        with service.controller(candidate).running() as rc:
-            expected = _mutate_candidate(rc, graph, before, action, remote, name)
-        updates = [
-            (
-                r.remote_id,
-                name if action == "rename" and r == remote else r.name,
-                r.backend,
+        pending, before = service.transactions.commit.prepare_remote(source)
+        try:
+            candidate = replace(
+                pending.after,
+                path=pending.candidate,
+                observation=observe(Path(pending.candidate)),
             )
-            for r in remotes
-            if action != "delete" or r != remote
-        ]
-        if action == "duplicate":
-            updates.append((str(uuid4()), name, remote.backend))
-        return service.publish(
-            pending,
-            replace(candidate, observation=observe(Path(pending.candidate))),
-            expected,
-            tuple(updates),
-        )
+            with service.controller(candidate).running() as rc:
+                expected = _mutate_candidate(rc, graph, before, action, remote, name)
+            updates = [
+                (
+                    r.remote_id,
+                    name if action == "rename" and r == remote else r.name,
+                    r.backend,
+                )
+                for r in remotes
+                if action != "delete" or r != remote
+            ]
+            if action == "duplicate":
+                updates.append((str(uuid4()), name, remote.backend))
+            return service.publish(
+                pending,
+                replace(candidate, observation=observe(Path(pending.candidate))),
+                expected,
+                tuple(updates),
+            )
+        except Exception:
+            service.transactions.commit.discard_remote(pending)
+            raise
 
 
 def _mutate_candidate(

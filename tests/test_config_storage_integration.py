@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 from test_crypt_remotes_integration import ready
 
+from btclone.application.config_source_snapshot import source_snapshot
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import (
     ConfigProtectionMode,
@@ -17,7 +18,7 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_repository
 from btclone.infrastructure.config_files import observe
-from btclone.infrastructure.config_repository import ConfigRepository, encode
+from btclone.infrastructure.config_repository import ConfigRepository
 
 
 @pytest.mark.integration
@@ -32,9 +33,8 @@ def test_capacity_blocks_publication_and_keeps_real_source_reconcilable(
     live = Path(binding.path)
     original = live.read_bytes()
     rows = remotes.list()
-    pending, definitions = transactions.commit.prepare(
-        binding, live, mode, None, "replace"
-    )
+    with source_snapshot(service, binding) as source:
+        pending, definitions = transactions.commit.prepare_remote(source)
     candidate = replace(
         pending.after,
         path=pending.candidate,
@@ -42,9 +42,7 @@ def test_capacity_blocks_publication_and_keeps_real_source_reconcilable(
     )
     with service.repository.connect() as connection:
         retained = dict(connection.execute("SELECT id,value FROM history"))
-    # Leave bounded B-tree/index headroom for the small retained intent. The
-    # prospective 4,096-remote payload still cannot fit. Archival can reuse
-    # payload pages, but is not a promise of zero SQLite index-page growth.
+    # Leave room for a regular backup record but not 4,096 remote identities.
     limit = service.repository.path.stat().st_size + 65536
     # Publish must durably store its complete prospective identity set before
     # the live-file commit. Force real SQLITE_FULL at that exact boundary.
@@ -55,25 +53,22 @@ def test_capacity_blocks_publication_and_keeps_real_source_reconcilable(
     assert isinstance(failure.value.__cause__, sqlite3.Error)
     assert failure.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_FULL
     reopened = ConfigRepository(service.repository.directory)
-    assert reopened.active() == binding and reopened.pending() == pending
+    assert reopened.active() == binding and reopened.pending() is None
     assert live.read_bytes() == original and observe(live) == binding.observation
     assert Path(pending.candidate).is_file()
-    assert service.reload().state == ConfigState.RECOVERY
+    assert service.reload().state == ConfigState.READY
     if binding.credential:
         assert reopened.reference_in_use(binding.credential)
         assert (
             service.secrets.retrieve(binding.credential) == "Disposable-config-unlock!"
         )
-    # Explicit reconciliation archives the original validated intent within
-    # the same quota. It never repeats or rolls back a live write.
-    view = transactions.reconcile()
+    transactions.commit.discard_remote(pending)
+    assert not Path(pending.candidate).parent.exists()
+    view = service.reload()
     assert view.state == ConfigState.READY and view.binding == binding
     assert view.remote_rows == rows
     assert reopened.pending() is None
     with reopened.connect() as connection:
-        assert dict(connection.execute("SELECT id,value FROM history")) == {
-            **retained,
-            pending.operation_id: encode(pending),
-        }
+        assert dict(connection.execute("SELECT id,value FROM history")) == retained
     assert live.read_bytes() == original
     assert service.repository.path.stat().st_size <= limit

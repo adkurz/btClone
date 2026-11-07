@@ -1,4 +1,4 @@
-"""In-memory bounded continuation; only the nonsecret journal is persistent."""
+"""In-memory continuation state for a private, mode-preserving draft."""
 
 import time
 from dataclasses import dataclass, field, replace

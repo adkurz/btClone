@@ -14,12 +14,14 @@ from btclone.domain.configuration import (
     ConfigView,
     CredentialReference,
     LaunchContext,
+    PendingConfig,
     SecretStore,
 )
 from btclone.domain.models import Assessment, Issue, OperationError, State
 from btclone.infrastructure.config_environment import location_context
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_locator import ConfigLocator
+from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import ConfigController, metadata
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.config_runtime import verified_executable
@@ -149,8 +151,6 @@ class ConfigBindingService:
 
     def accept(self, binding: ConfigBinding, password: str | None = None) -> ConfigView:
         """Called after source/protection consent. Opening never alters source bytes."""
-        from btclone.infrastructure.config_lock import config_lease
-
         with config_lease(binding.config_id):
             self.require_quiescent()
             self.require_idle()
@@ -216,7 +216,12 @@ class ConfigBindingService:
     def reload(self, *, startup: bool = False) -> ConfigView:
         self.protection_capable()
         binding = self.repository.active()
-        if self.repository.pending():
+        pending = self.repository.pending()
+        if pending is not None and not (
+            startup
+            and binding is not None
+            and self._retire_legacy_draft(binding, pending)
+        ):
             return ConfigView(binding, ConfigState.RECOVERY)
         if binding is None:
             legacy = self.private_directory / "rclone.conf"
@@ -259,11 +264,41 @@ class ConfigBindingService:
             }
             return ConfigView(binding, states.get(exc.issue, ConfigState.UNAVAILABLE))
 
+    def _retire_legacy_draft(
+        self, binding: ConfigBinding, pending: PendingConfig
+    ) -> bool:
+        """Retire a pre-intent same-binding edit while preserving recovery evidence."""
+        if (
+            pending.phase not in {"prepared", "validated"}
+            or pending.action != "replace"
+            or pending.before != binding
+            or pending.after.path != binding.path
+            or pending.after.observation.protection != binding.observation.protection
+            or replace(pending.after, observation=binding.observation) != binding
+        ):
+            return False
+        try:
+            with config_lease(binding.config_id):
+                if (
+                    self.repository.active() != binding
+                    or self.repository.pending() != pending
+                ):
+                    return False
+                self._verify_binding(binding)
+                self.repository.abandon()
+        except OperationError:
+            return False
+        return True
+
     def verified_active(self) -> ConfigBinding:
         self.require_idle()
         binding = self.repository.active()
         if binding is None:
             raise OperationError(Issue.CONFIG_MISSING)
+        self._verify_binding(binding)
+        return binding
+
+    def _verify_binding(self, binding: ConfigBinding) -> None:
         if binding.location_context and binding.location_context != location_context(
             binding.source
         ):
@@ -278,4 +313,3 @@ class ConfigBindingService:
             raise OperationError(Issue.CONFIG_CONFLICT)
         with verified_executable(self.context(binding), self.cancel):
             pass
-        return binding

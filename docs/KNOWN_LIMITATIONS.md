@@ -45,6 +45,10 @@ See [Testing](TESTING.md) for local verification procedures.
   no generic automatic cleanup is provided. Config-scoped remote identities are
   bounded to 4,096. Schema-1 migration needs a verified private recovery copy,
   with at most five retained migration copies.
+- An interrupted remote editor can leave a restricted draft under
+  config-transactions/remote-drafts. It does not block reading the active
+  configuration. After 100 retained entries, new drafts require cleanup review.
+  Preserve any candidate still referenced by the write journal.
 - Connection tests use same-mode isolated snapshots and discard their token
   updates. A successful listing proves neither mount readiness nor write
   authority. At most 100 retained crash-snapshot directories are allowed before

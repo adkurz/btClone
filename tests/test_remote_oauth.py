@@ -160,7 +160,7 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
                 }[fault]
             )
         assert original.read_bytes() == before
-        assert not service.repository.pending() or fault == "external_write"
+        assert service.repository.pending() is None
         assert len(exchanges) == (1 if fault == "external_write" else 0)
 
 

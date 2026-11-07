@@ -1,10 +1,11 @@
 """Mode-preserving recovery transactions; no cached full-file rollback."""
 
 from dataclasses import replace
+from itertools import islice
 from pathlib import Path
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from btclone.application.config_source_snapshot import SourceSnapshot
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.configuration import (
     ConfigBinding,
@@ -31,6 +32,9 @@ from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_directory
 
+if TYPE_CHECKING:
+    from btclone.application.config_source_snapshot import SourceSnapshot
+
 
 class ConfigCommit:
     """Durable candidate preparation and checked live-file commit."""
@@ -47,17 +51,8 @@ class ConfigCommit:
         mode: ConfigProtectionMode,
         password: str | None,
         action: str,
-        *,
-        source_snapshot: SourceSnapshot | None = None,
     ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
         self.service.require_quiescent()
-        if source_snapshot is not None and (
-            action != "replace"
-            or destination != Path(source.path)
-            or mode != source.observation.protection
-            or password is not None
-        ):
-            raise OperationError(Issue.CONFIG_CONFLICT)
         validate_components(destination)
         if action in {"create", "import", "export"} and destination.exists():
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -66,11 +61,7 @@ class ConfigCommit:
         ) and not self.service.protection_capable():
             raise OperationError(Issue.VERSION)
         old_active = self.repository.active()
-        definitions = (
-            self.service.definitions(source)
-            if source_snapshot is None
-            else source_snapshot.reuse(self.service, source)
-        )
+        definitions = self.service.definitions(source)
         if (
             action == "import"
             and destination.parent != Path(source.path).parent
@@ -88,8 +79,6 @@ class ConfigCommit:
         prepare_directory(stage)
         path = stage / "candidate.conf"
         data = read(Path(source.path))
-        if source_snapshot is not None:
-            source_snapshot.verify_copy(self.service, source, data)
         write_private(path, data)
         observation = observe(path)
         config_id = (
@@ -194,8 +183,68 @@ class ConfigCommit:
             # this attempt while retaining its exact paths/password generations.
             raise
 
+    def prepare_remote(
+        self, source: SourceSnapshot
+    ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
+        """Stage same-mode bytes privately without recording live-write intent."""
+        self.service.require_quiescent()
+        binding = source.context.binding
+        definitions = source.reuse(self.service, binding)
+        data = read(Path(binding.path))
+        source.verify_copy(self.service, binding, data)
+        stage_root = self.repository.directory / "config-transactions"
+        prepare_directory(stage_root)
+        root = stage_root / "remote-drafts"
+        prepare_directory(root)
+        if len(tuple(islice(root.iterdir(), 100))) >= 100:
+            raise OperationError(Issue.CLEANUP)
+        operation = str(uuid4())
+        stage = root / operation
+        prepare_directory(stage)
+        path = stage / "candidate.conf"
+        try:
+            write_private(path, data)
+            observation = observe(path)
+            candidate = replace(binding, path=str(path), observation=observation)
+            if (
+                not observation.private
+                or observation.protection != binding.observation.protection
+                or self.service.definitions(candidate) != definitions
+            ):
+                raise OperationError(Issue.CONFIG_INVALID)
+        except Exception:
+            self._remove_remote_stage(path)
+            raise
+        return PendingConfig(
+            operation, binding, binding, str(path), observation.sha256, "validated"
+        ), definitions
+
+    def discard_remote(self, draft: PendingConfig) -> None:
+        """Remove a draft only while its candidate is outside the live journal."""
+        pending = self.repository.pending()
+        if pending is None or pending.candidate != draft.candidate:
+            self._remove_remote_stage(Path(draft.candidate))
+
+    @staticmethod
+    def _remove_remote_stage(path: Path) -> None:
+        try:
+            path.parent.lstat()
+        except FileNotFoundError:
+            return
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            dispose_leaf(path)
+        dispose_leaf(path.parent, directory=True)
+
     def commit(
-        self, pending: PendingConfig, definitions: dict[str, dict[str, str]]
+        self,
+        pending: PendingConfig,
+        definitions: dict[str, dict[str, str]],
+        *,
+        remote_draft: bool = False,
     ) -> ConfigView:
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
@@ -204,7 +253,10 @@ class ConfigCommit:
             raise OperationError(Issue.CONFIG_CONFLICT)
         target = Path(pending.after.path)
         pending = replace(pending, phase="commit_intent")
-        self.repository.update(pending)
+        if remote_draft:
+            self.repository.begin(pending)
+        else:
+            self.repository.update(pending)
         if pending.action in {"replace", "restore"}:
             before = pending.before
             if before is None or target != Path(before.path):
@@ -229,7 +281,10 @@ class ConfigCommit:
         else:
             self.repository.save(binding, pending.before, clear_pending=True)
         # Cleanup only the exact application-owned candidate after durable commit.
-        dispose_leaf(Path(pending.candidate), expected_sha256=pending.candidate_hash)
+        candidate = Path(pending.candidate)
+        dispose_leaf(candidate, expected_sha256=pending.candidate_hash)
+        if remote_draft:
+            dispose_leaf(candidate.parent, directory=True)
         if (
             binding.source == ConfigSourceMode.RCLONE_DEFAULT
             and pending.action != "export"

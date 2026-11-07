@@ -81,14 +81,16 @@ browser, alongside the private manual-token alternative. There is no provider
 allowlist or application-owned OAuth client/endpoint configuration. Further
 provider choices, validation failures and retry questions remain in the assistant.
 Authorization completion returns a validated draft, not a committed remote. Its
-hash and continuation remain transient; the same pre-intent config journal owns
-recovery. Review and Save appear afterward. Explicit Save authorizes publication
+hash and continuation remain transient alongside the private candidate. Review
+and Save appear afterward. Explicit Save authorizes publication
 to the selected configuration without another path confirmation. It rechecks
 candidate bytes/protection/credentials and uses the unchanged shared-file
 comparison and publication gate. Draft lifetime
 is bounded to ten minutes. Back/Cancel abandons the candidate; Back retains user
 input and reruns setup on the next attempt. No authorization result is replayed
-after restart. Unrelated manager operations remain blocked by the pending journal.
+after restart. While the draft is open, Reload can still read the active
+configuration. Save journals the live-write intent after rechecking the source
+and workload quiescence.
 Creation/editor callbacks schedule opening with `wx.CallAfter` so the owner's
 result timer can return before the modal loop needs its next worker result.
 The reauthorization menu also opens this shared assistant, through `wx.CallAfter`,

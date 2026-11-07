@@ -13,7 +13,6 @@ from uuid import uuid4
 import pytest
 
 from btclone.application import config_source_snapshot as snapshots
-from btclone.application.config_commit import ConfigCommit
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.configuration import (
     ConfigBinding,
@@ -313,25 +312,3 @@ def test_other_thread_and_exception_cannot_retain_authority(source):
     assert not snapshot._definitions
     with pytest.raises(OperationError):
         snapshot.definitions()
-
-
-@pytest.mark.parametrize("fault", ["action", "destination", "mode", "password"])
-def test_reuse_is_exclusive_to_same_mode_in_place_replacement(source, fault):
-    service, binding, _, _, _ = source
-    with snapshots.source_snapshot(service, binding) as snapshot:
-        destination = Path(binding.path)
-        mode, password, action = binding.observation.protection, None, "replace"
-        if fault == "action":
-            action = "restore"
-        elif fault == "destination":
-            destination = destination.with_name("export.conf")
-        elif fault == "mode":
-            mode = ConfigProtectionMode.ENCRYPTED
-        else:
-            password = "disposable-password"
-        with pytest.raises(OperationError) as error:
-            ConfigCommit(service).prepare(
-                binding, destination, mode, password, action, source_snapshot=snapshot
-            )
-        assert error.value.issue == Issue.CONFIG_CONFLICT
-        service.definitions.assert_called_once()

@@ -17,6 +17,7 @@ from btclone.application.remote_crypt import (
 from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import (
     secure_options,
+    validate_parameters,
 )
 from btclone.application.remote_setup_state import Setup
 from btclone.domain.configuration import ConfigBinding, LaunchContext, PendingConfig
@@ -36,7 +37,6 @@ from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.config_runtime import verified_executable
-from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.provider_metadata import providers
 from btclone.infrastructure.remote_repository import RemoteRepository
 
@@ -55,8 +55,7 @@ def _registry_key(context: LaunchContext) -> _RegistryKey:
 class RemoteService:
     """One continuation at a time. No controller stays alive while a dialog waits.
 
-    Candidate writes never touch the bound original. The existing config journal
-    retains crash evidence; unfinished setup is explicitly abandoned, not replayed.
+    Drafts stay private. Only publication records intent to modify the original.
     """
 
     def __init__(self, service: ConfigBindingService) -> None:
@@ -167,6 +166,8 @@ class RemoteService:
         *,
         defer_save: bool = False,
     ) -> RemoteResult:
+        if self.setup is not None:
+            raise OperationError(Issue.REMOTE_SETUP)
         active = self.service.verified_active()
         with (
             config_lease(active.config_id),
@@ -194,22 +195,9 @@ class RemoteService:
             for key in removed:
                 existing.pop(key, None)
             effective = {**existing, **parameters}
-            variant = effective.get("provider", provider.option("provider").default)
-            options = {o.name: o for o in provider.options if o.applies_to(variant)}
-            if (
-                "type" in (set(parameters) | set(removed))
-                or (set(parameters) | set(removed)) - options.keys()
-                or set(parameters) & set(removed)
-            ):
-                raise OperationError(Issue.REMOTE_INPUT)
-            for key, value in parameters.items():
-                options[key].validate(value)
-                if options[key].secret and not value:
-                    raise OperationError(Issue.REMOTE_INPUT)
-            for o in options.values():
-                if o.required and not ask_all and not effective.get(o.name, o.default):
-                    raise OperationError(Issue.REMOTE_INPUT)
-            secure_options(provider, effective)
+            validate_parameters(
+                provider, parameters, removed, effective, ask_all=ask_all
+            )
             if backend == "crypt":
                 validate_crypt(
                     name,
@@ -224,15 +212,7 @@ class RemoteService:
                     {**definitions, name: {**effective, "type": backend}},
                     self.registry(binding),
                 ).require_safe()
-            self.transactions.backup(binding)
-            pending, before = self.transactions.commit.prepare(
-                binding,
-                Path(binding.path),
-                binding.observation.protection,
-                None,
-                "replace",
-                source_snapshot=source,
-            )
+            pending, before = self.transactions.commit.prepare_remote(source)
             identities = tuple((r.remote_id, r.name, r.backend) for r in remotes)
             if not remote:
                 identities += ((str(uuid4()), name, backend),)
@@ -352,7 +332,7 @@ class RemoteService:
             setup.question, setup.state = None, ""
             setup.validated_hash = candidate.observation.sha256
             return RemoteResult(ready_to_save=True)
-        return self.publish(
+        result = self.publish(
             setup.pending,
             candidate,
             definitions,
@@ -361,6 +341,8 @@ class RemoteService:
             # question after OAuth. Share the existing publication gate.
             cancellable=True,
         )
+        self.setup = None
+        return result
 
     def save_setup(self) -> RemoteResult:
         """Publish an explicitly accepted draft, revalidating bytes and protection.
@@ -414,15 +396,17 @@ class RemoteService:
             ),
             remote_updates=identities,
         )
+        self.service.require_quiescent()
+        binding = self.service.verified_active()
+        if binding != pending.before:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        self.transactions.backup(binding)
         if cancellable:
             from btclone.application.remote_oauth import commit_authorization
 
             commit_authorization(self)
-        self.repository.update(pending)
-        # From this point uncertainty retains the journal; abort cannot abandon a
-        # commit intent. Reconciliation couples file bytes and remote UUIDs.
-        self.setup = None
-        view = self.transactions.commit.commit(pending, definitions)
+        # Reconciliation couples file bytes and remote UUIDs after write intent.
+        view = self.transactions.commit.commit(pending, definitions, remote_draft=True)
         assert view.binding is not None
         return RemoteResult(view.remote_rows or (), config_view=view)
 
@@ -431,11 +415,7 @@ class RemoteService:
         if setup is None:
             return
         self.setup = None
-        pending = self.repository.pending()
-        if pending is None or pending != setup.pending:
-            raise OperationError(Issue.CONFIG_RECOVERY)
-        dispose_leaf(Path(pending.candidate))
-        self.repository.abandon()
+        self.transactions.commit.discard_remote(setup.pending)
 
     @verified_operation
     def basic(self, action: str, remote: Remote, name: str = "") -> RemoteResult:

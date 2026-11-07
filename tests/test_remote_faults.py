@@ -98,7 +98,9 @@ def test_setup_responses_fail_closed(configs, monkeypatch, fault):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("fault", ["question", "mismatch"])
-def test_basic_failure_retains_recovery_not_live_change(configs, monkeypatch, fault):
+def test_basic_candidate_failure_keeps_configuration_available(
+    configs, monkeypatch, fault
+):
     service, remotes, _, remote = ready(configs)
     original = Path(service.repository.active().path)
     before = original.read_bytes()
@@ -116,9 +118,8 @@ def test_basic_failure_retains_recovery_not_live_change(configs, monkeypatch, fa
     with pytest.raises(OperationError):
         remotes.basic("duplicate", remote, "duplicate")
     assert original.read_bytes() == before
-    assert service.repository.pending().phase == "validated"
-    ConfigTransactions(service).reconcile()
-    assert not service.repository.pending()
+    assert service.repository.pending() is None
+    assert remotes.list() == (remote,)
 
 
 @pytest.mark.integration

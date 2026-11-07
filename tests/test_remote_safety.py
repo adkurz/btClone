@@ -32,13 +32,13 @@ def test_real_continuation_cancel_and_timeout(configs, mode):
     original = Path(service.repository.active().path)
     before = original.read_bytes()
     result = remotes.begin("questions", "local", {}, ask_all=True)
-    assert result.question and remotes.setup and service.repository.pending()
+    assert result.question and remotes.setup and service.repository.pending() is None
     assert original.read_bytes() == before
     result = remotes.answer(result.question, result.question.option.default)
     assert result.question
     candidate = Path(remotes.setup.pending.candidate)
     remotes.abort()
-    assert not candidate.exists() and not service.repository.pending()
+    assert not candidate.parent.exists() and not service.repository.pending()
     assert original.read_bytes() == before
     result = remotes.begin("expired", "local", {}, ask_all=True)
     remotes.setup.started = 0

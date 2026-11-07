@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-07 — Separate remote drafts from configuration recovery
+
+- Read the confirmed connections from rclone while provider setup and review
+  work on a private draft. Record recovery intent and stable connection IDs
+  together only when applying a validated change to the active file.
+- At startup, archive older same-binding drafts with an unchanged original.
+  Retain recovery for writes that may already have started.
+- The locked quick checks passed 2,551 tests. Across the focused runs, 177
+  distinct cases passed, including the native Dropbox cancellation, encrypted
+  and plaintext recovery, mount refresh and transfer authorization. Evidence is
+  in target/checks/aef8212c8f9e41188e425f286f347ef2/,
+  target/checks/5d6faa35c7c74aad830533eb9c8a8aef/ and
+  target/draft-workload-checks-da3c238897804b22b93ae07c31c59cd0/.
+
 ## 2026-11-07 — Keep connections visible after cancelling a remote edit
 
 - Bind Cancel to the remote assistant's own button so it discards the draft

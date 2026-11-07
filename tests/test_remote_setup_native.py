@@ -85,7 +85,9 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         pump(app, lambda: not setup.busy, timeout=45)
         assert cancel_blocked
         assert setup.question.option.name == "config_refresh_token"
-        assert read_on_worker(app, setup, service.repository.pending) is not None
+        assert read_on_worker(app, setup, service.repository.pending) is None
+        reloaded = read_on_worker(app, setup, service.reload)
+        assert reloaded.remote_rows == rows
 
         click(cancel)
         pump(app, lambda: bool(closed), timeout=45)

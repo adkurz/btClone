@@ -124,11 +124,14 @@ def test_invalid_candidate_and_changed_journal_preserve_original(configs, fault)
     setup = remotes.setup
     candidate = remotes.candidate(setup)
     if fault == "abort_changed":
-        service.repository.update(replace(setup.pending, phase="prepared"))
-        with pytest.raises(OperationError) as error:
-            remotes.abort()
-        assert error.value.issue == Issue.CONFIG_RECOVERY
-        assert service.repository.pending()
+        binding = service.repository.active()
+        pending, _ = remotes.transactions.commit.prepare(
+            binding, original, binding.observation.protection, None, "replace"
+        )
+        remotes.abort()
+        assert not Path(candidate.path).exists()
+        assert service.repository.pending() == pending
+        assert Path(pending.candidate).is_file()
     else:
         candidate = replace(
             candidate,

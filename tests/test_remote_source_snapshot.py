@@ -25,18 +25,18 @@ def test_one_source_read_per_create_and_edit_with_fresh_save(
     remotes.registry(binding)
     reads, retained = [], []
     definitions = service.definitions
-    prepare = remotes.transactions.commit.prepare
+    prepare = remotes.transactions.commit.prepare_remote
 
     def read(item):
         reads.append(item.path)
         return definitions(item)
 
-    def preparing(*args, **kwargs):
-        retained.append(kwargs["source_snapshot"])
-        return prepare(*args, **kwargs)
+    def preparing(snapshot):
+        retained.append(snapshot)
+        return prepare(snapshot)
 
     monkeypatch.setattr(service, "definitions", read)
-    monkeypatch.setattr(remotes.transactions.commit, "prepare", preparing)
+    monkeypatch.setattr(remotes.transactions.commit, "prepare_remote", preparing)
     remote = None
     for action in ("create", "edit"):
         reads.clear()
@@ -85,12 +85,11 @@ def test_source_reuse_faults_preserve_live_data_and_candidate_validation(
     path = Path(binding.path)
     original = expected = path.read_bytes()
     read = config_commit.read
-    backup = remotes.transactions.backup
+    prepare = remotes.transactions.commit.prepare_remote
     definitions = service.definitions
 
-    def changed_backup(item):
+    def changed_before_preparation(snapshot):
         nonlocal expected
-        result = backup(item)
         if fault == "external":
             # Appending outside the encrypted payload still changes the exact
             # file revision. No later rclone call may reinterpret/overwrite it.
@@ -102,7 +101,7 @@ def test_source_reuse_faults_preserve_live_data_and_candidate_validation(
             replacement.replace(path)
         elif fault == "cancel":
             service.cancel.set()
-        return result
+        return prepare(snapshot)
 
     def copying(item):
         nonlocal expected
@@ -121,7 +120,9 @@ def test_source_reuse_faults_preserve_live_data_and_candidate_validation(
             value["unrelated"]["unexpected"] = "readback mismatch"
         return value
 
-    monkeypatch.setattr(remotes.transactions, "backup", changed_backup)
+    monkeypatch.setattr(
+        remotes.transactions.commit, "prepare_remote", changed_before_preparation
+    )
     monkeypatch.setattr(config_commit, "read", copying)
     monkeypatch.setattr(service, "definitions", candidate)
     expected_issue = (
@@ -139,10 +140,12 @@ def test_source_reuse_faults_preserve_live_data_and_candidate_validation(
         service.cancel.clear()
     assert path.read_bytes() == expected
     assert remotes.setup is None
-    pending = service.repository.pending()
-    assert bool(pending) == (fault == "candidate")
-    if pending:
-        assert pending.phase == "prepared" and Path(pending.candidate).is_file()
+    assert service.repository.pending() is None
+    assert not list(
+        (service.repository.directory / "config-transactions" / "remote-drafts").glob(
+            "*"
+        )
+    )
     assert service.repository.active() == binding
 
 
@@ -157,14 +160,13 @@ def test_lost_unlock_credential_after_snapshot_blocks_preparation(configs, monke
     binding = service.repository.active()
     path = Path(binding.path)
     before = path.read_bytes()
-    backup = remotes.transactions.backup
+    prepare = remotes.transactions.commit.prepare_remote
 
-    def removed(item):
-        result = backup(item)
+    def removed(snapshot):
         service.secrets.delete(binding.credential)
-        return result
+        return prepare(snapshot)
 
-    monkeypatch.setattr(remotes.transactions, "backup", removed)
+    monkeypatch.setattr(remotes.transactions.commit, "prepare_remote", removed)
     with pytest.raises(OperationError) as error:
         remotes.begin("must-not-publish", "local", {}, defer_save=True)
     assert error.value.issue == Issue.CONFIG_LOCKED

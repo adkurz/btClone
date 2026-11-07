@@ -145,9 +145,12 @@ editors/token writers must stop until completion; manager locks do not control
 them. Routine Save uses the selected binding without a repeated path confirmation;
 restore and protection changes retain their impact confirmations. Backup, commit
 intent, candidate and old/new credential generations survive failure.
-Reconciliation never repeats a write:
-only exact original or verified candidate bytes resolve automatically after an
-explicit request. Unknown/partial/newer bytes stay blocked. Explicit backup restore
+Reconciliation never repeats a write. An explicit request can resolve exact
+original or verified candidate bytes after write intent. At startup, btClone
+also archives older same-binding replacement records from before write intent
+when the confirmed source and its complete observation still match. This
+preserves the record and candidate. Unknown, partial or newer bytes stay blocked
+while recovery is pending. Explicit backup restore
 first preserves current bytes as a restricted `.incomplete` artifact and compares
 their fresh hash at commit. Missing leaves may be explicitly restored from a
 validated backup, never replaced by an empty setup file. New restored leaves receive
