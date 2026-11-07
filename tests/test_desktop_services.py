@@ -50,7 +50,7 @@ def test_migration_backup_failure_preserves_v1(workspace, monkeypatch):
     backup = next(workspace.glob("settings-v1-*.sqlite3")).read_bytes()
     (workspace / "settings.sqlite3").write_bytes(backup)
     monkeypatch.setattr(
-        "btclone.infrastructure.settings_migration.write_private",
+        "btclone.infrastructure.settings_migration.create_state_file",
         lambda *args: (_ for _ in ()).throw(OperationError(Issue.CONFIG_ACCESS)),
     )
     with pytest.raises(OperationError):

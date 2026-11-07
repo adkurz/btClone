@@ -163,7 +163,7 @@ settings/history migration or additional remote listing is required.
 
 Preview-only validated path records are collected in a private per-run SQLite
 catalog under transfer-previews, never in the durable TransferRun payload,
-Activity, diagnostics or exports. Restrictive NTFS creation and leaf checks reuse
+Activity, diagnostics or exports. Restrictive ACL-capable file creation and leaf checks reuse
 the existing storage policy. Application startup holds SingleInstance before
 removing recognized abandoned catalogs. Normal exit, a new preview or execution
 disposes the current catalog. Read connections close after each worker query;
@@ -390,7 +390,7 @@ The WebDAV path rules were checked against rclone 1.75.2
 [`NewFs`/`filePath`](https://github.com/rclone/rclone/blob/v1.75.2/backend/webdav/webdav.go)
 and real loopback WebDAV operations.
 
-The independent restricted SQLite database has a validated application ID and
+The independent nonsecret SQLite database has a validated application ID and
 schema version and at most 128 profiles. Per the 2026-10-24 failure-retention
 clarification, history reads at most 200 rows per page using a parameterized
 rowid cursor. Older failed, interrupted, cancelled, active or diagnostic-bearing
@@ -415,7 +415,7 @@ updates and clock changes never reorder runs. History paging stays independent.
 Profile rows, status/details and preference-driven size reformatting use these
 worker-loaded results. Missing indexes, malformed results and mismatched IDs
 fail closed, with completed results retained for retry delivery.
-The additive v1 upgrade first keeps a complete private SQLite backup; backup
+The additive v1 upgrade first keeps a complete nonsecret SQLite recovery backup; backup
 and index construction each have ten-second work budgets. Migration failures
 roll back schema changes, preserve all original payloads and retain the backup.
 Five retained upgrade attempts require explicit inspection rather than automatic

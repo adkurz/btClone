@@ -1,4 +1,4 @@
-"""Bounded config observations and protected sensitive artifact storage on NTFS."""
+"""Bounded config observations and protected sensitive artifact storage."""
 
 import hashlib
 import re
@@ -15,7 +15,11 @@ from btclone.domain.configuration import ConfigProtectionMode, Observation
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.dependencies import local_absolute
 from btclone.infrastructure.owned_files import held_directory
-from btclone.infrastructure.paths import private_descriptor, user_sid
+from btclone.infrastructure.paths import (
+    private_descriptor,
+    require_private_filesystem,
+    user_sid,
+)
 
 LIMIT = 16 * 1024 * 1024
 ENCRYPTED_HEADER = b"RCLONE_ENCRYPT_V0:"
@@ -179,6 +183,7 @@ def write_private(path: Path, data: bytes) -> None:
         raise OperationError(Issue.CONFIG_INVALID)
     local_absolute(str(path))
     validate_components(path)
+    require_private_filesystem(path)
     with held_directory(path.parent):
         try:
             attributes = win32security.SECURITY_ATTRIBUTES()

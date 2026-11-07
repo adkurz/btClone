@@ -5,7 +5,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_mount_recovery_integration import fixture, idle
+from test_mount_recovery_integration import fixture as mount_fixture
+from test_mount_recovery_integration import idle
 
 from btclone.domain.configuration import (
     ConfigProtectionMode,
@@ -18,6 +19,24 @@ from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_activity import MountActivity
+from btclone.infrastructure.paths import prepare_private_directory
+
+
+def fixture(configs, monkeypatch, mode, source, *, delay=0):
+    # Token-only refresh must preserve source permissions. Ordinary metadata no
+    # longer makes its entire parent private; rclone replacements inherit from
+    # this explicitly private fixture directory instead. Keep the privacy guard.
+    config, root = configs
+    sensitive = root / "mount-fixture"
+    prepare_private_directory(sensitive)
+    config, service, profile, backend = mount_fixture(
+        (config, sensitive), monkeypatch, mode, source, delay=delay
+    )
+    # These cases exercise config refresh and actual pending writes. A drive
+    # remains accessible when RedirectionGuard blocks user-created junctions.
+    profile = replace(profile, target="auto")
+    service.save(profile)
+    return config, service, profile, backend
 
 
 def token(access="first-canary", grant="stable-grant-canary"):

@@ -130,6 +130,33 @@ completed and writes evidence under `target/checks/<id>/`; see
 [test-run evidence](TEST_PERFORMANCE.md#complete-selection-and-current-coverage).
 Run package verification separately.
 
+## Storage policy regression checks
+
+`test_storage_policy.py` checks ordinary metadata initialization/reopening in
+inherited-permission folders without security or volume probes, and through
+real directory junctions when Windows permits traversal. Five positive junction
+cases skip explicitly when Windows refuses traversal with error 448. Non-ACL
+storage is simulated through volume metadata; no physical exFAT/FAT device is exercised. Sensitive writes must fail before creating bytes
+when persistent ACLs are unavailable. Private creation, existing permission
+preservation, leaf-link rejection and actual I/O failures remain covered by
+`test_storage_boundaries.py`, `test_storage_leaf.py` and `test_safety.py`.
+Run real source/protection and transaction workflows after changes to this
+boundary, including `test_configurations.py` and `test_config_storage_integration.py`.
+Token-only mount-refresh fixtures keep the sensitive source in its own private
+folder, so rclone's replacement inherits the same permissions. They use real
+drive-letter mounts for source/protection refresh and pending-write checks;
+these remain accessible under enforced RedirectionGuard. Ordinary metadata
+retains default/inherited permissions. Negative privacy/permission-change guards
+in `test_mount_configuration_unit.py` remain required.
+
+`test_mount_redirection.py` covers enforcement versus audit policy, failed policy
+queries, rejection before a child process/durable launch intent, and reservation
+release. The ordinary launch-fault unit harness explicitly models an allowed
+folder session. Neither tests nor production change Windows mitigation settings.
+`test_real_junction_and_dangling_parent_are_rejected_before_following` uses a real
+junction and forbids following `stat` calls; its security assertion does not
+require Windows to permit the unsafe traversal first.
+
 ## Catalog workflow
 
 When runtime messages change:

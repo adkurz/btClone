@@ -30,3 +30,23 @@ def test_real_same_user_activation_and_shutdown(workspace):
         assert third.primary
     finally:
         third.close()
+
+
+@pytest.mark.integration
+def test_state_root_aliases_cannot_create_a_second_supervisor(workspace):
+    from btclone.infrastructure.paths import resolve_state_directory
+
+    root = resolve_state_directory(workspace)
+    alias_parent = root / "alias-parent"
+    alias_parent.mkdir()
+    alias = resolve_state_directory(alias_parent / "..")
+    first = SingleInstance(root)
+    try:
+        second = SingleInstance(alias)
+        try:
+            assert not second.primary
+            assert first.name == second.name
+        finally:
+            second.close()
+    finally:
+        first.close()

@@ -29,7 +29,7 @@ from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.owned_files import dispose_leaf
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 class ConfigTransactions:
@@ -52,9 +52,9 @@ class ConfigTransactions:
         self.service.require_idle()
         binding = binding or self.service.verified_active()
         root = self.repository.directory / "config-backups"
-        prepare_directory(root)
+        prepare_private_directory(root)
         directory = root / binding.config_id
-        prepare_directory(directory)
+        prepare_private_directory(directory)
         identity = str(uuid4())
         path = directory / f"{identity}.conf"
         data = read(Path(binding.path))
@@ -123,7 +123,7 @@ class ConfigTransactions:
         password: str | None = None,
     ) -> ConfigView:
         self.service.require_idle()
-        prepare_directory(self.service.private_directory)
+        prepare_private_directory(self.service.private_directory)
         destination = self.service.private_directory / f"{uuid4()}.conf"
         # An encrypted copy keeps its password by default, but belongs to a new
         # logical config UUID and therefore needs its own verified generation.
@@ -149,14 +149,14 @@ class ConfigTransactions:
     ) -> ConfigView:
         self.service.require_idle()
         if destination is None:
-            prepare_directory(self.service.private_directory)
+            prepare_private_directory(self.service.private_directory)
             destination = self.service.private_directory / f"{uuid4()}.conf"
         if destination.exists():
             raise OperationError(Issue.CONFIG_CONFLICT)
         if self.repository.identity(str(destination)):
             raise OperationError(Issue.CONFIG_RECOVERY)
         stage_root = self.repository.directory / "config-runtime"
-        prepare_directory(stage_root)
+        prepare_private_directory(stage_root)
         seed = stage_root / f"empty-{uuid4()}.conf"
         write_private(seed, b"")
         binding = ConfigBinding(
@@ -361,7 +361,7 @@ class ConfigTransactions:
             missing = True
             data = b""
         recovery = self.repository.directory / "config-transactions"
-        prepare_directory(recovery)
+        prepare_private_directory(recovery)
         if not missing:
             write_private(recovery / f"preserved-{uuid4()}.incomplete", data)
         if self.repository.pending():

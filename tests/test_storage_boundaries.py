@@ -33,7 +33,7 @@ def assert_storage_error(operation):
 def test_existing_private_storage_policy_is_inspected_without_repermissioning(
     workspace, monkeypatch, fault
 ):
-    paths.prepare_directory(workspace)
+    paths.prepare_private_directory(workspace)
     before = workspace.stat()
     owner = win32security.ConvertStringSidToSid(paths.user_sid())
     system = win32security.ConvertStringSidToSid("S-1-5-18")
@@ -50,7 +50,7 @@ def test_existing_private_storage_policy_is_inspected_without_repermissioning(
         return descriptor
 
     monkeypatch.setattr(paths.win32security, "GetFileSecurity", security)
-    assert_storage_error(lambda: paths.prepare_directory(workspace))
+    assert_storage_error(lambda: paths.prepare_private_directory(workspace))
     assert workspace.stat().st_ino == before.st_ino
 
 

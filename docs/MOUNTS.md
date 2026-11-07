@@ -1,5 +1,12 @@
 # Mount profiles
 
+Windows RedirectionGuard can block access to folder mountpoints created by
+unelevated programs. When enforcement is active, btClone refuses a folder launch
+before starting rclone and explains the reason. Choose Automatic or a free drive
+letter for a new mount. An interrupted folder mount retains its original target
+and cache and requires a compatible session for recovery. Windows protection is
+never disabled and no mount target is changed automatically.
+
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
 adding/editing a stopped profile, or select a profile in **Mounts** and use
 **Mount > Enable automatic recovery**. The same action is available through
@@ -69,7 +76,7 @@ Manual VFS edits mark the form **Custom**; choosing **Custom** itself preserves
 the current values. Cancel discards form changes. Saved changes apply on the
 next launch. Full cache supports read ahead; other modes reject a nonzero read-ahead
 value. Units are MiB and seconds. Cache limits are soft: open files and pending
-uploads may exceed them. The root must satisfy the app's private local NTFS storage
+uploads may exceed them. The root must satisfy the app's private local ACL-capable storage
 policy; an empty value chooses application storage. Each configuration/profile has
 its own cache hierarchy. Nonzero remote polling requires actual backend feature
 support; unsupported or unknown support is refused. Use directory-cache duration

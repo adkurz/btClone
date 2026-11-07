@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.paths import create_state_file
 
 PROFILE_INDEX = "CREATE INDEX history_profile ON history(json_extract(value, '$.profile.profile_id'))"
 
@@ -16,12 +16,12 @@ def migrate(db: sqlite3.Connection, path: Path) -> None:
     """Preserve the complete v1 database before adding the profile lookup index.
 
     Backup and index construction have separate ten-second budgets. A failure
-    leaves the original schema/data intact and retains the private backup.
+    leaves the original schema/data intact and retains the recovery backup.
     """
     if len(tuple(islice(path.parent.glob("transfers-v1-*.sqlite3.backup"), 5))) >= 5:
         raise OperationError(Issue.STATE_STORAGE)
     backup = path.with_name(f"transfers-v1-{uuid4()}.sqlite3.backup")
-    write_private(backup, b"")
+    create_state_file(backup)
     destination = sqlite3.connect(backup, timeout=2)
     try:
         deadline = time.monotonic() + 10

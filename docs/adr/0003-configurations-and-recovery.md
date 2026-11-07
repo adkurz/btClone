@@ -29,9 +29,24 @@ connections. Transactions serialize through the existing worker plus a native
 current-user config-UUID mutex. Metadata commits compare the previous typed
 binding inside `BEGIN IMMEDIATE`. New private files receive current-user/SYSTEM
 DACLs at exclusive creation; existing external ACLs are inspected, never rewritten.
-Private roots require local NTFS without reparse ancestors. External leaf links
+Sensitive private roots require local ACL-capable storage without reparse ancestors. External leaf links
 are resolved for inspection but the original path remains the rclone argument.
 Hardlinks, devices/ADS/aliases, unreadable and oversized files fail closed.
+
+Storage policy revision (2026-11-07): ordinary settings, binding metadata,
+mount/transfer profiles, schedules, logs and their SQLite migration copies use
+existing/default filesystem permissions. They require a usable local absolute
+directory, without checking its owner, ACL, filesystem name or ancestor links.
+Chosen directory junctions are allowed for this nonsecret state when Windows
+permits traversal. Before activation/services, resolve the chosen root once so
+path aliases cannot start separate supervisors over the same state. Actual I/O and
+SQLite failures still preserve data and block the affected operation.
+Configuration copies, RC authentication artifacts, preview/listing data and VFS
+caches opt into the separate private policy. Sensitive storage checks persistent
+ACL support rather than the NTFS name, retains targeted link/identity checks and
+refuses unsupported writes before creating secret bytes. Existing permissions
+are not changed. This does not implement a portable mode or a migration wizard;
+credential storage remains local to the Windows user/computer.
 
 Storage-leaf correction (R4, 2026-10-23): application databases, their `-wal`,
 `-shm` and `-journal` sidecars, and current/rotated Activity logs inspect each

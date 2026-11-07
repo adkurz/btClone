@@ -584,59 +584,30 @@ def test_local_path_protection_and_native_failures(workspace, monkeypatch):
         transfer_safety.local_path(str(workspace), ())
 
 
-def test_real_junction_and_dangling_parent_are_rejected_before_following(workspace):
-    import struct
-
-    import win32con
-    import win32file
-    import winioctlcon
+def test_real_junction_and_dangling_parent_are_rejected_before_following(
+    workspace, monkeypatch
+):
+    from transfer_link_helpers import junction
 
     prepare_directory(workspace)
     target, link = workspace / "target", workspace / "junction"
     target.mkdir()
-    link.mkdir()
-    substitute = ("\\??\\" + str(target) + "\0").encode("utf-16-le")
-    display = (str(target) + "\0").encode("utf-16-le")
-    data = (
-        struct.pack(
-            "<LHHHHHH",
-            0xA0000003,
-            8 + len(substitute) + len(display),
-            0,
-            0,
-            len(substitute) - 2,
-            len(substitute),
-            len(display) - 2,
-        )
-        + substitute
-        + display
-    )
-    handle = win32file.CreateFile(
-        str(link),
-        win32con.GENERIC_WRITE,
-        7,
-        None,
-        win32con.OPEN_EXISTING,
-        win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000,
-        None,
-    )
-    try:
-        win32file.DeviceIoControl(
-            handle, winioctlcon.FSCTL_SET_REPARSE_POINT, data, None
-        )
-    finally:
-        handle.Close()
-    try:
+    original_stat = Path.stat
+
+    def no_follow(path, *args, **kwargs):
+        if path == link or link in path.parents:
+            raise AssertionError("Transfer validation must not follow this junction")
+        return original_stat(path, *args, **kwargs)
+
+    with junction(link, target):
         assert link.is_junction()
         assert link.lstat().st_file_attributes & 0x400
-        assert not link.stat().st_file_attributes & 0x400
+        monkeypatch.setattr(Path, "stat", no_follow)
         for path in (link, link / "future"):
             with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
                 transfer_safety.local_path(str(path), ())
         target.rmdir()
-        assert not link.exists()
+        assert not target.exists()
+        assert link.is_junction()
         with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
             transfer_safety.local_path(str(link / "future"), ())
-    finally:
-        if link.is_junction():
-            link.rmdir()

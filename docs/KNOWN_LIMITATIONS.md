@@ -24,11 +24,36 @@ See [Testing](TESTING.md) for local verification procedures.
   Installer/UAC/driver-maintenance checks are outside
   product scope. Builds are unsigned; inventory hashes are not signatures.
 
+- The 2026-11-07 junction/mount failures were traced to enforced Windows
+  RedirectionGuard in the process, including outside AppContainer isolation.
+  The revised safety test and all nine token-refresh mount cases passed.
+  Current quick/focused checks are recorded in
+  `target/checks/fc8c06d80ab04df396b6a9dbd6c13ccb/`; this does not establish
+  full-suite coverage, dependency-audit or package results.
+
 ## Configuration, credentials and state
 
-- State requires local NTFS, no reparse ancestors and restricted current-user/
-  SYSTEM permissions. Unsafe/corrupt state blocks startup and is never silently
-  reset. Preserve bytes and backups before explicit recovery.
+- Ordinary state accepts usable local absolute directories with existing/default
+  permissions, including chosen directory junctions, without requiring NTFS or
+  a particular owner/ACL. SQLite validation and database/log leaf-link checks
+  remain. Unsafe/corrupt state is never silently reset.
+- Sensitive configuration copies, RC authentication files, preview/listing data
+  and VFS caches still require ACL-capable storage and targeted private
+  permissions/link checks. A data folder on exFAT/FAT can hold ordinary state,
+  but operations needing these sensitive artifacts remain unavailable there.
+  This capability is tested with injected volume metadata, not a physical
+  exFAT/FAT device. The chosen application root is resolved before startup;
+  additional reparse points inside sensitive paths remain unsupported. Windows
+  can independently reject junction traversal (error 448). Five positive junction
+  cases skipped under enforced RedirectionGuard in this environment.
+  Existing permissions are never silently changed. Preserve bytes and backups
+  before explicit recovery.
+- Enforced Windows RedirectionGuard prevents access to folder mountpoints
+  created by the unelevated application. Folder launches are refused before
+  process creation with an explanation; new mounts can explicitly use Automatic
+  or a free drive letter. Recovery retains the original folder/cache and needs
+  a session that permits access. btClone never disables the protection or
+  silently changes the mount target. Audit-only protection does not block it.
 - Independent clients do not honor application locks. Stop other config writers
   during mutation. Existing-file writes preserve permissions/link semantics but
   are not crash-atomic; backups and durable intent support explicit recovery.
@@ -43,7 +68,7 @@ See [Testing](TESTING.md) for local verification procedures.
 - Config/SQLite artifacts are bounded to 16 MiB. Identity/backup, credential
   generation and transaction-history caps require explicit review on exhaustion;
   no generic automatic cleanup is provided. Config-scoped remote identities are
-  bounded to 4,096. Schema-1 migration needs a verified private recovery copy,
+  bounded to 4,096. Schema-1 migration needs a verified recovery copy,
   with at most five retained migration copies.
 - An interrupted remote editor can leave a restricted draft under
   config-transactions/remote-drafts. It does not block reading the active

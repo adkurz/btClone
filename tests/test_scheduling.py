@@ -21,7 +21,6 @@ from btclone.domain.scheduling import (
     utc,
 )
 from btclone.domain.transfers import Endpoint, TransferProfile
-from btclone.infrastructure.config_files import restricted
 from btclone.infrastructure.schedule_store import (
     ScheduleStore,
     encode,
@@ -206,10 +205,9 @@ def test_legacy_timezone_migration_preserves_rules_and_authority(
     assert schedule_from(encode(migrated)) == migrated
 
 
-def test_private_store_atomic_claim_collision_and_restart(workspace, schedule):
+def test_store_atomic_claim_collision_and_restart(workspace, schedule):
     store = ScheduleStore(workspace)
     store.save(schedule)
-    assert restricted(store.path)
     assert store.schedules() == (schedule,)
     o = occurrence(schedule)
     after = replace(schedule, next_at=schedule.following(NOW))

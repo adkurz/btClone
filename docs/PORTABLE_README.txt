@@ -23,7 +23,10 @@ writes block ordinary Exit. A Windows shutdown or crash can interrupt writes;
 review retained mounts before resuming. Mounts do not survive full application exit.
 
 Portable describes deployment. Settings remain in the current user's local
-btClone data folder. Credentials stay in Windows Credential Manager for the same
+btClone data folder. Ordinary settings/profile storage does not require NTFS
+or specific ownership. Sensitive copies/caches still need ACL-capable storage
+and private permissions; this does not make state automatically transferable.
+Credentials stay in Windows Credential Manager for the same
 user/computer. Another user or computer needs the existing encrypted configuration
 password and explicit local registration. Plaintext needs no unlock credential.
 Relative backend key paths and login environment may need review. Changed default
@@ -86,7 +89,10 @@ Herunterfahren oder Abstürze können Schreibvorgänge unterbrechen; betroffene
 Profile vor der Wiederaufnahme prüfen. Einhängungen überleben kein volles Beenden.
 
 Portabel bezeichnet die Bereitstellung. Einstellungen liegen im lokalen
-btClone-Datenordner des Benutzers. Zugangsdaten bleiben in der Windows-
+btClone-Datenordner des Benutzers. Gewöhnliche Einstellungen und Profile setzen
+weder NTFS noch einen bestimmten Eigentümer voraus. Sensible Kopien und Caches
+benötigen weiterhin ACL-fähigen Speicher und private Berechtigungen. Damit sind
+die Daten noch nicht automatisch zwischen Rechnern übertragbar. Zugangsdaten bleiben in der Windows-
 Anmeldeinformationsverwaltung desselben Benutzers und Computers. Auf einem anderen
 Computer oder unter einem anderen Benutzer muss das bisherige Passwort einer
 verschlüsselten Konfiguration ausdrücklich lokal registriert werden. Eine

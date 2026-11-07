@@ -40,7 +40,7 @@ Only `--login` enables this trigger. The existing
 primary-instance guard excludes a second supervisor; a login launch while one is
 already running conservatively skips login work until the next login.
 
-Private `schedules.sqlite3` contains exact profile snapshots, public source UUID,
+Nonsecret `schedules.sqlite3` contains exact profile snapshots, public source UUID,
 path/cwd/location context, trigger rules, UTC deadlines, safe issues and occurrence
 identities. It contains no definitions, passwords or copied credentials. An
 IMMEDIATE transaction advances the cursor and inserts a unique occurrence before
@@ -119,7 +119,7 @@ expiry. Deferral alone neither pauses the schedule nor requests user approval.
 Persist `automatic_run` separately from the retired `automatic_copy` flag.
 Reading legacy payloads preserves profile, trigger and history, but grants no
 broader authority: the new checkbox starts unchecked. The next deliberate Save
-writes the new field through the existing restricted transaction. Unknown or
+writes the new field through the existing database transaction. Unknown or
 invalid legacy flag types remain storage errors. A changed profile resets the
 authorization in the editor. Source bindings and credential policies are unchanged.
 Automatic execution uses the ordinary execute path with the schedule's explicit
@@ -144,7 +144,7 @@ Before a scheduled preview, before automatic execution and after a successful
 actual run, require compatible selected dependencies. Keep access-token/expiry
 renewal under the same refresh grant and unrelated edits compatible. Reuse the
 current verified binding/protection. CAS-update only the equivalent revision in
-its own restricted transaction, including with an active occurrence; this grants
+its own database transaction, including with an active occurrence; this grants
 no rule, state, cursor or consent change. This focused correction does not change
 the separately audited terminal-result/pause transaction behavior.
 
@@ -189,7 +189,7 @@ explicit existing-executable selection remain. Existing binaries, journals and
 staging are preserved; installation work is never resumed.
 
 Portable upgrade uses a new folder and existing state/config/cache locations,
-preserving stable identities. Only preferences migrate: a private original backup
+preserving stable identities. Only preferences migrate: an original recovery backup
 precedes additive v1–v4 to v5 notification schema changes. Config/remote/mount/
 transfer stores are not rewritten. Re-register login explicitly after moving the
 portable executable. Never overlay a running package or restore stale databases

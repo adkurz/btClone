@@ -30,7 +30,7 @@ from btclone.infrastructure.config_environment import (
 from btclone.infrastructure.config_files import LIMIT, digest, write_private
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.owned_files import dispose_leaf
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
 
 
@@ -58,7 +58,7 @@ class ConfigController:
         if self._started:
             raise OperationError(Issue.RC)
         self._started = True
-        prepare_directory(self.directory)
+        prepare_private_directory(self.directory)
         auth = self.directory / f"rc-{uuid4()}.auth"
         # Htpasswd SHA-1 is applied to a fresh random 256-bit token, never a
         # human password. This temporary artifact carries no config secrets.

@@ -14,7 +14,7 @@ from test_transfers import profile, run
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure import transfer_migration
-from btclone.infrastructure.config_files import restricted, write_private
+from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.transfer_store import TransferStore, encode
 from btclone.ui.transfer_controller import TransferController
 
@@ -215,12 +215,11 @@ def legacy_store(workspace):
     return store, p, original
 
 
-def test_v1_migration_preserves_all_payloads_and_restricts_original_backup(workspace):
+def test_v1_migration_preserves_all_payloads_and_original_backup(workspace):
     store, p, original = legacy_store(workspace)
     store = TransferStore(workspace)
     assert store.profiles() == (p,) and store.latest() == store.history() == (original,)
     (backup,) = workspace.glob("transfers-v1-*.sqlite3.backup")
-    assert restricted(backup)
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
         assert db.execute("SELECT value FROM profiles").fetchone()[0] == encode(
@@ -249,7 +248,7 @@ def test_migration_failures_keep_v1_and_all_original_records(
     if fault == "backup":
         monkeypatch.setattr(
             transfer_migration,
-            "write_private",
+            "create_state_file",
             MagicMock(side_effect=OperationError(Issue.STATE_STORAGE)),
         )
     elif fault == "deadline":

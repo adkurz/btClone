@@ -41,7 +41,7 @@ from btclone.infrastructure.mount_targets import (
     reserve_cache,
     unelevated,
 )
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 @dataclass(frozen=True, repr=False)
@@ -293,9 +293,9 @@ class MountService:
             if profile.cache_root
             else self.store.path.parent / "mount-cache"
         )
-        prepare_directory(root)
+        prepare_private_directory(root)
         config_root = root / profile.config_id
-        prepare_directory(config_root)
+        prepare_private_directory(config_root)
         cache = config_root / identity
         target_profile = profile
         if previous is not None:
@@ -306,9 +306,9 @@ class MountService:
             if profile.target != "auto" and profile.target != previous[0]:
                 raise OperationError(Issue.MOUNT_RECOVERY)
             target_profile = replace(profile, target=previous[0])
-        prepare_directory(cache)
+        prepare_private_directory(cache)
         runtime = self.store.path.parent / "mount-runtime"
-        prepare_directory(runtime)
+        prepare_private_directory(runtime)
         reservation = ExitStack()
         try:
             reservation.enter_context(reserve_cache(cache))

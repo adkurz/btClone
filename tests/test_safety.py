@@ -14,12 +14,11 @@ from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.settings import SqliteSettings
 
 
-def test_unsafe_existing_directory_is_not_repermissioned(tmp_path):
+def test_existing_directory_permissions_are_preserved(tmp_path):
     before = win32security.GetFileSecurity(
         str(tmp_path), win32security.DACL_SECURITY_INFORMATION
     ).GetSecurityDescriptorDacl()
-    with pytest.raises(OperationError):
-        prepare_directory(tmp_path)
+    prepare_directory(tmp_path)
     after = win32security.GetFileSecurity(
         str(tmp_path), win32security.DACL_SECURITY_INFORMATION
     ).GetSecurityDescriptorDacl()

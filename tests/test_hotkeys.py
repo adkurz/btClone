@@ -98,7 +98,7 @@ def test_v2_backup_failure_preserves_original(workspace, monkeypatch):
     path = workspace / "settings.sqlite3"
     path.write_bytes(original)
     monkeypatch.setattr(
-        "btclone.infrastructure.settings_migration.write_private",
+        "btclone.infrastructure.settings_migration.create_state_file",
         lambda *args: (_ for _ in ()).throw(OperationError(Issue.CONFIG_ACCESS)),
     )
     # A filesystem failure must never begin the schema mutation.

@@ -34,7 +34,7 @@ classification, coalescing and persistence retry logic lives in the separate,
 small `mount_activity` infrastructure module rather than enlarging those duties.
 
 Profiles have independent UUIDs and configuration/remote UUID references in a
-bounded, private `mounts.sqlite3` database. UUID references survive renames;
+bounded, nonsecret `mounts.sqlite3` database. UUID references survive renames;
 rclone's name-dependent cache namespaces require the additional guard below.
 Remote rename retains profile references; remote deletion requires removal of
 referencing profiles first. Other configuration bindings never retarget a profile.
@@ -63,6 +63,18 @@ D:. Folder mounts require a nonexistent leaf under a local non-reparse NTFS pare
 held ancestors prevent replacement and a private temporary empty directory proves
 creation/deletion permission. Network mode is prohibited for folders. No selected
 mountpoint is created or deleted by the manager.
+
+RedirectionGuard revision (2026-11-07): query the calling process's
+`ProcessRedirectionTrustPolicy` before folder launch. Enforcement rejects
+unelevated/user-created junctions, including the folder mountpoint; report
+`MOUNT_REDIRECTION` before rclone starts or mount intent is recorded. Unknown
+policy-query failures defer launch; audit mode permits it. Drive-letter mounts
+remain available. Do not change mitigation settings or select a new target for
+retained writes. See Microsoft's
+[policy definition](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-process-mitigation-redirection-trust-policy)
+and [query API](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessmitigationpolicy).
+Token-refresh tests use actual drive mounts; folder preflight and link rejection
+retain separate positive/negative coverage without disabling OS protection.
 
 Private cache directories use configuration UUID/profile UUID under the selected
 root. A separate native semaphore also prevents copied profiles in another manager

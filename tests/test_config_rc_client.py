@@ -92,7 +92,7 @@ def lifetime(monkeypatch, tmp_path):
         if state.fault == "cleanup":
             raise OperationError(Issue.CLEANUP)
 
-    monkeypatch.setattr(rc, "prepare_directory", lambda *args: None)
+    monkeypatch.setattr(rc, "prepare_private_directory", lambda *args: None)
     monkeypatch.setattr(rc, "write_private", lambda *args: None)
     monkeypatch.setattr(rc, "dispose_leaf", dispose)
     monkeypatch.setattr(

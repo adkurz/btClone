@@ -15,7 +15,7 @@ from btclone.infrastructure.bisync_preview_files import (
     dispose_preview,
 )
 from btclone.infrastructure.owned_files import held_file
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import prepare_private_directory, verify_leaf
 from btclone.infrastructure.transfer_diagnostics import sanitize
 
 MAX_REPORT = 2 * 1024 * 1024
@@ -111,7 +111,7 @@ def work_directory(
     root = directory
     for component in ("bisync", p.config_id, p.profile_id, key):
         root = root / component
-        prepare_directory(root)
+        prepare_private_directory(root)
     # Never let rclone follow planted state leaves or junctions.
     for path in root.iterdir():
         verify_leaf(path)

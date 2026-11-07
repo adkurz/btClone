@@ -20,7 +20,10 @@ from btclone.domain.transfer_preview import (
 )
 from btclone.domain.transfers import TransferKind, TransferRun
 from btclone.infrastructure.config_files import restricted, write_private
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import (
+    prepare_private_directory,
+    verify_leaf,
+)
 from btclone.infrastructure.preview_move import MoveReports
 from btclone.infrastructure.preview_queries import COUNT, PAGES
 
@@ -41,7 +44,7 @@ class PreviewCatalog:
             raise ValueError("Invalid preview identity")
         self.run_id = run_id
         self.directory = directory / "transfer-previews"
-        prepare_directory(self.directory)
+        prepare_private_directory(self.directory)
         self.path = self.directory / (run_id + ".sqlite3")
         self.lock = threading.Lock()
         self.pending: list[tuple[str, str, str, str, str, str, int | None]] = []
@@ -104,7 +107,13 @@ class PreviewCatalog:
         constructing this service. Open parsing databases are left to their owner.
         """
         root = directory / "transfer-previews"
-        prepare_directory(root)
+        try:
+            root.lstat()
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            raise OperationError(Issue.STATE_STORAGE) from exc
+        prepare_private_directory(root)
         for count, path in enumerate(root.iterdir()):
             if count >= 256:
                 raise OperationError(Issue.OUTPUT_LIMIT)

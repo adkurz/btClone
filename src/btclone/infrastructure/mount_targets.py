@@ -1,9 +1,11 @@
 """Native target checks and same-user resource reservations, with no elevation."""
 
+import ctypes
 import hashlib
 import re
 from collections.abc import Generator
 from contextlib import contextmanager
+from ctypes import wintypes
 from pathlib import Path
 from uuid import uuid4
 
@@ -20,6 +22,23 @@ from btclone.infrastructure.config_files import validate_components
 from btclone.infrastructure.dependencies import local_absolute
 from btclone.infrastructure.owned_files import dispose_leaf, held_directory
 from btclone.infrastructure.paths import private_descriptor, user_sid
+
+
+def folder_mounts_blocked() -> bool:
+    """Read RedirectionGuard without changing the process or Windows policy.
+
+    Enforced protection rejects junctions created by unelevated processes,
+    including folder mountpoints. Audit mode still permits traversal.
+    """
+    api = ctypes.WinDLL("kernel32", use_last_error=True).GetProcessMitigationPolicy
+    api.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t]
+    api.restype = wintypes.BOOL
+    flags = wintypes.DWORD()
+    if not api(wintypes.HANDLE(-1), 16, ctypes.byref(flags), ctypes.sizeof(flags)):
+        raise OperationError(Issue.MOUNT_START) from ctypes.WinError(
+            ctypes.get_last_error()
+        )
+    return bool(flags.value & 1)  # ProcessRedirectionTrustPolicy / Enforce.
 
 
 def unelevated() -> None:
@@ -119,6 +138,8 @@ def reserve(profile: MountProfile) -> Generator[str]:
             if len(target) == 2:
                 yield target
             else:
+                if folder_mounts_blocked():
+                    raise OperationError(Issue.MOUNT_REDIRECTION)
                 with held_directory(Path(target).parent):
                     target_free(target)
                     # Prove directory creation/deletion permission before rclone

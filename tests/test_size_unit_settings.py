@@ -73,7 +73,7 @@ def test_v3_failed_migration_preserves_original(legacy_v3, monkeypatch, failure)
             raise OperationError(Issue.CONFIG_ACCESS)
 
         monkeypatch.setattr(
-            "btclone.infrastructure.settings_migration.write_private", fail_backup
+            "btclone.infrastructure.settings_migration.create_state_file", fail_backup
         )
     else:
 

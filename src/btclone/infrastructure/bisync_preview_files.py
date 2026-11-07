@@ -7,7 +7,7 @@ from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.owned_files import dispose_leaf, held_directory, held_file
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import prepare_private_directory, verify_leaf
 
 
 def check_only_copies(
@@ -25,10 +25,10 @@ def check_only_copies(
     Partial copies are retired on preparation failure; after success the caller
     retains ownership until the child exits and the copies can be retired.
     """
-    prepare_directory(destination.parent)
+    prepare_private_directory(destination.parent)
     if destination.exists():
         raise OperationError(Issue.STATE_STORAGE)
-    prepare_directory(destination)
+    prepare_private_directory(destination)
     try:
         for name, expected in evidence:
             path = source / name
@@ -67,7 +67,7 @@ def dispose_preview(directory: Path) -> None:
         directory.lstat()
     except FileNotFoundError:
         return
-    prepare_directory(directory)
+    prepare_private_directory(directory)
     with held_directory(directory):
         for path in directory.iterdir():
             verify_leaf(path)
@@ -80,7 +80,7 @@ def cleanup_previews(state_directory: Path) -> None:
     root = state_directory / "bisync-previews"
     if not root.exists():
         return
-    prepare_directory(root)
+    prepare_private_directory(root)
     for path in root.iterdir():
         try:
             valid = str(UUID(path.name)) == path.name

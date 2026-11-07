@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.paths import create_state_file
 
 
 def migrate(connection: sqlite3.Connection, path: Path) -> None:
@@ -15,7 +15,7 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
     if version not in {1, 2, 3, 4, 5}:
         raise OperationError(Issue.STATE_STORAGE)
     backup = path.with_name(f"settings-v{version}-{uuid4().hex}.sqlite3")
-    write_private(backup, b"")
+    create_state_file(backup)
     destination = sqlite3.connect(backup)
     try:
         deadline = time.monotonic() + 3

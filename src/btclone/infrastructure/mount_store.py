@@ -10,8 +10,11 @@ from typing import cast
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountMode, MountProfile, VfsSettings
-from btclone.infrastructure.config_files import write_private
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import (
+    create_state_file,
+    prepare_directory,
+    verify_leaf,
+)
 
 
 def decode(value: str) -> MountProfile:
@@ -35,7 +38,7 @@ class MountStore:
         self.path = directory / "mounts.sqlite3"
         verify_leaf(self.path)
         if not self.path.exists():
-            write_private(self.path, b"")
+            create_state_file(self.path)
         with self.connect() as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             app_id = connection.execute("PRAGMA application_id").fetchone()[0]

@@ -1,5 +1,48 @@
 # Changelog
 
+## 2026-11-07 — Respect RedirectionGuard in mount preflight and tests
+
+- Read the process's Windows RedirectionGuard policy before reserving a folder
+  for launch. Enforced protection now gives an actionable English/German error
+  before starting rclone or saving mount intent, instead of a readiness timeout.
+  Drive-letter mounts remain available. Never change Windows mitigation policy
+  or retarget an interrupted mount/cache automatically.
+- Strengthen the junction safety regression to assert rejection without following
+  the link, including a dangling target. Run token-refresh integration through
+  actual drive mounts across all source/protection pairs; keep private source
+  fixtures and separate negative permission/privacy guards.
+- The documented quick check with the affected test selection passed 2,581 fast
+  cases and 97 focused cases, including all ten previously failing cases. Five
+  fast junction cases and 13 focused cases skipped for RedirectionGuard/native
+  symlink privileges (overlapping selections, not distinct totals). Ruff, mypy,
+  catalog check/compile and Bandit passed. Evidence:
+  `target/checks/fc8c06d80ab04df396b6a9dbd6c13ccb/`.
+  No full coverage/dependency audit or package build was run.
+
+## 2026-11-07 — Simplify application storage checks
+
+- Allow ordinary settings, profile, schedule, binding metadata and log storage
+  with inherited/default permissions, without requiring NTFS or a specific
+  owner/ACL. Accept chosen directory junctions for nonsecret state and retain
+  exclusive migration copies, SQLite validation and leaf-link rejection.
+- Apply private directory/file policy only to sensitive copies, RC auth,
+  preview/listing data and caches. Check persistent ACL support before writing
+  sensitive bytes; preserve existing permissions and local credential storage.
+- Add an actionable English/German error for sensitive storage without Windows
+  file-permission support. Existing native error dialogs and controls are reused.
+- Ruff, mypy, catalog validation/compilation and Bandit passed. The complete
+  quick selection had 2,571 passes, five junction skips and one unchanged
+  transfer-test failure (Windows error 448, also with the HEAD storage policy).
+  Focused runs had 139 distinct passes and eight symlink skips; nine mount
+  cases failed. Two representative HEAD-policy comparisons and both repeated
+  stale-binding cases reached readiness timeouts. Token-only mount fixtures now
+  use an explicitly private source directory, retaining permission-change guards.
+- Evidence: `target/checks/cab986db023d402894c228ddc60e9333/`,
+  `target/checks/12b2ea6353404e2f97066c2145cfb6de/`,
+  `target/checks/fcd89d7c09374352981adbc5f35ad019/` and
+  `target/checks/5458d71a5d1942bb855ea902eb4d1986/`.
+  No full coverage/audit run, package build or physical exFAT/FAT check.
+
 ## 2026-11-07 — Separate remote drafts from configuration recovery
 
 - Read the confirmed connections from rclone while provider setup and review

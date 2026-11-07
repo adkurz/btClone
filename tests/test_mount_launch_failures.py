@@ -27,6 +27,11 @@ def arranged(configs, monkeypatch):
     # This unit harness isolates launch outcomes. Executable revalidation has
     # dedicated negative tests and real integration coverage.
     monkeypatch.setattr(service, "revalidate_executable", lambda: None)
+    # This harness simulates an allowed folder mount. RedirectionGuard rejection
+    # is exercised separately, before any process or durable launch intent.
+    monkeypatch.setattr(
+        "btclone.infrastructure.mount_targets.folder_mounts_blocked", lambda: False
+    )
     service.store.save(item)
     monkeypatch.setattr(service.remotes, "snapshot", lambda: (binding, {}, (remote,)))
     monkeypatch.setattr(service.remotes, "registry", lambda binding: ())

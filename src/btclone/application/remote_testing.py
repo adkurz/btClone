@@ -19,7 +19,7 @@ from btclone.infrastructure.config_files import (
     write_private,
 )
 from btclone.infrastructure.owned_files import dispose_leaf
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.remote_connection import ConnectionFailure
 
 
@@ -54,11 +54,11 @@ def test_connection(
     if digest(data) != binding.observation.sha256:
         raise OperationError(Issue.CONFIG_CONFLICT)
     root = service.repository.directory / "remote-tests"
-    prepare_directory(root)
+    prepare_private_directory(root)
     if len(tuple(islice(root.iterdir(), 100))) >= 100:
         raise OperationError(Issue.CLEANUP)
     directory = root / str(uuid4())
-    prepare_directory(directory)
+    prepare_private_directory(directory)
     candidate = directory / "test.conf"
     try:
         write_private(candidate, data)

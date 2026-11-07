@@ -1,4 +1,4 @@
-"""Independent restricted database; durable claims precede all scheduled children."""
+"""Independent nonsecret database; durable claims precede all scheduled children."""
 
 import json
 import sqlite3
@@ -19,8 +19,11 @@ from btclone.domain.scheduling import (
     Trigger,
     utc,
 )
-from btclone.infrastructure.config_files import write_private
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import (
+    create_state_file,
+    prepare_directory,
+    verify_leaf,
+)
 from btclone.infrastructure.transfer_store import profile_from
 
 
@@ -97,7 +100,7 @@ class ScheduleStore:
         self.path = directory / "schedules.sqlite3"
         verify_leaf(self.path)
         if not self.path.exists():
-            write_private(self.path, b"")
+            create_state_file(self.path)
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             app = db.execute("PRAGMA application_id").fetchone()[0]

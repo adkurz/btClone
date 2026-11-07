@@ -22,7 +22,7 @@ from btclone.domain.transfer_preview import PreviewType as T
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure import preview_catalog
 from btclone.infrastructure.config_files import restricted, write_private
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_directory, prepare_private_directory
 from btclone.infrastructure.preview_catalog import PAGE_SIZE, PreviewCatalog
 from btclone.infrastructure.preview_queries import PAGES
 from btclone.infrastructure.preview_report import directory_report, file_report
@@ -409,7 +409,7 @@ def test_preview_entry_refuses_invalid_sizes(size):
 
 def test_cleanup_rejects_hardlinks_without_touching_the_target(workspace):
     prepare_directory(workspace)
-    PreviewCatalog.cleanup(workspace)
+    prepare_private_directory(workspace / "transfer-previews")
     target = workspace / "external.txt"
     write_private(target, b"preserve exact bytes")
     link = workspace / "transfer-previews" / (str(uuid4()) + ".sqlite3")

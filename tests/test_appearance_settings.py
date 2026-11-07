@@ -77,7 +77,7 @@ def test_failed_v5_upgrade_preserves_original(legacy_v5, monkeypatch, failure):
             raise OperationError(Issue.CONFIG_ACCESS)
 
         monkeypatch.setattr(
-            "btclone.infrastructure.settings_migration.write_private", fail_backup
+            "btclone.infrastructure.settings_migration.create_state_file", fail_backup
         )
     else:
 

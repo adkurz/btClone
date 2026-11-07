@@ -17,7 +17,7 @@ from btclone.domain.transfer_preview import (
 )
 from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.config_files import write_private
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_directory, prepare_private_directory
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
 
@@ -58,8 +58,8 @@ def test_sqlite_creation_failure_closes_handles_and_removes_exact_file(
 
 def test_cleanup_preserves_unknown_names_and_locked_catalog(workspace, monkeypatch):
     prepare_directory(workspace)
-    PreviewCatalog.cleanup(workspace)
     directory = workspace / "transfer-previews"
+    prepare_private_directory(directory)
     ignored = (
         directory / "notes.txt",
         directory / "not-a-uuid.sqlite3",
@@ -92,8 +92,8 @@ def test_cleanup_preserves_unknown_names_and_locked_catalog(workspace, monkeypat
 
 def test_cleanup_is_bounded_even_with_only_unknown_entries(workspace):
     prepare_directory(workspace)
-    PreviewCatalog.cleanup(workspace)
     root = workspace / "transfer-previews"
+    prepare_private_directory(root)
     for index in range(257):
         write_private(root / f"unknown-{index}.txt", b"preserve")
     with pytest.raises(OperationError, match="output_limit"):

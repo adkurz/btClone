@@ -1,4 +1,4 @@
-"""Current-user local application state, separate from external configurations."""
+"""Application storage with separate ordinary-state and sensitive-artifact policies."""
 
 import ctypes
 import stat
@@ -17,7 +17,7 @@ from btclone.domain.models import Issue, OperationError
 def application_directory(root: Path, *, suffix: str = "") -> Path:
     """Select btClone storage without inspecting other product directories.
 
-    Existing btClone roots still require the native ownership and link policy;
+    Existing btClone roots need to be usable directories;
     unreadable storage must not be treated as an absent installation.
     """
     current = root / ("btClone" + suffix)
@@ -81,9 +81,62 @@ def private_config_directory() -> Path:
 
 
 def prepare_directory(path: Path) -> None:
+    """Create ordinary local state without imposing ownership or filesystem policy.
+
+    Existing permissions and directory links are preserved. Actual reads/writes
+    report access failures in their adapters; no disposable write probe is used.
+    Sensitive artifacts must opt into their separate directory/file protection.
+    """
+    try:
+        if not path.is_absolute() or str(path).startswith("\\\\"):
+            raise OperationError(Issue.STATE_STORAGE)
+        path.mkdir(exist_ok=True)
+        if not path.is_dir():
+            raise OperationError(Issue.STATE_STORAGE)
+    except OSError as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def resolve_state_directory(path: Path) -> Path:
+    """Pin a chosen root to its real path before activation and service creation.
+
+    Aliases must not create separate supervisors over the same SQLite state.
+    Sensitive descendants still apply their own link and permission checks.
+    """
+    prepare_directory(path)
+    try:
+        resolved = path.resolve(strict=True)
+        if str(resolved).startswith("\\\\"):
+            raise OperationError(Issue.STATE_STORAGE)
+        return resolved
+    except (OSError, RuntimeError) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def create_state_file(path: Path) -> None:
+    """Reserve a nonsecret SQLite file or migration copy without replacing a leaf."""
+    verify_leaf(path)
+    try:
+        with path.open("xb"):
+            pass
+    except OSError as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def require_private_filesystem(path: Path) -> None:
+    """Refuse sensitive writes before creating bytes on storage without ACLs."""
+    try:
+        if not win32api.GetVolumeInformation(str(path.anchor))[3] & 0x8:
+            # FILE_PERSISTENT_ACLS, independent of the filesystem's name.
+            raise OperationError(Issue.PRIVATE_STORAGE)
+    except (OSError, win32api.error) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def prepare_private_directory(path: Path) -> None:
     """Reject remote/reparse storage and restrict newly created application state.
 
-    New sensitive subdirectories reuse this policy. Existing external configs
+    Only sensitive subdirectories use this policy. Existing external configs
     are inspected through config_files and never silently resecured.
     """
     try:
@@ -94,9 +147,7 @@ def prepare_directory(path: Path) -> None:
                 attributes = win32api.GetFileAttributes(str(parent))
                 if attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
                     raise OperationError(Issue.STATE_STORAGE)
-        drive = str(path.anchor)
-        if win32api.GetVolumeInformation(drive)[4] != "NTFS":
-            raise OperationError(Issue.STATE_STORAGE)
+        require_private_filesystem(path)
         if not path.exists():
             security_attributes = win32security.SECURITY_ATTRIBUTES()
             security_attributes.SECURITY_DESCRIPTOR = private_descriptor()

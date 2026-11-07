@@ -79,6 +79,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.MOUNT_SESSION: _(
             "Mounting requires an unelevated Windows session. Close this elevated application and reopen it normally so drives are visible to your usual Explorer session."
         ),
+        Issue.MOUNT_REDIRECTION: _(
+            "Windows RedirectionGuard blocks this folder mount. For a new mount, choose Automatic or a free drive letter. An interrupted mount needs access to its original folder and cache; preserve both and resume in a compatible Windows session."
+        ),
         Issue.REMOTE_CONTEXT: _(
             "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review relative configuration references before testing. The original configuration was preserved."
         ),
@@ -163,6 +166,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         ),
         Issue.CHECK_FAILED: _(
             "The dependency could not be checked. Verify file access and installation, then try again."
+        ),
+        Issue.PRIVATE_STORAGE: _(
+            "Sensitive application files require a filesystem that supports Windows file permissions. Use a suitable local application data or cache directory. Preserve existing files and pending uploads when changing locations."
         ),
         Issue.STATE_STORAGE: _(
             "Settings could not be read or saved safely. Preserve the settings directory and backups; check permissions or restore a known-good copy while the application is closed."

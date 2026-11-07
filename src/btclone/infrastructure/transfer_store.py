@@ -1,4 +1,4 @@
-"""Restricted SQLite history with paged reads and retained sanitized failures."""
+"""SQLite history with paged reads and retained sanitized failures."""
 
 import json
 import sqlite3
@@ -19,8 +19,11 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
-from btclone.infrastructure.config_files import write_private
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import (
+    create_state_file,
+    prepare_directory,
+    verify_leaf,
+)
 from btclone.infrastructure.transfer_migration import PROFILE_INDEX, migrate
 
 # Each saved profile performs one indexed reverse-rowid seek, independent of
@@ -100,7 +103,7 @@ class TransferStore:
         self.path = directory / "transfers.sqlite3"
         verify_leaf(self.path)
         if not self.path.exists():
-            write_private(self.path, b"")
+            create_state_file(self.path)
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             app_id = db.execute("PRAGMA application_id").fetchone()[0]

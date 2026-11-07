@@ -20,7 +20,11 @@ from btclone.domain.configuration import (
     PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.paths import prepare_directory, verify_leaf
+from btclone.infrastructure.paths import (
+    create_state_file,
+    prepare_directory,
+    verify_leaf,
+)
 
 MAX_DATABASE_BYTES = 16 * 1024 * 1024
 
@@ -45,13 +49,11 @@ def encode(value: ConfigBinding | ConfigBackup | PendingConfig) -> str:
 
 
 def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
-    """Retain a consistent private recovery copy before an additive migration."""
-    from btclone.infrastructure.config_files import write_private
-
+    """Retain a consistent nonsecret recovery copy before an additive migration."""
     if len(tuple(directory.glob("configurations-v1-*.sqlite3.backup"))) >= 5:
         raise OperationError(Issue.STATE_STORAGE)
     path = directory / f"configurations-v1-{uuid4()}.sqlite3.backup"
-    write_private(path, b"")
+    create_state_file(path)
     deadline = time.monotonic() + 10
 
     def progress(status: int, remaining: int, total: int) -> None:

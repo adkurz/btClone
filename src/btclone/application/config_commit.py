@@ -30,7 +30,7 @@ from btclone.infrastructure.config_files import (
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.owned_files import dispose_leaf
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_private_directory
 
 if TYPE_CHECKING:
     from btclone.application.config_source_snapshot import SourceSnapshot
@@ -73,10 +73,10 @@ class ConfigCommit:
         ):
             raise OperationError(Issue.CONFIG_CONTEXT)
         stage_root = self.repository.directory / "config-transactions"
-        prepare_directory(stage_root)
+        prepare_private_directory(stage_root)
         operation = str(uuid4())
         stage = stage_root / operation
-        prepare_directory(stage)
+        prepare_private_directory(stage)
         path = stage / "candidate.conf"
         data = read(Path(source.path))
         write_private(path, data)
@@ -193,14 +193,14 @@ class ConfigCommit:
         data = read(Path(binding.path))
         source.verify_copy(self.service, binding, data)
         stage_root = self.repository.directory / "config-transactions"
-        prepare_directory(stage_root)
+        prepare_private_directory(stage_root)
         root = stage_root / "remote-drafts"
-        prepare_directory(root)
+        prepare_private_directory(root)
         if len(tuple(islice(root.iterdir(), 100))) >= 100:
             raise OperationError(Issue.CLEANUP)
         operation = str(uuid4())
         stage = root / operation
-        prepare_directory(stage)
+        prepare_private_directory(stage)
         path = stage / "candidate.conf"
         try:
             write_private(path, data)

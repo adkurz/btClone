@@ -99,7 +99,7 @@ API contracts: [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/
 [SetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow)
 and [wx hotkey events](https://docs.wxpython.org/wx.Window.html#wx.Window.RegisterHotKey).
 
-For v1, validate the database and retain a restricted SQLite backup before a
+For v1, validate the database and retain a nonsecret SQLite recovery backup before a
 transactional additive migration. SQLite backups preserve logical database state,
 not identical file-header bytes. Bound backup waiting to three seconds and retain
 failed backup/migration evidence. Revision compare-and-swap remains enforced.

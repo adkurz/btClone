@@ -24,8 +24,8 @@ from btclone.infrastructure.instance import SingleInstance
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.logon import logon_identity
 from btclone.infrastructure.paths import (
-    prepare_directory,
     private_config_directory,
+    resolve_state_directory,
     state_directory,
 )
 from btclone.infrastructure.settings import SqliteSettings
@@ -74,8 +74,7 @@ def main() -> int:
     app = None
     try:
         prepare_external_program_runtime()
-        directory = args.state_dir or state_directory()
-        prepare_directory(directory)
+        directory = resolve_state_directory(args.state_dir or state_directory())
         instance = SingleInstance(directory)
         if not instance.primary:
             if args.login:
@@ -97,7 +96,7 @@ def main() -> int:
             WindowsCredentialStore(),
             cancel,
             directory / "private-configurations"
-            if args.state_dir and directory != state_directory()
+            if args.state_dir and directory != state_directory().resolve()
             else private_config_directory(),
         )
         mounts = MountService(configurations)
