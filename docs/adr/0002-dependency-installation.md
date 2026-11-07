@@ -25,7 +25,7 @@ executable still passes normal validation and must be explicitly selected.
 No global PATH changes or bundling.
 
 The 2026-11-01 correction separates saved-choice revalidation from explicit
-discovery. Startup continues to check only the saved choice. Search again / F5 /
+discovery. Startup checks the saved choice first. Search again / F5 /
 Ctrl+R while Installations is visible searches PATH and the existing discovery
 sources anew, even if the saved executable is missing, invalid or still ready.
 Include its current assessment once beside newly validated alternatives; never
@@ -33,6 +33,14 @@ select a replacement automatically. The selector owns rechecks regardless of the
 underlying main-window tab and restores its initiating control's keyboard focus
 after completion while focus remains in that dialog. EN/DE guidance describes
 the explicit Use selection step.
+
+The subsequent 2026-11-07 correction automatically searches the existing
+candidate sources when saved-choice validation reports a missing executable,
+including at startup. The missing saved choice remains visible alongside freshly
+validated alternatives; no Search again action is needed to find a relocated
+installation. A ready, invalid or failed saved choice still needs an explicit
+rescan to search alternatives. Selection authority, bounded worker execution and
+search-error reporting remain unchanged.
 
 The 2026-11-07 correction reads the current Windows user/system PATH for every
 candidate search through `CreateEnvironmentBlock` with the current user's token

@@ -28,10 +28,11 @@ class PreferencesService:
         self.settings = store.load()
 
     def discover(self, *, rescan: bool = False) -> Discovery:
-        """Revalidate the saved choice; explicit rescans also find alternatives.
+        """Revalidate the saved choice and search automatically when it is missing.
 
         Discovery never grants selection authority to a newly found executable.
         Keep the saved choice visible even when it has disappeared from PATH.
+        Explicit rescans also find alternatives to existing executables.
         """
         selected = self.settings.selected
         validated = None
@@ -42,7 +43,7 @@ class PreferencesService:
                 self.settings = self.store.save(
                     replace(self.settings, selected=validated)
                 )
-            if not rescan:
+            if not rescan and validated.state != State.MISSING:
                 return Discovery((validated,), self.probe.winfsp(), validated)
         candidates = [validated] if validated is not None else []
         seen = {candidate.path.casefold() for candidate in candidates}

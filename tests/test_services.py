@@ -34,8 +34,15 @@ def test_explicit_rescan_keeps_saved_choice_and_validates_alternatives(
     )
     service = PreferencesService(store, probe)
 
-    assert service.discover().candidates == (current,)
-    probe.candidates.assert_not_called()
+    discovery = service.discover()
+    assert discovery.selected == current
+    if state == State.MISSING:
+        assert discovery.candidates == (current, alternative, invalid)
+        probe.candidates.assert_called_once_with()
+    else:
+        assert discovery.candidates == (current,)
+        probe.candidates.assert_not_called()
+    assert store.load().selected == original
     probe.rclone.reset_mock()
     discovery = service.discover(rescan=True)
     assert discovery.candidates == (current, alternative, invalid)
@@ -58,8 +65,42 @@ def test_explicit_rescan_keeps_saved_choice_and_validates_alternatives(
     assert store.load().selected == alternative
 
 
+@pytest.mark.parametrize("search_fails", [False, True])
+def test_missing_selection_search_preserves_settings_without_replacement(
+    workspace, search_fails
+):
+    store = SqliteSettings(workspace)
+    original = Assessment(State.READY, path=r"C:\old\rclone.exe")
+    before = store.save(replace(store.load(), selected=original))
+    missing = replace(original, state=State.MISSING, issue=Issue.MISSING)
+    probe = Mock()
+    probe.rclone.return_value = missing
+    probe.winfsp.return_value = Assessment(State.MISSING)
+    probe.candidates.return_value = ()
+    if search_fails:
+        probe.candidates.side_effect = OperationError(Issue.CHECK_FAILED)
+    service = PreferencesService(store, probe)
+
+    if search_fails:
+        with pytest.raises(OperationError) as error:
+            service.discover()
+        assert error.value.issue == Issue.CHECK_FAILED
+    else:
+        discovery = service.discover()
+        assert discovery.selected == missing
+        assert discovery.candidates == (missing,)
+        assert discovery.winfsp.state == State.MISSING
+    probe.candidates.assert_called_once_with()
+    probe.rclone.assert_called_once_with(original.path)
+    assert store.load() == before
+    assert service.settings == before
+
+
 @pytest.mark.integration
-def test_selection_restart_and_missing_does_not_switch(workspace, external_rclone):
+def test_selection_restart_and_missing_does_not_switch(
+    workspace, external_rclone, monkeypatch
+):
+    monkeypatch.setattr(WindowsDependencies, "candidates", lambda _: (external_rclone,))
     store = SqliteSettings(workspace)
     service = PreferencesService(store, WindowsDependencies(threading.Event()))
     selected = service.select(external_rclone)
@@ -77,7 +118,10 @@ def test_selection_restart_and_missing_does_not_switch(workspace, external_rclon
         store, WindowsDependencies(threading.Event())
     ).discover()
     assert missing.selected.state == State.MISSING
-    assert missing.candidates == (missing.selected,)
+    assert missing.candidates[0] == missing.selected
+    assert missing.candidates[1].path == external_rclone
+    assert missing.candidates[1].state == State.READY
+    assert store.load().selected.path == r"C:\missing-fixture.exe"
 
 
 def test_invalid_selection_preserves_previous_settings(workspace):

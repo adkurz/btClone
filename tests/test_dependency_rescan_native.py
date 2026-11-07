@@ -22,8 +22,9 @@ from btclone.ui.frame import MainFrame
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("page", ["overview", "remotes", "mounts", "transfers"])
+@pytest.mark.parametrize("available_at_start", [False, True])
 def test_check_again_finds_relocated_rclone_without_switching(
-    workspace, external_rclone, language, page, monkeypatch
+    workspace, external_rclone, language, page, available_at_start, monkeypatch
 ):
     workspace.mkdir(parents=True)
     old = workspace / "old" / "rclone.exe"
@@ -37,7 +38,7 @@ def test_check_again_finds_relocated_rclone_without_switching(
     new.parent.mkdir()
     old.rename(new)
     monkeypatch.setenv("PATH", str(old.parent))
-    search_path = [str(old.parent)]
+    search_path = [str(new.parent if available_at_start else old.parent)]
     monkeypatch.setattr(
         "btclone.infrastructure.dependencies.current_search_path",
         lambda: search_path[0],
@@ -56,7 +57,16 @@ def test_check_again_finds_relocated_rclone_without_switching(
         pump(app, lambda: not owner.busy)
         assert owner.view.IsShown()
         assert owner.selected.state == State.MISSING
-        assert owner.candidates == (owner.selected,)
+        if available_at_start:
+            assert [item.path for item in owner.candidates] == [str(old), str(new)]
+            assert owner.candidates[1].state == State.READY
+            assert owner.view.rclone_list.GetItemCount() == 2
+        else:
+            assert owner.candidates == (owner.selected,)
+        assert owner.selected.path == str(old)
+        assert store.load().selected == original
+        assert owner.view.rclone_list.GetFirstSelected() == -1
+        assert not owner.view.buttons["select"].IsEnabled()
         frame.notebook.SetSelection(frame.notebook.FindPage(getattr(frame, page)))
 
         def wrong_refresh(*args):

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-07 — Search automatically when the selected rclone is missing
+
+- Search existing Windows discovery sources automatically when the saved rclone
+  executable is missing, including at startup. Show validated alternatives in
+  Installations immediately and retain explicit Use selection before switching.
+- Preserve the saved path on empty results or search failure. Reuse the bounded
+  background worker, native controls and existing English/German status messages.
+- Add service and real native relocation regressions for automatic discovery,
+  no replacement, failed searches and selection preservation.
+- `uv run --locked python scripts/check.py --quick --tests
+  tests/test_dependencies.py tests/test_parser_failures.py tests/test_services.py
+  tests/test_dependency_rescan_native.py tests/test_native.py
+  tests/test_config_native.py` passed with the installed rclone on the test
+  process PATH: 2,587 fast cases and all 50 selected cases. Five junction cases
+  were skipped because Windows blocks traversal with error 448. Ruff, mypy,
+  catalog validation/compilation and Bandit passed. Evidence:
+  `target/checks/f584c3b4c25940feb326944af1e4bcd1/`.
+  No full coverage/dependency audit or package build was run.
+
 ## 2026-11-07 — Refresh Windows PATH during rclone discovery
 
 - Read the current Windows user/system PATH for every candidate search, so

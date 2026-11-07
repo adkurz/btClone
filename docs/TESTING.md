@@ -33,6 +33,10 @@ including changes made after startup. Test fixtures inject refreshed search path
 without changing persistent Windows environment settings. Retain missing/invalid
 saved-choice, removed-entry, cancellation and environment-read failure cases;
 a found alternative still requires explicit selection.
+Cover automatic candidate search when the saved executable is missing at startup,
+including empty results and failed searches without changing the saved choice.
+Native relocation cases cover both an immediately available replacement and one
+that appears only on a later explicit search.
 
 ## Development feedback
 
