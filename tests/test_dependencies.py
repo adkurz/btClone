@@ -4,12 +4,14 @@ import threading
 import winreg
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, Mock
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure import dependencies
 from btclone.infrastructure.dependencies import (
     WindowsDependencies,
     fingerprint,
@@ -73,7 +75,10 @@ def test_path_discovery_ignores_relative_network_empty(monkeypatch, tmp_path):
     )
     exe = tmp_path / "rclone.exe"
     exe.write_bytes(b"bad")
-    monkeypatch.setenv("PATH", f";.;relative;\\\\host\\share;{tmp_path};{tmp_path}")
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.current_search_path",
+        lambda: f";.;relative;\\\\host\\share;{tmp_path};{tmp_path}",
+    )
     assert WindowsDependencies(threading.Event()).candidates() == (str(exe),)
 
 
@@ -117,3 +122,74 @@ def test_real_winfsp_detection():
     if result.state == State.READY:
         assert result.version and result.architecture == "amd64"
         assert result.path.endswith("winfsp-x64.dll")
+
+
+def test_windows_path_is_refreshed_without_inheriting_process_path(
+    monkeypatch, tmp_path
+):
+    old = tmp_path / "old"
+    new = tmp_path / "new ä"
+    for directory in (old, new):
+        directory.mkdir()
+        (directory / "rclone.exe").write_bytes(b"test-only")
+    monkeypatch.setenv("PATH", str(old))
+    token = MagicMock()
+    open_token = Mock(return_value=token)
+    create_environment = Mock(
+        side_effect=[{"Path": str(new)}, {"PATH": str(old)}, {}, {"Path": ""}]
+    )
+    monkeypatch.setattr(dependencies.win32security, "OpenProcessToken", open_token)
+    monkeypatch.setattr(
+        dependencies.win32profile, "CreateEnvironmentBlock", create_environment
+    )
+    monkeypatch.setattr(dependencies, "rclone_locations", lambda _: ())
+    probe = WindowsDependencies(threading.Event())
+    assert probe.candidates() == (str(new / "rclone.exe"),)
+    assert probe.candidates() == (str(old / "rclone.exe"),)
+    assert probe.candidates() == ()
+    assert probe.candidates() == ()
+    assert os.environ["PATH"] == str(old)
+    assert create_environment.call_count == token.Close.call_count == 4
+    for call in create_environment.call_args_list:
+        assert call.args == (int(token), False)
+    assert open_token.call_args.args[1] == (
+        dependencies.win32con.TOKEN_QUERY | dependencies.win32con.TOKEN_DUPLICATE
+    )
+
+
+@pytest.mark.parametrize("failed_api", ["token", "environment"])
+def test_windows_path_read_failure_is_reported_without_stale_fallback(
+    monkeypatch, tmp_path, failed_api
+):
+    (tmp_path / "rclone.exe").write_bytes(b"test-only")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    token = MagicMock()
+    error = dependencies.win32api.error(5, "test-only", "access denied")
+    open_token = Mock(return_value=token)
+    environment = Mock()
+    if failed_api == "token":
+        open_token.side_effect = error
+    else:
+        environment.side_effect = error
+    monkeypatch.setattr(dependencies.win32security, "OpenProcessToken", open_token)
+    monkeypatch.setattr(
+        dependencies.win32profile, "CreateEnvironmentBlock", environment
+    )
+    with pytest.raises(OperationError) as caught:
+        WindowsDependencies(threading.Event()).candidates()
+    assert caught.value.issue == Issue.CHECK_FAILED
+    assert caught.value.__cause__ is error
+    assert token.Close.call_count == (failed_api == "environment")
+    if failed_api == "token":
+        environment.assert_not_called()
+
+
+def test_cancelled_discovery_does_not_read_windows_environment(monkeypatch):
+    read_path = Mock(
+        side_effect=AssertionError("cancelled discovery must not read PATH")
+    )
+    monkeypatch.setattr(dependencies, "current_search_path", read_path)
+    cancel = threading.Event()
+    cancel.set()
+    assert WindowsDependencies(cancel).candidates() == ()
+    read_path.assert_not_called()

@@ -64,7 +64,9 @@ def test_candidate_bound_and_cancellation(tmp_path, monkeypatch):
         directory.mkdir()
         (directory / "rclone.exe").write_bytes(b"test-only")
         directories.append(str(directory))
-    monkeypatch.setenv("PATH", ";".join(directories))
+    monkeypatch.setattr(
+        dependencies, "current_search_path", lambda: ";".join(directories)
+    )
     cancel = threading.Event()
     probe = dependencies.WindowsDependencies(cancel)
     assert len(probe.candidates()) == 16

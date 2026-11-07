@@ -110,7 +110,9 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     monkeypatch.setattr(
         "btclone.infrastructure.dependencies.rclone_locations", lambda cancel: ()
     )
-    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.current_search_path", lambda: ""
+    )
     store = SqliteSettings(workspace)
     cancel = threading.Event()
     service = PreferencesService(store, WindowsDependencies(cancel))

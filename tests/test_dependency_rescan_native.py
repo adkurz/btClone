@@ -3,13 +3,14 @@
 import shutil
 import threading
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import wx
 from test_native import pump
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Language, State
+from btclone.domain.models import Issue, Language, OperationError, State
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -36,6 +37,11 @@ def test_check_again_finds_relocated_rclone_without_switching(
     new.parent.mkdir()
     old.rename(new)
     monkeypatch.setenv("PATH", str(old.parent))
+    search_path = [str(old.parent)]
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.current_search_path",
+        lambda: search_path[0],
+    )
     monkeypatch.setattr(
         "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
     )
@@ -79,8 +85,8 @@ def test_check_again_finds_relocated_rclone_without_switching(
             pump(app, lambda: not owner.busy)
             assert wx.Window.FindFocus() == button
 
-        # The running process sees newly available PATH entries on every recheck.
-        monkeypatch.setenv("PATH", str(new.parent))
+        # Windows PATH changes while the inherited process PATH stays stale.
+        search_path[0] = str(new.parent)
         recheck()
         assert [item.path for item in owner.candidates] == [str(old), str(new)]
         assert [item.state for item in owner.candidates] == [State.MISSING, State.READY]
@@ -97,12 +103,12 @@ def test_check_again_finds_relocated_rclone_without_switching(
         assert store.load().selected == original
 
         # Removing the result from PATH also clears its highlight.
-        monkeypatch.setenv("PATH", str(old.parent))
+        search_path[0] = str(old.parent)
         recheck()
         assert owner.candidates == (owner.selected,)
         assert table.GetFirstSelected() == -1
         assert not owner.view.buttons["select"].IsEnabled()
-        monkeypatch.setenv("PATH", str(new.parent))
+        search_path[0] = str(new.parent)
         recheck()
         assert table.GetFirstSelected() == -1
         table.Select(1)
@@ -121,6 +127,21 @@ def test_check_again_finds_relocated_rclone_without_switching(
             SqliteSettings(workspace / "settings"), service.probe
         )
         assert restarted.discover().selected.path == str(new)
+
+        def unavailable_path():
+            raise OperationError(Issue.CHECK_FAILED)
+
+        monkeypatch.setattr(
+            "btclone.infrastructure.dependencies.current_search_path", unavailable_path
+        )
+        error_dialog = Mock()
+        monkeypatch.setattr("btclone.ui.controller.show_error", error_dialog)
+        recheck()
+        error_dialog.assert_called_once()
+        assert not owner.discovering
+        assert owner.view.search_status.GetLabel()
+        assert owner.selected.path == str(new)
+        assert store.load().selected.path == str(new)
     finally:
         owner.timer.Stop()
         owner.executor.shutdown(wait=True)

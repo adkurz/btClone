@@ -225,7 +225,10 @@ def test_startup_opens_configuration_only_without_an_active_binding(
     monkeypatch.setattr(
         "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
     )
-    monkeypatch.setenv("PATH", str(Path(executable).parent))
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.current_search_path",
+        lambda: str(Path(executable).parent),
+    )
     if setup != "fresh":
         preferences.select(executable)
     if setup in {"ready", "missing"}:

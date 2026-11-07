@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-07 — Refresh Windows PATH during rclone discovery
+
+- Read the current Windows user/system PATH for every candidate search, so
+  external PATH changes are visible without restarting btClone. Do not retain
+  removed inherited entries, change global/process environments or silently
+  replace the saved executable. Report Windows environment-read failures.
+- Retain local-path filtering, bounded discovery and explicit selection; add
+  regressions for refreshed paths, removed entries and API/token failures.
+- Reuse existing native controls and English/German error/status messages;
+  restore the initiating control's focus after failed searches as well.
+- `uv run --locked python scripts/check.py --quick --tests
+  tests/test_dependencies.py tests/test_parser_failures.py tests/test_services.py
+  tests/test_dependency_rescan_native.py tests/test_native.py
+  tests/test_config_native.py` passed: 2,585 fast cases (five junction cases
+  skipped because Windows blocks traversal with error 448) and all 44 selected cases, including real rclone 1.76.0 and
+  native workflows. Ruff, mypy, catalog validation/compilation and Bandit passed.
+  Evidence: `target/checks/a595bccaa3694affb3fe3b39d561888e/`.
+  No full coverage/dependency audit or package build was run.
+
 ## 2026-11-07 — Respect RedirectionGuard in mount preflight and tests
 
 - Read the process's Windows RedirectionGuard policy before reserving a folder

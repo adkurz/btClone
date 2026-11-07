@@ -28,6 +28,12 @@ caches. Run native GUI tests and package probes sequentially on an unlocked,
 otherwise unused Windows desktop. OAuth tests share callback port 53682 and
 remain serial. See [runner isolation and evidence](TEST_PERFORMANCE.md).
 
+Dependency discovery reads the current Windows user/system PATH on each search,
+including changes made after startup. Test fixtures inject refreshed search paths
+without changing persistent Windows environment settings. Retain missing/invalid
+saved-choice, removed-entry, cancellation and environment-read failure cases;
+a found alternative still requires explicit selection.
+
 ## Development feedback
 
 For a bounded fix:

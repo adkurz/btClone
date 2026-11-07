@@ -32,8 +32,17 @@ Include its current assessment once beside newly validated alternatives; never
 select a replacement automatically. The selector owns rechecks regardless of the
 underlying main-window tab and restores its initiating control's keyboard focus
 after completion while focus remains in that dialog. EN/DE guidance describes
-the explicit Use selection step. Search still uses the process's inherited
-PATH and never modifies system or user environment settings.
+the explicit Use selection step.
+
+The 2026-11-07 correction reads the current Windows user/system PATH for every
+candidate search through `CreateEnvironmentBlock` with the current user's token
+and inheritance disabled. Windows merges and expands the installed environment,
+so changes made after btClone started are visible on Search again without a
+restart. Do not append stale inherited entries or modify process, system or user
+environment settings. A Windows environment-read failure reports a failed search
+rather than silently searching stale values. Saved-choice revalidation, safe
+local-path filtering, bounded discovery and explicit selection remain unchanged.
+See [CreateEnvironmentBlock](https://learn.microsoft.com/en-us/windows/win32/api/userenv/nf-userenv-createenvironmentblock).
 
 The 2026-11-04 cleanup removes the obsolete developer downloader, artifact
 manifest and MSI/WinTrust/helper chain, including their exclusive tests. Only

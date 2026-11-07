@@ -449,9 +449,7 @@ class Controller:
             self.desktop.check_registration()
             return self.service.discover(rescan=rescan)
 
-        def complete(discovery: Discovery) -> None:
-            self.discovering = False
-            self.discovered(discovery)
+        def restore_focus() -> None:
             current = wx.Window.FindFocus()
             if (
                 focus
@@ -463,11 +461,17 @@ class Controller:
             ):
                 focus.SetFocus()
 
+        def complete(discovery: Discovery) -> None:
+            self.discovering = False
+            self.discovered(discovery)
+            restore_focus()
+
         def failed(issue: Issue) -> None:
             self.discovering = False
             self.view.search_status.set_text(
                 self._("Could not check for rclone installations.")
             )
+            restore_focus()
 
         self.submit(work, complete, "discovery", failed=failed)
 

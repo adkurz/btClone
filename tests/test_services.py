@@ -104,7 +104,10 @@ def test_multiple_existing_installations_are_explicitly_selected(
         path = directory / "rclone.exe"
         shutil.copyfile(external_rclone, path)
         paths.append(path)
-    monkeypatch.setenv("PATH", os.pathsep.join(str(p.parent) for p in paths))
+    monkeypatch.setattr(
+        "btclone.infrastructure.dependencies.current_search_path",
+        lambda: os.pathsep.join(str(p.parent) for p in paths),
+    )
     monkeypatch.setattr(
         "btclone.infrastructure.dependencies.rclone_locations", lambda _: ()
     )

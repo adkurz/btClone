@@ -12,6 +12,8 @@ from pathlib import Path
 import win32api
 import win32con
 import win32file
+import win32profile
+import win32security
 
 from btclone.domain.models import Assessment, Issue, OperationError, State
 from btclone.infrastructure.install_records import rclone_locations
@@ -68,15 +70,40 @@ def fingerprint(path: Path, cancel: threading.Event) -> tuple[str, str]:
     return digest.hexdigest(), ":".join(map(str, identity))
 
 
+def current_search_path() -> str:
+    """Read Windows' current user/system PATH without inheriting stale values.
+
+    CreateEnvironmentBlock merges and expands the installed environment for the
+    current user. Only PATH is used for discovery; process/config environments
+    remain untouched. pywin32 releases the native environment block itself.
+    """
+    try:
+        token = win32security.OpenProcessToken(
+            win32api.GetCurrentProcess(),
+            win32con.TOKEN_QUERY | win32con.TOKEN_DUPLICATE,
+        )
+        try:
+            environment = win32profile.CreateEnvironmentBlock(int(token), False)
+        finally:
+            token.Close()
+        return next(
+            (value for key, value in environment.items() if key.upper() == "PATH"), ""
+        )
+    except win32api.error as exc:
+        raise OperationError(Issue.CHECK_FAILED) from exc
+
+
 class WindowsDependencies:
     def __init__(self, cancel: threading.Event) -> None:
         self.cancel = cancel
 
     def candidates(self) -> tuple[str, ...]:
         """Only explicit absolute local PATH directories, never implicit cwd search."""
+        if self.cancel.is_set():
+            return ()
         found: dict[str, str] = {}
         directories = (
-            *os.environ.get("PATH", "").split(os.pathsep)[:256],
+            *current_search_path().split(os.pathsep)[:256],
             *rclone_locations(self.cancel),
         )
         for entry in directories:
