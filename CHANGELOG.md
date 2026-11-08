@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-08 — Restructure the README around application use
+
+- Follow btText's introductory structure with a feature overview, accessibility,
+  installation and first-use steps, requirements, source startup, verification,
+  packaging and project layout. Link detailed workflows to the existing guides.
+- Preserve configuration/protection, external-dependency, transfer and portable
+  storage guidance without duplicating implementation history. Runtime behavior,
+  security, native accessibility and English/German catalogs are unchanged.
+- Verification: reviewed documented commands against the current scripts and
+  checked local Markdown link targets and whitespace. No automated tests,
+  quality suite or package build was run for this documentation-only change.
+
 ## 2026-11-08 — Remove unused Activity and hotkey state
 
 - Remove the test-only `OperationActivity.retry_ready` property and the unread

@@ -1,36 +1,121 @@
 # btClone
 
-A native Windows x64 application for using existing rclone configurations,
-optional configuration protection, backup/recovery, dynamic remote configuration,
-Crypt and browser authorization, real mounts, transfers, schedules, VFS diagnostics,
-Activity and preferences in English or German. Rclone and WinFsp are external
-dependencies; btClone detects them and supports explicit selection of an existing
-rclone executable. Dependencies are installed and maintained outside btClone.
+btClone is an accessible Windows desktop application for managing rclone remotes
+and mounting them as drives or folders. It also supports file transfers,
+bidirectional synchronization and schedules through a native interface in
+English and German.
 
-Usage: [mounts](docs/MOUNTS.md), [transfers](docs/TRANSFERS.md),
-[scheduling and portable upgrades](docs/SCHEDULING.md), and
-[portable deployment](docs/PORTABLE_README.txt).
+Rclone performs the storage operations; btClone manages configurations, profiles
+and running jobs. Existing unencrypted or encrypted rclone configurations can be
+used directly in their original location.
 
-The user-authorized 2026-11-01 extension adds **Bisync** to transfer profiles and
-schedules, preserving rclone behavior defaults with a separate one-time
-initialize/resync action. See the [Bisync safety and usage guide](docs/BISYNC.md).
+## Features
 
-The product is **btClone**. Its Python distribution, module, source directory,
-gettext domain and GUI command use `btclone`; standalone delivery uses `btClone.exe`.
-Application directories, credentials and Windows process identities use btClone.
+- Native controls with screen-reader support and keyboard navigation.
+- Create, edit, test, duplicate, rename and remove rclone remote definitions.
+- Choose from the providers and settings offered by the selected rclone.
+- Set up Crypt remotes and browser-based authorization for OAuth providers.
+- Use existing configuration files, or optionally create or import a private copy.
+- Back up, export, restore and change configuration-file protection.
+- Save mount profiles with drive-letter or folder targets, VFS cache settings,
+  optional login automount and automatic recovery.
+- Copy, move and synchronize directories with dry-run previews and run history.
+- Synchronize changes in both directions with Bisync profiles and explicit
+  initialization or resync.
+- Schedule transfers by interval, daily time, Windows login or successful
+  completion of another transfer.
+- Review mount status, VFS queues, transfer progress and Activity details.
+- Configure Windows login startup, notification-area behavior and a global
+  shortcut to show or hide the application.
+- Use the Windows light or dark app mode, or select a fixed appearance.
+
+## Accessibility
+
+btClone uses standard native Windows controls, labelled inputs, menus and dialogs.
+Its workflows support keyboard navigation and screen readers. Errors and status
+details can be selected and copied, and row actions are available through
+right-click, `Shift+F10` or the Menu key.
+
+`Ctrl+,` opens Preferences, `Ctrl+L` opens Activity and `F1` opens Help.
+The default global shortcut, `Ctrl+Alt+Shift+C`, shows or hides btClone and can be
+changed in Preferences. Interface language and appearance changes take effect
+after exiting and reopening the application.
+
+## How it works
+
+A remote is a named connection defined in an rclone configuration. btClone asks
+the selected rclone for its default configuration location, or lets you choose an
+existing file. Opening a configuration preserves its contents and protection.
+Private creation and import are separate optional actions.
+
+Mount and transfer profiles are stored separately from rclone's configuration
+and remain linked to their configuration and remote identities. Mounts use an
+external rclone process supervised by btClone. Transfers run through rclone with
+progress and results shown in the application.
+
+For encrypted configurations, btClone stores the registered unlock password in
+Windows Credential Manager for the same Windows user and computer. Unencrypted
+configurations require no unlock password or credential-store access. Backend
+credentials remain in rclone's configuration; unencrypted configurations and
+their backups contain sensitive data.
+
+## Installation and use
+
+The portable Windows build is delivered as
+`btClone-<version>-windows-x64.zip`. It includes the Python runtime, so Python
+does not need to be installed separately.
+
+1. Extract the entire ZIP to a local folder. Keep `btClone.exe` and `_internal`
+   together, and run `btClone.exe` without administrator privileges.
+2. Open **Tools > Installations** and select a detected rclone installation or
+   browse for an existing `rclone.exe`. Install and maintain rclone and WinFsp
+   outside btClone; neither is included in the application. Official dependency
+   instructions are available through Help.
+3. Open **Tools > Configuration** to use rclone's configuration or choose an
+   existing file. This dialog also opens during initial setup once rclone is ready.
+4. Manage connections on **Remotes**, create profiles on **Mounts**, or open
+   **Transfers** to configure a transfer and choose **Review and start**.
+
+Copy can overwrite files, Move removes source files, one-way sync can delete
+extra destination files, and Bisync can change or delete files on both sides.
+A preview is not a snapshot, and cancellation does not undo completed changes.
+Read the relevant guide before starting a transfer or initializing Bisync.
+
+Mounts and schedules require btClone to remain running, including in the
+notification area. Automatic scheduled execution requires explicit opt-in and
+can perform the saved profile's overwrites, moves and deletions. Exiting stops
+scheduling and requests safe shutdown of mounts; pending writes can block
+ordinary shutdown.
+
+Portable deployment keeps application files together, while settings and profiles
+remain in the current user's Windows application-data folders. Credentials stay
+in Windows Credential Manager on that computer. See the
+[portable deployment guide](docs/PORTABLE_README.txt) for storage and upgrade details.
+
+## Requirements
+
+- Windows 11 x64, running as a regular user without administrator elevation.
+- A separately installed compatible Windows x64 rclone executable for remote
+  management, mounts and transfers. See [rclone compatibility](compatibility/README.md).
+- A separately installed WinFsp runtime for mounting. Configuration management
+  and non-mount transfers do not require WinFsp.
+- For source development: CPython 3.15.2 x64 and uv. The locked environment
+  includes wxPython 4.3.2 and the dependencies in [pyproject.toml](pyproject.toml).
 
 ## Run from source
 
-Requirements: Windows x64, CPython 3.15.2, wxPython 4.3.2 (installed by uv), and uv.
-The default development environment includes mypy for strict type checking of
-`domain`, `application` and `infrastructure`, targeting Python 3.15 on Windows
-with the local `typings` stubs. Run `uv run --locked mypy`; no JavaScript or
-Node.js runtime is needed.
-Neither rclone nor WinFsp is bundled or installed by btClone. The application
-remains usable without them.
+Run these commands from the repository root on Windows:
 
-If CPython 3.15.2 is not yet installed, the official Python install manager can
-extract an independent development runtime without replacing another Python:
+```powershell
+uv sync --locked
+uv run --locked python scripts/translations.py compile
+uv run --locked python scripts/rclone_translations.py compile
+uv run --locked btclone
+```
+
+If CPython 3.15.2 is unavailable through uv, the Python install manager can extract
+it into a separate development directory. Run the extraction once into a new
+folder, then synchronize the environment with that interpreter:
 
 ```powershell
 py install --target "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2" 3.15.2-64
@@ -39,205 +124,62 @@ uv sync --locked
 Remove-Item Env:UV_PYTHON
 ```
 
-Run the extraction once into a new directory. This also works while uv's Python
-download catalog does not yet list this patch release. After synchronization,
-the project environment satisfies `.python-version` without the override.
+Then compile the catalogs and launch the application with the commands above.
+The product and Windows executable use **btClone**; the Python package, module
+and GUI command use `btclone`.
+
+## Verification and build
+
+For focused development feedback:
 
 ```powershell
-uv sync --locked
-uv run --locked python scripts/translations.py compile
-uv run --locked python scripts/rclone_translations.py compile
-uv run --locked python -m btclone
+uv run --locked python scripts/check.py --quick
 ```
 
-The installation selector opens at startup only when no rclone choice is saved
-or its revalidation fails. A valid saved choice is checked in the background.
-Reopen selection through **Tools > Installations**.
-Browse for an existing rclone executable or explicitly use a verified candidate.
-Check again revalidates the saved path without reopening the selector. An invalid/missing
-selection is never silently replaced. WinFsp's installed runtime is checked
-separately; this does not prove mounting works. If a dependency is missing, install it outside btClone and use **Check again**.
-The selector provides **Use selected rclone**, **Browse**, **Check again** and
-**Details**. Browse opens a native file picker for an existing rclone executable;
-its path, x64 architecture, version and identity are checked before selection.
-Official instructions remain in Help. Missing WinFsp blocks mounting only;
-configuration management and non-mount transfers remain available with rclone.
-No dependency download, installer, update, repair or rollback action is provided.
-Previously app-assisted binaries and installation evidence are preserved; existing
-records remain discovery hints only, with no resumed installation or cleanup.
+This runs Ruff, strict mypy, catalog checks and compilation, fast tests and
+Bandit. Add `--tests <file-or-node-id> ...` for affected integration or native
+workflows. Quick checks omit coverage, the dependency audit and packaging.
+See [Testing](docs/TESTING.md) for prerequisites, test selection and evidence.
 
-Tools > Preferences (Ctrl+,) opens a separate native dialog for interface language,
-Windows login startup and closing to the notification area on General. The
-Keyboard shortcuts tab contains the global window shortcut. The Design tab offers
-System setting (default), Light and Dark, using wxPython's native appearance
-support just like btText. Save with OK/Apply, then exit and reopen btClone to apply
-the appearance; hiding to the notification area does not restart it. System mode
-uses the Windows app appearance at startup. Existing settings are preserved with
-a protected database backup during the upgrade.
-Ctrl+Alt+Shift+C shows or hides btClone, including while another
-application has focus. Type a different combination or choose Record shortcut;
-Use default shortcut restores the proposed default. OK/Apply activates a valid,
-available combination immediately; Cancel discards the draft. A reserved or
-occupied shortcut leaves the previous binding unchanged. If registration fails
-at startup, Preferences and Activity report it; Apply retries the saved binding.
-Hiding requires the notification icon and keeps mounts running. Open modal
-dialogs prevent hiding; minimized windows are restored. The selected page and
-last available input regain focus. OK saves and closes;
-Apply saves without closing; Cancel discards changes since the last save.
-Use Exit application and reopen to apply the language and appearance. The application does not restart automatically. F5 or Ctrl+R checks
-dependencies, Ctrl+L opens Activity, Ctrl+, opens Preferences, F1 opens Help, and
-Shift+F10 / Menu exposes the same row commands as right-click. Enter reviews
-details. Overview uses native status text; full installation evidence is selectable
-through Installation details. Error and Activity text can be selected and copied.
-
-Nonsecret settings and bounded Activity files live in the Windows known
-LocalAppData folder under `btClone`. The application refuses unsafe storage
-and damaged/incompatible databases; it preserves their contents and reports
-recovery guidance. Dependency discovery uses PATH and Windows registration;
-the saved executable is revalidated directly. Obsolete installation databases
-are ignored, and dependency selection remains available through the native
-file picker. A second launch activates the existing window for
-the same user, state directory, and interactive Windows session.
-
-## Configuration workflows
-
-On interactive startup, btClone opens **Configuration** as soon as the selected
-rclone is ready if there is no active configuration. You can close the dialog
-and return to it through **Tools > Configuration**.
-
-Use rclone configuration asks the selected binary for its default location.
-Choose configuration file opens a native picker. Review the
-full path, approved location inputs, permissions and actual protection before
-consenting. Existing files are used in place and remain byte-unchanged on opening.
-An encrypted file keeps its existing password; register it only when accepting
-encrypted use. Plaintext use requires no keyring or password helper. WinFsp is
-not required for configuration management.
-
-Create and Import private copy are separate optional actions. New private files
-use the Windows known RoamingAppData folder under `btClone`.
-Imports preserve protection by default and leave the source unchanged. Imports
-with `RCLONE_CONFIG_DIR` references are deferred to avoid changing their meaning.
-Manager metadata and mode-preserving backups use the private LocalAppData state
-directory and separate `configurations.sqlite3`; passwords never enter SQLite.
-
-Reload (F5/Ctrl+R inside the dialog) checks the source again. Changed defaults,
-location inputs, missing files and changed protection require explicit review;
-the app never silently follows another configuration. The list shows only remote
-names and backend types. Backend secrets and unknown fields stay in rclone's file.
-
-The Actions menu provides real rclone Save, backup/export, verified restore,
-encryption enable/removal, encrypted password rotation, and recovery. Stop all
-independent rclone/config editors before a mutation and confirm the shared-writer
-warning. Automatic backups preserve source protection and needed password
-generations. Plaintext copies contain sensitive backend credentials; encrypting
-the live file does not erase them. Export destinations must be new files.
-
-Missing credentials require explicit registration of the existing password.
-Missing files are never recreated by opening/reloading. Restore a verified backup
-explicitly. Uncertain writes retain the journal/candidates and offer reconciliation;
-conflicting or damaged bytes are preserved before an explicitly approved restore.
-Review backups before deleting them and retain their passwords for recovery.
-Retire only unused manager password generations after reviewing external copies.
-Recovery password display has a separate warning and explicit action.
-
-See [configuration/recovery design](docs/adr/0003-configurations-and-recovery.md).
-
-## Remote workflows
-
-Select a ready configuration, then open **Remotes**. Provider types and fields
-come from the selected rclone. Ctrl+N creates and Ctrl+E edits the selected remote.
-The assistant guides you through Name, Connection settings and Review and save.
-Edit fields directly; only changed values are submitted. Advanced settings are
-collapsed initially, and compact field Details offer original help and deliberate
-saved-value removal. Back retains your input; Cancel never submits the form.
-Existing passwords populate their native protected fields masked with asterisks.
-Unchanged values are preserved; actual edits replace them. Clearing a loaded
-optional password removes it, while required fields remain validated. Tokens,
-private-key bodies and unsupported passwords remain blank and protected; leaving
-those fields unchanged preserves them. Saved server addresses, usernames and other ordinary
-settings populate their native fields. Rclone's `Sensitive` metadata requests
-redacted diagnostic output; it does not turn account identifiers into passwords.
-Existing URLs with userinfo, queries or fragments remain hidden because they may
-contain credentials; leaving them blank preserves them exactly. Ordinary endpoint
-URLs are shown without modification. Diagnostics and review redact all values.
-Common field labels and application guidance
-are translated; original provider help and unknown labels are identified as English.
-Step-by-step setup is available for creation and expires after ten minutes.
-Cancelling an unfinished setup preserves the live original.
-See [assistant behavior](docs/CONNECTION_ASSISTANT.md).
-
-The Remote menu and native context menu provide real connection tests, duplicate, rename,
-definition deletion, reload and selectable redacted Details. Tests perform a
-nonrecursive read-only listing; empty remotes succeed. Review authentication,
-server trust, path, unsupported-listing and network results separately. Results
-are bound to the file revision and become stale after an edit. The original
-configuration remains unchanged during a test. Config-directory macro references
-are deferred during snapshot tests to avoid silently changing their meaning.
-
-Use HTTPS for nonlocal WebDAV and trusted known-host files/pinned keys for SFTP.
-FTP transport is explicitly acknowledged; TLS/SSH checks are never disabled
-automatically. Absolute key files and approved working-directory relative paths
-remain supported. Do not use external password/SSH/server commands.
-
-Every mutation uses a same-mode backup and private candidate, preserves unrelated
-fields and commits only after validation. Confirm the quiet window for independent
-editors/token writers. Observable conflicts block writes; uncertain outcomes retain
-the journal for configuration reconciliation. Duplicate gets a new UUID; manager
-rename retains its UUID. Wrapper/unknown dependencies conservatively block unsafe
-rename/delete. Deletion removes a definition, never cloud files. Use **Dependent
-remotes** to review the verified graph. Supported crypt/alias/chunker renames
-show affected definitions and propagate references within one transaction.
-
-To add Crypt, select the `crypt` provider and choose an existing underlying remote
-and a dedicated empty directory. Enter a new password and optional separate salt,
-then review filename/directory options and the key-loss warning. Cloud encryption
-does not require configuration-file encryption. Existing plain files are not
-converted. Editing preserves blank existing secrets; key/path/filename changes
-require confirmation. A duplicate shares the same target and keys.
-
-OAuth providers use the normal setup continuation. Select browser authorization
-and confirm opening the provider page. A native status dialog stays available
-with Open in browser and Cancel. Cancellation waits for the owned worker to stop;
-tokens are committed only after successful validation and conflict checks.
-**Authorize remote again** starts the same workflow for an existing OAuth remote.
-Unknown APIs/providers fail with recovery guidance. Never put tokens in diagnostics.
-
-Right-click, Shift+F10 and Menu share the actions; empty-space actions do not use
-old selections. Enter opens Details; Delete requires confirmation. F5/Ctrl+R
-reload the current view. The Connections tab retains Add connection and Details
-buttons; reload is available through both menus and the keyboard shortcuts.
-See [design](docs/adr/0004-dynamic-remotes.md) and
-[Crypt, OAuth and dependency design](docs/adr/0005-crypt-oauth-and-dependencies.md).
-
-## Verify and build
-
-For focused development feedback, use `uv run --locked python scripts/check.py --quick`.
-Add `--tests <file-or-node-id> ...` for affected integration/native tests.
-See [test selection](docs/TESTING.md#development-feedback) for scope and examples.
+Run the full checks and create a portable build with smoke verification:
 
 ```powershell
 uv run --locked python scripts/check.py
 uv run --locked python scripts/package.py --smoke
-# Optional source/wheel build, after compiling catalogs:
-uv build --no-sources
 ```
 
-The PyInstaller build uses the locked prebuilt Windows x64 bootloader and
-Onedir mode. It delivers `dist/btClone-<version>-windows-x64.zip` by default.
-The verified ZIP replaces any existing ZIP with the same versioned filename.
-Use `--output-dir` to keep builds of the same version separately. Keep the
-entire extracted application directory, including `_internal`, together.
-The ZIP includes the application, translation catalogs and license notices.
-rclone and WinFsp are external dependencies.
-The isolated build directory under `target` holds the build manifest,
-build-environment SBOM and ZIP hash. Failed builds retain their work and
-`build.incomplete` for inspection.
-The [rclone compatibility notes](compatibility/README.md) record tested versions,
-scope and limitations. The package builder verifies every ZIP entry by SHA-256
-before replacing the existing archive. The package is unsigned. The application
-checks the selected executable and operation prerequisites at runtime.
+Packaging uses PyInstaller in onedir mode and writes
+`dist/btClone-<version>-windows-x64.zip` by default. A successful build replaces
+an existing ZIP with the same versioned filename; use `--output-dir` to keep
+builds separately. Build evidence remains under `target/package-<id>/`.
+The package is unsigned and excludes rclone and WinFsp.
 
-See [verification](docs/TESTING.md),
-[limitations](docs/KNOWN_LIMITATIONS.md), [architecture](docs/ARCHITECTURE.md), and
-[product specification](docs/IMPLEMENTATION_PLAN.md). Git changes are left for
-the user to review and commit.
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Connection assistant](docs/CONNECTION_ASSISTANT.md) | Provider settings, remote editing and authorization |
+| [Mounts](docs/MOUNTS.md) | Mount profiles, VFS settings, safe stopping and recovery |
+| [Transfers](docs/TRANSFERS.md) | Previews, filters, backups, deletion limits and history |
+| [Bisync](docs/BISYNC.md) | Initialization, two-way synchronization, conflicts and recovery |
+| [Scheduling](docs/SCHEDULING.md) | Triggers, automatic execution and portable upgrades |
+| [Configuration and recovery](docs/adr/0003-configurations-and-recovery.md) | Configuration sources, protection, backups and recovery design |
+| [Known limitations](docs/KNOWN_LIMITATIONS.md) | Current restrictions and verification gaps |
+| [Changelog](CHANGELOG.md) | Changes and recorded verification results |
+
+## Project structure
+
+- `src/btclone/`: Application entry point and Python package.
+- `src/btclone/domain/`: Models and service protocols.
+- `src/btclone/application/`: Application services and operation coordination.
+- `src/btclone/infrastructure/`: rclone, Windows, persistence and credential adapters.
+- `src/btclone/ui/`: Native wxPython interface.
+- `src/btclone/resources/locale/`: Application and provider translation catalogs.
+- `tests/`: Automated tests and isolated integration workflows.
+- `scripts/`: Local verification, translation and packaging tools.
+- `typings/`: Local Windows API type stubs.
+- `compatibility/`: External rclone compatibility notes.
+- `docs/`: Usage guides, architecture decisions and the product specification.
+
+See [Architecture](docs/ARCHITECTURE.md) and the
+[product specification](docs/IMPLEMENTATION_PLAN.md) for the development design.
