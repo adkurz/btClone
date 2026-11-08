@@ -219,6 +219,17 @@ Inactive identities remain bounded to 100 and credential references to 1,000;
 their retirement policy is unchanged. Backup deletion and unused-generation
 retirement also remain available as explicit native actions.
 
+Post-commit cleanup revision (2026-11-08): after target readback and the durable
+binding/identity/journal commit, failures deleting the owned candidate, empty
+operation directory or provenance receipt are a separate `ConfigView` warning.
+They do not turn the saved operation into a write failure or request recovery.
+Creation seed cleanup follows the same rule once creation succeeds; exports
+return their verified view without adopting it as the active configuration.
+The native status and selectable details explain the saved outcome and direct
+the user to Work files without stealing focus. Export details include the same
+warning. All hash/link/ownership checks remain; expected cleanup errors retain
+evidence, while write/readback/metadata failures still raise and preserve intent.
+
 ## Consequences and validation
 
 The 2026-11-04 location UI distinguishes inspected candidates

@@ -56,10 +56,21 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
 def configuration_status(view: ConfigView, _: Callable[[str], str]) -> str:
     """Describe the current source without presenting a candidate as active."""
     if view.is_preview and view.binding:
-        return _("An older private configuration was found. Review it before use.")
-    if view.binding and view.state == ConfigState.MISSING:
-        return _("The active file is missing. Restore a backup or choose another file.")
-    return status_text(view.state, _)
+        text = _("An older private configuration was found. Review it before use.")
+    elif view.binding and view.state == ConfigState.MISSING:
+        text = _("The active file is missing. Restore a backup or choose another file.")
+    else:
+        text = status_text(view.state, _)
+    if view.cleanup_failed:
+        text += "\n" + saved_cleanup_warning(_)
+    return text
+
+
+def saved_cleanup_warning(_: Callable[[str], str]) -> str:
+    """Keep the committed outcome and actionable cleanup warning together."""
+    return _(
+        "The file was saved and verified. Cleanup of temporary files failed; review Configuration > Work files. Do not repeat the save for this warning."
+    )
 
 
 class ConfigurationPath(wx.TextCtrl):
@@ -228,6 +239,8 @@ class ConfigurationDialog(wx.Dialog):
             text += "\n" + _("Rclone now reports: %(path)s") % {
                 "path": view.discovered_path
             }
+        if view.cleanup_failed:
+            text += "\n" + saved_cleanup_warning(_)
         self.details_text = (text + extra).strip()
         self.Layout()
         if focused and not action:

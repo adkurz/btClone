@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-08 — Separate saved configurations from cleanup warnings
+
+- Preserve the successful result after verified file and durable metadata/journal
+  commit when candidate, empty-directory, receipt or creation-seed cleanup fails.
+  Keep write, validation and metadata failures on the existing recovery path.
+- Show an English/German cleanup warning in native configuration/remote status
+  and selectable technical details, directing users to Work files without a
+  repeated write or focus change. Include the warning in export details without
+  adopting the exported file as the active configuration.
+- Keep deletion checks, retained evidence and credential/protection rules.
+  Add real source/protection regression cases and native status/focus coverage.
+- Verification: locked quick checks passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation and Bandit; 2,695 fast
+  tests passed and five known junction cases skipped with Windows error 448.
+  The focused selection passed all 96 cases, including all six source/protection
+  pairs, cleanup warnings, pre-commit recovery, native selectable details and
+  focus. Fast cases overlap that selection. Final quick checks additionally
+  covered direct filesystem access failures. Evidence:
+  `target/checks/7d602697e32247ee8b6894094a4cfcbf/` and
+  `target/checks/cleanup-focused-2/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Review and safely remove configuration work files
 
 - Add Configuration > Work files with purpose, modification time, selectable

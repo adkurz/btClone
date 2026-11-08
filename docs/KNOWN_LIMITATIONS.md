@@ -39,6 +39,13 @@ See [Testing](TESTING.md) for local verification procedures.
 
 ## Configuration, credentials and state
 
+- After a verified, durably committed configuration change or export, failed
+  disposable-file cleanup is reported separately from the saved result. Review
+  retained files through Configuration > Work files; existing ownership/hash/link
+  checks still apply. The result warning is transient and reload shows current
+  readiness; retained artifacts remain discoverable in Work files. No automatic
+  rewrite or rollback is triggered by this warning.
+
 - SSH host-key review retrieves one negotiated plain public key over a direct
   connection using Paramiko 5.1.0. RSA, Ed25519 and ECDSA keys are supported;
   external SSH, configured SOCKS/HTTP proxies and host-certificate/CA enrollment

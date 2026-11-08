@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
@@ -296,24 +297,25 @@ class ConfigCommit:
             self.repository.save(binding, pending.before, clear_pending=True)
         # Cleanup only the exact application-owned candidate after durable commit.
         candidate = Path(pending.candidate)
-        try:
-            dispose_leaf(candidate, expected_sha256=pending.candidate_hash)
-            if (
+        cleanup_failed = cleanup_committed(
+            self.repository.directory,
+            candidate,
+            expected_sha256=pending.candidate_hash,
+            remove_directory=(
                 remote_draft
                 or candidate.parent
                 == self.repository.directory
                 / "config-transactions"
                 / pending.operation_id
-            ):
-                dispose_leaf(candidate.parent, directory=True)
-        finally:
-            release(self.repository.directory, candidate)
+            ),
+        )
         if (
             binding.source == ConfigSourceMode.RCLONE_DEFAULT
             and pending.action != "export"
         ):
-            return self.service.reload()
-        view = ConfigView(binding, ConfigState.READY, metadata(definitions))
-        return (
-            view if pending.action == "export" else self.service.with_remote_rows(view)
-        )
+            view = self.service.reload()
+        else:
+            view = ConfigView(binding, ConfigState.READY, metadata(definitions))
+            if pending.action != "export":
+                view = self.service.with_remote_rows(view)
+        return replace(view, cleanup_failed=cleanup_failed)

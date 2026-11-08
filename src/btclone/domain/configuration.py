@@ -147,6 +147,8 @@ class ConfigView:
     remote_rows: tuple[Remote, ...] | None = None
     # Inspected candidates are not the user's active source.
     is_preview: bool = False
+    # The file and metadata committed successfully; only disposable cleanup failed.
+    cleanup_failed: bool = False
 
 
 @dataclass(frozen=True)

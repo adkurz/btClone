@@ -479,6 +479,13 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
 - **Backup credentials:** retain or explicitly retire the password generation each encrypted backup needs, even when the active config is now plaintext. A backup with no usable password/recovery path must be marked accordingly. Cross-machine encrypted recovery requires the corresponding password and consent-based local registration; copied UUIDs/settings do not carry credentials. Plaintext recovery must not demand a dummy credential. Report optional old-entry cleanup failures without blocking normal plaintext operation.
 - **Existing implementations:** preserve current private or externally bound files, their protection, backups, profiles, and keyring identities. Migrate legacy private configurations to an explicit `MANAGED_PRIVATE` binding; do not auto-switch to rclone's discovered default or auto-decrypt. Inspect actual mode rather than assigning plaintext by default. If superseded DPAPI code remains, retain its data and use explicit password-based re-registration rather than a permanent legacy fallback.
 
+- **Post-commit cleanup:** once the destination is verified and its metadata and
+  journal are durably committed, report failed disposable-file cleanup separately
+  from the successful save/export. Keep the actual readiness state, preserve
+  cleanup evidence and offer Work files for review. Do not suggest repeating the
+  write or entering recovery for a cleanup warning. Failures before durable commit
+  retain the existing error and recovery behavior.
+
 ### Changing configuration protection — explicit and recoverable
 
 Provide real `Enable configuration encryption` and `Remove configuration encryption` actions, with current/target protection, backup consequences, safe cancellation, and English/German confirmations. Only offer an action when the actual rclone capability has been verified; a label change is not a conversion.

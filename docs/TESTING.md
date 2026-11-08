@@ -199,6 +199,15 @@ require Windows to permit the unsafe traversal first.
 
 ## Catalog workflow
 
+`test_config_cleanup.py` injects post-commit candidate cleanup failure across
+all six source/protection pairs for Save, remote publication and export, checks
+the durable binding/journal, preserved fields and reviewable evidence with guarded
+removal, and retains pre-commit write/readback/metadata failure cases. It also covers
+directory/receipt cleanup, changed-file checks, ownership release and creation
+seed failures. `test_config_cleanup_native.py` checks English saved-with-warning
+status, selectable configuration/export details and focus across `UI_CASES`.
+No cleanup warning may change a successful write into a recovery request.
+
 When runtime messages change:
 
 ```powershell

@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.config_commit import ConfigCommit
 from btclone.application.config_serialization import serialized
 from btclone.application.configurations import ConfigBindingService
@@ -174,6 +175,8 @@ class ConfigTransactions:
             observe(seed),
             location_context=location_context(source),
         )
+        view: ConfigView | None = None
+        cleanup_failed = False
         try:
             command(self.service.context(binding), ("config", "touch"), self.cancel)
             pending, definitions = self.commit.prepare(
@@ -188,22 +191,26 @@ class ConfigTransactions:
                 ),
             )
             self.repository.update(pending)
-            return self.commit.commit(pending, definitions)
+            view = self.commit.commit(pending, definitions)
         finally:
-            try:
-                dispose_leaf(seed)
-            finally:
-                release(self.repository.directory, seed)
+            if view is None:
+                try:
+                    dispose_leaf(seed)
+                finally:
+                    release(self.repository.directory, seed)
+            else:
+                cleanup_failed = cleanup_committed(self.repository.directory, seed)
+        return replace(view, cleanup_failed=view.cleanup_failed or cleanup_failed)
 
     @serialized
     def export(
         self, destination: Path, mode: ConfigProtectionMode, password: str | None = None
-    ) -> None:
+    ) -> ConfigView:
         binding = self.service.verified_active()
         pending, definitions = self.commit.prepare(
             binding, destination, mode, password, "export"
         )
-        self.commit.commit(pending, definitions)
+        return self.commit.commit(pending, definitions)
 
     @serialized
     def restore(

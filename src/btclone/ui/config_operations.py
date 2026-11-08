@@ -13,7 +13,12 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.ui.config_backup_actions import ConfigurationBackupActions
-from btclone.ui.config_dialog import confirmation, mode_text, password_dialog
+from btclone.ui.config_dialog import (
+    confirmation,
+    mode_text,
+    password_dialog,
+    saved_cleanup_warning,
+)
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -224,13 +229,18 @@ class ConfigurationOperations:
         if path:
             self.owner.submit(
                 lambda: self.transactions.export(path, mode, password),
-                lambda value: show_details(
+                lambda result: show_details(
                     self.view,
                     self._("Export completed"),
                     self._(
                         "Verified %(mode)s export at %(path)s. The active configuration is unchanged."
                     )
-                    % {"mode": mode_text(mode, self._), "path": str(path)},
+                    % {"mode": mode_text(mode, self._), "path": str(path)}
+                    + (
+                        "\n\n" + saved_cleanup_warning(self._)
+                        if result.cleanup_failed
+                        else ""
+                    ),
                 ),
                 "configuration",
             )
