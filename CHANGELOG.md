@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-08 — Refresh known limitations against current behavior
+
+- Remove historical success summaries, the resolved transfer-menu readiness
+  note and a reference to a removed smoke-build directory from known limitations.
+  Keep dated verification evidence in this changelog and current procedures in
+  Testing; consolidate duplicate RedirectionGuard and Activity persistence notes.
+- Retain unresolved native focus and parallel SFTP cleanup failures. Clarify that
+  the 16-MiB bound applies to configuration files and the configuration database,
+  and distinguish retained work-file review from normal cleanup/retention.
+  Preserve the unsigned-build limitation under portable deployment.
+- Verification: reviewed owning code, tests, ADRs and recorded local evidence;
+  checked local Markdown link targets and `git diff --check`. Runtime behavior,
+  security, native accessibility and English/German catalogs are unchanged.
+  No automated tests, quality suite or package build was run for this
+  documentation-only change.
+
 ## 2026-11-08 — Expand German rclone metadata translations
 
 - Expand the German rclone-specific catalog from 81 to 654 entries using public,

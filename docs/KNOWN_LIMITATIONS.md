@@ -1,41 +1,20 @@
 # Known limitations
 
-See [Testing](TESTING.md) for local verification procedures.
+See [Testing](TESTING.md) for local verification procedures and the
+[changelog](../CHANGELOG.md) for dated results and artifact-specific evidence.
 
-## Verification still required
+## Verification limitations
 
-- The 2026-11-05 complete package smoke and independent 1,989-file inventory
-  check passed for `dist/beta-smoke-2026-11-05/`; evidence is recorded in the
-  changelog and the build's `package-evidence.json`. The transfer-menu
-  readiness race was reproduced and fixed. The full quality gate for the same
-  recorded source passed 3,774 tests with nine native symlink skips, 96.04%
-  coverage and all static/security checks. See
-  `target/checks/06115887874040a08f95600d14c02004/verification-summary.json`.
-  These results do not certify later source changes or another artifact.
 - Earlier native runs reported intermittent successful-transfer/main-window
-  focus failures. All 46 selected native workflows and the subsequent full gate
-  passed with strict focus assertions. Their original cause remains unproven;
-  keep investigating any recurrence rather than weakening the assertions.
-  The SFTP snapshot cleanup path now handles a reproduced Windows delete-pending
-  directory race with bounded handle-preserving deletion retries.
-- The 2026-11-07 SFTP verification intermittently hit Windows error 145 while
-  removing remote-draft directories after the existing one-second retry, with
-  both six and three test workers. The cause is unresolved. The serial follow-up
-  passed all 33 remaining integration cases on 2026-11-08; this does not prove the
-  parallel cleanup issue is fixed. No cleanup checks or tests were weakened.
-  See `target/checks/86622f1fc12648ebadbaa69af124c1a8/sftp-verification-summary.json`.
+  focus failures. Subsequent runs passed with strict assertions, but the original
+  cause remains unproven. A passing rerun alone does not establish a fix.
+- Parallel SFTP verification intermittently hit Windows error 145 while removing
+  remote-draft directories despite the bounded one-second delete-pending retry.
+  The cause remains unresolved; a passing serial follow-up does not establish
+  that parallel cleanup is fixed. See the 2026-11-07 SFTP host-key policy entry
+  in the [changelog](../CHANGELOG.md) for recorded runs and evidence.
 - Privileged native symlink fixtures may skip in an unelevated session; report
-  those cases as unrun. Nine such cases skipped in the 2026-11-05 full gate
-  because native symlink creation returned Windows error 1314.
-  Installer/UAC/driver-maintenance checks are outside
-  product scope. Builds are unsigned; inventory hashes are not signatures.
-
-- The 2026-11-07 junction/mount failures were traced to enforced Windows
-  RedirectionGuard in the process, including outside AppContainer isolation.
-  The revised safety test and all nine token-refresh mount cases passed.
-  Current quick/focused checks are recorded in
-  `target/checks/fc8c06d80ab04df396b6a9dbd6c13ccb/`; this does not establish
-  full-suite coverage, dependency-audit or package results.
+  those cases as unrun (for example, Windows error 1314).
 
 ## Activity persistence
 
@@ -44,9 +23,8 @@ See [Testing](TESTING.md) for local verification procedures.
   at most 200 safe events. Overflow preserves queued evidence and a session-long
   warning; unqueued mount transitions retry their latest measured state. Exit
   waits at most 200 ms for ordinary writes and may lose unwritten events. The OS
-  call itself cannot be forcibly timed out safely. This correction does not
-  establish the cause of the beta tester's reported freeze or rule out an
-  independent GUI-thread stall.
+  call itself cannot be forcibly timed out safely. The cause of the reported
+  GUI freeze remains unproven.
 
 ## Configuration, credentials and state
 
@@ -78,8 +56,8 @@ See [Testing](TESTING.md) for local verification procedures.
   This capability is tested with injected volume metadata, not a physical
   exFAT/FAT device. The chosen application root is resolved before startup;
   additional reparse points inside sensitive paths remain unsupported. Windows
-  can independently reject junction traversal (error 448). Five positive junction
-  cases skipped under enforced RedirectionGuard in this environment.
+  can independently reject junction traversal (error 448); affected positive
+  junction tests skip when traversal is denied.
   Existing permissions are never silently changed. Preserve bytes and backups
   before explicit recovery.
 - Enforced Windows RedirectionGuard prevents access to folder mountpoints
@@ -99,9 +77,10 @@ See [Testing](TESTING.md) for local verification procedures.
   generations needed by backups and external copies. No password transfer,
   automatic cross-account recovery or secure erasure of Python memory/old
   plaintext copies is promised. Plaintext operation needs no unlock store.
-- Config/SQLite artifacts are bounded to 16 MiB. Manager backups rotate at 100
-  and closed configuration journals at 1,000 entries or 8 MiB of payloads,
-  deleting the oldest eligible owned files and metadata automatically. Live and
+- Configuration files and `configurations.sqlite3` are each bounded to 16 MiB;
+  this is not a general limit on other application databases. Manager backups
+  rotate at 100 and closed configuration journals at 1,000 entries or 8 MiB of
+  payloads, deleting the oldest eligible owned files and metadata automatically. Live and
   pending recovery paths and the selected restore source remain protected.
   Changed/locked files or unrelated storage errors still require attention;
   deletion cannot guarantee secure erasure. Identity and credential-generation
@@ -124,7 +103,8 @@ See [Testing](TESTING.md) for local verification procedures.
   files are preserved. A crash after rclone replaces a copy but before its final
   observation is recorded can therefore leave an unverified copy requiring
   investigation. Active owners and configuration/backup/pending references
-  always block removal. No automatic cleanup or secure erasure is promised.
+  always block removal. No automatic sweep of retained work files or secure
+  erasure is promised.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
   conservatively block affected destructive actions and connection tests.
   Rclone owns backend option semantics and may reject stored values only when
@@ -155,9 +135,6 @@ See [Testing](TESTING.md) for local verification procedures.
 - Cache limits are soft; concurrent writers can exhaust free space. Unknown VFS
   queue state never establishes an empty queue or authorizes metadata forgetting.
   Metadata forgetting does not delete cached contents or remote data.
-- Activity write failures have a bounded 200-event retry buffer. Unavailable
-  storage cannot guarantee durability; Exit loses unpersisted events. Saturation
-  reports an error and retains the latest state, not unlimited transitions.
 - Failed preview/transfer history is retained beyond ordinary pruning. Pages
   are bounded to 200 rows but retained failures can grow the database. Unsafe or
   oversized raw output is not archived; discarded old messages cannot be restored.
@@ -195,7 +172,8 @@ See [Testing](TESTING.md) for local verification procedures.
   Old binaries/evidence remain untouched; installation journals are ignored.
 - Keep the complete PyInstaller Onedir directory and `_internal` together.
   Build into a new destination. `build.incomplete` blocks delivery. The local
-  build-environment SBOM can include development-only tools.
+  build-environment SBOM can include development-only tools. Builds are unsigned;
+  inventory hashes are not signatures.
 - Upgrade into a new directory while preserving state/config/cache and retained
   credential generations. Moving a deployment requires explicit login
   re-registration. Windows can delay/disable startup. Hiding keeps supervision
