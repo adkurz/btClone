@@ -70,12 +70,12 @@ Finalization and explicit abandonment move the exact pending JSON into history
 inside one transaction: delete the pending row with `RETURNING`, then insert its
 unchanged bytes. SQLite can reuse the released payload pages. An insertion or
 other transaction failure restores the pending row and prior active/remote
-identities; no journal, remote-update snapshot or credential generation is pruned.
-Capacity exhaustion can still require evidence-led maintenance, but valid
-within-bound state remains readable and retained intent remains discoverable.
+identities. Retention may remove older closed journals, never pending intent or
+credential generations. Closed-journal payloads rotate at 8 MiB as well as the
+count limit, leaving database room for live metadata and incoming intent.
 Existing oversized, foreign or corrupt databases remain preserved and refused;
-this change neither raises their limit nor introduces automatic repair, a schema
-migration or history deletion.
+retention neither raises their limit nor introduces automatic repair or a schema
+migration. Unrelated storage failures remain explicit.
 
 Plaintext never imports/probes keyring, generates an unlock password or invokes
 the helper. Encrypted generations use only explicit `WinVaultKeyring` 25.7.0,
@@ -179,11 +179,18 @@ uses the same candidate service. Backup password re-registration retains encrypt
 Same-mode encrypted exports retain their generation; different-mode exports require
 the explicit plaintext warning or a new registered encryption password.
 
-Backups are bounded to 100, inactive identities to 100, credential references and
-transaction history to 1,000 each. Exhausted bounds fail safely, without deleting
-recovery material. Backup retention and unused-generation retirement are explicit
-native actions. Preserved failed candidates/journals remain for review; historical
-transaction exhaustion requires evidence-led maintenance, not automatic deletion.
+Retention revision (2026-11-08): backups rotate automatically at 100 and closed
+transaction history at 1,000 entries (or 8 MiB of journal payloads), oldest first
+by insertion order across bindings. Register a verified new backup before
+pruning; delete exact hash-verified owned copies before forgetting their metadata.
+A crash/SQL rollback may leave old metadata for an already removed file; retry
+accepts actual absence. Retention never deletes live/inactive binding paths,
+pending candidates, selected restore sources, external files or unknown children.
+Remove empty owned transaction directories too. Failed/changed-file cleanup
+remains explicit; do not proceed with unverified deletion or lose pending intent.
+Inactive identities remain bounded to 100 and credential references to 1,000;
+their retirement policy is unchanged. Backup deletion and unused-generation
+retirement also remain available as explicit native actions.
 
 ## Consequences and validation
 

@@ -53,28 +53,22 @@ def history(repository):
 
 
 def test_large_journals_cannot_commit_an_unreadable_database(storage):
-    """The original review reproduction uses the actual 16-MiB limit."""
+    """Byte-aware retention keeps actual 16-MiB storage usable across rotation."""
     repository, binding, template = storage
     updates = tuple((str(uuid4()), str(i) + "x" * 115, "local") for i in range(4096))
     retained = {}
     for _ in range(50):
         pending = replace(template, operation_id=str(uuid4()), remote_updates=updates)
-        try:
-            repository.begin(pending)
-            repository.save(binding, binding, clear_pending=True)
-        except OperationError as exc:
-            assert exc.issue == Issue.STATE_STORAGE
-            reopened = ConfigRepository(repository.directory)
-            assert reopened.active() == binding
-            assert reopened.pending() in (None, pending)
-            assert history(reopened) == retained
-            break
-        else:
-            retained[pending.operation_id] = encode(pending)
+        repository.begin(pending)
+        repository.save(binding, binding, clear_pending=True)
+        retained[pending.operation_id] = encode(pending)
         assert repository.path.stat().st_size <= 16 * 1024 * 1024
-    else:
-        pytest.fail("Capacity exhaustion was not exercised")
-    assert retained
+    reopened = ConfigRepository(repository.directory)
+    actual = history(reopened)
+    assert reopened.active() == binding and reopened.pending() is None
+    assert 0 < len(actual) < len(retained)
+    assert list(actual) == list(retained)[-len(actual) :]
+    assert all(actual[identity] == retained[identity] for identity in actual)
     assert repository.path.stat().st_size <= 16 * 1024 * 1024
 
 

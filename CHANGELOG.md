@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-08 — Rotate configuration backups and closed transactions automatically
+
+- Keep the newest 100 eligible manager backups and 1,000 closed configuration
+  transactions across bindings, automatically deleting the oldest owned copies
+  and metadata. Also bound journal payloads to 8 MiB so large snapshots rotate
+  before filling the 16-MiB database. Remove empty owned operation directories.
+- Protect live/inactive bindings, pending recovery and the selected restore
+  source. Verify exact file hashes and ownership paths; retain unknown children
+  and report failed cleanup. Keep credential generations unchanged and clean up
+  newly created backup files if registration fails.
+- Explain automatic backup retention in the native backup dialog in English
+  and German, preserving standard controls and keyboard behavior.
+- Verification: locked quick checks passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation and Bandit; 2,657 fast
+  tests and 96 focused configuration/storage/credential/native cases passed.
+  Five junction cases skipped with Windows error 448 and one native symlink
+  case with error 1314. Evidence:
+  `target/checks/04d209e9089e44ea85635da824e43262/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Use native labels without duplicated window names
 
 - Remove redundant window-name assignments from 16 native fields, lists and

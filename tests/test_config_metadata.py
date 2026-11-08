@@ -73,7 +73,7 @@ def test_identity_bound_rolls_back_new_active_binding(configs):
 
 
 @pytest.mark.integration
-def test_pending_retains_generation_and_history_bound_blocks_new_intent(configs):
+def test_pending_retains_generation_and_history_bound_rotates_oldest(configs):
     service, root = configs
     binding = (
         ConfigTransactions(service)
@@ -109,9 +109,16 @@ def test_pending_retains_generation_and_history_bound_blocks_new_intent(configs)
             connection.execute(
                 "INSERT INTO history VALUES(?,?)", (str(uuid4()), encode(pending))
             )
-    with pytest.raises(OperationError) as failure:
-        service.repository.begin(replace(pending, operation_id=str(uuid4())))
-    assert failure.value.issue == Issue.CONFIG_RECOVERY
+    newest = replace(pending, operation_id=str(uuid4()))
+    service.repository.begin(newest)
+    assert service.repository.pending() == newest
+    with service.repository.connect() as connection:
+        rows = connection.execute("SELECT id FROM history ORDER BY rowid").fetchall()
+        assert len(rows) == 999
+        assert (pending.operation_id,) not in rows
+    service.repository.abandon()
+    with service.repository.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM history").fetchone()[0] == 1000
     assert service.repository.pending() is None
     assert service.repository.active() == binding
 

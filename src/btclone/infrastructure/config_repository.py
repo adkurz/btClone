@@ -20,6 +20,7 @@ from btclone.domain.configuration import (
     PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_retention import prune_backups, prune_history
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -74,13 +75,16 @@ def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
     return path
 
 
-def _archive_pending(connection: sqlite3.Connection) -> None:
+def _archive_pending(connection: sqlite3.Connection, directory: Path) -> None:
     """Move exact journal bytes atomically, reusing their occupied SQLite pages.
 
     Inserting before deleting needs a second payload's worth of free space.
-    The caller's transaction restores pending if archival fails; no recovery
-    record or remote-identity snapshot is pruned or rewritten.
+    The caller's transaction restores pending if archival fails. Retention only
+    prunes older closed journals, never the current recovery intent.
     """
+    rows = connection.execute("SELECT value FROM pending WHERE id=1").fetchall()
+    for (value,) in rows:
+        prune_history(connection, directory, value)
     rows = connection.execute(
         "DELETE FROM pending WHERE id=1 RETURNING value"
     ).fetchall()
@@ -231,7 +235,7 @@ class ConfigRepository:
                         binding.config_id,
                         tuple(tuple(row) for row in updates),
                     )
-                _archive_pending(connection)
+                _archive_pending(connection, self.directory)
 
     def pending(self) -> PendingConfig | None:
         with self.connect() as connection:
@@ -249,8 +253,10 @@ class ConfigRepository:
 
     def begin(self, pending: PendingConfig) -> None:
         with self.connect() as connection:
-            if connection.execute("SELECT count(*) FROM history").fetchone()[0] >= 1000:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute("SELECT 1 FROM pending").fetchone():
                 raise OperationError(Issue.CONFIG_RECOVERY)
+            prune_history(connection, self.directory, encode(pending))
             connection.execute("INSERT INTO pending VALUES(1,?)", (encode(pending),))
 
     def update(self, pending: PendingConfig) -> None:
@@ -265,7 +271,8 @@ class ConfigRepository:
 
     def abandon(self) -> None:
         with self.connect() as connection:
-            _archive_pending(connection)
+            connection.execute("BEGIN IMMEDIATE")
+            _archive_pending(connection, self.directory)
 
     def retain_reference(self, reference: CredentialReference) -> None:
         with self.connect() as connection:
@@ -347,14 +354,13 @@ class ConfigRepository:
                 raise OperationError(Issue.CONFIG_CONFLICT)
         return updated
 
-    def add_backup(self, backup: ConfigBackup) -> None:
+    def add_backup(self, backup: ConfigBackup, *, preserve: Path | None = None) -> None:
         with self.connect() as connection:
-            if connection.execute("SELECT count(*) FROM backups").fetchone()[0] >= 100:
-                # Retention is explicit; never silently delete sensitive evidence.
-                raise OperationError(Issue.CONFIG_RECOVERY)
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 "INSERT INTO backups VALUES(?,?)", (backup.backup_id, encode(backup))
             )
+            prune_backups(connection, self.directory, preserve)
 
     def backups(self) -> tuple[ConfigBackup, ...]:
         with self.connect() as connection:

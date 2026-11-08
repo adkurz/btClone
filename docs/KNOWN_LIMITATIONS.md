@@ -81,9 +81,14 @@ See [Testing](TESTING.md) for local verification procedures.
   generations needed by backups and external copies. No password transfer,
   automatic cross-account recovery or secure erasure of Python memory/old
   plaintext copies is promised. Plaintext operation needs no unlock store.
-- Config/SQLite artifacts are bounded to 16 MiB. Identity/backup, credential
-  generation and transaction-history caps require explicit review on exhaustion;
-  no generic automatic cleanup is provided. Config-scoped remote identities are
+- Config/SQLite artifacts are bounded to 16 MiB. Manager backups rotate at 100
+  and closed configuration journals at 1,000 entries or 8 MiB of payloads,
+  deleting the oldest eligible owned files and metadata automatically. Live and
+  pending recovery paths and the selected restore source remain protected.
+  Changed/locked files or unrelated storage errors still require attention;
+  deletion cannot guarantee secure erasure. Identity and credential-generation
+  caps still require explicit review on exhaustion. No generic recursive cleanup
+  or automatic vault retirement is provided. Config-scoped remote identities are
   bounded to 4,096. Schema-1 migration needs a verified recovery copy,
   with at most five retained migration copies.
 - An interrupted remote editor can leave a restricted draft under

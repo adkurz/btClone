@@ -48,7 +48,9 @@ class ConfigTransactions:
         self.commit = ConfigCommit(service)
 
     @serialized
-    def backup(self, binding: ConfigBinding | None = None) -> ConfigBackup:
+    def backup(
+        self, binding: ConfigBinding | None = None, *, preserve: Path | None = None
+    ) -> ConfigBackup:
         self.service.require_idle()
         binding = binding or self.service.verified_active()
         root = self.repository.directory / "config-backups"
@@ -60,16 +62,18 @@ class ConfigTransactions:
         data = read(Path(binding.path))
         if digest(data) != binding.observation.sha256:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        # Backup bounds are checked before copying, never after losing metadata.
-        if len(self.repository.backups()) >= 100:
-            raise OperationError(Issue.CONFIG_RECOVERY)
         write_private(path, data)
         if read(path) != data:
             raise OperationError(Issue.CONFIG_INVALID)
         backup = ConfigBackup(
             identity, binding, str(path), digest(data), datetime.now(UTC).isoformat()
         )
-        self.repository.add_backup(backup)
+        try:
+            self.repository.add_backup(backup, preserve=preserve)
+        except Exception:
+            # Registration rolled back. Do not accumulate an untracked new copy.
+            dispose_leaf(path, expected_sha256=backup.sha256)
+            raise
         return backup
 
     @serialized
@@ -203,7 +207,7 @@ class ConfigTransactions:
         password: str | None = None,
     ) -> ConfigView:
         binding = self.service.verified_active()
-        self.backup(binding)
+        self.backup(binding, preserve=Path(source.path))
         # Restore keeps the active logical identity; backup credentials already
         # belong to it for manager backups. External restores re-register first.
         if source.credential and source.credential.config_id != binding.config_id:

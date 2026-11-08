@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 02:02+0100\n"
+"POT-Creation-Date: 2026-11-08 02:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,57 +227,61 @@ msgstr ""
 msgid "No retained manager backups are available."
 msgstr ""
 
-#: ui/config_backup_actions.py:77
+#: ui/config_backup_actions.py:80
+msgid "The newest 100 backups are kept. Older backups are deleted automatically."
+msgstr ""
+
+#: ui/config_backup_actions.py:88
 msgid "&Restore selected backup..."
 msgstr ""
 
-#: ui/config_backup_actions.py:80
+#: ui/config_backup_actions.py:91
 msgid "&Delete selected backup..."
 msgstr ""
 
-#: ui/config_backup_actions.py:84
+#: ui/config_backup_actions.py:95
 msgid "&Create backup"
 msgstr ""
 
-#: ui/config_backup_actions.py:90
+#: ui/config_backup_actions.py:101
 msgid "Restore from another &file..."
 msgstr ""
 
-#: ui/config_backup_actions.py:92
+#: ui/config_backup_actions.py:103
 msgid "Export a co&py..."
 msgstr ""
 
-#: ui/config_backup_actions.py:162 ui/config_backup_actions.py:238
+#: ui/config_backup_actions.py:173 ui/config_backup_actions.py:249
 msgid "Restore configuration"
 msgstr ""
 
-#: ui/config_backup_actions.py:187
+#: ui/config_backup_actions.py:198
 msgid ""
 "Choose saved credentials or explicitly register the backup's recovery "
 "password. The backup stays encrypted."
 msgstr ""
 
-#: ui/config_backup_actions.py:189
+#: ui/config_backup_actions.py:200
 msgid "Encrypted backup recovery"
 msgstr ""
 
-#: ui/config_backup_actions.py:191
+#: ui/config_backup_actions.py:202
 msgid "Use saved password generation"
 msgstr ""
 
-#: ui/config_backup_actions.py:192
+#: ui/config_backup_actions.py:203
 msgid "Register backup recovery password"
 msgstr ""
 
-#: ui/config_backup_actions.py:224
+#: ui/config_backup_actions.py:235
 msgid "Restore configuration file"
 msgstr ""
 
-#: ui/config_backup_actions.py:283
+#: ui/config_backup_actions.py:294
 msgid "Delete backup"
 msgstr ""
 
-#: ui/config_backup_actions.py:285
+#: ui/config_backup_actions.py:296
 #, python-format
 msgid ""
 "Delete only manager backup %(path)s? This removes that recovery copy, "
@@ -285,31 +289,31 @@ msgid ""
 "secure erasure."
 msgstr ""
 
-#: ui/config_backup_actions.py:310
+#: ui/config_backup_actions.py:321
 msgid "Retained password generations"
 msgstr ""
 
-#: ui/config_backup_actions.py:312
+#: ui/config_backup_actions.py:323
 msgid ""
 "Every retained generation is still required by a binding, backup or "
 "pending transaction. Nothing was deleted."
 msgstr ""
 
-#: ui/config_backup_actions.py:319
+#: ui/config_backup_actions.py:330
 msgid ""
 "Choose an unused application-owned generation. Do not retire a password "
 "needed for an external recovery copy."
 msgstr ""
 
-#: ui/config_backup_actions.py:321
+#: ui/config_backup_actions.py:332
 msgid "Retire password generation"
 msgstr ""
 
-#: ui/config_backup_actions.py:332
+#: ui/config_backup_actions.py:343
 msgid "Delete credential generation"
 msgstr ""
 
-#: ui/config_backup_actions.py:334
+#: ui/config_backup_actions.py:345
 #, python-format
 msgid ""
 "Delete %(reference)s from Windows Credential Manager? No active binding, "
@@ -510,76 +514,76 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
-#: ui/config_dialog.py:88 ui/config_dialog.py:181
+#: ui/config_dialog.py:88 ui/config_dialog.py:180
 msgid "No active configuration"
 msgstr ""
 
-#: ui/config_dialog.py:91 ui/config_dialog.py:97
+#: ui/config_dialog.py:91
 msgid "Active configuration path"
 msgstr ""
 
-#: ui/config_dialog.py:103
+#: ui/config_dialog.py:102
 msgid "Copy pat&h"
 msgstr ""
 
-#: ui/config_dialog.py:104
+#: ui/config_dialog.py:103
 msgid "Open f&older"
 msgstr ""
 
-#: ui/config_dialog.py:107 ui/config_dialog.py:169
+#: ui/config_dialog.py:106 ui/config_dialog.py:168
 msgid "Set &up configuration..."
 msgstr ""
 
-#: ui/config_dialog.py:108
+#: ui/config_dialog.py:107
 msgid "Re&load"
 msgstr ""
 
-#: ui/config_dialog.py:109
+#: ui/config_dialog.py:108
 msgid "&Backups..."
 msgstr ""
 
-#: ui/config_dialog.py:110
+#: ui/config_dialog.py:109
 msgid "&Encryption..."
 msgstr ""
 
-#: ui/config_dialog.py:112
+#: ui/config_dialog.py:111
 msgid "Technical &details..."
 msgstr ""
 
-#: ui/config_dialog.py:129 ui/dependencies_dialog.py:51
+#: ui/config_dialog.py:128 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr ""
 
-#: ui/config_dialog.py:169
+#: ui/config_dialog.py:168
 msgid "Change &file..."
 msgstr ""
 
-#: ui/config_dialog.py:174
+#: ui/config_dialog.py:173
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr ""
 
-#: ui/config_dialog.py:184
+#: ui/config_dialog.py:183
 msgid "Check &interrupted change..."
 msgstr ""
 
-#: ui/config_dialog.py:186
+#: ui/config_dialog.py:185
 msgid "Use &found file..."
 msgstr ""
 
-#: ui/config_dialog.py:188
+#: ui/config_dialog.py:187
 msgid "Save existing &password..."
 msgstr ""
 
-#: ui/config_dialog.py:190
+#: ui/config_dialog.py:189
 msgid "Review changed &file..."
 msgstr ""
 
-#: ui/config_dialog.py:192
+#: ui/config_dialog.py:191
 msgid "Restore from &backup..."
 msgstr ""
 
-#: ui/config_dialog.py:200
+#: ui/config_dialog.py:199
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -588,77 +592,77 @@ msgid ""
 "Config ID: %(identity)s"
 msgstr ""
 
-#: ui/config_dialog.py:209
+#: ui/config_dialog.py:208
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
 msgstr ""
 
-#: ui/config_dialog.py:213
+#: ui/config_dialog.py:212
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
 msgstr ""
 
-#: ui/config_dialog.py:217
+#: ui/config_dialog.py:216
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr ""
 
-#: ui/config_dialog.py:220
+#: ui/config_dialog.py:219
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
 msgstr ""
 
-#: ui/config_dialog.py:224
+#: ui/config_dialog.py:223
 #, python-format
 msgid "File found: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:226
+#: ui/config_dialog.py:225
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:250
+#: ui/config_dialog.py:249
 msgid "New configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:252
+#: ui/config_dialog.py:251
 msgid "Existing configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:257
+#: ui/config_dialog.py:256
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 
-#: ui/config_dialog.py:266
+#: ui/config_dialog.py:265
 msgid "Con&firm password"
 msgstr ""
 
-#: ui/config_dialog.py:272
+#: ui/config_dialog.py:271
 msgid "Generate and show a strong &password"
 msgstr ""
 
-#: ui/config_dialog.py:295
+#: ui/config_dialog.py:294
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 
-#: ui/config_dialog.py:296
+#: ui/config_dialog.py:295
 msgid "Password required"
 msgstr ""
 
-#: ui/config_dialog.py:322
+#: ui/config_dialog.py:321
 msgid "Generated configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:329
+#: ui/config_dialog.py:328
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
 msgstr ""
 
-#: ui/config_dialog.py:334
+#: ui/config_dialog.py:333
 msgid "&Generated password"
 msgstr ""
 
@@ -998,36 +1002,36 @@ msgstr ""
 msgid "&Rclone installations"
 msgstr ""
 
-#: ui/dependencies_dialog.py:29
+#: ui/dependencies_dialog.py:27
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:29 ui/transfers_panel.py:59
+#: ui/dependencies_dialog.py:27 ui/transfers_panel.py:59
 #: ui/transfers_panel.py:88
 msgid "State"
 msgstr ""
 
-#: ui/dependencies_dialog.py:29
+#: ui/dependencies_dialog.py:27
 msgid "Executable path"
 msgstr ""
 
-#: ui/dependencies_dialog.py:39
+#: ui/dependencies_dialog.py:37
 msgid "&Use selection"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40
+#: ui/dependencies_dialog.py:38
 msgid "Choose rclone.e&xe..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:41
+#: ui/dependencies_dialog.py:39
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:42 ui/frame.py:101 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:101 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:49 ui/frame.py:178
+#: ui/dependencies_dialog.py:47 ui/frame.py:178
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1269,7 +1273,7 @@ msgstr ""
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:114 ui/frame.py:194
+#: ui/frame.py:114 ui/frame.py:193
 msgid "Installation &details..."
 msgstr ""
 
@@ -1309,7 +1313,7 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:173 ui/frame.py:189
+#: ui/frame.py:173
 msgid "Installation status"
 msgstr ""
 
@@ -1321,7 +1325,7 @@ msgstr ""
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:222
+#: ui/frame.py:221
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -3750,98 +3754,98 @@ msgstr ""
 msgid "This schedule has no recorded occurrences."
 msgstr ""
 
-#: ui/schedule_dialog.py:101
+#: ui/schedule_dialog.py:100
 msgid "Transfer schedule"
 msgstr ""
 
-#: ui/schedule_dialog.py:109
+#: ui/schedule_dialog.py:108
 msgid "Settings"
 msgstr ""
 
-#: ui/schedule_dialog.py:113
+#: ui/schedule_dialog.py:112
 msgid "No time scheduled"
 msgstr ""
 
-#: ui/schedule_dialog.py:117
+#: ui/schedule_dialog.py:116
 #, python-format
 msgid "Next due (local Windows time): %(time)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:122
+#: ui/schedule_dialog.py:121
 msgid "Saved schedule status"
 msgstr ""
 
-#: ui/schedule_dialog.py:139
+#: ui/schedule_dialog.py:137
 msgid "&Enable this schedule"
 msgstr ""
 
-#: ui/schedule_dialog.py:143
+#: ui/schedule_dialog.py:141
 msgid "&Trigger"
 msgstr ""
 
-#: ui/schedule_dialog.py:147
+#: ui/schedule_dialog.py:145
 msgid "Interval"
 msgstr ""
 
-#: ui/schedule_dialog.py:148
+#: ui/schedule_dialog.py:146
 msgid "Daily at a local time"
 msgstr ""
 
-#: ui/schedule_dialog.py:149
+#: ui/schedule_dialog.py:147
 msgid "Windows login"
 msgstr ""
 
-#: ui/schedule_dialog.py:150
+#: ui/schedule_dialog.py:148
 msgid "After a successful transfer"
 msgstr ""
 
-#: ui/schedule_dialog.py:156
+#: ui/schedule_dialog.py:154
 msgid "Interval in &minutes"
 msgstr ""
 
-#: ui/schedule_dialog.py:162
+#: ui/schedule_dialog.py:160
 msgid "Local t&ime (HH:MM)"
 msgstr ""
 
-#: ui/schedule_dialog.py:169
+#: ui/schedule_dialog.py:167
 msgid "Preceding &profile"
 msgstr ""
 
-#: ui/schedule_dialog.py:186
+#: ui/schedule_dialog.py:184
 msgid "&Run transfers automatically without confirmation"
 msgstr ""
 
-#: ui/schedule_dialog.py:194
+#: ui/schedule_dialog.py:191
 msgid ""
 "Automatic runs can overwrite, move or delete files, even while mounts are"
 " running. Avoid editing the same files during a run. Without automatic "
 "execution, each run waits for your review."
 msgstr ""
 
-#: ui/schedule_dialog.py:201
+#: ui/schedule_dialog.py:198
 msgid ""
 "btClone must stay running, including in the notification area. Errors, "
 "interruptions or changed profiles or sources pause the schedule; resolve "
 "the problem and enable it again."
 msgstr ""
 
-#: ui/schedule_dialog.py:208 ui/transfers_panel.py:57 ui/transfers_panel.py:88
+#: ui/schedule_dialog.py:205 ui/transfers_panel.py:57 ui/transfers_panel.py:88
 msgid "Profile"
 msgstr ""
 
-#: ui/schedule_dialog.py:209
+#: ui/schedule_dialog.py:206
 msgid "Saved transfer profile"
 msgstr ""
 
-#: ui/schedule_dialog.py:213
+#: ui/schedule_dialog.py:210
 msgid "History"
 msgstr ""
 
-#: ui/schedule_dialog.py:214
+#: ui/schedule_dialog.py:211
 msgid "Schedule history (latest 200 occurrences)"
 msgstr ""
 
-#: ui/schedule_dialog.py:312
+#: ui/schedule_dialog.py:309
 msgid ""
 "Review the setting for the selected trigger. Enter a valid interval or "
 "time, or select a preceding profile."

@@ -73,6 +73,17 @@ class ConfigurationBackupActions:
                 else self._("No retained manager backups are available.")
             )
             layout.Add(wx.StaticText(dialog, label=hint), 0, wx.ALL, margin)
+            layout.Add(
+                wx.StaticText(
+                    dialog,
+                    label=self._(
+                        "The newest 100 backups are kept. Older backups are deleted automatically."
+                    ),
+                ),
+                0,
+                wx.LEFT | wx.RIGHT | wx.BOTTOM,
+                margin,
+            )
             restore = wx.Button(
                 dialog, wx.ID_REVERT, self._("&Restore selected backup...")
             )
