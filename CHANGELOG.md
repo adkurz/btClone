@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-08 — Remove unused Activity and hotkey state
+
+- Remove the test-only `OperationActivity.retry_ready` property and the unread
+  `HotkeyInput.dialog` reference. Retry admission remains owned by `_claim()`;
+  native event bindings retain their existing dialog callbacks.
+- Check retry/backoff through actual flush results, write counts and retained
+  history instead of the removed property. Runtime behavior, security,
+  accessibility and English/German messages are unchanged.
+- Verification: locked `scripts/check.py --quick --tests` passed Ruff lint/format,
+  strict mypy, application/upstream catalog validation/compilation, Bandit,
+  2,767 fast tests and both selected native preferences/hotkey regressions.
+  Five known junction cases skipped with Windows error 448 in the fast group;
+  no selected native cases skipped. Evidence:
+  `target/checks/e2b34be931a14bdc908a9afe492c26c1/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Remove retired additions-only transfer execution
 
 - Remove the unused additions-only option from transfer launch APIs and the

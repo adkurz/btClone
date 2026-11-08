@@ -31,7 +31,6 @@ def test_failed_logging_retains_time_and_safe_history_without_replaying_work(
         assert tracker.flush() == Issue.ACTIVITY_STORAGE
         second = tracker.append("error", Issue.CONFIG_CONFLICT)
         assert tracker.flush() == Issue.ACTIVITY_STORAGE
-        assert not tracker.retry_ready
         failed.assert_called_once()
         assert not history(workspace)
         assert tracker.history(workspace) == (first, second)
@@ -39,8 +38,7 @@ def test_failed_logging_retains_time_and_safe_history_without_replaying_work(
         clock[0] = 4.99
         assert tracker.flush() == Issue.ACTIVITY_STORAGE and not history(workspace)
         clock[0] = 5
-        assert tracker.retry_ready and tracker.flush() == Issue.NONE
-        assert not tracker.retry_ready
+        assert tracker.flush() == Issue.NONE
         assert history(workspace) == (first, second)
         assert tracker.history(workspace) == (first, second)
         assert tracker.flush() == Issue.NONE and history(workspace) == (first, second)
@@ -62,7 +60,6 @@ def test_retry_work_and_memory_are_bounded_and_overflow_stays_visible():
     for _ in range(9):
         tracker.flush()
     assert logger.info.call_count == 200
-    assert not tracker.retry_ready
     assert tracker.flush() == Issue.ACTIVITY_STORAGE
     assert (
         logger.info.call_count == 200
@@ -141,7 +138,7 @@ def test_stalled_writer_keeps_append_history_retry_and_shutdown_nonblocking(
         for _ in range(10):
             tracker.flush_async()
         assert tracker._writer is writer and writer.is_alive()
-        assert tracker.issue == Issue.NONE and not tracker.retry_ready
+        assert tracker.issue == Issue.NONE
         assert len(threads) == 1 and threads[0] != threading.get_ident()
         release.set()
         tracker.close(timeout=3)
@@ -167,11 +164,14 @@ def test_writer_start_failure_is_safe_and_retains_event(monkeypatch):
             MagicMock(side_effect=RuntimeError("private-thread-canary")),
         )
         tracker.flush_async()
-    assert tracker.issue == Issue.ACTIVITY_STORAGE and not tracker.retry_ready
+    assert tracker.issue == Issue.ACTIVITY_STORAGE
     assert tuple(tracker._pending) == (event,)
+    tracker.flush_async()
+    tracker.logger.info.assert_not_called()
     clock[0] = 5
     tracker.close(timeout=3)
-    assert tracker.issue == Issue.NONE and not tracker.retry_ready
+    assert tracker.issue == Issue.NONE
+    assert tracker.flush() == Issue.NONE
     tracker.logger.info.assert_called_once()
 
 

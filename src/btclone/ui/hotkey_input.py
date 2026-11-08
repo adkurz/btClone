@@ -24,7 +24,7 @@ class HotkeyInput:
         _: Callable[[str], str],
         margin: int,
     ) -> None:
-        self.dialog, self._ = dialog, _
+        self._ = _
         self.labels = HotkeyText(_)
         self.recording = False
         content.Add(

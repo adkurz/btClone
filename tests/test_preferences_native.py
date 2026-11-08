@@ -268,7 +268,6 @@ def test_successful_preferences_save_survives_activity_failure(app, owner, monke
     monkeypatch.setattr(owner.logger, "info", real_info)
     clock[0] = 5
     pump(app, lambda: not owner.busy and owner.activity_issue == Issue.NONE)
-    assert not owner.operation_activity.retry_ready
     assert activity_history(owner.service.store.path.parent) == tuple(owner.events)
     assert warning not in owner.frame.activity_text.GetValue()
     assert wx.Window.FindFocus() == owner.frame.activity_text

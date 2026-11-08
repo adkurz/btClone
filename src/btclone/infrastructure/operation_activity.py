@@ -31,15 +31,6 @@ class OperationActivity:
         self._writer: threading.Thread | None = None
 
     @property
-    def retry_ready(self) -> bool:
-        with self._lock:
-            return (
-                bool(self._pending)
-                and not self._writing
-                and time.monotonic() >= self._due
-            )
-
-    @property
     def issue(self) -> Issue:
         """Nonblocking snapshot; an in-progress write alone is not a failure."""
         with self._lock:
