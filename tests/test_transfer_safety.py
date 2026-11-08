@@ -115,11 +115,26 @@ def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
     with pytest.raises(OperationError, match=Issue.REMOTE_UNSUPPORTED):
         prepare(remotes, p)
     definitions["first"] = {"type": "sftp"}
-    with pytest.raises(OperationError, match=Issue.REMOTE_INPUT):
-        prepare(remotes, p)
+    assert prepare(remotes, p).source == "first:subdir"
     definitions["first"] = {"type": "unknown"}
     with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
         prepare(remotes, p)
+
+
+@pytest.mark.parametrize(
+    "trust", [{}, {"known_hosts_file": "none"}, {"pin_host_key": "true"}]
+)
+def test_sftp_host_policy_reaches_transfer_preparation(safety, trust):
+    remotes, profile, definitions, rows, _ = safety
+    definitions["first"] = {"type": "sftp", "host": "example.invalid", **trust}
+    assert prepare(remotes, profile).source == "first:subdir"
+    assert (
+        prepare(
+            remotes, replace(profile, source=Endpoint("", rows[2].remote_id))
+        ).source
+        == "wrapped:"
+    )
+    assert definitions["first"] == {"type": "sftp", "host": "example.invalid", **trust}
 
 
 def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch):

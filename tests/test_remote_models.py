@@ -150,20 +150,34 @@ def test_question_boundary():
 
 
 @pytest.mark.parametrize(
-    "backend,fields,connection",
+    "backend,fields",
     [
-        ("ftp", {"no_check_certificate": "true"}, False),
-        ("sftp", {"ssh": "evil.exe"}, False),
-        ("sftp", {"known_hosts_file": "none"}, False),
-        ("sftp", {}, True),
-        ("webdav", {"url": "http://example.org"}, False),
-        ("webdav", {"url": "https://user:secret@example.org"}, False),
-        ("webdav", {"url": "file:///tmp"}, False),
+        ("ftp", {"no_check_certificate": "true"}),
+        ("sftp", {"ssh": "evil.exe"}),
+        ("webdav", {"url": "http://example.org"}),
+        ("webdav", {"url": "https://user:secret@example.org"}),
+        ("webdav", {"url": "file:///tmp"}),
     ],
 )
-def test_secure_defaults(backend, fields, connection):
+def test_secure_defaults(backend, fields):
     with pytest.raises(OperationError):
-        secure_options(Provider(backend, backend, ()), fields, connection=connection)
+        secure_options(Provider(backend, backend, ()), fields)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {},
+        {"known_hosts_file": ""},
+        {"known_hosts_file": "none"},
+        {"known_hosts_file": "~/.ssh/known_hosts"},
+        {"host_keys": "ssh-ed25519 public-key"},
+    ],
+)
+def test_sftp_host_key_policy_is_delegated_to_rclone(fields):
+    before = fields.copy()
+    secure_options(Provider("sftp", "", ()), fields)
+    assert fields == before
 
 
 @pytest.mark.parametrize(

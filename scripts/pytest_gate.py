@@ -77,7 +77,7 @@ PARALLEL_TESTS = {
         "test_real_untrusted_https_certificate_is_rejected",
     ),
     "tests/test_remote_test_trust.py": (
-        "test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend",
+        "test_sftp_rclone_policy_and_unknown_wrapper_boundaries",
         "test_verified_nested_sftp_survives_unrelated_unknown_wrapper",
         "test_nested_external_ssh_command_is_rejected_before_listing",
     ),

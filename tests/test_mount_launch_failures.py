@@ -195,6 +195,29 @@ def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(
         )
 
 
+@pytest.mark.parametrize(
+    "trust", [{}, {"known_hosts_file": "none"}, {"pin_host_key": "true"}]
+)
+def test_sftp_host_policy_reaches_mount_preflight(unit_configs, monkeypatch, trust):
+    service, item, binding = arranged(unit_configs, monkeypatch)
+    definitions = {"disk": {"type": "sftp", "host": "example.invalid", **trust}}
+    remote = SimpleNamespace(remote_id=item.remote_id, name="disk")
+    monkeypatch.setattr(
+        service.remotes, "snapshot", lambda: (binding, definitions, (remote,))
+    )
+    monkeypatch.setattr(
+        service.remotes, "registry", lambda binding: (SimpleNamespace(name="sftp"),)
+    )
+    graph = MagicMock()
+    graph.lineage.return_value = ("disk",)
+    monkeypatch.setattr(
+        "btclone.application.mounts.RemoteGraph.build", lambda *args: graph
+    )
+    prepared = service._prepare_start(item.profile_id, reset_cancel=True, recover=False)
+    assert prepared.definitions == definitions
+    assert prepared.lineage == ("disk",)
+
+
 def test_polling_capability_comes_from_selected_backend(unit_configs, monkeypatch):
     service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.save(replace(item, vfs=VfsSettings(poll_s=60)))

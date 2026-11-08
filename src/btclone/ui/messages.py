@@ -89,7 +89,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The read-only remote test failed. Review its result, timestamp and configuration revision in Remotes. Provider errors and credentials are excluded from diagnostics."
         ),
         Issue.REMOTE_INPUT: _(
-            "A remote name or option is invalid. Review required values, secure transport, choices, ports and SSH host verification. No unsafe fallback was used."
+            "A remote name or option is invalid. Review required values, secure transport, choices and ports. No unsafe fallback was used."
         ),
         Issue.REMOTE_METADATA: _(
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."

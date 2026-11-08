@@ -257,9 +257,7 @@ class MountService:
         providers = {p.name: p for p in registry}
         lineage = RemoteGraph.build(definitions, registry).lineage(remote.name)
         for name in lineage:
-            secure_options(
-                providers[definitions[name]["type"]], definitions[name], connection=True
-            )
+            secure_options(providers[definitions[name]["type"]], definitions[name])
         if previous is not None:
             require_recovery(self.store, identity, Path(previous[1]))
         # Feature discovery is remote-specific, never a provider-name allowlist.

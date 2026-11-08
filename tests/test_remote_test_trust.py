@@ -44,14 +44,19 @@ def import_wrappers(service, remotes):
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend(
-    configs, monkeypatch, mode, source
+@pytest.mark.parametrize("trust", ["default", "none", "pin"])
+def test_sftp_rclone_policy_and_unknown_wrapper_boundaries(
+    configs, monkeypatch, mode, source, trust
 ):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("safe", "local", {})
     contacted = threading.Event()
     with sftp(root, contacted=contacted) as (fields, _known):
         fields.pop("known_hosts_file")
+        if trust == "none":
+            fields["known_hosts_file"] = "none"
+        elif trust == "pin":
+            fields["pin_host_key"] = "true"
         remotes.begin("sshbase", "sftp", fields)
         import_wrappers(service, remotes)
         original = Path(service.repository.active().path)
@@ -68,8 +73,6 @@ def test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend(
         for name, issue in (
             ("unsafe", Issue.REMOTE_DEPENDENCY),
             ("nested-unsafe", Issue.REMOTE_DEPENDENCY),
-            ("sshbase", Issue.REMOTE_INPUT),
-            ("vault", Issue.REMOTE_INPUT),
         ):
             with pytest.raises(OperationError) as blocked:
                 connection(remotes, selected(remotes, name))
@@ -84,6 +87,13 @@ def test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend(
         )
         assert listing_calls == [f"safe:{root}"]
         assert not contacted.is_set()
+        for name in ("sshbase", "vault"):
+            assert (
+                connection(remotes, selected(remotes, name)).state
+                == ConnectionState.SUCCESS
+            )
+        assert contacted.is_set()
+        assert listing_calls == [f"safe:{root}", "sshbase:", "vault:"]
         assert original.read_bytes() == before
         assert service.repository.active().observation.protection == mode
         assert not service.repository.pending()
@@ -91,14 +101,18 @@ def test_unknown_wrappers_and_nested_untrusted_sftp_never_contact_backend(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("trust", ["known_hosts", "host_keys"])
 def test_verified_nested_sftp_survives_unrelated_unknown_wrapper(
-    configs, monkeypatch, mode
+    configs, monkeypatch, mode, trust
 ):
     service, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
     contacted = threading.Event()
     with sftp(root, contacted=contacted) as (fields, known):
+        if trust == "host_keys":
+            fields.pop("known_hosts_file")
+            fields["host_keys"] = " ".join(known.read_text().split()[1:])
         remotes.begin("sshbase", "sftp", fields)
         import_wrappers(service, remotes)
         original = Path(service.repository.active().path)
@@ -108,7 +122,20 @@ def test_verified_nested_sftp_survives_unrelated_unknown_wrapper(
             == ConnectionState.SUCCESS
         )
         assert contacted.is_set()  # The real server observes the successful case.
-        known.write_text("", encoding="ascii")
+        assert original.read_bytes() == before
+        if trust == "known_hosts":
+            known.write_text("", encoding="ascii")
+        else:
+            import paramiko
+
+            other = paramiko.RSAKey.from_private_key_file(str(root / "client-key.pem"))
+            remotes.begin(
+                "sshbase",
+                "sftp",
+                {"host_keys": f"{other.get_name()} {other.get_base64()}"},
+                selected(remotes, "sshbase"),
+            )
+            before = original.read_bytes()
         assert (
             connection(remotes, selected(remotes, "vault")).state
             == ConnectionState.TRUST

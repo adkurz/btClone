@@ -39,9 +39,7 @@ def test_connection(
     registry = service.registry(binding)
     providers = {provider.name: provider for provider in registry}
     for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
-        secure_options(
-            providers[definitions[name]["type"]], definitions[name], connection=True
-        )
+        secure_options(providers[definitions[name]["type"]], definitions[name])
     if len(path) > 32768 or any(ord(c) < 32 for c in path):
         raise OperationError(Issue.REMOTE_INPUT)
     if any(

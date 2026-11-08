@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 18:40+0100\n"
+"POT-Creation-Date: 2026-11-07 20:11+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:200 ui/controller.py:733 ui/transfer_form.py:372
+#: main.py:200 ui/controller.py:737 ui/transfer_form.py:372
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:205 ui/config_location.py:90 ui/controller.py:736
+#: main.py:205 ui/config_location.py:90 ui/controller.py:740
 #: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:375
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -1019,11 +1019,11 @@ msgstr "Bereit"
 msgid "Searching for rclone installations..."
 msgstr "Suche nach rclone-Installationen..."
 
-#: ui/controller.py:469
+#: ui/controller.py:472
 msgid "Could not check for rclone installations."
 msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
 
-#: ui/controller.py:484
+#: ui/controller.py:488
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
@@ -1032,11 +1032,11 @@ msgstr ""
 " aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
 "erneut."
 
-#: ui/controller.py:494
+#: ui/controller.py:498
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:527 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/controller.py:531 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
@@ -1045,17 +1045,17 @@ msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: ui/controller.py:529
+#: ui/controller.py:533
 #, python-format
 msgid "%(version)s (saved)"
 msgstr "%(version)s (gespeichert)"
 
-#: ui/controller.py:544
+#: ui/controller.py:548
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr "Gespeicherte Auswahl: %(summary)s"
 
-#: ui/controller.py:556
+#: ui/controller.py:560
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1063,41 +1063,41 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:565
+#: ui/controller.py:569
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:605
+#: ui/controller.py:609
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:628
+#: ui/controller.py:632
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:629
+#: ui/controller.py:633
 msgid "Use selection"
 msgstr "Auswahl verwenden"
 
-#: ui/controller.py:643
+#: ui/controller.py:647
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:644
+#: ui/controller.py:648
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:735 ui/mount_form.py:308 ui/mount_form.py:324
+#: ui/controller.py:739 ui/mount_form.py:308 ui/mount_form.py:324
 #: ui/transfer_form.py:374
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:756
+#: ui/controller.py:760
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:758
+#: ui/controller.py:762
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1114,7 +1114,7 @@ msgstr ""
 "Die Oberflächensprache speichern Sie in den Einstellungen. Unter "
 "Aktivität finden Sie die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:761
+#: ui/controller.py:765
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1130,11 +1130,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:763 ui/preferences_dialog.py:48
+#: ui/controller.py:767 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:790
+#: ui/controller.py:794
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1948,12 +1948,11 @@ msgstr ""
 #: ui/messages.py:92
 msgid ""
 "A remote name or option is invalid. Review required values, secure "
-"transport, choices, ports and SSH host verification. No unsafe fallback "
-"was used."
+"transport, choices and ports. No unsafe fallback was used."
 msgstr ""
 "Ein Verbindungsname oder eine Option ist ungültig. Prüfen Sie "
-"Pflichtwerte, sicheren Transport, Auswahlwerte, Ports und die SSH-"
-"Hostprüfung. Es wurde keine unsichere Ersatzlösung verwendet."
+"Pflichtwerte, sicheren Transport, Auswahlwerte und Ports. Es wurde keine "
+"unsichere Ausweichlösung verwendet."
 
 #: ui/messages.py:95
 msgid ""
@@ -4329,16 +4328,17 @@ msgstr ""
 
 #: ui/remote_text.py:69
 msgid ""
-"WebDAV requires HTTPS except for local test servers. SFTP tests require a"
-" known hosts file or pinned host keys. FTP sends credentials without "
-"transport encryption unless TLS is selected. Certificate and SSH host "
-"checks are never disabled automatically. Crypt content protection follows"
-" its rclone options and is separate from configuration-file protection. "
-"Browser authorization is cancellable and saves tokens only after "
-"validation."
+"WebDAV requires HTTPS except for local test servers. SFTP host key "
+"verification follows the rclone settings; a known hosts file or pinned "
+"host keys are optional. FTP sends credentials without transport "
+"encryption unless TLS is selected. Certificate and SSH host checks are "
+"never disabled automatically. Crypt content protection follows its rclone"
+" options and is separate from configuration-file protection. Browser "
+"authorization is cancellable and saves tokens only after validation."
 msgstr ""
-"WebDAV erfordert HTTPS, außer bei lokalen Testservern. SFTP-Tests "
-"benötigen eine Datei bekannter Hosts oder festgelegte Hostschlüssel. FTP "
+"WebDAV erfordert HTTPS, außer bei lokalen Testservern. Die SFTP-"
+"Hostschlüsselprüfung richtet sich nach den rclone-Einstellungen; eine "
+"Datei bekannter Hosts oder festgelegte Hostschlüssel sind optional. FTP "
 "überträgt Zugangsdaten ohne Transportverschlüsselung, wenn TLS nicht "
 "gewählt ist. Zertifikats- und SSH-Hostprüfungen werden nie automatisch "
 "abgeschaltet. Der Schutz der Inhalte durch Crypt richtet sich nach den "

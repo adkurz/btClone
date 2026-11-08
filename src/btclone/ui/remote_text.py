@@ -66,5 +66,5 @@ def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
 
 def security_help(_: Callable[[str], str]) -> str:
     return _(
-        "WebDAV requires HTTPS except for local test servers. SFTP tests require a known hosts file or pinned host keys. FTP sends credentials without transport encryption unless TLS is selected. Certificate and SSH host checks are never disabled automatically. Crypt content protection follows its rclone options and is separate from configuration-file protection. Browser authorization is cancellable and saves tokens only after validation."
+        "WebDAV requires HTTPS except for local test servers. SFTP host key verification follows the rclone settings; a known hosts file or pinned host keys are optional. FTP sends credentials without transport encryption unless TLS is selected. Certificate and SSH host checks are never disabled automatically. Crypt content protection follows its rclone options and is separate from configuration-file protection. Browser authorization is cancellable and saves tokens only after validation."
     )

@@ -140,6 +140,17 @@ completed and writes evidence under `target/checks/<id>/`; see
 [test-run evidence](TEST_PERFORMANCE.md#complete-selection-and-current-coverage).
 Run package verification separately.
 
+## SFTP host-key regression checks
+
+`test_remote_test_trust.py` exercises rclone's default host-key behavior, explicit
+`known_hosts_file = none` and `pin_host_key` through direct and nested SFTP
+connections across all source/protection pairs. Tests use a disposable local
+server, preserve live configuration bytes (including pinning tests), and prove
+that configured known-host/pinned-key failures remain failures. Keep unknown
+wrapper and external-command rejection. `test_mount_launch_failures.py` covers
+SFTP preflight and `test_transfer_safety.py` covers transfer preparation without
+requiring a host-key setting.
+
 ## Storage policy regression checks
 
 `test_storage_policy.py` checks ordinary metadata initialization/reopening in

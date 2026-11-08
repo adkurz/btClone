@@ -34,7 +34,8 @@ alias and chunker. It preserves case-sensitive names, paths and all other fields
 Unrecognized providers, virtual wrappers, inline backend expressions, additional
 relationship fields, missing targets and cycles retain uncertainty and block
 destructive changes. Nested relationships are traversed without Python recursion.
-Connection tests validate trust for every underlying backend before contact.
+Connection tests apply the supported safety policy to every underlying backend
+before contact; SFTP host-key decisions belong to rclone (ADR 0004).
 Every selected backend, including an unknown wrapper, must first pass dependency
 resolution. Unknown semantics, cycles and missing targets on the selected path
 block testing before a listing controller or snapshot is created. An unrelated

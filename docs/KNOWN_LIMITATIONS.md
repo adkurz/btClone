@@ -18,6 +18,12 @@ See [Testing](TESTING.md) for local verification procedures.
   keep investigating any recurrence rather than weakening the assertions.
   The SFTP snapshot cleanup path now handles a reproduced Windows delete-pending
   directory race with bounded handle-preserving deletion retries.
+- The 2026-11-07 SFTP verification intermittently hit Windows error 145 while
+  removing remote-draft directories after the existing one-second retry, with
+  both six and three test workers. The cause is unresolved. The serial follow-up
+  passed all 33 remaining integration cases on 2026-11-08; this does not prove the
+  parallel cleanup issue is fixed. No cleanup checks or tests were weakened.
+  See `target/checks/86622f1fc12648ebadbaa69af124c1a8/sftp-verification-summary.json`.
 - Privileged native symlink fixtures may skip in an unelevated session; report
   those cases as unrun. Nine such cases skipped in the 2026-11-05 full gate
   because native symlink creation returned Windows error 1314.

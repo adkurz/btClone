@@ -250,10 +250,15 @@ deferred because staging would change their meaning. Absolute key/known-host
 files, relative paths under the approved working directory and supported home/
 profile expansions remain available. This does not establish OAuth persistence.
 
-Require HTTPS for non-loopback WebDAV; keep TLS verification. SFTP tests require
-known hosts or pinned keys; reject persistent TOFU, bypasses, password commands
-and external SSH/server commands. FTP retains explicitly selected plain/TLS
-transport, with a separate UI acknowledgement. No global trust store is modified.
+Require HTTPS for non-loopback WebDAV; keep TLS verification. Following the
+2026-11-07 user clarification, SFTP tests, mounts and transfers delegate host-key
+policy to the selected rclone. Known-host files and pinned keys are optional;
+allow `known_hosts_file = none` and `pin_host_key` without an extra btClone ban.
+Configured trust checks still run in rclone and failures remain failures. Tests
+keep any rclone pinning writes in their disposable snapshot, never the live file.
+Reject password commands and external SSH/server commands. FTP retains explicitly
+selected plain/TLS transport, with a separate UI acknowledgement. btClone does
+not manage a global trust store.
 Known wrappers, unknown providers/virtual status and relationship fields block
 rename/delete conservatively. See ADR 0005 for dependency semantics, Crypt setup and browser authorization.
 

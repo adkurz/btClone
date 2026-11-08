@@ -93,7 +93,7 @@ class _EndpointResolver:
         transformed = False
         for node in lineage:
             fields = self.definitions[node]
-            secure_options(self.providers[fields["type"]], fields, connection=True)
+            secure_options(self.providers[fields["type"]], fields)
             if fields["type"] in {"crypt", "chunker"}:
                 transformed = True
                 # The selected subpath no longer names a literal backend path.

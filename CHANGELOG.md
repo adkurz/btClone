@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-07 — Follow rclone's SFTP host-key policy
+
+- Remove btClone's additional SFTP host-key requirement for connection tests,
+  mounts and transfers. Delegate default behavior, `known_hosts_file = none`
+  and host-key pinning to the selected rclone; retain configured trust failures.
+- Preserve live configuration bytes during read-only tests, including pinning.
+  Update English/German native help and retain existing keyboard controls.
+- Add real local SFTP regressions for default/disabled/pinning modes across all
+  source/protection pairs, explicit trust failures and mount/transfer preparation.
+- Verification on 2026-11-07/08: Ruff, format, mypy, catalog checks/compilation and
+  Bandit passed. The quick layer passed 2,619 tests; five Windows junction cases
+  skipped with error 448. All 55 selected integration cases have passing evidence
+  across the focused runs (22 SFTP host-policy cases plus a 33-case serial run).
+  Two parallel selections stopped at intermittent Windows error 145 during
+  remote-draft cleanup; no single combined check passed. The interrupted serial
+  attempt has no completion evidence and is not counted. Commands:
+  `uv run --locked python scripts/check.py --quick --workers 3 --tests
+  tests/test_remote_test_trust.py tests/test_remote_connections.py
+  tests/test_remote_safety.py`, followed by
+  `uv run --locked python scripts/test_runner.py --workers 1 --keep-going --tests
+  tests/test_remote_connections.py tests/test_remote_safety.py
+  tests/test_remote_test_trust.py::test_nested_external_ssh_command_is_rejected_before_listing`
+  and separate `uv run --locked bandit -r src -ll`.
+  Evidence: `target/checks/86622f1fc12648ebadbaa69af124c1a8/sftp-verification-summary.json`
+  and `target/test-runs/c6bef40db3e74027bdfd1f9a85a44edc/`.
+  No full suite, coverage/dependency audit, native workflow run or package build.
+
 ## 2026-11-07 — Search automatically when the selected rclone is missing
 
 - Search existing Windows discovery sources automatically when the saved rclone

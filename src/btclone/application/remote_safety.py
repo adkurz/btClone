@@ -44,10 +44,8 @@ def _boolean(fields: dict[str, str], key: str) -> bool:
     raise OperationError(Issue.REMOTE_INPUT)
 
 
-def secure_options(
-    provider: Provider, fields: dict[str, str], *, connection: bool = False
-) -> None:
-    """Never silently turn off certificate/host validation or execute commands."""
+def secure_options(provider: Provider, fields: dict[str, str]) -> None:
+    """Keep command/TLS boundaries; rclone owns SFTP host-key policy."""
     if any(
         _boolean(fields, key)
         for key in (
@@ -55,7 +53,6 @@ def secure_options(
             "insecure",
             "skip_verify",
             "ask_password",
-            "pin_host_key",
         )
     ):
         raise OperationError(Issue.REMOTE_INPUT)
@@ -76,13 +73,6 @@ def secure_options(
                 )
             ):
                 raise OperationError(Issue.REMOTE_INPUT)
-    if provider.name == "sftp":
-        if fields.get("known_hosts_file", "").lower() == "none":
-            raise OperationError(Issue.REMOTE_INPUT)
-        if connection and not (
-            fields.get("known_hosts_file") or fields.get("host_keys")
-        ):
-            raise OperationError(Issue.REMOTE_INPUT)
     if provider.name == "webdav" and fields.get("url"):
         parts = urlsplit(fields["url"])
         if parts.username or parts.password or parts.scheme not in {"https", "http"}:

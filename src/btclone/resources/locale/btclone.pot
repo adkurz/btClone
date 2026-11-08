@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 18:40+0100\n"
+"POT-Creation-Date: 2026-11-07 20:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:200 ui/controller.py:733 ui/transfer_form.py:372
+#: main.py:200 ui/controller.py:737 ui/transfer_form.py:372
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:205 ui/config_location.py:90 ui/controller.py:736
+#: main.py:205 ui/config_location.py:90 ui/controller.py:740
 #: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:375
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -860,21 +860,21 @@ msgstr ""
 msgid "Searching for rclone installations..."
 msgstr ""
 
-#: ui/controller.py:469
+#: ui/controller.py:472
 msgid "Could not check for rclone installations."
 msgstr ""
 
-#: ui/controller.py:484
+#: ui/controller.py:488
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
 msgstr ""
 
-#: ui/controller.py:494
+#: ui/controller.py:498
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
-#: ui/controller.py:527 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/controller.py:531 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
@@ -883,57 +883,57 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: ui/controller.py:529
+#: ui/controller.py:533
 #, python-format
 msgid "%(version)s (saved)"
 msgstr ""
 
-#: ui/controller.py:544
+#: ui/controller.py:548
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr ""
 
-#: ui/controller.py:556
+#: ui/controller.py:560
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/controller.py:565
+#: ui/controller.py:569
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:605
+#: ui/controller.py:609
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:628
+#: ui/controller.py:632
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:629
+#: ui/controller.py:633
 msgid "Use selection"
 msgstr ""
 
-#: ui/controller.py:643
+#: ui/controller.py:647
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:644
+#: ui/controller.py:648
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:735 ui/mount_form.py:308 ui/mount_form.py:324
+#: ui/controller.py:739 ui/mount_form.py:308 ui/mount_form.py:324
 #: ui/transfer_form.py:374
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/controller.py:756
+#: ui/controller.py:760
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:758
+#: ui/controller.py:762
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -943,7 +943,7 @@ msgid ""
 " recent results and errors."
 msgstr ""
 
-#: ui/controller.py:761
+#: ui/controller.py:765
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -953,11 +953,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:763 ui/preferences_dialog.py:48
+#: ui/controller.py:767 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:790
+#: ui/controller.py:794
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1630,8 +1630,7 @@ msgstr ""
 #: ui/messages.py:92
 msgid ""
 "A remote name or option is invalid. Review required values, secure "
-"transport, choices, ports and SSH host verification. No unsafe fallback "
-"was used."
+"transport, choices and ports. No unsafe fallback was used."
 msgstr ""
 
 #: ui/messages.py:95
@@ -3497,13 +3496,13 @@ msgstr ""
 
 #: ui/remote_text.py:69
 msgid ""
-"WebDAV requires HTTPS except for local test servers. SFTP tests require a"
-" known hosts file or pinned host keys. FTP sends credentials without "
-"transport encryption unless TLS is selected. Certificate and SSH host "
-"checks are never disabled automatically. Crypt content protection follows"
-" its rclone options and is separate from configuration-file protection. "
-"Browser authorization is cancellable and saves tokens only after "
-"validation."
+"WebDAV requires HTTPS except for local test servers. SFTP host key "
+"verification follows the rclone settings; a known hosts file or pinned "
+"host keys are optional. FTP sends credentials without transport "
+"encryption unless TLS is selected. Certificate and SSH host checks are "
+"never disabled automatically. Crypt content protection follows its rclone"
+" options and is separate from configuration-file protection. Browser "
+"authorization is cancellable and saves tokens only after validation."
 msgstr ""
 
 #: ui/remote_workflows.py:96

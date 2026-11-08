@@ -42,7 +42,7 @@ def test_crypt_boolean_validity_is_delegated_to_rclone(value):
 
 @pytest.mark.parametrize(
     "key",
-    ("no_check_certificate", "insecure", "skip_verify", "ask_password", "pin_host_key"),
+    ("no_check_certificate", "insecure", "skip_verify", "ask_password"),
 )
 def test_other_security_booleans_use_the_same_interpretation(key):
     for value in (*TRUE_VALUES, *INVALID_VALUES):
@@ -51,6 +51,13 @@ def test_other_security_booleans_use_the_same_interpretation(key):
         assert error.value.issue == Issue.REMOTE_INPUT
     for value in FALSE_VALUES:
         secure_options(Provider("sftp", "", ()), {key: value})
+
+
+@pytest.mark.parametrize("value", (*TRUE_VALUES, *FALSE_VALUES, *INVALID_VALUES))
+def test_sftp_host_key_pinning_is_delegated_to_rclone(value):
+    fields = {"pin_host_key": value}
+    secure_options(Provider("sftp", "", ()), fields)
+    assert fields == {"pin_host_key": value}
 
 
 @pytest.mark.parametrize("value", TRUE_VALUES)
