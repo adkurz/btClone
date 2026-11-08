@@ -140,6 +140,9 @@ same-mode backup. The first durable journal entry records live-write intent and
 the intended identity set together. Final
 binding, UUIDs and journal retirement commit in the same SQLite transaction.
 Exact-byte reconciliation uses that path too, including crashes after file writes.
+Publication requires a bound configuration in the returned commit view. A missing
+binding raises the typed recovery error in normal and optimized Python execution;
+this invariant must not depend on an `assert` removed by `python -O`.
 The private-pipe password helper accepts both registered-reference schemas;
 unknown schemas and unregistered credentials remain rejected.
 

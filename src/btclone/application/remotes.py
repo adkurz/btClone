@@ -407,7 +407,8 @@ class RemoteService:
             commit_authorization(self)
         # Reconciliation couples file bytes and remote UUIDs after write intent.
         view = self.transactions.commit.commit(pending, definitions, remote_draft=True)
-        assert view.binding is not None
+        if view.binding is None:
+            raise OperationError(Issue.CONFIG_RECOVERY)
         return RemoteResult(view.remote_rows or (), config_view=view)
 
     def abort(self) -> None:

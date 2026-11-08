@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-08 — Check remote publication results in optimized Python
+
+- Replace the publication-result assertion with an explicit binding check and
+  the existing typed configuration-recovery error. A missing commit binding
+  cannot produce a successful remote result when Python assertions are disabled.
+- Cover missing and valid commit readbacks; reuse existing English/German
+  recovery text and native error presentation without new strings or controls.
+- Verification: locked `scripts/check.py --quick --tests
+  tests/test_remotes.py::test_real_crud_modes_sources` passed Ruff lint/format,
+  strict mypy, catalog validation/compilation, Bandit, 2,697 fast tests and all
+  six real source/protection CRUD cases. Five known junction cases skipped with
+  Windows error 448. Both regression cases also passed under `python -O -m
+  pytest tests/test_remote_publication.py`. The unfiltered Bandit scan has no
+  B101 finding and retains 14 low findings, with none medium/high. Evidence:
+  `target/checks/52e7099fd2c64814a5fc500f8195f8d5/` and
+  `target/checks/publication-bandit.json`.
+  No full suite, coverage/dependency audit, native UI run or package build was run.
+
 ## 2026-11-08 — Separate saved configurations from cleanup warnings
 
 - Preserve the successful result after verified file and durable metadata/journal
