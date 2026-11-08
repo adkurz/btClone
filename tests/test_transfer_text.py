@@ -20,8 +20,42 @@ from btclone.ui.transfer_text import (
     profile_text,
     review_text,
     run_state_text,
+    run_status_text,
     settings_text,
 )
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize("state", [TransferState.FAILED, TransferState.CANCELLED])
+def test_preview_outcomes_do_not_claim_partial_transfers(language, kind, state):
+    translation = CatalogTranslation(language)
+    _ = translation.gettext
+    preview = run(
+        profile=replace(profile(), kind=kind),
+        state=state,
+        issue=Issue.TRANSFER_FAILED
+        if state == TransferState.FAILED
+        else Issue.CANCELLED,
+        diagnostics=("#recycle: permission denied",),
+        exit_code=1,
+    )
+    actual = replace(preview, preview=False)
+    assert run_state_text(preview, _) != run_state_text(actual, _)
+    for render in (run_status_text, detail_text):
+        preview_text, actual_text = render(preview, _), render(actual, _)
+        assert run_state_text(preview, _) in preview_text
+        assert run_state_text(actual, _) not in preview_text
+        assert preview.diagnostics[0] in detail_text(preview, _)
+        if state == TransferState.FAILED:
+            assert issue_text(Issue.TRANSFER_FAILED, _) not in preview_text
+            assert issue_text(Issue.TRANSFER_FAILED, _) in actual_text
+        else:
+            assert issue_text(Issue.CANCELLED, _) in preview_text
+    # Only generic transfer failures need preview-specific guidance.
+    unavailable = replace(preview, issue=Issue.CONFIG_ACCESS)
+    assert issue_text(unavailable.issue, _) in run_status_text(unavailable, _)
+    assert issue_text(unavailable.issue, _) in detail_text(unavailable, _)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -46,13 +80,17 @@ def test_config_changes_need_a_new_preview_without_claiming_rclone_failed(langua
 
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("exit_code", [None, 0, 9])
-def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_code):
+@pytest.mark.parametrize("preview", [False, True])
+def test_review_omits_exit_code_and_preserves_errors_and_history(
+    language, exit_code, preview
+):
     translation = CatalogTranslation(language)
     _ = translation.gettext
     failed = run(
         state=TransferState.FAILED,
         issue=Issue.TRANSFER_FAILED,
         exit_code=exit_code,
+        preview=preview,
         diagnostics=("Failed to copy: 423 Locked",),
         diagnostics_truncated=True,
     )
@@ -63,7 +101,7 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(language, exit_
     assert code not in review
     assert code in history
     for text in (review, history):
-        assert issue_text(failed.issue, _) in text
+        assert (issue_text(failed.issue, _) in text) == (not preview)
         assert failed.diagnostics[0] in text
         assert (
             _(

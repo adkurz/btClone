@@ -31,21 +31,35 @@ def state_text(state: TransferState, _: Callable[[str], str]) -> str:
 
 
 def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
-    """Expired previews have no uncertain writes and require a new preview."""
-    if run.preview and run.state == TransferState.INTERRUPTED:
-        return _("New preview required")
+    """Distinguish read-only preview outcomes from potentially partial transfers."""
+    if run.preview:
+        if run.state == TransferState.FAILED:
+            return _("Preview failed")
+        if run.state == TransferState.CANCELLED:
+            return _("Preview cancelled")
+        if run.state == TransferState.INTERRUPTED:
+            return _("New preview required")
     return state_text(run.state, _)
 
 
 def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
     result = run_state_text(run, _)
     if run.issue != Issue.NONE:
-        result += "\n" + issue_text(run.issue, _)
+        result += "\n" + _run_issue_text(run, _)
     if run.state == TransferState.FAILED or run.diagnostics:
         result += "\n" + _(
             "Open Transfer > Details to review the recorded error messages."
         )
     return result
+
+
+def _run_issue_text(run: TransferRun, _: Callable[[str], str]) -> str:
+    """A preview failure cannot imply that the authorized transfer has started."""
+    if run.preview and run.issue == Issue.TRANSFER_FAILED:
+        return _(
+            "The preview failed. No transfer was started. Review the recorded error messages, correct network access, permissions or limits, then explicitly create a new preview before retrying. Raw provider errors are withheld to protect credentials."
+        )
+    return issue_text(run.issue, _)
 
 
 def operation_text(kind: TransferKind, _: Callable[[str], str]) -> str:
@@ -217,7 +231,7 @@ def detail_text(
     if run.preview and p.kind == TransferKind.BISYNC:
         sections.append(deletions)
     if run.issue != Issue.NONE:
-        sections.append(issue_text(run.issue, _))
+        sections.append(_run_issue_text(run, _))
     if guidance := access_check_failure(run, _):
         sections.append(guidance)
     sections.append(

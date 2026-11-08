@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-08 — Distinguish failed previews from partial transfers
+
+- Show failed/cancelled preview states without warnings about partially completed
+  transfers. Failed preview guidance states that no transfer was started and
+  directs users to recorded errors and a fresh preview; actual-run warnings stay.
+- Apply the shared English/German presentation to profile status, history and
+  selectable error details, preserving diagnostics, focus and execution guards.
+- Verification: locked `scripts/check.py --quick --tests
+  tests/test_transfer_failures_native.py` passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation, Bandit, 2,719 fast tests
+  and both native failure-dialog cases. Five known junction cases skipped with
+  Windows error 448. Evidence: `target/checks/c6e7a85f88ff4b5fb9f8e6af12e306af/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Check remote publication results in optimized Python
 
 - Replace the publication-result assertion with an explicit binding check and

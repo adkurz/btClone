@@ -2,6 +2,14 @@
 
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
+## Preview failure presentation — 2026-11-08
+
+Use the retained run's preview flag when presenting failed/cancelled states and
+generic transfer-failure guidance. A failed preview has not started the transfer;
+partial-result warnings belong to actual runs. Share this distinction across
+profile status, history and selectable error details in English/German. Preserve
+other issue guidance, redacted diagnostics and all execution/review guards.
+
 ## Configuration recovery entry — 2026-11-07
 
 Keep the bounded read-only check for transfer profiles. Unresolved prerequisites

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 03:55+0100\n"
+"POT-Creation-Date: 2026-11-08 16:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,8 +89,8 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: ui/bisync_options.py:54 ui/schedule_dialog.py:28 ui/transfer_text.py:85
-#: ui/transfer_text.py:106 ui/transfers_panel.py:223
+#: ui/bisync_options.py:54 ui/schedule_dialog.py:28 ui/transfer_text.py:99
+#: ui/transfer_text.py:120 ui/transfers_panel.py:223
 msgid "Disabled"
 msgstr ""
 
@@ -182,9 +182,9 @@ msgstr ""
 msgid "Initialize / resync Bisync"
 msgstr ""
 
-#: ui/bisync_options.py:163 ui/transfer_text.py:62 ui/transfer_text.py:76
-#: ui/transfer_text.py:79 ui/transfer_text.py:105 ui/transfer_text.py:114
-#: ui/transfer_text.py:182
+#: ui/bisync_options.py:163 ui/transfer_text.py:76 ui/transfer_text.py:90
+#: ui/transfer_text.py:93 ui/transfer_text.py:119 ui/transfer_text.py:128
+#: ui/transfer_text.py:196
 msgid "rclone default"
 msgstr ""
 
@@ -989,7 +989,7 @@ msgstr ""
 #: ui/controller.py:531 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_text.py:153 ui/transfer_text.py:275
+#: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
 #: ui/transfers_panel.py:239 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
 #: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -2741,12 +2741,12 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:130 ui/option_input.py:202 ui/transfer_text.py:98
+#: ui/mounts_panel.py:130 ui/option_input.py:202 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:132 ui/option_input.py:204 ui/transfer_text.py:98
+#: ui/mounts_panel.py:132 ui/option_input.py:204 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr ""
@@ -4023,7 +4023,7 @@ msgstr ""
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:77 ui/transfer_text.py:53
+#: ui/transfer_form.py:77 ui/transfer_text.py:67
 msgid "Copy"
 msgstr ""
 
@@ -4186,7 +4186,7 @@ msgstr ""
 msgid "Transfer completed"
 msgstr ""
 
-#: ui/transfer_history.py:75
+#: ui/transfer_history.py:75 ui/transfer_text.py:37
 msgid "Preview failed"
 msgstr ""
 
@@ -4338,7 +4338,7 @@ msgid ""
 "language)"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:313
+#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:327
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 
@@ -4384,45 +4384,57 @@ msgstr ""
 msgid "Cancelled / partial results possible"
 msgstr ""
 
-#: ui/transfer_text.py:36
+#: ui/transfer_text.py:39
+msgid "Preview cancelled"
+msgstr ""
+
+#: ui/transfer_text.py:41
 msgid "New preview required"
 msgstr ""
 
-#: ui/transfer_text.py:46
+#: ui/transfer_text.py:51
 msgid "Open Transfer > Details to review the recorded error messages."
 msgstr ""
 
-#: ui/transfer_text.py:54
+#: ui/transfer_text.py:60
+msgid ""
+"The preview failed. No transfer was started. Review the recorded error "
+"messages, correct network access, permissions or limits, then explicitly "
+"create a new preview before retrying. Raw provider errors are withheld to"
+" protect credentials."
+msgstr ""
+
+#: ui/transfer_text.py:68
 msgid "Move"
 msgstr ""
 
-#: ui/transfer_text.py:55
+#: ui/transfer_text.py:69
 msgid "One-way sync"
 msgstr ""
 
-#: ui/transfer_text.py:56
+#: ui/transfer_text.py:70
 msgid "Bisync"
 msgstr ""
 
-#: ui/transfer_text.py:64 ui/transfer_text.py:81
+#: ui/transfer_text.py:78 ui/transfer_text.py:95
 msgid "Unlimited"
 msgstr ""
 
-#: ui/transfer_text.py:66
+#: ui/transfer_text.py:80
 msgid "Blocked (0)"
 msgstr ""
 
-#: ui/transfer_text.py:83
+#: ui/transfer_text.py:97
 #, python-format
 msgid "%(rate)s MB/s"
 msgstr ""
 
-#: ui/transfer_text.py:89
+#: ui/transfer_text.py:103
 #, python-format
 msgid "On the destination remote: %(path)s"
 msgstr ""
 
-#: ui/transfer_text.py:91
+#: ui/transfer_text.py:105
 #, python-format
 msgid ""
 "Included files: %(includes)s\n"
@@ -4433,32 +4445,32 @@ msgid ""
 "Version backups: %(backup)s"
 msgstr ""
 
-#: ui/transfer_text.py:93
+#: ui/transfer_text.py:107
 msgid "All files"
 msgstr ""
 
-#: ui/transfer_text.py:94
+#: ui/transfer_text.py:108
 msgid "No exclusions"
 msgstr ""
 
-#: ui/transfer_text.py:103
+#: ui/transfer_text.py:117
 #, python-format
 msgid ""
 "Bisync overrides: %(options)s\n"
 "Path1 version backups: %(backup)s"
 msgstr ""
 
-#: ui/transfer_text.py:113
+#: ui/transfer_text.py:127
 #, python-format
 msgid "Bisync deletion limit on either side: %(limit)s"
 msgstr ""
 
-#: ui/transfer_text.py:118
+#: ui/transfer_text.py:132
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr ""
 
-#: ui/transfer_text.py:129
+#: ui/transfer_text.py:143
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -4467,14 +4479,14 @@ msgid ""
 "Destination directory: %(destination)s"
 msgstr ""
 
-#: ui/transfer_text.py:163
+#: ui/transfer_text.py:177
 #, python-format
 msgid ""
 "Profile: %(profile)s · %(operation)s\n"
 "State: %(state)s"
 msgstr ""
 
-#: ui/transfer_text.py:173
+#: ui/transfer_text.py:187
 msgid ""
 "Bisync can copy, overwrite, rename and delete on both sides. Source is "
 "Path1; destination is Path2. Review the rclone dry-run report. "
@@ -4482,35 +4494,35 @@ msgid ""
 "deletions because skipped copies did not take place."
 msgstr ""
 
-#: ui/transfer_text.py:179
+#: ui/transfer_text.py:193
 #, python-format
 msgid ""
 "One-time resync: %(mode)s. This rebuilds the baseline, can restore "
 "deleted files and is never repeated by schedules."
 msgstr ""
 
-#: ui/transfer_text.py:188
+#: ui/transfer_text.py:202
 msgid "Preview only — no files have been changed."
 msgstr ""
 
-#: ui/transfer_text.py:189
+#: ui/transfer_text.py:203
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr ""
 
-#: ui/transfer_text.py:193
+#: ui/transfer_text.py:207
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr ""
 
-#: ui/transfer_text.py:197
+#: ui/transfer_text.py:211
 msgid ""
 "Scheduled copy skips observed existing files. Exclusive destination "
 "access is required; files created by concurrent writers can still be "
 "overwritten."
 msgstr ""
 
-#: ui/transfer_text.py:203
+#: ui/transfer_text.py:217
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -4521,14 +4533,14 @@ msgid ""
 "Comparison errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:224
+#: ui/transfer_text.py:238
 #, python-format
 msgid ""
 "Source: %(source)s\n"
 "Destination: %(destination)s"
 msgstr ""
 
-#: ui/transfer_text.py:233
+#: ui/transfer_text.py:247
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -4536,7 +4548,7 @@ msgid ""
 "Compared files: %(checks)s; errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:247
+#: ui/transfer_text.py:261
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -4544,12 +4556,12 @@ msgid ""
 "Completed files: %(files)s; checks: %(checks)s; errors: %(errors)s"
 msgstr ""
 
-#: ui/transfer_text.py:252 ui/transfers_panel.py:246
+#: ui/transfer_text.py:266 ui/transfers_panel.py:246
 #, python-format
 msgid "%(size)s/s"
 msgstr ""
 
-#: ui/transfer_text.py:290
+#: ui/transfer_text.py:304
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -4557,28 +4569,28 @@ msgid ""
 "Configuration file: %(path)s"
 msgstr ""
 
-#: ui/transfer_text.py:297
+#: ui/transfer_text.py:311
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/transfer_text.py:303
+#: ui/transfer_text.py:317
 msgid "rclone error messages (sensitive details removed; original language):"
 msgstr ""
 
-#: ui/transfer_text.py:310
+#: ui/transfer_text.py:324
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
 msgstr ""
 
-#: ui/transfer_text.py:318
+#: ui/transfer_text.py:332
 msgid ""
 "Some error messages or message text were omitted because of the "
 "diagnostic limits."
 msgstr ""
 
-#: ui/transfer_text.py:335
+#: ui/transfer_text.py:349
 msgid ""
 "Start this Bisync operation? Changes and deletions propagate in both "
 "directions. Rclone's conflict and deletion rules apply unless overridden "
@@ -4586,7 +4598,7 @@ msgid ""
 "changes. Missing listings or errors never trigger an automatic resync."
 msgstr ""
 
-#: ui/transfer_text.py:342
+#: ui/transfer_text.py:356
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"

@@ -62,6 +62,9 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                     assert not field.IsEditable()
                     field.SelectAll()
                     assert field.GetStringSelection() == field.GetValue()
+                assert fields[0].GetValue() == ui._(
+                    "Preview failed" if preview else "Failed / partial results possible"
+                )
                 assert "503 Service Unavailable" in fields[1].GetValue()
                 assert "private-canary" not in fields[1].GetValue()
                 history.notify(failed)  # A nested poll cannot open another modal.
@@ -96,7 +99,7 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
         assert view.latest_runs == (latest,)
         assert view.table.GetItemText(0, 2) == ui._("Completed")
         assert view.history.GetItemText(0, 1) == ui._(
-            "Failed / partial results possible"
+            "Preview failed" if preview else "Failed / partial results possible"
         )
         assert failed.diagnostics and failed.state == TransferState.FAILED
     finally:
