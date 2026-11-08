@@ -375,7 +375,9 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
     delivered, answers = [], []
     service = SimpleNamespace(auth_committing=threading.Event(), setup=None)
     owner = SimpleNamespace(
-        submit=lambda work, completed, code: delivered.append((work, completed))
+        submit=lambda work, completed, code, **kwargs: delivered.append(
+            (work, completed)
+        )
     )
     workflow = SimpleNamespace(service=service, owner=owner, _=lambda text: text)
     setup = RemoteSetup(form, workflow)

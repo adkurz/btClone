@@ -122,6 +122,16 @@ Activity independently of folder-junction policy; retain folder safety cases.
 
 ## Workflow selections
 
+Remote setup delivery failures are covered by `test_remote_setup_delivery.py`
+and `test_remote_setup_delivery_native.py`. Reject initial preparation and draft
+cleanup through the real full-queue and executor-admission paths. Keep the safe
+error selectable, restore Cancel and status focus, and require an explicit retry
+for retained draft cleanup; failure handling must not resubmit automatically.
+Verify unchanged live configuration bytes and no publication intent in both
+protection modes. Retain the existing provider-question, cancellation and
+save/reauthorization workflows in `test_remote_setup_native.py` and
+`test_remote_reauthorization_native.py`.
+
 The examples below identify useful starting files, not complete safety matrices
 for every change. Include related faults, integration and native cases according
 to the affected behavior. Use `check.py --quick --tests` with those files/node IDs.

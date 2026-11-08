@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-08 — Restore remote setup after rejected worker steps
+
+- Route worker admission failures through the setup assistant's safe result
+  presentation. Restore Cancel, clear busy/authorization/navigation state and
+  focus the existing selectable error status instead of leaving a locked dialog.
+- Retain any draft for explicit worker-side cancellation. A rejected cleanup
+  never resubmits itself, publishes changes or closes before cleanup completes.
+- Add queue-saturation/executor-failure regressions for preparation, answers,
+  save, Back and Cancel, plus native plaintext/encrypted draft-preservation cases.
+  Reuse existing English/German messages; configuration/credential storage and
+  process cancellation policies are unchanged.
+- Verification: locked `scripts/check.py --quick` passed Ruff lint/format,
+  strict mypy, application/upstream catalog validation/compilation, Bandit and
+  2,750 fast tests, including all 12 new delivery regressions. Five known
+  junction cases skipped with Windows error 448. The focused native setup and
+  reauthorization selection passed 42 cases, including all eight new admission
+  failure cases. Both existing `external_write` reauthorization cases failed
+  their retained-`commit_intent` assertion; the changed source is rejected before
+  write intent, preserving the live edit. Both failures were reproduced with
+  the unchanged `RemoteSetup` from HEAD; see `docs/KNOWN_LIMITATIONS.md`.
+  Evidence: `target/checks/eba429648c504e2284e5d26007ccf1f5/` and
+  `target/checks/remote-setup-delivery-focused/`, with the encrypted follow-up in
+  `target/checks/remote-setup-delivery-encrypted/`. No tests were weakened.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Keep mount observations independent of Activity I/O
 
 - Queue coalesced mount faults/recovery through the existing Activity writer,

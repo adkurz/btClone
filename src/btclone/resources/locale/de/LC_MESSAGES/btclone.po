@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 18:37+0100\n"
+"POT-Creation-Date: 2026-11-08 19:15+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4132,7 +4132,7 @@ msgstr "Hilfe zur Verbindungseinrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:147 ui/remote_form.py:240 ui/remote_setup.py:270
+#: ui/remote_form.py:147 ui/remote_form.py:240 ui/remote_setup.py:279
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -4260,7 +4260,7 @@ msgstr ""
 " Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
 "gespeichert."
 
-#: ui/remote_setup.py:246
+#: ui/remote_setup.py:255
 msgid ""
 "Setup is complete. Save to apply the remote to the configuration. Back or"
 " Cancel discards the draft; the current configuration is unchanged."
@@ -4269,7 +4269,7 @@ msgstr ""
 "die Konfiguration zu übernehmen. Zurück oder Abbrechen verwirft den "
 "Entwurf; die aktuelle Konfiguration ist unverändert."
 
-#: ui/remote_setup.py:258
+#: ui/remote_setup.py:267
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
@@ -4278,7 +4278,7 @@ msgstr ""
 "Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
 "Wiederherstellung, bevor Sie es erneut versuchen."
 
-#: ui/remote_setup.py:278
+#: ui/remote_setup.py:287
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -4291,7 +4291,7 @@ msgstr ""
 "Abbruch oder Zeitüberschreitung vor dem Speichern bleibt das Original "
 "erhalten."
 
-#: ui/remote_setup.py:282
+#: ui/remote_setup.py:291
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -4299,11 +4299,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:286
+#: ui/remote_setup.py:295
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:296
+#: ui/remote_setup.py:305
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -4311,7 +4311,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:307
+#: ui/remote_setup.py:316
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -4322,7 +4322,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:346
+#: ui/remote_setup.py:355
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4335,7 +4335,7 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/remote_setup.py:365
+#: ui/remote_setup.py:374
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -4343,7 +4343,7 @@ msgstr ""
 "Abbruch angefordert. Warten auf das Ende des gestarteten "
 "Autorisierungsprozesses."
 
-#: ui/remote_setup.py:373 ui/remote_setup.py:389
+#: ui/remote_setup.py:382 ui/remote_setup.py:398
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -4351,7 +4351,7 @@ msgstr ""
 "Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
 "Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
 
-#: ui/remote_setup.py:402
+#: ui/remote_setup.py:411
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."

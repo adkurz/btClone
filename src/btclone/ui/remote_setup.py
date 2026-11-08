@@ -196,7 +196,16 @@ class RemoteSetup:
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
 
-        self.owner.submit(guarded, self.completed, "configuration")
+        self.owner.submit(guarded, self.completed, "configuration", failed=self.failed)
+
+    def failed(self, issue: Issue) -> None:
+        """Release a rejected step without automatically retrying draft cleanup.
+
+        Submission can fail before guarded runs. Keep any candidate owned by the
+        service so an explicit Cancel can request cleanup on the worker again.
+        """
+        self.cancelled = self.returning = self.ready = False
+        self.completed(issue)
 
     def completed(self, result: RemoteResult | Issue | None) -> None:
         self.busy = self.authorizing = False
