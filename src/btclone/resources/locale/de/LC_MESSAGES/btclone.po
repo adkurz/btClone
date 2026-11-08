@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 19:15+0100\n"
+"POT-Creation-Date: 2026-11-08 19:43+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3689,7 +3689,7 @@ msgid "&OK"
 msgstr "&OK"
 
 #: ui/preferences_dialog.py:139 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
+#: ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5370,13 +5370,9 @@ msgstr ""
 "\n"
 "Diese Übertragung trotzdem starten?"
 
-#: ui/transfer_review.py:154 ui/transfer_review_dialog.py:38
+#: ui/transfer_review_dialog.py:38
 msgid "Review the operation and its possible changes"
 msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
-
-#: ui/transfer_review.py:165 ui/transfer_review_dialog.py:94
-msgid "&Start this transfer"
-msgstr "Diese Übertragung &starten"
 
 #: ui/transfer_review_dialog.py:49
 msgid "Summary"
@@ -5416,6 +5412,10 @@ msgstr "Geplante Änderungen"
 #: ui/transfer_review_dialog.py:93
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
+
+#: ui/transfer_review_dialog.py:94
+msgid "&Start this transfer"
+msgstr "Diese Übertragung &starten"
 
 #: ui/transfer_review_dialog.py:158
 msgid ""

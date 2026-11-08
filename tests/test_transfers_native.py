@@ -1,7 +1,9 @@
 """Real native English transfer workflows on the serialized application worker."""
 
+import time
 from dataclasses import replace
 from pprint import pformat
+from types import SimpleNamespace
 
 import pytest
 import wx
@@ -334,11 +336,12 @@ def test_native_transfer_form_labels_saved_values_and_review(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("accept", [False, True])
+@pytest.mark.parametrize("result", [wx.ID_CANCEL, wx.ID_YES, wx.ID_APPLY])
 def test_native_selectable_review_has_cancel_default_and_restores_focus(
-    language, accept, monkeypatch
+    language, result, monkeypatch
 ):
     from btclone.ui.transfer_review import confirm_transfer
+    from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
@@ -347,25 +350,54 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
     parent.Show()
     focus.SetFocus()
     app.Yield()
-    _ = Translation(language).gettext
+    translation = Translation(language)
+    _ = translation.gettext
+    errors, inspected = [], []
+    original_modal = TransferReviewDialog.ShowModal
 
-    def inspect(dialog):
-        fields = [
-            child for child in dialog.GetChildren() if isinstance(child, wx.TextCtrl)
-        ]
-        assert len(fields) == 1 and fields[0].GetValue() == message
-        assert not fields[0].IsEditable()
-        assert isinstance(fields[0].GetPrevSibling(), wx.StaticText)
-        fields[0].SelectAll()
-        assert fields[0].GetStringSelection() == message
-        cancel = dialog.FindWindowById(wx.ID_CANCEL, dialog)
-        assert dialog.GetDefaultItem() == cancel
-        return wx.ID_YES if accept else wx.ID_CANCEL
+    def show(dialog):
+        # This source-independent UI case supplies completed page readiness;
+        # real worker/catalog workflows are covered in test_preview_native.py.
+        dialog.browser.timer.Stop()
 
-    monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
+        def inspect():
+            try:
+                field = dialog.summary
+                assert field.GetValue() == message and not field.IsEditable()
+                assert isinstance(field.GetPrevSibling(), wx.StaticText)
+                assert wx.Window.FindFocus() == field
+                field.SelectAll()
+                assert field.GetStringSelection() == message
+                assert dialog.GetDefaultItem() == dialog.cancel
+                assert not dialog.start.IsEnabled()
+                dialog.browser.ready = True
+                dialog.update()
+                assert dialog.start.IsEnabled()
+                inspected.append(True)
+                if result == wx.ID_YES:
+                    dialog.accept()
+                elif result == wx.ID_APPLY:
+                    dialog.renew()
+                else:
+                    dialog.EndModal(wx.ID_CANCEL)
+            except BaseException as exc:
+                errors.append(exc)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(inspect)
+        return original_modal(dialog)
+
+    monkeypatch.setattr(TransferReviewDialog, "ShowModal", show)
     from test_transfers import run
 
     reviewed = run(state=TransferState.REVIEW, exit_code=0)
+    controller = SimpleNamespace(
+        current=reviewed,
+        service=SimpleNamespace(review=(reviewed, None, time.monotonic())),
+        owner=SimpleNamespace(busy=False),
+        view=SimpleNamespace(translation=translation, size_unit=SizeUnit.AUTOMATIC),
+        _=_,
+    )
     message = review_text(reviewed, _, Translation(language).language)
     assert reviewed.run_id not in message and reviewed.profile.config_id not in message
     assert _("Ready to transfer") in message
@@ -381,10 +413,12 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
         _("Reported deletions (preview): %(deletes)s") % {"deletes": _("Unknown")}
     )
     try:
-        assert (
-            confirm_transfer(parent, _("Review and start transfer"), message, _)
-            is accept
+        actual = confirm_transfer(
+            parent, _("Review and start transfer"), message, _, controller
         )
+        assert not errors, errors
+        assert inspected
+        assert actual is (None if result == wx.ID_APPLY else result == wx.ID_YES)
         assert wx.Window.FindFocus() == focus
     finally:
         parent.Destroy()

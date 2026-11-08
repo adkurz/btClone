@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 19:15+0100\n"
+"POT-Creation-Date: 2026-11-08 19:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2972,7 +2972,7 @@ msgid "&OK"
 msgstr ""
 
 #: ui/preferences_dialog.py:139 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review.py:166 ui/transfer_review_dialog.py:95
+#: ui/transfer_review_dialog.py:95
 msgid "&Cancel"
 msgstr ""
 
@@ -4331,12 +4331,8 @@ msgid ""
 "Start this transfer anyway?"
 msgstr ""
 
-#: ui/transfer_review.py:154 ui/transfer_review_dialog.py:38
+#: ui/transfer_review_dialog.py:38
 msgid "Review the operation and its possible changes"
-msgstr ""
-
-#: ui/transfer_review.py:165 ui/transfer_review_dialog.py:94
-msgid "&Start this transfer"
 msgstr ""
 
 #: ui/transfer_review_dialog.py:49
@@ -4369,6 +4365,10 @@ msgstr ""
 
 #: ui/transfer_review_dialog.py:93
 msgid "&Refresh preview"
+msgstr ""
+
+#: ui/transfer_review_dialog.py:94
+msgid "&Start this transfer"
 msgstr ""
 
 #: ui/transfer_review_dialog.py:158

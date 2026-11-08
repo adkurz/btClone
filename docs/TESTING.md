@@ -122,6 +122,14 @@ Activity independently of folder-junction policy; retain folder safety cases.
 
 ## Workflow selections
 
+Transfer review uses only `TransferReviewDialog`. The native selectable-review
+case in `test_transfers_native.py` opens that real modal dialog and checks its
+read-only selectable summary, Cancel default, start-readiness guard, explicit
+start/refresh/cancel results and focus restoration. Use `test_preview_native.py`
+and `test_transfer_review_release_native.py` for real worker/catalog, expiry,
+renewal, dismissal and subsequent-launch workflows; retain the Bisync report
+cases in `test_bisync_native.py`.
+
 Remote setup delivery failures are covered by `test_remote_setup_delivery.py`
 and `test_remote_setup_delivery_native.py`. Reject initial preparation and draft
 cleanup through the real full-queue and executor-admission paths. Keep the safe

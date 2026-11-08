@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-08 — Remove the unused transfer review fallback dialog
+
+- Require the transfer controller in `confirm_transfer` and always open the
+  existing native `TransferReviewDialog`. Remove the unreachable summary-only
+  replacement while preserving explicit start/refresh/cancel results, timer
+  cleanup and focus restoration.
+- Move the selectable-summary and Cancel-default regression onto the actual
+  modal review, including its readiness guard and all three results. Retain real
+  preview/Bisync workflow coverage. Refresh English/German catalog references;
+  no messages, storage, credential or transfer safety policies change.
+- Verification: locked `scripts/check.py --quick --tests` passed Ruff lint/format,
+  strict mypy, application/upstream catalog validation/compilation, Bandit,
+  2,750 fast tests and all 23 selected native cases. The selection included the
+  migrated modal case plus `test_preview_native.py`,
+  `test_transfer_review_release_native.py` and `test_bisync_native.py`, covering
+  real previews/released authority across all six source/protection pairs.
+  Five known junction cases skipped with Windows error 448 in the fast group;
+  no selected native cases skipped. Evidence:
+  `target/checks/246934eba4e04a049ed911c390e6521a/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Distinguish reauthorization conflicts before and after write intent
 
 - Correct the native external-edit expectations to match the documented draft
