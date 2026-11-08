@@ -48,6 +48,7 @@ def main() -> int:
         help="Apply saved login automount preferences once",
     )
     parser.add_argument("--config-password", nargs=6, help=argparse.SUPPRESS)
+    parser.add_argument("--ssh-host-key", nargs=2, help=argparse.SUPPRESS)
     parser.add_argument("--verify-configuration", help=argparse.SUPPRESS)
     parser.add_argument("--verify-remotes", help=argparse.SUPPRESS)
     parser.add_argument(
@@ -161,6 +162,11 @@ def main() -> int:
 
 def _dispatch_helper(args: argparse.Namespace) -> int | None:
     """Dispatch scoped no-GUI helpers before requiring an interactive Windows app."""
+    if args.ssh_host_key:
+        from btclone.ssh_host_key_helper import main as ssh_host_key
+
+        prepare_external_program_runtime()
+        return ssh_host_key(args.ssh_host_key)
     if args.verify_remotes:
         from btclone.config_verification import main as verify_configuration
 

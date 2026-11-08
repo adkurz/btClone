@@ -7,7 +7,8 @@ import wx
 from btclone.application.remote_testing import test_connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigState, ConfigView
-from btclone.domain.remotes import ConnectionResult, Remote
+from btclone.domain.remote_graph import SINGLE_TARGET
+from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
 from btclone.ui.config_dialog import (
     configuration_status,
     confirmation,
@@ -16,6 +17,7 @@ from btclone.ui.config_dialog import (
 )
 from btclone.ui.dialogs import show_details
 from btclone.ui.remote_text import connection_status, connection_text
+from btclone.ui.remote_trust import RemoteTrust
 from btclone.ui.remote_workflows import RemoteWorkflows
 
 if TYPE_CHECKING:
@@ -31,6 +33,7 @@ class RemoteController:
             owner._,
         )
         self.workflows = RemoteWorkflows(self)
+        self.trust = RemoteTrust(self)
         self.ready = False
         self.writable = False
         self.config_id = ""
@@ -45,6 +48,7 @@ class RemoteController:
             "remote_edit": self.workflows.edit,
             "remote_details": self.workflows.details,
             "remote_test": self.test,
+            "remote_trust": self.trust.review,
             "remote_duplicate": lambda event: self.workflows.basic("duplicate"),
             "remote_rename": lambda event: self.workflows.basic("rename"),
             "remote_delete": lambda event: self.workflows.basic("delete"),
@@ -72,6 +76,10 @@ class RemoteController:
             )
 
     def allowed(self, action: str) -> bool:
+        if action == "remote_trust":
+            selected = self.view.selected()
+            if selected is None or selected.backend not in SINGLE_TARGET | {"sftp"}:
+                return False
         return (
             self.ready
             and not self.owner.busy
@@ -185,7 +193,8 @@ class RemoteController:
     def tested(self, result: ConnectionResult) -> None:
         """Present one selectable result when the worker completes on the GUI thread."""
         self.view.tested(result)
-        show_details(
+        trust = result.state == ConnectionState.TRUST and self.allowed("remote_trust")
+        requested = show_details(
             self.view,
             self._("Remote test result"),
             self._("Remote: %(name)s\nResult: %(result)s")
@@ -195,8 +204,11 @@ class RemoteController:
             }
             + "\n\n"
             + connection_text(result.state, self._),
+            **({"action": self._("Review SSH host key...")} if trust else {}),
         )
         self.view.table.SetFocus()
+        if requested and trust:
+            wx.CallAfter(self.trust.review, remote=result.remote)
 
     def key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_F1:

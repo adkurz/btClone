@@ -10,6 +10,7 @@ dependencies = [
     "pywin32>=311; sys_platform == 'win32'",
     "httpx>=0.28,<0.29",
     "cryptography==50.0.2",
+    "paramiko==5.1.0",
     "tzdata==2026.5",
 ]
 
@@ -43,7 +44,6 @@ dev = [
     "pre-commit",
     "cyclonedx-bom",
     "types-pywin32>=312.0.0.20261024",
-    "paramiko==5.1.0",
     "pyftpdlib==2.2.0",
     "pytest-xdist==3.8.0",
 ]

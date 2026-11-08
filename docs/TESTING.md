@@ -142,6 +142,23 @@ Run package verification separately.
 
 ## SFTP host-key regression checks
 
+`test_remote_host_trust.py` covers explicit permanent trust and repeated trust
+after a real server key rotation across all six source/protection pairs, through
+a verified alias. Assert no login during retrieval, unchanged bytes on review,
+known-host file preservation, exact key replacement, stable identities and
+unchanged credentials/options. Keep expired/stale approval, external edit,
+active workload and missing-credential failures. `test_ssh_host_key.py` covers
+probe bounds, source/frozen helper arguments, untrusted output and unsafe
+lineage/endpoint rejection. `test_remote_host_trust_native.py` covers the menu
+and failure-result entry points, explicit consent, safe default, cancellation,
+selectable named native text and focus restoration in the English UI cases.
+
+The package smoke also invokes `verify_ssh_host_key_package.py` against the new
+windowed build with a disposable local SSH server. For an already extracted
+package, run `uv run --locked python scripts/verify_ssh_host_key_package.py
+<absolute-path-to-btClone-directory>`; it verifies the helper's public output and
+absence of authentication. Evidence is under `target/ssh-package-<id>/`.
+
 `test_remote_test_trust.py` exercises rclone's default host-key behavior, explicit
 `known_hosts_file = none` and `pin_host_key` through direct and nested SFTP
 connections across all source/protection pairs. Tests use a disposable local

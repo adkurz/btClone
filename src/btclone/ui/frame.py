@@ -92,6 +92,7 @@ class MainFrame(wx.Frame):
             "remote_create": _("&Add...\tCtrl+N"),
             "remote_edit": _("&Edit...\tCtrl+E"),
             "remote_test": _("&Test..."),
+            "remote_trust": _("Trust SSH &host key..."),
             "remote_authorize": _("Authori&ze again..."),
             "remote_dependencies": _("Dependent re&motes..."),
             "remote_duplicate": _("D&uplicate..."),

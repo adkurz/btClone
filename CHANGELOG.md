@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-11-08 — Review and permanently trust SSH host keys
+
+- Add native SSH host-key review from the Remotes menu/context menu and a
+  connection test's trust-failure dialog. Display the endpoint, full public key,
+  SHA256 fingerprint and available previous fingerprints; require explicit
+  consent with Cancel as the default. Include complete German translations.
+- Retrieve the negotiated key without login, backend credentials, private keys
+  or SSH-agent access in a bounded, cancellable owned helper process. Move the
+  already locked Paramiko 5.1.0 from development to runtime dependencies.
+  Reject configured proxies before network contact; external SSH and host-CA
+  enrollment remain unsupported by this direct public-key review.
+- Persist exactly the reviewed key through existing same-mode backup and remote
+  transactions. Preserve source, protection, credentials, unrelated options and
+  UUIDs. Explain the switch from a known-hosts setting to a per-remote pin,
+  leaving shared files untouched, and disable automatic first-use acceptance.
+  The same workflow supports explicit trust after a server key changes.
+- Reject expired approval, external changes, missing credentials and active
+  workloads. Cover a further key change between review and save: only the
+  reviewed key is saved, and the changed server still fails verification.
+- Add real rotating-SFTP regressions across all six source/protection pairs,
+  native menu/result-dialog consent/cancellation/focus checks and a windowed
+  package-helper probe. Extend the standard package smoke with that probe.
+- Verification: `uv run --locked python scripts/check.py --quick --workers 1
+  --tests tests/test_remote_host_trust.py` passed 2,640 fast tests (five Windows
+  junction skips with error 448) and all 19 selected cases, including 13 real
+  SFTP cases; the six fast cases overlap the quick layer. The related command
+  with `--tests tests/test_remote_host_trust_native.py tests/test_remote_native.py
+  tests/test_remote_connections.py tests/test_remote_safety.py` passed all 37
+  selected cases. Ruff, format, strict mypy, application/upstream catalog checks
+  and compilation, and Bandit passed. `uv run --locked pip-audit --local
+  --skip-editable` found no known vulnerabilities.
+  Evidence: `target/checks/91a68e92cd274d1fbcab0f9008ce46fc/` and
+  `target/checks/4b2f9a0bdb4d4a2e9e9406e5b0b3db21/`.
+- `uv run --locked python scripts/package.py --output-dir
+  dist/ssh-host-trust-2026-11-08` built the 2,009-file ZIP. The standalone
+  `scripts/verify_ssh_host_key_package.py` probe passed against its extracted
+  windowed executable with no authentication. Evidence:
+  `target/package-9a67609553704715a1169412357322f3/package-evidence.json` and
+  `target/ssh-package-30c97428100e4c2b93d71207cb371d11/evidence.json`.
+  No full-suite coverage run or complete package smoke was run.
+
 ## 2026-11-07 — Follow rclone's SFTP host-key policy
 
 - Remove btClone's additional SFTP host-key requirement for connection tests,

@@ -341,6 +341,9 @@ def main() -> int:
         evidence["catalog_recovery_smoke_runs"] = smoke_catalog_recovery(
             directory, work
         )
+        from verify_ssh_host_key_package import verify as verify_ssh
+
+        evidence["ssh_host_key_smoke_evidence"] = str(verify_ssh(directory))
         from verify_config_package import verify
 
         config_evidence = verify(directory)

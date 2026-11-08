@@ -39,6 +39,16 @@ See [Testing](TESTING.md) for local verification procedures.
 
 ## Configuration, credentials and state
 
+- SSH host-key review retrieves one negotiated plain public key over a direct
+  connection using Paramiko 5.1.0. RSA, Ed25519 and ECDSA keys are supported;
+  external SSH, configured SOCKS/HTTP proxies and host-certificate/CA enrollment
+  are not. Configured proxies are rejected before contacting any host.
+  Independent fingerprint verification remains necessary. Saving explicitly
+  switches the underlying SFTP remote to that pin and leaves shared known-host
+  files untouched. Custom rclone algorithm restrictions may still reject the
+  negotiated key; use the connection test after saving. Read-only configurations
+  cannot save trust changes; active workloads must finish before publication.
+
 - Ordinary state accepts usable local absolute directories with existing/default
   permissions, including chosen directory junctions, without requiring NTFS or
   a particular owner/ACL. SQLite validation and database/log leaf-link checks

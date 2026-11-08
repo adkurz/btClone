@@ -136,9 +136,12 @@ def ftp(root: Path):
 
 
 @contextlib.contextmanager
-def sftp(root: Path, *, key_auth=False, contacted=None):
+def sftp(
+    root: Path, *, key_auth=False, contacted=None, host_keys=None, authenticated=None
+):
     logging.getLogger("paramiko.transport").setLevel(logging.CRITICAL)
-    host_key = paramiko.RSAKey.generate(2048)
+    host_keys = host_keys if host_keys is not None else [paramiko.RSAKey.generate(2048)]
+    host_key = host_keys[0]
     user_key = paramiko.RSAKey.generate(2048)
     key_path = root / "client-key.pem"
     user_key.write_private_key_file(str(key_path))
@@ -160,6 +163,8 @@ def sftp(root: Path, *, key_auth=False, contacted=None):
             return "publickey" if key_auth else "password"
 
         def check_auth_password(self, username, password):
+            if authenticated is not None:
+                authenticated.set()
             return (
                 paramiko.AUTH_SUCCESSFUL
                 if not key_auth and username == USER and password == PASSWORD
@@ -214,7 +219,7 @@ def sftp(root: Path, *, key_auth=False, contacted=None):
         transport = paramiko.Transport(client)
         transports.append(transport)
         try:
-            transport.add_server_key(host_key)
+            transport.add_server_key(host_keys[0])
             transport.set_subsystem_handler("sftp", paramiko.SFTPServer, Files)
             transport.start_server(server=Authentication())
             while transport.is_active() and not stopped.wait(0.02):

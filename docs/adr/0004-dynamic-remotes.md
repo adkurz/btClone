@@ -259,6 +259,41 @@ keep any rclone pinning writes in their disposable snapshot, never the live file
 Reject password commands and external SSH/server commands. FTP retains explicitly
 selected plain/TLS transport, with a separate UI acknowledgement. btClone does
 not manage a global trust store.
+
+### Explicit SSH host trust (2026-11-08)
+
+The Remotes menu/context menu and an SSH trust failure's result dialog expose
+native host-key review. Resolve only verified single-target wrapper lineages to
+their SFTP definition. A separate, bounded btClone helper uses the already pinned
+Paramiko 5.1.0 (now a runtime dependency) for an SSH handshake without login,
+agent access, private-key loading or backend credentials. Isolated source imports
+and the windowed package share this helper; its process tree, DNS, protocol work
+and public output have fixed limits. Raw protocol errors never enter the UI/log.
+
+Show endpoint, full public key, SHA256 fingerprint and available previous pin
+fingerprints in selectable native text. Require an unchecked consent checkbox;
+Cancel is the default. An unknown or changed key is never saved automatically.
+The user verifies the fingerprint independently. Approval expires after ten
+minutes and is bound to the config UUID, remote UUID and source revision.
+
+Save exactly the reviewed key through the existing deferred remote transaction,
+same-mode backup and guarded publication. Replace `host_keys` and remove
+`known_hosts_file` and `pin_host_key` for this SFTP definition. Explicitly disclose
+this switch before approval; never modify an externally shared known-hosts file.
+This also removes a prior `none` override and disables automatic first-use
+acceptance. Wrapper users share their underlying SFTP definition's new pin.
+External edits, source changes, missing credentials and active workloads retain
+the existing failure/recovery behavior. A subsequent server change still fails
+verification until another explicit review/save; the save itself is no login or
+listing success. Plaintext operation still never accesses the credential store
+or config-password helper.
+
+The direct probe negotiates one plain RSA, Ed25519 or ECDSA host key. It does not
+implement SSH proxy commands, external SSH or host-certificate/CA enrollment.
+Rclone remains the authority for subsequent authenticated operations and any
+custom algorithm restrictions. See [Paramiko Transport](https://docs.paramiko.org/en/stable/api/transport.html)
+and [rclone host-key validation](https://rclone.org/sftp/#host-key-validation).
+
 Known wrappers, unknown providers/virtual status and relationship fields block
 rename/delete conservatively. See ADR 0005 for dependency semantics, Crypt setup and browser authorization.
 

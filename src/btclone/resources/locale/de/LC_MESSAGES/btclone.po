@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 20:11+0100\n"
+"POT-Creation-Date: 2026-11-08 02:02+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:200 ui/controller.py:737 ui/transfer_form.py:372
+#: main.py:206 ui/controller.py:737 ui/transfer_form.py:372
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:203
+#: main.py:209
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:205 ui/config_location.py:90 ui/controller.py:740
+#: main.py:211 ui/config_location.py:90 ui/controller.py:740
 #: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:375
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -1011,7 +1011,7 @@ msgstr ""
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:373 ui/controller.py:396 ui/frame.py:151
+#: ui/controller.py:373 ui/controller.py:396 ui/frame.py:152
 msgid "Ready"
 msgstr "Bereit"
 
@@ -1207,11 +1207,11 @@ msgstr "rclone.e&xe auswählen..."
 msgid "Search &again"
 msgstr "Erneut s&uchen"
 
-#: ui/dependencies_dialog.py:42 ui/frame.py:100 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:42 ui/frame.py:101 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:49 ui/frame.py:177
+#: ui/dependencies_dialog.py:49 ui/frame.py:178
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1301,7 +1301,7 @@ msgstr "Übersicht"
 msgid "Activity"
 msgstr "Aktivitäten"
 
-#: ui/frame.py:36 ui/remote_controller.py:236
+#: ui/frame.py:36 ui/remote_controller.py:248
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1321,7 +1321,7 @@ msgstr "Übertragung &hinzufügen..."
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:53 ui/frame.py:71 ui/frame.py:99
+#: ui/frame.py:53 ui/frame.py:71 ui/frame.py:100
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -1353,7 +1353,7 @@ msgstr "Laufdetai&ls..."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:72 ui/frame.py:127
+#: ui/frame.py:72 ui/frame.py:128
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1422,106 +1422,110 @@ msgid "&Test..."
 msgstr "&Testen..."
 
 #: ui/frame.py:95
+msgid "Trust SSH &host key..."
+msgstr "SSH-&Hostschlüssel vertrauen..."
+
+#: ui/frame.py:96
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:96
+#: ui/frame.py:97
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:97
+#: ui/frame.py:98
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:98
+#: ui/frame.py:99
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:101
+#: ui/frame.py:102
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:106
+#: ui/frame.py:107
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:107
+#: ui/frame.py:108
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:108 ui/mount_actions.py:76
+#: ui/frame.py:109 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:109 ui/mount_actions.py:74
+#: ui/frame.py:110 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:110
+#: ui/frame.py:111
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:111
+#: ui/frame.py:112
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:112
+#: ui/frame.py:113
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:113 ui/frame.py:193
+#: ui/frame.py:114 ui/frame.py:194
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:118
+#: ui/frame.py:119
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:119
+#: ui/frame.py:120
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:123
+#: ui/frame.py:124
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:125
+#: ui/frame.py:126
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:126 ui/mount_form.py:63
+#: ui/frame.py:127 ui/mount_form.py:63
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:128
+#: ui/frame.py:129
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:129
+#: ui/frame.py:130
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:130
+#: ui/frame.py:131
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:131
+#: ui/frame.py:132
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:172 ui/frame.py:188
+#: ui/frame.py:173 ui/frame.py:189
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:176
+#: ui/frame.py:177
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:180
+#: ui/frame.py:181
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:221
+#: ui/frame.py:222
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -3845,7 +3849,7 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_controller.py:113
+#: ui/remote_controller.py:121
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -3856,7 +3860,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:121
+#: ui/remote_controller.py:129
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
@@ -3865,7 +3869,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:161
+#: ui/remote_controller.py:169
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -3874,15 +3878,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:163
+#: ui/remote_controller.py:171
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:173
+#: ui/remote_controller.py:181
 msgid "FTP transport"
 msgstr "FTP-Transport"
 
-#: ui/remote_controller.py:175
+#: ui/remote_controller.py:183
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
@@ -3892,11 +3896,11 @@ msgstr ""
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
 " dieser Verbindung fortfahren?"
 
-#: ui/remote_controller.py:190
+#: ui/remote_controller.py:199
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:191
+#: ui/remote_controller.py:200
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -3905,7 +3909,11 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:238
+#: ui/remote_controller.py:207
+msgid "Review SSH host key..."
+msgstr "SSH-Hostschlüssel prüfen..."
+
+#: ui/remote_controller.py:250
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -4345,6 +4353,90 @@ msgstr ""
 "rclone-Optionen und ist unabhängig vom Schutz der Konfigurationsdatei. "
 "Die Anmeldung im Browser kann abgebrochen werden; Tokens werden erst nach"
 " der Prüfung gespeichert."
+
+#: ui/remote_trust.py:23
+msgid "Trust SSH host key"
+msgstr "SSH-Hostschlüssel vertrauen"
+
+#: ui/remote_trust.py:28
+#, python-format
+msgid ""
+"Remote: %(remote)s\n"
+"Host: %(host)s\n"
+"Port: %(port)s\n"
+"Offered fingerprint: %(fingerprint)s\n"
+"Previously pinned fingerprints: %(previous)s"
+msgstr ""
+"Verbindung: %(remote)s\n"
+"Host: %(host)s\n"
+"Port: %(port)s\n"
+"Angebotener Fingerabdruck: %(fingerprint)s\n"
+"Bisher festgelegte Fingerabdrücke: %(previous)s"
+
+#: ui/remote_trust.py:34
+msgid "None available"
+msgstr "Keine verfügbar"
+
+#: ui/remote_trust.py:37
+msgid ""
+"Compare this fingerprint with the server operator's information through "
+"an independent trusted channel. A changed key may indicate an attack. "
+"Saving replaces this remote's previous host-key pins. Other connections "
+"using this remote also use the new pin."
+msgstr ""
+"Vergleichen Sie diesen Fingerabdruck über einen unabhängigen, "
+"vertrauenswürdigen Weg mit den Angaben des Serverbetreibers. Ein "
+"geänderter Schlüssel kann auf einen Angriff hinweisen. Beim Speichern "
+"werden die bisherigen Hostschlüssel-Pins dieser Verbindung ersetzt. "
+"Andere Verbindungen, die diese Verbindung verwenden, nutzen ebenfalls den"
+" neuen Pin."
+
+#: ui/remote_trust.py:41
+#, python-format
+msgid ""
+"Known hosts setting: %(path)s\n"
+"Saving switches this remote from this setting to the displayed key. The "
+"known hosts file itself is not changed."
+msgstr ""
+"Einstellung für bekannte Hosts: %(path)s\n"
+"Beim Speichern wird diese Verbindung von dieser Einstellung auf den "
+"angezeigten Schlüssel umgestellt. Die Datei mit bekannten Hosts selbst "
+"wird nicht geändert."
+
+#: ui/remote_trust.py:43
+msgid "Full public host key:"
+msgstr "Vollständiger öffentlicher Hostschlüssel:"
+
+#: ui/remote_trust.py:44
+msgid "SSH server identity"
+msgstr "SSH-Serveridentität"
+
+#: ui/remote_trust.py:51
+msgid "I have verified this key and want to trust it permanently."
+msgstr "Ich habe diesen Schlüssel geprüft und möchte ihm dauerhaft vertrauen."
+
+#: ui/remote_trust.py:55
+msgid "&Trust permanently"
+msgstr "Dauerhaft &vertrauen"
+
+#: ui/remote_trust.py:56
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ui/remote_trust.py:111
+msgid "SSH host key saved"
+msgstr "SSH-Hostschlüssel gespeichert"
+
+#: ui/remote_trust.py:113
+msgid ""
+"The verified key is now stored permanently in the active configuration. "
+"Automatic acceptance of new keys is disabled for this remote. Run the "
+"connection test again to check authentication and directory access."
+msgstr ""
+"Der geprüfte Schlüssel ist jetzt dauerhaft in der aktiven Konfiguration "
+"gespeichert. Neue Schlüssel werden für diese Verbindung nicht automatisch"
+" angenommen. Führen Sie den Verbindungstest erneut aus, um die Anmeldung "
+"und den Verzeichniszugriff zu prüfen."
 
 #: ui/remote_workflows.py:96
 msgid "Authorize remote again"
