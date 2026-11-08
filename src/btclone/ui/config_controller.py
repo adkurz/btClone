@@ -23,6 +23,7 @@ from btclone.ui.config_dialog import (
 )
 from btclone.ui.config_location import ConfigurationLocation
 from btclone.ui.config_operations import ConfigurationOperations
+from btclone.ui.config_work import ConfigurationWorkActions
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -41,12 +42,14 @@ class ConfigurationController:
         self.create_path: Path | None = None
         self.create_cwd: Path | None = None
         self.operations = ConfigurationOperations(self)
+        self.work_files = ConfigurationWorkActions(self)
         for key, handler in (
             ("source", self.operations.select_source),
             ("reload", self.reload),
             ("backups", self.operations.backup_actions.show),
             ("encryption", self.operations.encryption_menu),
             ("details", self.operations.review),
+            ("work_files", self.work_files.show),
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
         self.view.recovery.Bind(wx.EVT_BUTTON, self.operations.recover)
@@ -108,6 +111,7 @@ class ConfigurationController:
         self.view.buttons["source"].Enable(available)
         self.view.buttons["reload"].Enable(available)
         self.view.buttons["backups"].Enable(idle)
+        self.view.buttons["work_files"].Enable(idle)
         self.view.buttons["encryption"].Enable(idle)
         self.view.buttons["details"].Enable(idle and bool(self.view.details_text))
         self.view.recovery.Enable(available)

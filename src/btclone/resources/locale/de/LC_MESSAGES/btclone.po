@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 02:57+0100\n"
+"POT-Creation-Date: 2026-11-08 03:27+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -267,7 +267,9 @@ msgstr "Keine aufbewahrten Manager-Sicherungen verfügbar."
 
 #: ui/config_backup_actions.py:80
 msgid "The newest 100 backups are kept. Older backups are deleted automatically."
-msgstr "Die neuesten 100 Sicherungen werden aufbewahrt. Ältere Sicherungen werden automatisch gelöscht."
+msgstr ""
+"Die neuesten 100 Sicherungen werden aufbewahrt. Ältere Sicherungen werden"
+" automatisch gelöscht."
 
 #: ui/config_backup_actions.py:88
 msgid "&Restore selected backup..."
@@ -375,11 +377,11 @@ msgstr ""
 "bestätigen Sie, dass Sie deren Wiederherstellungspasswort aufbewahrt "
 "haben."
 
-#: ui/config_controller.py:123 ui/config_controller.py:210
+#: ui/config_controller.py:127 ui/config_controller.py:214
 msgid "Approved location inputs (unset variables are absent):"
 msgstr "Bestätigte Standortvariablen (nicht gesetzte Variablen fehlen):"
 
-#: ui/config_controller.py:131 ui/config_controller.py:257
+#: ui/config_controller.py:135 ui/config_controller.py:261
 msgid ""
 "The selected rclone has no verified protection-change commands. Only "
 "unchanged protection is available; select a compatible executable for "
@@ -389,11 +391,11 @@ msgstr ""
 " Nur unveränderter Schutz ist verfügbar; wählen Sie für eine Umwandlung "
 "eine kompatible Programmdatei."
 
-#: ui/config_controller.py:166 ui/config_controller.py:302
+#: ui/config_controller.py:170 ui/config_controller.py:306
 msgid "Create configuration"
 msgstr "Konfiguration erstellen"
 
-#: ui/config_controller.py:168
+#: ui/config_controller.py:172
 #, python-format
 msgid ""
 "No file exists at %(path)s. Create a new configuration there? A "
@@ -403,15 +405,15 @@ msgstr ""
 "erstellen? Eine zuvor verwendete, nun fehlende Datei muss stattdessen "
 "wiederhergestellt werden."
 
-#: ui/config_controller.py:182
+#: ui/config_controller.py:186
 msgid "Configuration files (*.conf)|*.conf|All files (*.*)|*.*"
 msgstr "Konfigurationsdateien (*.conf)|*.conf|Alle Dateien (*.*)|*.*"
 
-#: ui/config_controller.py:191
+#: ui/config_controller.py:195
 msgid "Choose existing configuration"
 msgstr "Vorhandene Konfiguration auswählen"
 
-#: ui/config_controller.py:201
+#: ui/config_controller.py:205
 #, python-format
 msgid ""
 "Use %(source)s at %(path)s in place? Opening preserves its bytes and "
@@ -425,7 +427,7 @@ msgstr ""
 "verwenden %(cwd)s. Beim Quellenwechsel bleiben frühere Identitäten, "
 "Sicherungen und Passwörter erhalten."
 
-#: ui/config_controller.py:216
+#: ui/config_controller.py:220
 msgid ""
 "This unencrypted file can expose backend passwords, tokens and crypt "
 "keys. Accept this protection mode explicitly; no unlock credential will "
@@ -435,7 +437,7 @@ msgstr ""
 "Schlüssel offenlegen. Bestätigen Sie diesen Schutzmodus ausdrücklich; es "
 "wird kein Entsperrkennwort gespeichert."
 
-#: ui/config_controller.py:220
+#: ui/config_controller.py:224
 msgid ""
 "Its existing password is preserved. Register it in Windows Credential "
 "Manager only with your consent; keep a recovery password separately."
@@ -444,15 +446,15 @@ msgstr ""
 " in der Windows-Anmeldeinformationsverwaltung registriert; bewahren Sie "
 "ein Wiederherstellungspasswort separat auf."
 
-#: ui/config_controller.py:222
+#: ui/config_controller.py:226
 msgid "Use this configuration"
 msgstr "Diese Konfiguration verwenden"
 
-#: ui/config_controller.py:255 ui/config_controller.py:265
+#: ui/config_controller.py:259 ui/config_controller.py:269
 msgid "Configuration protection"
 msgstr "Konfigurationsschutz"
 
-#: ui/config_controller.py:263
+#: ui/config_controller.py:267
 msgid ""
 "Choose the destination protection. Existing imports and exports keep "
 "their mode by default."
@@ -460,37 +462,37 @@ msgstr ""
 "Wählen Sie den Schutzmodus des Ziels. Import und Export behalten "
 "standardmäßig den vorhandenen Modus."
 
-#: ui/config_controller.py:267
+#: ui/config_controller.py:271
 msgid "Encrypted (recommended)"
 msgstr "Verschlüsselt (empfohlen)"
 
-#: ui/config_controller.py:269 ui/config_dialog.py:28
+#: ui/config_controller.py:273 ui/config_dialog.py:28
 msgid "Unencrypted"
 msgstr "Unverschlüsselt"
 
-#: ui/config_controller.py:300
+#: ui/config_controller.py:304
 msgid "Choose where to create a new file. Existing files are never overwritten."
 msgstr ""
 "Wählen Sie den Speicherort für eine neue Datei. Vorhandene Dateien werden"
 " nicht überschrieben."
 
-#: ui/config_controller.py:303 ui/config_dialog.py:22
+#: ui/config_controller.py:307 ui/config_dialog.py:22
 msgid "Private configuration"
 msgstr "Private Konfiguration"
 
-#: ui/config_controller.py:303 ui/config_dialog.py:21
+#: ui/config_controller.py:307 ui/config_dialog.py:21
 msgid "Selected file"
 msgstr "Ausgewählte Datei"
 
-#: ui/config_controller.py:311
+#: ui/config_controller.py:315
 msgid "Create configuration file"
 msgstr "Konfigurationsdatei erstellen"
 
-#: ui/config_controller.py:341
+#: ui/config_controller.py:345
 msgid "Unencrypted sensitive file"
 msgstr "Unverschlüsselte vertrauliche Datei"
 
-#: ui/config_controller.py:343
+#: ui/config_controller.py:347
 msgid ""
 "The destination will contain backend secrets without configuration "
 "encryption. Restrictive permissions limit access but do not encrypt it. "
@@ -501,11 +503,11 @@ msgstr ""
 "Datei jedoch nicht. Frühere Klartextkopien und Sicherungen bleiben "
 "vertraulich. Fortfahren?"
 
-#: ui/config_controller.py:348 ui/config_controller.py:363
+#: ui/config_controller.py:352 ui/config_controller.py:367
 msgid "Import a private copy"
 msgstr "Private Kopie importieren"
 
-#: ui/config_controller.py:365
+#: ui/config_controller.py:369
 #, python-format
 msgid ""
 "Copy %(path)s into an independent private configuration? The original "
@@ -515,19 +517,19 @@ msgstr ""
 "bleibt unverändert; relative Verweise behalten das Arbeitsverzeichnis der"
 " Quelle."
 
-#: ui/config_controller.py:414
+#: ui/config_controller.py:418
 #, python-format
 msgid "Replace the entire contents of %(path)s with the selected configuration?"
 msgstr ""
 "Den gesamten Inhalt von %(path)s durch die ausgewählte Konfiguration "
 "ersetzen?"
 
-#: ui/config_controller.py:417
+#: ui/config_controller.py:421
 #, python-format
 msgid "Change %(path)s?"
 msgstr "%(path)s ändern?"
 
-#: ui/config_controller.py:422
+#: ui/config_controller.py:426
 msgid ""
 "Stop all independent editors and rclone token writers until completion. "
 "The manager will preserve the current file if available and reject "
@@ -541,7 +543,7 @@ msgstr ""
 "Bewahren Sie die benötigten Wiederherstellungspasswörter auf. Bestätigen "
 "Sie, dass währenddessen kein anderes Programm die Datei ändert."
 
-#: ui/config_controller.py:426
+#: ui/config_controller.py:430
 msgid ""
 "Enabling encryption does not encrypt earlier plaintext copies or backups."
 " Deletion cannot guarantee secure erasure."
@@ -623,7 +625,7 @@ msgstr ""
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:88 ui/config_dialog.py:180
+#: ui/config_dialog.py:88 ui/config_dialog.py:183
 msgid "No active configuration"
 msgstr "Keine aktive Konfiguration"
 
@@ -639,7 +641,7 @@ msgstr "Pfad kop&ieren"
 msgid "Open f&older"
 msgstr "Ordner ö&ffnen"
 
-#: ui/config_dialog.py:106 ui/config_dialog.py:168
+#: ui/config_dialog.py:106 ui/config_dialog.py:171
 msgid "Set &up configuration..."
 msgstr "&Konfiguration einrichten..."
 
@@ -655,44 +657,48 @@ msgstr "Sicher&ungen..."
 msgid "&Encryption..."
 msgstr "&Verschlüsselung..."
 
-#: ui/config_dialog.py:111
+#: ui/config_dialog.py:112
 msgid "Technical &details..."
 msgstr "Technische D&etails..."
 
-#: ui/config_dialog.py:128 ui/dependencies_dialog.py:49
+#: ui/config_dialog.py:113
+msgid "&Work files..."
+msgstr "&Arbeitsdateien..."
+
+#: ui/config_dialog.py:131 ui/config_work.py:73 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr "&Schließen"
 
-#: ui/config_dialog.py:168
+#: ui/config_dialog.py:171
 msgid "Change &file..."
 msgstr "&Datei wechseln..."
 
-#: ui/config_dialog.py:173
+#: ui/config_dialog.py:176
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr "Quelle: %(source)s   Schutz: %(mode)s"
 
-#: ui/config_dialog.py:183
+#: ui/config_dialog.py:186
 msgid "Check &interrupted change..."
 msgstr "Unterbrochene Änderung &prüfen..."
 
-#: ui/config_dialog.py:185
+#: ui/config_dialog.py:188
 msgid "Use &found file..."
 msgstr "Gefundene Datei &übernehmen..."
 
-#: ui/config_dialog.py:187
+#: ui/config_dialog.py:190
 msgid "Save existing &password..."
 msgstr "Vorhandenes Passwor&t hinterlegen..."
 
-#: ui/config_dialog.py:189
+#: ui/config_dialog.py:192
 msgid "Review changed &file..."
 msgstr "Geänderte Datei p&rüfen..."
 
-#: ui/config_dialog.py:191
+#: ui/config_dialog.py:194
 msgid "Restore from &backup..."
 msgstr "Aus Sicherung &wiederherstellen..."
 
-#: ui/config_dialog.py:199
+#: ui/config_dialog.py:202
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -705,7 +711,7 @@ msgstr ""
 "Arbeitsverzeichnis: %(cwd)s\n"
 "Konfigurations-ID: %(identity)s"
 
-#: ui/config_dialog.py:208
+#: ui/config_dialog.py:211
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
@@ -713,7 +719,7 @@ msgstr ""
 "Dateischreibzugriff geprüft; Ersetzung und unabhängige Token-Schreiber "
 "erfordern weiterhin ein Zeitfenster ohne andere Schreibzugriffe."
 
-#: ui/config_dialog.py:212
+#: ui/config_dialog.py:215
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
@@ -721,11 +727,11 @@ msgstr ""
 "Datei schreibgeschützt oder belegt. Prüfung ist möglich; Schreibzugriffe "
 "erfordern korrigierte Berechtigungen oder beendete Schreiber."
 
-#: ui/config_dialog.py:216
+#: ui/config_dialog.py:219
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr "Eingeschränkte Berechtigungen für aktuellen Benutzer und SYSTEM geprüft."
 
-#: ui/config_dialog.py:219
+#: ui/config_dialog.py:222
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
@@ -733,53 +739,53 @@ msgstr ""
 "Andere Benutzer können möglicherweise auf diese Datei zugreifen. Ihre "
 "bestehenden Berechtigungen wurden nicht geändert."
 
-#: ui/config_dialog.py:223
+#: ui/config_dialog.py:226
 #, python-format
 msgid "File found: %(path)s"
 msgstr "Gefundene Datei: %(path)s"
 
-#: ui/config_dialog.py:225
+#: ui/config_dialog.py:228
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:249
+#: ui/config_dialog.py:252
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:251
+#: ui/config_dialog.py:254
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:256
+#: ui/config_dialog.py:259
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:265
+#: ui/config_dialog.py:268
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:271
+#: ui/config_dialog.py:274
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:294
+#: ui/config_dialog.py:297
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:295
+#: ui/config_dialog.py:298
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:321
+#: ui/config_dialog.py:324
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:328
+#: ui/config_dialog.py:331
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -787,7 +793,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:333
+#: ui/config_dialog.py:336
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -1010,6 +1016,112 @@ msgstr ""
 " Abgleich wiederholt keinen Schreibvorgang und stellt keine veralteten "
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
+
+#: ui/config_work.py:39
+msgid "Configuration work files"
+msgstr "Arbeitsdateien der Konfiguration"
+
+#: ui/config_work.py:46
+msgid ""
+"Review temporary files left by configuration operations. Only unused "
+"files with verified provenance can be removed. Active files, recovery "
+"candidates and unknown files are preserved. Lists up to 1,000 entries; "
+"refresh after removal to review more. Removal does not guarantee secure "
+"erasure."
+msgstr ""
+"Prüfen Sie temporäre Dateien aus Konfigurationsvorgängen. Nur unbenutzte "
+"Dateien mit bestätigter Herkunft können entfernt werden. Aktive Dateien, "
+"Wiederherstellungskandidaten und unbekannte Dateien bleiben erhalten. Bis"
+" zu 1.000 Einträge werden angezeigt; aktualisieren Sie nach dem "
+"Entfernen, um weitere zu prüfen. Das Entfernen gewährleistet keine "
+"sichere Löschung."
+
+#: ui/config_work.py:52
+msgid "Work f&iles"
+msgstr "Arbeits&dateien"
+
+#: ui/config_work.py:64
+msgid "Selected file &details"
+msgstr "De&tails zur ausgewählten Datei"
+
+#: ui/config_work.py:71
+msgid "&Remove selected file..."
+msgstr "Ausgewählte Datei &entfernen..."
+
+#: ui/config_work.py:72
+msgid "Re&fresh"
+msgstr "A&ktualisieren"
+
+#: ui/config_work.py:87
+msgid "No configuration work files are listed."
+msgstr "Keine Arbeitsdateien der Konfiguration aufgelistet."
+
+#: ui/config_work.py:113
+msgid "Remove configuration work file"
+msgstr "Arbeitsdatei der Konfiguration entfernen"
+
+#: ui/config_work.py:115
+#, python-format
+msgid ""
+"Remove only the reviewed work file %(path)s and its empty operation "
+"folder? The file will be checked again. Configurations, backups and "
+"required recovery files are preserved."
+msgstr ""
+"Nur die geprüfte Arbeitsdatei %(path)s und ihren leeren Vorgangsordner "
+"entfernen? Die Datei wird erneut geprüft. Konfigurationen, Sicherungen "
+"und benötigte Wiederherstellungsdateien bleiben erhalten."
+
+#: ui/config_work.py:129
+msgid "Local rclone authentication"
+msgstr "Lokale rclone-Authentifizierung"
+
+#: ui/config_work.py:130
+msgid "New configuration seed"
+msgstr "Ausgangsdatei für eine neue Konfiguration"
+
+#: ui/config_work.py:131
+msgid "Remote editor draft"
+msgstr "Entwurf aus dem Verbindungseditor"
+
+#: ui/config_work.py:132
+msgid "Connection test copy"
+msgstr "Kopie für einen Verbindungstest"
+
+#: ui/config_work.py:133
+msgid "Configuration transaction candidate"
+msgstr "Kandidat einer Konfigurationstransaktion"
+
+#: ui/config_work.py:134
+msgid "Unknown file or folder"
+msgstr "Unbekannte Datei oder unbekannter Ordner"
+
+#: ui/config_work.py:137
+msgid "Unused; eligible for removal"
+msgstr "Unbenutzt; kann entfernt werden"
+
+#: ui/config_work.py:138
+msgid "Active or locked; preserved"
+msgstr "Aktiv oder gesperrt; bleibt erhalten"
+
+#: ui/config_work.py:139
+msgid "Referenced by configuration or recovery; preserved"
+msgstr "Für Konfiguration oder Wiederherstellung referenziert; bleibt erhalten"
+
+#: ui/config_work.py:140
+msgid "Unverified provenance or contents; preserved"
+msgstr "Herkunft oder Inhalt nicht bestätigt; bleibt erhalten"
+
+#: ui/config_work.py:145
+msgid "File already absent"
+msgstr "Datei bereits nicht mehr vorhanden"
+
+#: ui/config_work.py:148
+msgid "Referenced by a completed transaction"
+msgstr "Von einer abgeschlossenen Transaktion referenziert"
+
+#: ui/config_work.py:150
+msgid "No completed transaction reference"
+msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
 #: ui/controller.py:236 ui/desktop.py:251
 msgid "Working..."

@@ -81,7 +81,11 @@ def held_file(path: Path) -> Generator[None]:
 
 
 def dispose_leaf(
-    path: Path, *, directory: bool = False, expected_sha256: str | None = None
+    path: Path,
+    *,
+    directory: bool = False,
+    expected_sha256: str | None = None,
+    expected_file_info: str | None = None,
 ) -> None:
     """Delete only the opened leaf, retaining ancestor/target handles throughout.
 
@@ -103,7 +107,8 @@ def dispose_leaf(
                 None,
             )
             try:
-                attributes = win32file.GetFileInformationByHandle(handle)[0]
+                info = win32file.GetFileInformationByHandle(handle)
+                attributes = info[0]
                 is_directory = bool(attributes & win32con.FILE_ATTRIBUTE_DIRECTORY)
                 if (
                     attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
@@ -112,6 +117,12 @@ def dispose_leaf(
                     raise OperationError(Issue.CLEANUP)
                 if not directory and os.stat(path).st_nlink != 1:
                     raise OperationError(Issue.CLEANUP)
+                if (
+                    expected_file_info is not None
+                    and repr(tuple(info[i] for i in (0, 1, 3, 4, 5, 6, 7, 8, 9)))
+                    != expected_file_info
+                ):
+                    raise OperationError(Issue.CONFIG_CONFLICT)
                 if expected_sha256:
                     size = win32file.GetFileSize(handle)
                     if directory or size > 16 * 1024 * 1024:

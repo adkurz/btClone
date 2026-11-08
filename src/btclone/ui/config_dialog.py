@@ -108,7 +108,10 @@ class ConfigurationDialog(wx.Dialog):
                 ("backups", _("&Backups...")),
                 ("encryption", _("&Encryption...")),
             ),
-            (("details", _("Technical &details...")),),
+            (
+                ("details", _("Technical &details...")),
+                ("work_files", _("&Work files...")),
+            ),
         ):
             controls = wx.BoxSizer(wx.HORIZONTAL)
             for key, caption in row:

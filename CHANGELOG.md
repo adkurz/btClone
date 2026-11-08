@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-08 — Review and safely remove configuration work files
+
+- Add Configuration > Work files with purpose, modification time, selectable
+  path, active/recovery status and completed-transaction references. Provide
+  explicit single-file removal and refresh using native controls, safe default
+  and focus restoration, with complete English/German text.
+- Track runtime authentication/creation files, remote drafts, connection-test
+  copies and transaction candidates through restricted nonsecret receipts and
+  native lifetime locks. Recheck provenance, file identity/hash, binding/backup
+  and pending references before held-handle deletion. Preserve legacy/unknown
+  entries, changed copies, links and unexpected children; never delete recursively.
+- Remove receipts after normal cleanup and empty owned transaction folders after
+  successful commits. Retain evidence after failures/crashes; review at most
+  1,000 entries per listing and refresh after removal to expose further entries.
+  No credential access, config-value display, source mutation or migration is
+  required by maintenance.
+- Verification: locked quick checks passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation and Bandit; 2,686 fast
+  tests passed and five known junction cases skipped with Windows error 448.
+  The final 65 focused cases passed, including process crashes, all six real
+  source/protection pairs and native consent/cancellation/stale-review/focus
+  checks. The broader earlier selection passed 157 cases with one privileged
+  symlink skip. These selections overlap. Evidence:
+  `target/checks/ea2b9ed803444a0789de3f07977ec3f6/` and
+  `target/checks/work-files-focused-4/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Rotate configuration backups and closed transactions automatically
 
 - Keep the newest 100 eligible manager backups and 1,000 closed configuration

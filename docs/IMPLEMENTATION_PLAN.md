@@ -284,6 +284,12 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). The focused 2026-10-17 UI refinement removes the repetitive Notes column; see [layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
 - **Configuration setup at startup:** on a visible interactive launch, once the selected rclone is ready and the configuration check confirms there is no active binding, continue from Installations to Configuration. Offer the existing native source actions and leave the choice explicit. Prompt once per launch and allow dismissal. A saved binding with a missing or locked file remains a recovery case.
+- **Configuration work files:** provide an explicit native review from Configuration,
+  with purpose, modification time, path, active/recovery state and completed-journal
+  reference. Remove only one confirmed, unused application-owned work file and its
+  empty operation folder after fresh provenance, identity, hash and reference
+  checks. Preserve unknown/legacy entries, live owners, backups, bindings and
+  pending recovery. No recursive deletion, automatic cleanup or secret display.
 - **Configuration recovery from the main window:** show the current file state
   in Remotes independently of connection test results. When Remotes or Transfer
   profiles lack a usable configuration, offer a native action to open Configuration

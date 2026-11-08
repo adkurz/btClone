@@ -138,6 +138,33 @@ one second while verifying the exact bytes. Other errors preserve evidence.
 
 ## Live writes and recovery
 
+### Explicit work-file maintenance — 2026-11-08
+
+Configuration > Work files reviews runtime authentication/creation files,
+remote-editor drafts, connection-test copies and transaction candidates on the
+existing worker. New artifacts receive private, nonsecret receipts in
+`config-work`: an exact relative generated path, purpose, bounded content hash
+and Windows file observation. A live owner holds a receipt handle denying
+deletion, including across remote-editor questions. A root-scoped named lease
+serializes receipt registration/release and maintenance across processes. Native
+handles release on process exit; startup does not replay or delete artifacts.
+
+Normal cleanup removes receipts along with their files. Failed cleanup retains
+the receipt; releasing a completed owner records its final observation, including
+rclone token changes. A crash before that observation is recorded leaves changed
+copies unverified and preserved. Receipt updates are recoverable evidence rather
+than an atomicity claim; damaged receipts never authorize deletion.
+
+Explicit single-file removal rechecks the receipt lock, exact generated layout,
+full file identity/observation and hash immediately before held-handle deletion.
+Active/inactive binding paths and resolved targets, backup paths/source bindings
+and every pending candidate/binding remain protected. Closed history is displayed
+as context, not removed. Unknown children and links remain untouched. No recursive
+deletion, credential lookup, source mutation or database migration is introduced.
+The inventory and receipt count are bounded to 1,000; exhausted receipt capacity
+requires this explicit maintenance. Legacy files without receipts remain visible
+but cannot be removed through this workflow.
+
 Create/import/export/save/restore and protection changes use restricted candidates,
 mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
 encryption-set/remove and authenticated config APIs preserve every loaded field;

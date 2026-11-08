@@ -239,6 +239,9 @@ edits make them stale. Activity records failed results as failed checks.
 Completed snapshot tests remove only their held owned file and empty directory.
 Unknown children are preserved; 100 retained snapshot directories block new tests
 for explicit cleanup review. There is no recursive cleanup or automatic pruning.
+Configuration > Work files now supplies that explicit review for new artifacts
+with private provenance receipts. Live editor/test owners and pending recovery
+stay protected; unknown or legacy entries without verifiable receipts stay intact.
 Windows can retain a delete-pending snapshot entry until its last reader closes.
 Empty-directory removal retries only `ERROR_DIR_NOT_EMPTY` for at most one second
 while retaining the same verified directory handle. Other native errors fail

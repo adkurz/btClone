@@ -20,6 +20,7 @@ import httpx
 import pywintypes
 import win32pipe
 
+from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import safe_backend
@@ -29,6 +30,7 @@ from btclone.infrastructure.config_environment import (
 )
 from btclone.infrastructure.config_files import LIMIT, digest, write_private
 from btclone.infrastructure.config_runtime import verified_executable
+from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
@@ -67,6 +69,10 @@ class ConfigController:
         )
         auth_bytes = b"manager:{SHA}" + hashed + b"\n"
         write_private(auth, auth_bytes)
+        with tracked(self.directory.parent, auth, WorkKind.AUTH):
+            yield from self._running(auth, auth_bytes)
+
+    def _running(self, auth: Path, auth_bytes: bytes) -> Generator[ConfigController]:
         try:
             with verified_executable(self.context, self.cancel) as executable:
                 self.process = subprocess.Popen(  # noqa: S603 -- held validated executable
@@ -124,20 +130,24 @@ class ConfigController:
             # TerminateJobObject/job close is asynchronous. The process wait can
             # finish just before Windows releases the htpasswd file's last I/O
             # reference. Retry only native sharing violations, with exact bytes.
-            deadline = time.monotonic() + 1
-            while True:
-                try:
-                    dispose_leaf(auth, expected_sha256=digest(auth_bytes))
-                    break
-                except OperationError as exc:
-                    cause = exc.__cause__
-                    if (
-                        not isinstance(cause, pywintypes.error)
-                        or cause.winerror not in {32, 33}
-                        or time.monotonic() >= deadline
-                    ):
-                        raise
-                    time.sleep(0.02)
+            self._dispose_auth(auth, auth_bytes)
+
+    @staticmethod
+    def _dispose_auth(auth: Path, auth_bytes: bytes) -> None:
+        deadline = time.monotonic() + 1
+        while True:
+            try:
+                dispose_leaf(auth, expected_sha256=digest(auth_bytes))
+                break
+            except OperationError as exc:
+                cause = exc.__cause__
+                if (
+                    not isinstance(cause, pywintypes.error)
+                    or cause.winerror not in {32, 33}
+                    or time.monotonic() >= deadline
+                ):
+                    raise
+                time.sleep(0.02)
 
     def _ready(self) -> None:
         process = self.process

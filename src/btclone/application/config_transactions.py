@@ -8,6 +8,7 @@ from uuid import uuid4
 from btclone.application.config_commit import ConfigCommit
 from btclone.application.config_serialization import serialized
 from btclone.application.configurations import ConfigBindingService
+from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
     ConfigBackup,
     ConfigBinding,
@@ -28,6 +29,7 @@ from btclone.infrastructure.config_files import (
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.config_work import register, release
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 
@@ -163,6 +165,7 @@ class ConfigTransactions:
         prepare_private_directory(stage_root)
         seed = stage_root / f"empty-{uuid4()}.conf"
         write_private(seed, b"")
+        register(self.repository.directory, seed, WorkKind.SEED)
         binding = ConfigBinding(
             str(uuid4()),
             source,
@@ -187,7 +190,10 @@ class ConfigTransactions:
             self.repository.update(pending)
             return self.commit.commit(pending, definitions)
         finally:
-            dispose_leaf(seed)
+            try:
+                dispose_leaf(seed)
+            finally:
+                release(self.repository.directory, seed)
 
     @serialized
     def export(

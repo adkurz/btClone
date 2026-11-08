@@ -117,7 +117,7 @@ def test_launch_and_auth_cleanup_failure_preserve_exact_owned_evidence(
         .binding
     )
     target = rc.ConfigController(
-        service.context(binding), root / "runtime", service.cancel
+        service.context(binding), root / "config-runtime", service.cancel
     )
     real_dispose = rc.dispose_leaf
     attempts = []
@@ -147,4 +147,4 @@ def test_launch_and_auth_cleanup_failure_preserve_exact_owned_evidence(
     assert failure.value.issue == (Issue.CLEANUP if fault == "cleanup" else Issue.RC)
     assert target.password == ""
     assert len(attempts) == (2 if fault == "sharing" else 1)
-    assert bool(list((root / "runtime").glob("*.auth"))) == (fault == "cleanup")
+    assert bool(list((root / "config-runtime").glob("*.auth"))) == (fault == "cleanup")

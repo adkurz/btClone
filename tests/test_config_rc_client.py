@@ -94,6 +94,7 @@ def lifetime(monkeypatch, tmp_path):
 
     monkeypatch.setattr(rc, "prepare_private_directory", lambda *args: None)
     monkeypatch.setattr(rc, "write_private", lambda *args: None)
+    monkeypatch.setattr(rc, "tracked", lambda *args: nullcontext())
     monkeypatch.setattr(rc, "dispose_leaf", dispose)
     monkeypatch.setattr(
         rc, "verified_executable", lambda *args: nullcontext(tmp_path / "rclone.exe")
@@ -262,7 +263,7 @@ def test_real_controller_owns_one_client_and_releases_it(
 
     monkeypatch.setattr(rc.httpx, "Client", client)
     target = rc.ConfigController(
-        service.context(binding), root / "runtime", service.cancel
+        service.context(binding), root / "config-runtime", service.cancel
     )
     with target.running():
         for _ in range(4):
@@ -271,4 +272,4 @@ def test_real_controller_owns_one_client_and_releases_it(
         assert not clients[0].is_closed
     assert clients[0].is_closed and target._client is None
     assert target.password == target.url == ""
-    assert not list((root / "runtime").glob("*.auth"))
+    assert not list((root / "config-runtime").glob("*.auth"))

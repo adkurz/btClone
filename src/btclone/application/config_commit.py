@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
+from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
     ConfigBinding,
     ConfigProtectionMode,
@@ -29,6 +30,7 @@ from btclone.infrastructure.config_files import (
 )
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.config_work import register, release
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 
@@ -129,6 +131,7 @@ class ConfigCommit:
             action,
         )
         self.repository.begin(pending)
+        register(self.repository.directory, path, WorkKind.TRANSACTION)
         try:
             if new:
                 self.repository.retain_reference(new)
@@ -182,6 +185,8 @@ class ConfigCommit:
             # No live write has happened. Explicit reconciliation safely retires
             # this attempt while retaining its exact paths/password generations.
             raise
+        finally:
+            release(self.repository.directory, path)
 
     def prepare_remote(
         self, source: SourceSnapshot
@@ -204,6 +209,7 @@ class ConfigCommit:
         path = stage / "candidate.conf"
         try:
             write_private(path, data)
+            register(self.repository.directory, path, WorkKind.DRAFT)
             observation = observe(path)
             candidate = replace(binding, path=str(path), observation=observation)
             if (
@@ -224,9 +230,17 @@ class ConfigCommit:
         pending = self.repository.pending()
         if pending is None or pending.candidate != draft.candidate:
             self._remove_remote_stage(Path(draft.candidate))
+        else:
+            release(self.repository.directory, Path(draft.candidate))
+
+    def _remove_remote_stage(self, path: Path) -> None:
+        try:
+            self._dispose_remote_stage(path)
+        finally:
+            release(self.repository.directory, path)
 
     @staticmethod
-    def _remove_remote_stage(path: Path) -> None:
+    def _dispose_remote_stage(path: Path) -> None:
         try:
             path.parent.lstat()
         except FileNotFoundError:
@@ -282,9 +296,18 @@ class ConfigCommit:
             self.repository.save(binding, pending.before, clear_pending=True)
         # Cleanup only the exact application-owned candidate after durable commit.
         candidate = Path(pending.candidate)
-        dispose_leaf(candidate, expected_sha256=pending.candidate_hash)
-        if remote_draft:
-            dispose_leaf(candidate.parent, directory=True)
+        try:
+            dispose_leaf(candidate, expected_sha256=pending.candidate_hash)
+            if (
+                remote_draft
+                or candidate.parent
+                == self.repository.directory
+                / "config-transactions"
+                / pending.operation_id
+            ):
+                dispose_leaf(candidate.parent, directory=True)
+        finally:
+            release(self.repository.directory, candidate)
         if (
             binding.source == ConfigSourceMode.RCLONE_DEFAULT
             and pending.action != "export"

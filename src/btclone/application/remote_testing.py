@@ -9,6 +9,7 @@ from uuid import uuid4
 from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
+from btclone.domain.config_work import WorkKind
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
@@ -18,6 +19,7 @@ from btclone.infrastructure.config_files import (
     read,
     write_private,
 )
+from btclone.infrastructure.config_work import register, release
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.remote_connection import ConnectionFailure
@@ -60,6 +62,7 @@ def test_connection(
     candidate = directory / "test.conf"
     try:
         write_private(candidate, data)
+        register(service.repository.directory, candidate, WorkKind.TEST)
         context = replace(binding, path=str(candidate), observation=observe(candidate))
         with service.controller(context).running() as rc:
             result = rc.call(
@@ -86,9 +89,12 @@ def test_connection(
             raise
         state = ConnectionState.NETWORK
     finally:
-        if candidate.exists():
-            dispose_leaf(candidate)
-        dispose_leaf(directory, directory=True)
+        try:
+            if candidate.exists():
+                dispose_leaf(candidate)
+            dispose_leaf(directory, directory=True)
+        finally:
+            release(service.repository.directory, candidate)
     if observe(Path(binding.path)) != binding.observation:
         raise OperationError(Issue.CONFIG_CONFLICT)
     return ConnectionResult(remote, state, datetime.now(UTC).isoformat())

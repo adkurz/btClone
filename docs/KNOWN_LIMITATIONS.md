@@ -99,6 +99,14 @@ See [Testing](TESTING.md) for local verification procedures.
   updates. A successful listing proves neither mount readiness nor write
   authority. At most 100 retained crash-snapshot directories are allowed before
   explicit cleanup review is required.
+- Configuration > Work files offers explicit removal of unused runtime files,
+  editor drafts, test copies and transaction candidates with verified private
+  receipts. Inventory/receipt storage is bounded to 1,000 entries. Legacy files
+  without receipts, damaged receipts, links, unexpected children and changed
+  files are preserved. A crash after rclone replaces a copy but before its final
+  observation is recorded can therefore leave an unverified copy requiring
+  investigation. Active owners and configuration/backup/pending references
+  always block removal. No automatic cleanup or secure erasure is promised.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
   conservatively block affected destructive actions and connection tests.
   Rclone owns backend option semantics and may reject stored values only when
