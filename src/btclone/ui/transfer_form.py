@@ -223,7 +223,8 @@ class TransferForm(wx.Dialog):
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(body, 1, wx.EXPAND)
         caption = _("Save status")
-        outer.Add(wx.StaticText(self, label=caption), 0, wx.LEFT | wx.TOP, 10)
+        self.save_status_label = wx.StaticText(self, label=caption)
+        outer.Add(self.save_status_label, 0, wx.LEFT | wx.TOP, 10)
         self.save_status = wx.TextCtrl(
             self,
             value=_("Ready"),
@@ -232,6 +233,8 @@ class TransferForm(wx.Dialog):
         )
         self.save_status.SetName(caption)
         outer.Add(self.save_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        self.save_status_label.Hide()
+        self.save_status.Hide()
         outer.Add(
             self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 10
         )
@@ -410,6 +413,9 @@ class TransferForm(wx.Dialog):
             if pending
             else self._("Ready")
         )
+        self.save_status_label.Show(pending)
+        self.save_status.Show(pending)
+        self.Layout()
         if pending:
             # Move focus out of the controls being disabled, to reviewable text
             # rather than the otherwise unhelpful ScrolledPanel container.
@@ -438,11 +444,6 @@ class TransferForm(wx.Dialog):
     def save_failed(self) -> None:
         """Keep all controls and the draft identity for correction or cancellation."""
         self.set_pending(False)
-        self.save_status.ChangeValue(
-            self._(
-                "Saving failed. Review the error details, then correct the profile or cancel."
-            )
-        )
         self.fields["name"].SetFocus()
 
     def cancel(self, event: wx.CommandEvent) -> None:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 17:14+0100\n"
+"POT-Creation-Date: 2026-11-08 17:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:206 ui/controller.py:827 ui/transfer_form.py:382
+#: main.py:206 ui/controller.py:827 ui/transfer_form.py:385
 msgid "Error"
 msgstr ""
 
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:211 ui/config_location.py:90 ui/controller.py:830
-#: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:385
+#: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -965,7 +965,7 @@ msgid "Working..."
 msgstr ""
 
 #: ui/controller.py:455 ui/controller.py:485 ui/frame.py:152
-#: ui/transfer_form.py:229 ui/transfer_form.py:411
+#: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
 
@@ -1037,7 +1037,7 @@ msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
 #: ui/controller.py:829 ui/mount_form.py:308 ui/mount_form.py:324
-#: ui/transfer_form.py:384
+#: ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -4130,68 +4130,62 @@ msgstr ""
 msgid "Save status"
 msgstr ""
 
-#: ui/transfer_form.py:263
+#: ui/transfer_form.py:266
 msgid "Path2 &backup location (Bisync)"
 msgstr ""
 
-#: ui/transfer_form.py:265
+#: ui/transfer_form.py:268
 msgid "Destination &backup location"
 msgstr ""
 
-#: ui/transfer_form.py:268
+#: ui/transfer_form.py:271
 msgid "Path2 backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:270
+#: ui/transfer_form.py:273
 msgid "Backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:274
+#: ui/transfer_form.py:277
 msgid "Choose Path2 backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:276
+#: ui/transfer_form.py:279
 msgid "Choose backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:279
+#: ui/transfer_form.py:282
 msgid "Use separate directories for Path1 and Path2 version backups."
 msgstr ""
 
-#: ui/transfer_form.py:281
+#: ui/transfer_form.py:284
 msgid "Use a separate backup directory on the destination filesystem."
 msgstr ""
 
-#: ui/transfer_form.py:303
+#: ui/transfer_form.py:306
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 
-#: ui/transfer_form.py:321
+#: ui/transfer_form.py:324
 msgid "The backup must use the same location as the destination."
 msgstr ""
 
-#: ui/transfer_form.py:341
+#: ui/transfer_form.py:344
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
 msgstr ""
 
-#: ui/transfer_form.py:377
+#: ui/transfer_form.py:380
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
 msgstr ""
 
-#: ui/transfer_form.py:408
+#: ui/transfer_form.py:411
 msgid ""
 "Saving transfer profile. Please wait; this dialog will close after the "
 "profile is saved."
-msgstr ""
-
-#: ui/transfer_form.py:443
-msgid ""
-"Saving failed. Review the error details, then correct the profile or "
-"cancel."
 msgstr ""
 
 #: ui/transfer_history.py:62

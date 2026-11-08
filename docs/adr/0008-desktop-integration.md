@@ -25,8 +25,9 @@ invalidate UI readiness if rendering fails. Deliver terminal callbacks despite
 action-enablement errors, and invoke modal cleanup if success presentation
 raises. Use safe issue codes only, with no automatic write replay or rollback.
 
-The transfer editor exposes a persistent labelled, selectable read-only status
-outside its scrolling form. During Save, focus moves to that enabled status
+The transfer editor exposes a labelled, selectable read-only status outside
+its scrolling form only while saving. Its label and field start hidden and
+hide again after failure. During Save, focus moves to that enabled status
 while draft inputs and dismissal are frozen. Failure restores the draft and
 name focus. Success closes directly without re-enabling the doomed widgets.
 Provide English/German status text and retain the native modal/FIFO lifecycle.

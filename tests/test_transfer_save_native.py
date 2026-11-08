@@ -81,6 +81,8 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         def modal(dialog):
             nonlocal timer
             drafts.append(dialog)
+            assert not dialog.save_status.IsShown()
+            assert not dialog.save_status_label.IsShown()
             iterator = iter(steps(dialog))
             waiting = None
             deadline = time.monotonic() + 25
@@ -124,6 +126,8 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
 
     def retained(dialog, expected, issue):
         assert dialog.IsModal() and dialog.IsShown() and not dialog.pending
+        assert not dialog.save_status.IsShown()
+        assert not dialog.save_status_label.IsShown()
         assert dialog.result is None and dialog.collect() == expected
         assert errors[-1] == issue_text(issue, owner._)
         assert not hasattr(dialog, "error")
@@ -158,6 +162,9 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         click(dialog, wx.ID_OK)
         yield entered.is_set
         assert dialog.pending and not dialog.Close()
+        assert dialog.save_status.IsShownOnScreen()
+        assert dialog.save_status_label.IsShownOnScreen()
+        assert wx.Window.FindFocus() == dialog.save_status
         assert not dialog.fields["source"].IsEnabled()
         assert not dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
         assert not dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()

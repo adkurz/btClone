@@ -106,9 +106,10 @@ another serialized service request must complete, and logging shutdown must
 return while the write remains held. Release only test-owned gates in cleanup.
 Exercise readback, render and action-enablement faults without duplicate saves
 or stale configuration readiness, plus real storage failure/correction/cancel.
-Verify the enabled, named read-only save status and focus while inputs are
-disabled. Await asynchronous logging status explicitly; an idle application
-worker does not prove persistence. Keep native cases in English and retain both
+Verify that the save status and label start hidden in new/edit dialogs, appear
+with focus while inputs are disabled, and hide again on failure. Await
+asynchronous logging status explicitly; an idle application worker does not
+prove persistence. Keep native cases in English and retain both
 protection modes and technical EN/DE catalog checks.
 
 ## Workflow selections

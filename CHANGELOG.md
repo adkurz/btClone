@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-08 — Show transfer save status only while saving
+
+- Hide the native save-status label and field when opening or editing a profile
+  and after failed storage. Show and focus them only while a save is pending;
+  relayout the dialog without leaving empty space for the hidden status.
+- Keep selectable error details and draft/focus restoration. Refresh the
+  English/German catalogs and cover initial, pending and failed visibility in
+  the existing native create/edit/correction/cancel workflow.
+- Verification: locked `scripts/check.py --quick --tests
+  tests/test_transfer_save_native.py::test_native_transfer_save_failure_correction_and_cancel`
+  passed Ruff lint/format, strict mypy, application/upstream catalog checks and
+  compilation, Bandit, 2,735 fast tests and both native protection-mode cases.
+  Five known junction cases skipped with Windows error 448. Evidence:
+  `target/checks/35b15d5642874d8180f8f1746884842c/`.
+  No full suite, coverage/dependency audit or package build was run for this UI change.
+
 ## 2026-11-08 — Deliver saved transfer results independently of Activity I/O
 
 - Queue operation results before log I/O, using one bounded Activity-only writer.
