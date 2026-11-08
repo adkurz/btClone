@@ -52,8 +52,9 @@ def history(repository):
         return dict(connection.execute("SELECT id,value FROM history"))
 
 
-def test_large_journals_cannot_commit_an_unreadable_database(storage):
-    """Byte-aware retention keeps actual 16-MiB storage usable across rotation."""
+def test_large_journals_cannot_commit_an_unreadable_database(storage, monkeypatch):
+    """Keep retention under pressure independently of the production capacity."""
+    monkeypatch.setattr(config_repository, "MAX_DATABASE_BYTES", 16 * 1024 * 1024)
     repository, binding, template = storage
     updates = tuple((str(uuid4()), str(i) + "x" * 115, "local") for i in range(4096))
     retained = {}
@@ -262,3 +263,25 @@ def test_capacity_failure_during_v1_migration_preserves_schema_and_backup(
                 "SELECT name FROM sqlite_master WHERE name='remotes'"
             ).fetchall()
     assert ConfigRepository(repository.directory).active() == binding
+
+
+def test_database_above_old_limit_reopens_with_256_mib_capacity(storage):
+    repository, binding, _ = storage
+    with repository.connect() as connection:
+        page_size = connection.execute("PRAGMA page_size").fetchone()[0]
+        pages = connection.execute("PRAGMA max_page_count").fetchone()[0]
+        assert pages * page_size == 256 * 1024 * 1024
+        connection.execute("CREATE TABLE capacity_probe (payload BLOB NOT NULL)")
+        connection.execute(
+            "INSERT INTO capacity_probe VALUES(zeroblob(?))", (17 * 1024 * 1024,)
+        )
+    assert repository.path.stat().st_size > 16 * 1024 * 1024
+    reopened = ConfigRepository(repository.directory)
+    assert reopened.active() == binding and reopened.pending() is None
+    with reopened.connect() as connection:
+        assert (
+            connection.execute("SELECT length(payload) FROM capacity_probe").fetchone()[
+                0
+            ]
+            == 17 * 1024 * 1024
+        )

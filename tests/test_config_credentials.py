@@ -60,7 +60,7 @@ def test_actual_credential_persistence_deleted_wrong_password_and_rebind(configs
 @pytest.mark.parametrize(
     "mode", [ConfigProtectionMode.PLAINTEXT, ConfigProtectionMode.ENCRYPTED]
 )
-def test_actual_authenticated_rc_json_read_write(configs, mode):
+def test_actual_authenticated_rc_json_read_write(configs, mode, monkeypatch):
     service, root = configs
     transactions = ConfigTransactions(service)
     view = transactions.create(
@@ -96,12 +96,14 @@ def test_actual_authenticated_rc_json_read_write(configs, mode):
         assert fields["unknown_field"] == "fixture-token-must-stay-in-config"
         with pytest.raises(OperationError):
             controller.call("operations/deletefile", {})
-        with pytest.raises(OperationError) as failure:
-            controller.call(
-                "config/update",
-                {"name": "local", "parameters": {"large": "x" * (16 * 1024 * 1024)}},
-            )
-        assert failure.value.issue == Issue.OUTPUT_LIMIT
+        with monkeypatch.context() as quota:
+            quota.setattr("btclone.infrastructure.config_rc.LIMIT", 1024)
+            with pytest.raises(OperationError) as failure:
+                controller.call(
+                    "config/update",
+                    {"name": "local", "parameters": {"large": "x" * 1024}},
+                )
+            assert failure.value.issue == Issue.OUTPUT_LIMIT
         with pytest.raises(OperationError):
             controller.call("config/dump", {"unexpected": "fixture"})
     assert service.reload().state == ConfigState.READY

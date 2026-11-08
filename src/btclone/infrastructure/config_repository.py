@@ -20,6 +20,7 @@ from btclone.domain.configuration import (
     PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_retention import prune_backups, prune_history
 from btclone.infrastructure.paths import (
     create_state_file,
@@ -27,7 +28,7 @@ from btclone.infrastructure.paths import (
     verify_leaf,
 )
 
-MAX_DATABASE_BYTES = 16 * 1024 * 1024
+MAX_DATABASE_BYTES = CONFIG_SIZE_LIMIT
 
 
 def binding_from(value: dict[str, Any]) -> ConfigBinding:

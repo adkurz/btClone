@@ -14,6 +14,7 @@ import win32con
 import win32file
 
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.dependencies import local_absolute
 
 
@@ -125,7 +126,7 @@ def dispose_leaf(
                     raise OperationError(Issue.CONFIG_CONFLICT)
                 if expected_sha256:
                     size = win32file.GetFileSize(handle)
-                    if directory or size > 16 * 1024 * 1024:
+                    if directory or size > CONFIG_SIZE_LIMIT:
                         raise OperationError(Issue.CLEANUP)
                     data = win32file.ReadFile(handle, size)[1] if size else b""
                     if hashlib.sha256(data).hexdigest() != expected_sha256:

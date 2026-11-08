@@ -13,6 +13,7 @@ import win32security
 
 from btclone.domain.configuration import ConfigProtectionMode, Observation
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.dependencies import local_absolute
 from btclone.infrastructure.owned_files import held_directory
 from btclone.infrastructure.paths import (
@@ -21,7 +22,7 @@ from btclone.infrastructure.paths import (
     user_sid,
 )
 
-LIMIT = 16 * 1024 * 1024
+LIMIT = CONFIG_SIZE_LIMIT
 ENCRYPTED_HEADER = b"RCLONE_ENCRYPT_V0:"
 
 

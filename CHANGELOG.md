@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-08 — Raise configuration storage limits to 256 MiB
+
+- Raise configuration-file, configuration-metadata and shared RC payload limits
+  from 16 to 256 MiB (268,435,456 bytes). Share the byte policy with verified
+  file deletion so larger backups/work files can still be safely removed.
+- Retain SQLite growth enforcement, hashes, held identities, private permissions,
+  source/protection policies and existing backup/journal retention budgets.
+  Add real file/database regressions above the previous cap and oversized-file
+  preservation checks; keep negative-path tests efficient with injected quotas.
+- Update the specification, ADR, known limitations and test guidance. No schema,
+  credential, native accessibility or English/German message changes are needed.
+- Verification: locked `scripts/check.py --quick --tests` passed Ruff lint/format,
+  strict mypy, application/upstream catalog validation/compilation, Bandit,
+  2,771 fast tests and 83 selected configuration/storage cases. The selection
+  includes real 17-MiB RC round trips and startup/reload across all six
+  source/protection pairs, capacity failures, retention and work-file cleanup.
+  Five known junction cases skipped with Windows error 448 in the fast group;
+  one native symlink case skipped with Windows error 1314 in the focused group.
+  Fast cases overlap the focused selection. Evidence:
+  `target/checks/e0a4dfb28c1f49f19f4ab1b506e76f3a/`.
+  No full suite, coverage/dependency audit, native UI run or package build was run.
+
 ## 2026-11-08 — Refresh known limitations against current behavior
 
 - Remove historical success summaries, the resolved transfer-menu readiness

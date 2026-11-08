@@ -8,7 +8,6 @@ import pytest
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import LIMIT
 from btclone.infrastructure.config_rc import ConfigController, metadata
 
 
@@ -60,9 +59,10 @@ def test_rc_error_limits_and_cancellation_remain_safe_codes(configs, monkeypatch
         service.context(binding), root / "runtime", service.cancel
     )
     controller.url = "http://127.0.0.1:1"
+    monkeypatch.setattr("btclone.infrastructure.config_rc.LIMIT", 1024)
     for status, content, issue in (
         (401, b"fixture secret response", Issue.RC),
-        (200, b"x" * (LIMIT + 1), Issue.OUTPUT_LIMIT),
+        (200, b"x" * 1025, Issue.OUTPUT_LIMIT),
     ):
         transport = httpx.MockTransport(
             lambda request, status=status, content=content: httpx.Response(

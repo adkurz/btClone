@@ -15,8 +15,8 @@ from btclone.domain.configuration import (
     PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure import config_files, config_repository
 from btclone.infrastructure.config_files import (
-    LIMIT,
     observe,
     protection,
     write_private,
@@ -26,7 +26,8 @@ from btclone.infrastructure.paths import prepare_directory
 
 
 @pytest.mark.integration
-def test_foreign_corrupt_and_oversized_metadata_preserved(workspace):
+def test_foreign_corrupt_and_oversized_metadata_preserved(workspace, monkeypatch):
+    monkeypatch.setattr(config_repository, "MAX_DATABASE_BYTES", 64 * 1024)
     prepare_directory(workspace)
     for name in ("foreign", "corrupt", "oversized"):
         directory = workspace / name
@@ -41,7 +42,7 @@ def test_foreign_corrupt_and_oversized_metadata_preserved(workspace):
         else:
             write_private(path, b"")
             with path.open("r+b") as stream:
-                stream.truncate(LIMIT + 1)
+                stream.truncate(config_repository.MAX_DATABASE_BYTES + 1)
         before = path.read_bytes()
         with pytest.raises((OperationError, sqlite3.DatabaseError)):
             ConfigRepository(directory)
@@ -124,14 +125,17 @@ def test_pending_retains_generation_and_history_bound_rotates_oldest(configs):
 
 
 @pytest.mark.integration
-def test_invalid_encoding_and_oversize_creation_preserve_existing_files(configs):
+def test_invalid_encoding_and_oversize_creation_preserve_existing_files(
+    configs, monkeypatch
+):
+    monkeypatch.setattr(config_files, "LIMIT", 1024)
     service, root = configs
     with pytest.raises(OperationError) as failure:
         protection(b"\xff\xfe")
     assert failure.value.issue == Issue.CONFIG_INVALID
     destination = root / "oversized.conf"
     with pytest.raises(OperationError):
-        write_private(destination, b"x" * (LIMIT + 1))
+        write_private(destination, b"x" * (config_files.LIMIT + 1))
     assert not destination.exists()
     with pytest.raises(OperationError):
         observe(root)

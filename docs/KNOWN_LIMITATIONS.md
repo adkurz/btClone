@@ -77,7 +77,7 @@ See [Testing](TESTING.md) for local verification procedures and the
   generations needed by backups and external copies. No password transfer,
   automatic cross-account recovery or secure erasure of Python memory/old
   plaintext copies is promised. Plaintext operation needs no unlock store.
-- Configuration files and `configurations.sqlite3` are each bounded to 16 MiB;
+- Configuration files and `configurations.sqlite3` are each bounded to 256 MiB;
   this is not a general limit on other application databases. Manager backups
   rotate at 100 and closed configuration journals at 1,000 entries or 8 MiB of
   payloads, deleting the oldest eligible owned files and metadata automatically. Live and

@@ -59,7 +59,14 @@ adapters retain their separate checks, and explicitly approved external
 configuration links retain the direct-use policy above. No ACL rewrite, migration
 or credential change is introduced.
 
-Metadata capacity correction (2026-10-26): enforce the existing 16-MiB opening
+Configuration capacity revision (2026-11-08): raise configuration-file and
+configuration-metadata capacity to 256 MiB (268,435,456 bytes), including
+hash-verified work-file/backup deletion and the shared RC payload bound. Keep
+backup/history retention counts and the 8-MiB closed-journal budget unchanged;
+no schema migration or credential changes are required. Files are still read
+whole, so large operations can require several copies of their bytes in memory.
+
+Metadata capacity correction (2026-10-26, originally 16 MiB): enforce the opening
 bound through SQLite's `max_page_count` on every repository connection, using
 the database's actual page size. A growing transaction fails with `SQLITE_FULL`
 and rolls back instead of committing a database that the next read/startup

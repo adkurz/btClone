@@ -468,7 +468,7 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
   metadata. Reserve room before recording/archiving new transactions, removing
   the oldest closed journals and their verified owned candidates/empty operation
   directories. Limit closed-journal payloads to 8 MiB as well, so large snapshots
-  rotate before the 16-MiB database bound. Protect live/inactive binding paths,
+  rotate before the 256-MiB database bound. Protect live/inactive binding paths,
   pending recovery and the selected restore source. Keep password generations;
   this policy does not authorize vault deletion, external-file deletion or
   generic recursive cleanup. Failures remain visible and never authorize a live
