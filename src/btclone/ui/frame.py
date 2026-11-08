@@ -186,7 +186,6 @@ class MainFrame(wx.Frame):
             value="\n\n".join(filter(None, self._overview_sections.values())),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
-        self.overview_text.SetName(_("Installation status"))
         layout.Add(
             self.overview_text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margin
         )

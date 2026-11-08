@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 import wx
+from native_label_helpers import assert_native_label
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Assessment, Discovery, Issue, Language, State
@@ -111,24 +112,15 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
         pump(app, lambda: not owner.busy)
         assert not any(isinstance(child, wx.TextCtrl) for child in view.GetChildren())
         table = view.rclone_list
-        selector_children = list(view.GetChildren())
-        label = selector_children[selector_children.index(table) - 1]
-        assert isinstance(label, wx.StaticText)
-        assert table.GetName() == label.GetLabelText()
+        assert_native_label(table)
         path_width = table.GetColumnWidth(2)
         size = view.GetSize()
         view.SetSize((size.width + view.FromDIP(100), size.height))
         app.Yield()
         assert table.GetColumnWidth(2) > path_width
         text = frame.overview_text
-        children = list(frame.overview.GetChildren())
-        label = children[children.index(text) - 1]
-        assert isinstance(label, wx.StaticText)
-        assert (
-            text.GetName()
-            == label.GetLabel()
-            == frame.translation.gettext("Installation status")
-        )
+        label = assert_native_label(text)
+        assert label.GetLabelText() == frame.translation.gettext("Installation status")
         assert text.GetWindowStyleFlag() & wx.TE_READONLY
         assert text.IsMultiLine() and not text.IsEditable() and text.IsEnabled()
         text.SetFocus()

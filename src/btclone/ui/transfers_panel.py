@@ -50,7 +50,7 @@ class TransfersPanel(wx.Panel):
         caption = _("Transfer profiles")
         profiles.Add(wx.StaticText(self.profiles_page, label=caption), 0, wx.LEFT, 8)
         self.table = wx.ListCtrl(
-            self.profiles_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=caption
+            self.profiles_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL
         )
         for i, (label, width) in enumerate(
             (
@@ -82,7 +82,7 @@ class TransfersPanel(wx.Panel):
         caption = _("Run history (newest first)")
         history.Add(wx.StaticText(self.history_page, label=caption), 0, wx.ALL, 8)
         self.history = wx.ListCtrl(
-            self.history_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=caption
+            self.history_page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL
         )
         for i, (label, width) in enumerate(
             ((_("Profile"), 180), (_("State"), 245), (_("Started"), 165))

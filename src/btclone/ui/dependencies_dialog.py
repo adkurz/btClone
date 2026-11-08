@@ -22,9 +22,7 @@ class DependenciesDialog(wx.Dialog):
         layout.Add(self.selected_status, 0, wx.EXPAND | wx.ALL, margin)
         label = wx.StaticText(self, label=_("&Rclone installations"))
         layout.Add(label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.rclone_list = wx.ListCtrl(
-            self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=label.GetLabelText()
-        )
+        self.rclone_list = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for index, (caption, width) in enumerate(
             ((_("Version"), 160), (_("State"), 120), (_("Executable path"), 360))
         ):

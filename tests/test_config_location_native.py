@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 import wx
+from native_label_helpers import assert_native_label
 from native_setup_helpers import click
 from test_crypt_remotes_integration import ready
 from test_native import app as app
@@ -75,7 +76,7 @@ def test_active_location_all_sources_and_protection_modes(
     assert Path(path).name in owner.frame.GetTitle()
     assert config.view.active_path.GetValue() == path
     assert config.view.active_path.GetWindowStyle() & wx.TE_READONLY
-    assert config.view.active_path.GetName()
+    assert_native_label(config.view.active_path)
     assert config.view.active_path.AcceptsFocusFromKeyboard()
     config.view.active_path.SetFocus()
     pump(app, lambda: wx.Window.FindFocus() == config.view.active_path)

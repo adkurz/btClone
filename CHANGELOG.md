@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-08 — Use native labels without duplicated window names
+
+- Remove redundant window-name assignments from 16 native fields, lists and
+  the automatic-run checkbox in configuration, overview, installations,
+  provider selection, transfers, SSH identity review and scheduling.
+- Keep the existing visible English/German labels, label/control creation order,
+  field-specific Details context and preview-row change notifications.
+- Replace window-name assertions with native label-order checks and cover
+  provider filtering with matching and empty results. No credential, persistence
+  or transfer behavior changes are involved.
+- Verification: Ruff lint/format, strict mypy, application/upstream catalog
+  validation/compilation and Bandit passed; 2,640 fast tests passed with five
+  junction cases skipped because Windows reports error 448. Across two focused
+  runs, 22 of 23 native cases passed. The remaining missing-rclone startup case
+  also times out with the unchanged UI modules from HEAD: its fixture forbids
+  the automatic candidate search already implemented by the service.
+  Evidence: `target/checks/0cef18dc50cb4b73b51ca14fa1ce7d3f/` and
+  `target/test-runs/a8777caea974428c833f96bb11b1bf5d/`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Review and permanently trust SSH host keys
 
 - Add native SSH host-key review from the Remotes menu/context menu and a

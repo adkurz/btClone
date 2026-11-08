@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 import wx
+from native_label_helpers import assert_native_label
 from test_scheduling import schedule as schedule
 
 from btclone.domain.models import Issue, Language
@@ -48,7 +49,8 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
         assert message in dialog.saved_status.GetValue()
         assert translation.time(old_deadline) not in dialog.saved_status.GetValue()
         assert ("remote settings") in message
-        assert not dialog.saved_status.IsEditable() and dialog.saved_status.GetName()
+        assert not dialog.saved_status.IsEditable()
+        assert_native_label(dialog.saved_status)
         dialog.saved_status.SelectAll()
         assert (
             dialog.saved_status.GetStringSelection() == dialog.saved_status.GetValue()

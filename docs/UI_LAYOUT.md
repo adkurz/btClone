@@ -153,3 +153,13 @@ retain their specific status instead of implying a missing installation.
 Detected WinFsp reads Installed/Installiert in summaries and details. This is
 installation presence only; actual mount readiness and failures remain governed
 by the existing checks. No configuration, credential or execution policy changes.
+
+## Native control labels — 2026-11-08
+
+Use preceding same-parent `wx.StaticText` controls in creation order to label
+native fields and lists; checkboxes use their own visible labels. Do not copy
+these captions into wx window names. This applies to configuration paths,
+installation status/selection, provider search/selection, transfer profile/history
+lists, SSH identity review and schedule controls. Field-specific Details button
+context remains separate. Automated native tests check the label order and
+nonempty captions; these structural checks do not establish screen-reader output.

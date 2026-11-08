@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
+from native_label_helpers import assert_native_label
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 from test_scheduling import schedule as schedule
@@ -80,9 +81,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
             dialog.saved_status,
             dialog.history,
         ):
-            siblings = list(control.GetParent().GetChildren())
-            assert isinstance(siblings[siblings.index(control) - 1], wx.StaticText)
-            assert control.GetName()
+            assert_native_label(control)
         assert dialog.notebook.GetSelection() == 0
         assert dialog.saved_status.IsShownOnScreen()
         assert not dialog.saved_status.IsEditable()
@@ -90,7 +89,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         assert due in dialog.saved_status.GetValue()
         assert not dialog.profile_details.IsShownOnScreen()
         assert not dialog.history.IsShownOnScreen()
-        assert dialog.automatic.GetName()
+        assert dialog.automatic.GetLabelText()
         assert not dialog.automatic.GetValue()
         dialog.automatic.SetValue(True)
         dialog.trigger.SetSelection(list(Trigger).index(Trigger.DAILY))

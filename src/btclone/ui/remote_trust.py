@@ -44,7 +44,7 @@ class HostKeyDialog(wx.Dialog):
         label = _("SSH server identity")
         layout.Add(wx.StaticText(self, label=label), 0, wx.ALL, 12)
         self.details = wx.TextCtrl(
-            self, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY, name=label
+            self, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
         )
         layout.Add(self.details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         self.consent = wx.CheckBox(

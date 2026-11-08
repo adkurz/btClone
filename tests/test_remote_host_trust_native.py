@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import wx
+from native_label_helpers import assert_native_label
 from native_mount_helpers import UI_CASES
 from remote_servers import sftp
 from test_crypt_remotes_integration import ready, selected
@@ -56,7 +57,7 @@ def test_native_permanent_trust_requires_consent_and_preserves_cancelled_config(
                 isinstance(dialog.details, wx.TextCtrl)
                 and not dialog.details.IsEditable()
             )
-            assert dialog.details.GetName()
+            assert_native_label(dialog.details)
             assert not dialog.save.IsEnabled() and not dialog.consent.GetValue()
             assert dialog.GetDefaultItem().GetId() == wx.ID_CANCEL
             assert not authenticated.is_set()

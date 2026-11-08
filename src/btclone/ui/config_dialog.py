@@ -94,7 +94,6 @@ class ConfigurationDialog(wx.Dialog):
             margin,
         )
         self.active_path = ConfigurationPath(self, style=wx.TE_READONLY)
-        self.active_path.SetName(_("Active configuration path"))
         layout.Add(self.active_path, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         self.status = Summary(self, status_text(ConfigState.MISSING, _))
         self.buttons: dict[str, wx.Button] = {}

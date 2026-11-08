@@ -78,7 +78,6 @@ def read_only_field(
 ) -> wx.TextCtrl:
     layout.Add(wx.StaticText(parent, label=label), 0, wx.ALL, 6)
     control = wx.TextCtrl(parent, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
-    control.SetName(label.replace("&", ""))
     layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
     return control
 
@@ -132,7 +131,6 @@ class ScheduleDialog(wx.Dialog):
             # create the label before the control, including composite spinners.
             control = factory()
             content.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-            control.SetName(label.replace("&", ""))
             self.trigger_labels[control] = caption
             return control
 
@@ -186,7 +184,6 @@ class ScheduleDialog(wx.Dialog):
             label=_("&Run transfers automatically without confirmation"),
         )
         self.automatic.SetValue(schedule.automatic_run)
-        self.automatic.SetName(self.automatic.GetLabel().replace("&", ""))
         content.Add(self.automatic, 0, wx.ALL, 6)
         self.execution = Summary(
             panel,
