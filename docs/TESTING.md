@@ -112,6 +112,14 @@ asynchronous logging status explicitly; an idle application worker does not
 prove persistence. Keep native cases in English and retain both
 protection modes and technical EN/DE catalog checks.
 
+Mount Activity uses the same writer. Cover `test_mount_activity.py` and
+`test_mount_activity_native.py`: hold the real handler during a mount fault,
+await immediate observation delivery and another serialized service request
+before releasing it. Retain strict focus, recovery/cache and secret-redaction
+assertions. Test shared queue saturation, coalescing, original event timestamps
+and retry after the final mount exits. Use an automatic drive target to exercise
+Activity independently of folder-junction policy; retain folder safety cases.
+
 ## Workflow selections
 
 The examples below identify useful starting files, not complete safety matrices

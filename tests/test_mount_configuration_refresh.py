@@ -19,6 +19,7 @@ from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_activity import MountActivity
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.infrastructure.paths import prepare_private_directory
 
 
@@ -74,14 +75,14 @@ def test_real_token_refresh_preserves_mount_writes_and_authority(
     config.reload()
     service.supervisor.enable(profile.profile_id)
     logger = activity_logger(config.repository.directory)
-    activity = MountActivity(logger)
+    activity = MountActivity(OperationActivity(logger))
     try:
         initial = service.supervisor.retry(profile.profile_id, recover=False)
         assert initial.ready and initial.automatic
         process = service.processes[profile.profile_id]
         context, pid, cache = process.context, initial.pid, process.cache
         (Path(process.target) / "retained.txt").write_bytes(b"exact refresh payload")
-        assert activity.observe((initial,)).issue == Issue.NONE
+        assert not activity.observe((initial,)).events
         update(config, token=token("renewed-canary"))
         before_refresh = config.repository.active()
         policy = service.supervisor.store.read(profile.profile_id)

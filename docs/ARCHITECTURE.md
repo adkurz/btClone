@@ -46,7 +46,10 @@ ACL and link validation.
   bounded validated history, gettext from package resources, Babel formatting and
   explicit English fallback, including truncated MO tables and invalid declared
   character sets. Catalog failure is recorded as a safe reviewable Activity event.
-  Never log arbitrary exceptions or process output.
+  Never log arbitrary exceptions or process output. `operation_activity.py` owns
+  the single bounded daemon writer shared by operation events and coalesced mount
+  transitions from `mount_activity.py`; log I/O never occupies the application
+  worker. Admitted events reach the GUI independently of persistence.
 - `ui`: native controls, translated literal English messages, selectable errors,
   menus and focus restoration. One worker, a bounded queue and a GUI timer deliver
   results; only the GUI thread touches widgets. Closing cancels probes and waits

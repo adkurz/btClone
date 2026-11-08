@@ -46,16 +46,26 @@ class OperationActivity:
             return self._issue
 
     def append(self, code: str, issue: Issue) -> Activity:
-        if code not in CODES:
-            raise ValueError("Unknown activity code")
+        """Return an operation event even when only its GUI history can retain it."""
         event = Activity(datetime.now(UTC), code, issue)
+        self._enqueue(event)
+        return event
+
+    def try_append(self, code: str, issue: Issue) -> Activity | None:
+        """Admit a transition or let its observer retry without advancing state."""
+        event = Activity(datetime.now(UTC), code, issue)
+        return event if self._enqueue(event) else None
+
+    def _enqueue(self, event: Activity) -> bool:
+        if event.code not in CODES:
+            raise ValueError("Unknown activity code")
         with self._lock:
             if len(self._pending) < 200:
                 self._pending.append(event)
-            else:
-                self._overflow = True
-                self._issue = Issue.ACTIVITY_STORAGE
-        return event
+                return True
+            self._overflow = True
+            self._issue = Issue.ACTIVITY_STORAGE
+            return False
 
     def _claim(self) -> bool:
         if self._writing or not self._pending or time.monotonic() < self._due:

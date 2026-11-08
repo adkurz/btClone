@@ -39,12 +39,14 @@ See [Testing](TESTING.md) for local verification procedures.
 
 ## Activity persistence
 
-- A stalled Activity write no longer delays the saved operation result. One
-  daemon writer retains bounded session events; exit waits at most 200 ms for
-  ordinary writes and may lose unwritten events. The OS call itself cannot be
-  forcibly timed out safely. Busy mount-transition writes retain their existing
-  retry behavior. This correction does not establish the cause of the beta
-  tester's reported freeze or rule out an independent GUI-thread stall.
+- A stalled Activity write does not delay operation results or mount observations.
+  Mount transitions and other operations share one daemon writer and a queue of
+  at most 200 safe events. Overflow preserves queued evidence and a session-long
+  warning; unqueued mount transitions retry their latest measured state. Exit
+  waits at most 200 ms for ordinary writes and may lose unwritten events. The OS
+  call itself cannot be forcibly timed out safely. This correction does not
+  establish the cause of the beta tester's reported freeze or rule out an
+  independent GUI-thread stall.
 
 ## Configuration, credentials and state
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-08 — Keep mount observations independent of Activity I/O
+
+- Queue coalesced mount faults/recovery through the existing Activity writer,
+  sharing its 200-event bound, retry/backoff and bounded shutdown. Deliver
+  observations immediately; a stalled log write cannot occupy the application
+  worker or block subsequent service requests.
+- Preserve original queued events and retry the latest unqueued mount state on
+  saturation. Use the existing selectable English/German Activity storage warning
+  without focus changes, raw diagnostics or changes to mount recovery/cache data.
+- Add shared-queue, failed/stalled-write and native focus/recovery regressions.
+  Activity-specific native cases use automatic drive targets, retaining all
+  focus/cache/recovery assertions independently of folder-junction policy.
+- Verification: locked quick components passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation and 2,738 fast tests; five
+  known junction cases skipped with Windows error 448. All six real
+  source/protection token-refresh cases and nine native cases passed, including
+  both stalled-writer cases. The extended selection stopped on the unchanged
+  slow-poll folder-mount prerequisite (`mount_redirection`); three further cases
+  were not reached. The separately run Bandit check passed with no medium/high
+  findings. Evidence:
+  `target/checks/fe2a8fcc8ae34f74ba7b2f54b84fc044/verification-summary.json`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Show transfer save status only while saving
 
 - Hide the native save-status label and field when opening or editing a profile

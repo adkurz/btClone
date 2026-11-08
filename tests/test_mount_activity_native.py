@@ -1,6 +1,7 @@
 """Real owned-process failure, durable background delivery and native focus."""
 
 import threading
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
 
@@ -27,9 +28,9 @@ from btclone.ui.messages import activity_text, issue_text
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("log_failure", [False, True])
+@pytest.mark.parametrize("logging_state", ["normal", "failure", "stalled"])
 def test_background_faults_persist_once_without_focus_or_recovery_loss(
-    configs, monkeypatch, language, mode, log_failure
+    configs, monkeypatch, language, mode, logging_state
 ):
     config, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
@@ -45,7 +46,8 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         remote.remote_id,
         "private-profile-canary",
         str(backend),
-        str(root / "mounted"),
+        # Activity behavior does not depend on folder junction support.
+        "auto",
     )
     mounts.save(profile)
     preferences = PreferencesService(
@@ -73,6 +75,12 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
     app.Yield()
     worker_ids = []
     real_info = logger.info
+    entered, release = threading.Event(), threading.Event()
+    clock = [0.0]
+    monkeypatch.setattr(
+        "btclone.infrastructure.operation_activity.time",
+        SimpleNamespace(monotonic=lambda: clock[0]),
+    )
 
     def logged(*args):
         worker_ids.append(threading.get_ident())
@@ -145,16 +153,27 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         ], frame.mounts.observations[profile.profile_id]
         poll()
         assert len(activities()) == 2
+        pump(app, lambda: tuple(owner.events) == history(root / "state"))
         previous = mounts.store.previous(profile.profile_id)
         assert previous and process.cache.is_dir()
         process.process.kill()
         process.process.wait(timeout=3)
-        if log_failure:
+        if logging_state == "failure":
 
             def unavailable(*args):
                 raise OSError("secret-output-canary")
 
             monkeypatch.setattr(logger, "info", unavailable)
+        elif logging_state == "stalled":
+            handler = logger.handlers[0]
+            real_emit = handler.emit
+
+            def held(record):
+                entered.set()
+                assert release.wait(15), "Test-owned logging gate was not released"
+                real_emit(record)
+
+            monkeypatch.setattr(handler, "emit", held)
         poll()
         assert not mounts.active()
         assert (
@@ -163,15 +182,31 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         )
         assert mounts.store.previous(profile.profile_id) == previous
         assert process.cache.is_dir()
-        if log_failure:
-            assert len(activities()) == 2 and ui.activity.pending
-            assert frame.mounts.status.text == issue_text(
-                Issue.ACTIVITY_STORAGE, owner._
+        # Observation delivery is immediate, even before the log is durable.
+        assert len(activities()) == 3 and not ui.activity.pending
+        if logging_state == "failure":
+            pump(app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
+            assert (
+                issue_text(Issue.ACTIVITY_STORAGE, owner._)
+                in frame.activity_text.GetValue()
             )
             monkeypatch.setattr(logger, "info", logged)
-            # No live process remains: the pending durable event must still retry.
-            poll()
-            assert not ui.activity.pending and not frame.mounts.status.text
+            # The shared writer retries even though no live mount remains.
+            clock[0] = 5
+            pump(app, lambda: owner.activity_issue == Issue.NONE)
+        elif logging_state == "stalled":
+            pump(app, entered.is_set)
+            assert len(history(root / "state")) < len(owner.events)
+            requests = []
+            owner.submit(mounts.profiles, requests.append, "mount")
+            pump(app, lambda: bool(requests) and not owner.busy)
+            assert requests == [(profile,)] and not release.is_set()
+            assert wx.Window.FindFocus() == frame.activity_text, focus_state(
+                frame.activity_text
+            )
+            assert mounts.store.previous(profile.profile_id) == previous
+            assert process.cache.is_dir()
+            release.set()
         assert [item.issue for item in activities()] == [
             Issue.RC,
             Issue.NONE,
@@ -185,6 +220,7 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
             == MountState.NEEDS_ACTION
         )
         assert mounts.store.previous(profile.profile_id) == previous
+        pump(app, lambda: tuple(owner.events) == history(root / "state"))
         assert tuple(owner.events) == history(root / "state")
         content = (root / "state" / "activity.jsonl").read_text(encoding="utf-8")
         for secret in (
@@ -198,6 +234,7 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         assert worker_ids and threading.get_ident() not in worker_ids
         assert not errors
     finally:
+        release.set()
         if mounts.active():
             mounts.stop(profile.profile_id, force=True)
         owner._dispose()

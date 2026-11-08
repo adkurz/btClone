@@ -43,7 +43,7 @@ class MountController:
         self.loaded = False
         self.next_poll = 0.0
         self.starting = False
-        self.activity = MountActivity(owner.logger)
+        self.activity = MountActivity(owner.operation_activity)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -185,7 +185,7 @@ class MountController:
             self.owner.submit(self.observe, self.observed, "mount", background=True)
 
     def observe(self) -> tuple[MountRows, MountActivityResult]:
-        """Persist sanitized transitions on the worker, including ordinary failure results."""
+        """Queue sanitized transitions; a blocked log write cannot delay observations."""
         rows = (self.service.profiles(), self.service.supervisor.inspect_all())
         return rows, self.activity.observe(rows[1])
 
@@ -193,12 +193,6 @@ class MountController:
         rows, activity = result
         self.owner.events.extend(activity.events)
         self.render(rows)
-        if activity.issue != Issue.NONE:
-            message = issue_text(activity.issue, self._)
-            if self.view.status.text != message:
-                self.view.status.set_text(message)
-        elif self.view.status.text == issue_text(Issue.ACTIVITY_STORAGE, self._):
-            self.view.status.set_text("")
 
     def render(self, result: MountRows) -> None:
         profiles, observations = result

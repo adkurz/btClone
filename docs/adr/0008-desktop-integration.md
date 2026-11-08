@@ -187,22 +187,28 @@ Activity reads the bounded validated current log and two rotations. It accepts
 only safe codes, never raw process output or exception messages. Configuration,
 backup, transaction, RC-auth, key and cache files are not read for Activity.
 
-R3 correction (2026-10-23): operation completion and Activity persistence have
-independent outcomes. A handler failure after a successful save cannot invoke
-the operation's failure callback or roll back the live hotkey; a genuine failed
-operation keeps its original safe issue. Configuration readback still precedes
-either continuation. `OperationActivity` owns a worker-only queue of at most 200
-safe events and retains original observation times. Retry at most 20 writes per
-worker turn, waiting five seconds after a handler failure. No operation is
-replayed. The timer dispatches only log I/O through the existing single worker;
-closing does not wait indefinitely for unavailable logging. In-memory Activity
-and explicit history reload retain queued entries. An uncertain write can appear
-twice on disk; the history view deduplicates identical events without replaying
-work. Queue overflow preserves earlier pending entries and a session-long warning.
-The separate English/German storage warning remains reviewable in the native
-Activity text, without focus changes or repeated modal errors. Pending logs are
-session-only and may be lost on exit; no durability claim is made for failed
-writes. Mount-transition logging retains its existing independent retry policy.
+Activity delivery revision (2026-11-08): operation results and measured mount
+observations are independent of Activity persistence. A failed write cannot
+invoke a successful action's failure callback or roll back the live hotkey; a
+failed action retains its original safe issue. Configuration readback still
+precedes continuations. `OperationActivity` owns one shared queue of at
+most 200 safe events with original observation times. A separate daemon writer
+attempts at most 20 writes per batch and waits five seconds after a handler
+failure; the GUI timer requests batches without occupying the application
+worker. Filesystem/logging calls never hold the queue's state lock. Exit waits
+at most 200 ms for ordinary writes; handler close and logging shutdown do not
+wait for a peer's stalled write. Pending session events may be lost on exit.
+
+`MountActivity` coalesces measured faults/recovery on the serialized application
+worker and admits them to that same queue, without performing file I/O. Advance
+a profile's last reported state only on admission; a full queue retains earlier
+evidence and retries the latest measured transition, also after the last mount
+exits. Deliver admitted transitions immediately to native Activity, independently
+of durability. The shared English/German storage warning remains reviewable
+without focus changes or repeated modal errors. Queue overflow retains a
+session-long warning. Explicit history reload merges pending events; uncertain
+writes can appear twice on disk but identical history entries are deduplicated.
+No action or mount is replayed because logging failed.
 
 On 2026-10-21 the user removed support export from the product scope. Its ZIP
 writer and the technical report appended to desktop guidance are removed;
