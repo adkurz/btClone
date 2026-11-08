@@ -14,6 +14,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_work import release
 
 
 @pytest.mark.integration
@@ -88,6 +89,9 @@ def test_draft_save_refuses_stale_or_unavailable_authority(
     elif fault == "missing_credential":
         service.secrets.delete(service.repository.active().credential)
     elif fault == "restart":
+        # Replacing a service in this process cannot close the native ownership
+        # handle as process exit would. Keep the draft, release its old owner.
+        release(service.repository.directory, draft)
         remotes = type(remotes)(service)
         reloaded = service.reload(startup=True)
         assert reloaded.state == ConfigState.READY and reloaded.remote_rows == rows

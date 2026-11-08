@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-08 — Distinguish reauthorization conflicts before and after write intent
+
+- Correct the native external-edit expectations to match the documented draft
+  boundary: a source change detected before live-write intent leaves
+  no pending journal, preserves the external bytes and discards the unused draft.
+  Assert that the live-write adapter was never called.
+- Add plaintext/encrypted late-edit cases using the real held-file comparison
+  after durable intent. Preserve the external update, same-mode candidate and
+  journal, including after startup reload. Production transaction, credential,
+  accessibility and English/German localization behavior are unchanged.
+- Remove the resolved journal-assertion mismatch from known limitations and
+  document verification of both conflict boundaries.
+- Release the old native draft owner in the in-process restart fixture, retaining
+  the draft and all restart assertions without leaking a locked receipt into
+  test teardown.
+- Verification: locked quick checks passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation, Bandit and 2,750 fast
+  tests. Five known junction cases skipped with Windows error 448. All 18 native
+  reauthorization cases passed, including both corrected early-conflict cases
+  and both late-conflict/recovery cases. The initial broader selection then
+  stopped on the old restart fixture's locked receipt; after correcting its
+  ownership lifetime, all 33 draft/publication cases passed in the focused rerun.
+  The two publication unit cases overlap the fast group. Evidence:
+  `target/checks/402913fb3f9141dc8eda4c6cea907c21/` and
+  `target/checks/def034d665c54eb4be9bbd1d637c8fdd/verification-summary.json`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Restore remote setup after rejected worker steps
 
 - Route worker admission failures through the setup assistant's safe result

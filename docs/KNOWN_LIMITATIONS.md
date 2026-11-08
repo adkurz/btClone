@@ -4,18 +4,6 @@ See [Testing](TESTING.md) for local verification procedures.
 
 ## Verification still required
 
-- The 2026-11-08 remote-setup delivery selection found a native reauthorization
-  assertion mismatch in both protection modes for an independent edit before
-  Save: `test_reauthorization_preserves_original_before_save[external_write-*]`
-  expects a retained `commit_intent`, but publication rejects the changed source
-  before creating that journal. The live edit is preserved and the dialog
-  reports `CONFIG_CONFLICT`. Both cases failed with the unchanged `RemoteSetup`
-  from HEAD; no assertion was weakened for this fix. Evidence:
-  `target/checks/remote-setup-delivery-focused/` and
-  `target/checks/remote-setup-delivery-baseline/`, with the encrypted follow-up in
-  `target/checks/remote-setup-delivery-encrypted/` and its baseline comparison in
-  `target/checks/remote-setup-delivery-baseline-encrypted/`.
-
 - The 2026-11-05 complete package smoke and independent 1,989-file inventory
   check passed for `dist/beta-smoke-2026-11-05/`; evidence is recorded in the
   changelog and the build's `package-evidence.json`. The transfer-menu

@@ -4,6 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
@@ -16,9 +17,15 @@ from test_native import pump
 from test_remote_setup_native import click
 from test_remote_setup_native import native_setup as native_setup
 
-from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.application import config_commit
+from btclone.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
 from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import Option, Provider
+from btclone.infrastructure.config_files import observe
 from btclone.ui.remote_workflows import RemoteWorkflows
 
 
@@ -185,6 +192,9 @@ def test_reauthorization_preserves_original_before_save(
             pump(app, lambda: not setup.busy, timeout=45)
             assert setup.ready and fixture_io(app, path.read_bytes) == before
             if fault == "external_write":
+                draft = Path(remotes.setup.pending.candidate)
+                write = MagicMock(wraps=config_commit.commit_bytes)
+                monkeypatch.setattr(config_commit, "commit_bytes", write)
                 before += b"\n# independent update must survive\n"
                 fixture_io(app, lambda: path.write_bytes(before))
                 click(form.next)
@@ -212,9 +222,59 @@ def test_reauthorization_preserves_original_before_save(
         else:
             assert closed == [wx.ID_CANCEL]
         pending = read_on_worker(app, setup, service.repository.pending)
+        assert pending is None
         if fault == "external_write":
+            # Source validation precedes write intent. No live write was tried,
+            # so there is no uncertain publication to retain for recovery.
+            write.assert_not_called()
+            assert not fixture_io(app, draft.parent.exists)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_reauthorization_retains_recovery_after_late_external_edit(
+    app, native_setup, monkeypatch, mode
+):
+    with oauth_endpoint() as (endpoint, exchanges):
+        service, remotes, form, setup, closed = native_setup(
+            mode, ConfigSourceMode.EXPLICIT_PATH, Language.ENGLISH, endpoint=endpoint
+        )
+        path = Path(read_on_worker(app, setup, service.repository.active).path)
+        before = fixture_io(app, path.read_bytes)
+        monkeypatch.setattr(wx, "LaunchDefaultBrowser", lambda url: True)
+        start(app, form, setup)
+        complete_browser(app, setup.url)
+        pump(app, lambda: not setup.busy, timeout=45)
+        assert setup.ready and fixture_io(app, path.read_bytes) == before
+        draft = Path(remotes.setup.pending.candidate)
+        changed = before + b"\n# independent update after write intent must survive\n"
+        commit_bytes = config_commit.commit_bytes
+        intents = []
+
+        def edit_before_write(target, expected, data):
+            # Inject only the timing of an independent writer. Keep the real
+            # held-file comparison, so it must reject these changed bytes.
+            pending = service.repository.pending()
             assert pending is not None and pending.phase == "commit_intent"
-            assert fixture_io(app, Path(pending.candidate).is_file)
-            assert pending.after.observation.protection == mode
-        else:
-            assert pending is None
+            assert target == path and Path(pending.candidate) == draft
+            intents.append(pending)
+            target.write_bytes(changed)
+            return commit_bytes(target, expected, data)
+
+        monkeypatch.setattr(config_commit, "commit_bytes", edit_before_write)
+        click(form.next)
+        pump(app, lambda: not setup.busy, timeout=45)
+        assert len(intents) == 1 and len(exchanges) == 1
+        assert not closed and remotes.setup is None
+        assert setup.status.GetValue() == setup.failure_message(Issue.CONFIG_CONFLICT)
+        assert fixture_io(app, path.read_bytes) == changed
+        pending = read_on_worker(app, setup, service.repository.pending)
+        assert pending == intents[0]
+        assert pending.after.observation.protection == mode
+        assert read_on_worker(app, setup, lambda: observe(draft).protection) == mode
+        reloaded = read_on_worker(app, setup, lambda: service.reload(startup=True))
+        assert reloaded.state == ConfigState.RECOVERY
+        assert read_on_worker(app, setup, service.repository.pending) == pending
+        assert fixture_io(app, draft.is_file)
+        assert fixture_io(app, path.read_bytes) == changed

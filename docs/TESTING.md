@@ -132,6 +132,17 @@ protection modes. Retain the existing provider-question, cancellation and
 save/reauthorization workflows in `test_remote_setup_native.py` and
 `test_remote_reauthorization_native.py`.
 
+Reauthorization conflict tests distinguish source edits before Save from edits
+after durable write intent. The former must preserve the external bytes, never
+reach the live-write adapter, remove the unused draft and leave no pending
+journal. For the latter, inject the edit just before the real held-file write
+comparison: it must preserve the external bytes, retain the same-mode candidate
+and `commit_intent`, and report recovery on startup reload. Cover plaintext and
+encrypted configurations without replacing the production comparison with a
+stubbed error.
+In-process restart fixtures must release the old draft's native owner before
+creating a fresh service, while retaining the candidate and all restart checks.
+
 The examples below identify useful starting files, not complete safety matrices
 for every change. Include related faults, integration and native cases according
 to the affected behavior. Use `check.py --quick --tests` with those files/node IDs.
