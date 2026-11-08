@@ -233,13 +233,20 @@ class Controller:
         self.busy = True
         self.background = background
         if not background:
-            self.frame.SetStatusText(self._("Working..."))
-            self._enable(False)
+            try:
+                self.frame.SetStatusText(self._("Working..."))
+                self._enable(False)
+            except Exception:
+                self.results.put(
+                    lambda: self._operation_failed(
+                        Issue.UNEXPECTED, code, background, failed
+                    )
+                )
+                return
 
         def run() -> None:
             try:
                 value = work()
-                issue = result_issue(value)
 
                 def deliver() -> None:
                     complete(value)
@@ -255,32 +262,92 @@ class Controller:
                 code_to_record = "error"
             else:
                 code_to_record = "" if background else code
+                try:
+                    issue = result_issue(value)
+                except Exception:
+                    # Classification is presentation metadata, not a failed save.
+                    issue = Issue.UNEXPECTED
 
             # Logging has its own outcome. A full disk after a committed save
             # must neither select the failure callback nor roll back live state.
-            activity_event = (
-                self.operation_activity.append(code_to_record, issue)
-                if code_to_record
-                else None
+            activity_event, configuration_view, delivery_issue = (
+                self._operation_readback(code_to_record, issue)
             )
-            activity_issue = self.operation_activity.flush()
-
-            configuration_view = self._take_configuration_view()
             operation_delivery = deliver
 
             def deliver_with_configuration() -> None:
-                # Publish the exact worker readback before completion can start
-                # another action (notably remount), also on the exception path.
-                if configuration_view is not None and self.configuration:
-                    self.configuration.render(configuration_view)
-                if activity_event:
-                    self.events.append(activity_event)
-                operation_delivery()
-                self.activity_status(activity_issue)
+                self._deliver_operation(
+                    operation_delivery,
+                    configuration_view,
+                    activity_event,
+                    delivery_issue,
+                    failed if code_to_record != "error" else None,
+                )
 
             self.results.put(deliver_with_configuration)
+            self.operation_activity.flush_async()
 
-        self.executor.submit(run)
+        try:
+            self.executor.submit(run)
+        except Exception:
+            self.results.put(
+                lambda: self._operation_failed(
+                    Issue.UNEXPECTED, code, background, failed
+                )
+            )
+
+    def _operation_readback(
+        self, code: str, issue: Issue
+    ) -> tuple[Activity | None, ConfigView | None, Issue]:
+        """Prepare nonsecret delivery metadata without losing the operation result."""
+        delivery_issue = Issue.NONE
+        try:
+            event = self.operation_activity.append(code, issue) if code else None
+        except Exception:
+            event = None
+            delivery_issue = Issue.ACTIVITY_STORAGE
+        try:
+            view = self._take_configuration_view()
+        except Exception:
+            # Revoke stale UI readiness before completion can request more work.
+            view = ConfigView(None, ConfigState.UNAVAILABLE)
+            delivery_issue = Issue.UNEXPECTED
+        return event, view, delivery_issue
+
+    def _deliver_operation(
+        self,
+        deliver: Callable[[], None],
+        view: ConfigView | None,
+        event: Activity | None,
+        issue: Issue,
+        failed: Callable[[Issue], None] | None,
+    ) -> None:
+        """GUI-only: a readback/render failure cannot swallow the saved result."""
+        if view is not None and self.configuration:
+            try:
+                self.configuration.render(view)
+            except Exception:
+                self.configuration.current = ConfigView(None, ConfigState.UNAVAILABLE)
+                if self.remotes:
+                    self.remotes.ready = self.remotes.writable = False
+                issue = Issue.UNEXPECTED
+        if event:
+            self.events.append(event)
+        try:
+            deliver()
+        except Exception:
+            # A failed success presentation must still release its modal draft.
+            # Do not retry a failure callback that already ran and raised.
+            try:
+                if failed is not None:
+                    failed(Issue.UNEXPECTED)
+            except Exception:
+                # Cleanup failure is reported through the same safe issue below.
+                issue = Issue.UNEXPECTED
+            issue = Issue.UNEXPECTED
+        self.activity_status(self.operation_activity.issue)
+        if issue != Issue.NONE and not self.closing:
+            self.error(issue)
 
     def _take_configuration_view(self) -> ConfigView | None:
         """Worker-only readback; the latest transfer view takes precedence."""
@@ -313,8 +380,16 @@ class Controller:
         failed: Callable[[Issue], None] | None,
     ) -> None:
         """GUI-only: clean up the operation before showing its safe failure."""
-        if failed is not None:
-            failed(issue)
+        try:
+            if failed is not None:
+                failed(issue)
+        finally:
+            self._show_operation_failure(issue, code, background)
+
+    def _show_operation_failure(
+        self, issue: Issue, code: str, background: bool
+    ) -> None:
+        """Report the safe original error even if a modal cleanup hook raises."""
         if background and code == "transfer":
             # The transfer controller owns once-per-failure dialogs;
             # it also preserves status/history during polling retries.
@@ -339,10 +414,12 @@ class Controller:
                     action()
                     break
 
-    def _drain(self, event: wx.TimerEvent) -> None:
+    def _poll(self) -> None:
+        """Offer idle time only after already queued results have been delivered."""
         self._continue_foreground()
-        if not self.closing and not self.busy and self.operation_activity.retry_ready:
-            self.submit(lambda: None, lambda _: None, "desktop", background=True)
+        if not self.closing:
+            self.operation_activity.flush_async()
+            self.activity_status(self.operation_activity.issue)
         if not self.closing:
             self.desktop.poll()
         if not self.closing and not self.busy:
@@ -358,9 +435,12 @@ class Controller:
                     if self.busy:
                         self._poll_transfers_first = supervisor is self.mounts
                         break
+
+    def _drain(self, event: wx.TimerEvent) -> None:
         try:
             callback = self.results.get_nowait()
         except queue.Empty:
+            self._poll()
             return
         self.busy = False
         if self.closing:
@@ -368,10 +448,16 @@ class Controller:
             return
         self._delivering += 1
         try:
+            enable_issue = Issue.NONE
             if not self.background:
-                self._enable(True)
-                self.frame.SetStatusText(self._("Ready"))
+                try:
+                    self._enable(True)
+                    self.frame.SetStatusText(self._("Ready"))
+                except Exception:
+                    enable_issue = Issue.UNEXPECTED
             callback()
+            if enable_issue != Issue.NONE and not self.closing:
+                self.error(enable_issue)
             self.render_activity()
         finally:
             self._delivering -= 1
@@ -380,7 +466,10 @@ class Controller:
                 # Selection during a background batch can disable another
                 # panel's actions. Refresh after delivery and queued follow-ups,
                 # without changing focus or enabling work while still busy.
-                self._enable(True)
+                try:
+                    self._enable(True)
+                except Exception:
+                    self.error(Issue.UNEXPECTED)
 
     def activity_status(self, issue: Issue) -> None:
         """Keep a separate, nonmodal warning without changing operation outcomes."""
@@ -394,6 +483,7 @@ class Controller:
                 previous, self._
             ):
                 self.frame.SetStatusText(self._("Ready"))
+            self.render_activity()
 
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
@@ -801,4 +891,5 @@ class Controller:
         self.timer.Stop()
         self.desktop.tray.dispose()
         self.executor.shutdown(wait=False, cancel_futures=True)
+        self.operation_activity.close()
         self.frame.Destroy()

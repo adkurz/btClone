@@ -939,6 +939,11 @@ shutdown, tray and pending-write safety.
 
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
 - The Transfers view connects to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
+- **Transfer save feedback:** Keep a labelled, selectable read-only save status
+  visible outside the scrolling editor. Freeze edits/dismissal until the real
+  result, close on successful storage, and retain the draft/focus on failure.
+  Activity I/O cannot delay that result. Readback/presentation errors are
+  reported separately without replaying the write or retaining stale readiness.
 - **Transfer navigation:** Use separate native Profiles and Run history tabs
   within Transfers. Profiles offers direct Add transfer and Review and start
   actions with the same availability as the Transfer menu. Select and reveal

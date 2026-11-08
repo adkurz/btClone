@@ -193,3 +193,14 @@ def test_closing_delivers_no_new_background_work(polling):
     polling.finish()
     polling.owner._dispose.assert_called_once_with()
     assert polling.calls == ["mount"] and not polling.pending
+
+
+def test_queued_result_precedes_unrelated_native_polling(polling):
+    owner = polling.owner
+    owner._drain(None)
+    polling.pending.pop(0)()
+    owner.desktop.poll.reset_mock()
+    owner.desktop.poll.side_effect = RuntimeError("private-poll-canary")
+    owner._drain(None)
+    assert polling.delivered == ["mount"] and not owner.busy
+    owner.desktop.poll.assert_not_called()

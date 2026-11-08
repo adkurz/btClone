@@ -1,9 +1,10 @@
 """A bounded durable activity stream accepts safe codes only, never raw output."""
 
 import json
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from logging import INFO, Logger
+from logging import INFO, Logger, LogRecord
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -13,6 +14,51 @@ from btclone.infrastructure.paths import verify_leaf
 
 class DurableHandler(RotatingFileHandler):
     """Logging errors must reach the worker instead of disappearing into stderr."""
+
+    def __init__(
+        self, filename: Path, *, maxBytes: int, backupCount: int, encoding: str
+    ) -> None:
+        self._write_gate = threading.RLock()
+        super().__init__(
+            filename, maxBytes=maxBytes, backupCount=backupCount, encoding=encoding
+        )
+
+    def handle(self, record: LogRecord) -> bool:
+        """Fail busy peer writers safely instead of blocking the application worker.
+
+        Do not hold Handler.lock across OS I/O: logging.shutdown acquires that
+        lock at interpreter exit. The separate reentrant gate serializes emit,
+        rotation and flushing, while allowing shutdown to skip a stalled writer.
+        """
+        filtered = self.filter(record)
+        if not filtered:
+            return False
+        if isinstance(filtered, LogRecord):
+            record = filtered
+        if not self._write_gate.acquire(blocking=False):
+            raise OSError("Activity writer is busy")
+        try:
+            self.emit(record)
+        finally:
+            self._write_gate.release()
+        return True
+
+    def flush(self) -> None:
+        """Skip a peer's in-flight write; the owning writer flushes on completion."""
+        if self._write_gate.acquire(blocking=False):
+            try:
+                if self.stream is not None:
+                    self.stream.flush()
+            finally:
+                self._write_gate.release()
+
+    def close(self) -> None:
+        """Never wait for a stalled daemon writer, including logging.shutdown."""
+        if self._write_gate.acquire(blocking=False):
+            try:
+                super().close()
+            finally:
+                self._write_gate.release()
 
     def handleError(self, record: object) -> None:
         raise OSError("Activity persistence failed")

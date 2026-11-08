@@ -58,7 +58,7 @@ def test_real_transfer_save_delivers_success_and_retains_pending_activity(
     )
     pump(app, lambda: bool(results) and not owner.busy)
     assert results == [None] and not failures and not state.errors
-    assert owner.activity_issue == Issue.ACTIVITY_STORAGE
+    pump(app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
     warning = issue_text(Issue.ACTIVITY_STORAGE, owner._)
     assert warning in frame.activity_text.GetValue()
     assert wx.Window.FindFocus() == frame.activity_text

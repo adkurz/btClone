@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-08 — Deliver saved transfer results independently of Activity I/O
+
+- Queue operation results before log I/O, using one bounded Activity-only writer.
+  Preserve terminal results across readback/render/action-enablement faults,
+  revoke stale configuration readiness and report safe errors without replay.
+- Keep logging retries/history and bounded shutdown; busy peer logging writes
+  fail safely rather than waiting for a blocked handler.
+- Add a persistent English/German read-only save status to the native transfer
+  editor, retain failure drafts/focus and close successful saves directly.
+- Verification: locked quick checks passed Ruff lint/format, strict mypy,
+  application/upstream catalog validation/compilation, Bandit, 2,735 fast tests
+  and all 69 selected cases (54 native; 15 overlap the fast group). Five known
+  junction cases skipped with Windows error 448. Independent pip-audit found
+  no known vulnerabilities. Evidence:
+  `target/checks/cf5b65460ef34993a08135190c0b3f09/verification-summary.json`.
+  The full check stopped after eight passing integration cases on two existing
+  folder-mount outage cases with `mount_redirection`; the additional native
+  mount-activity case failed at the same prerequisite. Coverage acceptance was
+  not reached. Evidence: `target/checks/f3db509df45348f8a70ecd0889c02fda/`.
+  No test was weakened and no package build was run.
+
 ## 2026-11-08 — Distinguish failed previews from partial transfers
 
 - Show failed/cancelled preview states without warnings about partially completed

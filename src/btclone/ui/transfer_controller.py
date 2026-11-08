@@ -316,8 +316,8 @@ class TransferController:
 
         def submit(result: TransferProfile) -> None:
             def failed(issue: Issue) -> None:
-                self.recovery.request(issue)
                 dialog.save_failed()
+                self.recovery.request(issue)
 
             self.review_id = ""
             self.owner.submit(

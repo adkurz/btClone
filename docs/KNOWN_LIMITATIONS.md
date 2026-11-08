@@ -37,6 +37,15 @@ See [Testing](TESTING.md) for local verification procedures.
   `target/checks/fc8c06d80ab04df396b6a9dbd6c13ccb/`; this does not establish
   full-suite coverage, dependency-audit or package results.
 
+## Activity persistence
+
+- A stalled Activity write no longer delays the saved operation result. One
+  daemon writer retains bounded session events; exit waits at most 200 ms for
+  ordinary writes and may lose unwritten events. The OS call itself cannot be
+  forcibly timed out safely. Busy mount-transition writes retain their existing
+  retry behavior. This correction does not establish the cause of the beta
+  tester's reported freeze or rule out an independent GUI-thread stall.
+
 ## Configuration, credentials and state
 
 - After a verified, durably committed configuration change or export, failed

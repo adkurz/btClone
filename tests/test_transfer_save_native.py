@@ -323,3 +323,134 @@ def test_native_remote_slash_paths_save_without_backup(native_mount):
     finally:
         dialog.Destroy()
         app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+@pytest.mark.parametrize("fault", ["blocked_log", "readback", "render", "enable"])
+def test_native_saved_profile_closes_despite_postcommit_fault(
+    native_mount, monkeypatch, fault
+):
+    state = native_mount
+    owner, frame, app = state.owner, state.owner.frame, state.app
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+    ui.next_poll = float("inf")
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    committed, log_entered, log_release = (
+        threading.Event(),
+        threading.Event(),
+        threading.Event(),
+    )
+    errors, drafts, results, saves, driver_errors = [], [], [], [], []
+    monkeypatch.setattr(owner, "error", errors.append)
+    real_save, real_readback = service.save, owner._take_configuration_view
+    real_render, real_enable = owner.configuration.render, owner._enable
+    real_info = owner.logger.info
+    injected = []
+
+    def saved(profile):
+        saves.append(profile)
+        real_save(profile)
+        committed.set()
+
+    def readback():
+        if committed.is_set() and not injected and fault in {"readback", "render"}:
+            if fault == "readback":
+                injected.append(True)
+                raise OSError("private-readback-canary")
+            return owner.configuration.current
+        return real_readback()
+
+    def render(view):
+        if committed.is_set() and not injected and fault == "render":
+            injected.append(True)
+            raise RuntimeError("private-render-canary")
+        real_render(view)
+
+    def enable(value):
+        if committed.is_set() and not injected and fault == "enable":
+            injected.append(True)
+            raise RuntimeError("private-enable-canary")
+        real_enable(value)
+
+    def logging(message):
+        if committed.is_set() and fault == "blocked_log":
+            log_entered.set()
+            assert log_release.wait(10)
+        real_info(message)
+
+    monkeypatch.setattr(service, "save", saved)
+    monkeypatch.setattr(owner, "_take_configuration_view", readback)
+    monkeypatch.setattr(owner.configuration, "render", render)
+    monkeypatch.setattr(owner, "_enable", enable)
+    monkeypatch.setattr(owner.logger, "info", logging)
+    original_modal = TransferForm.ShowModal
+
+    def modal(dialog):
+        drafts.append(dialog)
+        dialog.fields["name"].ChangeValue("post-commit delivery")
+        dialog.fields["source"].ChangeValue(str(state.backend))
+        dialog.fields["destination"].ChangeValue(str(state.root / "output"))
+        initial_status = dialog.save_status.GetValue()
+
+        def begin():
+            try:
+                dialog.FindWindowById(wx.ID_OK, dialog).SetFocus()
+                click(dialog, wx.ID_OK)
+                assert dialog.pending and dialog.IsModal()
+                assert not dialog.fields["source"].IsEnabled()
+                assert not dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
+                assert (
+                    dialog.save_status.IsEnabled()
+                    and not dialog.save_status.IsEditable()
+                )
+                assert (
+                    dialog.save_status.GetName()
+                    and dialog.save_status.GetValue() != initial_status
+                )
+                assert wx.Window.FindFocus() == dialog.save_status
+            except BaseException as exc:
+                driver_errors.append(exc)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(begin)
+        watchdog = wx.CallLater(20000, lambda: dialog.EndModal(wx.ID_CANCEL))
+        try:
+            result = original_modal(dialog)
+            results.append(result)
+            return result
+        finally:
+            watchdog.Stop()
+
+    monkeypatch.setattr(TransferForm, "ShowModal", modal)
+    try:
+        ui.create()
+        pump(
+            app,
+            lambda: bool(results) and len(frame.transfers.rows) == 1 and not owner.busy,
+            timeout=30,
+        )
+        if driver_errors:
+            raise driver_errors[0]
+        assert results == [wx.ID_OK] and committed.is_set()
+        assert len(saves) == 1 and drafts[0].result == saves[0]
+        assert frame.transfers.selected() == saves[0]
+        assert wx.Window.FindFocus() == frame.transfers.table
+        if fault == "blocked_log":
+            pump(app, log_entered.is_set)
+            assert not errors
+        else:
+            assert errors == [Issue.UNEXPECTED] and injected == [True]
+        # This second application request must finish even while the writer is held.
+        assert state.read_on_worker(service.profiles) == tuple(saves)
+        assert not service.active() and not state.errors
+        if fault in {"readback", "render"}:
+            assert not owner.remotes.ready
+        assert "canary" not in frame.activity_text.GetValue()
+    finally:
+        log_release.set()
+        owner.operation_activity.close(timeout=3)

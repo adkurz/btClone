@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 16:44+0100\n"
+"POT-Creation-Date: 2026-11-08 17:14+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:206 ui/controller.py:737 ui/transfer_form.py:372
+#: main.py:206 ui/controller.py:827 ui/transfer_form.py:382
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,8 +31,8 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:211 ui/config_location.py:90 ui/controller.py:740
-#: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:375
+#: main.py:211 ui/config_location.py:90 ui/controller.py:830
+#: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:385
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -1134,23 +1134,24 @@ msgstr "Von einer abgeschlossenen Transaktion referenziert"
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
-#: ui/controller.py:236 ui/desktop.py:251
+#: ui/controller.py:237 ui/desktop.py:251
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:373 ui/controller.py:396 ui/frame.py:152
+#: ui/controller.py:455 ui/controller.py:485 ui/frame.py:152
+#: ui/transfer_form.py:229 ui/transfer_form.py:411
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:444
+#: ui/controller.py:534
 msgid "Searching for rclone installations..."
 msgstr "Suche nach rclone-Installationen..."
 
-#: ui/controller.py:472
+#: ui/controller.py:562
 msgid "Could not check for rclone installations."
 msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
 
-#: ui/controller.py:488
+#: ui/controller.py:578
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
@@ -1159,11 +1160,11 @@ msgstr ""
 " aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
 "erneut."
 
-#: ui/controller.py:498
+#: ui/controller.py:588
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:531 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/controller.py:621 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
@@ -1172,17 +1173,17 @@ msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: ui/controller.py:533
+#: ui/controller.py:623
 #, python-format
 msgid "%(version)s (saved)"
 msgstr "%(version)s (gespeichert)"
 
-#: ui/controller.py:548
+#: ui/controller.py:638
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr "Gespeicherte Auswahl: %(summary)s"
 
-#: ui/controller.py:560
+#: ui/controller.py:650
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1190,41 +1191,41 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:569
+#: ui/controller.py:659
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:609
+#: ui/controller.py:699
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:632
+#: ui/controller.py:722
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:633
+#: ui/controller.py:723
 msgid "Use selection"
 msgstr "Auswahl verwenden"
 
-#: ui/controller.py:647
+#: ui/controller.py:737
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:648
+#: ui/controller.py:738
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:739 ui/mount_form.py:308 ui/mount_form.py:324
-#: ui/transfer_form.py:374
+#: ui/controller.py:829 ui/mount_form.py:308 ui/mount_form.py:324
+#: ui/transfer_form.py:384
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/controller.py:760
+#: ui/controller.py:850
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:762
+#: ui/controller.py:852
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1241,7 +1242,7 @@ msgstr ""
 "Die Oberflächensprache speichern Sie in den Einstellungen. Unter "
 "Aktivität finden Sie die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:765
+#: ui/controller.py:855
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1257,11 +1258,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:767 ui/preferences_dialog.py:48
+#: ui/controller.py:857 ui/preferences_dialog.py:48
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:794
+#: ui/controller.py:884
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -5071,51 +5072,55 @@ msgstr ""
 "Neue Profile beginnen mit den aus der ausgewählten rclone-Installation "
 "gelesenen Standardwerten. Gespeicherte Profile behalten ihre Werte."
 
-#: ui/transfer_form.py:253
+#: ui/transfer_form.py:225
+msgid "Save status"
+msgstr "Speicherstatus"
+
+#: ui/transfer_form.py:263
 msgid "Path2 &backup location (Bisync)"
 msgstr "Speicherort für die &Sicherung von Pfad2 (Bisync)"
 
-#: ui/transfer_form.py:255
+#: ui/transfer_form.py:265
 msgid "Destination &backup location"
 msgstr "Speicherort für die Ziel&sicherung"
 
-#: ui/transfer_form.py:258
+#: ui/transfer_form.py:268
 msgid "Path2 backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis für Pfad2 (leer: keine Versionssicherung)"
 
-#: ui/transfer_form.py:260
+#: ui/transfer_form.py:270
 msgid "Backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:264
+#: ui/transfer_form.py:274
 msgid "Choose Path2 backup folder..."
 msgstr "Sicherungsordner für Pfad2 wählen..."
 
-#: ui/transfer_form.py:266
+#: ui/transfer_form.py:276
 msgid "Choose backup folder..."
 msgstr "Sicherungsordner wählen..."
 
-#: ui/transfer_form.py:269
+#: ui/transfer_form.py:279
 msgid "Use separate directories for Path1 and Path2 version backups."
 msgstr ""
 "Verwenden Sie getrennte Verzeichnisse für die Versionssicherungen von "
 "Pfad1 und Pfad2."
 
-#: ui/transfer_form.py:271
+#: ui/transfer_form.py:281
 msgid "Use a separate backup directory on the destination filesystem."
 msgstr "Verwenden Sie ein separates Sicherungsverzeichnis auf dem Zieldateisystem."
 
-#: ui/transfer_form.py:293
+#: ui/transfer_form.py:303
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 "Geben Sie eine ganze Zahl innerhalb des in der Beschriftung angegebenen "
 "Bereichs ein."
 
-#: ui/transfer_form.py:311
+#: ui/transfer_form.py:321
 msgid "The backup must use the same location as the destination."
 msgstr "Die Sicherung muss denselben Ort wie das Ziel verwenden."
 
-#: ui/transfer_form.py:331
+#: ui/transfer_form.py:341
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
@@ -5123,13 +5128,29 @@ msgstr ""
 "Prüfen Sie die Bisync-Optionen. Der Löschanteil muss zwischen 0 und 100 "
 "liegen oder für den rclone-Standard leer bleiben."
 
-#: ui/transfer_form.py:367
+#: ui/transfer_form.py:377
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
 msgstr ""
 "Prüfen Sie den Profilnamen, die Verzeichnisse, Filter und numerischen "
 "Grenzwerte. Quelle und Ziel müssen sich unterscheiden."
+
+#: ui/transfer_form.py:408
+msgid ""
+"Saving transfer profile. Please wait; this dialog will close after the "
+"profile is saved."
+msgstr ""
+"Übertragungsprofil wird gespeichert. Bitte warten Sie; dieser Dialog "
+"schließt sich, sobald das Profil gespeichert ist."
+
+#: ui/transfer_form.py:443
+msgid ""
+"Saving failed. Review the error details, then correct the profile or "
+"cancel."
+msgstr ""
+"Speichern fehlgeschlagen. Prüfen Sie die Fehlerdetails und korrigieren "
+"Sie anschließend das Profil oder brechen Sie ab."
 
 #: ui/transfer_history.py:62
 #, python-format

@@ -2,6 +2,35 @@
 
 Date: 2026-10-20.
 
+## Nonblocking save-result delivery — 2026-11-08
+
+Deliver queued results before unrelated desktop/supervisor polling.
+Queue the original operation result before starting Activity file I/O. A single
+daemon writer owns each Activity batch (at most 20 events); the thread-safe
+queue retains at most 200 nonsecret events and the existing five-second failure
+backoff and overflow warning. It never receives configuration, credential,
+subprocess or widget objects. All application/service work remains serialized
+on the original worker. This narrow logging exception supersedes the earlier
+worker-only logging decision below; it adds no second application executor.
+
+Handler I/O uses a separate nonblocking gate so existing mount-transition writes
+fail safely into their retry queue when the Activity writer is busy. Neither
+normal close nor Python logging.shutdown waits for a stalled writer. Exit gives
+ordinary writes 200 ms; unwritten session events may be lost, as before. No
+timeout is claimed for an individual Windows filesystem call.
+
+Readback/render errors remain separate from the completed operation. Publish
+an unavailable configuration before dependent callbacks when readback fails;
+invalidate UI readiness if rendering fails. Deliver terminal callbacks despite
+action-enablement errors, and invoke modal cleanup if success presentation
+raises. Use safe issue codes only, with no automatic write replay or rollback.
+
+The transfer editor exposes a persistent labelled, selectable read-only status
+outside its scrolling form. During Save, focus moves to that enabled status
+while draft inputs and dismissal are frozen. Failure restores the draft and
+name focus. Success closes directly without re-enabling the doomed widgets.
+Provide English/German status text and retain the native modal/FIFO lifecycle.
+
 User-directed revision (2026-10-27): remove the separate Desktop and recovery
 guidance Help entry, dialog and associated English/German application texts.
 The remaining Help commands and operational recovery workflows stay available.

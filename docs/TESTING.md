@@ -96,6 +96,21 @@ across event-loop turns; worker idleness alone does not prove modal completion.
 Preserve strict focus assertions and bounded cleanup instead of masking races
 with global input, repeated focus assignment or arbitrary sleeps.
 
+## Save-result delivery
+
+Cover `test_operation_failure_delivery.py`, `test_operation_activity.py`,
+`test_transfer_save_native.py`, `test_operation_activity_native.py`,
+`test_foreground_queue_native.py` and the Activity-failure preferences case.
+Hold the real logging handler after commit: the profile dialog must close,
+another serialized service request must complete, and logging shutdown must
+return while the write remains held. Release only test-owned gates in cleanup.
+Exercise readback, render and action-enablement faults without duplicate saves
+or stale configuration readiness, plus real storage failure/correction/cancel.
+Verify the enabled, named read-only save status and focus while inputs are
+disabled. Await asynchronous logging status explicitly; an idle application
+worker does not prove persistence. Keep native cases in English and retain both
+protection modes and technical EN/DE catalog checks.
+
 ## Workflow selections
 
 The examples below identify useful starting files, not complete safety matrices

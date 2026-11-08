@@ -18,6 +18,8 @@ CPython 3.14.7/wxPython 4.3.1 baseline.
 
 Keep domain/application interfaces typed; use one serialized worker and a bounded
 GUI delivery queue. No configurable thread pool or framework is needed.
+The 2026-11-08 correction in ADR 0008 permits one bounded Activity-only daemon
+writer so a stalled log write cannot prevent delivery of a completed operation.
 
 Store only nonsecret preferences and validation metadata in SQLite schema v1.
 New state directories receive protected current-user/SYSTEM permissions at

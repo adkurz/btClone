@@ -222,6 +222,16 @@ class TransferForm(wx.Dialog):
         body.SetupScrolling(scroll_x=False)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(body, 1, wx.EXPAND)
+        caption = _("Save status")
+        outer.Add(wx.StaticText(self, label=caption), 0, wx.LEFT | wx.TOP, 10)
+        self.save_status = wx.TextCtrl(
+            self,
+            value=_("Ready"),
+            style=wx.TE_READONLY | wx.TE_MULTILINE,
+            size=self.FromDIP((-1, 52)),
+        )
+        self.save_status.SetName(caption)
+        outer.Add(self.save_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         outer.Add(
             self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 10
         )
@@ -393,6 +403,17 @@ class TransferForm(wx.Dialog):
     def set_pending(self, pending: bool) -> None:
         """Freeze the draft and dismissal until the worker returns its outcome."""
         self.pending = pending
+        self.save_status.ChangeValue(
+            self._(
+                "Saving transfer profile. Please wait; this dialog will close after the profile is saved."
+            )
+            if pending
+            else self._("Ready")
+        )
+        if pending:
+            # Move focus out of the controls being disabled, to reviewable text
+            # rather than the otherwise unhelpful ScrolledPanel container.
+            self.save_status.SetFocus()
         for control in (
             *self.fields.values(),
             *(endpoint.location for endpoint in self.endpoints.values()),
@@ -409,12 +430,19 @@ class TransferForm(wx.Dialog):
     def saved(self, result: TransferProfile) -> None:
         """Close only after validation and durable storage have succeeded."""
         self.result = result
-        self.set_pending(False)
+        self.pending = False
+        # The dialog is about to be destroyed. Re-enabling every native input
+        # here adds unnecessary focus/layout work before the terminal result.
         self.EndModal(wx.ID_OK)
 
     def save_failed(self) -> None:
         """Keep all controls and the draft identity for correction or cancellation."""
         self.set_pending(False)
+        self.save_status.ChangeValue(
+            self._(
+                "Saving failed. Review the error details, then correct the profile or cancel."
+            )
+        )
         self.fields["name"].SetFocus()
 
     def cancel(self, event: wx.CommandEvent) -> None:
