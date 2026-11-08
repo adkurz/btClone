@@ -122,6 +122,13 @@ Activity independently of folder-junction policy; retain folder safety cases.
 
 ## Workflow selections
 
+Retired additions-only execution is covered by `test_transfer_legacy_history.py`:
+retain old true/false/missing fields, strict malformed-record rejection,
+interruption recovery and localized history details. Historical metadata must
+never add `--ignore-existing` to a new command. Run the ordinary transfer matrix
+and scheduled COPY overwrite/MOVE/SYNC cases across all source/protection pairs
+when changing the shared launch or argument path.
+
 Transfer review uses only `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
 read-only selectable summary, Cancel default, start-readiness guard, explicit

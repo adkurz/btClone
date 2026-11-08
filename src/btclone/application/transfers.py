@@ -193,7 +193,6 @@ class TransferService:
         *,
         confirmed: bool = False,
         mounts_confirmed: bool = False,
-        additions_only: bool = False,
     ) -> TransferRun:
         self.idle()
         if self.running_mounts() and not mounts_confirmed:
@@ -208,8 +207,6 @@ class TransferService:
             raise OperationError(Issue.TRANSFER_REVIEW)
         run, previous, _ = review
         run.require_review()
-        if additions_only and (run.profile.kind.value != "copy" or run.changed):
-            raise OperationError(Issue.TRANSFER_REVIEW)
         if (
             self.preview_catalog is None
             or not self.preview_catalog.complete
@@ -243,7 +240,6 @@ class TransferService:
                 profile,
                 prepared,
                 preview=False,
-                additions_only=additions_only,
                 bisync_resync=run.bisync_resync,
             )
         finally:
@@ -255,7 +251,6 @@ class TransferService:
         prepared: PreparedTransfer,
         *,
         preview: bool,
-        additions_only: bool = False,
         bisync_resync: str = "",
     ) -> TransferRun:
         if self.cancel.is_set() or self.configurations.cancel.is_set():
@@ -269,7 +264,6 @@ class TransferService:
             source=prepared.source,
             destination=prepared.destination,
             config_path=prepared.context.binding.path,
-            additions_only=additions_only,
             bisync_resync=bisync_resync,
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.

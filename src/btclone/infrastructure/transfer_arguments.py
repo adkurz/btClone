@@ -37,9 +37,6 @@ def arguments(
         result += ["--disable", "DirMove"]
     if run.preview:
         result.append("--dry-run")
-    if run.additions_only:
-        # Skip observed existing files; exclusive destination access is required.
-        result.append("--ignore-existing")
     if p.kind == TransferKind.SYNC and not run.preview and p.max_delete is not None:
         result += ["--max-delete", str(p.max_delete)]
     if p.bandwidth is not None:

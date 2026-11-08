@@ -118,9 +118,7 @@ def test_mount_consent_is_required_per_execution_and_rechecks_live_state(
     assert service.review is not None and not service.active()
     service.execute(review.run_id, confirmed=True, mounts_confirmed=True)
     assert service.review is None
-    launch.assert_called_once_with(
-        p, prepared, preview=False, additions_only=False, bisync_resync=""
-    )
+    launch.assert_called_once_with(p, prepared, preview=False, bisync_resync="")
 
     # A preceding Yes cannot authorize the next attempt or replace review.
     launch.reset_mock()

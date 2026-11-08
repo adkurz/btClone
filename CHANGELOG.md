@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-08 — Remove retired additions-only transfer execution
+
+- Remove the unused additions-only option from transfer launch APIs and the
+  `--ignore-existing` argument branch. Manual and scheduled transfers use the
+  ordinary reviewed profile, including its overwrite, move and sync behavior.
+- Preserve validated historical mode metadata, English/German run details and
+  interrupted-run recovery without a schema migration or read-time rewrite.
+  Add legacy-history, invalid-record and command-isolation regressions; existing
+  source, credential, confirmation and native accessibility policies remain.
+- Verification: locked `scripts/check.py --quick --tests` passed Ruff lint/format,
+  strict mypy, application/upstream catalog validation/compilation, Bandit,
+  2,767 fast tests (including 17 new regressions), 28 real transfer/scheduling
+  cases and six native transfer workflows. The real matrices cover all six
+  source/protection pairs, COPY overwrites, MOVE/SYNC, cancellation, invalidated
+  review, missing credentials, deletion limits and backups. Five known junction
+  cases skipped with Windows error 448 in the fast group; no selected real or
+  native cases skipped. Evidence:
+  `target/checks/caac0629018d4e9788ee74e24b77de79/verification-summary.json`.
+  No full suite, coverage/dependency audit or package build was run.
+
 ## 2026-11-08 — Remove the unused transfer review fallback dialog
 
 - Require the transfer controller in `confirm_transfer` and always open the

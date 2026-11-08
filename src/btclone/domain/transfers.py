@@ -223,6 +223,7 @@ class TransferRun:
     config_path: str = ""
     diagnostics: tuple[str, ...] = ()
     diagnostics_truncated: bool = False
+    # Historical run metadata only; new launches never select this retired mode.
     additions_only: bool = False
     # One reviewed run only. Never save initialization as a recurring profile flag.
     bisync_resync: str = ""

@@ -126,6 +126,13 @@ Automatic execution uses the ordinary execute path with the schedule's explicit
 confirmation and mount consent; it does not use `--ignore-existing` or bypass
 profile filters, backups or deletion limits. Manual per-start consent is unchanged.
 
+The unused additions-only execution path was removed on 2026-11-08. Launch APIs
+no longer accept that mode and argument construction never emits
+`--ignore-existing`. The validated `TransferRun.additions_only` field and its
+English/German history explanation remain solely to preserve old records,
+including interrupted-run recovery. Missing fields still default to false;
+reading old history neither rewrites it nor grants execution authority.
+
 ### Approved remote dependencies — 2026-10-28
 
 Persist an additive `approval_revision` containing the already-public
