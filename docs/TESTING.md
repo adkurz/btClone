@@ -286,6 +286,16 @@ placeholders/plurals and nonliteral translation calls. MO resources are generate
 and included in builds. The rclone domain discovers and checks its own PO
 files and permits untranslated upstream messages. Tests load every compiled
 catalog, including added locales.
+
+For rclone catalog extensions, extract public metadata from the selected external
+executable with the command in [scripts/README.md](../scripts/README.md). Review
+exact source/context matches, including provider variants, and the fallback for
+changed source text. The German catalog's current basic/advanced field coverage
+uses rclone 1.76.0; its scope is recorded in
+[known limitations](KNOWN_LIMITATIONS.md). Existing catalog tests check compiled
+lookups and preserve canonical option values; do not add prose assertions for
+individual translations.
+
 Documentation-only changes do not require new runtime translations or prose tests.
 
 ## Real integration and packaging

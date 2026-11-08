@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-11-08 — Expand German rclone metadata translations
+
+- Expand the German rclone-specific catalog from 81 to 654 entries using public,
+  configuration-free metadata from the installed external rclone 1.76.0.
+  Add 249 labels, 219 help texts, 49 choice labels, 52 example explanations and
+  four provider descriptions; preserve every existing translation.
+- Cover all basic and advanced field labels/help in that metadata for crypt,
+  FTP, SFTP, WebDAV, local storage, Google Drive, OneDrive and Dropbox. Add
+  further labels for S3, B2, SMB, HTTP, Alias, Union and Combine. Preserve
+  backend-specific meanings, security caveats and canonical option values.
+  Native controls and their keyboard/accessibility behavior are unchanged;
+  translated captions also feed accessible names and selectable field details.
+  Unknown/changed upstream text still uses English, with original help available.
+- Document catalog scope and source-review verification. Compile the updated
+  MO resource; no configuration, credential, process or persistence behavior
+  changes. A local metadata audit confirms exact source/context matches for all
+  573 additions and complete field-label/help coverage for the eight providers.
+- Verification: locked `scripts/check.py --quick` passed Ruff lint/format,
+  strict mypy, application/rclone catalog validation/compilation, Bandit and
+  2,767 fast tests. Five known junction cases skipped with Windows error 448.
+  After final catalog refinements, rclone validation/compilation and all 66
+  existing metadata/localization/catalog tests passed again. Evidence:
+  `target/checks/fc8cab86391e4ce0a4789742342316e2/` and
+  `target/rclone-catalog/audit.json`. No full suite, native/integration run,
+  coverage/dependency audit or package build was run for this catalog change.
+
 ## 2026-11-08 — Restructure the README around application use
 
 - Follow btText's introductory structure with a feature overview, accessibility,

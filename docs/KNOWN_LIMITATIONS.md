@@ -128,8 +128,12 @@ See [Testing](TESTING.md) for local verification procedures.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
   conservatively block affected destructive actions and connection tests.
   Rclone owns backend option semantics and may reject stored values only when
-  the backend opens. Upstream translations cover selected options. New or
-  changed upstream text falls back to live English until translated.
+  the backend opens. The German upstream catalog covers basic and advanced
+  field labels and help for crypt, FTP, SFTP, WebDAV, local storage, Google
+  Drive, OneDrive and Dropbox from rclone 1.76.0. It also includes selected
+  choice/example texts and further labels for S3, B2, SMB, HTTP, Alias, Union
+  and Combine. Other choices, providers and new or changed upstream text fall
+  back to live English until translated. Original English help remains available.
 - A missing or damaged German application catalog falls back to English with a
   diagnostic. Upstream catalogs fall back independently. The package gate
   requires the shipped catalogs.
