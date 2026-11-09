@@ -169,6 +169,9 @@ the window or post balloons. Duplicate login launches stay quiet. Initial login
 errors remain in reviewable Activity/config/mount status without surprise dialogs.
 The same rule applies after a normal launch is hidden: operation failures retain
 status and Activity without opening a modal dialog over another application.
+Defer initial keyboard focus on the Remotes list until the main window is first
+shown. Assigning focus during construction can activate the hidden native frame
+and announce it to a screen reader during login startup.
 When the icon cannot be installed, show the window and retain normal safe close.
 Hide modeless configuration/installation windows together with their main window,
 preserving their state for the existing Tools actions; do not leave floating child

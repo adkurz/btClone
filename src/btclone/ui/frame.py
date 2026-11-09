@@ -165,7 +165,7 @@ class MainFrame(wx.Frame):
         self.CreateStatusBar()
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))
-        self.remotes.table.SetFocus()
+        self._initial_focus_pending = True
 
     def _open_document(self, document: Literal["manual", "changelog"]) -> None:
         _ = self.translation.gettext
@@ -263,6 +263,15 @@ class MainFrame(wx.Frame):
         )
         layout.Add(self.activity_text, 1, wx.EXPAND | wx.ALL, 8)
         self.activity.SetSizer(layout)
+
+    def Show(self, show: bool = True) -> bool:
+        changed = super().Show(show)
+        # SetFocus can activate a hidden frame. On Windows EVT_SHOW arrives
+        # before the native window is visible, so wait for Show to return.
+        if changed and show and self._initial_focus_pending:
+            self._initial_focus_pending = False
+            self.remotes.table.SetFocus()
+        return changed
 
     def activate(self) -> None:
         if self.IsIconized():

@@ -5,6 +5,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+import win32gui
+import wx
 from test_mount_recovery_integration import fixture, idle
 from test_native import app as app
 from test_native import pump
@@ -23,6 +25,39 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+
+
+@pytest.mark.native
+def test_hidden_main_frame_does_not_take_native_focus(app):
+    previous = wx.Frame(None)
+    target = wx.TextCtrl(previous)
+    previous.Show()
+    target.SetFocus()
+    app.Yield()
+    frame = None
+    try:
+        frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+        app.Yield()
+        assert not win32gui.IsWindowVisible(frame.GetHandle())
+        assert win32gui.GetActiveWindow() == previous.GetHandle()
+        assert win32gui.GetFocus() == target.GetHandle()
+
+        visible_on_focus = []
+
+        def record_focus(event):
+            visible_on_focus.append(win32gui.IsWindowVisible(frame.GetHandle()))
+            event.Skip()
+
+        frame.remotes.table.Bind(wx.EVT_SET_FOCUS, record_focus)
+        frame.activate()
+        app.Yield()
+        assert visible_on_focus and all(visible_on_focus)
+        assert win32gui.GetFocus() == frame.remotes.table.GetHandle()
+    finally:
+        if frame is not None:
+            frame.Destroy()
+        previous.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native
@@ -72,6 +107,10 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
             timeout=35,
         )
         assert not errors and not frame.IsShown()
+        handle = frame.GetHandle()
+        focus = win32gui.GetFocus()
+        assert win32gui.GetActiveWindow() != handle
+        assert focus != handle and not win32gui.IsChild(handle, focus)
         assert not frame.installation_window.IsShown()
         initial_view = owner.configuration.current
         newer_view = replace(
