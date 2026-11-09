@@ -148,7 +148,6 @@ class Settings:
     language: str = Language.SYSTEM
     selected: Assessment | None = None
     revision: int = 0
-    login_startup: bool = False
     close_to_tray: bool = False
     toggle_window_hotkey: str = DEFAULT_TOGGLE_HOTKEY
     size_unit: SizeUnit = SizeUnit.AUTOMATIC

@@ -31,12 +31,10 @@ class PreferencesDialog(wx.Dialog):
         self.translation = translation
         self.pending = False
         self.available = True
-        self.startup_available = False
         self.repair = False
         self.baseline = (
             language,
             SizeUnit.AUTOMATIC,
-            False,
             False,
             DEFAULT_TOGGLE_HOTKEY,
             Appearance.SYSTEM,
@@ -101,10 +99,6 @@ class PreferencesDialog(wx.Dialog):
         self.size_unit.SetSelection(0)
         self.size_unit.SetMinSize(self.FromDIP((220, -1)))
         content.Add(self.size_unit, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.login_startup = wx.CheckBox(
-            self.panel, label=_("Start btClone at Windows &login")
-        )
-        content.Add(self.login_startup, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         self.close_to_tray = wx.CheckBox(
             self.panel, label=_("Close window to &notification area")
         )
@@ -156,8 +150,7 @@ class PreferencesDialog(wx.Dialog):
         self.language.Bind(wx.EVT_CHOICE, self._changed)
         self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
         self.notifications.Bind(wx.EVT_CHOICE, self._changed)
-        for control in (self.login_startup, self.close_to_tray):
-            control.Bind(wx.EVT_CHECKBOX, self._changed)
+        self.close_to_tray.Bind(wx.EVT_CHECKBOX, self._changed)
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
         self.Bind(wx.EVT_CLOSE, self._close)
         self.Bind(wx.EVT_CHAR_HOOK, self._key)
@@ -190,18 +183,17 @@ class PreferencesDialog(wx.Dialog):
         self.language.SetItems(labels)
         self.language.SetSelection(self.language_codes.index(saved))
 
-    def values(self) -> tuple[str, SizeUnit, bool, bool, str, Appearance]:
+    def values(self) -> tuple[str, SizeUnit, bool, str, Appearance]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
             self.language_codes[self.language.GetSelection()],
             list(SizeUnit)[self.size_unit.GetSelection()],
-            self.login_startup.GetValue(),
             self.close_to_tray.GetValue(),
             self.hotkey.value(),
             list(Appearance)[self.appearance.GetSelection()],
         )
 
-    def load(self, settings: Settings, startup_available: bool, repair: bool) -> None:
+    def load(self, settings: Settings) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.appearance.SetSelection(list(Appearance).index(settings.appearance))
         self._select_language(settings.language)
@@ -210,13 +202,12 @@ class PreferencesDialog(wx.Dialog):
             list(NotificationMode).index(settings.notifications)
         )
         self.notification_baseline = settings.notifications
-        self.login_startup.SetValue(settings.login_startup)
         self.close_to_tray.SetValue(settings.close_to_tray)
         self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")
         self.baseline = self.values()
-        self.startup_available, self.repair = startup_available, repair
+        self.repair = False
         self.pending = False
         self.status.set_text("")
         self.update_buttons()
@@ -239,7 +230,6 @@ class PreferencesDialog(wx.Dialog):
         self.size_unit.Enable(not self.pending)
         self.notifications.Enable(not self.pending)
         self.close_to_tray.Enable(not self.pending)
-        self.login_startup.Enable(not self.pending and self.startup_available)
         self.hotkey.enable(not self.pending)
 
     def _changed(self, event: wx.CommandEvent) -> None:

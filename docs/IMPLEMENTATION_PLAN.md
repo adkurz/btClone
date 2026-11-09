@@ -97,11 +97,14 @@ Inno Setup executable directly in `dist` by default. Atomically replace any
 installer with the same versioned filename and remove the staging application
 directory after successful packaging. The English/German installer runs per
 user without requesting elevation. It updates the existing installation in
-place after safe Exit, provides a Start menu shortcut and an optional desktop shortcut, and removes
-its installed files and shortcuts through Windows Installed apps. Interactive
+place after safe Exit and provides a Start menu shortcut, an optional desktop
+shortcut and an optional per-user startup shortcut. The startup task is
+unchecked on first install and launches `btClone.exe --login`. Clearing the
+task on update removes the shortcut. Windows Installed apps removes the
+installed files and shortcuts, including autostart. Interactive
 uninstall offers an explicit, default-No choice to purge owned current-user data.
 The choice covers btClone state, managed configurations and backups, exact owned
-unlock credentials, this installation's login registration and owned VFS caches,
+unlock credentials and owned VFS caches,
 including pending cache writes. Silent uninstall keeps user data. External rclone
 configurations, cloud data and dependencies remain outside the purge scope.
 The installer includes the offline English and German user manuals and
@@ -285,14 +288,14 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 
 - **Preferences pages (2026-10-21 refinement):** place the global shortcut field,
   recording/default actions and shortcut status on a dedicated native
-  `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language, login
-  startup and close behavior on `General`. Preserve drafts across page changes
+  `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language and
+  close behavior on `General`. Preserve drafts across page changes
   and shared OK/Cancel/Apply semantics. Use native notebook focus/navigation:
   Left/Right changes tabs while focus stays on the headers; Tab enters page
   controls. Leaving the shortcut page cancels recording. Validation errors reveal
   the shortcut page and field; save status stays visible on either page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented.
-- **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved language/startup/close preferences authoritative, block dismissal during a pending save and preserve explicit registration-repair consent.
+- **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). The focused 2026-10-17 UI refinement removes the repetitive Notes column; see [layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
@@ -647,7 +650,6 @@ btClone/
       windows/
         credential_store.py
         winfsp.py
-        startup.py
         single_instance.py
         paths.py
         trust.py
@@ -936,7 +938,16 @@ shutdown, tray and pending-write safety.
 
 **Requirements**
 
-- Per-user login startup and selective automount use the persisted source choice and config UUID. Resolve default bindings through rclone in the actual login environment; revalidate explicit/private paths. Changed/missing sources must not auto-switch or recreate a file; offer explicit pinning for shell-only location settings. In both config protection modes: plaintext uses no unlock prompt, helper, or credential-store prerequisite; encrypted uses the verified keyring/helper path. Integrate existing single-instance activation with hidden/tray state, keyboard-accessible tray/menu parity, close-to-tray preference, explicit Exit/restoration, and no focus stealing.
+- Setup owns per-user login startup. On a `--login` launch, selective automount
+  and login schedules use the persisted source choice and config UUID. Resolve
+  default bindings through rclone in the actual login environment and revalidate
+  explicit/private paths. Changed or missing sources must block new work without
+  switching sources or recreating a file. Offer explicit pinning for shell-only
+  location settings. Plaintext uses no unlock prompt, helper or credential-store
+  prerequisite. Encrypted configurations use the verified keyring/helper path.
+  Integrate existing single-instance activation with hidden/tray state,
+  keyboard-accessible tray/menu parity, close-to-tray preference and explicit
+  Exit/restoration. Login launches must avoid stealing focus.
 - Hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
 - PyInstaller onedir packaging for the per-user Inno Setup installer, migration/recovery validation, local build evidence and license notices. Include the helper, pinned `keyring` Windows backend/bindings and compiled German catalog. Keep rclone and WinFsp external. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.

@@ -44,7 +44,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The global shortcut could not be registered. It may be reserved or used by another application. Choose another shortcut in Preferences, or close the other application and apply again."
         ),
         Issue.LOGIN_STARTUP: _(
-            "Windows login startup could not be saved or verified. Review Preferences and the application location. If you moved the portable folder, save startup again from its new location. Check Windows Startup Apps if login launch is disabled there."
+            "btClone could not verify the Windows sign-in session. Review Activity and try again at your next sign-in."
         ),
         Issue.TRAY: _(
             "The notification icon is unavailable. The window remains accessible; closing it uses the normal safe Exit workflow."

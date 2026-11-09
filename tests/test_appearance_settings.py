@@ -45,24 +45,46 @@ def legacy_v5(workspace):
     return path, selected, original
 
 
-def test_v5_upgrade_preserves_all_settings_and_original_backup(legacy_v5):
+def test_v5_upgrade_preserves_other_settings_and_original_backup(legacy_v5):
     path, selected, original = legacy_v5
     store = SqliteSettings(path.parent)
     saved = store.load()
     assert saved.appearance == Appearance.SYSTEM
     assert saved.selected == selected and saved.revision == 42
     assert saved.language == Language.GERMAN and saved.size_unit == SizeUnit.GB
-    assert saved.login_startup and saved.close_to_tray
+    assert saved.close_to_tray
     assert saved.toggle_window_hotkey == "CTRL+ALT+F23"
     assert saved.notifications == NotificationMode.QUIET
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (6,)
+        assert db.execute("PRAGMA user_version").fetchone() == (7,)
     backup = next(path.parent.glob("settings-v5-*.sqlite3"))
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (5,)
         assert db.execute("SELECT * FROM settings").fetchall() == original
     assert SqliteSettings(path.parent).load() == saved
     assert len(list(path.parent.glob("settings-v5-*.sqlite3"))) == 1
+
+
+def test_v6_upgrade_retires_startup_preference_and_keeps_original(legacy_v5):
+    path, selected, _ = legacy_v5
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("ALTER TABLE settings ADD COLUMN appearance TEXT DEFAULT 'dark'")
+        db.execute("PRAGMA user_version=6")
+        original = db.execute("SELECT * FROM settings").fetchone()
+
+    saved = SqliteSettings(path.parent).load()
+    assert saved.selected == selected and saved.revision == 42
+    assert saved.close_to_tray and saved.appearance == Appearance.DARK
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (7,)
+        assert "login_startup" not in {
+            row[1] for row in db.execute("PRAGMA table_info(settings)")
+        }
+    backup = next(path.parent.glob("settings-v6-*.sqlite3"))
+    with closing(sqlite3.connect(backup)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (6,)
+        assert db.execute("SELECT * FROM settings").fetchone() == original
+    assert SqliteSettings(path.parent).load() == saved
 
 
 @pytest.mark.parametrize("failure", ["backup", "schema"])
@@ -89,7 +111,7 @@ def test_failed_v5_upgrade_preserves_original(legacy_v5, monkeypatch, failure):
                 self.connection.backup(destination, **kwargs)
 
             def execute(self, sql):
-                if "PRAGMA user_version=6" in sql:
+                if "PRAGMA user_version=7" in sql:
                     raise sqlite3.OperationalError("injected failure after ALTER")
                 return self.connection.execute(sql)
 
@@ -111,12 +133,10 @@ def test_service_persists_appearance_and_retains_it_on_other_changes(
         SqliteSettings(workspace), WindowsDependencies(threading.Event())
     )
     assert service.settings.appearance == Appearance.SYSTEM
-    saved = service.desktop(Language.GERMAN, False, True, None, appearance=appearance)
+    saved = service.desktop(Language.GERMAN, True, appearance=appearance)
     assert saved.appearance == appearance and SqliteSettings(workspace).load() == saved
     assert service.language(Language.ENGLISH).appearance == appearance
-    assert (
-        service.desktop(Language.ENGLISH, False, False, None).appearance == appearance
-    )
+    assert service.desktop(Language.ENGLISH, False).appearance == appearance
     with pytest.raises(OperationError):
         service.store.save(saved)
 

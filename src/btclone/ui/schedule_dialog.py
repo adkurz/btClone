@@ -40,7 +40,7 @@ def trigger_information(trigger: Trigger, _: Callable[[str], str]) -> str:
             "Daily schedules use local Windows time at the selected HH:MM. Missed times produce at most one run. Invalid daylight-saving times are skipped; repeated times run once. Changes to Windows time-zone settings recalculate the next future run."
         ),
         Trigger.LOGIN: _(
-            "Login schedules run when btClone starts at Windows login. Enable Start btClone at Windows login in Preferences. Restarting btClone during the same login does not repeat the run."
+            "Enable automatic startup in btClone Setup to run login schedules when you sign in to Windows. Restarting btClone during the same session does not repeat the run."
         ),
         Trigger.SUCCESS: _(
             "This schedule runs after a newly completed successful transfer of the selected preceding profile. Previews and old history do not trigger it. Pending events are discarded when btClone exits."

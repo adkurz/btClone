@@ -36,7 +36,8 @@ Login pairs the Windows token AuthenticationId with measured WMI boot identity:
 a token LUID may repeat after reboot. Logoff/login changes the pair, application
 restart does not. Missing evidence disables only login scheduling, records an
 actionable Activity issue and keeps the normal supervisor available.
-Only `--login` enables this trigger. The existing
+Only `--login` enables this trigger. The optional per-user shortcut created
+by Setup passes this argument. The existing
 primary-instance guard excludes a second supervisor; a login launch while one is
 already running conservatively skips login work until the next login.
 
@@ -209,6 +210,6 @@ Portable upgrade uses a new folder. Both deployment modes use existing
 state/config/cache locations and preserve stable identities. Only preferences
 migrate: an original recovery backup
 precedes additive v1–v4 to v5 notification schema changes. Config/remote/mount/
-transfer stores are not rewritten. Re-register login explicitly after moving the
-portable executable. Never overlay a running package or restore stale databases
-over independently newer config/cloud activity. Keep passwords needed by recovery.
+transfer stores are not rewritten. Never overlay a running package or restore
+stale databases over independently newer config/cloud activity. Keep passwords
+needed by recovery.

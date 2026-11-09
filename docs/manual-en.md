@@ -165,7 +165,9 @@ location still match. Pending uploads from the cache can overwrite newer files.
 
 ### Mount automatically
 
-In **Tools > Preferences**, enable **Start btClone at Windows login**. In the
+In btClone Setup, select **Start btClone automatically when I sign in**. If
+you previously enabled login startup in Preferences, select the new option
+when you update. To remove the shortcut later, rerun Setup and clear it. In the
 mount profile, turn on **Show advanced settings** and enable
 **Mount automatically when btClone starts with Windows**. **Automatic recovery**
 is a separate per-profile option for certain interruptions during operation.
@@ -252,7 +254,7 @@ Select a saved profile and choose **Transfer > Schedule**. Select
 | --- | --- |
 | **Interval** | Repeats after the specified number of minutes. |
 | **Daily at a local time** | At the specified time (`HH:MM`) in the local Windows time zone. |
-| **Windows login** | When btClone starts at Windows login. Also enable **Start btClone at Windows login** in **Preferences**. |
+| **Windows login** | When btClone starts at Windows login. Select **Start btClone automatically when I sign in** in btClone Setup. |
 | **After a successful transfer** | When another selected profile completes an actual transfer successfully. |
 
 By default, btClone prepares a preview when a schedule is due and waits for your
@@ -274,9 +276,9 @@ and save the schedule again.
 
 Open **Tools > Preferences** with `Ctrl+,`.
 
-- Under **General**, set the interface language, size display unit, Windows
-  login startup, close behavior, and transfer notifications. With
-  **Quiet — status and history only**, you can still read results in run history.
+- Under **General**, set the interface language, size display unit, close
+  behavior, and transfer notifications. With **Quiet — status and history only**,
+  you can still read results in run history.
 - Under **Design**, choose light or dark appearance, or follow the Windows
   setting.
 - Under **Keyboard shortcuts**, edit or record the global shortcut to show and
@@ -320,11 +322,10 @@ changing protection.
 
 ### Uninstall btClone
 
-1. If you want to keep your data and btClone currently starts at login, turn
-   off **Start btClone at Windows login** in **Tools > Preferences > General**.
-2. Check that all uploads have finished. Choose **File > Exit application** and
+1. Check that all uploads have finished. Choose **File > Exit application** and
    wait for btClone to close.
-3. In Windows, open **Settings > Apps > Installed apps** and uninstall btClone.
+2. In Windows, open **Settings > Apps > Installed apps** and uninstall btClone.
+   This also removes the startup shortcut created by Setup.
 
 By default, uninstalling keeps your user data. Optional complete cleanup also
 removes settings, profiles, private configurations, backups, saved configuration

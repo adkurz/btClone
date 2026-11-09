@@ -148,7 +148,7 @@ artifact-specific evidence.
 
 - Schedules run only while the application/tray runs, not after Exit or while
   logged out. No Windows Task Scheduler job or service is installed. Login
-  triggers require startup registration and measured boot/logon identity.
+  triggers require a `--login` launch and measured boot/logon identity.
 - Time triggers coalesce missed periods. Nonexistent daily times are skipped;
   repeated times use the first occurrence. Backward clock changes can delay UTC
   interval deadlines. Events have one coalescing slot and are skipped on restart.
@@ -177,11 +177,13 @@ artifact-specific evidence.
   build-environment SBOM can include development-only tools. Builds are unsigned;
   inventory hashes are not signatures.
 - The per-user setup updates the registered installation directory after full
-  application Exit. Uninstall keeps user data by default. The optional purge
-  deletes the current installation's login registration and the owned caches
+  application Exit. Uninstall removes the installer's startup shortcut and
+  keeps user data by default. The optional purge deletes the owned caches
   it can identify. Old custom cache folders whose profile or location had
   already been removed before cache tracking was introduced may remain.
   Linked folders, locked files and unreadable inventories can stop the purge.
-- Upgrade a portable deployment in a new directory. Moving a deployment
-  requires explicit login re-registration. Windows can delay or disable startup.
-  Portable deployment does not transfer Windows credentials.
+- Windows can delay or disable startup. Setup removes matching legacy Run
+  entries for its executable and the default state directory. Legacy entries
+  from source, portable or custom-state runs may need to be disabled in Windows
+  Startup Apps. Upgrade a portable deployment in a new directory. Portable
+  deployment does not transfer Windows credentials.

@@ -1,4 +1,4 @@
-"""Recoverable additive v1–v5 upgrades; retain the original database backup."""
+"""Recoverable preferences upgrades; retain the original database backup."""
 
 import sqlite3
 import time
@@ -12,7 +12,7 @@ from btclone.infrastructure.paths import create_state_file
 def migrate(connection: sqlite3.Connection, path: Path) -> None:
     """Back up the verified original before changing its schema transactionally."""
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    if version not in {1, 2, 3, 4, 5}:
+    if version not in {1, 2, 3, 4, 5, 6}:
         raise OperationError(Issue.STATE_STORAGE)
     backup = path.with_name(f"settings-v{version}-{uuid4().hex}.sqlite3")
     create_state_file(backup)
@@ -30,9 +30,6 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
     connection.execute("BEGIN IMMEDIATE")
     if version == 1:
         connection.execute(
-            "ALTER TABLE settings ADD COLUMN login_startup INTEGER NOT NULL DEFAULT 0 CHECK(login_startup IN (0,1))"
-        )
-        connection.execute(
             "ALTER TABLE settings ADD COLUMN close_to_tray INTEGER NOT NULL DEFAULT 0 CHECK(close_to_tray IN (0,1))"
         )
     if version <= 2:
@@ -48,7 +45,10 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
         connection.execute(
             "ALTER TABLE settings ADD COLUMN notifications TEXT NOT NULL DEFAULT 'errors' CHECK(notifications IN ('errors','all','quiet'))"
         )
-    connection.execute(
-        "ALTER TABLE settings ADD COLUMN appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark'))"
-    )
-    connection.execute("PRAGMA user_version=6")
+    if version <= 5:
+        connection.execute(
+            "ALTER TABLE settings ADD COLUMN appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark'))"
+        )
+    if version >= 2:
+        connection.execute("ALTER TABLE settings DROP COLUMN login_startup")
+    connection.execute("PRAGMA user_version=7")

@@ -43,9 +43,7 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     store = SqliteSettings(config.repository.directory)
     preferences = PreferencesService(store, WindowsDependencies(config.cancel))
     preferences.select(config.executable.path)
-    preferences.settings = store.save(
-        replace(preferences.settings, login_startup=True, close_to_tray=True)
-    )
+    preferences.settings = store.save(replace(preferences.settings, close_to_tray=True))
     logger = activity_logger(config.repository.directory)
     frame = MainFrame(Translation(language), language)
     owner = Controller(

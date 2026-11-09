@@ -6,8 +6,7 @@ import wx
 
 from btclone.application.login_mounts import LoginMounts, LoginResult
 from btclone.domain.configuration import ConfigView
-from btclone.domain.models import Issue, NotificationMode, OperationError, Settings
-from btclone.infrastructure.startup import LoginRegistration
+from btclone.domain.models import Issue, NotificationMode, Settings
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.messages import issue_text
 from btclone.ui.preferences_dialog import PreferencesDialog
@@ -18,16 +17,12 @@ if TYPE_CHECKING:
 
 
 class DesktopIntegration:
-    def __init__(
-        self, owner: Controller, registration: LoginRegistration | None, login: bool
-    ) -> None:
-        self.owner, self.registration, self.login = owner, registration, login
+    def __init__(self, owner: Controller, login: bool) -> None:
+        self.owner, self.login = owner, login
         self.login_pending = login
         self.login_ready = False
         self.login_config_id = ""
         self.exit_requested = False
-        self.registration_issue = Issue.NONE
-        self.registered = False
         self.preferences_used = False
         self.last_focus = None
         self.login_mounts = LoginMounts(owner.mounts.service) if owner.mounts else None
@@ -38,37 +33,20 @@ class DesktopIntegration:
         frame.Bind(wx.EVT_MENU, lambda event: self.hide(), id=frame.actions["hide"])
         if not self.tray.installed:
             frame.GetMenuBar().Enable(frame.actions["hide"], False)
-            frame.preferences_window.desktop_status.set_text(
-                issue_text(Issue.TRAY, owner._)
-            )
 
     def _bind_preferences(self) -> None:
         view = self.owner.frame.preferences_window
         view.ok.Bind(wx.EVT_BUTTON, lambda event: self.save(close=True))
         view.apply.Bind(wx.EVT_BUTTON, lambda event: self.save())
 
-    def check_registration(self) -> None:
-        """Worker-only read; never repair Windows settings without Save consent."""
-        try:
-            self.registered = bool(self.registration and self.registration.enabled())
-            self.registration_issue = Issue.NONE
-        except OperationError as exc:
-            self.registration_issue = exc.issue
-
-    def render_registration(self) -> None:
+    def render_preferences(self) -> None:
         view = self.owner.frame.preferences_window
-        view.repair = (
-            self.registration_issue != Issue.NONE
-            or self.registered != self.owner.service.settings.login_startup
-        )
-        if view.repair:
-            view.desktop_status.set_text(issue_text(Issue.LOGIN_STARTUP, self.owner._))
-        elif not self.tray.installed:
+        if not self.tray.installed:
             view.desktop_status.set_text(issue_text(Issue.TRAY, self.owner._))
         else:
             view.desktop_status.set_text(
                 self.owner._(
-                    "Hiding keeps mounts and supervision running. Exit application stops mounts safely or lets you cancel. Login startup opens in the notification area when available; choose automount separately in each profile."
+                    "Hiding keeps mounts and supervision running. Exit application stops mounts safely or lets you cancel."
                 )
             )
         self.hotkey.render()
@@ -152,9 +130,7 @@ class DesktopIntegration:
             return
         self.login_pending = False
         self.login_config_id = view.binding.config_id if view.binding else ""
-        self.login_ready = bool(
-            self.owner.service.settings.login_startup and self.login_mounts
-        )
+        self.login_ready = self.login_mounts is not None
 
     def poll(self) -> None:
         if (
@@ -208,15 +184,9 @@ class DesktopIntegration:
         self.preferences_used = True
         self.restore()
         focus = wx.Window.FindFocus()
-        view.load(
-            owner.service.settings,
-            self.registration is not None,
-            self.registration_issue != Issue.NONE
-            or self.registered != owner.service.settings.login_startup,
-        )
+        view.load(owner.service.settings)
         view.available = not owner.busy or owner.background
-        view.update_buttons()
-        self.render_registration()
+        self.render_preferences()
         view.CentreOnParent()
         view.language.SetFocus()
         view.ShowModal()
@@ -243,37 +213,27 @@ class DesktopIntegration:
             if close:
                 view.EndModal(wx.ID_OK)
             return
-        language, size_unit, login, close_to_tray, hotkey, appearance = view.values()
+        language, size_unit, close_to_tray, hotkey, appearance = view.values()
         if not self.hotkey.prepare(hotkey):
-            self.render_registration()
+            self.render_preferences()
             return
         view.pending = True
         view.status.set_text(owner._("Working..."))
         view.update_buttons()
 
         def work() -> Settings:
-            try:
-                return owner.service.desktop(
-                    language,
-                    login,
-                    close_to_tray,
-                    self.registration,
-                    hotkey,
-                    size_unit,
-                    notifications,
-                    appearance,
-                )
-            finally:
-                self.check_registration()
+            return owner.service.desktop(
+                language, close_to_tray, hotkey, size_unit, notifications, appearance
+            )
 
         def complete(settings: Settings) -> None:
             self.hotkey.commit()
-            view.load(settings, self.registration is not None, False)
+            view.load(settings)
             frame.transfers.size_unit = settings.size_unit
             frame.transfers.render(
                 frame.transfers.rows, frame.transfers.runs, frame.transfers.latest_runs
             )
-            self.render_registration()
+            self.render_preferences()
             message = owner._(
                 "Preferences saved. Use Exit application, then reopen to apply the language and appearance."
             )
@@ -288,8 +248,7 @@ class DesktopIntegration:
             self.hotkey.rollback()
             view.pending = False
             view.status.set_text(issue_text(issue, owner._))
-            view.update_buttons()
-            self.render_registration()
+            self.render_preferences()
 
         owner.submit(work, complete, "preferences", failed=failed)
 

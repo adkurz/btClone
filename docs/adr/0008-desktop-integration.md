@@ -36,14 +36,23 @@ User-directed revision (2026-10-27): remove the separate Desktop and recovery
 guidance Help entry, dialog and associated English/German application texts.
 The remaining Help commands and operational recovery workflows stay available.
 
-Use the current user's Windows Run key with one value derived from the exact
-state root. Save is explicit consent. Quote an absolute windowed executable and
-state path with Windows argument rules; source runs retain their exact Python
-environment. Reject remote/relative paths and commands over the documented 260
-characters. Do not elevate, write machine-wide keys, change PATH, or repair an
-old registration at startup. A moved deployment requires a new explicit Save.
-Windows Startup Apps can independently suppress Run entries; observed registration
-does not prove an actual login launch. See [Microsoft's Run contract](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
+## Installer-owned login startup — 2026-11-09
+
+Following btText's Inno Setup definition, the localized `autostart` task is
+unchecked on first install and adds a shortcut to the current user's Startup
+folder. Only that shortcut passes `--login`. Updates retain the previous task
+selection and remove the shortcut when the task is deselected. Uninstall
+removes the shortcut with the installed files.
+
+Setup also removes a former per-user Run value when it matches the legacy
+command for the installed executable and default state directory. Select the
+new task explicitly to continue autostart when upgrading from the application
+preference. Source and custom state registrations are outside this migration.
+Preferences schema v7 drops the retired field after backing up the original
+database. Per-profile automount and scheduled-login consent remain in their
+respective stores.
+
+## Preferences, hotkeys and automount
 
 On 2026-10-21 the user moved preferences out of the main notebook into a
 resizable native dialog, reachable through Tools > Preferences... / Ctrl+, and
@@ -65,7 +74,7 @@ change. See [native appearance](../UI_LAYOUT.md#native-lightdark-appearance-2026
 
 The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
 field, recording/default actions and shortcut status. General contains language,
-size display unit, login startup and close behavior. Both are native scrollable
+size display unit and close behavior. Both are native scrollable
 notebook pages.
 Native Left/Right switches pages while retaining tab-header focus; Tab enters
 page controls and Shift+Tab returns to the headers. Do not assign focus from
@@ -74,7 +83,7 @@ cancels recording without discarding drafts. Shared OK/Cancel/Apply keep their
 existing transaction semantics; save status remains visible below the notebook.
 Shortcut validation/registration errors select their page and focus its field.
 
-Settings schema v2 adds login-startup and close-to-tray booleans, default false.
+Settings schema v2 introduced close-to-tray and the former login-startup flag.
 The user-directed 2026-10-21 global shortcut adds schema v3 with a nonsecret,
 locale-independent `toggle_window_hotkey` value, default `CTRL+SHIFT+ALT+C`.
 Upgrades from v1/v2 retain one protected backup of the original database before
@@ -103,7 +112,7 @@ formatting alone must not mark an unchanged shortcut as a settings change.
 
 Use Windows RegisterHotKey on the GUI thread, not a keyboard hook. Reserve two
 window-local IDs below 0xC000 to keep the old registration until the serialized
-settings/Run-value save succeeds. Release only the candidate on failure. Handle
+settings save succeeds. Release only the candidate on failure. Handle
 WM_HOTKEY through wx.EVT_HOTKEY; MOD_NOREPEAT prevents held keys from repeatedly
 toggling visibility. Register once at startup and release at frame destruction;
 startup failure is a reviewable Preferences/Activity state, with explicit Apply
@@ -133,14 +142,9 @@ For v1, validate the database and retain a nonsecret SQLite recovery backup befo
 transactional additive migration. SQLite backups preserve logical database state,
 not identical file-header bytes. Bound backup waiting to three seconds and retain
 failed backup/migration evidence. Revision compare-and-swap remains enforced.
-Explicit Save compensates registry failures with the prior registration state and
-prior settings; partial failures remain errors, never a success announcement.
-The database and registry cannot form one atomic transaction. A crash between
-writes can leave intent and registration different; read-only startup comparison
-reports that mismatch and requires explicit Save. Never silently repair it.
 
 Automount is an independent optional MountProfile JSON field, default false for
-old profiles. It runs once only for a login launch with saved startup consent.
+old profiles. The batch runs once when btClone starts with `--login`.
 Revalidate the selected executable and reload the approved source in the actual
 inherited login environment before selecting profiles by config UUID. The usual
 services recheck remote identity, target/cache, mode and credentials at launch.
@@ -215,10 +219,10 @@ writer and the technical report appended to desktop guidance are removed;
 Activity, installation details and localized recovery guidance remain available.
 
 The Inno Setup executable uses the locked onedir/helper/catalog policy and
-includes license notices. Setup provides Start menu and optional desktop
-shortcuts. The app continues to own its per-user login registration and user
-data. Portable ZIP builds are temporarily disabled. Keep the build manifest
-and build-environment SBOM with local evidence. Integrity hashes are not
+includes license notices. Setup provides Start menu, optional desktop and
+optional per-user startup shortcuts. Portable ZIP builds are temporarily
+disabled. Keep the build manifest and build-environment SBOM with local
+evidence. Integrity hashes are not
 publisher signatures.
 Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for package
 verification. Portable deployment does not migrate Windows credentials.

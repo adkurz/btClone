@@ -27,7 +27,6 @@ from btclone.domain.models import (
 )
 from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
-from btclone.infrastructure.startup import LoginRegistration
 from btclone.ui.config_controller import ConfigurationController
 from btclone.ui.dependency_text import (
     rclone_details,
@@ -58,7 +57,6 @@ class Controller:
         events: tuple[Activity, ...],
         configurations: ConfigBindingService | None = None,
         mounts: MountService | None = None,
-        registration: LoginRegistration | None = None,
         login: bool = False,
         transfers: TransferService | None = None,
         scheduler: Scheduler | None = None,
@@ -155,7 +153,7 @@ class Controller:
             for key in frame.mount_captions:
                 frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
             frame.mount_menu.Remove(frame.actions["mount_resolve"])
-        self.desktop = DesktopIntegration(self, registration, login)
+        self.desktop = DesktopIntegration(self, login)
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None
         )
@@ -535,10 +533,6 @@ class Controller:
         )
         focus = wx.Window.FindFocus() if rescan else None
 
-        def work() -> Discovery:
-            self.desktop.check_registration()
-            return self.service.discover(rescan=rescan)
-
         def restore_focus() -> None:
             current = wx.Window.FindFocus()
             if (
@@ -563,10 +557,14 @@ class Controller:
             )
             restore_focus()
 
-        self.submit(work, complete, "discovery", failed=failed)
+        self.submit(
+            lambda: self.service.discover(rescan=rescan),
+            complete,
+            "discovery",
+            failed=failed,
+        )
 
     def discovered(self, discovery: Discovery) -> None:
-        self.desktop.render_registration()
         marked = self._candidate()
         self.candidates = discovery.candidates
         self.selected = discovery.selected

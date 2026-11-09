@@ -72,7 +72,7 @@ def test_v2_upgrade_preserves_saved_preferences_and_backup(workspace):
     store = SqliteSettings(workspace)
     original = store.load()
     assert original.language == Language.GERMAN and original.revision == 19
-    assert original.login_startup and original.close_to_tray
+    assert original.close_to_tray
     assert original.selected == selected
     assert original.toggle_window_hotkey == DEFAULT_TOGGLE_HOTKEY
     backup = next(workspace.glob("settings-v2-*.sqlite3"))

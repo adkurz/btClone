@@ -3,7 +3,6 @@
 import threading
 import time
 from dataclasses import replace
-from uuid import uuid4
 
 import pytest
 import win32con
@@ -24,7 +23,6 @@ from btclone.infrastructure.activity import history as activity_history
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
-from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.hotkey_text import HotkeyText
@@ -37,13 +35,9 @@ pytestmark = pytest.mark.native
 def owner(app, workspace, language):
     cancel = threading.Event()
     service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
-    registration = WindowsLoginStartup(workspace)
-    registration.name = "btClone-test-" + uuid4().hex
     frame = MainFrame(Translation(language), language)
     logger = activity_logger(workspace)
-    controller = Controller(
-        frame, service, logger, cancel, (), registration=registration
-    )
+    controller = Controller(frame, service, logger, cancel, ())
     frame.Show()
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
     frame.activity_text.SetFocus()
@@ -53,7 +47,6 @@ def owner(app, workspace, language):
     finally:
         controller.timer.Stop()
         controller.executor.shutdown(wait=True)
-        registration.set_enabled(False)
         controller.desktop.tray.dispose()
         frame.Destroy()
         app.Yield()
@@ -202,10 +195,7 @@ def modal(owner, steps, open_dialog=None):
 def persisted(owner, app):
     results = []
     owner.submit(
-        lambda: (
-            SqliteSettings(owner.service.store.path.parent).load(),
-            owner.desktop.registration.enabled(),
-        ),
+        lambda: SqliteSettings(owner.service.store.path.parent).load(),
         results.append,
         "preferences",
     )
@@ -253,7 +243,7 @@ def test_successful_preferences_save_survives_activity_failure(app, owner, monke
     assert owner.service.settings.close_to_tray
     assert owner.service.settings.toggle_window_hotkey == shortcut
     assert owner.desktop.hotkey.binding.active[1] == Hotkey.parse(shortcut)
-    saved, _ = persisted(owner, app)
+    saved = persisted(owner, app)
     assert saved == owner.service.settings
     assert owner.activity_issue == Issue.ACTIVITY_STORAGE
     warning = issue_text(Issue.ACTIVITY_STORAGE, owner._)
@@ -349,7 +339,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         click(view.cancel)
 
     modal(owner, edit())
-    saved, _ = persisted(owner, app)
+    saved = persisted(owner, app)
     assert saved.toggle_window_hotkey == saved_hotkey and saved.close_to_tray
     assert saved.language == initial.language
 
@@ -372,11 +362,11 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         click(view.cancel)
 
     modal(owner, reopen())
-    assert persisted(owner, app)[0].toggle_window_hotkey == initial.toggle_window_hotkey
+    assert persisted(owner, app).toggle_window_hotkey == initial.toggle_window_hotkey
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
+def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
     assert owner.frame.notebook.GetPageCount() == 5
@@ -398,9 +388,8 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         assert view.language.GetSelection() == view.language_codes.index(
             initial.language
         )
-        assert view.login_startup.IsEnabled() and not view.apply.IsEnabled()
+        assert not view.apply.IsEnabled()
         change(view.language, view.language_codes.index(Language.GERMAN))
-        change(view.login_startup, True)
         change(view.close_to_tray, True)
         assert view.apply.IsEnabled()
         click(view.apply)
@@ -410,7 +399,6 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         # A saved language choice applies on restart, including key names.
         assert view.hotkey.text.GetValue() == original_shortcut_display
         assert owner.service.settings.language == Language.GERMAN
-        assert owner.service.settings.login_startup
         assert owner.service.settings.close_to_tray
         # Cancel only discards changes made after the last successful Apply.
         change(view.language, view.language_codes.index(Language.ENGLISH))
@@ -422,23 +410,22 @@ def test_apply_ok_reopen_and_real_startup_persistence(app, owner):
         )
 
     modal(owner, edit(), menu)
-    saved, registered = persisted(owner, app)
-    assert saved == owner.service.settings and registered
+    saved = persisted(owner, app)
+    assert saved == owner.service.settings
     assert saved.language == Language.GERMAN and saved.close_to_tray
 
     def reopen():
         view = owner.frame.preferences_window
         assert view.language.GetSelection() == view.language_codes.index(saved.language)
-        assert view.login_startup.GetValue() and view.close_to_tray.GetValue()
-        change(view.login_startup, False)
+        assert view.close_to_tray.GetValue()
         change(view.close_to_tray, False)
         click(view.ok)
         yield lambda: not view.pending
         assert not view.IsModal()
 
     modal(owner, reopen())
-    saved, registered = persisted(owner, app)
-    assert not registered and not saved.login_startup and not saved.close_to_tray
+    saved = persisted(owner, app)
+    assert not saved.close_to_tray
     assert saved.language == Language.GERMAN
 
 
@@ -472,7 +459,7 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
             pump(app, lambda: opened and not view.IsShown())
 
     modal(owner, edit(), shortcut)
-    assert persisted(owner, app)[0] == initial
+    assert persisted(owner, app) == initial
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
@@ -510,7 +497,7 @@ def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
         yield lambda: not view.pending
 
     modal(owner, edit())
-    saved, _ = persisted(owner, app)
+    saved = persisted(owner, app)
     assert saved.close_to_tray and saved.language == Language.GERMAN
 
 
@@ -545,7 +532,7 @@ def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
         modal(owner, edit())
     finally:
         release.set()
-    assert persisted(owner, app)[0].close_to_tray
+    assert persisted(owner, app).close_to_tray
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
@@ -578,27 +565,4 @@ def test_save_waits_for_existing_worker(app, owner, background):
         modal(owner, edit())
     finally:
         release.set()
-    assert persisted(owner, app)[0].close_to_tray
-
-
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_registration_mismatch_can_be_repaired_without_changing_values(app, owner):
-    def change_registration():
-        owner.desktop.registration.set_enabled(True)
-        owner.desktop.check_registration()
-
-    owner.submit(change_registration, lambda result: None, "preferences")
-    pump(app, lambda: not owner.busy)
-    view = owner.frame.preferences_window
-
-    def repair():
-        assert view.repair and view.values() == view.baseline
-        assert view.apply.IsEnabled()
-        click(view.apply)
-        yield lambda: not view.pending
-        assert not view.repair and not view.apply.IsEnabled()
-        click(view.cancel)
-
-    modal(owner, repair())
-    saved, registered = persisted(owner, app)
-    assert not registered and not saved.login_startup
+    assert persisted(owner, app).close_to_tray

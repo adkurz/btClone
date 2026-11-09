@@ -38,11 +38,11 @@ class DesktopHotkey:
             self.owner.frame.SetStatusText(text)
 
     def render(self) -> None:
+        self.owner.frame.preferences_window.repair = self.issue != Issue.NONE
         if self.issue != Issue.NONE:
             self.owner.frame.preferences_window.hotkey.status.set_text(
                 issue_text(self.issue, self.owner._)
             )
-            self.owner.frame.preferences_window.repair = True
 
     def prepare(self, value: str) -> bool:
         try:

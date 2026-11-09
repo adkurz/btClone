@@ -168,7 +168,6 @@ def verify(package: Path) -> Path:
                     settings.load(),
                     selected=config.executable,
                     language=language,
-                    login_startup=True,
                     close_to_tray=True,
                 )
             )

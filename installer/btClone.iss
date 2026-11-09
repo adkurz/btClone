@@ -56,6 +56,12 @@ german.UninstallAppRunningError=%1 wird ausgeführt. Wählen Sie Datei > Anwendu
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; \
     GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "autostart"; Description: "{cm:AutoStartProgram,{#MyAppName}}"; \
+    GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+Type: files; Name: "{userstartup}\{#MyAppName}.lnk"; Tasks: not autostart; \
+    Check: HadStartupShortcut
 
 [Files]
 Source: "{#MySourceDir}\*"; DestDir: "{app}"; \
@@ -65,12 +71,18 @@ Source: "{#MySourceDir}\*"; DestDir: "{app}"; \
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; \
     Tasks: desktopicon
+Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; \
+    Parameters: "--login"; WorkingDir: "{app}"; Tasks: autostart
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; \
     Flags: nowait postinstall skipifsilent unchecked
 
 [CustomMessages]
+english.AutoStartProgram=Start %1 automatically when I sign in
+german.AutoStartProgram=%1 bei der Anmeldung automatisch starten
+english.RemoveOldStartupFailed=Setup could not remove the previous btClone autostart entry. You can disable the old entry in Windows Startup Apps.
+german.RemoveOldStartupFailed=Setup konnte den bisherigen btClone-Autostarteintrag nicht entfernen. Sie können den alten Eintrag in den Windows-Autostart-Einstellungen deaktivieren.
 english.ExitFirst=Use File > Exit application in btClone and wait for it to close, then run Setup again.
 german.ExitFirst=In btClone Datei > Anwendung beenden wählen, das Ende der Anwendung abwarten und Setup erneut starten.
 english.UseInstalledDirectory=Select the directory of the existing btClone installation to update it.
@@ -83,6 +95,58 @@ english.RemoveUserDataFailed=btClone could not finish deleting its user data. So
 german.RemoveUserDataFailed=btClone konnte die Nutzerdaten nicht vollständig löschen. Einige Daten wurden möglicherweise bereits gelöscht. Schließen Sie alle btClone-Instanzen und prüfen Sie vor einem erneuten Versuch geöffnete Dateien, Berechtigungen und verknüpfte Ordner.
 
 [Code]
+const
+  LegacyRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+function HadStartupShortcut: Boolean;
+begin
+  Result := GetPreviousData('StartupShortcut', '0') = '1';
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  if WizardIsTaskSelected('autostart') then
+    SetPreviousData(PreviousDataKey, 'StartupShortcut', '1')
+  else
+    SetPreviousData(PreviousDataKey, 'StartupShortcut', '0');
+end;
+
+function QuoteLegacyPath(Path: String): String;
+begin
+  { The former app quoted Windows paths only when they contained spaces. }
+  if Pos(' ', Path) > 0 then
+    Result := '"' + Path + '"'
+  else
+    Result := Path;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Names: TArrayOfString;
+  ExpectedCommand, Command, Name: String;
+  I: Integer;
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  if not RegGetValueNames(HKCU, LegacyRunKey, Names) then
+    Exit;
+  { Match the old command for this installed executable and its default state. }
+  ExpectedCommand := QuoteLegacyPath(ExpandConstant('{app}\{#MyAppExeName}')) +
+    ' --login --state-dir ' + QuoteLegacyPath(ExpandConstant('{localappdata}\{#MyAppName}'));
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Name := Names[I];
+    if (Length(Name) = 32) and (CompareText(Copy(Name, 1, 8), 'btClone-') = 0) and
+      RegQueryStringValue(HKCU, LegacyRunKey, Name, Command) and
+      (CompareText(Command, ExpectedCommand) = 0) then
+      if not RegDeleteValue(HKCU, LegacyRunKey, Name) then
+      begin
+        Log('Could not remove the former btClone autostart entry');
+        SuppressibleMsgBox(CustomMessage('RemoveOldStartupFailed'), mbError, MB_OK, IDOK);
+      end;
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   InstallDir, PreviousDir: String;

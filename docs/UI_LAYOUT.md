@@ -72,7 +72,7 @@ involved. See [Testing](TESTING.md) for native and package verification.
 The current main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
 Preferences now opens through Tools > Preferences... / Ctrl+, or the notification
 area, in a separate resizable native dialog inspired by btText. General contains interface language,
-size display unit, Windows login startup and close to
+size display unit and close to
 notification area. The global shortcut field, Record shortcut, Use default
 shortcut and shortcut status have their own Keyboard shortcuts tab (German:
 Tastenkürzel). Left/Right changes pages with focus on the native tab headers;

@@ -51,7 +51,7 @@ def test_notifications_persist_without_touching_other_settings(workspace, mode):
     service = PreferencesService(
         SqliteSettings(workspace), WindowsDependencies(threading.Event())
     )
-    saved = service.desktop(Language.ENGLISH, False, True, None, notifications=mode)
+    saved = service.desktop(Language.ENGLISH, True, notifications=mode)
     assert saved.notifications == mode and SqliteSettings(workspace).load() == saved
     assert service.language(Language.GERMAN).notifications == mode
     with pytest.raises(OperationError):

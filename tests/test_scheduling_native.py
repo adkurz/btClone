@@ -26,7 +26,7 @@ from btclone.domain.scheduling import (
 )
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.ui.schedule_dialog import ScheduleDialog
+from btclone.ui.schedule_dialog import ScheduleDialog, trigger_information
 from btclone.ui.transfer_controller import TransferController
 
 
@@ -147,25 +147,20 @@ def test_schedule_shows_only_selected_trigger_fields(schedule, language, trigger
         after_profile=preceding.profile_id,
     )
     submissions = []
+    translation = Translation(language)
     dialog = ScheduleDialog(
         parent,
-        Translation(language),
+        translation,
         original,
         (schedule.profile, preceding),
         (),
         lambda *args: submissions.append(args),
     )
-    markers = (
-        "Interval schedules",
-        "Daily schedules",
-        "Login schedules",
-        "preceding profile",
-    )
 
     def assert_information(selected):
-        text = dialog.timing.GetLabel()
-        for candidate, marker in zip(Trigger, markers, strict=True):
-            assert (marker in text) == (candidate == selected)
+        assert dialog.timing.IsShownOnScreen()
+        text = " ".join(dialog.timing.GetLabel().split())
+        assert text == trigger_information(selected, translation.gettext)
         for candidate, control in (
             (Trigger.INTERVAL, dialog.interval),
             (Trigger.DAILY, dialog.wall),

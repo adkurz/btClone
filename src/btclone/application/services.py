@@ -16,7 +16,6 @@ from btclone.domain.models import (
     SizeUnit,
     State,
 )
-from btclone.infrastructure.startup import LoginRegistration
 
 
 class PreferencesService:
@@ -67,21 +66,13 @@ class PreferencesService:
     def desktop(
         self,
         language: str,
-        login: bool,
         close_to_tray: bool,
-        registration: LoginRegistration | None,
         toggle_window_hotkey: str | None = None,
         size_unit: SizeUnit | None = None,
         notifications: NotificationMode | None = None,
         appearance: Appearance | None = None,
     ) -> Settings:
-        """Save explicit consent and compensate failed OS/database updates.
-
-        Registration is never repaired silently at startup. A partial failure is
-        reported even if compensation succeeds; the GUI must refresh readback.
-        """
-        if registration is None and login:
-            raise OperationError(Issue.LOGIN_STARTUP)
+        """Save the desktop preferences on the serialized worker."""
         original = self.settings
         try:
             hotkey = str(
@@ -93,12 +84,10 @@ class PreferencesService:
             )
         except ValueError as exc:
             raise OperationError(Issue.HOTKEY_INVALID) from exc
-        registered = registration.enabled() if registration else False
-        saved = self.store.save(
+        self.settings = self.store.save(
             replace(
                 original,
                 language=language,
-                login_startup=login,
                 close_to_tray=close_to_tray,
                 toggle_window_hotkey=hotkey,
                 size_unit=size_unit if size_unit is not None else original.size_unit,
@@ -110,17 +99,4 @@ class PreferencesService:
                 else original.appearance,
             )
         )
-        self.settings = saved
-        try:
-            if registration:
-                registration.set_enabled(login)
-        except OperationError:
-            try:
-                if registration:
-                    registration.set_enabled(registered)
-            finally:
-                self.settings = self.store.save(
-                    replace(original, revision=saved.revision)
-                )
-            raise
-        return saved
+        return self.settings

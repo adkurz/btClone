@@ -25,8 +25,8 @@ used directly in their original location.
 - Schedule transfers by interval, daily time, Windows login or successful
   completion of another transfer.
 - Review mount status, VFS queues, transfer progress and Activity details.
-- Configure Windows login startup, notification-area behavior and a global
-  shortcut to show or hide the application.
+- Enable Windows login startup in Setup. Configure notification-area behavior
+  and the global shortcut to show or hide the application in Preferences.
 - Use the Windows light or dark app mode, or select a fixed appearance.
 
 ## Accessibility
@@ -94,11 +94,11 @@ scheduling and requests safe shutdown of mounts; pending writes can block
 ordinary shutdown.
 
 Before updating or uninstalling, use **File > Exit application** and wait for
-btClone to close. Install updates into the existing installation folder. To
-remove btClone, use **Settings > Apps > Installed apps**. If you enabled Windows
-login startup in btClone and plan to keep your data, turn it off in Preferences
-before uninstalling. Interactive uninstall offers to permanently delete your
-local btClone data. The default and silent uninstall keep the data. Confirming
+btClone to close. Install updates into the existing installation folder.
+Use **Start btClone automatically when I sign in** in Setup to enable or
+disable the startup shortcut. To remove btClone and its shortcuts, use
+**Settings > Apps > Installed apps**. Interactive uninstall offers to permanently
+delete your local btClone data. The default and silent uninstall keep the data. Confirming
 removes settings, profiles, managed configurations, backups, saved unlock
 credentials and owned VFS caches, including any pending writes in those caches.
 External rclone configurations and cloud files are preserved.

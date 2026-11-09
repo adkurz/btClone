@@ -194,9 +194,12 @@ stimmen. Ausstehende Uploads aus dem Cache können neuere Dateien überschreiben
 
 ### Automatisch einhängen
 
-Aktivieren Sie unter **Extras > Einstellungen** die Option **btClone bei der
-Windows-Anmeldung starten** und im gewünschten Profil **Automatisch einhängen,
-wenn btClone mit Windows startet**. Die **Automatische Wiederherstellung** ist
+Wählen Sie im btClone-Installationsprogramm **btClone bei der Anmeldung
+automatisch starten**. Wenn der Anmeldestart bisher in den Einstellungen
+aktiviert war, wählen Sie die neue Option beim Update erneut aus. Um die
+Verknüpfung später zu entfernen, führen Sie das Installationsprogramm erneut
+aus und wählen Sie die Option ab. Aktivieren Sie im gewünschten Profil
+**Automatisch einhängen, wenn btClone mit Windows startet**. Die **Automatische Wiederherstellung** ist
 eine eigene Option je Profil für bestimmte Störungen während des Betriebs.
 Nach einem Neustart von btClone prüfen und bestätigen Sie das Fortsetzen einer
 unterbrochenen Einbindung selbst.
@@ -290,7 +293,7 @@ Auslöser und speichern Sie mit **OK**.
 | --- | --- |
 | **Intervall** | Wiederholt nach dem eingestellten Zeitabstand in Minuten. |
 | **Täglich zur Ortszeit** | Zur angegebenen Uhrzeit (`HH:MM`) in der lokalen Windows-Zeitzone. |
-| **Windows-Anmeldung** | Wenn btClone bei der Windows-Anmeldung startet. Aktivieren Sie dafür zusätzlich **btClone bei der Windows-Anmeldung starten** in den Einstellungen. |
+| **Windows-Anmeldung** | Wenn btClone bei der Windows-Anmeldung startet. Wählen Sie im Installationsprogramm **btClone bei der Anmeldung automatisch starten**. |
 | **Nach einer erfolgreichen Übertragung** | Wenn ein anderes ausgewähltes Profil eine tatsächliche Übertragung erfolgreich abgeschlossen hat. |
 
 Standardmäßig erstellt btClone bei Fälligkeit eine Vorschau und wartet auf
@@ -315,8 +318,8 @@ aktivieren und speichern Sie den Zeitplan erneut.
 Öffnen Sie **Extras > Einstellungen** mit `Strg+,`.
 
 - Unter **Allgemein** stellen Sie Oberflächensprache, Größendarstellung,
-  Programmstart bei der Windows-Anmeldung, Verhalten beim Schließen und
-  Übertragungsbenachrichtigungen ein. Im Ruhemodus können Sie Ergebnisse
+  Verhalten beim Schließen und Übertragungsbenachrichtigungen ein. Im
+  Ruhemodus können Sie Ergebnisse
   weiterhin im Verlauf nachlesen.
 - Unter **Design** wählen Sie eine helle oder dunkle Darstellung oder
   übernehmen die Windows-Einstellung.
@@ -366,13 +369,11 @@ sich sicher aushängen lassen, bevor btClone den Schutz ändern kann.
 
 ### btClone deinstallieren
 
-1. Wenn Sie die Nutzerdaten behalten möchten und btClone bei der Anmeldung
-   startet, deaktivieren Sie **btClone bei der Windows-Anmeldung starten**
-   unter **Extras > Einstellungen > Allgemein**.
-2. Prüfen Sie, ob alle Uploads abgeschlossen sind. Beenden Sie btClone über
+1. Prüfen Sie, ob alle Uploads abgeschlossen sind. Beenden Sie btClone über
    **Datei > Anwendung beenden** und warten Sie, bis es geschlossen ist.
-3. Öffnen Sie in Windows **Einstellungen > Apps > Installierte Apps** und
-   deinstallieren Sie btClone.
+2. Öffnen Sie in Windows **Einstellungen > Apps > Installierte Apps** und
+   deinstallieren Sie btClone. Dabei wird auch die vom Installationsprogramm
+   angelegte Autostart-Verknüpfung entfernt.
 
 Standardmäßig bleiben die Nutzerdaten erhalten. Die freiwillige vollständige
 Bereinigung entfernt auch Einstellungen, Profile, private Konfigurationen,

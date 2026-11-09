@@ -21,7 +21,6 @@ from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.paths import prepare_private_directory
-from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.infrastructure.uninstall_data import remove_user_data
 from btclone.infrastructure.user_data_access import user_data_access
 
@@ -177,7 +176,7 @@ def test_application_and_purge_markers_exclude_each_other(roots):
 
 
 @pytest.mark.integration
-def test_real_purge_removes_exact_vault_reference_and_login_registration(roots):
+def test_real_purge_removes_exact_vault_reference(roots):
     state, private = roots
     namespace = f"btClone-test-{uuid4().hex}"
     reference = CredentialReference.new(str(uuid4()), namespace)
@@ -185,18 +184,15 @@ def test_real_purge_removes_exact_vault_reference_and_login_registration(roots):
     repository = ConfigRepository(state)
     repository.retain_reference(reference)
     vault = WindowsCredentialStore()
-    login = WindowsLoginStartup(state)
     try:
         vault.store(reference, "owned-test-password")
         vault.store(other, "unreferenced-test-password")
-        login.set_enabled(True)
         remove_user_data(state, private, namespace=namespace)
         with pytest.raises(OperationError) as exc:
             vault.retrieve(reference)
         assert exc.value.issue == Issue.CONFIG_LOCKED
         assert vault.retrieve(other) == "unreferenced-test-password"
-        assert not login.enabled() and not state.exists()
+        assert not state.exists()
     finally:
-        login.set_enabled(False)
         vault.delete(other)
         vault.delete(reference)

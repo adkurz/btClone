@@ -5,7 +5,7 @@ Shift+F10 or Menu key). Enable one trigger:
 
 - Interval: one minute to one year, measured from actual dispatch.
 - Daily: `HH:MM` in the local Windows time zone. There is no separate zone setting.
-- Windows login: also enable **Preferences > Start btClone at Windows login**.
+- Windows login: select **Start btClone automatically when I sign in** in btClone Setup.
 - After successful transfer: another saved profile; only newly completed real
   transfers trigger it, never previews or old history.
 
@@ -145,9 +145,8 @@ already have a newer portable archive.
    `btClone`, including `_internal`. Never overlay a running copy.
 3. Start as the same unelevated Windows user. Existing state, source paths,
    profiles and credential references remain in their established locations.
-   Notification migration first creates a private original-state database backup.
-4. Review configuration, profiles and recovery. If login startup was enabled,
-   save it again from the new portable location to update Windows explicitly.
+   Settings migration first creates a private original-state database backup.
+4. Review configuration, profiles and recovery.
 5. Keep the old folder and backups for rollback. Application downgrade needs
    schema review and a consistent complete backup after stopping writers. Never
    replace newer independent config/cloud state with stale database metadata;

@@ -46,11 +46,11 @@ def test_v3_upgrade_preserves_every_saved_value_and_original_backup(legacy_v3):
     store = SqliteSettings(path.parent)
     saved = store.load()
     assert saved.language == Language.GERMAN and saved.revision == 23
-    assert saved.login_startup and saved.close_to_tray
+    assert saved.close_to_tray
     assert saved.toggle_window_hotkey == "CTRL+ALT+F23" and saved.selected == selected
     assert saved.size_unit == SizeUnit.AUTOMATIC
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (6,)
+        assert db.execute("PRAGMA user_version").fetchone() == (7,)
     backup = next(path.parent.glob("settings-v3-*.sqlite3"))
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (3,)
@@ -85,7 +85,7 @@ def test_v3_failed_migration_preserves_original(legacy_v3, monkeypatch, failure)
                 self.connection.backup(destination, **kwargs)
 
             def execute(self, sql):
-                if "PRAGMA user_version=6" in sql:
+                if "PRAGMA user_version=7" in sql:
                     raise sqlite3.OperationalError("injected failure after ALTER")
                 return self.connection.execute(sql)
 
@@ -110,10 +110,10 @@ def test_service_saves_unit_and_retains_it_on_other_preference_changes(workspace
         SqliteSettings(workspace), WindowsDependencies(threading.Event())
     )
     assert service.settings.size_unit == SizeUnit.AUTOMATIC
-    saved = service.desktop(Language.GERMAN, False, True, None, size_unit=unit)
+    saved = service.desktop(Language.GERMAN, True, size_unit=unit)
     assert saved.size_unit == unit and SqliteSettings(workspace).load() == saved
     assert service.language(Language.ENGLISH).size_unit == unit
-    assert service.desktop(Language.ENGLISH, False, False, None).size_unit == unit
+    assert service.desktop(Language.ENGLISH, False).size_unit == unit
     assert SqliteSettings(workspace).load().size_unit == unit
     with pytest.raises(OperationError):
         service.store.save(saved)

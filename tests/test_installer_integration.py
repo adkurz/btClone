@@ -5,6 +5,7 @@ import sys
 import time
 import uuid
 import winreg
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,8 @@ import win32con
 import win32event
 import win32file
 from packaging.version import Version
+from win32com.client import Dispatch
+from win32com.shell import shell, shellcon
 
 
 @pytest.mark.integration
@@ -29,10 +32,16 @@ def test_real_installer_preserves_files_and_requires_closed_application(
     compiler_version(compiler)
     identity = f"btClone-Setup-Test-{uuid.uuid4().hex}"
     key = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{identity}_is1"
+    run_key = rf"Software\{identity}"
+    startup = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_STARTUP, None, 0))
+    startup_link = startup / f"{identity}.lnk"
     definition = (root / "installer/btClone.iss").read_text(encoding="utf-8")
     script = tmp_path / "installer.iss"
     script.write_text(
-        definition.replace("btClone.AdrianKurz", identity), encoding="utf-8"
+        definition.replace("btClone.AdrianKurz", identity)
+        .replace(r"{userstartup}\{#MyAppName}", rf"{{userstartup}}\{identity}")
+        .replace(r"Software\Microsoft\Windows\CurrentVersion\Run", run_key),
+        encoding="utf-8",
     )
     source = tmp_path / "PyInstaller payload ä"
     runtime = source / "_internal"
@@ -51,7 +60,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
 
     silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 
-    def install(setup):
+    def install(setup, *options):
         return subprocess.run(
             [
                 str(setup),
@@ -59,6 +68,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
                 "/LANG=english",
                 f"/DIR={destination}",
                 f"/GROUP={identity}",
+                *options,
             ],
             timeout=45,
         ).returncode
@@ -77,6 +87,11 @@ def test_real_installer_preserves_files_and_requires_closed_application(
 
     try:
         assert install(first) == 0
+        assert not startup_link.exists()
+        startup_link.write_bytes(b"unmanaged startup shortcut")
+        assert install(first) == 0
+        assert startup_link.read_bytes() == b"unmanaged startup shortcut"
+        startup_link.unlink()
         assert (
             destination / "_internal/test-runtime.dll"
         ).read_bytes() == b"test runtime payload"
@@ -90,13 +105,48 @@ def test_real_installer_preserves_files_and_requires_closed_application(
             assert installed_exe.read_bytes() == b"test executable payload"
         finally:
             mutex.Close()
+        state_dir = (
+            Path(shell.SHGetFolderPath(0, shellcon.CSIDL_LOCAL_APPDATA, None, 0))
+            / "btClone"
+        )
+        legacy = "btClone-" + uuid.uuid4().hex[:24]
+        other = "btClone-" + uuid.uuid4().hex[:24]
+        old_command = subprocess.list2cmdline(
+            [str(installed_exe), "--login", "--state-dir", str(state_dir)]
+        )
+        other_command = subprocess.list2cmdline(
+            [str(installed_exe), "--login", "--state-dir", str(tmp_path)]
+        )
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, run_key) as registration:
+            winreg.SetValueEx(registration, legacy, 0, winreg.REG_SZ, old_command)
+            winreg.SetValueEx(registration, other, 0, winreg.REG_SZ, other_command)
+            assert install(update, "/MERGETASKS=autostart") == 0
+            with pytest.raises(FileNotFoundError):
+                winreg.QueryValueEx(registration, legacy)
+            assert winreg.QueryValueEx(registration, other)[0] == other_command
+        assert startup_link.is_file()
+        shortcut = Dispatch("WScript.Shell").CreateShortcut(str(startup_link))
+        assert Path(shortcut.TargetPath) == installed_exe
+        assert shortcut.Arguments == "--login"
+        assert Path(shortcut.WorkingDirectory) == destination
         assert install(update) == 0
+        assert startup_link.is_file()
+        assert install(update, "/MERGETASKS=!autostart") == 0
+        assert not startup_link.exists()
+        assert install(update, "/MERGETASKS=autostart") == 0
+        assert startup_link.is_file()
         assert installed_exe.read_bytes() == b"updated executable payload"
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as registration:
             assert winreg.QueryValueEx(registration, "DisplayVersion")[0] == "1.2.3"
     finally:
-        if list(destination.glob("unins*.exe")):
-            assert uninstall() == 0
+        try:
+            if list(destination.glob("unins*.exe")):
+                assert uninstall() == 0
+            assert not startup_link.exists()
+        finally:
+            startup_link.unlink(missing_ok=True)
+            with suppress(FileNotFoundError):
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, run_key)
     # Inno removes the original uninstaller after its temporary process exits.
     deadline = time.monotonic() + 10
     while list(destination.glob("unins*.exe")) and time.monotonic() < deadline:

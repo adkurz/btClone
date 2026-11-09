@@ -177,7 +177,7 @@ class MountForm(wx.Dialog):
             wx.StaticText(
                 advanced,
                 label=_(
-                    "Enable login startup in Preferences as well. Only this configuration's selected profiles start; interrupted mounts require review."
+                    "Enable automatic startup in btClone Setup as well. Only selected profiles for this configuration start. Review interrupted mounts separately."
                 ),
             ),
             0,

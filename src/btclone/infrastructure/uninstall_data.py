@@ -18,7 +18,6 @@ from btclone.infrastructure.paths import (
     private_config_directory,
     state_directory,
 )
-from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.infrastructure.uninstall_inventory import (
     configuration_inventory,
     mount_cache_inventory,
@@ -102,12 +101,6 @@ def _remove_empty_directory(path: Path) -> None:
         dispose_leaf(path, directory=True)
 
 
-def _remove_login(state: Path) -> None:
-    registration = WindowsLoginStartup(state)
-    if registration.enabled():
-        registration.set_enabled(False)
-
-
 def remove_user_data(state: Path, private: Path, *, namespace: str = "btClone") -> None:
     """Purge owned trees and vault references, retaining inventories until success."""
     with user_data_access(removing=True):
@@ -139,7 +132,6 @@ def _remove(state: Path, private: Path, namespace: str) -> None:
     _remove_selected(
         private, lambda path: _PRIVATE_FILE.fullmatch(path.name) is not None, protected
     )
-    _remove_login(state)
     for reference in sorted(references, key=lambda item: item.service):
         WindowsCredentialStore().delete(reference)
     if private != state:

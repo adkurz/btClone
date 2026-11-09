@@ -32,7 +32,6 @@ from btclone.infrastructure.paths import (
     state_directory,
 )
 from btclone.infrastructure.settings import SqliteSettings
-from btclone.infrastructure.startup import WindowsLoginStartup
 from btclone.infrastructure.user_data_access import user_data_access
 from btclone.ui import theme
 from btclone.ui.controller import Controller
@@ -49,7 +48,7 @@ def main() -> int:
     parser.add_argument(
         "--login",
         action="store_true",
-        help="Apply saved login automount preferences once",
+        help="Run automounts and schedules configured for Windows login",
     )
     parser.add_argument("--config-password", nargs=6, help=argparse.SUPPRESS)
     parser.add_argument("--ssh-host-key", nargs=2, help=argparse.SUPPRESS)
@@ -139,7 +138,6 @@ def main() -> int:
             events,
             configurations=configurations,
             mounts=mounts,
-            registration=WindowsLoginStartup(directory),
             login=args.login,
             transfers=transfers,
             scheduler=scheduler,
