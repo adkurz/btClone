@@ -22,7 +22,7 @@ from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_targets import target_free
 
 
-def fixture(configs, monkeypatch, mode, source, *, delay=0):
+def fixture(configs, monkeypatch, mode, source, *, delay=0, folder=False):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
     remote = next(r for r in remotes.list() if r.name == "disk")
@@ -35,7 +35,7 @@ def fixture(configs, monkeypatch, mode, source, *, delay=0):
         remote.remote_id,
         "Mount recovery fixture",
         str(backend),
-        str(root / "mounted"),
+        str(root / "mounted") if folder else "auto",
         vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=delay),
     )
     service.save(profile)
@@ -71,7 +71,7 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
         process = service.processes[identity]
         assert service.supervisor.pending()
         payload = b"Retained write - exact content\x00\xff"
-        (Path(process.target) / "pending.bin").write_bytes(payload)
+        (Path(process.target + "\\") / "pending.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             if service.inspect(identity).writes.queued == 1:
@@ -139,7 +139,7 @@ def test_saved_recovery_after_manager_restart_requires_review_before_replay(
         assert service.start(identity).ready
         process = service.processes[identity]
         payload = b"Saved preference must not replay writes without review\x00\xff"
-        (Path(process.target) / "review.bin").write_bytes(payload)
+        (Path(process.target + "\\") / "review.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             if service.inspect(identity).writes.queued == 1:
@@ -223,7 +223,9 @@ def test_protection_change_blocks_open_writes_then_rebuilds_launch(
         assert service.start(identity).ready
         before = Path(config.repository.active().path).read_bytes()
         service.supervisor.enable(identity)
-        with (Path(profile.target) / "open.txt").open("wb") as stream:
+        with (Path(service.processes[identity].target + "\\") / "open.txt").open(
+            "wb"
+        ) as stream:
             stream.write(b"Retain open write across blocked protection change")
             stream.flush()
             with pytest.raises(OperationError, match="mount_writes"):
@@ -250,7 +252,7 @@ def test_protection_change_blocks_open_writes_then_rebuilds_launch(
                 "retrieve",
                 lambda ref: pytest.fail("plaintext recovery accessed keyring"),
             )
-        assert (Path(profile.target) / "open.txt").read_bytes() == (
+        assert (Path(process.target + "\\") / "open.txt").read_bytes() == (
             backend / "open.txt"
         ).read_bytes()
         idle(service, identity)

@@ -16,7 +16,7 @@ from uuid import uuid4
 import win32con
 import win32gui
 from verify_desktop_package import main_window, menu_command, wait_for, windows
-from verify_transfer_package import children, transfer_table
+from verify_transfer_package import children, read_edit_text, transfer_table
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
@@ -34,6 +34,21 @@ from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.settings import SqliteSettings
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def history_control(dialog: int, run_id: str) -> int | None:
+    """Find the read-only history for the actual occurrence, independent of prose."""
+    required = win32con.ES_READONLY | win32con.ES_MULTILINE
+    matches = [
+        control
+        for control in children(dialog)
+        if win32gui.GetClassName(control) == "Edit"
+        and win32gui.GetWindowLong(control, win32con.GWL_STYLE) & required == required
+        and run_id in read_edit_text(control)
+    ]
+    if len(matches) > 1:
+        raise ValueError("Ambiguous packaged schedule history")
+    return matches[0] if matches else None
 
 
 def verify(package: Path) -> Path:
@@ -160,8 +175,12 @@ def verify(package: Path) -> Path:
                             raise ValueError("Packaged scheduled payload mismatch")
                     else:
                         time.sleep(7)  # Allow a complete ordinary scheduler tick.
-                    if len(scheduler.store.history()) != 1:
+                    history = scheduler.store.history()
+                    if len(history) != 1:
                         raise ValueError("Scheduled occurrence replayed")
+                    run_id = history[0].run_id
+                    if not run_id:
+                        raise ValueError("Scheduled occurrence has no transfer run")
                     if Path(binding.path).read_bytes() != original:
                         raise ValueError("Packaged scheduler changed config bytes")
                     win32gui.SendMessage(
@@ -189,12 +208,8 @@ def verify(package: Path) -> Path:
                         )
                     )
                     wait_for(
-                        lambda dialog=dialog, _=_: any(
-                            win32gui.GetWindowText(h)
-                            == _(
-                                "Schedule status and &history (latest 200 occurrences)"
-                            )
-                            for h in children(dialog)
+                        lambda dialog=dialog, run_id=run_id: history_control(
+                            dialog, run_id
                         )
                     )
                     win32gui.PostMessage(dialog, win32con.WM_CLOSE, 0, 0)

@@ -30,14 +30,7 @@ def fixture(configs, monkeypatch, mode, source, *, delay=0):
     config, root = configs
     sensitive = root / "mount-fixture"
     prepare_private_directory(sensitive)
-    config, service, profile, backend = mount_fixture(
-        (config, sensitive), monkeypatch, mode, source, delay=delay
-    )
-    # These cases exercise config refresh and actual pending writes. A drive
-    # remains accessible when RedirectionGuard blocks user-created junctions.
-    profile = replace(profile, target="auto")
-    service.save(profile)
-    return config, service, profile, backend
+    return mount_fixture((config, sensitive), monkeypatch, mode, source, delay=delay)
 
 
 def token(access="first-canary", grant="stable-grant-canary"):
@@ -81,7 +74,9 @@ def test_real_token_refresh_preserves_mount_writes_and_authority(
         assert initial.ready and initial.automatic
         process = service.processes[profile.profile_id]
         context, pid, cache = process.context, initial.pid, process.cache
-        (Path(process.target) / "retained.txt").write_bytes(b"exact refresh payload")
+        (Path(process.target + "\\") / "retained.txt").write_bytes(
+            b"exact refresh payload"
+        )
         assert not activity.observe((initial,)).events
         update(config, token=token("renewed-canary"))
         before_refresh = config.repository.active()

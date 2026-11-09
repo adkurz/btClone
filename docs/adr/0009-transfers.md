@@ -2,6 +2,18 @@
 
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
+## Focus after asynchronous launch checks — 2026-11-09
+
+After preview or review dismissal, restore profile-list focus only if it is
+visible, enabled and belongs to the active main frame. A start from the main
+menu on another page keeps the native focus on that page. Do not assign focus
+again when the subsequent mount check finishes: users can navigate to history
+or another main-window page while that worker runs. Focusing the hidden list at
+delivery can leave keyboard focus outside the visible page. The callback updates
+action availability without overriding the user's newer focus. Real native
+regressions start from both Profiles and Activity, hold the check, and complete
+the transfer in both protection modes with the correct visible focus.
+
 ## Preview failure presentation — 2026-11-08
 
 Use the retained run's preview flag when presenting failed/cancelled states and

@@ -158,7 +158,7 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
         payload = b"Queued bytes remain behind explicit resume consent."
 
         def write_and_crash():
-            (Path(profile.target) / "pending.bin").write_bytes(payload)
+            (Path(process.target + "\\") / "pending.bin").write_bytes(payload)
             deadline = time.monotonic() + 5
             while time.monotonic() < deadline:
                 if service.inspect(profile.profile_id).writes.queued == 1:
@@ -172,7 +172,7 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
             deadline = time.monotonic() + 10
             while True:
                 try:
-                    target_free(profile.target)
+                    target_free(process.target)
                     if cache_open_files(process.cache) is not False:
                         raise OperationError(Issue.MOUNT_BUSY)
                     break

@@ -24,7 +24,10 @@ def test_real_transfer_reports_positive_eta_before_completion(
     original = Path(binding.path).read_bytes()
     src, dst = root / "eta-source", root / "eta-destination"
     src.mkdir()
-    payload = b"measured ETA regression\n" * 50_000
+    # rclone reports integer seconds and transfers in bursts. With a short
+    # payload it can legitimately report 2 twice, then jump straight to 0.
+    # Leave enough measured transfer time for distinct positive estimates.
+    payload = b"measured ETA regression\n" * 150_000
     (src / "content.bin").write_bytes(payload)
     service = TransferService(config)
     profile = replace(
@@ -39,7 +42,7 @@ def test_real_transfer_reports_positive_eta_before_completion(
     assert review.state == TransferState.REVIEW and not dst.exists()
     service.execute(review.run_id, confirmed=True)
     observed = []
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 60
     try:
         while time.monotonic() < deadline:
             result = service.poll()

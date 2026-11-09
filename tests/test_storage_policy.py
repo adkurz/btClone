@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import win32security
-from transfer_link_helpers import junction
+from transfer_link_helpers import junction, require_junction_traversal
 
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import paths
@@ -65,12 +65,7 @@ def test_metadata_works_through_a_chosen_directory_junction(tmp_path, store_type
 
     before = permissions()
     with junction(tmp_path / "chosen", target) as directory:
-        try:
-            directory.stat()
-        except OSError as exc:
-            if exc.winerror != 448:
-                raise
-            pytest.skip("Windows blocks native junction traversal: error 448")
+        require_junction_traversal(directory)
         store = store_type(directory / "data")
         assert store.path.is_file()
         assert (

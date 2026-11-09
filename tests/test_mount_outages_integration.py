@@ -38,7 +38,7 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             remote.config_id,
             remote.remote_id,
             "Outage fixture",
-            target=str(root / "mount"),
+            target="auto",
             vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=10),
         )
         service.save(profile)
@@ -48,7 +48,7 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             process = service.processes[identity]
             service.supervisor.enable(identity)
             payload = b"Real failed upload preserved through service/auth outage"
-            (Path(profile.target) / "pending.bin").write_bytes(payload)
+            (Path(process.target + "\\") / "pending.bin").write_bytes(payload)
             # Fail only after a real local write exists; otherwise a failed
             # directory lookup prevents creation and exercises no retained upload.
             fault[0] = failure_status

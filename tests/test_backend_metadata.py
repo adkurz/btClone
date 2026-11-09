@@ -1,18 +1,16 @@
 """Public backend identifiers retain real names without exposing option values."""
 
+from uuid import uuid4
+
 import pytest
 import wx
 from test_native import app as app
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remotes import RemoteService
-from btclone.domain.configuration import (
-    ConfigProtectionMode,
-    ConfigSourceMode,
-    ConfigState,
-    ConfigView,
-)
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language, OperationError
+from btclone.domain.remotes import Remote
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.localization import Translation
@@ -20,6 +18,7 @@ from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.provider_metadata import providers
 from btclone.infrastructure.remote_repository import safe_backend
 from btclone.ui.config_dialog import ConfigurationDialog
+from btclone.ui.remotes_panel import RemotesPanel
 
 
 @pytest.mark.parametrize(
@@ -91,27 +90,24 @@ def test_real_spaced_provider_metadata_reaches_native_views_unchanged(
     expected = {"cloud": "google cloud storage", "local": "local"}
     identities = {remote.name: remote.remote_id for remote in remotes.list()}
     parent = wx.Frame(None)
+    translation = Translation(Language.ENGLISH)
+    panel = RemotesPanel(parent, translation)
+    dialog = ConfigurationDialog(parent, translation)
     try:
-        for language in (Language.ENGLISH,):
-            dialog = ConfigurationDialog(parent, Translation(language))
-            try:
-                view = service.reload()
-                assert {
-                    remote.name: remote.backend for remote in view.remotes
-                } == expected
-                dialog.render(view)
-                dialog.Show()
-                app.Yield()
-                table = dialog.remotes
-                assert isinstance(table, wx.ListCtrl) and table.GetColumnCount() == 2
-                assert {
-                    table.GetItemText(index): table.GetItemText(index, 1)
-                    for index in range(table.GetItemCount())
-                } == expected
-                assert "private-metadata-fixture" not in dialog.details.GetValue()
-            finally:
-                dialog.Destroy()
-                app.Yield()
+        view = service.reload()
+        assert {remote.name: remote.backend for remote in view.remotes} == expected
+        assert view.remote_rows is not None
+        panel.render(view.remote_rows)
+        dialog.render(view)
+        parent.Show()
+        app.Yield()
+        table = panel.table
+        assert isinstance(table, wx.ListCtrl)
+        assert {
+            table.GetItemText(index): table.GetItemText(index, 1)
+            for index in range(table.GetItemCount())
+        } == expected
+        assert "private-metadata-fixture" not in dialog.details_text
         assert {
             remote.name: remote.remote_id for remote in remotes.list()
         } == identities
@@ -120,29 +116,28 @@ def test_real_spaced_provider_metadata_reaches_native_views_unchanged(
         assert service.repository.active().path == str(path)
         assert service.repository.active().observation.protection == mode
     finally:
+        dialog.Destroy()
         parent.Destroy()
         app.Yield()
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_native_unknown_backend_fallback_remains_localized(app, language):
-    translation = Translation(language)
+def test_native_remotes_do_not_disclose_invalid_backend_or_option_values(app):
     parent = wx.Frame(None)
-    dialog = ConfigurationDialog(parent, translation)
+    panel = RemotesPanel(parent, Translation(Language.ENGLISH))
     try:
-        dialog.render(
-            ConfigView(
-                None,
-                ConfigState.MISSING,
-                metadata({"fixture": {"type": "secret\nvalue", "token": "private"}}),
-            )
+        (record,) = metadata(
+            {"fixture": {"type": "private-backend\nvalue", "token": "private-token"}}
         )
-        assert dialog.remotes.GetItemText(0, 1) == translation.gettext(
-            "Unknown upstream backend"
+        panel.render(
+            (Remote(str(uuid4()), str(uuid4()), "a" * 64, record.name, record.backend),)
         )
-        assert "secret" not in dialog.remotes.GetItemText(0, 1)
+        assert panel.table.GetItemCount() == 1
+        assert panel.table.GetItemText(0) == "fixture"
+        assert all(
+            "private-" not in panel.table.GetItemText(0, column)
+            for column in range(panel.table.GetColumnCount())
+        )
     finally:
-        dialog.Destroy()
         parent.Destroy()
         app.Yield()

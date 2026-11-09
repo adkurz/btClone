@@ -45,7 +45,7 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         remote.remote_id,
         "Retained identity",
         "",
-        str(root / "mounted"),
+        "auto",
         vfs=VfsSettings(write_back_s=15),
     )
     mounts.save(profile)
@@ -55,7 +55,9 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         assert mounts.start(identity).ready
         process = mounts.processes[identity]
         paths = cache_paths(process.call("vfs/stats"), process.cache)
-        (Path(process.target) / "pending.txt").write_text(payload, encoding="utf-8")
+        (Path(process.target + "\\") / "pending.txt").write_text(
+            payload, encoding="utf-8"
+        )
         deadline = time.monotonic() + 5
         while not mounts.inspect(identity).writes.queued:
             assert time.monotonic() < deadline
@@ -197,7 +199,7 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
         remote.remote_id,
         "Update fixture",
         str(backend),
-        str(root / "mounted"),
+        "auto",
         vfs=VfsSettings(write_back_s=15),
     )
     mounts.save(profile)
@@ -205,7 +207,7 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
     payload = "Retained payload survives a verified in-place rclone update."
     try:
         assert mounts.start(identity).ready
-        (Path(mounts.processes[identity].target) / "pending.txt").write_text(
+        (Path(mounts.processes[identity].target + "\\") / "pending.txt").write_text(
             payload, encoding="utf-8"
         )
         deadline = time.monotonic() + 5

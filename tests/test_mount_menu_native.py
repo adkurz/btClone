@@ -17,6 +17,7 @@ from btclone.domain.mounts import (
     WriteStatus,
 )
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
 
@@ -44,10 +45,16 @@ def app():
 @pytest.fixture(params=[Language.ENGLISH])
 def menu_ui(app, request, monkeypatch):
     frame = MainFrame(Translation(request.param), request.param)
+
+    def dispose():
+        frame.Destroy()
+        app.Yield()
+
+    request.addfinalizer(dispose)
     profile = MountProfile(*(str(uuid4()) for _ in range(3)), "fixture")
     owner = SimpleNamespace(
         frame=frame,
-        logger=Logger("mount-menu-test"),
+        operation_activity=OperationActivity(Logger("mount-menu-test")),
         _=frame.translation.gettext,
         busy=False,
         background=False,
@@ -72,11 +79,7 @@ def menu_ui(app, request, monkeypatch):
     monkeypatch.setattr(frame.mounts.table, "PopupMenu", capture)
     frame.Show()
     app.Yield()
-    try:
-        yield controller, owner, profile, captured
-    finally:
-        frame.Destroy()
-        app.Yield()
+    return controller, owner, profile, captured
 
 
 @pytest.mark.parametrize(

@@ -92,7 +92,7 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
             remote.remote_id,
             "slow status mount",
             str(state.backend),
-            str(state.root / "mounted"),
+            "auto",
         )
         state.mounts.save(profile)
         assert state.mounts.start(profile.profile_id).ready

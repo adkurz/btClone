@@ -14,7 +14,7 @@ from btclone.infrastructure.bisync_preview_files import (
 )
 from btclone.infrastructure.bisync_runtime import BisyncPreview, baseline
 from btclone.infrastructure.config_files import restricted
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_directory, prepare_private_directory
 
 
 def state(workspace):
@@ -133,14 +133,14 @@ def test_startup_cleanup_only_retires_abandoned_private_previews(workspace):
 def test_unknown_preview_names_and_nested_directories_are_preserved(workspace):
     _, report = state(workspace)
     root = workspace / "bisync-previews"
-    prepare_directory(root)
+    prepare_private_directory(root)
     unknown = root / "unknown"
     prepare_directory(unknown)
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
         cleanup_previews(workspace)
     assert unknown.is_dir()
     copied = root / report.run_id
-    prepare_directory(copied)
+    prepare_private_directory(copied)
     nested = copied / "unexpected"
     prepare_directory(nested)
     with pytest.raises(OperationError):

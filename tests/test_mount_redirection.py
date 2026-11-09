@@ -80,6 +80,7 @@ def test_blocked_folder_never_launches_a_process_or_records_mount_intent(
         monkeypatch,
         ConfigProtectionMode.PLAINTEXT,
         ConfigSourceMode.EXPLICIT_PATH,
+        folder=True,
     )
     monkeypatch.setattr(mount_targets, "folder_mounts_blocked", lambda: True)
     unexpected = MagicMock(side_effect=AssertionError("Blocked mount was launched"))

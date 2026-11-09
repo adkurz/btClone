@@ -10,6 +10,7 @@ from btclone.domain.configuration import ConfigProtectionMode as Mode
 from btclone.domain.configuration import ConfigSourceMode as Source
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError, State
+from btclone.infrastructure import config_retention
 from btclone.infrastructure.config_files import write_private
 
 
@@ -265,11 +266,17 @@ def test_failed_save_validation_and_backup_bounds_preserve_state(configs, monkey
         transactions.backup(stale)
     assert failure.value.issue == Issue.CONFIG_CONFLICT
     backup = transactions.backup()
+    retained = Path(backup.path)
     with monkeypatch.context() as patch:
-        patch.setattr(service.repository, "backups", lambda: (backup,) * 100)
+        # Retention can rotate eligible files. At capacity with a protected
+        # restore source, the real registration must roll back the new copy.
+        patch.setattr(config_retention, "BACKUP_LIMIT", 1)
         with pytest.raises(OperationError) as failure:
-            transactions.backup()
+            transactions.backup(preserve=retained)
         assert failure.value.issue == Issue.CONFIG_RECOVERY
+    assert service.repository.backups() == (backup,)
+    assert tuple(retained.parent.iterdir()) == (retained,)
+    assert retained.read_bytes() == original
     real = service.definitions
     count = 0
 

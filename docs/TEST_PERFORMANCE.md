@@ -62,7 +62,7 @@ The standalone runner does not execute static/security/coverage-threshold checks
 `scripts/pytest_gate.py` lists reviewed **functions**, not whole directories or
 filename patterns. Its current workflows cover isolated configuration/remote
 CRUD, protocol/SSH trust, Crypt, Bisync, local transfer/preview and scheduling
-cases, plus reviewed directory-mount recovery/VFS workflows. Each case retains
+cases, plus the explicit directory-mount round trip and manager-restart workflows. Each case retains
 its own workspace, SQLite state, configuration identity and exact credential namespace.
 RC and writable WebDAV listeners use OS-assigned loopback ports. Test credentials
 are deleted through the original real fixture cleanup. No configuration,
@@ -80,6 +80,13 @@ login changes and other unreviewed Windows resources remain serial. Directory
 mounts on the list use targets and caches within their own UUID workspace,
 ephemeral authenticated RC ports, and finally cleanup of only their owned
 processes. Mixed directory/automatic-drive matrices remain serial in full.
+Recovery, VFS, backend-outage, configuration-refresh and native mount workflows
+use automatic drives so they also run under enforced RedirectionGuard. These
+functions are not in the parallel allowlist: drive letters remain shared even
+when all configuration, cache and credential paths are isolated. In particular,
+concurrent recovery must not let another test occupy a retained drive letter.
+Explicit folder-success cases skip when RedirectionGuard disallows them; the
+real rejection-before-launch regression still executes. No mitigation is disabled.
 The manager-crash recovery test separates the six directory-mount source and
 protection pairs from the two automatic-drive cases. Both use the same recovery
 assertions. Only the directory cases are allowlisted. The test contains the

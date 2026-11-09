@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from test_crypt_remotes_integration import ready
 from test_transfers_integration import run, wait
-from transfer_link_helpers import junction
+from transfer_link_helpers import junction, require_junction_traversal
 
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
@@ -40,7 +40,6 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
     before = config.verified_active()
     original = Path(before.path).read_bytes()
     target = actual / "active.conf"
-    Path(before.path).rename(target)
     link = root / "config-junction"
     src, dst = root / "input", root / "output"
     src.mkdir()
@@ -48,6 +47,8 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
     service = TransferService(config)
 
     with junction(link, actual):
+        require_junction_traversal(link)
+        Path(before.path).rename(target)
         approved = link / target.name
         if source == ConfigSourceMode.RCLONE_DEFAULT:
             monkeypatch.setenv("RCLONE_CONFIG", str(approved))

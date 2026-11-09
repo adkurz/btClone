@@ -1,8 +1,10 @@
 """Graph changes retain same-mode recovery and never restore stale tokens."""
 
+import threading
 from pathlib import Path
 
 import pytest
+from remote_servers import sftp
 from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -10,6 +12,7 @@ from btclone.application.remote_oauth import reauthorize
 from btclone.application.remote_testing import test_connection as connection
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_rc import ConfigController
 
 
@@ -105,22 +108,32 @@ def test_cycles_and_missing_targets_never_contact_wrapped_backend(configs, monke
 
 @pytest.mark.integration
 def test_nested_trust_and_inline_secrets_are_not_exposed(configs, monkeypatch):
-    service, remotes, _ = ready(
+    service, remotes, root = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
         ConfigSourceMode.EXPLICIT_PATH,
         monkeypatch,
     )
-    remotes.begin("ssh-base", "sftp", {"host": "127.0.0.1", "port": "1"})
-    remotes.begin(
-        "vault",
-        "crypt",
-        {"remote": "ssh-base:", "password": "Disposable-crypt-password!"},
-        acknowledge_crypt=True,
-    )
-    with pytest.raises(OperationError) as error:
-        connection(remotes, selected(remotes, "vault"))
-    assert error.value.issue == Issue.REMOTE_INPUT
+    authenticated = threading.Event()
+    with sftp(root, authenticated=authenticated) as (fields, known):
+        remotes.begin("ssh-base", "sftp", fields)
+        remotes.begin(
+            "vault",
+            "crypt",
+            {"remote": "ssh-base:", "password": "Disposable-crypt-password!"},
+            acknowledge_crypt=True,
+        )
+        # The selected rclone enforces configured trust through the wrapper.
+        known.write_text("", encoding="ascii")
+        config = Path(service.repository.active().path)
+        before = config.read_bytes()
+        assert (
+            connection(remotes, selected(remotes, "vault")).state
+            == ConnectionState.TRUST
+        )
+        assert not authenticated.is_set()
+        assert config.read_bytes() == before
+        assert not tuple((service.repository.directory / "remote-tests").iterdir())
     binding = service.verified_active()
     with remotes.controller(binding).running() as rc:
         rc.call(

@@ -44,8 +44,9 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
     controller = RemoteController(owner, SimpleNamespace())
     controller.ready = state != "unavailable"
     controller.writable = state != "read_only"
+    config_id = str(uuid4())
     frame.remotes.render(
-        (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
+        (Remote(str(uuid4()), config_id, "a" * 64, "fixture", "sftp"),)
     )
     frame.remotes.table.Select(0)
     controller.enable()
@@ -53,6 +54,7 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
         "remote_create",
         "remote_edit",
         "remote_test",
+        "remote_trust",
         "remote_authorize",
         "remote_dependencies",
         "remote_duplicate",
@@ -61,13 +63,16 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
         "remote_details",
         "remote_refresh",
     ]
-    enabled = {
-        "writable": [True] * 10,
-        "read_only": [False, False, True, False, True, False, False, False, True, True],
-        "unavailable": [False] * 10,
-        "busy": [False] * 10,
-        "closing": [False] * 10,
-    }[state]
+    read_only_actions = {
+        "remote_test",
+        "remote_dependencies",
+        "remote_details",
+        "remote_refresh",
+    }
+    enabled = [
+        state == "writable" or (state == "read_only" and key in read_only_actions)
+        for key in expected_actions
+    ]
     main_menu = frame.GetMenuBar().GetMenu(1)
     captured = []
     invoked = []
@@ -140,6 +145,20 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == empty_items
         assert wx.Window.FindFocus() == frame.remotes.table
+        if state == "writable":
+            frame.remotes.render(
+                (Remote(str(uuid4()), config_id, "b" * 64, "local", "local"),)
+            )
+            frame.remotes.table.Select(0)
+            controller.enable()
+            local_enabled = [key != "remote_trust" for key in expected_actions]
+            assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == (
+                local_enabled
+            )
+            invoked.clear()
+            controller.context(wx.ContextMenuEvent())
+            assert captured[-1] == list(zip(expected, local_enabled, strict=True))
+            assert "remote_trust" not in invoked
     finally:
         frame.Destroy()
         app.Yield()

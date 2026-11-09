@@ -1,5 +1,7 @@
 """Native failure diagnostics retain state but never field values or titles."""
 
+import os
+
 import pytest
 import wx
 from native_focus_helpers import focus_state
@@ -35,5 +37,49 @@ def test_focus_diagnostics_preserve_native_state_without_private_text(app, disab
         assert frame.IsEnabled() == (not disabled)
     finally:
         frame.Enable()
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_foreground_diagnostics_identify_owner_without_window_text(app, monkeypatch):
+    frame = wx.Frame(None, title="private diagnostic title")
+    try:
+        monkeypatch.setattr(
+            "native_focus_helpers.win32gui.GetForegroundWindow", frame.GetHandle
+        )
+        owner = focus_state(frame)["foreground_owner"]
+        assert owner["process"] == os.getpid()
+        assert owner["thread"] > 0
+        assert owner["window_class"]
+        assert "private diagnostic title" not in repr(owner)
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_foreground_diagnostics_handle_a_window_closing_during_snapshot(
+    app, monkeypatch
+):
+    import pywintypes
+
+    frame = wx.Frame(None)
+
+    def closed(handle):
+        raise pywintypes.error(1400, "GetWindowThreadProcessId", "private text")
+
+    try:
+        monkeypatch.setattr(
+            "native_focus_helpers.win32gui.GetForegroundWindow", frame.GetHandle
+        )
+        monkeypatch.setattr(
+            "native_focus_helpers.win32process.GetWindowThreadProcessId", closed
+        )
+        assert focus_state(frame)["foreground_owner"] == {
+            "handle": frame.GetHandle(),
+            "unavailable": 1400,
+        }
+    finally:
         frame.Destroy()
         app.Yield()

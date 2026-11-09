@@ -1,17 +1,23 @@
 """Bounds and fail-closed routing for unauthenticated public-key retrieval."""
 
+import logging
 import sys
 import threading
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import Mock
 from uuid import uuid4
 
 import paramiko
 import pytest
+import win32pipe
+from remote_servers import sftp
 
+from btclone import ssh_host_key_helper
 from btclone.application.remote_trust import inspect_host_key
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Option, Provider, Remote
+from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.ssh_host_key import retrieve
 
 
@@ -19,6 +25,59 @@ from btclone.infrastructure.ssh_host_key import retrieve
 def public_key():
     key = paramiko.RSAKey.generate(2048)
     return f"ssh-rsa {key.get_base64()}"
+
+
+@pytest.fixture
+def helper():
+    original_level = logging.root.manager.disable
+    try:
+        yield ssh_host_key_helper
+    finally:
+        logging.disable(original_level)
+
+
+@pytest.mark.integration
+def test_helper_writes_only_public_key_without_authentication(
+    workspace, monkeypatch, helper
+):
+    prepare_directory(workspace)
+    authenticated = threading.Event()
+    reader, writer = win32pipe.CreatePipe(None, 4096)
+    try:
+        monkeypatch.setattr(helper.win32api, "GetStdHandle", lambda _: writer)
+        with sftp(workspace, authenticated=authenticated) as (fields, known):
+            expected = b" ".join(known.read_bytes().split()[1:])
+            assert helper.main([f"[{fields['host']}]", fields["port"]]) == 0
+            assert not authenticated.is_set()
+        assert win32pipe.PeekNamedPipe(reader, 4096)[0] == expected
+    finally:
+        writer.Close()
+        reader.Close()
+
+
+@pytest.mark.parametrize("fault", ["missing_arguments", "invalid_port", "oversize"])
+def test_helper_rejects_invalid_input_and_oversized_keys(helper, monkeypatch, fault):
+    output = Mock()
+    monkeypatch.setattr(helper.win32file, "WriteFile", output)
+    if fault == "missing_arguments":
+        monkeypatch.setattr(sys, "argv", ["ssh_host_key_helper"])
+        arguments = None
+    elif fault == "invalid_port":
+        arguments = ["localhost", "invalid"]
+    else:
+        transport = Mock()
+        transport.get_remote_server_key.return_value = SimpleNamespace(
+            get_name=lambda: "ssh-rsa", get_base64=lambda: "A" * 16384
+        )
+        monkeypatch.setattr(
+            helper.socket, "create_connection", lambda *a, **kw: nullcontext()
+        )
+        monkeypatch.setattr(
+            helper.paramiko, "Transport", lambda _: nullcontext(transport)
+        )
+        arguments = ["localhost", "2222"]
+    assert helper.main(arguments) == 1
+    output.assert_not_called()
 
 
 @pytest.mark.parametrize("frozen", [False, True])
@@ -53,6 +112,7 @@ def test_retrieval_rejects_unstructured_helper_output(monkeypatch, output):
     [
         "command",
         "port",
+        "malformed_port",
         "host",
         "metadata",
         "backend",
@@ -85,6 +145,8 @@ def test_inspection_fails_closed_before_login_or_storage(
         fields["ssh"] = "must-never-run"
     elif fault == "port":
         fields["port"] = "70000"
+    elif fault == "malformed_port":
+        fields["port"] = "not a port"
     elif fault == "host":
         fields["host"] = "example.test\nsecret"
     elif fault == "metadata":
@@ -106,6 +168,8 @@ def test_inspection_fails_closed_before_login_or_storage(
         offer = inspect_host_key.__wrapped__(service, remote)
         assert offer.previous_fingerprints == () and offer.public_key == public_key
         return
-    with pytest.raises(OperationError):
+    with pytest.raises(OperationError) as rejected:
         inspect_host_key.__wrapped__(service, remote)
+    if fault == "malformed_port":
+        assert rejected.value.issue == Issue.REMOTE_INPUT
     assert probe.call_count == (1 if fault in {"changed", "probe"} else 0)

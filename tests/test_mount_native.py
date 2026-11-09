@@ -45,7 +45,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app, config, remotes = native_mount.app, native_mount.config, native_mount.remotes
     owner, mounts = native_mount.owner, native_mount.mounts
     frame, ui = owner.frame, owner.mounts
-    backend, root = native_mount.backend, native_mount.root
+    backend = native_mount.backend
     errors, details, confirmed = (
         native_mount.errors,
         native_mount.details,
@@ -64,8 +64,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     def create_modal(dialog):
         dialog.fields["name"].ChangeValue("native fixture")
         dialog.fields["subpath"].ChangeValue(str(backend))
-        dialog.fields["target"].ChangeValue(str(root / "mounted"))
-        dialog.target_type.SetSelection(2)
+        dialog.target_type.SetSelection(0)
         dialog.target_changed()
         assert not dialog.automatic_recovery.GetValue()
         assert dialog.automatic_recovery.GetLabel()

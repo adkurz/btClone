@@ -33,7 +33,7 @@ def test_real_queue_cache_capability_and_metadata_safety(
         remote.remote_id,
         "VFS diagnostics",
         str(backend),
-        str(root / "vfs-target"),
+        "auto",
         vfs=VfsSettings(write_back_s=30),
     )
     service.save(profile)
@@ -41,7 +41,7 @@ def test_real_queue_cache_capability_and_metadata_safety(
     try:
         observation = service.start(profile.profile_id)
         assert observation.ready
-        target = Path(observation.target)
+        target = Path(observation.target + "\\")
         result = diagnostics(service, profile.profile_id)
         assert result.issue == Issue.NONE, result
         assert result.queue == () and result.bytes_used == 0

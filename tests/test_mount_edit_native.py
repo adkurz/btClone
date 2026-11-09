@@ -14,6 +14,7 @@ from test_native import pump
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile, MountState
+from btclone.infrastructure.mount_targets import free_drive_letters
 from btclone.ui.mount_form import MountForm
 
 
@@ -38,13 +39,20 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         remote.remote_id,
         "running",
         str(state.backend),
-        str(state.root / "mounted"),
+        "auto",
     )
-    stopped = replace(running, profile_id=str(uuid4()), name="stopped", target="Z:")
     worker(lambda: service.save(running))
-    worker(lambda: service.save(stopped))
     assert worker(lambda: service.start(running.profile_id)).ready
     process = service.processes[running.profile_id]
+    # Keep the real fixed-letter editor check. The live automatic mount has
+    # already claimed a letter, so take the stopped profile's choice afterward.
+    stopped = replace(
+        running,
+        profile_id=str(uuid4()),
+        name="stopped",
+        target=worker(free_drive_letters)[0],
+    )
+    worker(lambda: service.save(stopped))
     pid = process.process.pid
     original = worker(
         lambda: (

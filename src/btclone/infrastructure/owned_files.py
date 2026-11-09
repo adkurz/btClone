@@ -139,15 +139,28 @@ def dispose_leaf(
 
 
 def _mark_deleted(handle: int, *, directory: bool) -> None:
-    """Retain the verified identity while a delete-pending child releases I/O.
+    """Unlink a verified file without waiting for delete-sharing readers.
 
-    Windows may retain an already-deleted child's directory entry until another
-    reader closes its handle. Retry only ERROR_DIR_NOT_EMPTY for at most one
-    second on the same held directory. Unknown children are never removed.
+    Legacy disposition retains the name until *all* readers close, even after
+    our delete handle closes. POSIX disposition removes it on our handle close;
+    existing readers keep their streams, so a slow scanner cannot strand the
+    parent directory. Unsupported filesystems retain the bounded legacy path.
+    Neither path bypasses sharing, identity checks or nonempty-directory guards.
     """
     api = ctypes.WinDLL("kernel32", use_last_error=True).SetFileInformationByHandle
     api.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
     api.restype = wintypes.BOOL
+    if not directory:
+        # DELETE | POSIX_SEMANTICS; preserve read-only policy.
+        flags = wintypes.DWORD(3)
+        if api(handle, 21, ctypes.byref(flags), ctypes.sizeof(flags)):
+            return
+        error = ctypes.get_last_error()
+        # INVALID_FUNCTION, NOT_SUPPORTED, INVALID_PARAMETER only.
+        if error not in {1, 50, 87}:
+            raise OperationError(Issue.CLEANUP) from pywintypes.error(
+                error, "SetFileInformationByHandle", "Native deletion failed"
+            )
     disposition = wintypes.BOOL(True)
     deadline: float | None = None
     while not api(handle, 4, ctypes.byref(disposition), ctypes.sizeof(disposition)):

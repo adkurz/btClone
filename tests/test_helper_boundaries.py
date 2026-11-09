@@ -19,6 +19,7 @@ from btclone.infrastructure import helper_output
             "password_helper",
         ),
         ("--verify-configuration", ["C:/fixture-state"], "config_verification"),
+        ("--ssh-host-key", ["localhost", "2222"], "ssh_host_key_helper"),
     ],
 )
 def test_entrypoint_helper_dispatch_never_creates_widgets(
@@ -42,7 +43,7 @@ def test_entrypoint_helper_dispatch_never_creates_widgets(
     assert prepared == [True]
     assert (
         calls == [(arguments,)]
-        if module == "password_helper"
+        if module in {"password_helper", "ssh_host_key_helper"}
         else calls == [tuple(arguments)]
     )
 

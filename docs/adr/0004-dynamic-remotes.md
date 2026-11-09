@@ -245,10 +245,16 @@ for explicit cleanup review. There is no recursive cleanup or automatic pruning.
 Configuration > Work files now supplies that explicit review for new artifacts
 with private provenance receipts. Live editor/test owners and pending recovery
 stay protected; unknown or legacy entries without verifiable receipts stay intact.
-Windows can retain a delete-pending snapshot entry until its last reader closes.
-Empty-directory removal retries only `ERROR_DIR_NOT_EMPTY` for at most one second
-while retaining the same verified directory handle. Other native errors fail
-immediately; neither retries nor timeout remove unknown children.
+Windows legacy deletion can retain a snapshot's directory entry until its last
+reader closes. Since 2026-11-09, dispose verified file leaves with
+`FileDispositionInfoEx` (`DELETE | POSIX_SEMANTICS`) on the already held handle.
+Closing that delete handle removes the name while existing delete-sharing
+readers retain their streams. This avoids making directory cleanup depend on a
+scanner releasing the file within one second. Keep hash/identity/link checks,
+read-only policy and sharing restrictions. Only unsupported-operation errors
+fall back to legacy disposition on the same handle. Empty-directory removal
+still retries only `ERROR_DIR_NOT_EMPTY` for at most one second on its verified
+handle. Unknown children are preserved; there is no recursive cleanup.
 
 Snapshot token writes never overwrite the shared original, which is checked again
 after testing. Config-directory macro references anywhere in the snapshot are

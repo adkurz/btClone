@@ -25,6 +25,7 @@ from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import (
     confirm_transfer,
     discard_review,
+    restore_profile_focus,
     review_and_start,
 )
 from btclone.ui.transfers_panel import (
@@ -453,7 +454,7 @@ class TransferController:
             self.review_id = ""
             dialog.finish()
             dialog.Destroy()
-            self.view.table.SetFocus()
+            restore_profile_focus(self)
             self.enable()
             if abandoned is not None and abandoned.state == TransferState.REVIEW:
                 discard_review(self, abandoned)

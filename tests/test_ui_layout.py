@@ -243,9 +243,13 @@ def test_saved_selection_startup_only_opens_when_unusable(
             "rclone",
             lambda path: Assessment(State.FAILED, Issue.TIMEOUT, path=path),
         )
-    monkeypatch.setattr(
-        probe, "candidates", lambda: pytest.fail("A saved choice must not switch")
-    )
+    searches = []
+
+    def candidates():
+        searches.append(True)
+        return (external_rclone,)
+
+    monkeypatch.setattr(probe, "candidates", candidates)
     # Missing WinFsp alone must not summon the rclone selector.
     monkeypatch.setattr(probe, "winfsp", lambda: Assessment(State.MISSING))
     service = PreferencesService(SqliteSettings(workspace), probe)
@@ -273,6 +277,14 @@ def test_saved_selection_startup_only_opens_when_unusable(
         assert view.IsShown() == (state != State.READY)
         assert owner.selected.path == selected.path
         assert store.load().selected.path == selected.path
+        if state == State.MISSING:
+            assert searches == [True]
+            assert owner.candidates[0] == owner.selected
+            assert len(owner.candidates) == 2
+            assert owner.candidates[1].path == external_rclone
+            assert owner.candidates[1].state == State.READY
+        else:
+            assert not searches
         if state == State.READY:
             assert wx.Window.FindFocus() == focus
         else:

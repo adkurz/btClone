@@ -103,7 +103,7 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         payload = b"Native login pending shutdown - exact payload"
 
         def pending():
-            (Path(process.target) / "shutdown.bin").write_bytes(payload)
+            (Path(process.target + "\\") / "shutdown.bin").write_bytes(payload)
             deadline = time.monotonic() + 4
             while time.monotonic() < deadline:
                 if mounts.inspect(profile_id).writes.queued:

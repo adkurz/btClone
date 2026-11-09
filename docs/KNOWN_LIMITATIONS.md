@@ -5,14 +5,16 @@ See [Testing](TESTING.md) for local verification procedures and the
 
 ## Verification limitations
 
-- Earlier native runs reported intermittent successful-transfer/main-window
-  focus failures. Subsequent runs passed with strict assertions, but the original
-  cause remains unproven. A passing rerun alone does not establish a fix.
-- Parallel SFTP verification intermittently hit Windows error 145 while removing
-  remote-draft directories despite the bounded one-second delete-pending retry.
-  The cause remains unresolved; a passing serial follow-up does not establish
-  that parallel cleanup is fixed. See the 2026-11-07 SFTP host-key policy entry
-  in the [changelog](../CHANGELOG.md) for recorded runs and evidence.
+- Native focus tests share the interactive Windows desktop. Switching to another
+  application can invalidate their focus assertions. Diagnostics identify the
+  foreground process/thread and native class without recording window titles or
+  values. Keep strict focus assertions and run native checks on an unlocked,
+  unused desktop; background results must not reclaim focus from other apps.
+- Verified disposable files are unlinked through their held handle so a slow
+  delete-sharing reader cannot keep the parent directory nonempty. Filesystems
+  without POSIX disposition use the legacy bounded retry and may still require
+  explicit cleanup after a reader remains open. Unknown children, sharing
+  violations and identity/hash/link mismatches continue to block removal.
 - Privileged native symlink fixtures may skip in an unelevated session; report
   those cases as unrun (for example, Windows error 1314).
 

@@ -20,6 +20,7 @@ from btclone.domain.mounts import (
     VfsSettings,
 )
 from btclone.infrastructure.mount_process import write_status
+from btclone.infrastructure.mount_targets import folder_mounts_blocked
 
 
 def test_write_status_never_invents_known_empty_queue():
@@ -36,6 +37,8 @@ def test_write_status_never_invents_known_empty_queue():
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_real_directory_mount_round_trip(configs, monkeypatch, mode, source):
+    if folder_mounts_blocked():
+        pytest.skip("Windows RedirectionGuard blocks folder mounts")
     _check_mount_round_trip(
         configs, monkeypatch, mode, source, MountMode.FIXED, folder=True
     )
@@ -150,13 +153,13 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
             remote.config_id,
             remote.remote_id,
             "WebDAV fixture",
-            target=str(root / "mount"),
+            target="auto",
             vfs=VfsSettings(cache_mode=CacheMode.FULL, write_back_s=0),
         )
         mounts.save(profile)
         try:
             assert mounts.start(profile.profile_id).ready
-            mounted = Path(profile.target)
+            mounted = Path(mounts.processes[profile.profile_id].target + "\\")
             (mounted / "written.txt").write_text("real WebDAV content")
             deadline = time.monotonic() + 12
             while time.monotonic() < deadline:
@@ -209,7 +212,7 @@ def test_independent_mounts_pending_stop_and_force_recovery(configs, monkeypatch
             remote.remote_id,
             "Independent " + str(i),
             str(backend),
-            str(root / f"mount-{i}"),
+            "auto",
             vfs=VfsSettings(write_back_s=60 if i == 0 else 0),
         )
         for i in range(2)
@@ -222,7 +225,9 @@ def test_independent_mounts_pending_stop_and_force_recovery(configs, monkeypatch
         assert len({p.cache for p in mounts.processes.values()}) == 2
         with pytest.raises(OperationError, match="mount_busy"):
             remotes.basic("delete", remote)
-        (Path(profiles[0].target) / "pending.txt").write_text("retained dirty payload")
+        (
+            Path(mounts.processes[profiles[0].profile_id].target + "\\") / "pending.txt"
+        ).write_text("retained dirty payload")
         assert not mounts.inspect(profiles[0].profile_id).writes.clear
         assert (
             mounts.stop(profiles[0].profile_id, writers_closed=True).state
@@ -268,7 +273,7 @@ def test_actual_vfs_modes_and_readonly_enforcement(
         remote.remote_id,
         "read-only",
         str(backend),
-        str(root / "mount"),
+        "auto",
         vfs=VfsSettings(
             cache_mode=cache_mode,
             read_only=True,
@@ -281,9 +286,10 @@ def test_actual_vfs_modes_and_readonly_enforcement(
     mounts.save(item)
     try:
         assert mounts.start(item.profile_id).ready
-        assert (Path(item.target) / "visible.txt").read_text() == "readable"
+        mounted = Path(mounts.processes[item.profile_id].target + "\\")
+        assert (mounted / "visible.txt").read_text() == "readable"
         with pytest.raises(OSError):
-            (Path(item.target) / "forbidden.txt").write_text("must not arrive")
+            (mounted / "forbidden.txt").write_text("must not arrive")
         assert not (backend / "forbidden.txt").exists()
         options = mounts.processes[item.profile_id].call("vfs/stats")["opt"]
         assert options["CacheMode"] == list(CacheMode).index(cache_mode)
@@ -322,7 +328,7 @@ def test_real_failed_mount_start_retains_uncertain_launch(configs, monkeypatch, 
         remote.remote_id,
         "failed launch",
         str(file),
-        str(root / "target"),
+        "auto",
     )
     mounts.save(item)
     try:

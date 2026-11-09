@@ -93,7 +93,9 @@ def controller():
     )
     ui = SimpleNamespace(
         owner=SimpleNamespace(
-            closing=False, frame=None, submit=lambda *a, **k: pending.append((a, k))
+            closing=False,
+            frame=SimpleNamespace(IsActive=lambda: True),
+            submit=lambda *a, **k: pending.append((a, k)),
         ),
         service=service,
         view=SimpleNamespace(

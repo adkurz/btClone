@@ -45,8 +45,7 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
         remote.config_id,
         remote.remote_id,
         "consent mount",
-        "",
-        str(state.root / "mounted"),
+        target="auto",
     )
     state.read_on_worker(lambda: mounts.save(mount))
     observation = state.read_on_worker(lambda: mounts.start(mount.profile_id))

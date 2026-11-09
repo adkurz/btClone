@@ -5,9 +5,20 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
 import win32con
 import win32file
 import winioctlcon
+
+
+def require_junction_traversal(path: Path) -> None:
+    """Skip only positive traversal cases when the OS rejects their fixture."""
+    try:
+        path.stat()
+    except OSError as exc:
+        if exc.winerror != 448:
+            raise
+        pytest.skip("Windows blocks native junction traversal: error 448")
 
 
 @contextmanager

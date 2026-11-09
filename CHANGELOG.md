@@ -1,5 +1,140 @@
 # Changelog
 
+## 2026-11-09 — Complete focus and cleanup verification
+
+- The locked full check ran all 4,154 cases. Seven cases failed against stale
+  SFTP trust, remote menu and startup expectations. The current collection
+  preserves all original case IDs. All seven corrected cases passed their
+  targeted reruns; twelve new protection cases also passed. Final inventory:
+  4,134 passed and 32 skipped, with no remaining test failures. Skips: twelve
+  folder mounts blocked by RedirectionGuard, eleven refused junction traversals
+  (error 448), and nine unavailable native symlinks (error 1314).
+- Exercise malformed cleanup metadata, work-file ownership and receipt swaps,
+  invalid Bisync preview names, failed SSH trust publication and bounded public
+  key delivery on a real Windows pipe without authentication. Keep the original
+  full-run and rerun evidence separate. Coverage combined from those executions
+  was 96.19%; every security/domain module met its 95% threshold. Ruff, mypy,
+  both catalog checks and compilation, Bandit, pip-audit, and the complete
+  package smoke passed. Inventory and coverage evidence:
+  `target/checks/focus-cleanup-final/`.
+
+## 2026-11-09 — Update configuration and native mount regression fixtures
+
+- Exercise public backend identifiers in the actual Remotes list and check that
+  invalid identifiers and private values stay undisclosed. Use the current
+  configuration details summary for redaction checks. Preserve all six source/
+  protection pairs, stable remote IDs and unchanged configuration bytes.
+- Exercise backup capacity with real retention and a protected restore source,
+  rather than mocking the retired backup-list limit. Verify the original copy
+  and record are retained and the rejected new file is removed. The isolated
+  integration case passed in `target/checks/retention-boundary-current/`.
+- Supply the Activity writer to native mount menu/problem fixtures and register
+  native window cleanup before dependent setup. The old setup errors preceded
+  a native access violation in the full attempt. The corrected metadata, menu,
+  problem and following Activity cases ran in one process: 111 passed in
+  `target/checks/native-fixtures-current/`. No production behavior changes.
+- Verify trust for a Crypt-wrapped SFTP remote with a real local server and an
+  untrusted host key. The former test expected the retired btClone precheck.
+  The selected rclone rejects the key before authentication, and btClone
+  leaves the live configuration unchanged, cleans the snapshot and continues
+  to redact inline secrets. The corrected case passed with coverage in
+  `target/checks/nested-sftp-trust/`.
+- Update the native remote menu parity check for SSH trust and verify that a
+  missing saved rclone triggers discovery without changing the saved choice.
+  All 18 menu and startup cases passed in
+  `target/checks/current-native-menu-startup/`.
+
+## 2026-11-09 — Exercise measured ETA over a longer real transfer
+
+- Keep the real bandwidth limit and assertions for positive, decreasing ETA.
+  The former payload could produce two equal positive samples followed directly
+  by zero. Give rclone enough bytes to report distinct positive integer seconds;
+  retain exact payload, terminal metrics, history and unchanged config checks.
+- The measured pre-fix sequence reproduced the failure (2, 2, then 0 seconds).
+  All six source/protection cases passed the revised three-worker run in
+  `target/checks/transfer-eta-sampling/`. Runtime behavior is unchanged.
+
+## 2026-11-09 — Verify packaged schedule history by its run
+
+- Check the actual scheduled transfer run ID in a native multiline read-only
+  history control. The former heading check timed out after the dialog layout
+  changed, despite a successful automatic transfer. Share the bounded native
+  edit-text reader with the packaged transfer smoke. Keep exact bytes,
+  unchanged configuration, native dialog and restart/no-replay assertions.
+- Verification: the targeted schedule probe passed all six source/protection
+  pairs, then the complete `scripts/package.py --smoke` run passed. The verified
+  ZIP is in `target/focus-cleanup-package/`; package evidence is in
+  `target/package-7a19a9af31624ab3b2d629e007c2d59e/package-evidence.json`.
+
+## 2026-11-09 — Keep mount workflows runnable under RedirectionGuard
+
+- Use real automatic drive mounts for source/protection, VFS, recovery, login,
+  concurrent-transfer and native delivery/focus workflows, including the
+  packaged desktop smoke. Read effective launch targets for file checks instead
+  of interpreting the saved automatic choice as a path.
+- Keep these drive-using workflows serial; remove stale directory-only parallel
+  approvals, including config-refresh cases already using drives. Keep explicit
+  directory round-trip/restart coverage and skip only those success cases when
+  Windows blocks folder mounts. Retain real prelaunch rejection tests and all
+  payload, ownership, cache, consent and focus assertions. No production policy
+  or mitigation settings change.
+- Verification: the targeted drive workflow run passed 16 cases; one explicit
+  folder case skipped under RedirectionGuard. The eight folder-policy tests
+  passed, including real rejection before launch. Evidence:
+  `target/checks/mount-workflow-drive-regression/` and
+  `target/checks/e17a9fee022a4846a047d45e609f0186/`. The full diagnostic attempt
+  with the old fixtures was stopped after it reproduced folder-policy failures;
+  it provides no complete test or coverage result.
+- Check positive linked-configuration fixtures for actual junction traversal
+  before moving the disposable file. All six require a usable junction and
+  explicitly skip on Windows error 448. The negative transfer-junction guard
+  still runs and passed the targeted comparison. The intervening full attempt
+  with the old linked fixtures was also stopped without accepting its results.
+
+## 2026-11-09 — Preserve navigation during transfer startup
+
+- Stop the late mount-check callback from moving keyboard focus back to the
+  transfer profile list after the user navigates to history or Activity. On
+  preview/review dismissal, focus the list only when it is visible and enabled
+  in the active frame. A start via the main menu from Activity keeps that page's
+  focus. Preserve action and execution safeguards.
+- Reproduce both paths against the old behavior. Cover history, Activity, the
+  global menu and unchanged profile-list focus with real plaintext/encrypted
+  transfers. Extend failure-only diagnostics with foreground
+  process/thread/class, never window titles, values or process command lines.
+  The earlier unmodified comparison also reproduced a separate focus failure
+  while SpeedCommander was in the foreground; do not reclaim focus from other
+  applications to conceal interference. No translated messages change.
+- Verification: both pre-fix focus regressions failed on the hidden native list.
+  The final serial selection passed all 31 cases including the eight real
+  focus workflows and both live-mount edit cases. Evidence:
+  `target/checks/transfer-focus-repro/`,
+  `target/checks/transfer-global-focus-repro/`, and
+  `target/checks/transfer-focus-final/`.
+
+## 2026-11-09 — Unlink configuration work files before readers close
+
+- Remove verified disposable file names using POSIX disposition on the already
+  held Windows handle. Legacy deletion left the name until the last reader
+  closed, causing error 145 when removing a remote draft/snapshot directory
+  after the one-second retry expired. Existing delete-sharing readers keep
+  their streams; cleanup no longer depends on when they release the file.
+- Retain identity/hash/link, read-only and sharing checks, nonrecursive removal
+  and unknown-child preservation. Fall back on the same handle only when the
+  filesystem rejects the extended disposition as unsupported. The legacy
+  bounded nonempty-directory retry remains available.
+- Reproduce error 145 with a real held reader before the fix. Check live-reader
+  cleanup through publication, cancelled drafts and read-only connection tests
+  across all six source/protection pairs, with unchanged live configuration
+  bytes and no retained work files. Credentials and localized text are unchanged.
+- Verification: 13 file-handle tests, six real source/protection cases with
+  held readers and all 50 parallel connection cases passed with six workers.
+  The latest locked quick check passed 2,779 tests, with five Windows junction
+  skips (error 448), plus Ruff, mypy, catalog checks/compilation and Bandit.
+  Evidence: `target/checks/owned-readers/`,
+  `target/checks/627d087dc0fa47d1beb3b822905fcfd5/focused/parallel.xml`, and
+  `target/checks/e17a9fee022a4846a047d45e609f0186/`.
+
 ## 2026-11-08 — Raise configuration storage limits to 256 MiB
 
 - Raise configuration-file, configuration-metadata and shared RC payload limits

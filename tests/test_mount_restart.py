@@ -26,7 +26,7 @@ from btclone.domain.mounts import MountMode, MountProfile, MountState, VfsSettin
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_store import MountStore
-from btclone.infrastructure.mount_targets import target_free
+from btclone.infrastructure.mount_targets import folder_mounts_blocked, target_free
 from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.process_tree import ProcessTree
 
@@ -47,6 +47,8 @@ def reconstructed(config: ConfigBindingService) -> ConfigBindingService:
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_real_directory_mount_manager_restart(configs, monkeypatch, mode, source):
+    if folder_mounts_blocked():
+        pytest.skip("Windows RedirectionGuard blocks folder mounts")
     _check_manager_restart(configs, monkeypatch, mode, source, network=False)
 
 

@@ -171,7 +171,7 @@ def test_real_pending_write_survives_readiness_exhaustion_and_manual_health_rese
         owned = process.process
         retained = service.store.previous(identity)
         payload = b"Retain queued bytes through readiness exhaustion\x00\xff"
-        (Path(process.target) / "pending.bin").write_bytes(payload)
+        (Path(process.target + "\\") / "pending.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
         while service.inspect(identity).writes.queued != 1:
             assert time.monotonic() < deadline

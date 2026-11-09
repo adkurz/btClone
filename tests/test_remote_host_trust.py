@@ -151,6 +151,33 @@ def test_trust_refuses_stale_approval_or_unsafe_publication(
         assert remotes.setup is None
 
 
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_failed_host_key_save_discards_draft_without_changing_trust(
+    configs, monkeypatch, mode
+):
+    service, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    with sftp(root) as (fields, known):
+        remotes.begin("ssh", "sftp", fields)
+        offer = inspect_host_key(remotes, selected(remotes, "ssh"))
+        config = Path(service.repository.active().path)
+        before = config.read_bytes(), known.read_bytes()
+        drafts = service.repository.directory / "config-transactions" / "remote-drafts"
+
+        def fail_save():
+            assert remotes.setup is not None and tuple(drafts.iterdir())
+            raise OperationError(Issue.STATE_STORAGE)
+
+        monkeypatch.setattr(remotes, "save_setup", fail_save)
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            trust_host_key(remotes, offer)
+        assert (config.read_bytes(), known.read_bytes()) == before
+        assert remotes.setup is None and service.repository.pending() is None
+        assert not tuple(drafts.iterdir())
+
+
 @pytest.mark.parametrize(
     "value",
     [

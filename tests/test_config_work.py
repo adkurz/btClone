@@ -87,6 +87,33 @@ def test_live_owner_blocks_cleanup_and_release_retains_changed_token_copy(work):
     manager.remove(item)
 
 
+def test_duplicate_registration_keeps_owner_and_clean_release_is_idempotent(work):
+    service, manager = work
+    path = artifact(service, active=True)
+    root = service.repository.directory
+    try:
+        with pytest.raises(OperationError, match=Issue.CLEANUP):
+            config_work.register(root, path, WorkKind.DRAFT)
+        (item,) = manager.inventory()
+        assert item.state == WorkState.ACTIVE and path.is_file()
+    finally:
+        config_work.release(root, path)
+    (item,) = manager.inventory()
+    manager.remove(item)
+    config_work.release(root, path)
+    assert manager.inventory() == ()
+
+
+def test_receipt_from_another_work_file_cannot_replace_reviewed_target(work):
+    service, manager = work
+    artifact(service)
+    artifact(service)
+    first, second = manager.inventory()
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        manager.remove(replace(first, receipt=second.receipt))
+    assert manager.inventory() == (first, second)
+
+
 @pytest.mark.parametrize(
     "change",
     [

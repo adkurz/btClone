@@ -148,7 +148,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
             while process.filesystem_ready() and time.monotonic() < deadline:
                 time.sleep(0.1)
             service.inspect(profile.profile_id)
-            target_free(profile.target)
+            target_free(process.target)
 
         worker(crash)
         ui.reload()

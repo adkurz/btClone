@@ -150,7 +150,6 @@ def verify(package: Path) -> Path:
             backend.mkdir()
             payload = b"Packaged login exact content\x00\xff"
             (backend / "original.bin").write_bytes(payload)
-            target = case / "mounted"
             mounts = MountService(config)
             profile = MountProfile(
                 str(uuid4()),
@@ -158,7 +157,7 @@ def verify(package: Path) -> Path:
                 remote.remote_id,
                 "packaged login",
                 str(backend),
-                str(target),
+                "auto",
                 vfs=VfsSettings(write_back_s=1, buffer_mib=4, min_free_mib=16),
                 automount=True,
             )
@@ -184,11 +183,20 @@ def verify(package: Path) -> Path:
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
 
-            def mounted(target=target, payload=payload):
-                file = target / "original.bin"
+            def mounted(
+                store=mounts.store, profile_id=profile.profile_id, payload=payload
+            ):
+                retained = store.previous(profile_id)
+                if retained is None:
+                    return False
+                file = Path(retained[0] + "\\") / "original.bin"
                 return file.exists() and file.read_bytes() == payload
 
             wait_for(mounted)
+            retained = mounts.store.previous(profile.profile_id)
+            if retained is None:
+                raise ValueError("Packaged login lost its observed mount")
+            target = Path(retained[0] + "\\")
             frame = wait_for(lambda process=process: main_window(process.pid))
             if win32gui.IsWindowVisible(frame):
                 raise ValueError("Login startup unexpectedly showed the main window")

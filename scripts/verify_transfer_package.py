@@ -95,6 +95,20 @@ def review_text_control(dialog: int) -> int:
     )
 
 
+def read_edit_text(control: int) -> str:
+    """Read bounded native edit text across the owned package process boundary."""
+    buffer = ctypes.create_unicode_buffer(8192)
+    win32gui.SendMessageTimeout(
+        control,
+        win32con.WM_GETTEXT,
+        len(buffer),
+        ctypes.addressof(buffer),
+        win32con.SMTO_ABORTIFHUNG,
+        1000,
+    )
+    return buffer.value
+
+
 def start_review(dialog: int, caption: str) -> None:
     """Wait for construction and preview readiness before the fixture confirms."""
     button = wait_for(
@@ -223,16 +237,7 @@ def verify(package: Path) -> Path:
                     )
                 )
                 review = review_text_control(dialog)
-                buffer = ctypes.create_unicode_buffer(8192)
-                win32gui.SendMessageTimeout(
-                    review,
-                    win32con.WM_GETTEXT,
-                    len(buffer),
-                    ctypes.addressof(buffer),
-                    win32con.SMTO_ABORTIFHUNG,
-                    1000,
-                )
-                text = buffer.value
+                text = read_edit_text(review)
                 if str(src) not in text or "package-target:current" not in text:
                     raise ValueError("Packaged review did not identify both endpoints")
                 start_review(dialog, _("&Start this transfer"))

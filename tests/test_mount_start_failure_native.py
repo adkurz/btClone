@@ -45,7 +45,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         remote.remote_id,
         "Start failure fixture",
         str(backend),
-        str(root / "mounted"),
+        "auto",
     )
     mounts.save(profile)
     preferences = PreferencesService(
@@ -141,7 +141,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
             assert (
                 children[0].cache / "ui-retained-marker"
             ).read_bytes() == b"Retain this cache"
-            assert previous[0] == profile.target
+            assert previous[0] == children[0].target
             assert not menu.IsEnabled(frame.actions["mount_edit"])
             assert not menu.IsEnabled(frame.actions["mount_delete"])
             if failure == "dead":

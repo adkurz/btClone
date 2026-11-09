@@ -15,6 +15,7 @@ from mnemonic_helpers import assert_unique_mnemonics, control_labels
 from btclone.domain.models import Issue, Language
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.frame import MainFrame
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_controller import MountController
@@ -30,45 +31,45 @@ def problem_ui(request):
     locale = wx.Locale(wx.LANGUAGE_ENGLISH)
     assert locale.IsOk()
     frame = MainFrame(Translation(request.param), request.param)
-    profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Dropbox fixture")
-    owner = SimpleNamespace(
-        frame=frame,
-        logger=Logger("problem-test"),
-        _=frame.translation.gettext,
-        busy=False,
-        background=False,
-        closing=False,
-        winfsp_ready=True,
-        remotes=SimpleNamespace(
-            ready=True, config_id=profile.config_id, enable=MagicMock()
-        ),
-        configuration=SimpleNamespace(open=MagicMock(), reload=MagicMock()),
-        open_installations=MagicMock(),
-    )
-    controller = MountController(
-        owner,
-        SimpleNamespace(
-            cancel=Event(),
-            store=SimpleNamespace(path=Path("C:/fixture/mounts.sqlite3")),
-        ),
-    )
-    observation = MountObservation(
-        profile.profile_id,
-        MountState.NEEDS_ACTION,
-        pid=123,
-        issue=Issue.CONFIG_CONFLICT,
-        ready=True,
-        rc=True,
-    )
-    controller.render(((profile,), (observation,)))
-    frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
-    frame.Show()
-    app.Yield()
-    controller.view.table.Select(0)
-    controller.view.table.Focus(0)
-    controller.view.table.SetFocus()
-    app.Yield()
     try:
+        profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Dropbox fixture")
+        owner = SimpleNamespace(
+            frame=frame,
+            operation_activity=OperationActivity(Logger("problem-test")),
+            _=frame.translation.gettext,
+            busy=False,
+            background=False,
+            closing=False,
+            winfsp_ready=True,
+            remotes=SimpleNamespace(
+                ready=True, config_id=profile.config_id, enable=MagicMock()
+            ),
+            configuration=SimpleNamespace(open=MagicMock(), reload=MagicMock()),
+            open_installations=MagicMock(),
+        )
+        controller = MountController(
+            owner,
+            SimpleNamespace(
+                cancel=Event(),
+                store=SimpleNamespace(path=Path("C:/fixture/mounts.sqlite3")),
+            ),
+        )
+        observation = MountObservation(
+            profile.profile_id,
+            MountState.NEEDS_ACTION,
+            pid=123,
+            issue=Issue.CONFIG_CONFLICT,
+            ready=True,
+            rc=True,
+        )
+        controller.render(((profile,), (observation,)))
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        frame.Show()
+        app.Yield()
+        controller.view.table.Select(0)
+        controller.view.table.Focus(0)
+        controller.view.table.SetFocus()
+        app.Yield()
         yield app, controller, owner, profile, observation
     finally:
         frame.Destroy()

@@ -79,7 +79,16 @@ def test_pending_cannot_be_displaced_by_new_transaction(storage):
 
 
 @pytest.mark.parametrize(
-    "kind", ["candidate", "remote-draft", "missing", "external", "changed"]
+    "kind",
+    [
+        "candidate",
+        "remote-draft",
+        "missing",
+        "external",
+        "changed",
+        "bad-hash",
+        "stat-error",
+    ],
 )
 def test_history_prunes_only_verified_owned_files(storage, monkeypatch, kind):
     repository, binding, pending = storage
@@ -95,18 +104,36 @@ def test_history_prunes_only_verified_owned_files(storage, monkeypatch, kind):
         pending,
         operation_id=old_id,
         candidate=str(candidate),
-        candidate_hash=digest(b"old candidate"),
+        candidate_hash="not a digest"
+        if kind == "bad-hash"
+        else digest(b"old candidate"),
     )
     if kind == "changed":
         candidate.write_bytes(b"new independent bytes")
+    if kind == "stat-error":
+        original_lstat = Path.lstat
+
+        def lstat(path):
+            if path == candidate:
+                raise PermissionError("test stat denial")
+            return original_lstat(path)
+
+        monkeypatch.setattr(Path, "lstat", lstat)
     with repository.connect() as connection:
         connection.execute("INSERT INTO history VALUES(?,?)", (old_id, encode(old)))
-    if kind == "changed":
-        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+    rejected = {
+        "changed": Issue.CONFIG_CONFLICT,
+        "bad-hash": Issue.CONFIG_INVALID,
+        "stat-error": Issue.CLEANUP,
+    }
+    if kind in rejected:
+        with pytest.raises(OperationError, match=rejected[kind]):
             repository.begin(pending)
         assert history(repository) == {old_id: encode(old)}
         assert repository.pending() is None
-        assert candidate.read_bytes() == b"new independent bytes"
+        assert candidate.read_bytes() == (
+            b"new independent bytes" if kind == "changed" else b"old candidate"
+        )
     else:
         repository.begin(pending)
         assert history(repository) == {} and repository.pending() == pending

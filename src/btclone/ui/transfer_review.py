@@ -13,6 +13,20 @@ if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
 
 
+def restore_profile_focus(controller: TransferController) -> None:
+    """Return to the visible list after a modal closes in the active frame."""
+    table = controller.view.table
+    if (
+        not controller.owner.closing
+        and controller.owner.frame.IsActive()
+        and table
+        and not table.IsBeingDeleted()
+        and table.IsShownOnScreen()
+        and table.IsEnabled()
+    ):
+        table.SetFocus()
+
+
 def discard_review(controller: TransferController, run: TransferRun) -> None:
     """Serialize dismissal before enabling another manual or scheduled launch."""
     if controller.owner.closing:
@@ -57,7 +71,7 @@ def review_and_start(
     finally:
         controller.preparing = False
         controller.review_id = ""
-        controller.view.table.SetFocus()
+        restore_profile_focus(controller)
         controller.enable()
         if result is False:
             discard_review(controller, run)
@@ -112,7 +126,9 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
             discard_review(controller, run)
             raise
         finally:
-            controller.view.table.SetFocus()
+            # Review dismissal already restored focus. The worker can finish
+            # after the user navigated elsewhere; never focus a hidden profile
+            # list or replace that newer keyboard destination on delivery.
             controller.enable()
 
     def check_mounts() -> bool:

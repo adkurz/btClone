@@ -85,40 +85,11 @@ PARALLEL_TESTS = {
         "test_imported_crypt_options_remain_usable_and_changes_require_consent",
         "test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure",
     ),
-    # Each mount below has a UUID workspace/directory target, an isolated cache,
-    # an authenticated ephemeral RC port, and finally cleanup of owned processes.
-    # Mixed directory/automatic-drive matrices deliberately remain serial.
+    # Only explicit directory-target workflows are independent of shared drive
+    # letters. Recovery/VFS/config-refresh workflows use real automatic drives
+    # (also under RedirectionGuard) and must stay serial.
     "tests/test_mount_restart.py": ("test_real_directory_mount_manager_restart",),
-    "tests/test_mount_recovery_identity.py": (
-        "test_retained_writes_refuse_renamed_and_changed_chain_then_resume",
-        "test_real_in_place_rclone_update_resumes_retained_writes",
-    ),
-    "tests/test_mount_recovery_integration.py": (
-        "test_owned_crash_automatic_recovery_uploads_exact_payload",
-        "test_saved_recovery_after_manager_restart_requires_review_before_replay",
-        "test_protection_change_blocks_open_writes_then_rebuilds_launch",
-    ),
-    "tests/test_mount_readiness.py": (
-        "test_real_pending_write_survives_readiness_exhaustion_and_manual_health_reset",
-    ),
-    "tests/test_mount_configuration_refresh.py": (
-        "test_real_token_refresh_preserves_mount_writes_and_authority",
-        "test_new_mount_refreshes_stale_binding_once_without_touching_file",
-        "test_in_place_reversion_recovers_ready_view_without_regranting_authority",
-    ),
-    "tests/test_vfs_maintenance_integration.py": (
-        "test_real_queue_cache_capability_and_metadata_safety",
-    ),
-    "tests/test_mount_outages_integration.py": (
-        "test_live_backend_outage_never_restarts_or_discards_writes",
-    ),
-    "tests/test_mounts.py": (
-        "test_real_directory_mount_round_trip",
-        "test_webdav_and_crypt_mount_content",
-        "test_independent_mounts_pending_stop_and_force_recovery",
-        "test_actual_vfs_modes_and_readonly_enforcement",
-        "test_real_failed_mount_start_retains_uncertain_launch",
-    ),
+    "tests/test_mounts.py": ("test_real_directory_mount_round_trip",),
     "tests/test_remotes.py": (
         "test_real_crud_modes_sources",
         "test_preserve_secrets_and_block_dependent_mutations",

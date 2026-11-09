@@ -49,7 +49,7 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         remote.remote_id,
         "Saved profile",
         str(backend),
-        str(root / "mounted"),
+        "auto",
     )
     original.save(profile)
     assert original.start(profile.profile_id).ready

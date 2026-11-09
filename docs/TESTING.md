@@ -96,6 +96,24 @@ across event-loop turns; worker idleness alone does not prove modal completion.
 Preserve strict focus assertions and bounded cleanup instead of masking races
 with global input, repeated focus assignment or arbitrary sleeps.
 
+`test_transfer_focus_native.py` starts via the Transfer menu and holds the real
+mount-start check while navigating to transfer history or Activity, then
+completes a real transfer. Delivery must preserve the new focused control;
+the profile-list case also retains its focus. Starting from Activity verifies
+that dismissing preview and review does not focus the hidden profiles list.
+`test_native_focus_diagnostics.py` covers safe foreground process/thread/class
+metadata, including a window closing during the snapshot. A foreign foreground
+window is diagnostic evidence, never a reason to skip or weaken an assertion.
+
+`test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
+and parent-directory disposal, preserves its readable stream, and checks the
+same-handle legacy fallback only for unsupported-operation errors. Retain
+nonempty-directory, hardlink, identity/hash, sharing and read-only guards.
+`test_config_work_integration.py` holds readers through remote publication,
+cancelled draft and connection-test cleanup across all six source/protection
+pairs. Run parallel SFTP connection cases with the normal six workers too;
+serial passing evidence alone does not verify parallel cleanup.
+
 ## Save-result delivery
 
 Cover `test_operation_failure_delivery.py`, `test_operation_activity.py`,
@@ -250,6 +268,17 @@ these remain accessible under enforced RedirectionGuard. Ordinary metadata
 retains default/inherited permissions. Negative privacy/permission-change guards
 in `test_mount_configuration_unit.py` remain required.
 
+Mount workflow fixtures use actual automatic drives for recovery, VFS, outages,
+login, concurrent transfers and native delivery/focus checks. The packaged
+desktop smoke reads the actual launch target before checking bytes. Keep these
+tests serial because drive letters are shared, including previously allowlisted
+configuration-refresh cases. Explicit directory round-trip/restart tests retain
+folder targets and skip under enforced RedirectionGuard; negative folder-policy
+tests still verify rejection before any launch or durable intent.
+Linked-configuration transfer safety uses a real adopted junction and skips only
+if Windows returns error 448 when probing that fixture. Keep the transfer tests
+that reject junction endpoints/descendants independent of traversal support.
+
 `test_mount_redirection.py` covers enforcement versus audit policy, failed policy
 queries, rejection before a child process/durable launch intent, and reservation
 release. The ordinary launch-fault unit harness explicitly models an allowed
@@ -321,6 +350,9 @@ inventory and every member's SHA-256 against an in-memory payload inventory.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
+The scheduling probe verifies the actual occurrence's transfer run in the
+native read-only history field, along with exact output bytes and no replay on
+restart. It does not depend on the history field's wording.
 No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)
 and [portable usage](PORTABLE_README.txt).
 
