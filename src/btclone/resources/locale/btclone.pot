@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-09 21:54+0100\n"
+"POT-Creation-Date: 2026-11-09 23:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2364,95 +2364,95 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: ui/mount_form.py:134 ui/transfer_form.py:148
-msgid "Show advanc&ed settings"
-msgstr ""
-
-#: ui/mount_form.py:140
-msgid "VFS cac&he mode"
-msgstr ""
-
-#: ui/mount_form.py:142 ui/mounts_panel.py:236
-msgid "Off"
-msgstr ""
-
-#: ui/mount_form.py:143
-msgid "Minimal"
-msgstr ""
-
-#: ui/mount_form.py:144
-msgid "Writes only"
-msgstr ""
-
-#: ui/mount_form.py:145
-msgid "Full"
-msgstr ""
-
-#: ui/mount_form.py:151
-msgid "Read-onl&y filesystem"
-msgstr ""
-
-#: ui/mount_form.py:155
-msgid "Private cache d&irectory (empty for application default)"
-msgstr ""
-
-#: ui/mount_form.py:160
-msgid "Cache maximum size (MiB)"
-msgstr ""
-
-#: ui/mount_form.py:161
-msgid "Cache maximum age (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:162
-msgid "Minimum free disk space (MiB)"
-msgstr ""
-
-#: ui/mount_form.py:163
-msgid "Cache cleanup interval (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:164
-msgid "Write-back delay (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:165
-msgid "Directory cache duration (seconds)"
-msgstr ""
-
-#: ui/mount_form.py:166
-msgid "Remote polling interval (seconds; 0 disables)"
-msgstr ""
-
-#: ui/mount_form.py:167
-msgid "Buffer per open file (MiB; maximum 1024)"
-msgstr ""
-
-#: ui/mount_form.py:168
-msgid "Read ahead (MiB; full cache only)"
-msgstr ""
-
-#: ui/mount_form.py:172
+#: ui/mount_form.py:135
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
-#: ui/mount_form.py:180
+#: ui/mount_form.py:143
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start. Review interrupted mounts separately."
 msgstr ""
 
-#: ui/mount_form.py:187
+#: ui/mount_form.py:150
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:196
+#: ui/mount_form.py:159
 msgid ""
 "Save automatic recovery for this profile. Each regular mount or confirmed"
 " resume allows up to five recovery attempts with increasing delays. "
 "Retained writes may overwrite newer cloud changes. After an application "
 "restart, interrupted mounts still require review; this setting does not "
 "mount profiles at startup."
+msgstr ""
+
+#: ui/mount_form.py:166 ui/transfer_form.py:148
+msgid "Show advanc&ed settings"
+msgstr ""
+
+#: ui/mount_form.py:172
+msgid "VFS cac&he mode"
+msgstr ""
+
+#: ui/mount_form.py:174 ui/mounts_panel.py:236
+msgid "Off"
+msgstr ""
+
+#: ui/mount_form.py:175
+msgid "Minimal"
+msgstr ""
+
+#: ui/mount_form.py:176
+msgid "Writes only"
+msgstr ""
+
+#: ui/mount_form.py:177
+msgid "Full"
+msgstr ""
+
+#: ui/mount_form.py:183
+msgid "Read-onl&y filesystem"
+msgstr ""
+
+#: ui/mount_form.py:187
+msgid "Private cache d&irectory (empty for application default)"
+msgstr ""
+
+#: ui/mount_form.py:192
+msgid "Cache maximum size (MiB)"
+msgstr ""
+
+#: ui/mount_form.py:193
+msgid "Cache maximum age (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:194
+msgid "Minimum free disk space (MiB)"
+msgstr ""
+
+#: ui/mount_form.py:195
+msgid "Cache cleanup interval (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:196
+msgid "Write-back delay (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:197
+msgid "Directory cache duration (seconds)"
+msgstr ""
+
+#: ui/mount_form.py:198
+msgid "Remote polling interval (seconds; 0 disables)"
+msgstr ""
+
+#: ui/mount_form.py:199
+msgid "Buffer per open file (MiB; maximum 1024)"
+msgstr ""
+
+#: ui/mount_form.py:200
+msgid "Read ahead (MiB; full cache only)"
 msgstr ""
 
 #: ui/mount_form.py:217

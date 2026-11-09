@@ -205,8 +205,10 @@ automatisch starten**. Wenn der Anmeldestart bisher in den Einstellungen
 aktiviert war, wählen Sie die neue Option beim Update erneut aus. Um die
 Verknüpfung später zu entfernen, führen Sie das Installationsprogramm erneut
 aus und wählen Sie die Option ab. Aktivieren Sie im gewünschten Profil
-**Automatisch einhängen, wenn btClone mit Windows startet**. Die **Automatische Wiederherstellung** ist
-eine eigene Option je Profil für bestimmte Störungen während des Betriebs.
+**Automatisch einhängen, wenn btClone mit Windows startet**. Die **Automatische
+Wiederherstellung** ist eine eigene Option je Profil für bestimmte Störungen
+während des Betriebs. Beide Optionen stehen oberhalb von **Erweiterte
+Einstellungen anzeigen**.
 Nach einem Neustart von btClone prüfen und bestätigen Sie das Fortsetzen einer
 unterbrochenen Einbindung selbst.
 

@@ -131,6 +131,38 @@ class MountForm(wx.Dialog):
             ],
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
+        self.automount = wx.CheckBox(
+            body, label=_("Mount &automatically when btClone starts with Windows")
+        )
+        self.automount.SetValue(profile.automount if profile else False)
+        layout.Add(self.automount, 0, wx.ALL, 10)
+        layout.Add(
+            wx.StaticText(
+                body,
+                label=_(
+                    "Enable automatic startup in btClone Setup as well. Only selected profiles for this configuration start. Review interrupted mounts separately."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
+        self.automatic_recovery = wx.CheckBox(body, label=_("Automatic reco&very"))
+        self.automatic_recovery.SetValue(
+            profile.automatic_recovery if profile else False
+        )
+        layout.Add(self.automatic_recovery, 0, wx.ALL, 10)
+        layout.Add(
+            wx.StaticText(
+                body,
+                label=_(
+                    "Save automatic recovery for this profile. Each regular mount or confirmed resume allows up to five recovery attempts with increasing delays. Retained writes may overwrite newer cloud changes. After an application restart, interrupted mounts still require review; this setting does not mount profiles at startup."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            10,
+        )
         self.advanced = wx.CheckBox(body, label=_("Show advanc&ed settings"))
         layout.Add(self.advanced, 0, wx.ALL, 10)
         self.advanced_settings = advanced = wx.Panel(body)
@@ -168,38 +200,6 @@ class MountForm(wx.Dialog):
             ("read_ahead_mib", _("Read ahead (MiB; full cache only)")),
         ):
             text(key, caption, "", parent=advanced)
-        self.automount = wx.CheckBox(
-            advanced, label=_("Mount &automatically when btClone starts with Windows")
-        )
-        self.automount.SetValue(profile.automount if profile else False)
-        settings.Add(self.automount, 0, wx.ALL, 10)
-        settings.Add(
-            wx.StaticText(
-                advanced,
-                label=_(
-                    "Enable automatic startup in btClone Setup as well. Only selected profiles for this configuration start. Review interrupted mounts separately."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.ALL,
-            10,
-        )
-        self.automatic_recovery = wx.CheckBox(advanced, label=_("Automatic reco&very"))
-        self.automatic_recovery.SetValue(
-            profile.automatic_recovery if profile else False
-        )
-        settings.Add(self.automatic_recovery, 0, wx.ALL, 10)
-        settings.Add(
-            wx.StaticText(
-                advanced,
-                label=_(
-                    "Save automatic recovery for this profile. Each regular mount or confirmed resume allows up to five recovery attempts with increasing delays. Retained writes may overwrite newer cloud changes. After an application restart, interrupted mounts still require review; this setting does not mount profiles at startup."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.ALL,
-            10,
-        )
         self.apply_vfs(profile.vfs if profile else PRESETS["general"])
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
         for key in asdict(VfsSettings()):

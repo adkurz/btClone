@@ -62,10 +62,20 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         app.Yield()
         assert form.preset.IsShownOnScreen()
         assert not form.cache_mode.IsShownOnScreen()
-        assert not form.automount.IsShownOnScreen()
+        assert form.automount.IsShownOnScreen()
+        assert form.automatic_recovery.IsShownOnScreen()
         assert wx.Window.FindFocus() == form.fields["name"], pformat(
             focus_state(form.fields["name"])
         )
+        form.preset.SetFocus()
+        current = form.preset
+        for control in (form.automount, form.automatic_recovery, form.advanced):
+            current.Navigate(wx.NavigationKeyEvent.IsForward)
+            assert wx.Window.FindFocus() == control, pformat(focus_state(control))
+            current = control
+
+        form.automount.SetValue(True)
+        form.automatic_recovery.SetValue(True)
         wx.CallAfter(form.save, wx.CommandEvent())
         assert form.ShowModal() == wx.ID_OK
         assert form.result.mode == MountMode.FIXED
@@ -73,6 +83,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
         assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
+        assert form.result.automount and form.result.automatic_recovery
     finally:
         form.Destroy()
         app.Yield()
@@ -106,6 +117,8 @@ def test_mount_advanced_settings_preserve_draft_and_reveal_invalid_field(
         form.advanced.SetValue(False)
         form.update_advanced()
         assert not field.IsShownOnScreen()
+        assert form.automount.IsShownOnScreen()
+        assert form.automatic_recovery.IsShownOnScreen()
 
         form.save(wx.CommandEvent())
         assert form.result is None and len(errors) == 1

@@ -7,6 +7,9 @@ letter for a new mount. An interrupted folder mount retains its original target
 and cache and requires a compatible session for recovery. Windows protection is
 never disabled and no mount target is changed automatically.
 
+The profile editor shows **Mount automatically when btClone starts with Windows**
+and **Automatic recovery** above **Show advanced settings**.
+
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
 adding/editing a stopped profile, or select a profile in **Mounts** and use
 **Mount > Enable automatic recovery**. The same action is available through

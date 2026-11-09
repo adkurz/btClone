@@ -173,9 +173,9 @@ location still match. Pending uploads from the cache can overwrite newer files.
 In btClone Setup, select **Start btClone automatically when I sign in**. If
 you previously enabled login startup in Preferences, select the new option
 when you update. To remove the shortcut later, rerun Setup and clear it. In the
-mount profile, turn on **Show advanced settings** and enable
-**Mount automatically when btClone starts with Windows**. **Automatic recovery**
-is a separate per-profile option for certain interruptions during operation.
+mount profile, enable **Mount automatically when btClone starts with Windows**.
+**Automatic recovery** is a separate per-profile option for certain interruptions
+during operation. Both options are visible above **Show advanced settings**.
 After restarting btClone, review and confirm any interrupted mount you want to
 resume.
 

@@ -861,6 +861,7 @@ Report unsupported setup flows without fabricating a remote or authorization res
 **Requirements**
 
 - Functional Mounts view, profile persistence, real preflight, target reservation/collision checking, fixed/network mode for drive letters, fixed-only folder mounts, and correct same-user/unelevated behavior.
+- In the profile editor, show login automount and automatic recovery above the advanced settings checkbox, with both options visible when advanced settings are collapsed.
 - One supervised foreground external-rclone subprocess per mount; hidden console, scoped environment, the immutable verified binding's original absolute config path and mode-correct helper policy (encrypted: helper; plaintext: none), owned-process identity, bounded pipe draining, real ready/failed/stopping/stopped transitions, and background-safe UI events. Plaintext mounts need no config-unlock credential-store access.
 - Validated VFS `off`/`minimal`/`writes`/`full` settings, unique cache hierarchy, limits and presets, and remote-specific polling capability checks. Implement settings together with their real command/API effect, not as unused form fields.
 - Secure per-mount RC where supported/needed, actual manual directory refresh, actionable sanitized logs/details, `Open in Explorer`, and authenticated status/queue inspection needed for safe stopping. If secure RC is unavailable, disable only those diagnostics/actions and show uncertainty; do not start no-auth RC.
