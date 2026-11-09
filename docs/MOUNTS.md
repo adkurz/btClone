@@ -57,6 +57,11 @@ Folder mounts use fixed disk mode. Drive letters support fixed and network modes
 Run btClone normally, without administrator elevation, so drives appear in the
 same session as Explorer. WinFsp and rclone must be installed separately.
 
+Explorer uses the profile name when the drive is next mounted. Windows-incompatible
+characters such as colons and slashes become spaces. The label fits within
+32 UTF-8 bytes and falls back to `btClone` if the name has no usable text.
+Explorer also shows the profile's WinFsp server name for network drives.
+
 Profiles are saved independently of rclone's configuration. They refer to exact
 configuration and remote UUIDs. Switching sources does not redirect a profile;
 return to its original binding or explicitly edit the stopped profile. Deleting a

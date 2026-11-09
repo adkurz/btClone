@@ -88,12 +88,18 @@ rclone flags, with explicit presets and no arbitrary command input. Polling is o
 by default; a nonzero interval requires `operations/fsinfo` to establish actual
 `ChangeNotify` support for the selected remote/path. There is no backend allowlist.
 
-Readiness requires the owned process and native filesystem identity. A unique
-volume label identifies fixed mounts. WinFsp network drives return an empty volume
-label: the DOS-device mapping instead must contain the exact unique share name,
-with a WinFsp volume and `FUSE-rclone` filesystem. Process creation and elapsed time
-are never readiness evidence. Missing or failed RC leaves a degraded, owned mount,
-with unknown write-back and explicit restrictions.
+The Windows volume label or network share uses the sanitized profile name.
+Keep whole UTF-8 characters within the 32-byte rclone label limit and escape
+commas for fixed mounts' FUSE option parser. Network drives use WinFsp's native
+volume prefix to keep the share readable and the server component specific to the
+profile. This lets profiles with equal labels mount concurrently.
+
+Readiness requires the owned process, the `FUSE-rclone` filesystem and its
+launch-specific WinFsp volume serial. Fixed mounts also require the exact
+volume label. Network drives have an empty volume label and require the exact
+UNC prefix in the WinFsp DOS-device mapping. The same identity is checked
+after the process exits during normal stop. Missing or failed RC leaves a
+degraded, owned mount, with unknown write-back and explicit restrictions.
 
 Per-mount RC binds only to `127.0.0.1:0`, with a fresh random token represented by
 a private htpasswd file. Tokens never enter CLI arguments or metadata. The HTTP

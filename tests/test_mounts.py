@@ -6,6 +6,8 @@ from uuid import uuid4
 
 import httpx
 import pytest
+import win32api
+import win32file
 from remote_workflow_servers import writable_webdav
 from test_crypt_remotes_integration import ready
 
@@ -68,7 +70,7 @@ def _check_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, *, f
         str(uuid4()),
         remote.config_id,
         remote.remote_id,
-        "Disposable mount",
+        "München:Archiv, " + "📁" * 12,
         str(backend),
         str(root / "mounted") if folder else "auto",
         mount_mode,
@@ -94,6 +96,16 @@ def _check_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, *, f
         target = Path(
             result.target + "\\" if len(result.target) == 2 else result.target
         )
+        label = "München Archiv, " + "📁" * 3
+        if mount_mode == MountMode.NETWORK:
+            assert (
+                win32file.QueryDosDevice(result.target)
+                .rstrip("\0")
+                .endswith("\\" + label)
+            )
+        else:
+            volume_root = result.target.rstrip("\\") + "\\"
+            assert win32api.GetVolumeInformation(volume_root)[0] == label
         assert (target / "initial.txt").read_text() == "from backend"
         (target / "written.txt").write_text("actual mount write")
         deadline = time.monotonic() + 15
@@ -193,7 +205,10 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
 
 
 @pytest.mark.integration
-def test_independent_mounts_pending_stop_and_force_recovery(configs, monkeypatch):
+@pytest.mark.parametrize("mount_mode", list(MountMode))
+def test_independent_mounts_pending_stop_and_force_recovery(
+    configs, monkeypatch, mount_mode
+):
     config, remotes, root = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -210,9 +225,10 @@ def test_independent_mounts_pending_stop_and_force_recovery(configs, monkeypatch
             str(uuid4()),
             remote.config_id,
             remote.remote_id,
-            "Independent " + str(i),
+            "Shared profile name",
             str(backend),
             "auto",
+            mount_mode,
             vfs=VfsSettings(write_back_s=60 if i == 0 else 0),
         )
         for i in range(2)

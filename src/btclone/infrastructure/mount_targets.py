@@ -3,9 +3,11 @@
 import ctypes
 import hashlib
 import re
+import secrets
 from collections.abc import Generator
 from contextlib import contextmanager
 from ctypes import wintypes
+from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,7 +19,7 @@ import win32file
 import win32security
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountProfile
+from btclone.domain.mounts import MountMode, MountProfile
 from btclone.infrastructure.config_files import validate_components
 from btclone.infrastructure.dependencies import local_absolute
 from btclone.infrastructure.owned_files import dispose_leaf, held_directory
@@ -181,19 +183,68 @@ def reserve_cache(cache: Path) -> Generator[None]:
         handle.Close()
 
 
-def ready(target: str, label: str) -> bool:
-    """A unique volume label ties the observed filesystem to the owned launch."""
+def _volume_label(name: str, *, network: bool) -> str:
+    label = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f\ud800-\udfff]+', " ", name)
+    label = " ".join(label.split()).strip(" .")
+    if not network:
+        # Fixed volumes go through FUSE's comma-separated option parser.
+        label = label.replace(",", r"\,")
+    # rclone truncates --volname at 32 bytes. Keep complete UTF-8 characters
+    # and use the same byte budget for the visible share name in network mode.
+    label = label.encode()[:32].decode(errors="ignore").rstrip(" .\\")
+    return label.replace(r"\,", ",") or "btClone"
+
+
+@dataclass(frozen=True)
+class MountVolume:
+    """A display label and independent WinFsp identity for one launch."""
+
+    label: str
+    serial: int
+    network_prefix: str = ""
+
+    @classmethod
+    def for_profile(cls, profile: MountProfile) -> MountVolume:
+        network = profile.mode == MountMode.NETWORK
+        label = _volume_label(profile.name, network=network)
+        # Share names can be identical after sanitizing or truncating. Give
+        # each profile its own UNC server so both mappings can coexist.
+        server = "btClone-" + profile.profile_id.replace("-", "")[:20]
+        prefix = f"\\{server}\\{label}" if network else ""
+        return cls(label, secrets.randbelow(0xFFFFFFFF) + 1, prefix)
+
+    def arguments(self) -> list[str]:
+        options = ["--option", f"VolumeSerialNumber={self.serial:08x}"]
+        if self.network_prefix:
+            # The native option avoids rclone truncating the entire UNC path.
+            return [
+                *options,
+                "--network-mode",
+                "--volname",
+                "btClone",
+                f"--fuse-flag=--VolumePrefix={self.network_prefix}",
+            ]
+        return [*options, "--volname", self.label.replace(",", r"\,")]
+
+
+def ready(target: str, volume: MountVolume) -> bool:
+    """Check the WinFsp launch identity before trusting the mounted target."""
     try:
-        info = win32api.GetVolumeInformation(target.rstrip("\\") + "\\")
-        if info[0] == label:
-            return True
-        # WinFsp network drives have an empty volume label. Their DOS device
-        # includes the unique share name supplied through --volname instead.
+        label, serial, _, _, filesystem = win32api.GetVolumeInformation(
+            target.rstrip("\\") + "\\"
+        )
+        # pywin32 returns a signed LONG for the native DWORD serial.
+        if filesystem != "FUSE-rclone" or (serial & 0xFFFFFFFF) != volume.serial:
+            return False
+        if not volume.network_prefix:
+            return label == volume.label
+        # WinFsp network volumes expose their share through the DOS mapping.
         return bool(
             len(target) == 2
-            and info[4] == "FUSE-rclone"
+            and not label
             and re.fullmatch(
-                r"\\Device\\Volume\{[0-9a-fA-F-]{36}\}\\server\\" + re.escape(label),
+                r"\\Device\\Volume\{[0-9a-fA-F-]{36}\}"
+                + re.escape(volume.network_prefix),
                 win32file.QueryDosDevice(target).rstrip("\0"),
             )
         )

@@ -501,7 +501,7 @@ class MountService:
         if process.alive():
             return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT)
         # Never equate process exit with upload completion. We retain every cache.
-        if ready(process.target, process.label):
+        if ready(process.target, process.volume):
             return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY)
         return self._finish(identity, clean=True, state=MountState.STOPPED)
 

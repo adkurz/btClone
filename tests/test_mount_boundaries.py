@@ -24,6 +24,7 @@ from btclone.domain.mounts import (
 from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.mount_store import MountStore, decode
 from btclone.infrastructure.mount_targets import (
+    MountVolume,
     ready,
     reserve,
     reserve_cache,
@@ -244,23 +245,63 @@ def test_copied_profiles_cannot_share_live_cache(workspace):
         pass
 
 
-def test_readiness_needs_owned_volume_identity(monkeypatch):
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("  Archiv: Fotos / 2026. ", "Archiv Fotos 2026"),
+        ("  .:<>/\\|?* .  ", "btClone"),
+        ("Team\x7fArchiv", "Team Archiv"),
+        ("A" * 31 + "ä", "A" * 31),
+        ("A" * 31 + ",B", "A" * 31),
+        ("📁" * 9, "📁" * 8),
+        ("München, Archiv", "München, Archiv"),
+    ],
+)
+def test_volume_label_is_safe_and_bounded(name, expected):
+    volume = MountVolume.for_profile(profile(name=name))
+    assert volume.label == expected
+    assert volume.arguments()[-2:] == ["--volname", expected.replace(",", r"\,")]
+
+
+@pytest.mark.parametrize(
+    "label,serial,filesystem,expected",
+    [
+        ("Archiv", -19088744, "FUSE-rclone", True),
+        ("Archiv", 123, "FUSE-rclone", False),
+        ("Archiv", -19088744, "NTFS", False),
+        ("Other", -19088744, "FUSE-rclone", False),
+    ],
+)
+def test_fixed_readiness_needs_owned_volume_identity(
+    monkeypatch, label, serial, filesystem, expected
+):
+    volume = MountVolume("Archiv", 0xFEDCBA98)
     monkeypatch.setattr(
-        "win32api.GetVolumeInformation", lambda path: ("", 0, 0, 0, "FUSE-rclone")
+        "win32api.GetVolumeInformation", lambda path: (label, serial, 0, 0, filesystem)
+    )
+    assert ready("Z:", volume) is expected
+    assert ready("C:\\mount", volume) is expected
+
+
+def test_network_readiness_needs_exact_unc_mapping(monkeypatch):
+    prefix = r"\btClone-fixture\Archiv [2026]"
+    volume = MountVolume("Archiv [2026]", 123, prefix)
+    monkeypatch.setattr(
+        "win32api.GetVolumeInformation", lambda path: ("", 123, 0, 0, "FUSE-rclone")
     )
     monkeypatch.setattr(
         "win32file.QueryDosDevice",
-        lambda path: "\\Device\\Volume{" + str(uuid4()) + "}\\server\\expected\0\0",
+        lambda path: "\\Device\\Volume{" + str(uuid4()) + "}" + prefix + "\0\0",
     )
-    assert ready("Z:", "expected")
-    assert not ready("Z:", "other")
-    assert not ready("C:\\mount", "expected")
+    assert ready("Z:", volume)
+    assert not ready("Z:", replace(volume, network_prefix=prefix + " other"))
+    assert not ready("C:\\mount", volume)
 
     def missing(path):
         raise pywintypes.error(2, "probe", "private")
 
     monkeypatch.setattr("win32api.GetVolumeInformation", missing)
-    assert not ready("Z:", "expected")
+    assert not ready("Z:", volume)
 
 
 @pytest.mark.parametrize(
@@ -285,7 +326,8 @@ def mount_service(configs):
     process = MagicMock()
     process.live_configuration = None
     process.profile = item
-    process.target, process.label, process.suppressed = "Z:", "label", 0
+    process.target, process.suppressed = "Z:", 0
+    process.volume = MountVolume("label", 123)
     process.cache = service.store.path.parent / "cache"
     if not process.cache.exists():
         prepare_directory(process.cache)

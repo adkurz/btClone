@@ -167,6 +167,12 @@ gesondert über Crypt ein.
    Sie im Menü **Einhängen** den gleichnamigen Befehl. Sobald der Status
    **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.
 
+Beim nächsten Einhängen zeigt der Explorer den Profilnamen als
+Laufwerksbezeichnung an. Zeichen wie Doppelpunkte und Schrägstriche werden
+durch Leerzeichen ersetzt, lange Namen werden gekürzt. Bleibt kein nutzbarer
+Name übrig, lautet die Bezeichnung **btClone**. Bei Netzlaufwerken zeigt der
+Explorer zusätzlich den Servernamen an.
+
 Der **VFS-Cache** puffert Dateizugriffe auf dem lokalen Datenträger. Neue
 Profile verwenden die Voreinstellung **Allgemeine Verwendung**, die Lese- und
 Schreibzugriffe zwischenspeichert. **Konservativ** puffert vor allem

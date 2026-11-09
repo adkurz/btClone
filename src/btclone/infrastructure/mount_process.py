@@ -28,7 +28,7 @@ from btclone.infrastructure.config_environment import (
 )
 from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.config_runtime import verified_executable
-from btclone.infrastructure.mount_targets import ready
+from btclone.infrastructure.mount_targets import MountVolume, ready
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.process_tree import ProcessTree
 
@@ -93,7 +93,7 @@ class MountProcess:
             target,
             cache,
         )
-        self.label = "btClone-" + profile.profile_id[:20]
+        self.volume = MountVolume.for_profile(profile)
         self.auth = runtime / f"mount-{uuid4()}.auth"
         self.auth_bytes = b""
         self.password = secrets.token_urlsafe(32)
@@ -129,8 +129,7 @@ class MountProcess:
                 *self.profile.vfs.arguments(),
                 "--cache-dir",
                 str(self.cache),
-                "--volname",
-                self.label,
+                *self.volume.arguments(),
                 "--rc",
                 "--rc-addr",
                 "127.0.0.1:0",
@@ -153,8 +152,6 @@ class MountProcess:
                 "--vfs-handle-caching",
                 "0s",
             ]
-            if self.profile.mode.value == "network":
-                arguments.append("--network-mode")
             self.process = subprocess.Popen(  # noqa: S603 -- validated executable and typed options
                 arguments,
                 stdin=subprocess.DEVNULL,
@@ -226,7 +223,7 @@ class MountProcess:
         return self.process is not None and self.process.poll() is None
 
     def filesystem_ready(self) -> bool:
-        return self.alive() and ready(self.target, self.label)
+        return self.alive() and ready(self.target, self.volume)
 
     def call(self, route: str, values: dict[str, Any] | None = None) -> dict[str, Any]:
         if (

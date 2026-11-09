@@ -144,6 +144,11 @@ Use Crypt separately to encrypt the files at the storage location.
 4. Save the profile. Select it in **Mounts** and choose **Mount > Mount**.
    Once its status is **Mounted**, you can choose **Open in Explorer**.
 
+Explorer uses the profile name as the drive label the next time you mount it.
+Characters such as colons and slashes become spaces, and long names are
+shortened. If no usable text remains, the label is **btClone**. For a network
+drive, Explorer also shows the server name.
+
 The VFS cache buffers file access on your local drive. New profiles use the
 **General purpose** preset, which caches reads and writes. **Conservative**
 primarily caches writes. **Read-only** prevents changes through the mount. Open

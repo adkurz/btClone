@@ -547,6 +547,7 @@ Use **one supervised `rclone mount` subprocess per active mount**. This provides
 - If enabled, bind RC exclusively to `127.0.0.1` at a dynamically allocated/managed **unique port**. Require authentication. **Never use `--rc-no-auth`.** Prefer a per-session `--rc-htpasswd` file with restrictive ACL to avoid exposing an RC password in process arguments. Verify the chosen htpasswd format against the selected compatible rclone binary. Hold the client credential in memory only.
 - If a secure authenticated endpoint cannot be initialized, do **not** start an unauthenticated endpoint as fallback. Degrade diagnostic/refresh features explicitly instead.
 - Reserve and release drive-letter/mountpoint resources transactionally; verify that a drive is actually mounted and accessible before reporting success.
+- Use the sanitized, length-limited profile name as the Windows volume label or network share name. Verify the mounted filesystem with a separate WinFsp launch identity.
 - Use bounded exponential backoff with jitter, a persistent failure counter and manual-reset option. Authentication failures and invalid configs require user action; do not hot-loop.
 - Track process ownership explicitly. Never kill an arbitrary `rclone.exe` process merely because it has the same name; only terminate manager-owned processes or clearly identified adopted sessions after user approval.
 - Unexpected exit must update status and schedule reconciliation; closing the main window must not accidentally stop the background mount supervisor.
