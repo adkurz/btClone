@@ -4,6 +4,7 @@ WAIT_OBJECT_0: int
 WAIT_ABANDONED: int
 
 def CreateMutex(attributes: SECURITY_ATTRIBUTES, owner: bool, name: str) -> HANDLE: ...
+def OpenMutex(access: int, inherit: bool, name: str) -> HANDLE: ...
 def CreateEvent(
     attributes: SECURITY_ATTRIBUTES | None,
     manual: bool,

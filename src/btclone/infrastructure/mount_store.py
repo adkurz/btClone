@@ -175,6 +175,7 @@ class MountStore:
         cache: str,
         *,
         recover: bool = False,
+        remember_cache: bool = False,
     ) -> None:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -186,13 +187,22 @@ class MountStore:
                     raise OperationError(Issue.MOUNT_RECOVERY)
                 # Recovery keeps the original durable intent through preflight,
                 # failed launches and another crash. Only a clean stop clears it.
-                return
-            connection.execute(
-                "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
-            )
-            connection.execute(
-                "INSERT INTO run_identity VALUES (?, '', '')", (identity,)
-            )
+            else:
+                connection.execute(
+                    "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
+                )
+                connection.execute(
+                    "INSERT INTO run_identity VALUES (?, '', '')", (identity,)
+                )
+            if remember_cache:
+                # Keep the exact custom leaf even after a clean stop, profile
+                # edit or removal. The uninstall purge owns this inventory.
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS cache_locations (path TEXT PRIMARY KEY)"
+                )
+                connection.execute(
+                    "INSERT OR IGNORE INTO cache_locations VALUES (?)", (cache,)
+                )
 
     def recorded_cache_paths(self, identity: str) -> tuple[str, str] | None:
         """Read optional rclone observations. Older runs need no invented history."""

@@ -4,6 +4,7 @@ import argparse
 import os
 import sys
 import threading
+from contextlib import ExitStack
 from pathlib import Path
 
 import win32event
@@ -32,6 +33,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.startup import WindowsLoginStartup
+from btclone.infrastructure.user_data_access import user_data_access
 from btclone.ui import theme
 from btclone.ui.controller import Controller
 from btclone.ui.dialogs import show_error
@@ -54,6 +56,9 @@ def main() -> int:
     parser.add_argument("--verify-configuration", help=argparse.SUPPRESS)
     parser.add_argument("--verify-remotes", help=argparse.SUPPRESS)
     parser.add_argument(
+        "--remove-user-data", choices=("confirmed",), help=argparse.SUPPRESS
+    )
+    parser.add_argument(
         "--smoke-seconds",
         type=int,
         default=0,
@@ -75,8 +80,9 @@ def main() -> int:
     logger = None
     translation = Translation(Language.SYSTEM)
     app = None
+    runtime = ExitStack()
     try:
-        _prepare_interactive_runtime()
+        _prepare_interactive_runtime(runtime)
         directory = resolve_state_directory(args.state_dir or state_directory())
         instance = SingleInstance(directory)
         if not instance.primary:
@@ -160,9 +166,11 @@ def main() -> int:
         if logger:
             for handler in logger.handlers:
                 handler.close()
+        runtime.close()
 
 
-def _prepare_interactive_runtime() -> None:
+def _prepare_interactive_runtime(runtime: ExitStack) -> None:
+    runtime.enter_context(user_data_access())
     if getattr(sys, "frozen", False):
         # Inno Setup checks for presence. Windows releases the handle at
         # process exit, after the manager has finished shutting down.
@@ -172,6 +180,10 @@ def _prepare_interactive_runtime() -> None:
 
 def _dispatch_helper(args: argparse.Namespace) -> int | None:
     """Dispatch scoped no-GUI helpers before requiring an interactive Windows app."""
+    if args.remove_user_data:
+        from btclone.infrastructure.uninstall_data import run
+
+        return run() if getattr(sys, "frozen", False) else 1
     if args.ssh_host_key:
         from btclone.ssh_host_key_helper import main as ssh_host_key
 

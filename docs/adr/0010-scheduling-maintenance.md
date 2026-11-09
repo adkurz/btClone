@@ -196,9 +196,18 @@ explicit existing-executable selection remain. Existing binaries, journals and
 staging are preserved; installation work is never resumed.
 
 Setup upgrades update the existing installation after the user fully exits
-btClone. Uninstall removes the installed files and shortcuts. Portable upgrade
-uses a new folder. Both use existing state/config/cache locations and preserve
-stable identities. Only preferences migrate: an original recovery backup
+btClone. Uninstall removes the installed files and shortcuts and keeps user
+data by default. After an explicit affirmative answer, the packaged helper
+removes owned current-user data before removing the program. It deletes offline
+VFS caches even when they contain retained uploads. Existing profile/run records
+and new persistent custom cache locations identify individual profile leaves
+after edits and removals. The helper validates Windows directory handles and
+preserves external configurations and unrelated paths. The installer stops if
+cleanup fails and keeps the program available for another attempt.
+
+Portable upgrade uses a new folder. Both deployment modes use existing
+state/config/cache locations and preserve stable identities. Only preferences
+migrate: an original recovery backup
 precedes additive v1–v4 to v5 notification schema changes. Config/remote/mount/
 transfer stores are not rewritten. Re-register login explicitly after moving the
 portable executable. Never overlay a running package or restore stale databases

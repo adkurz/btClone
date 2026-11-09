@@ -77,6 +77,10 @@ english.UseInstalledDirectory=Select the directory of the existing btClone insta
 german.UseInstalledDirectory=Zum Aktualisieren den Ordner der vorhandenen btClone-Installation auswählen.
 english.UseEmptyDirectory=Select an empty directory for this new btClone installation.
 german.UseEmptyDirectory=Für diese neue btClone-Installation einen leeren Ordner auswählen.
+english.RemoveUserData=Also permanently delete local btClone user data? This removes settings, profiles, managed configurations, backups, saved unlock credentials and VFS caches. Any pending writes in those caches will be lost. External rclone configurations and cloud files are kept.
+german.RemoveUserData=Auch die lokalen btClone-Nutzerdaten dauerhaft löschen? Dabei werden Einstellungen, Profile, verwaltete Konfigurationen, Sicherungen, gespeicherte Entsperrkennwörter und VFS-Caches entfernt. Ausstehende Schreibdaten in diesen Caches gehen verloren. Externe rclone-Konfigurationen und Cloud-Dateien bleiben erhalten.
+english.RemoveUserDataFailed=btClone could not finish deleting its user data. Some data may already have been deleted. Close all btClone instances and check for files in use, permissions or linked folders before trying again.
+german.RemoveUserDataFailed=btClone konnte die Nutzerdaten nicht vollständig löschen. Einige Daten wurden möglicherweise bereits gelöscht. Schließen Sie alle btClone-Instanzen und prüfen Sie vor einem erneuten Versuch geöffnete Dateien, Berechtigungen und verknüpfte Ordner.
 
 [Code]
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -112,5 +116,22 @@ begin
     until not FindNext(Entry);
   finally
     FindClose(Entry);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ExitCode: Integer;
+begin
+  if (CurUninstallStep <> usUninstall) or UninstallSilent then
+    Exit;
+  if SuppressibleMsgBox(CustomMessage('RemoveUserData'), mbConfirmation,
+    MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then
+    Exit;
+  if not Exec(ExpandConstant('{app}\{#MyAppExeName}'), '--remove-user-data=confirmed',
+    ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
+  begin
+    SuppressibleMsgBox(CustomMessage('RemoveUserDataFailed'), mbError, MB_OK, IDOK);
+    Abort;
   end;
 end;

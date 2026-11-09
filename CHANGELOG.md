@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-09 — Offer complete user-data removal during uninstall
+
+- Add an English and German default-No prompt for removing owned btClone data.
+  Confirmed removal discards retained VFS cache writes along with settings,
+  profiles, managed configurations, backups and exact unlock credentials.
+- Track custom cache leaves across profile edits and deletion. Preserve external
+  configurations, unrelated files and shared cache parents. Stop uninstall on
+  cleanup failure and retain the program for retry.
+- Quick checks passed 2,801 general tests and 29 focused tests, including the
+  Inno Setup retry and all mount-recovery cases. The complete package smoke
+  passed and the build produced the updated Windows setup executable.
+
 ## 2026-11-09 — Build a per-user Windows installer
 
 - Build a Windows x64 Inno Setup 7 executable by default using the former btText

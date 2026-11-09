@@ -177,8 +177,11 @@ See [Testing](TESTING.md) for local verification procedures and the
   build-environment SBOM can include development-only tools. Builds are unsigned;
   inventory hashes are not signatures.
 - The per-user setup updates the registered installation directory after full
-  application Exit. Uninstall preserves application data and credentials. Turn
-  off login startup in btClone before uninstalling to remove that registration.
+  application Exit. Uninstall keeps user data by default. The optional purge
+  deletes the current installation's login registration and the owned caches
+  it can identify. Old custom cache folders whose profile or location had
+  already been removed before cache tracking was introduced may remain.
+  Linked folders, locked files and unreadable inventories can stop the purge.
 - Upgrade a portable deployment in a new directory. Moving a deployment
   requires explicit login re-registration. Windows can delay or disable startup.
   Portable deployment does not transfer Windows credentials.

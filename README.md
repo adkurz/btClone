@@ -90,9 +90,12 @@ ordinary shutdown.
 Before updating or uninstalling, use **File > Exit application** and wait for
 btClone to close. Install updates into the existing installation folder. To
 remove btClone, use **Settings > Apps > Installed apps**. If you enabled Windows
-login startup in btClone, turn it off in Preferences before uninstalling.
-Settings, profiles, configurations, caches and stored credentials are kept
-for future use.
+login startup in btClone and plan to keep your data, turn it off in Preferences
+before uninstalling. Interactive uninstall offers to permanently delete your
+local btClone data. The default and silent uninstall keep the data. Confirming
+removes settings, profiles, managed configurations, backups, saved unlock
+credentials and owned VFS caches, including any pending writes in those caches.
+External rclone configurations and cloud files are preserved.
 
 An optional portable ZIP is available for local builds. Extract the whole archive
 and keep `btClone.exe` and `_internal` together. See the

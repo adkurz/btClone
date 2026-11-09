@@ -1,13 +1,16 @@
 """Exercise the Inno Setup definition with a disposable per-user installation."""
 
 import subprocess
+import sys
 import time
 import uuid
 import winreg
 from pathlib import Path
 
 import pytest
+import win32con
 import win32event
+import win32file
 from packaging.version import Version
 
 
@@ -104,3 +107,80 @@ def test_real_installer_preserves_files_and_requires_closed_application(
     assert not installed_exe.exists()
     assert unrelated.read_bytes() == b"unrelated user file"
     assert state.read_bytes() == b"state canary"
+
+
+@pytest.mark.integration
+def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    from installer import compile_setup, compiler_version, find_compiler
+
+    try:
+        compiler = find_compiler(None)
+    except ValueError as exc:
+        pytest.skip(str(exc))
+    compiler_version(compiler)
+    identity = f"btClone-Purge-Test-{uuid.uuid4().hex}"
+    state, private = tmp_path / "local", tmp_path / "roaming"
+    pending = state / "mount-cache" / "pending.dat"
+    pending.parent.mkdir(parents=True)
+    pending.write_bytes(b"not uploaded")
+    helper = tmp_path / "purge.py"
+    helper.write_text(
+        "from pathlib import Path\n"
+        "from btclone.infrastructure.uninstall_data import remove_user_data\n"
+        f"remove_user_data(Path({str(state)!r}), Path({str(private)!r}))\n",
+        encoding="utf-8",
+    )
+    definition = (root / "installer/btClone.iss").read_text(encoding="utf-8")
+    python = sys.executable.replace("'", "''")
+    helper_path = str(helper).replace("'", "''")
+    command = f"'{python}', '\"{helper_path}\"'"
+    # Exercise the real uninstall event with suppressed dialogs supplying Yes
+    # and a helper explicitly bound to disposable roots, never live user data.
+    definition = (
+        definition.replace("btClone.AdrianKurz", identity)
+        .replace(" or UninstallSilent", "")
+        .replace("MB_DEFBUTTON2, IDNO", "MB_DEFBUTTON2, IDYES")
+        .replace(
+            "ExpandConstant('{app}\\{#MyAppExeName}'), '--remove-user-data=confirmed'",
+            command,
+        )
+    )
+    script = tmp_path / "installer.iss"
+    script.write_text(definition, encoding="utf-8")
+    source, destination = tmp_path / "payload", tmp_path / "installed"
+    source.mkdir()
+    (source / "btClone.exe").write_bytes(b"test executable payload")
+    installed = destination / "btClone.exe"
+    setup = tmp_path / "btClone-1.2.3-setup-windows-x64.exe"
+    compile_setup(compiler, script, source, setup, Version("1.2.3"))
+    silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+    subprocess.run(
+        [
+            str(setup),
+            *silent,
+            "/LANG=english",
+            f"/DIR={destination}",
+            f"/GROUP={identity}",
+        ],
+        check=True,
+        timeout=45,
+    )
+
+    def uninstall() -> int:
+        (executable,) = destination.glob("unins*.exe")
+        return subprocess.run([str(executable), *silent], timeout=45).returncode
+
+    handle = win32file.CreateFile(
+        str(pending), win32con.GENERIC_READ, 0, None, win32con.OPEN_EXISTING, 0, None
+    )
+    try:
+        try:
+            assert uninstall() != 0
+            assert installed.is_file() and pending.is_file()
+        finally:
+            handle.Close()
+    finally:
+        assert uninstall() == 0
+    assert not installed.exists() and not state.exists()

@@ -377,6 +377,11 @@ into a disposable directory, checks running-application guards and in-place
 upgrade, then uninstalls and checks that unrelated files remain. It skips when
 Inno Setup 7 is unavailable. Run it as a regular Windows user with
 `uv run --locked python -m pytest tests/test_installer_integration.py -q`.
+The opt-in regression supplies consent in an isolated build and uses disposable
+data. A locked cache file must stop uninstall while leaving the program
+available. After the file closes, retry removes the cache and program.
+`tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
+external paths, Windows links, exact vault entries and login registration.
 
 Retained-write upgrade regressions need an externally obtained reviewed rclone
 **1.75.1 Windows amd64 ZIP**, in addition to the currently installed rclone and

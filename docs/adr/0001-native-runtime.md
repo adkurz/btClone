@@ -72,6 +72,10 @@ installer follows the former btText per-user setup at commit `8b704e9`, with
 English and German wizard resources and shortcuts. Packaged GUI instances
 hold a session-local mutex for their process lifetime. Setup and Uninstall
 check it so the user can finish the normal Exit workflow before files change.
+Same-user global presence markers prevent the data-removal helper from running
+alongside the application in another Windows session. The helper executes only
+after affirmative uninstall consent. It opens the existing inventories without
+migrating them and removes only their validated credential references.
 The build uses an existing ISCC and stages the compiled installer on the
 output volume before replacement. The portable ZIP remains opt-in.
 See [Inno Setup AppMutex](https://jrsoftware.org/ishelp/topic_setup_appmutex.htm).

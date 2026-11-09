@@ -99,8 +99,12 @@ versioned filename and remove the staging application directory after successful
 packaging. The English/German installer runs per user without requesting
 elevation. It updates the existing installation in place after safe Exit,
 provides a Start menu shortcut and an optional desktop shortcut, and removes
-its installed files and shortcuts through Windows Installed apps. User data,
-credentials and external dependencies are outside the installer's ownership.
+its installed files and shortcuts through Windows Installed apps. Interactive
+uninstall offers an explicit, default-No choice to purge owned current-user data.
+The choice covers btClone state, managed configurations and backups, exact owned
+unlock credentials, this installation's login registration and owned VFS caches,
+including pending cache writes. Silent uninstall keeps user data. External rclone
+configurations, cloud data and dependencies remain outside the purge scope.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.
@@ -1077,6 +1081,7 @@ Keep the total unknown when the backend cannot report it.
   guards. Dismissal preserves readable preview/history data and never starts a job.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Setup and portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references and existing entries. Retain passwords still needed by configs/backups. Limit credential removal to explicit, recovery-aware removal of exact application-owned entries.
+- An explicit uninstall purge can discard retained VFS data after the application exits. Keep the owning metadata available until data and credential cleanup succeed. Abort uninstall on cleanup failure so the user can retry. Use existing profile/run metadata and durable custom cache locations to identify profile leaves without clearing their parent roots.
 - Generate the Inno Setup executable or optional portable ZIP with a build manifest, artifact checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
 
 **Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections and missing/invalid/changed-dependency recovery.

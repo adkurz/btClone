@@ -320,6 +320,7 @@ class MountService:
                 target,
                 str(cache),
                 recover=previous is not None,
+                remember_cache=bool(profile.cache_root),
             )
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
