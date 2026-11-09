@@ -7,11 +7,13 @@ Ordner und verbundene Speicherorte als Quelle und Ziel verwenden. Für
 wiederkehrende Aufgaben speichern Sie die Ordner und Einstellungen in einem
 Profil. Übertragungsprofile lassen sich nach einem Zeitplan ausführen.
 
-<!-- TOC -->
+## Inhalt
+
+[TOC]
 
 ## Voraussetzungen
 
-- Windows 11 auf einem x64-PC.
+- Windows 11 (x64)
 - Die btClone-Installationsdatei. Sie bringt die benötigte Python-Laufzeit mit.
 - Eine kompatible Windows-x64-Version von rclone. rclone stellt die
   Verbindungen her und führt Einbindungen sowie Übertragungen aus.
@@ -34,7 +36,7 @@ Administratorrechte. Der Standardordner ist
 `%LOCALAPPDATA%\Programs\btClone`. Wählen Sie bei einer Neuinstallation einen
 leeren Ordner. Für ein Update wählen Sie in btClone **Datei > Anwendung beenden**
 und warten, bis die Anwendung geschlossen ist. Führen Sie dann die neue
-Installationsdatei aus und verwenden Sie denselben Installationsordner.
+Installationsdatei aus und verwenden denselben Installationsordner.
 
 ## Erster Start
 
