@@ -16,6 +16,7 @@ from importlib.metadata import version as distribution_version
 from pathlib import Path, PurePosixPath
 
 from build_documentation import CONTENTS_TITLES, build_document
+from package_resources import trim_runtime_resources
 from versioning import project_version, write_windows_version
 
 from installer import compile_setup, compiler_version, find_compiler
@@ -94,7 +95,8 @@ def build_command(output: Path, work: Path) -> list[str]:
         "--exclude-module=keyring.backends.kwallet",
         "--exclude-module=keyring.backends.libsecret",
         "--exclude-module=keyring.backends.SecretService",
-        "--collect-data=babel",
+        # PyInstaller's Babel hook collects the CLDR data. Trim it, along with
+        # wxPython's extra data, after validating the fresh onedir layout.
         "--collect-data=wx",
         "--collect-data=tzdata",
         *(
@@ -146,6 +148,12 @@ def check_artifact(
         directory / "_internal/base_library.zip",
         directory / "_internal/win32/win32cred.pyd",
         directory / "_internal/wx/_core.cp315-win_amd64.pyd",
+        directory / "_internal/wx/locale/de/LC_MESSAGES/wxstd.mo",
+        directory / "_internal/babel/global.dat",
+        *(
+            directory / f"_internal/babel/locale-data/{code}.dat"
+            for code in ("root", "en", "de")
+        ),
     )
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or language resource")
@@ -271,6 +279,7 @@ def main() -> int:
     directory = work / "btClone"
     resources = locale_resources()
     check_artifact(directory, resources=resources, require_documents=False)
+    trim_runtime_resources(directory / "_internal", resources)
     manifest = {
         "application": "btClone",
         "application_version": str(version),
@@ -337,6 +346,9 @@ def main() -> int:
             language=language,
         )
     evidence = check_artifact(directory, resources=resources)
+    evidence["payload_bytes"] = sum(
+        path.stat().st_size for path in directory.rglob("*") if path.is_file()
+    )
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
@@ -394,6 +406,7 @@ def main() -> int:
             evidence["installer_sha256"] = hashlib.file_digest(
                 stream, "sha256"
             ).hexdigest()
+        evidence["installer_bytes"] = artifact.stat().st_size
         evidence["installer"] = str(destination)
         evidence_path.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
         if directory.resolve() != directory or not directory.is_relative_to(target):

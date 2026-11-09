@@ -345,8 +345,8 @@ The default deliverable is `dist/btClone-<version>-setup-windows-x64.exe`.
 Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To recheck
 the installed application, pass the application directory to
 `scripts/package.py --check-only`. The structure check covers required runtime
-resources, English and German HTML manuals and changelogs, notices and
-forbidden payloads.
+resources, including Babel locale data and the German wx catalog, English and
+German HTML manuals and changelogs, notices and forbidden payloads.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
@@ -362,8 +362,9 @@ Assembly and smoke state stay under
 The script removes the assembled application directory
 after placing the artifact in the output directory. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of
-`package-evidence.json`, which records the artifact path and SHA-256. Compare the
-setup executable with that checksum to verify its bytes after delivery.
+`package-evidence.json`, which records the artifact path, SHA-256, installer
+size and assembled payload size. Compare the setup executable with that
+checksum to verify its bytes after delivery.
 A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.

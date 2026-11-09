@@ -67,6 +67,12 @@ ZIP is allowed only at `_internal/base_library.zip`; external dependencies,
 settings/configs and test payloads remain forbidden. PyInstaller uses its
 prebuilt bootloader. Verify the packaged credential helper separately.
 
+Before smoke testing, trim the fresh onedir payload to Babel data for the
+shipped catalog languages and their CLDR parents, and wx catalogs for those
+languages. Remove wx development files and data for unused sample tools.
+Retain the wx native libraries, license files and the full IANA time-zone data.
+In-place upgrades may retain resource files shipped by older installers.
+
 Wrap the checked onedir payload in an Inno Setup 7 executable by default. The
 installer follows the former btText per-user setup at commit `8b704e9`, with
 English and German wizard resources and shortcuts. Packaged GUI instances
@@ -76,8 +82,9 @@ Same-user global presence markers prevent the data-removal helper from running
 alongside the application in another Windows session. The helper executes only
 after affirmative uninstall consent. It opens the existing inventories without
 migrating them and removes only their validated credential references.
-The build uses an existing ISCC and stages the compiled installer on the
-output volume before replacement. Portable ZIP builds are temporarily disabled.
+The build uses an existing ISCC with solid LZMA2 ultra compression and stages
+the compiled installer on the output volume before replacement. Portable ZIP
+builds are temporarily disabled.
 See [Inno Setup AppMutex](https://jrsoftware.org/ishelp/topic_setup_appmutex.htm).
 
 PyInstaller's Windows bootloader uses `SetDllDirectoryW`, which children inherit.

@@ -31,6 +31,11 @@ def artifact(tmp_path):
         "_internal/python315.dll",
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
+        "_internal/wx/locale/de/LC_MESSAGES/wxstd.mo",
+        "_internal/babel/global.dat",
+        "_internal/babel/locale-data/root.dat",
+        "_internal/babel/locale-data/en.dat",
+        "_internal/babel/locale-data/de.dat",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
@@ -182,6 +187,11 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
         "_internal/python315.dll",
         "_internal/win32/win32cred.pyd",
         "_internal/wx/_core.cp315-win_amd64.pyd",
+        "_internal/wx/locale/de/LC_MESSAGES/wxstd.mo",
+        "_internal/babel/global.dat",
+        "_internal/babel/locale-data/root.dat",
+        "_internal/babel/locale-data/en.dat",
+        "_internal/babel/locale-data/de.dat",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/btclone.mo",
         "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
@@ -324,6 +334,40 @@ def test_new_catalogs_join_package_and_assembly_validation(
     }
 
 
+def test_trim_preserves_catalog_fallbacks_native_libraries_and_time_zones(
+    packager, artifact
+):
+    internal = artifact / "_internal"
+    kept = (
+        "babel/locale-data/es_AR.dat",
+        "babel/locale-data/es_419.dat",
+        "babel/locale-data/es.dat",
+        "babel/locale-data/LICENSE.unicode",
+        "wx/locale/es/LC_MESSAGES/wxstd.mo",
+        "wx/locale/es_ES/LC_MESSAGES/wxstd.mo",
+        "wx/wxmsw334u_core_vc140_x64.dll",
+        "tzdata/zoneinfo/Asia/Tokyo",
+    )
+    omitted = (
+        "babel/locale-data/ja.dat",
+        "wx/locale/ja/LC_MESSAGES/wxstd.mo",
+        "wx/core.pyi",
+        "wx/include/wxPython/sip.h",
+        "wx/py/PySlices.ico",
+        "wx/lib/agw/data/ShortcutEditor_1.png",
+    )
+    for name in (*kept, *omitted):
+        file = internal / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.touch()
+
+    packager.trim_runtime_resources(internal, ("es_AR/LC_MESSAGES/rclone_options.mo",))
+
+    assert all((internal / name).is_file() for name in kept)
+    assert not any((internal / name).exists() for name in omitted)
+    packager.check_artifact(artifact)
+
+
 def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
     command = packager.build_command(tmp_path / "output ä", tmp_path / "work ä")
     assert command[:3] == [sys.executable, "-m", "PyInstaller"]
@@ -365,6 +409,7 @@ def test_build_publishes_only_the_installer_after_verification(
 
     root = tmp_path / "source"
     root.mkdir()
+    (artifact / "_internal/babel/locale-data/ja.dat").touch()
     (root / "pyproject.toml").write_text(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
@@ -429,6 +474,7 @@ def test_build_publishes_only_the_installer_after_verification(
             )
             payload = Path(source.split("=", 2)[2])
             assert (payload / "btClone.exe").is_file()
+            assert not (payload / "_internal/babel/locale-data/ja.dat").exists()
             assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
             assert (payload / "_internal/docs/manual-de.html").is_file()
             assert (payload / "_internal/docs/manual-en.html").is_file()
@@ -476,5 +522,6 @@ def test_build_publishes_only_the_installer_after_verification(
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))
     assert evidence["installer"] == str(package)
+    assert evidence["installer_bytes"] == package.stat().st_size
     digest = hashlib.sha256(package.read_bytes()).hexdigest()
     assert evidence["installer_sha256"] == digest
