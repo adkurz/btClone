@@ -83,7 +83,7 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 | Testing | `pytest`, `pytest-cov`, `hypothesis` for parsers/validation, isolated rclone integration tests |
 | Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local checks |
 | i18n | English source strings, complete German catalogs, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting |
-| Packaging | Per-user Inno Setup 7 installer for Windows x64 with the PyInstaller onedir layout, plus an opt-in portable ZIP |
+| Packaging | Per-user Inno Setup 7 installer for Windows x64 with the PyInstaller onedir layout. Portable ZIP builds are temporarily disabled. |
 
 **Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime verification. Subsequent dependency updates require explicit lockfile changes and the same regression and accessibility checks, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
 
@@ -93,21 +93,21 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 
 **Packaging mode:** explicitly use PyInstaller `--onedir`, never `--onefile`.
 Use `target/package-<id>` for isolated build work and evidence. Deliver the
-Inno Setup executable directly in `dist` by default. Build the portable ZIP
-only with `--portable-only`. Atomically replace any artifact with the same
-versioned filename and remove the staging application directory after successful
-packaging. The English/German installer runs per user without requesting
-elevation. It updates the existing installation in place after safe Exit,
-provides a Start menu shortcut and an optional desktop shortcut, and removes
+Inno Setup executable directly in `dist` by default. Atomically replace any
+installer with the same versioned filename and remove the staging application
+directory after successful packaging. The English/German installer runs per
+user without requesting elevation. It updates the existing installation in
+place after safe Exit, provides a Start menu shortcut and an optional desktop shortcut, and removes
 its installed files and shortcuts through Windows Installed apps. Interactive
 uninstall offers an explicit, default-No choice to purge owned current-user data.
 The choice covers btClone state, managed configurations and backups, exact owned
 unlock credentials, this installation's login registration and owned VFS caches,
 including pending cache writes. Silent uninstall keeps user data. External rclone
 configurations, cloud data and dependencies remain outside the purge scope.
-Both packages include the offline English and German user manuals. **Help > User
-manual** opens the German manual when the application interface is in German
-and the English manual otherwise.
+The installer includes the offline English and German user manuals and
+changelogs. **Help > User manual** and **Help > View changelog** open the
+corresponding HTML document in the interface language, with English as the
+fallback.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.
@@ -610,12 +610,13 @@ btClone/
     TEST_PERFORMANCE.md
     KNOWN_LIMITATIONS.md
     TESTING.md
+    changelog-de.md
+    changelog-en.md
     adr/
   pyproject.toml
   uv.lock
   babel.cfg
   compatibility/README.md
-  CHANGELOG.md
   src/btclone/
     __main__.py
     bootstrap.py
@@ -931,14 +932,14 @@ pattern. Save through native Preferences, retain the previous binding across
 conflicts or failed saves, report unavailable registration, and preserve modal,
 shutdown, tray and pending-write safety.
 
-**Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the installed or portable build.
+**Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the installed build.
 
 **Requirements**
 
 - Per-user login startup and selective automount use the persisted source choice and config UUID. Resolve default bindings through rclone in the actual login environment; revalidate explicit/private paths. Changed/missing sources must not auto-switch or recreate a file; offer explicit pinning for shell-only location settings. In both config protection modes: plaintext uses no unlock prompt, helper, or credential-store prerequisite; encrypted uses the verified keyring/helper path. Integrate existing single-instance activation with hidden/tray state, keyboard-accessible tray/menu parity, close-to-tray preference, explicit Exit/restoration, and no focus stealing.
 - Hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
-- PyInstaller onedir packaging for the per-user Inno Setup installer and optional ZIP, migration/recovery validation, local build evidence and license notices. Include the helper, pinned `keyring` Windows backend/bindings and compiled German catalog. Keep rclone and WinFsp external. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
+- PyInstaller onedir packaging for the per-user Inno Setup installer, migration/recovery validation, local build evidence and license notices. Include the helper, pinned `keyring` Windows backend/bindings and compiled German catalog. Keep rclone and WinFsp external. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
 - Automated package regression checks, accessible dependency selection, and documented known limitations and rollback/recovery guidance.
 
 **Verification:** missing and available dependency states, rechecking after dependency changes, file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable.
@@ -1084,7 +1085,7 @@ Keep the total unknown when the backend cannot report it.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Setup and portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references and existing entries. Retain passwords still needed by configs/backups. Limit credential removal to explicit, recovery-aware removal of exact application-owned entries.
 - An explicit uninstall purge can discard retained VFS data after the application exits. Keep the owning metadata available until data and credential cleanup succeed. Abort uninstall on cleanup failure so the user can retry. Use existing profile/run metadata and durable custom cache locations to identify profile leaves without clearing their parent roots.
-- Generate the Inno Setup executable or optional portable ZIP with a build manifest, artifact checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
+- Generate the Inno Setup executable with a build manifest, artifact checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
 
 **Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections and missing/invalid/changed-dependency recovery.
 
@@ -1114,7 +1115,7 @@ Keep the total unknown when the backend cannot report it.
 | Tray | Optional convenience, never the only way to perform an action |
 | Offline files | Not claimed for VFS cache; real offline sync needs new design |
 | Explorer dynamic menu | Possible native Rust DLL + IPC; not Python in Explorer |
-| Windows distribution | Per-user Inno Setup executable by default, with an optional standalone ZIP. Both exclude rclone and WinFsp. |
+| Windows distribution | Per-user Inno Setup executable, excluding rclone and WinFsp. |
 | Missing rclone | Offer detected-executable selection, Choose rclone.exe, Search again, official instructions or Close |
 | Missing WinFsp | Report missing runtime and external-setup guidance; recheck; only mounting is blocked |
 | Localization | Babel catalogs and Python gettext; English source plus German translation |

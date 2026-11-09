@@ -134,7 +134,10 @@ credentials, caches and old installation/maintenance journals are preserved;
 legacy runs are never resumed. To use a previous existing rclone, select its
 executable through the ordinary validated selection flow after stopping workloads.
 
-## Portable application upgrade
+## Upgrading an existing portable copy
+
+Portable ZIP builds are temporarily disabled. These steps apply when you
+already have a newer portable archive.
 
 1. Cancel/finish transfers and safely unmount. Retain interrupted-write caches,
    backups and the existing portable folder. Exit btClone.

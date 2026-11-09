@@ -38,6 +38,8 @@ def artifact(tmp_path):
         "SCHEDULING.md",
         "_internal/docs/manual-de.html",
         "_internal/docs/manual-en.html",
+        "_internal/docs/changelog-de.html",
+        "_internal/docs/changelog-en.html",
         "THIRD_PARTY_NOTICES.txt",
         "PYTHON_LICENSE.txt",
     ):
@@ -54,6 +56,8 @@ def artifact(tmp_path):
     [
         "_internal/docs/manual-de.html",
         "_internal/docs/manual-en.html",
+        "_internal/docs/changelog-de.html",
+        "_internal/docs/changelog-en.html",
         "THIRD_PARTY_NOTICES.txt",
     ],
 )
@@ -71,7 +75,7 @@ def test_check_only_accepts_complete_package_without_release_manifest(
 def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, language):
     source = packager.ROOT / f"docs/manual-{language}.md"
     destination = tmp_path / f"docs/manual-{language}.html"
-    packager.build_manual(source, destination, language=language)
+    packager.build_document(source, destination, language=language)
     html = destination.read_text(encoding="utf-8")
     assert f'<html lang="{language}">' in html
     anchors = re.findall(r'<h[1-6] id="([^"]+)"', html)
@@ -84,14 +88,15 @@ def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, la
     assert "<table>" in html
 
 
-def test_manual_keeps_raw_html_inert(packager, tmp_path):
-    source = tmp_path / "manual.md"
+@pytest.mark.parametrize("document", ["manual", "changelog"])
+def test_document_keeps_raw_html_inert(packager, tmp_path, document):
+    source = tmp_path / f"{document}.md"
     source.write_text(
         "# Manual\n\n<script>alert(1)</script>\n\nText with <b>raw HTML</b>.\n",
         encoding="utf-8",
     )
-    destination = tmp_path / "manual.html"
-    packager.build_manual(source, destination, language="en")
+    destination = tmp_path / f"{document}.html"
+    packager.build_document(source, destination, language="en")
     html = destination.read_text(encoding="utf-8")
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "&lt;b&gt;raw HTML&lt;/b&gt;" in html
@@ -245,9 +250,11 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
+    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
     monkeypatch.setattr(
-        sys, "argv", ["package.py", "--portable-only", "--output-dir", str(output)]
+        packager, "find_compiler", lambda requested: tmp_path / "ISCC.exe"
     )
+    monkeypatch.setattr(packager, "compiler_version", lambda compiler: "7.1.1")
 
     def fail(*args, **kwargs):
         raise subprocess.CalledProcessError(1, args[0])
@@ -264,6 +271,24 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     )
     with pytest.raises(ValueError, match="Incomplete"):
         packager.main()
+
+
+def test_portable_build_is_rejected_before_creating_output(
+    packager, tmp_path, monkeypatch, capsys
+):
+    output = tmp_path / "disabled"
+    monkeypatch.setattr(packager, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["package.py", "--portable-only", "--output-dir", str(output)]
+    )
+
+    with pytest.raises(SystemExit) as failure:
+        packager.main()
+
+    assert failure.value.code == 2
+    assert "Portable ZIP builds are temporarily disabled" in capsys.readouterr().err
+    assert not output.exists()
+    assert not (tmp_path / "target").exists()
 
 
 def test_new_catalogs_join_package_and_assembly_validation(
@@ -333,9 +358,8 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
 
 @pytest.mark.parametrize("build_fails", [False, True])
 @pytest.mark.parametrize("existing_package", [False, True])
-@pytest.mark.parametrize("portable", [False, True])
-def test_build_publishes_only_the_selected_package_after_verification(
-    packager, artifact, tmp_path, monkeypatch, build_fails, existing_package, portable
+def test_build_publishes_only_the_installer_after_verification(
+    packager, artifact, tmp_path, monkeypatch, build_fails, existing_package
 ):
     from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 
@@ -349,29 +373,22 @@ def test_build_publishes_only_the_selected_package_after_verification(
     (root / "docs/SCHEDULING.md").write_bytes(b"Preserve documentation")
     (root / "docs/manual-de.md").write_text("# Testhandbuch\n", encoding="utf-8")
     (root / "docs/manual-en.md").write_text("# Test manual\n", encoding="utf-8")
+    (root / "docs/changelog-de.md").write_text("# Änderungen\n", encoding="utf-8")
+    (root / "docs/changelog-en.md").write_text("# Changes\n", encoding="utf-8")
     output = root / "dist"
-    package = output / (
-        "btClone-2.3.4rc2-windows-x64.zip"
-        if portable
-        else "btClone-2.3.4rc2-setup-windows-x64.exe"
-    )
+    package = output / "btClone-2.3.4rc2-setup-windows-x64.exe"
     previous = b"previous package"
     if existing_package:
         output.mkdir()
         package.write_bytes(previous)
     monkeypatch.setattr(packager, "ROOT", root)
     compiler = tmp_path / "Compiler with spaces ä" / "ISCC.exe"
-    if portable:
-        monkeypatch.setattr(sys, "argv", ["package.py", "--portable-only"])
-    else:
-        compiler.parent.mkdir()
-        compiler.touch()
-        monkeypatch.setattr(
-            sys, "argv", ["package.py", "--inno-compiler", str(compiler)]
-        )
+    compiler.parent.mkdir()
+    compiler.touch()
+    monkeypatch.setattr(sys, "argv", ["package.py", "--inno-compiler", str(compiler)])
     # Installed distribution metadata deliberately disagrees with the source.
-    monkeypatch.setattr(packager.importlib.metadata, "version", lambda name: "0.0.1")
-    monkeypatch.setattr(packager.importlib.metadata, "distributions", lambda: ())
+    monkeypatch.setattr(packager, "distribution_version", lambda name: "0.0.1")
+    monkeypatch.setattr(packager, "distributions", lambda: ())
     observed = []
 
     def run(command, **kwargs):
@@ -402,7 +419,6 @@ def test_build_publishes_only_the_selected_package_after_verification(
         elif Path(command[0]).name == "cyclonedx-py.exe":
             Path(command[-1]).write_text("{}", encoding="utf-8")
         elif command[0] == str(compiler):
-            assert not portable
             if command[1] == "--version":
                 return subprocess.CompletedProcess(command, 0, stdout=b"7.1.1\r\n")
             assert command[-1] == str(root / "installer/btClone.iss")
@@ -416,7 +432,11 @@ def test_build_publishes_only_the_selected_package_after_verification(
             assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
             assert (payload / "_internal/docs/manual-de.html").is_file()
             assert (payload / "_internal/docs/manual-en.html").is_file()
-            assert not (payload / "PORTABLE_README.txt").exists()
+            for language in ("de", "en"):
+                changelog = payload / f"_internal/docs/changelog-{language}.html"
+                assert f'<html lang="{language}">' in changelog.read_text(
+                    encoding="utf-8"
+                )
             stage = next(arg for arg in command if arg.startswith("--output-dir="))
             staging = Path(stage.split("=", 1)[1])
             assert staging.parent == output
@@ -425,15 +445,8 @@ def test_build_publishes_only_the_selected_package_after_verification(
                 raise subprocess.CalledProcessError(2, command)
 
     monkeypatch.setattr(packager.subprocess, "run", run)
-    if portable and build_fails:
-
-        def fail_after_writing_archive(directory, path, *, expected):
-            path.write_bytes(b"incomplete ZIP")
-            raise ValueError("Portable ZIP hash mismatch")
-
-        monkeypatch.setattr(packager, "create_portable", fail_after_writing_archive)
     if build_fails:
-        with pytest.raises(ValueError if portable else subprocess.CalledProcessError):
+        with pytest.raises(subprocess.CalledProcessError):
             packager.main()
         (work,) = (root / "target").glob("package-*")
         assert (work / "btClone" / "btClone.exe").is_file()
@@ -448,33 +461,20 @@ def test_build_publishes_only_the_selected_package_after_verification(
     assert packager.main() == 0
     assert observed == ["2.3.4rc2", "2.3.4rc2"]
     assert list(output.iterdir()) == [package]
-    if portable:
-        with zipfile.ZipFile(package) as contents:
-            assert contents.read("btClone/SCHEDULING.md") == b"Preserve documentation"
-            assert "btClone/_internal/docs/manual-de.html" in contents.namelist()
-            assert "btClone/_internal/docs/manual-en.html" in contents.namelist()
-            assert "btClone/PORTABLE_README.txt" not in contents.namelist()
-            assert {
-                "release-manifest.json",
-                "build-manifest.json",
-                "build-environment-sbom.json",
-            }.isdisjoint(Path(name).name for name in contents.namelist())
-    else:
-        assert package.read_bytes() == b"compiled setup"
+    assert package.read_bytes() == b"compiled setup"
     (work,) = (root / "target").glob("package-*")
     build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
     assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
     assert build["release_target"] == "2.3"
-    assert build["installer_compiler"] == (
-        None
-        if portable
-        else {"name": "Inno Setup", "path": str(compiler), "version": "7.1.1"}
-    )
+    assert build["installer_compiler"] == {
+        "name": "Inno Setup",
+        "path": str(compiler),
+        "version": "7.1.1",
+    }
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))
-    kind = "portable_zip" if portable else "installer"
-    assert evidence[kind] == str(package)
+    assert evidence["installer"] == str(package)
     digest = hashlib.sha256(package.read_bytes()).hexdigest()
-    assert evidence[f"{kind}_sha256"] == digest
+    assert evidence["installer_sha256"] == digest

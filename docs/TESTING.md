@@ -335,8 +335,6 @@ executable and smoke-test its PyInstaller payload with the following command.
 
 ```powershell
 uv run --locked python scripts/package.py --smoke
-# Optional portable ZIP without Inno Setup:
-uv run --locked python scripts/package.py --portable-only --smoke
 # Optional source/wheel delivery, after compiling catalogs:
 uv build --no-sources
 
@@ -345,10 +343,10 @@ git diff --check
 
 The default deliverable is `dist/btClone-<version>-setup-windows-x64.exe`.
 Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To recheck
-the installed or extracted application, pass the application directory to
+the installed application, pass the application directory to
 `scripts/package.py --check-only`. The structure check covers required runtime
-resources, notices and forbidden payloads. The optional ZIP also gets a full
-inventory and per-member SHA-256 check against the onedir payload.
+resources, English and German HTML manuals and changelogs, notices and
+forbidden payloads.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
@@ -365,7 +363,7 @@ The script removes the assembled application directory
 after placing the artifact in the output directory. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of
 `package-evidence.json`, which records the artifact path and SHA-256. Compare the
-setup executable or ZIP with that checksum to verify its bytes after delivery.
+setup executable with that checksum to verify its bytes after delivery.
 A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.
@@ -402,6 +400,6 @@ selection and mount workflows.
 
 ## Recording results
 
-Record concise automated results and skips in `CHANGELOG.md`. Retain detailed
+Report concise automated results and skips with the change. Retain detailed
 machine evidence with the tested artifact under `target/` or its build output.
 See [known limitations](KNOWN_LIMITATIONS.md) for known issues.

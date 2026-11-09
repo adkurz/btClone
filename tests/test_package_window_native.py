@@ -62,16 +62,19 @@ def test_package_window_uses_owned_native_menu_and_rejects_ambiguity(monkeypatch
 
 
 @pytest.mark.native
+@pytest.mark.parametrize(
+    ("document", "label"), [("manual", "User manual"), ("changelog", "View changelog")]
+)
 @pytest.mark.parametrize("missing", [False, True])
-def test_packaged_help_menu_opens_manual_or_shows_error(
-    app, monkeypatch, tmp_path, missing
+def test_packaged_help_menu_opens_document_or_shows_error(
+    app, monkeypatch, tmp_path, document, label, missing
 ):
     bundle = tmp_path / "btClone Portable ä" / "_internal"
-    manual = bundle / "docs/manual-en.html"
-    manual.parent.mkdir(parents=True)
-    (manual.parent / "manual-de.html").touch()
+    path = bundle / f"docs/{document}-en.html"
+    path.parent.mkdir(parents=True)
+    (path.parent / f"{document}-de.html").touch()
     if not missing:
-        manual.touch()
+        path.touch()
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
     opened, errors = [], []
@@ -85,10 +88,10 @@ def test_packaged_help_menu_opens_manual_or_shows_error(
     frame = frame_module.MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     try:
         menus = frame.GetMenuBar()
-        manual_id = menus.FindMenuItem("Help", "User manual")
-        assert manual_id != wx.NOT_FOUND
-        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, manual_id))
-        assert opened == ([] if missing else [manual])
+        command_id = menus.FindMenuItem("Help", label)
+        assert command_id != wx.NOT_FOUND
+        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command_id))
+        assert opened == ([] if missing else [path])
         assert bool(errors) == missing
     finally:
         frame.Destroy()

@@ -93,8 +93,9 @@ Use the repository's documented commands and locked environment. Run relevant Ru
 - Wording and terminology are developer decisions, not standalone test contracts. Do not add tests for pure text changes, copy paragraphs into expected values, or enforce catalog-wide word bans. Add text assertions only when they provide concrete functional, security, or accessibility value; retain technical catalog, placeholder, plural, fallback, and locale-formatting checks.
 - Cover applicable source modes and both protection modes, including direct-use preservation, external changes, missing credentials, and plaintext operation without keyring. Use real integration tests appropriate to the scope.
 - Report the checks that ran and any skipped automated cases. Manual verification is the user's responsibility. The user decides when work or an artifact is ready.
-- Update `CHANGELOG.md`, relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.
-- Keep documentation focused on current development needs. Consolidate verification procedures and known issues in `docs/TESTING.md` and `docs/KNOWN_LIMITATIONS.md`; record concise results in the changelog and detailed local evidence with the tested artifact. Do not create documentation archives.
+- The user maintains `docs/changelog-en.md` and `docs/changelog-de.md`. Leave their content to the user and do not recreate a root `CHANGELOG.md`.
+- Update relevant documentation/ADRs, known limitations, and accessibility/localization impact notes as appropriate. Keep the documented entry point runnable without test fixtures or manual hidden-state edits.
+- Keep documentation focused on current development needs. Consolidate verification procedures and known issues in `docs/TESTING.md` and `docs/KNOWN_LIMITATIONS.md`. Report concise results in the change report and retain detailed local evidence with the tested artifact. Do not create documentation archives.
 
 Finish each change report with what now works, the main files changed, security/accessibility/localization effects, commands, observed results, and any checks that were not run. Always include the required English commit suggestion, for example:
 

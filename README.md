@@ -64,6 +64,8 @@ their backups contain sensitive data.
 The user manual covers setup, everyday use and troubleshooting in
 [English](docs/manual-en.md) and [German](docs/manual-de.md). In the packaged
 application, open **Help > User manual** to read it offline in your browser.
+**Help > View changelog** opens the bundled release notes in the interface
+language, with English as the fallback.
 
 Run `btClone-<version>-setup-windows-x64.exe` to install btClone for the
 current Windows user. The default folder is `%LOCALAPPDATA%\Programs\btClone`.
@@ -101,8 +103,8 @@ removes settings, profiles, managed configurations, backups, saved unlock
 credentials and owned VFS caches, including any pending writes in those caches.
 External rclone configurations and cloud files are preserved.
 
-An optional portable ZIP is available for local builds. Extract the whole archive
-and keep `btClone.exe` and `_internal` together.
+Portable ZIP builds are temporarily disabled. For an existing portable copy,
+keep `btClone.exe` and `_internal` together.
 
 ## Requirements
 
@@ -164,8 +166,8 @@ uv run --locked python scripts/package.py --smoke
 Packaging uses PyInstaller in onedir mode and writes
 `dist/btClone-<version>-setup-windows-x64.exe` by default. Use `--inno-compiler`
 with an absolute path if `ISCC.exe` is outside the standard folders and `PATH`.
-Use `--portable-only` to build the ZIP. A successful build replaces an existing
-artifact with the same filename. Use `--output-dir` to keep builds separately.
+A successful build replaces an existing installer with the same filename.
+Use `--output-dir` to keep builds separately.
 Build evidence remains under `target/package-<id>/`.
 The package is unsigned and excludes rclone and WinFsp.
 
@@ -180,7 +182,7 @@ The package is unsigned and excludes rclone and WinFsp.
 | [Scheduling](docs/SCHEDULING.md) | Triggers, automatic execution and portable upgrades |
 | [Configuration and recovery](docs/adr/0003-configurations-and-recovery.md) | Configuration sources, protection, backups and recovery design |
 | [Known limitations](docs/KNOWN_LIMITATIONS.md) | Current restrictions and verification gaps |
-| [Changelog](CHANGELOG.md) | Changes and recorded verification results |
+| Changelog ([English](docs/changelog-en.md), [German](docs/changelog-de.md)) | Release notes |
 
 ## Project structure
 

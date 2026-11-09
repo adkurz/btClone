@@ -1,4 +1,4 @@
-"""Render the user manuals as offline browser documents."""
+"""Render the user manuals and changelogs as offline browser documents."""
 
 import re
 from pathlib import Path
@@ -6,12 +6,12 @@ from pathlib import Path
 from markdown import Markdown
 from markdown.extensions.toc import TocExtension, slugify_unicode
 
-MANUAL_CONTENTS_TITLES = {"en": "Contents", "de": "Inhalt"}
+CONTENTS_TITLES = {"en": "Contents", "de": "Inhalt"}
 
 
-def build_manual(source: Path, destination: Path, *, language: str) -> None:
-    """Render the manual and generate its contents from section headings."""
-    contents_title = MANUAL_CONTENTS_TITLES[language]
+def build_document(source: Path, destination: Path, *, language: str) -> None:
+    """Render a localized HTML document with an optional table of contents."""
+    contents_title = CONTENTS_TITLES[language]
     parser = Markdown(
         extensions=[
             "tables",
@@ -32,7 +32,7 @@ def build_manual(source: Path, destination: Path, *, language: str) -> None:
     body = parser.convert(markdown.replace(f"## {contents_title}\n\n[TOC]", "[TOC]", 1))
     heading = re.match(r"<h1\b[^>]*>(.*?)</h1>", body, flags=re.DOTALL)
     if heading is None:
-        raise ValueError("The user manual must start with a level-one heading")
+        raise ValueError(f"{source.name} must start with a level-one heading")
     title = re.sub(r"<[^>]+>", "", heading[1])
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(

@@ -1,7 +1,7 @@
 # Known limitations
 
-See [Testing](TESTING.md) for local verification procedures and the
-[changelog](../CHANGELOG.md) for dated results and artifact-specific evidence.
+See [Testing](TESTING.md) for local verification procedures and where to find
+artifact-specific evidence.
 
 ## Verification limitations
 

@@ -23,10 +23,7 @@ def find_compiler(requested: Path | None) -> Path:
         candidate = directory / "ISCC.exe"
         if candidate.is_absolute() and candidate.is_file():
             return candidate
-    raise ValueError(
-        "Inno Setup 7 was not found. Install it or pass --inno-compiler, "
-        "or use --portable-only to build the ZIP."
-    )
+    raise ValueError("Inno Setup 7 was not found. Install it or pass --inno-compiler.")
 
 
 def compiler_version(compiler: Path) -> str:

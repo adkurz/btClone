@@ -1,6 +1,5 @@
 """Native remote/mount workflows, overview, activity and preferences."""
 
-import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -8,7 +7,7 @@ from typing import Literal
 
 import wx
 
-from btclone.domain.models import Language
+from btclone.infrastructure.documentation import open_document
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.dialogs import show_details
@@ -129,14 +128,16 @@ class MainFrame(wx.Frame):
         help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
         self.actions["help"] = help_item.GetId()
         if getattr(sys, "frozen", False):
-            manual_language = (
-                Language.GERMAN
-                if translation.ui_language == Language.GERMAN
-                else Language.ENGLISH
-            )
-            manual = Path(sys._MEIPASS) / f"docs/manual-{manual_language}.html"
             manual_item = help_menu.Append(wx.ID_ANY, _("User &manual"))
-            self.Bind(wx.EVT_MENU, lambda event: self._open_manual(manual), manual_item)
+            self.Bind(
+                wx.EVT_MENU, lambda event: self._open_document("manual"), manual_item
+            )
+            changelog_item = help_menu.Append(wx.ID_ANY, _("View &changelog"))
+            self.Bind(
+                wx.EVT_MENU,
+                lambda event: self._open_document("changelog"),
+                changelog_item,
+            )
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))
         menu_bar.Append(mount_menu, _("&Mount"))
@@ -166,18 +167,24 @@ class MainFrame(wx.Frame):
         self.SetStatusText(_("Ready"))
         self.remotes.table.SetFocus()
 
-    def _open_manual(self, path: Path) -> None:
+    def _open_document(self, document: Literal["manual", "changelog"]) -> None:
         _ = self.translation.gettext
         try:
-            os.startfile(path)
-        except OSError:
-            show_details(
-                self,
-                _("User manual"),
-                _(
-                    "The user manual could not be opened. Check that the application folder is complete and that Windows can open HTML files."
-                ),
+            open_document(
+                Path(sys._MEIPASS) / "docs", document, self.translation.ui_language
             )
+        except OSError:
+            if document == "manual":
+                title = _("User manual")
+                message = _(
+                    "The user manual could not be opened. Check that the application folder is complete and that Windows can open HTML files."
+                )
+            else:
+                title = _("Changelog")
+                message = _(
+                    "The changelog could not be opened. Check that the application folder is complete and that Windows can open HTML files."
+                )
+            show_details(self, title, message)
 
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()

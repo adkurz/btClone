@@ -77,7 +77,7 @@ alongside the application in another Windows session. The helper executes only
 after affirmative uninstall consent. It opens the existing inventories without
 migrating them and removes only their validated credential references.
 The build uses an existing ISCC and stages the compiled installer on the
-output volume before replacement. The portable ZIP remains opt-in.
+output volume before replacement. Portable ZIP builds are temporarily disabled.
 See [Inno Setup AppMutex](https://jrsoftware.org/ishelp/topic_setup_appmutex.htm).
 
 PyInstaller's Windows bootloader uses `SetDllDirectoryW`, which children inherit.

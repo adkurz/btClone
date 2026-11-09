@@ -39,20 +39,18 @@
   fallback for that locale.
 - `package.py --smoke`: PyInstaller onedir, license notices,
   forbidden-payload scan and real English starts.
-  Renders `docs/manual-en.md` and `docs/manual-de.md` into offline HTML manuals
-  included in both the installer and the portable ZIP. Python-Markdown replaces
-  `[TOC]` with links to the main sections of each manual.
+  Renders `docs/manual-{en,de}.md` and `docs/changelog-{en,de}.md` into offline
+  HTML included in the installer. Python-Markdown
+  replaces `[TOC]` with links to the main sections of each manual.
   German catalog damage/recovery probes remain as resource tests with English fallback.
   Runs `verify_desktop_package.py` for hidden login, second-instance restoration,
   real both-mode mount read/write and native safe Exit on disposable data.
   Uses Inno Setup 7 to build the per-user setup executable and places it in
   `dist` by default. Select an existing `ISCC.exe` with `--inno-compiler <absolute-path>`
   or let the build look in the standard program folders and `PATH`.
-  `--portable-only` builds and checks the portable ZIP without ISCC. The build
-  manifest, build-environment SBOM and artifact checksum stay in the isolated
-  work directory under `target`.
-- `portable.py`: in-memory payload inventory, exclusive ZIP creation and
-  SHA-256 validation of every archive member.
+  The build manifest, build-environment SBOM and artifact checksum stay in the
+  isolated work directory under `target`. Portable ZIP builds are temporarily
+  disabled.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
   packaged scheduler in six source/protection cases, actual additions, restart
   deduplication and native English schedule history; included by `package.py --smoke`.

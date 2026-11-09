@@ -1,8 +1,7 @@
-"""Build the Windows setup or an opt-in portable ZIP from PyInstaller onedir."""
+"""Build the Windows setup from PyInstaller onedir."""
 
 import argparse
 import hashlib
-import importlib.metadata
 import json
 import os
 import shutil
@@ -12,11 +11,11 @@ import sys
 import tempfile
 import uuid
 import zipfile
+from importlib.metadata import distributions
+from importlib.metadata import version as distribution_version
 from pathlib import Path, PurePosixPath
 
-from build_manual import MANUAL_CONTENTS_TITLES, build_manual
-from portable import create as create_portable
-from portable import inventory
+from build_documentation import CONTENTS_TITLES, build_document
 from versioning import project_version, write_windows_version
 
 from installer import compile_setup, compiler_version, find_compiler
@@ -40,9 +39,14 @@ REQUIRED_LOCALE_RESOURCES = (
     "en/LC_MESSAGES/rclone_options.mo",
     "rclone_options.LICENSE.txt",
 )
+BUNDLED_DOCUMENTS = tuple(
+    (f"{document}-{language}", language)
+    for document in ("manual", "changelog")
+    for language in CONTENTS_TITLES
+)
 REQUIRED_PACKAGE_DOCUMENTS = (
     "SCHEDULING.md",
-    *(f"_internal/docs/manual-{language}.html" for language in MANUAL_CONTENTS_TITLES),
+    *(f"_internal/docs/{name}.html" for name, _ in BUNDLED_DOCUMENTS),
     "THIRD_PARTY_NOTICES.txt",
     "PYTHON_LICENSE.txt",
 )
@@ -219,13 +223,16 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--check-only", type=Path)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
-    parser.add_argument(
-        "--portable-only", action="store_true", help="Build the ZIP instead of setup"
-    )
+    parser.add_argument("--portable-only", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--inno-compiler", type=Path, help="Absolute path to Inno Setup 7 ISCC.exe"
     )
     args = parser.parse_args()
+    if args.portable_only:
+        parser.error(
+            "Portable ZIP builds are temporarily disabled. "
+            "Run without --portable-only to build the Windows installer."
+        )
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
             raise ValueError("Incomplete build is not a deliverable")
@@ -235,23 +242,15 @@ def main() -> int:
         raise ValueError("Packaging requires Windows x64")
     version = project_version(ROOT)
     release_target = f"{version.major}.{version.minor}"
-    compiler = None if args.portable_only else find_compiler(args.inno_compiler)
-    compiler_info = (
-        {
-            "name": "Inno Setup",
-            "path": str(compiler),
-            "version": compiler_version(compiler),
-        }
-        if compiler is not None
-        else None
-    )
+    compiler = find_compiler(args.inno_compiler)
+    compiler_info = {
+        "name": "Inno Setup",
+        "path": str(compiler),
+        "version": compiler_version(compiler),
+    }
     output = args.output_dir.absolute()
     prepare_output(output)
-    destination = output / (
-        f"btClone-{version}-windows-x64.zip"
-        if args.portable_only
-        else f"btClone-{version}-setup-windows-x64.exe"
-    )
+    destination = output / f"btClone-{version}-setup-windows-x64.exe"
     if destination.is_symlink() or destination.is_junction():
         raise ValueError(f"Linked package destination: {destination}")
     target = ROOT / "target"
@@ -278,7 +277,7 @@ def main() -> int:
         "release_target": release_target,
         "packager": {
             "name": "PyInstaller",
-            "version": importlib.metadata.version("PyInstaller"),
+            "version": distribution_version("PyInstaller"),
             "mode": "onedir",
             "contents_directory": "_internal",
         },
@@ -288,7 +287,7 @@ def main() -> int:
         "installer_compiler": compiler_info,
         "build_environment": {
             distribution.metadata["Name"]: distribution.version
-            for distribution in importlib.metadata.distributions()
+            for distribution in distributions()
         },
         "note": "Build environment includes quality tools; the SBOM describes that environment, not only shipped modules.",
     }
@@ -312,7 +311,7 @@ def main() -> int:
         "Build-environment notices include development tools as well as runtime dependencies."
     ]
     for distribution in sorted(
-        importlib.metadata.distributions(),
+        distributions(),
         key=lambda item: item.metadata["Name"].casefold(),
     ):
         name = distribution.metadata["Name"]
@@ -331,14 +330,13 @@ def main() -> int:
         Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
-    for language in MANUAL_CONTENTS_TITLES:
-        build_manual(
-            ROOT / f"docs/manual-{language}.md",
-            directory / f"_internal/docs/manual-{language}.html",
+    for name, language in BUNDLED_DOCUMENTS:
+        build_document(
+            ROOT / f"docs/{name}.md",
+            directory / f"_internal/docs/{name}.html",
             language=language,
         )
     evidence = check_artifact(directory, resources=resources)
-    expected = inventory(directory) if args.portable_only else None
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
@@ -389,19 +387,14 @@ def main() -> int:
     # verified replacement is ready to publish atomically.
     with tempfile.TemporaryDirectory(prefix=".package-", dir=output) as staging:
         staged = Path(staging) / destination.name
-        if compiler is None:
-            artifact = create_portable(directory, staged, expected=expected)
-            kind = "portable_zip"
-        else:
-            artifact = compile_setup(
-                compiler, ROOT / "installer/btClone.iss", directory, staged, version
-            )
-            kind = "installer"
+        artifact = compile_setup(
+            compiler, ROOT / "installer/btClone.iss", directory, staged, version
+        )
         with artifact.open("rb") as stream:
-            evidence[f"{kind}_sha256"] = hashlib.file_digest(
+            evidence["installer_sha256"] = hashlib.file_digest(
                 stream, "sha256"
             ).hexdigest()
-        evidence[kind] = str(destination)
+        evidence["installer"] = str(destination)
         evidence_path.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
         if directory.resolve() != directory or not directory.is_relative_to(target):
             raise ValueError(f"Unexpected build cleanup path: {directory}")
