@@ -1,25 +1,30 @@
 """Render the German user manual as an offline browser document."""
 
 import re
-from html import escape
 from pathlib import Path
 
-from markdown_it import MarkdownIt
+from markdown import Markdown
+from markdown.extensions.toc import TocExtension, slugify_unicode
 
 
 def build_manual(source: Path, destination: Path) -> None:
-    """Preserve the Markdown table of contents and provide semantic HTML."""
-    parser = MarkdownIt("commonmark", {"html": False}).enable("table")
-    tokens = parser.parse(source.read_text(encoding="utf-8"))
-    if not tokens or tokens[0].tag != "h1":
+    """Render the manual and generate its contents from section headings."""
+    parser = Markdown(
+        extensions=[
+            "tables",
+            "fenced_code",
+            TocExtension(title="Inhalt", toc_depth="2-2", slugify=slugify_unicode),
+        ],
+        output_format="html",
+    )
+    # Keep raw HTML in the Markdown source inert.
+    parser.preprocessors.deregister("html_block")
+    parser.inlinePatterns.deregister("html")
+    body = parser.convert(source.read_text(encoding="utf-8"))
+    heading = re.match(r"<h1\b[^>]*>(.*?)</h1>", body, flags=re.DOTALL)
+    if heading is None:
         raise ValueError("The user manual must start with a level-one heading")
-    title = tokens[1].content
-    for index, token in enumerate(tokens):
-        if token.type == "heading_open":
-            heading = tokens[index + 1].content.lower()
-            anchor = re.sub(r"[^\w -]", "", heading).replace(" ", "-")
-            token.attrSet("id", anchor)
-    body = parser.renderer.render(tokens, parser.options, {})
+    title = re.sub(r"<[^>]+>", "", heading[1])
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
         f"""<!doctype html>
@@ -27,7 +32,8 @@ def build_manual(source: Path, destination: Path) -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title>
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'">
+<title>{title}</title>
 <style>
 :root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
 body {{ max-width: 70ch; margin: auto; padding: 1rem; line-height: 1.6; }}

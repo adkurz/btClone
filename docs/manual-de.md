@@ -1,36 +1,17 @@
 # btClone – Benutzerhandbuch
 
-Mit btClone verwalten Sie Verbindungen zu Cloudspeichern, Servern und anderen
-von rclone unterstützten Speicherorten. Sie können diese Speicherorte im
+Mit btClone können Verbindungen zu Cloudspeichern, Servern und anderen
+von rclone unterstützten Speicherorten verwaltet werden. Sie können diese Speicherorte im
 Windows-Explorer öffnen, Dateien zwischen Ordnern übertragen und Übertragungen
 zeitgesteuert ausführen. Gespeicherte Profile halten fest, welche Ordner und
 Einstellungen Sie für wiederkehrende Aufgaben verwenden.
 
-Dieses Handbuch beschreibt die installierbare und die portable Windows-Version.
-Die Bezeichnungen in den Anleitungen entsprechen der deutschen Oberfläche.
-
-## Inhalt
-
-- [Voraussetzungen](#voraussetzungen)
-- [Installation](#installation)
-- [Erster Start](#erster-start)
-- [Hauptfenster](#hauptfenster)
-- [Verbindungen verwalten](#verbindungen-verwalten)
-- [Speicherorte einbinden](#speicherorte-einbinden)
-- [Dateien übertragen](#dateien-übertragen)
-- [Zeitpläne einrichten](#zeitpläne-einrichten)
-- [Einstellungen](#einstellungen)
-- [Infobereich und Programmende](#infobereich-und-programmende)
-- [Daten, Sicherungen und Deinstallation](#daten-sicherungen-und-deinstallation)
-- [Barrierefreie Bedienung](#barrierefreie-bedienung)
-- [Fehlerbehebung](#fehlerbehebung)
+[TOC]
 
 ## Voraussetzungen
 
 - Windows 11 auf einem x64-PC.
-- Die btClone-Installationsdatei oder das portable ZIP-Archiv. Beide Pakete
-  enthalten die benötigte Laufzeit. Eine separate Python-Installation ist
-  überflüssig.
+- Die btClone-Installationsdatei. Sie enthält die benötigte Python-Laufzeit.
 - Eine kompatible Windows-x64-Version von rclone. rclone stellt die
   Verbindungen her und führt Einbindungen sowie Übertragungen aus.
 - WinFsp für Einbindungen im Explorer. Für die Konfigurationsverwaltung und
@@ -43,8 +24,6 @@ Windows-Benutzerkonto.
 
 ## Installation
 
-### Installierbare Version
-
 1. Starten Sie `btClone-<Version>-setup-windows-x64.exe`.
 2. Wählen Sie die Sprache des Installationsassistenten und bei Bedarf eine
    Desktopverknüpfung.
@@ -55,22 +34,6 @@ Administratorrechte. Der Standardordner ist
 `%LOCALAPPDATA%\Programs\btClone`. Wählen Sie bei einer Neuinstallation einen
 leeren Ordner. Für ein Update beenden Sie btClone vollständig und verwenden
 anschließend das bestehende Installationsverzeichnis.
-
-### Portable Version
-
-1. Entpacken Sie `btClone-<Version>-windows-x64.zip` in einen eigenen Ordner.
-2. Starten Sie `btClone.exe` aus dem entpackten btClone-Ordner.
-
-Lassen Sie den Ordner `_internal` neben der Programmdatei. Für ein Update
-entpacken Sie das neue Archiv nach dem Beenden von btClone in einen neuen
-Ordner. Falls Sie den Start bei der Windows-Anmeldung verwenden, speichern Sie
-diese Einstellung aus dem neuen Ordner erneut, damit Windows den neuen
-Programmstandort verwendet.
-
-Die portable Ausgabe verwendet dieselben benutzerbezogenen Speicherorte wie die
-installierte Ausgabe. Beim Kopieren des Programmordners auf einen anderen
-Rechner bleiben Einstellungen, Profile und gespeicherte Passwörter auf dem
-bisherigen Rechner.
 
 ## Erster Start
 
@@ -344,7 +307,7 @@ beenden Sie laufende Übertragungen. Prüfen Sie bei Wiederherstellungen den
 angezeigten Dateipfad und den Stand der Sicherung, bevor Sie die aktuelle Datei
 ersetzen.
 
-### Installierte Version deinstallieren
+### btClone deinstallieren
 
 1. Wenn Sie die Nutzerdaten behalten möchten, deaktivieren Sie gegebenenfalls
    den Start bei der Windows-Anmeldung in btClone.
@@ -359,12 +322,6 @@ Sicherungen, gespeicherte Konfigurationspasswörter und die btClone zugeordneten
 Caches. Dabei gehen auch noch ausstehende Schreibvorgänge in diesen Caches
 verloren. Externe rclone-Konfigurationen, rclone, WinFsp und Ihre Dateien am
 Speicherort bleiben erhalten.
-
-### Portable Version entfernen
-
-Deaktivieren Sie bei Bedarf den Start bei der Windows-Anmeldung und beenden Sie
-btClone vollständig. Anschließend können Sie den entpackten Programmordner
-entfernen. Die separat gespeicherten Nutzerdaten bleiben dabei erhalten.
 
 ## Barrierefreie Bedienung
 

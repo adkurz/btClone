@@ -68,10 +68,26 @@ def test_manual_has_german_html_and_navigable_contents(packager, tmp_path):
     html = destination.read_text(encoding="utf-8")
     assert '<html lang="de">' in html
     anchors = re.findall(r'<h[1-6] id="([^"]+)"', html)
-    contents = re.findall(r'<a href="#([^"]+)"', html)
-    assert contents and {unquote(link) for link in contents} <= set(anchors)
+    sections = re.findall(r'<h2 id="([^"]+)"', html)
+    toc = re.search(r'<div class="toc">(.*?)</div>', html, re.DOTALL)
+    assert toc is not None
+    contents = re.findall(r'<a href="#([^"]+)"', toc[1])
+    assert sections and [unquote(link) for link in contents] == sections
     assert len(anchors) == len(set(anchors))
     assert "<table>" in html
+
+
+def test_manual_keeps_raw_html_inert(packager, tmp_path):
+    source = tmp_path / "manual.md"
+    source.write_text(
+        "# Manual\n\n<script>alert(1)</script>\n\nText with <b>raw HTML</b>.\n",
+        encoding="utf-8",
+    )
+    destination = tmp_path / "manual.html"
+    packager.build_manual(source, destination)
+    html = destination.read_text(encoding="utf-8")
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "&lt;b&gt;raw HTML&lt;/b&gt;" in html
 
 
 @pytest.mark.parametrize("failed", [False, True])

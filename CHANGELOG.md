@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-09 — Simplify the German user manual
+
+- Focus the installation and removal instructions on Windows Setup. Generate
+  the linked table of contents from section headings when building the offline
+  HTML manual.
+- Quick checks passed 2,804 general and 44 focused cases. The Windows installer
+  built successfully and its payload passed package validation.
+
 ## 2026-11-09 — Add the German user manual
 
 - Document installation, configuration, remotes, mounts, transfers, schedules,
