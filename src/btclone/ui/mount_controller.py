@@ -429,7 +429,7 @@ class MountController:
         self.view.status.set_text(issue_text(issue, self._))
         self.enable()
 
-    def completed(self, observation: MountObservation) -> None:
+    def completed(self, observation: MountObservation, *, refresh: bool = True) -> None:
         self.starting = False
         self.view.status.set_text(
             self._("Last mount operation at %(time)s: %(state)s\n%(writes)s")
@@ -441,7 +441,11 @@ class MountController:
             + "\n"
             + recovery_text(observation, self._)
         )
-        self.reload()
+        if refresh:
+            self.reload()
+        else:
+            self.view.observations[observation.profile_id] = observation
+            self.render_current()
 
     def stop(self, event: wx.Event | None = None, *, remount: bool = False) -> None:
         profile = self.view.selected()
@@ -461,6 +465,11 @@ class MountController:
                 and result.issue == Issue.NONE
             ):
                 self.launch(profile)
+            elif result.pid and result.state == MountState.BLOCKED:
+                self.completed(result, refresh=False)
+                wx.CallAfter(
+                    self.force, profile_id=profile.profile_id, blocked=result.issue
+                )
             else:
                 self.completed(result)
 
@@ -473,18 +482,41 @@ class MountController:
     def remount(self, event: wx.Event | None = None) -> None:
         self.stop(remount=True)
 
-    def force(self, event: wx.Event | None = None) -> None:
-        if (profile := self.view.selected()) and confirmation(
+    def force(
+        self,
+        event: wx.Event | None = None,
+        *,
+        profile_id: str = "",
+        blocked: Issue = Issue.NONE,
+    ) -> None:
+        profile = self.view.selected()
+        if (
+            profile is None
+            or (profile_id and profile.profile_id != profile_id)
+            or not self.availability(profile)["force"]
+        ):
+            return
+        warning = self._(
+            'Force stop "%(profile)s"? Changes that have not been uploaded may be lost. Locally cached files are kept for recovery.'
+        ) % {"profile": profile.name}
+        if blocked != Issue.NONE:
+            warning = (
+                self._("Safe unmount could not complete.")
+                + "\n"
+                + issue_text(blocked, self._)
+                + "\n\n"
+                + warning
+            )
+        if confirmation(
             self.owner.frame,
             self._("Force stop — risk of data loss"),
-            self._(
-                "Force stop this mount? Changes that have not been uploaded may be lost. Locally cached files are kept for recovery."
-            ),
+            warning,
         ):
             self.owner.submit(
                 lambda: self.service.stop(profile.profile_id, force=True),
                 self.completed,
                 "mount",
+                failed=self.operation_failed,
             )
 
     def refresh(self, event: wx.Event | None = None) -> None:

@@ -147,10 +147,19 @@ class MountStore:
                 "UPDATE profiles SET value=? WHERE id=?", (value, identity)
             )
 
-    def delete(self, identity: str) -> None:
+    def delete(self, identity: str, *, discard_run: bool = False) -> None:
+        """Delete a stopped profile, or explicitly abandon its retained run.
+
+        The caller must hold the profile reservation when abandoning a run.
+        Cache files and the independent custom cache inventory are untouched.
+        """
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            if connection.execute(
+            if discard_run:
+                removed = connection.execute("DELETE FROM runs WHERE id=?", (identity,))
+                if removed.rowcount != 1:
+                    raise OperationError(Issue.MOUNT_RECOVERY)
+            elif connection.execute(
                 "SELECT 1 FROM runs WHERE id=?", (identity,)
             ).fetchone():
                 raise OperationError(Issue.MOUNT_BUSY)

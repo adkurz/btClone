@@ -162,11 +162,17 @@ check **Mount > VFS queue and capabilities** and wait for pending uploads.
 Then choose **Unmount**. btClone blocks normal unmounting while files are open,
 uploads are pending or have failed, or it cannot reliably check the state.
 
-**Force stop** can interrupt writes and cause data loss. btClone keeps the
-cache for recovery. After a crash or forced stop, select the affected profile
-and choose **Mount**. The original mount point must be free and the original
-cache available to resume. Confirm recovery only if the remote and storage
-location still match. Pending uploads from the cache can overwrite newer files.
+If safe unmount fails, btClone offers **Force stop**. Confirm only if you accept
+that unuploaded changes may be lost. btClone keeps the cache for recovery.
+After a crash or forced stop, select the affected profile and choose **Mount**.
+The original mount point must be free and the original cache available to resume.
+Confirm recovery only if the remote and storage location still match. Pending
+uploads from the cache can overwrite newer files.
+
+If the mount has stopped and recovery is impossible, choose **Mount > Resolve
+problem > Force remove profile**. Confirming deletes the profile and its
+recovery record. The cache files and cloud data remain, but btClone can no
+longer resume pending uploads from that profile.
 
 ### Mount automatically
 

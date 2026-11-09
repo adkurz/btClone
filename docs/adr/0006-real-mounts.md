@@ -148,13 +148,23 @@ ignored handle or speculative release timeout is used.
 After the check, authenticated `core/quit` requests rclone's exit hooks. A bounded
 wait observes process exit and disappearance of the identified filesystem. Timeout
 keeps ownership and the application open; it never escalates automatically to a
-kill. Force stop has separate explicit data-loss consent and kills only the owned
-Job. Every cache remains. Launch intent is durable before starting: uncertain,
-crashed, failed-after-launch or forced runs block reuse/edit/delete for recovery.
+kill. A blocked user-requested unmount offers force stop with separate explicit
+data-loss consent. Force stop terminates only the owned process and its Job.
+Every cache remains. Launch intent is durable before starting. Uncertain,
+crashed, failed-after-launch or forced runs block ordinary reuse, edits and
+removal pending recovery review.
 See [ADR 0007](0007-mount-resilience.md) for automatic recovery and the manual
 review required before resuming a retained launch. Closing the frame
 asks to stop active mounts and retains the app when work or stopping is blocked
 or cancelled.
+
+An inactive retained profile can be forcibly removed from **Resolve problem**
+after separate consent to abandon recovery. The launch and removal share a
+same-user profile reservation across Windows sessions. The worker rechecks
+ownership and deletes the retained run, recovery policy and profile in a single
+transaction. The cache and its custom-cache inventory remain. This operation
+requires neither configuration access nor a readable cache or free mountpoint.
+It performs no Windows target or cloud operations.
 
 Manager source/protection/remote mutations are blocked while mounts exist because
 rclone may refresh tokens in the original configuration. Read-only operations and

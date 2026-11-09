@@ -58,7 +58,9 @@ default to false without rewriting legacy profiles or promoting old session
 flags into durable consent. A dedicated write transaction reads the current
 validated profile and updates only this field with SQL UPDATE, preserving all
 other settings and launch/policy rows. It is permitted for active and retained
-profiles; general profile edits/deletion remain blocked by retained launches.
+profiles. Retained launches block general profile edits and ordinary removal.
+Explicit emergency removal of an inactive profile revokes replay and abandons
+the run and its recovery policy together, as described in [ADR 0006](0006-real-mounts.md).
 
 An unreadable/full/corrupt policy store revokes in-memory automatic authority and
 publishes Needs user action with unknown write-back/readiness, retaining the owned

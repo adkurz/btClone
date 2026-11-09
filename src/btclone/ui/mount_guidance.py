@@ -23,7 +23,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             )
         case Issue.MOUNT_RECOVERY | Issue.MOUNT_IDENTITY:
             return _(
-                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Review and retry to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. Do not delete the cache or launch record."
+                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Review and retry to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile abandons the recovery record and keeps the cache files. Unuploaded changes may be lost."
             )
         case Issue.MOUNT_BUSY | Issue.MOUNT_INPUT:
             return _(

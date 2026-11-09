@@ -84,6 +84,8 @@ def problem_ui(request):
         "close",
         "configuration",
         "stop",
+        "force",
+        "force_remove",
         "check",
         "installations",
         "remotes",
@@ -107,16 +109,27 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
         ui.render(((profile,), (observation,)))
         ui.enable()
+    if action == "force_remove":
+        observation = replace(
+            observation, pid=None, issue=Issue.MOUNT_RECOVERY, retained=True
+        )
+        ui.render(((profile,), (observation,)))
     calls, failures = [], []
     ui.reload = lambda: calls.append("check")
     ui.handlers["stop"] = lambda event: calls.append("stop")
     ui.handlers["retry"] = lambda event: calls.append("retry")
     ui.handlers["edit"] = lambda event: calls.append("edit")
+    ui.handlers["force"] = lambda event: calls.append("force")
+    monkeypatch.setattr(
+        MountActions, "force_remove", lambda _, *args: calls.append("force_remove")
+    )
     _ = owner._
     labels = {
         "close": wx.ID_CLOSE,
         "configuration": _("Con&figuration..."),
         "stop": _("&Unmount safely..."),
+        "force": _("Force s&top..."),
+        "force_remove": _("Force remo&ve profile..."),
         "check": _("Check &status"),
         "installations": _("&Installations..."),
         "remotes": _("&Remotes"),
@@ -182,7 +195,11 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         timeout.Stop()
     app.Yield()
     assert not failures
-    assert calls == ([action] if action in {"check", "stop", "retry", "edit"} else [])
+    assert calls == (
+        [action]
+        if action in {"check", "stop", "force", "force_remove", "retry", "edit"}
+        else []
+    )
     assert owner.configuration.open.call_count == (action == "configuration")
     assert owner.configuration.reload.call_count == (action == "configuration")
     assert owner.open_installations.call_count == (action == "installations")
@@ -191,6 +208,81 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     else:
         assert wx.Window.FindFocus() == owner.frame.remotes.table
     assert ui.view.selected() == profile
+
+
+@pytest.mark.parametrize("accepted", [False, True])
+def test_blocked_safe_unmount_requires_separate_force_stop_consent(
+    problem_ui, monkeypatch, accepted
+):
+    app, ui, owner, profile, observation = problem_ui
+    stop = MagicMock(
+        side_effect=(
+            replace(observation, state=MountState.BLOCKED, issue=Issue.MOUNT_WRITES),
+            replace(observation, state=MountState.STOPPED, pid=None, retained=True),
+        )
+    )
+    ui.service.stop = stop
+    owner.submit = lambda work, complete, code, **kwargs: complete(work())
+    ui.reload = lambda: None
+    prompts = []
+
+    def confirm(dialog):
+        prompts.append(dialog.GetMessage())
+        if len(prompts) == 1:
+            stop.assert_not_called()
+            return wx.ID_YES
+        stop.assert_called_once_with(profile.profile_id, writers_closed=True)
+        assert profile.name in prompts[-1]
+        assert "Changes that have not been uploaded may be lost" in prompts[-1]
+        return wx.ID_YES if accepted else wx.ID_NO
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)
+    ui.stop()
+    assert len(prompts) == 1
+    app.Yield()
+    assert len(prompts) == 2
+    assert stop.call_count == 1 + accepted
+    if accepted:
+        stop.assert_called_with(profile.profile_id, force=True)
+
+
+@pytest.mark.parametrize("accepted", [False, True])
+def test_force_remove_requires_explicit_consent_for_retained_profile(
+    problem_ui, monkeypatch, accepted
+):
+    _, ui, owner, profile, observation = problem_ui
+    ui.service.force_remove = MagicMock()
+    owner.submit = lambda work, complete, code, **kwargs: complete(work())
+    ui.reload = MagicMock()
+    shown = []
+
+    def confirm(dialog):
+        shown.append(dialog.GetMessage())
+        ui.service.force_remove.assert_not_called()
+        assert profile.name in shown[-1]
+        assert "Changes that have not been uploaded may be lost" in shown[-1]
+        return wx.ID_YES if accepted else wx.ID_NO
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)
+    actions = MountActions(ui)
+    actions.run("force_remove", profile_id=profile.profile_id)
+    assert not shown
+    ui.render(
+        (
+            (profile,),
+            (
+                replace(
+                    observation, pid=None, retained=True, issue=Issue.MOUNT_RECOVERY
+                ),
+            ),
+        )
+    )
+    actions.run("force_remove", profile_id=profile.profile_id)
+    assert len(shown) == 1
+    assert ui.service.force_remove.call_count == accepted
+    assert ui.reload.call_count == accepted
+    if accepted:
+        ui.service.force_remove.assert_called_once_with(profile.profile_id)
 
 
 def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):

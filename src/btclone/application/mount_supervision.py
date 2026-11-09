@@ -46,8 +46,7 @@ class MountSupervisor:
 
     def disable(self, identity: str) -> None:
         """Revoke current authority even if persisting the preference fails."""
-        self.authorized.pop(identity, None)
-        self.monotonic_due.pop(identity, None)
+        self.revoke(identity)
         self.service.store.set_automatic_recovery(identity, False)
         self.pause(identity)
 
@@ -75,11 +74,14 @@ class MountSupervisor:
                 else process.context
             )
 
-    def pause(self, identity: str, *, stopped: bool = False) -> None:
-        """Persist before any stop, so a failed/forced stop cannot trigger replay."""
-        # Also revoke authority when the policy cannot be read or persisted.
+    def revoke(self, identity: str) -> None:
+        """Disarm replay even if the policy cannot be read or persisted."""
         self.authorized.pop(identity, None)
         self.monotonic_due.pop(identity, None)
+
+    def pause(self, identity: str, *, stopped: bool = False) -> None:
+        """Persist before stopping, so a failed stop cannot trigger replay."""
+        self.revoke(identity)
         policy = self.store.read(identity)
         self.store.write(
             identity,

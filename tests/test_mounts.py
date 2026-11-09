@@ -206,19 +206,18 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mount_mode", list(MountMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_independent_mounts_pending_stop_and_force_recovery(
-    configs, monkeypatch, mount_mode
+    configs, monkeypatch, mount_mode, mode, source
 ):
-    config, remotes, root = ready(
-        configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.EXPLICIT_PATH,
-        monkeypatch,
-    )
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
     remote = next(r for r in remotes.list() if r.name == "disk")
     backend = root / "backend"
     backend.mkdir()
+    (backend / "existing.txt").write_text("keep this file")
+    cache_root = root / "custom-cache"
     mounts = MountService(config)
     profiles = [
         MountProfile(
@@ -229,6 +228,7 @@ def test_independent_mounts_pending_stop_and_force_recovery(
             str(backend),
             "auto",
             mount_mode,
+            cache_root=str(cache_root),
             vfs=VfsSettings(write_back_s=60 if i == 0 else 0),
         )
         for i in range(2)
@@ -254,15 +254,43 @@ def test_independent_mounts_pending_stop_and_force_recovery(
             == MountState.STOPPED
         )
         assert mounts.inspect(profiles[0].profile_id).ready
-        cache = mounts.processes[profiles[0].profile_id].cache
-        assert (
-            mounts.stop(profiles[0].profile_id, force=True).state == MountState.STOPPED
-        )
-        assert any(path.is_file() for path in cache.rglob("*"))
+        identity = profiles[0].profile_id
+        cache = mounts.processes[identity].cache
+        target = mounts.processes[identity].target
+        cache_paths = mounts.store.recorded_cache_paths(identity)
+        assert cache_paths is not None
+        payload = Path(cache_paths[0]) / "pending.txt"
+        assert mounts.stop(identity, force=True).state == MountState.STOPPED
+        assert payload.read_text() == "retained dirty payload"
         with pytest.raises(OperationError, match="mount_recovery"):
-            mounts.start(profiles[0].profile_id)
+            mounts.start(identity)
         with pytest.raises(OperationError, match="mount_busy"):
-            remotes.basic("delete", next(r for r in remotes.list() if r.name == "disk"))
+            mounts.store.delete(identity)
+        mounts.force_remove(identity)
+        assert mounts.profiles() == (profiles[1],)
+        assert not mounts.store.previous(identity)
+        with mounts.store.connect() as connection:
+            assert connection.execute(
+                "SELECT path FROM cache_locations WHERE path=?", (str(cache),)
+            ).fetchone() == (str(cache),)
+            for table in ("run_identity", "recovery"):
+                assert (
+                    connection.execute(
+                        "SELECT id FROM " + table + " WHERE id=?", (identity,)
+                    ).fetchone()
+                    is None
+                )
+        deadline = time.monotonic() + 5
+        while (
+            target + "\\" in win32api.GetLogicalDriveStrings()
+            and time.monotonic() < deadline
+        ):
+            time.sleep(0.05)
+        assert target + "\\" not in win32api.GetLogicalDriveStrings()
+        assert payload.read_text() == "retained dirty payload"
+        assert (backend / "existing.txt").read_text() == "keep this file"
+        mounts.store.delete(profiles[1].profile_id)
+        assert not mounts.remote_referenced(remote.config_id, remote.remote_id)
     finally:
         for identity in tuple(mounts.processes):
             mounts.stop(identity, force=True)

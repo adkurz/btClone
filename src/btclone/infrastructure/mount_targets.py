@@ -161,6 +161,25 @@ def reserve(profile: MountProfile) -> Generator[str]:
 
 
 @contextmanager
+def reserve_profile(identity: str) -> Generator[None]:
+    """Serialize launch and emergency removal across the user's Windows sessions."""
+    attributes = win32security.SECURITY_ATTRIBUTES()
+    attributes.SECURITY_DESCRIPTOR = private_descriptor()
+    handle = win32event.CreateSemaphore(
+        attributes, 1, 1, f"Global\\btClone-mount-profile-{user_sid()}-{identity}"
+    )
+    owned = win32event.WaitForSingleObject(handle, 0) == win32event.WAIT_OBJECT_0
+    try:
+        if not owned:
+            raise OperationError(Issue.MOUNT_BUSY)
+        yield
+    finally:
+        if owned:
+            win32event.ReleaseSemaphore(handle, 1)
+        handle.Close()
+
+
+@contextmanager
 def reserve_cache(cache: Path) -> Generator[None]:
     """Copied profiles in another manager must never share a live cache tree."""
     key = hashlib.sha256(

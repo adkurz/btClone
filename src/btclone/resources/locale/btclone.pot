@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 00:01+0100\n"
+"POT-Creation-Date: 2026-11-10 00:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1305,7 +1305,7 @@ msgstr ""
 msgid "Cancel &start"
 msgstr ""
 
-#: ui/frame.py:87 ui/mount_actions.py:67
+#: ui/frame.py:87 ui/mount_actions.py:71
 msgid "Review and retr&y..."
 msgstr ""
 
@@ -1361,11 +1361,11 @@ msgstr ""
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:113 ui/mount_actions.py:76
+#: ui/frame.py:113 ui/mount_actions.py:80
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:114 ui/mount_actions.py:74
+#: ui/frame.py:114 ui/mount_actions.py:78
 msgid "Con&figuration..."
 msgstr ""
 
@@ -1725,11 +1725,11 @@ msgstr ""
 
 #: ui/messages.py:74
 msgid ""
-"The previous mount was interrupted or forced to stop. Its profile, cache "
-"and launch record are preserved. Select Mount to review the current "
-"configuration and explicitly resume retained writes. The original target "
-"and cache must be free. Profile changes and removal remain blocked until "
-"a clean stop."
+"The previous mount was interrupted or forced to stop. Select Mount to "
+"review the current configuration and resume retained writes. The original"
+" target and cache must be free. If recovery is impossible, choose Mount >"
+" Resolve problem to force removal of the profile. Unuploaded changes may "
+"be lost."
 msgstr ""
 
 #: ui/messages.py:77
@@ -2124,28 +2124,53 @@ msgid ""
 " source, protection and recovery status."
 msgstr ""
 
-#: ui/mount_actions.py:33
+#: ui/mount_actions.py:34
 msgid "Resolve mount problem"
 msgstr ""
 
-#: ui/mount_actions.py:40
+#: ui/mount_actions.py:41
 msgid "Problem and required actions"
 msgstr ""
 
-#: ui/mount_actions.py:60
+#: ui/mount_actions.py:61
 msgid "Check &status"
 msgstr ""
 
-#: ui/mount_actions.py:62
+#: ui/mount_actions.py:63
 msgid "&Unmount safely..."
 msgstr ""
 
-#: ui/mount_actions.py:71
-msgid "&Edit profile..."
+#: ui/mount_actions.py:64
+msgid "Force s&top..."
+msgstr ""
+
+#: ui/mount_actions.py:67
+msgid "Force remo&ve profile..."
 msgstr ""
 
 #: ui/mount_actions.py:75
+msgid "&Edit profile..."
+msgstr ""
+
+#: ui/mount_actions.py:79
 msgid "&Remotes"
+msgstr ""
+
+#: ui/mount_actions.py:162
+msgid "Force remove mount profile — risk of data loss"
+msgstr ""
+
+#: ui/mount_actions.py:164
+#, python-format
+msgid ""
+"Remove \"%(profile)s\" and give up recovery of its interrupted mount? "
+"Changes that have not been uploaded may be lost. The cache files and "
+"cloud data are kept. This profile will no longer be available to resume "
+"uploads."
+msgstr ""
+
+#: ui/mount_actions.py:172
+msgid "Mount profile removed. Cache files are preserved."
 msgstr ""
 
 #: ui/mount_controller.py:238
@@ -2218,11 +2243,11 @@ msgid ""
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:450
+#: ui/mount_controller.py:454
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:452
+#: ui/mount_controller.py:456
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2230,35 +2255,40 @@ msgid ""
 "unclear, the mount stays active."
 msgstr ""
 
-#: ui/mount_controller.py:479
+#: ui/mount_controller.py:500
+#, python-format
+msgid ""
+"Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
+"lost. Locally cached files are kept for recovery."
+msgstr ""
+
+#: ui/mount_controller.py:504
+msgid "Safe unmount could not complete."
+msgstr ""
+
+#: ui/mount_controller.py:512
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:481
-msgid ""
-"Force stop this mount? Changes that have not been uploaded may be lost. "
-"Locally cached files are kept for recovery."
-msgstr ""
-
-#: ui/mount_controller.py:526
+#: ui/mount_controller.py:558
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:531
+#: ui/mount_controller.py:563
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:546
+#: ui/mount_controller.py:578
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:552
+#: ui/mount_controller.py:584
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:554
+#: ui/mount_controller.py:586
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2266,7 +2296,7 @@ msgid ""
 " status is unclear, btClone stays open."
 msgstr ""
 
-#: ui/mount_controller.py:570
+#: ui/mount_controller.py:602
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2535,8 +2565,10 @@ msgid ""
 "or folder is free. Keep the cache directory shown in Details. Choose "
 "Mount > Review and retry to review the current remote and confirm "
 "resuming retained uploads. If the cache was moved or is inaccessible, "
-"restore its original location and permissions first. Do not delete the "
-"cache or launch record."
+"restore its original location and permissions first. If recovery is "
+"impossible and the mount has stopped, Force remove profile abandons the "
+"recovery record and keeps the cache files. Unuploaded changes may be "
+"lost."
 msgstr ""
 
 #: ui/mount_guidance.py:30

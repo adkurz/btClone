@@ -39,6 +39,7 @@ from btclone.infrastructure.mount_targets import (
     ready,
     reserve,
     reserve_cache,
+    reserve_profile,
     unelevated,
 )
 from btclone.infrastructure.paths import prepare_private_directory
@@ -158,6 +159,16 @@ class MountService:
         if result is None:
             raise OperationError(Issue.MOUNT_INPUT)
         return result
+
+    def force_remove(self, identity: str) -> None:
+        """Abandon a retained run and its inactive profile after explicit consent."""
+        if identity in self.processes:
+            raise OperationError(Issue.MOUNT_BUSY)
+        with reserve_profile(identity):
+            self.supervisor.revoke(identity)
+            self.store.delete(identity, discard_run=True)
+        self.observations.pop(identity, None)
+        self.polling.pop(identity, None)
 
     def _update(
         self,
@@ -309,6 +320,7 @@ class MountService:
         prepare_private_directory(runtime)
         reservation = ExitStack()
         try:
+            reservation.enter_context(reserve_profile(identity))
             reservation.enter_context(reserve_cache(cache))
             target = reservation.enter_context(reserve(target_profile))
             if previous is not None and cache_open_files(cache) is not False:
@@ -472,18 +484,29 @@ class MountService:
     def stop(
         self, identity: str, *, writers_closed: bool = False, force: bool = False
     ) -> MountObservation:
-        self.supervisor.pause(identity, stopped=True)
         process = self.processes.get(identity)
+        if force and process is not None:
+            try:
+                self.supervisor.pause(identity, stopped=True)
+            finally:
+                # A failed policy write must not prevent an authorized emergency
+                # stop. Pause already revoked this session's replay authority.
+                process.dispose(force=True)
+                result = self._finish(
+                    identity,
+                    clean=False,
+                    state=MountState.STOPPED,
+                    issue=Issue.MOUNT_RECOVERY,
+                )
+            return result
+        try:
+            self.supervisor.pause(identity, stopped=True)
+        except OperationError as exc:
+            if process is None or not writers_closed:
+                raise
+            return self._update(identity, MountState.BLOCKED, exc.issue)
         if process is None:
             return self.inspect(identity)
-        if force:
-            process.dispose(force=True)
-            return self._finish(
-                identity,
-                clean=False,
-                state=MountState.STOPPED,
-                issue=Issue.MOUNT_RECOVERY,
-            )
         if not writers_closed:
             raise OperationError(Issue.MOUNT_WRITES)
         status = self.inspect(identity)
@@ -494,7 +517,10 @@ class MountService:
                 identity, MountState.BLOCKED, Issue.MOUNT_WRITES, status.writes
             )
         self._update(identity, MountState.STOPPING, writes=status.writes)
-        process.call("core/quit")
+        try:
+            process.call("core/quit")
+        except OperationError as exc:
+            return self._update(identity, MountState.BLOCKED, exc.issue)
         deadline = time.monotonic() + 10
         while process.alive() and time.monotonic() < deadline:
             time.sleep(0.05)
@@ -517,9 +543,9 @@ class MountService:
         process.dispose()
         previous = self.observations.get(identity, MountObservation(identity))
         del self.processes[identity]
-        self.reservations.pop(identity).close()
-        if clean:
-            self.store.stopped(identity)
+        with self.reservations.pop(identity):
+            if clean:
+                self.store.stopped(identity)
         result = replace(
             previous,
             state=state,

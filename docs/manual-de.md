@@ -190,13 +190,20 @@ Fähigkeiten** und warten Sie auf ausstehende Uploads. Wählen Sie dann
 Dateien, ausstehende oder fehlgeschlagene Uploads vorliegen oder sich der
 Zustand nicht zuverlässig prüfen lässt.
 
-**Stoppen erzwingen** kann laufende Schreibvorgänge unterbrechen und zu
-Datenverlust führen. btClone behält den Cache für die Wiederherstellung.
+Wenn das sichere Aushängen scheitert, bietet btClone **Stoppen erzwingen** an.
+Bestätigen Sie nur, wenn Sie den möglichen Verlust noch nicht hochgeladener
+Änderungen in Kauf nehmen. btClone behält den Cache für die Wiederherstellung.
 Wählen Sie nach einem Absturz oder erzwungenen Stopp das betroffene Profil und
 rufen Sie **Einhängen** auf. Für das Fortsetzen müssen der ursprüngliche
 Einbindungspunkt frei und der ursprüngliche Cache verfügbar sein. Bestätigen
 Sie im Wiederherstellungsdialog nur, wenn Verbindung und Speicherort noch
 stimmen. Ausstehende Uploads aus dem Cache können neuere Dateien überschreiben.
+
+Wenn die Einbindung beendet ist und sich nicht wiederherstellen lässt, wählen
+Sie **Einhängen > Problem beheben > Profil zwangsweise entfernen**. Mit Ihrer
+Bestätigung werden das Profil und sein Wiederherstellungseintrag entfernt.
+Cache-Dateien und Cloud-Daten bleiben erhalten. btClone kann ausstehende Uploads
+dieses Profils danach nicht mehr fortsetzen.
 
 ### Automatisch einhängen
 

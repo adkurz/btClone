@@ -28,6 +28,7 @@ from btclone.infrastructure.mount_targets import (
     ready,
     reserve,
     reserve_cache,
+    reserve_profile,
     target_free,
     unelevated,
 )
@@ -402,6 +403,78 @@ def test_force_and_unexpected_exit_preserve_recovery(unit_configs):
     assert not service.active() and item.profile_id in service.store.uncertain()
     assert service.stop(item.profile_id).issue == Issue.MOUNT_RECOVERY
     assert service.inspect(str(uuid4())).state == MountState.STOPPED
+
+
+def test_failed_quit_preserves_owned_process_for_emergency_stop(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    call = process.call.side_effect
+
+    def unavailable_quit(route, values=None):
+        if route == "core/quit":
+            raise OperationError(Issue.RC)
+        return call(route, values)
+
+    process.call.side_effect = unavailable_quit
+    result = service.stop(item.profile_id, writers_closed=True)
+    assert (result.state, result.issue, result.pid) == (
+        MountState.BLOCKED,
+        Issue.RC,
+        123,
+    )
+    assert service.processes[item.profile_id] is process
+    process.dispose.assert_not_called()
+
+
+def test_emergency_stop_can_terminate_with_unreadable_recovery_policy(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    with service.store.connect() as connection:
+        connection.execute(
+            "INSERT INTO recovery VALUES (?,1,1,0,0,'unknown')", (identity,)
+        )
+    result = service.stop(identity, writers_closed=True)
+    assert (result.state, result.issue) == (MountState.BLOCKED, Issue.STATE_STORAGE)
+    process.dispose.assert_not_called()
+    with pytest.raises(OperationError, match="state_storage"):
+        service.stop(identity, force=True)
+    process.dispose.assert_any_call(force=True)
+    assert not service.active()
+    assert service.store.previous(identity) == ("Z:", str(process.cache))
+    service.force_remove(identity)
+    assert not service.profiles() and process.cache.is_dir()
+
+
+def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    other = profile()
+    service.store.save(other)
+    service.store.launch(other.profile_id, "Y:", "other-cache")
+    with pytest.raises(OperationError, match="mount_busy"):
+        service.force_remove(identity)
+    process.dispose.assert_not_called()
+    service.stop(identity, force=True)
+    with reserve_profile(identity), pytest.raises(OperationError, match="mount_busy"):
+        service.force_remove(identity)
+    with service.store.connect() as connection:
+        connection.execute(
+            "CREATE TRIGGER refuse_removal BEFORE DELETE ON profiles "
+            "BEGIN SELECT RAISE(ABORT, 'test fault'); END"
+        )
+    with pytest.raises(OperationError, match="state_storage"):
+        service.force_remove(identity)
+    assert service.store.previous(identity) == ("Z:", str(process.cache))
+    assert service.profile(identity) == item
+    with service.store.connect() as connection:
+        connection.execute("DROP TRIGGER refuse_removal")
+    service.force_remove(identity)
+    assert service.profiles() == (other,)
+    assert service.store.uncertain() == (other.profile_id,)
+    assert process.cache.is_dir()
+    service.store.save(item)
+    with pytest.raises(OperationError, match="mount_recovery"):
+        service.force_remove(identity)
+    assert service.profile(identity) == item
 
 
 def test_polling_unknown_pipe_failure_and_timeout_remain_visible(

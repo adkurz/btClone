@@ -101,17 +101,17 @@ deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 The context menu shows runtime actions only when they are available: **Mount**
 for a stopped profile, **Cancel start** during startup, and stop/remount actions
 for an active owned process. Explorer and directory refresh also require their
-existing readiness/control checks. **Edit**, **Delete** and **Details** remain
-visible with their usual restrictions; editing/deleting active or uncertain
-profiles stays disabled. Unavailable runtime actions remain disabled in the
-main menu and buttons.
+existing readiness/control checks. **Edit**, **Remove** and **Details** remain
+visible. Editing and ordinary removal require a stopped profile without a
+retained run. The main and context menus both offer **Resolve problem** for
+profiles with a measured issue.
 
 Before **Unmount**, close all applications and files using the mount. Keep them
 closed while stopping. Rclone's APIs cannot atomically freeze external writers;
 confirming that they are closed is part of this operation. Pending, failed or
 unknown write-back blocks normal stop. Wait for uploads, close files, review Details
-and refresh status, then retry. A timeout leaves the process owned; do not assume a
-local file close or process exit means the cloud received every write.
+and refresh status, then retry. If safe unmount is blocked, the dialog explains
+the reason and offers **Force stop** with a separate data-loss confirmation.
 
 After the last clean unmount, btClone validates rclone's final configuration
 and updates the visible remote list before another action continues. This
@@ -140,9 +140,9 @@ or delete a cache merely to dismiss a temporary waiting status.
 After an apparently clear native probe, btClone rereads the upload counters so
 an upload enqueued during handle release cannot be hidden by earlier zero counts.
 
-**Force stop** requires separate confirmation and can lose open/pending writes.
-It preserves all cache files and marks the launch uncertain. Failed/crashed/forced
-runs cannot automatically reuse their cache, edit or delete the affected profile.
+**Force stop** terminates the owned mount process and can lose open or unuploaded
+writes. It preserves all cache files and marks the launch uncertain. The profile
+and retained run stay available for recovery.
 Select the preserved profile and choose **Mount** to resume after an interruption.
 btClone reloads the original configuration and asks you to review its current
 remote and cloud location. Accept only if those still match the interrupted
@@ -152,7 +152,16 @@ The original mountpoint must be free, including the previous letter for automati
 drive selection. The exact retained cache must exist and pass both the exclusive
 manager reservation and native open-handle checks. Missing, occupied or uncertain
 locations remain blocked; no alternate target/cache is substituted. A failed
-resume retains the original launch record. Only a verified normal stop clears it.
+resume retains the original launch record. A verified normal stop clears it.
+
+If recovery is impossible, select the inactive profile and choose **Mount >
+Resolve problem > Force remove profile**. The warning names the profile and
+explains that unuploaded changes may be lost. Confirming removes the profile and
+its recovery record, ending btClone's ability to resume that run. Cache files
+and cloud data are preserved. This action works even if the old cache or
+configuration is unavailable. It only changes btClone's profile database. If
+Windows still shows an occupied target, resolve that separately in Windows or
+the program that owns it.
 
 Recovery uses the reviewed current configuration. Rclone handles backend options,
 credentials and token changes; btClone does not compare historical definitions,

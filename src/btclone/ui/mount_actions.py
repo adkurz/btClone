@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from btclone.domain.mounts import MountObservation
+from btclone.domain.mounts import MountObservation, MountProfile
+from btclone.ui.config_dialog import confirmation
 from btclone.ui.mounts_panel import detail_text
 
 if TYPE_CHECKING:
@@ -60,7 +61,10 @@ class MountActions:
             actions = [("check", _("Check &status"))]
             if observation.pid:
                 actions.append(("stop", _("&Unmount safely...")))
+                actions.append(("force", _("Force s&top...")))
             else:
+                if observation.retained:
+                    actions.append(("force_remove", _("Force remo&ve profile...")))
                 if parent.owner.frame.GetMenuBar().IsEnabled(
                     parent.owner.frame.actions["mount_retry"]
                 ):
@@ -115,10 +119,12 @@ class MountActions:
         if profile_id and (current is None or current.profile_id != profile_id):
             return
         parent.enable()
-        if action in {"stop", "retry", "edit"}:
+        if action in {"stop", "force", "retry", "edit"}:
             identity = parent.owner.frame.actions["mount_" + action]
             if parent.owner.frame.GetMenuBar().IsEnabled(identity):
                 parent.handlers[action](None)
+        elif action == "force_remove":
+            self.force_remove(current)
         elif action == "check":
             parent.reload()
         elif action == "configuration":
@@ -141,3 +147,35 @@ class MountActions:
             frame.remotes.table.SetFocus()
             if parent.owner.remotes:
                 parent.owner.remotes.enable()
+
+    def force_remove(self, profile: MountProfile | None) -> None:
+        parent = self.parent
+        if profile is None or not parent.availability(profile)["resolve"]:
+            return
+        identity = profile.profile_id
+        observation = parent.view.observations.get(identity)
+        if observation is None or not observation.retained or observation.pid:
+            return
+        _ = parent._
+        if not confirmation(
+            parent.owner.frame,
+            _("Force remove mount profile — risk of data loss"),
+            _(
+                'Remove "%(profile)s" and give up recovery of its interrupted mount? Changes that have not been uploaded may be lost. The cache files and cloud data are kept. This profile will no longer be available to resume uploads.'
+            )
+            % {"profile": profile.name},
+        ):
+            return
+
+        def removed(_result: None) -> None:
+            parent.view.status.set_text(
+                _("Mount profile removed. Cache files are preserved.")
+            )
+            parent.reload()
+
+        parent.owner.submit(
+            lambda: parent.service.force_remove(identity),
+            removed,
+            "mount",
+            failed=parent.operation_failed,
+        )
