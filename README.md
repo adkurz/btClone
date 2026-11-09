@@ -61,6 +61,10 @@ their backups contain sensitive data.
 
 ## Installation and use
 
+The [German user manual](docs/manual-de.md) covers setup, everyday use and
+troubleshooting. In the packaged application, open **Help > User manual (German)**
+to read it offline in your browser.
+
 Run `btClone-<version>-setup-windows-x64.exe` to install btClone for the
 current Windows user. The default folder is `%LOCALAPPDATA%\Programs\btClone`.
 The English and German setup includes a Start menu shortcut and offers an

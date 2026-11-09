@@ -1,12 +1,16 @@
 """Native remote/mount workflows, overview, activity and preferences."""
 
+import os
+import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import Literal
 
 import wx
 
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
+from btclone.ui.dialogs import show_details
 from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
@@ -123,6 +127,10 @@ class MainFrame(wx.Frame):
             self.actions[key] = item.GetId()
         help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
         self.actions["help"] = help_item.GetId()
+        if getattr(sys, "frozen", False):
+            manual = Path(sys._MEIPASS) / "docs/manual-de.html"
+            manual_item = help_menu.Append(wx.ID_ANY, _("User &manual (German)"))
+            self.Bind(wx.EVT_MENU, lambda event: self._open_manual(manual), manual_item)
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))
         menu_bar.Append(mount_menu, _("&Mount"))
@@ -151,6 +159,19 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))
         self.remotes.table.SetFocus()
+
+    def _open_manual(self, path: Path) -> None:
+        _ = self.translation.gettext
+        try:
+            os.startfile(path)
+        except OSError:
+            show_details(
+                self,
+                _("User manual"),
+                _(
+                    "The user manual could not be opened. Check that the application folder is complete and that Windows can open HTML files."
+                ),
+            )
 
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()

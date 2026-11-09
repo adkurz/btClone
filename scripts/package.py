@@ -14,6 +14,7 @@ import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from build_manual import build_manual
 from portable import create as create_portable
 from portable import inventory
 from versioning import project_version, write_windows_version
@@ -41,6 +42,7 @@ REQUIRED_LOCALE_RESOURCES = (
 )
 REQUIRED_PACKAGE_DOCUMENTS = (
     "SCHEDULING.md",
+    "_internal/docs/manual-de.html",
     "THIRD_PARTY_NOTICES.txt",
     "PYTHON_LICENSE.txt",
 )
@@ -329,6 +331,9 @@ def main() -> int:
         Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
+    build_manual(
+        ROOT / "docs/manual-de.md", directory / "_internal/docs/manual-de.html"
+    )
     evidence = check_artifact(directory, resources=resources)
     expected = inventory(directory) if args.portable_only else None
     evidence["smoke_runs"] = 0

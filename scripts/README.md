@@ -39,6 +39,8 @@
   fallback for that locale.
 - `package.py --smoke`: PyInstaller onedir, license notices,
   forbidden-payload scan and real English starts.
+  Renders `docs/manual-de.md` into the offline HTML manual included in both
+  the installer and the portable ZIP.
   German catalog damage/recovery probes remain as resource tests with English fallback.
   Runs `verify_desktop_package.py` for hidden login, second-instance restoration,
   real both-mode mount read/write and native safe Exit on disposable data.

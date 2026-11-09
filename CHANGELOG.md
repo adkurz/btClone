@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-09 — Add the German user manual
+
+- Document installation, configuration, remotes, mounts, transfers, schedules,
+  accessibility, backups and recovery in `docs/manual-de.md`.
+- Link the Markdown manual from the README and include a standalone HTML version
+  in both Windows packages. Open it offline from the Help menu.
+- Quick checks passed 2,803 general and 44 focused cases. Both Windows builds
+  passed package validation, and the extracted portable build started in English.
+
 ## 2026-11-09 — Remove the portable README from application builds
 
 - Drop the standalone portable README from the installer and optional ZIP.

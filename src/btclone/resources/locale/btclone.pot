@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 19:43+0100\n"
+"POT-Creation-Date: 2026-11-09 20:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,17 +17,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:206 ui/controller.py:827 ui/transfer_form.py:385
+#: main.py:228 ui/controller.py:827 ui/transfer_form.py:385
 msgid "Error"
 msgstr ""
 
-#: main.py:209
+#: main.py:231
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
 msgstr ""
 
-#: main.py:211 ui/config_location.py:90 ui/controller.py:830
+#: main.py:233 ui/config_location.py:90 ui/controller.py:830
 #: ui/mount_form.py:310 ui/mount_form.py:326 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -682,7 +682,7 @@ msgstr ""
 msgid "btClone — %(name)s"
 msgstr ""
 
-#: ui/config_location.py:35 ui/frame.py:19
+#: ui/config_location.py:35 ui/frame.py:23
 msgid "btClone"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:455 ui/controller.py:485 ui/frame.py:152
+#: ui/controller.py:455 ui/controller.py:485 ui/frame.py:160
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
@@ -1136,11 +1136,11 @@ msgstr ""
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:101 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:105 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:178
+#: ui/dependencies_dialog.py:47 ui/frame.py:199
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1202,239 +1202,253 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/frame.py:27
+#: ui/frame.py:31
 msgid "Overview"
 msgstr ""
 
-#: ui/frame.py:28
+#: ui/frame.py:32
 msgid "Activity"
 msgstr ""
 
-#: ui/frame.py:36 ui/remote_controller.py:248
+#: ui/frame.py:40 ui/remote_controller.py:248
 msgid "Remotes"
 msgstr ""
 
-#: ui/frame.py:38
+#: ui/frame.py:42
 msgid "Mounts"
 msgstr ""
 
-#: ui/frame.py:40
+#: ui/frame.py:44
 msgid "Transfers"
 msgstr ""
 
-#: ui/frame.py:51 ui/transfers_panel.py:44
+#: ui/frame.py:55 ui/transfers_panel.py:44
 msgid "&Add transfer..."
 msgstr ""
 
-#: ui/frame.py:52 ui/frame.py:70
+#: ui/frame.py:56 ui/frame.py:74
 msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:53 ui/frame.py:71 ui/frame.py:100
+#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:104
 msgid "&Remove..."
 msgstr ""
 
-#: ui/frame.py:54 ui/transfers_panel.py:45
+#: ui/frame.py:58 ui/transfers_panel.py:45
 msgid "Review and &start..."
 msgstr ""
 
-#: ui/frame.py:55
+#: ui/frame.py:59
 msgid "&Initialize / resync Bisync..."
 msgstr ""
 
-#: ui/frame.py:56
+#: ui/frame.py:60
 msgid "&Cancel transfer"
 msgstr ""
 
-#: ui/frame.py:57
+#: ui/frame.py:61
 msgid "Transfer &details..."
 msgstr ""
 
-#: ui/frame.py:58
+#: ui/frame.py:62
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/frame.py:64 ui/transfers_panel.py:93
+#: ui/frame.py:68 ui/transfers_panel.py:93
 msgid "Run detai&ls..."
 msgstr ""
 
-#: ui/frame.py:69
+#: ui/frame.py:73
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:72 ui/frame.py:128
+#: ui/frame.py:76 ui/frame.py:136
 msgid "&Mount"
 msgstr ""
 
-#: ui/frame.py:73
+#: ui/frame.py:77
 msgid "&Unmount..."
 msgstr ""
 
-#: ui/frame.py:74
+#: ui/frame.py:78
 msgid "Mount a&gain..."
 msgstr ""
 
-#: ui/frame.py:75
+#: ui/frame.py:79
 msgid "Refresh root dire&ctory"
 msgstr ""
 
-#: ui/frame.py:76
+#: ui/frame.py:80
 msgid "VFS &queue and capabilities..."
 msgstr ""
 
-#: ui/frame.py:77
+#: ui/frame.py:81
 msgid "Forget d&irectory metadata..."
 msgstr ""
 
-#: ui/frame.py:78
+#: ui/frame.py:82
 msgid "Open in E&xplorer"
 msgstr ""
 
-#: ui/frame.py:79
+#: ui/frame.py:83
 msgid "Mount &details..."
 msgstr ""
 
-#: ui/frame.py:80
+#: ui/frame.py:84
 msgid "Resolve &problem..."
 msgstr ""
 
-#: ui/frame.py:81
+#: ui/frame.py:85
 msgid "&Force stop..."
 msgstr ""
 
-#: ui/frame.py:82
+#: ui/frame.py:86
 msgid "Cancel &start"
 msgstr ""
 
-#: ui/frame.py:83 ui/mount_actions.py:67
+#: ui/frame.py:87 ui/mount_actions.py:67
 msgid "Review and retr&y..."
 msgstr ""
 
-#: ui/frame.py:84
+#: ui/frame.py:88
 msgid "Enable automatic rec&overy..."
 msgstr ""
 
-#: ui/frame.py:85
+#: ui/frame.py:89
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/frame.py:92
+#: ui/frame.py:96
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:93
+#: ui/frame.py:97
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/frame.py:94
+#: ui/frame.py:98
 msgid "&Test..."
 msgstr ""
 
-#: ui/frame.py:95
+#: ui/frame.py:99
 msgid "Trust SSH &host key..."
 msgstr ""
 
-#: ui/frame.py:96
+#: ui/frame.py:100
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/frame.py:97
+#: ui/frame.py:101
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/frame.py:98
+#: ui/frame.py:102
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/frame.py:99
+#: ui/frame.py:103
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/frame.py:102
+#: ui/frame.py:106
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:107
+#: ui/frame.py:111
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:108
+#: ui/frame.py:112
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:109 ui/mount_actions.py:76
+#: ui/frame.py:113 ui/mount_actions.py:76
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:110 ui/mount_actions.py:74
+#: ui/frame.py:114 ui/mount_actions.py:74
 msgid "Con&figuration..."
 msgstr ""
 
-#: ui/frame.py:111
+#: ui/frame.py:115
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:112
+#: ui/frame.py:116
 msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:113
+#: ui/frame.py:117
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:114 ui/frame.py:193
+#: ui/frame.py:118 ui/frame.py:214
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:119
+#: ui/frame.py:123
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:120
+#: ui/frame.py:124
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:124
+#: ui/frame.py:128
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:126
+#: ui/frame.py:132
+msgid "User &manual (German)"
+msgstr ""
+
+#: ui/frame.py:134
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:127 ui/mount_form.py:63
+#: ui/frame.py:135 ui/mount_form.py:63
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:129
+#: ui/frame.py:137
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:130
+#: ui/frame.py:138
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:131
+#: ui/frame.py:139
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:132
+#: ui/frame.py:140
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:173
+#: ui/frame.py:170
+msgid "User manual"
+msgstr ""
+
+#: ui/frame.py:172
+msgid ""
+"The user manual could not be opened. Check that the application folder is"
+" complete and that Windows can open HTML files."
+msgstr ""
+
+#: ui/frame.py:194
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:177
+#: ui/frame.py:198
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:181
+#: ui/frame.py:202
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:221
+#: ui/frame.py:242
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -3854,7 +3868,7 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:139
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:140
 #: ui/transfer_history.py:110 ui/transfers_panel.py:180
 msgid "No recorded run"
 msgstr ""
@@ -3960,36 +3974,36 @@ msgid ""
 "time, or select a preceding profile."
 msgstr ""
 
-#: ui/transfer_controller.py:125
+#: ui/transfer_controller.py:126
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:142 ui/transfers_panel.py:72
+#: ui/transfer_controller.py:143 ui/transfers_panel.py:72
 msgid ""
 "Add a transfer profile to get started. Review and start first creates a "
 "preview."
 msgstr ""
 
-#: ui/transfer_controller.py:364
+#: ui/transfer_controller.py:365
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:366
+#: ui/transfer_controller.py:367
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:467
+#: ui/transfer_controller.py:468
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:530
+#: ui/transfer_controller.py:531
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -4313,15 +4327,15 @@ msgid ""
 "lists cannot authorize a start."
 msgstr ""
 
-#: ui/transfer_review.py:47
+#: ui/transfer_review.py:61
 msgid "Review and start transfer"
 msgstr ""
 
-#: ui/transfer_review.py:88
+#: ui/transfer_review.py:102
 msgid "Transfer while mounts are running"
 msgstr ""
 
-#: ui/transfer_review.py:90
+#: ui/transfer_review.py:104
 msgid ""
 "At least one mount is running. Parallel transfers can conflict with open "
 "files or pending mount uploads. Overwrites, moves and deletions can cause"

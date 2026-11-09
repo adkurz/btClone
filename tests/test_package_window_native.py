@@ -1,11 +1,17 @@
 """Identify actual native package windows independently of changing captions."""
 
 import os
+import sys
 from pathlib import Path
 
 import pytest
 import win32gui
 import wx
+from test_native import app as app
+
+from btclone.domain.models import Language
+from btclone.infrastructure.localization import Translation
+from btclone.ui import frame as frame_module
 
 
 @pytest.mark.native
@@ -53,3 +59,36 @@ def test_package_window_uses_owned_native_menu_and_rejects_ambiguity(monkeypatch
         frame.Destroy()
         app.Yield()
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("missing", [False, True])
+def test_packaged_help_menu_opens_manual_or_shows_error(
+    app, monkeypatch, tmp_path, missing
+):
+    bundle = tmp_path / "btClone Portable ä" / "_internal"
+    manual = bundle / "docs/manual-de.html"
+    if not missing:
+        manual.parent.mkdir(parents=True)
+        manual.touch()
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    opened, errors = [], []
+
+    def startfile(path):
+        with path.open("rb"):
+            opened.append(path)
+
+    monkeypatch.setattr(os, "startfile", startfile)
+    monkeypatch.setattr(frame_module, "show_details", lambda *args: errors.append(args))
+    frame = frame_module.MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    try:
+        menus = frame.GetMenuBar()
+        manual_id = menus.FindMenuItem("Help", "User manual (German)")
+        assert manual_id != wx.NOT_FOUND
+        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, manual_id))
+        assert opened == ([] if missing else [manual])
+        assert bool(errors) == missing
+    finally:
+        frame.Destroy()
+        app.Yield()

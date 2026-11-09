@@ -3,11 +3,13 @@
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -34,6 +36,7 @@ def artifact(tmp_path):
         "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
         "SCHEDULING.md",
+        "_internal/docs/manual-de.html",
         "THIRD_PARTY_NOTICES.txt",
         "PYTHON_LICENSE.txt",
     ):
@@ -45,14 +48,30 @@ def artifact(tmp_path):
     return tmp_path
 
 
+@pytest.mark.parametrize(
+    "document", ["_internal/docs/manual-de.html", "THIRD_PARTY_NOTICES.txt"]
+)
 def test_check_only_accepts_complete_package_without_release_manifest(
-    packager, artifact, monkeypatch
+    packager, artifact, monkeypatch, document
 ):
     monkeypatch.setattr(sys, "argv", ["package.py", "--check-only", str(artifact)])
     assert packager.main() == 0
-    (artifact / "THIRD_PARTY_NOTICES.txt").unlink()
+    (artifact / document).unlink()
     with pytest.raises(ValueError, match="Missing package documentation"):
         packager.main()
+
+
+def test_manual_has_german_html_and_navigable_contents(packager, tmp_path):
+    source = packager.ROOT / "docs/manual-de.md"
+    destination = tmp_path / "docs/manual-de.html"
+    packager.build_manual(source, destination)
+    html = destination.read_text(encoding="utf-8")
+    assert '<html lang="de">' in html
+    anchors = re.findall(r'<h[1-6] id="([^"]+)"', html)
+    contents = re.findall(r'<a href="#([^"]+)"', html)
+    assert contents and {unquote(link) for link in contents} <= set(anchors)
+    assert len(anchors) == len(set(anchors))
+    assert "<table>" in html
 
 
 @pytest.mark.parametrize("failed", [False, True])
@@ -305,6 +324,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
     (root / "uv.lock").write_text("test-only lock snapshot", encoding="utf-8")
     (root / "docs").mkdir(exist_ok=True)
     (root / "docs/SCHEDULING.md").write_bytes(b"Preserve documentation")
+    (root / "docs/manual-de.md").write_text("# Testhandbuch\n", encoding="utf-8")
     output = root / "dist"
     package = output / (
         "btClone-2.3.4rc2-windows-x64.zip"
@@ -368,6 +388,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
             payload = Path(source.split("=", 2)[2])
             assert (payload / "btClone.exe").is_file()
             assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
+            assert (payload / "_internal/docs/manual-de.html").is_file()
             assert not (payload / "PORTABLE_README.txt").exists()
             stage = next(arg for arg in command if arg.startswith("--output-dir="))
             staging = Path(stage.split("=", 1)[1])
@@ -403,6 +424,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
     if portable:
         with zipfile.ZipFile(package) as contents:
             assert contents.read("btClone/SCHEDULING.md") == b"Preserve documentation"
+            assert "btClone/_internal/docs/manual-de.html" in contents.namelist()
             assert "btClone/PORTABLE_README.txt" not in contents.namelist()
             assert {
                 "release-manifest.json",
