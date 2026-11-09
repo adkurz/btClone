@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-09 — Remove the portable README from application builds
+
+- Drop the standalone portable README from the installer and optional ZIP.
+  Keep the scheduling guide and license notices in both packages.
+- The installer build and focused package tests passed.
+
 ## 2026-11-09 — Offer complete user-data removal during uninstall
 
 - Add an English and German default-No prompt for removing owned btClone data.

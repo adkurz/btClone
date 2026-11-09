@@ -98,8 +98,7 @@ credentials and owned VFS caches, including any pending writes in those caches.
 External rclone configurations and cloud files are preserved.
 
 An optional portable ZIP is available for local builds. Extract the whole archive
-and keep `btClone.exe` and `_internal` together. See the
-[portable deployment guide](docs/PORTABLE_README.txt) for storage and upgrade details.
+and keep `btClone.exe` and `_internal` together.
 
 ## Requirements
 

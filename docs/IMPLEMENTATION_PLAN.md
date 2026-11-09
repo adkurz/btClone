@@ -605,7 +605,6 @@ btClone/
     CONNECTION_ASSISTANT.md
     UI_LAYOUT.md
     TEST_PERFORMANCE.md
-    PORTABLE_README.txt
     KNOWN_LIMITATIONS.md
     TESTING.md
     adr/

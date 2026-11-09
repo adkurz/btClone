@@ -39,8 +39,7 @@ REQUIRED_LOCALE_RESOURCES = (
     "en/LC_MESSAGES/rclone_options.mo",
     "rclone_options.LICENSE.txt",
 )
-REQUIRED_PORTABLE_DOCUMENTS = (
-    "PORTABLE_README.txt",
+REQUIRED_PACKAGE_DOCUMENTS = (
     "SCHEDULING.md",
     "THIRD_PARTY_NOTICES.txt",
     "PYTHON_LICENSE.txt",
@@ -145,9 +144,9 @@ def check_artifact(
     if not all(file.is_file() for file in required):
         raise ValueError("Missing executable, onedir runtime or language resource")
     if require_documents and not all(
-        (directory / name).is_file() for name in REQUIRED_PORTABLE_DOCUMENTS
+        (directory / name).is_file() for name in REQUIRED_PACKAGE_DOCUMENTS
     ):
-        raise ValueError("Missing portable documentation or license notices")
+        raise ValueError("Missing package documentation or license notices")
     # The sole allowed ZIP contains stdlib bytecode, never vendor payloads.
     with zipfile.ZipFile(directory / "_internal/base_library.zip") as archive:
         for member in archive.infolist():
@@ -328,9 +327,6 @@ def main() -> int:
     )
     shutil.copyfile(
         Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
-    )
-    shutil.copyfile(
-        ROOT / "docs/PORTABLE_README.txt", directory / "PORTABLE_README.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
     evidence = check_artifact(directory, resources=resources)

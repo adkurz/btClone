@@ -355,8 +355,7 @@ desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
 The scheduling probe verifies the actual occurrence's transfer run in the
 native read-only history field, along with exact output bytes and no replay on
 restart. It does not depend on the history field's wording.
-No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)
-and [portable usage](PORTABLE_README.txt).
+No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md).
 
 The new artifact atomically replaces any existing artifact with the same
 versioned filename. Use `--output-dir` to keep builds of the same version separately.

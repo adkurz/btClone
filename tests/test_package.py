@@ -33,7 +33,6 @@ def artifact(tmp_path):
         "_internal/btclone/resources/locale/de/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/en/LC_MESSAGES/rclone_options.mo",
         "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
-        "PORTABLE_README.txt",
         "SCHEDULING.md",
         "THIRD_PARTY_NOTICES.txt",
         "PYTHON_LICENSE.txt",
@@ -52,7 +51,7 @@ def test_check_only_accepts_complete_package_without_release_manifest(
     monkeypatch.setattr(sys, "argv", ["package.py", "--check-only", str(artifact)])
     assert packager.main() == 0
     (artifact / "THIRD_PARTY_NOTICES.txt").unlink()
-    with pytest.raises(ValueError, match="Missing portable documentation"):
+    with pytest.raises(ValueError, match="Missing package documentation"):
         packager.main()
 
 
@@ -305,8 +304,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
     )
     (root / "uv.lock").write_text("test-only lock snapshot", encoding="utf-8")
     (root / "docs").mkdir(exist_ok=True)
-    for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
-        (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
+    (root / "docs/SCHEDULING.md").write_bytes(b"Preserve documentation")
     output = root / "dist"
     package = output / (
         "btClone-2.3.4rc2-windows-x64.zip"
@@ -367,7 +365,10 @@ def test_build_publishes_only_the_selected_package_after_verification(
             source = next(
                 arg for arg in command if arg.startswith("--define=MySourceDir=")
             )
-            assert (Path(source.split("=", 2)[2]) / "btClone.exe").is_file()
+            payload = Path(source.split("=", 2)[2])
+            assert (payload / "btClone.exe").is_file()
+            assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
+            assert not (payload / "PORTABLE_README.txt").exists()
             stage = next(arg for arg in command if arg.startswith("--output-dir="))
             staging = Path(stage.split("=", 1)[1])
             assert staging.parent == output
@@ -401,10 +402,8 @@ def test_build_publishes_only_the_selected_package_after_verification(
     assert list(output.iterdir()) == [package]
     if portable:
         with zipfile.ZipFile(package) as contents:
-            assert (
-                contents.read("btClone/PORTABLE_README.txt")
-                == b"Preserve documentation"
-            )
+            assert contents.read("btClone/SCHEDULING.md") == b"Preserve documentation"
+            assert "btClone/PORTABLE_README.txt" not in contents.namelist()
             assert {
                 "release-manifest.json",
                 "build-manifest.json",
