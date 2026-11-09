@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-09 — Correct and clarify the German user manual
+
+- Match German menu and dialog labels. Clarify configuration recovery, mount
+  recovery, transfer previews, version backups, Bisync and scheduled execution.
+- Generate a single linked contents list in the offline HTML without showing a
+  placeholder in the Markdown view.
+- Ruff, mypy, catalog checks and Bandit passed. Of 2,804 quick tests, 2,737
+  passed in the sandbox and all 67 failures passed on rerun outside it. All
+  42 package tests passed outside the sandbox, including the offline manual.
+
 ## 2026-11-09 — Correct first-run instructions in the German user manual
 
 - Describe the automatically opened Installations and Configuration dialogs,

@@ -13,7 +13,12 @@ def build_manual(source: Path, destination: Path) -> None:
         extensions=[
             "tables",
             "fenced_code",
-            TocExtension(title="Inhalt", toc_depth="2-2", slugify=slugify_unicode),
+            TocExtension(
+                marker="<!-- TOC -->",
+                title="Inhalt",
+                toc_depth="2-2",
+                slugify=slugify_unicode,
+            ),
         ],
         output_format="html",
     )
