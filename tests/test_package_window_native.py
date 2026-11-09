@@ -67,9 +67,10 @@ def test_packaged_help_menu_opens_manual_or_shows_error(
     app, monkeypatch, tmp_path, missing
 ):
     bundle = tmp_path / "btClone Portable ä" / "_internal"
-    manual = bundle / "docs/manual-de.html"
+    manual = bundle / "docs/manual-en.html"
+    manual.parent.mkdir(parents=True)
+    (manual.parent / "manual-de.html").touch()
     if not missing:
-        manual.parent.mkdir(parents=True)
         manual.touch()
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
@@ -84,7 +85,7 @@ def test_packaged_help_menu_opens_manual_or_shows_error(
     frame = frame_module.MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     try:
         menus = frame.GetMenuBar()
-        manual_id = menus.FindMenuItem("Help", "User manual (German)")
+        manual_id = menus.FindMenuItem("Help", "User manual")
         assert manual_id != wx.NOT_FOUND
         assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, manual_id))
         assert opened == ([] if missing else [manual])

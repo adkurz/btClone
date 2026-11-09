@@ -37,6 +37,7 @@ def artifact(tmp_path):
         "_internal/btclone/resources/locale/rclone_options.LICENSE.txt",
         "SCHEDULING.md",
         "_internal/docs/manual-de.html",
+        "_internal/docs/manual-en.html",
         "THIRD_PARTY_NOTICES.txt",
         "PYTHON_LICENSE.txt",
     ):
@@ -49,7 +50,12 @@ def artifact(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "document", ["_internal/docs/manual-de.html", "THIRD_PARTY_NOTICES.txt"]
+    "document",
+    [
+        "_internal/docs/manual-de.html",
+        "_internal/docs/manual-en.html",
+        "THIRD_PARTY_NOTICES.txt",
+    ],
 )
 def test_check_only_accepts_complete_package_without_release_manifest(
     packager, artifact, monkeypatch, document
@@ -61,12 +67,13 @@ def test_check_only_accepts_complete_package_without_release_manifest(
         packager.main()
 
 
-def test_manual_has_german_html_and_navigable_contents(packager, tmp_path):
-    source = packager.ROOT / "docs/manual-de.md"
-    destination = tmp_path / "docs/manual-de.html"
-    packager.build_manual(source, destination)
+@pytest.mark.parametrize("language", ["de", "en"])
+def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, language):
+    source = packager.ROOT / f"docs/manual-{language}.md"
+    destination = tmp_path / f"docs/manual-{language}.html"
+    packager.build_manual(source, destination, language=language)
     html = destination.read_text(encoding="utf-8")
-    assert '<html lang="de">' in html
+    assert f'<html lang="{language}">' in html
     anchors = re.findall(r'<h[1-6] id="([^"]+)"', html)
     sections = re.findall(r'<h2 id="([^"]+)"', html)
     toc = re.search(r'<div class="toc">(.*?)</div>', html, re.DOTALL)
@@ -84,7 +91,7 @@ def test_manual_keeps_raw_html_inert(packager, tmp_path):
         encoding="utf-8",
     )
     destination = tmp_path / "manual.html"
-    packager.build_manual(source, destination)
+    packager.build_manual(source, destination, language="en")
     html = destination.read_text(encoding="utf-8")
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "&lt;b&gt;raw HTML&lt;/b&gt;" in html
@@ -341,6 +348,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
     (root / "docs").mkdir(exist_ok=True)
     (root / "docs/SCHEDULING.md").write_bytes(b"Preserve documentation")
     (root / "docs/manual-de.md").write_text("# Testhandbuch\n", encoding="utf-8")
+    (root / "docs/manual-en.md").write_text("# Test manual\n", encoding="utf-8")
     output = root / "dist"
     package = output / (
         "btClone-2.3.4rc2-windows-x64.zip"
@@ -387,7 +395,9 @@ def test_build_publishes_only_the_selected_package_after_verification(
                 ).removeprefix("--distpath=")
             )
             shutil.copytree(
-                artifact, dist_path / "btClone", ignore=shutil.ignore_patterns("source")
+                artifact,
+                dist_path / "btClone",
+                ignore=shutil.ignore_patterns("source", "docs"),
             )
         elif Path(command[0]).name == "cyclonedx-py.exe":
             Path(command[-1]).write_text("{}", encoding="utf-8")
@@ -405,6 +415,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
             assert (payload / "btClone.exe").is_file()
             assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
             assert (payload / "_internal/docs/manual-de.html").is_file()
+            assert (payload / "_internal/docs/manual-en.html").is_file()
             assert not (payload / "PORTABLE_README.txt").exists()
             stage = next(arg for arg in command if arg.startswith("--output-dir="))
             staging = Path(stage.split("=", 1)[1])
@@ -441,6 +452,7 @@ def test_build_publishes_only_the_selected_package_after_verification(
         with zipfile.ZipFile(package) as contents:
             assert contents.read("btClone/SCHEDULING.md") == b"Preserve documentation"
             assert "btClone/_internal/docs/manual-de.html" in contents.namelist()
+            assert "btClone/_internal/docs/manual-en.html" in contents.namelist()
             assert "btClone/PORTABLE_README.txt" not in contents.namelist()
             assert {
                 "release-manifest.json",

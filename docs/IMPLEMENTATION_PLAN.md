@@ -105,6 +105,9 @@ The choice covers btClone state, managed configurations and backups, exact owned
 unlock credentials, this installation's login registration and owned VFS caches,
 including pending cache writes. Silent uninstall keeps user data. External rclone
 configurations, cloud data and dependencies remain outside the purge scope.
+Both packages include the offline English and German user manuals. **Help > User
+manual** opens the German manual when the application interface is in German
+and the English manual otherwise.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.

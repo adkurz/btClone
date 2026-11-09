@@ -1,0 +1,400 @@
+# btClone – User manual
+
+With btClone, you can manage connections to cloud storage, servers, and other
+storage locations that rclone supports. You can mount these locations as drives
+or folders in Windows File Explorer. Transfers can use local folders and remote
+locations as sources and destinations. For recurring tasks, save the folders and
+settings in a profile. You can run transfer profiles on a schedule.
+
+## Contents
+
+[TOC]
+
+## Requirements
+
+- Windows 11 (x64)
+- The btClone setup file. It includes the Python runtime.
+- A compatible Windows x64 version of rclone. rclone connects to storage
+  locations and performs mounts and transfers.
+- WinFsp for mounts in File Explorer. Configuration management and transfers
+  require only rclone.
+
+Set up rclone and, if needed, WinFsp separately. The **Help** menu offers
+**Rclone instructions** and **WinFsp instructions**. These open the installation
+instructions in your browser.
+
+## Installation
+
+1. Run `btClone-<version>-setup-windows-x64.exe`.
+2. Choose the setup language and, if you want one, a desktop shortcut.
+3. Finish installation and open btClone from the Start menu.
+
+Setup installs btClone for the current Windows user and runs with standard user
+permissions. The default folder is `%LOCALAPPDATA%\Programs\btClone`. For a new
+installation, choose an empty folder. To update, choose **File > Exit application**
+and wait for btClone to close. Run the new setup file and use the same installation
+folder.
+
+## First launch
+
+1. If you have yet to select rclone or the saved selection is unavailable,
+   btClone opens **Installations** automatically. Select the installation you
+   want and choose **Use selection**. If your installation is missing from the
+   list, select the existing program file with **Choose rclone.exe**. If you
+   still need to install rclone, install it separately, then choose
+   **Search again** or select the program file directly.
+2. Once rclone is ready, btClone opens **Configuration** automatically if you
+   have yet to set up a configuration. Choose **Set up configuration** and
+   select the file btClone should use. If you closed the dialog, reopen it via
+   **Tools > Configuration**.
+3. Once the configuration is ready, **Remotes** shows the existing entries.
+   You can test an entry or add a remote there.
+
+### Choose a configuration
+
+| Choice | What it does |
+| --- | --- |
+| **Use rclone's default file** | rclone finds the location of its default configuration. During first-time setup, you can create a new file there if one does not already exist at that path. |
+| **Choose an existing file** | You specify the location of an existing file. |
+| **Create a new file** | You create a configuration and choose where to save it and how to protect it. |
+| **Import a file as a private copy** | btClone copies the existing remotes into a separate file and uses that copy. |
+
+When you open a file directly, btClone uses it in place. Any edits you later
+make to a remote affect other rclone applications that use the same file. To
+switch configurations, stop active mounts and transfers, then choose
+**Tools > Configuration > Change file**. Saved mount and transfer profiles stay
+associated with their original configuration. If a profile becomes unavailable
+after you switch, switch back or edit the profile and select its remotes again.
+
+When you first use an encrypted file, confirm the selection and enter the
+**Existing configuration password**. btClone saves it in Windows Credential
+Manager for your account on this computer. Keep a separate copy of the password.
+You will need it to use the file on another computer or under a different
+Windows account. For an unencrypted file, confirm your choice without entering a
+password. Treat the file as confidential because it can contain credentials and
+keys.
+
+## Main window
+
+| Tab | What you can do |
+| --- | --- |
+| **Remotes** | Add, edit, test, and inspect remotes in the active configuration. |
+| **Mounts** | Manage profiles, mount and unmount storage locations, and check uploads. |
+| **Transfers** | Edit profiles, preview changes, start transfers, and read run history. |
+| **Overview** | Check the selected rclone installation, WinFsp, and configuration status. |
+| **Activity** | Read and copy recent messages and errors. |
+
+The **Remote**, **Mount**, and **Transfer** menus contain the actions for their
+respective areas. Common actions are also available in the selected item's
+context menu. **Tools** contains **Installations**, **Configuration**, and
+**Preferences**. In the installed application, **Help > User manual** opens this
+manual in your browser, even without an internet connection. `F1` opens help for
+the current area.
+
+## Manage remotes
+
+A *remote* is rclone's term for a named connection to a storage location. A
+remote might connect to a cloud account, an SFTP server, or an encrypted folder.
+
+1. Open **Remotes** and choose **Add remote** (`Ctrl+N`).
+2. Search for the provider's name or abbreviation. Available types and settings
+   depend on the rclone version you selected.
+3. Name the remote and fill in the displayed fields. More options are available
+   under **Schow advanced settings**. If the provider asks you to sign in in
+   your browser, follow the assistant and check which account you are using.
+4. Review and save your settings. Select the remote and choose **Remote > Test**.
+   The test checks whether rclone can list a directory. An empty directory can
+   pass the test.
+
+You can edit, rename, or duplicate remotes, or choose **Authorize again** when
+needed. If an SFTP connection fails because of an unknown or changed host key,
+btClone can show the key for review. Choose **Remote > Trust SSH host key** if
+the command is available. Check the host and port and compare the displayed
+fingerprint with the server operator's information through an independent,
+trusted channel. Save the key only after that check. This replaces the remote's
+previous host key setting. Test the remote again afterward.
+
+**Remote > Remove** deletes the remote definition from the configuration file.
+Your files remain at the storage location. If other remotes or profiles use the
+entry, resolve those references first.
+
+### Encrypt files with Crypt
+
+When adding a remote, choose **crypt** to have rclone encrypt files you store
+through it. Select an existing remote as the underlying location and use a
+separate, empty folder if possible. Setting up a Crypt remote leaves existing
+files in their original form. Keep your Crypt credentials safe so you can read
+the encrypted files later.
+
+Encrypting the configuration file protects the connection settings it contains.
+Use Crypt separately to encrypt the files at the storage location.
+
+## Mount storage locations
+
+1. Select the remote you want and choose **Mount > Add mount** (`Ctrl+M`). You
+   can also use the command from **Mounts** and select the remote in the profile.
+2. Name the profile. Leave **Remote directory (empty for root)** blank to mount
+   the remote's root directory.
+3. Under **Mount target type**, choose **Automatic drive letter** or select
+   **Drive letter** and pick a free letter. To mount a folder, choose
+   **Folder (must not exist)** and enter its **Target path**. Its parent folder
+   must already exist on a local NTFS drive. btClone uses **Fixed disk** mode
+   for folder mounts. If Windows blocks folder mounts, choose a drive letter
+   for the new mount.
+4. Save the profile. Select it in **Mounts** and choose **Mount > Mount**.
+   Once its status is **Mounted**, you can choose **Open in Explorer**.
+
+The VFS cache buffers file access on your local drive. New profiles use the
+**General purpose** preset, which caches reads and writes. **Conservative**
+primarily caches writes. **Read-only** prevents changes through the mount. Open
+files and pending uploads can cause the cache to exceed its size limit. For
+reliable offline access, keep a local copy of your files.
+
+### Unmount and resume after an interruption
+
+Save your work and close files and applications using the mount. If needed,
+check **Mount > VFS queue and capabilities** and wait for pending uploads.
+Then choose **Unmount**. btClone blocks normal unmounting while files are open,
+uploads are pending or have failed, or it cannot reliably check the state.
+
+**Force stop** can interrupt writes and cause data loss. btClone keeps the
+cache for recovery. After a crash or forced stop, select the affected profile
+and choose **Mount**. The original mount point must be free and the original
+cache available to resume. Confirm recovery only if the remote and storage
+location still match. Pending uploads from the cache can overwrite newer files.
+
+### Mount automatically
+
+In **Tools > Preferences**, enable **Start btClone at Windows login**. In the
+mount profile, turn on **Show advanced settings** and enable
+**Mount automatically when btClone starts with Windows**. **Automatic recovery**
+is a separate per-profile option for certain interruptions during operation.
+After restarting btClone, review and confirm any interrupted mount you want to
+resume.
+
+## Transfer files
+
+Open **Transfers > Profiles** and choose **Add transfer**. Choose the operation
+and select a local folder or remote for both source and destination. For a
+remote, enter a directory relative to its root, such as `Photos/2026`. Leave
+the directory field blank to use the root. rclone transfers the contents of the
+source directory directly into the destination directory. For example, if
+`Photos/2026` contains `Picture.jpg` and the destination is `Archive`, the file
+goes to `Archive/Picture.jpg`.
+
+| Operation | What it does |
+| --- | --- |
+| **Copy** | Transfers missing and changed files. Files with the same name can be overwritten at the destination. Extra destination files stay in place. |
+| **Move (remove source files)** | Transfers files and removes them from the source after a successful transfer. Source files with identical copies already at the destination are also removed. |
+| **One-way sync (delete destination-only files)** | Makes the destination match the source. Files found only at the destination can be deleted. |
+| **Bisync (bidirectional synchronization)** | Synchronizes changes in both directions. Changes and deletions can propagate to either side. |
+
+Under **Show advanced settings**, you can include or exclude files with filters
+and specify a backup directory for previous file versions. For Copy, Move, and
+One-way sync, the backup directory must be on the same file system as the
+destination, for example on the same remote. It must be separate from both the
+source and destination directories. For Bisync, you can choose a separate backup
+directory on each side's file system. The backup directories must also be
+separate from each other. Leave a backup directory field blank to turn off
+version backups for that side.
+
+With **One-way sync**, you can limit the number of files that can be deleted at
+the destination. `0` blocks deletions and `-1` allows unlimited deletions. Bisync
+uses a separate percentage limit on each side. Leave that field blank to use
+the selected rclone version's default.
+
+### Review a preview and start a transfer
+
+1. Save and select the profile. Choose **Review and start**.
+2. Check the directories and operation on **Summary**. **Planned changes**
+   shows which side will have files created, overwritten, or removed. `Ctrl+F`
+   opens the name and path search there. For Bisync, read the **Dry-run report**.
+3. Choose **Start this transfer** if the preview matches your expectations. If
+   any mounts are active, btClone asks for additional confirmation because open
+   files and pending uploads can conflict with the transfer.
+4. Go to **Transfers > Run history** and open **Run details** for the selected
+   run to review the result and messages.
+
+The preview shows expected changes before the actual transfer. It is valid for
+up to five minutes. If it expires, choose **Refresh preview** and review the new
+result. rclone compares both sides again at launch, so avoid other changes to
+the directories during preview and transfer. If you cancel a running transfer,
+the changes already made stay in place.
+
+### Set up and recover Bisync
+
+For the first run, select the saved Bisync profile and choose
+**Transfer > Initialize / resync Bisync**. Choose which file version rclone
+should prefer when versions differ. In Bisync settings and reports, **Path1** is
+the source and **Path2** is the destination. A resync merges the two directories
+and establishes the baseline for comparison. It can overwrite files and bring
+back files previously deleted from one side. Back up important data on both
+sides first and read the **Dry-run report** before confirming. A copy skipped
+during the dry run can make rclone report a deletion that would not occur in
+the actual run.
+
+After successful initialization, use **Review and start** for regular runs.
+btClone keeps a baseline for each profile. If you change directories or filters,
+you need a new baseline. After an interruption, read **Run details** and check
+both sides before deciding how to recover. Start any resync manually.
+
+If you enable **Check access using the test file on both sides**, create a file
+named `RCLONE_TEST` at the same relative path in both directories before the
+first dry run. If you specified a different test file name, use that name. Make
+sure your filters allow the test file on both sides.
+
+## Set up schedules
+
+Select a saved profile and choose **Transfer > Schedule**. Select
+**Enable this schedule**, choose a trigger, and save with **OK**.
+
+| Trigger | When it runs |
+| --- | --- |
+| **Interval** | Repeats after the specified number of minutes. |
+| **Daily at a local time** | At the specified time (`HH:MM`) in the local Windows time zone. |
+| **Windows login** | When btClone starts at Windows login. Also enable **Start btClone at Windows login** in **Preferences**. |
+| **After a successful transfer** | When another selected profile completes an actual transfer successfully. |
+
+By default, btClone prepares a preview when a schedule is due and waits for your
+confirmation through **Review and start**. With **Run transfers automatically
+without confirmation**, btClone checks the preview in the background and can run
+the saved profile unattended, even while mounts are active. This includes any
+overwrites and deletions the operation allows. Check both directories, your
+filters, and backup settings before enabling the option.
+
+btClone must stay running for schedules to work. You can leave it in the
+notification area. A due schedule waits while a transfer is running. If a daily
+or interval schedule misses several times, btClone can combine them into one
+run. Errors, interruptions, and relevant changes to a profile or its remotes
+can pause the schedule. Check the **History** in the **Schedule** dialog and the
+**Run details** under **Transfers > Run history**. Resolve the issue, then enable
+and save the schedule again.
+
+## Preferences
+
+Open **Tools > Preferences** with `Ctrl+,`.
+
+- Under **General**, set the interface language, size display unit, Windows
+  login startup, close behavior, and transfer notifications. With
+  **Quiet — status and history only**, you can still read results in run history.
+- Under **Design**, choose light or dark appearance, or follow the Windows
+  setting.
+- Under **Keyboard shortcuts**, edit or record the global shortcut to show and
+  hide the window. The default is `Ctrl+Alt+Shift+C`.
+
+**Apply** saves the settings and leaves the dialog open. **OK** saves and closes
+the dialog. To apply a new language or appearance, exit and reopen btClone.
+
+## Notification area and exit
+
+Choose **View > Hide to notification area** to hide the main window. If you have
+enabled **Close window to notification area** in **Preferences**,
+closing the window also hides it. Active mounts and schedules continue to run.
+Use the btClone icon in the Windows notification area or the global shortcut to
+reopen the main window.
+
+To exit btClone completely, choose **File > Exit application** (`Ctrl+Q`). If a
+transfer is running, wait for the result or choose **Transfer > Cancel transfer**
+and wait for cancellation to finish. If mounts are active, btClone asks before
+unmounting them. If safe unmounting is blocked, btClone stays open so you can
+check upload or file status.
+
+## Data, backups, and uninstalling
+
+btClone usually stores settings, profiles, and run history under
+`%LOCALAPPDATA%\btClone`. Configurations managed privately by btClone may be
+stored under `%APPDATA%\btClone`. The path to the active rclone file is shown in
+**Tools > Configuration**.
+
+In **Tools > Configuration > Backups**, you can back up the active rclone
+configuration, export a copy, or restore a backup of that configuration.
+btClone also creates a backup before making changes, using the file's existing
+protection. An older encrypted backup may require the password in use at the
+time. Restoring a backup returns the remote definitions and credentials to
+their saved state. Check the displayed path and backup date before confirming.
+
+Choose **Tools > Configuration > Encryption** to change how the configuration
+file is protected. Close files on mounted drives and finish any active
+transfers first. btClone must be able to unmount active mounts safely before
+changing protection.
+
+### Uninstall btClone
+
+1. If you want to keep your data and btClone currently starts at login, turn
+   off **Start btClone at Windows login** in **Tools > Preferences > General**.
+2. Check that all uploads have finished. Choose **File > Exit application** and
+   wait for btClone to close.
+3. In Windows, open **Settings > Apps > Installed apps** and uninstall btClone.
+
+By default, uninstalling keeps your user data. Optional complete cleanup also
+removes settings, profiles, private configurations, backups, saved configuration
+passwords, and caches owned by btClone. Any pending writes in those caches are
+lost. External rclone configurations, rclone, WinFsp, and files at your storage
+locations are preserved.
+
+## Accessibility and keyboard controls
+
+btClone uses native Windows menus, lists, and dialogs. Use `Tab` and `Shift+Tab`
+to move between controls. When the tab bar has focus, use `Left Arrow` and
+`Right Arrow` to switch tabs, then press `Tab` to reach the selected tab's
+controls. In lists, press `Enter` to open details for the selected item. You can
+select and copy messages in details dialogs and in **Activity** with the keyboard.
+
+| Key | Action |
+| --- | --- |
+| `Shift+F10` or the Menu key | Opens the same context menu as right-clicking. |
+| `Ctrl+N` / `Ctrl+E` / `F2` | Adds, edits, or renames a remote, respectively. |
+| `Ctrl+M` | Adds a mount. |
+| `F5` or `Ctrl+R` | Checks the current area again, such as mount status. In **Installations**, it searches again. |
+| `Delete` | Removes the selected item after confirmation if the action is available. |
+| `Ctrl+L` / `Ctrl+,` | Opens Activity or Preferences, respectively. |
+| `F1` | Opens help for the current area. |
+| `Alt+F4` / `Ctrl+Q` | Closes the window according to your preferences or exits btClone, respectively. |
+
+## Troubleshooting
+
+### rclone cannot be found
+
+Open **Tools > Installations** and choose **Search again**, or specify the path
+with **Choose rclone.exe**. If you moved or replaced rclone, check the displayed
+version and confirm the correct selection. See **Installation details** in
+**Overview**.
+
+### The configuration is locked, missing, or changed
+
+Open **Tools > Configuration** and compare the displayed path with the location
+of your file. The dialog offers an action for the current state.
+
+- **Save existing password** checks the current password and saves it again if
+  btClone can open the file with it.
+- **Review changed file** lets you check a changed default path or protection
+  mode, for example, and explicitly accept the file. For an ordinary refresh
+  of the remotes, choose **Reload**.
+- **Restore from backup** offers recovery for a missing or damaged file. Check
+  the displayed path and available backups before continuing.
+- **Check interrupted change** opens recovery for an unfinished configuration
+  change. Follow the instructions in the dialog.
+
+### A drive cannot be mounted or unmounted
+
+Check that WinFsp is available, the drive letter is free, and the remote passes
+its test. Run btClone with standard user permissions so the mount is available
+in the same session as File Explorer. If unmounting is blocked, open
+**Mount details**, check the uploads, and close open files. If disk space is
+low, free space outside the affected cache. After an interruption, keep the
+cache for recovery.
+
+### A preview or transfer fails
+
+Select the entry in **Transfers > Run history** and open **Run details** with
+`Enter` or from the **Transfer** menu. Check the reported paths, permissions,
+filters, and deletion limits. If the transfer itself failed, some changes may
+already have been made. Resolve the issue and create a new preview before
+starting the transfer again.
+
+### The main window is hidden
+
+Check the Windows notification area, including the hidden icons if needed.
+Use the btClone icon or the global shortcut. If the shortcut is already in use,
+open btClone again from the Start menu. In the reopened window, choose a
+different combination under **Tools > Preferences > Keyboard shortcuts**.

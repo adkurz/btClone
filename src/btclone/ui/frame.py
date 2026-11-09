@@ -8,6 +8,7 @@ from typing import Literal
 
 import wx
 
+from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.dialogs import show_details
@@ -128,8 +129,13 @@ class MainFrame(wx.Frame):
         help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
         self.actions["help"] = help_item.GetId()
         if getattr(sys, "frozen", False):
-            manual = Path(sys._MEIPASS) / "docs/manual-de.html"
-            manual_item = help_menu.Append(wx.ID_ANY, _("User &manual (German)"))
+            manual_language = (
+                Language.GERMAN
+                if translation.ui_language == Language.GERMAN
+                else Language.ENGLISH
+            )
+            manual = Path(sys._MEIPASS) / f"docs/manual-{manual_language}.html"
+            manual_item = help_menu.Append(wx.ID_ANY, _("User &manual"))
             self.Bind(wx.EVT_MENU, lambda event: self._open_manual(manual), manual_item)
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))

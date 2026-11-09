@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-09 — Add the English user manual
+
+- Translate the German manual using the actual English interface labels.
+- Include both offline manuals in the Windows packages and open the appropriate
+  edition from Help. Generate the contents in each manual's language.
+- Quick checks passed 2,806 general and 46 focused package and native menu
+  cases. The Windows installer built successfully with both manuals in its
+  validated payload.
+
 ## 2026-11-09 — Correct and clarify the German user manual
 
 - Match German menu and dialog labels. Clarify configuration recovery, mount
