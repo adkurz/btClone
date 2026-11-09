@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-09 — Correct first-run instructions in the German user manual
+
+- Describe the automatically opened Installations and Configuration dialogs,
+  including selecting an existing rclone executable and setting up a
+  configuration when none is active.
+- Eight native startup cases and the offline HTML test passed. The quick
+  suite stopped when Windows denied hardlink creation in a Bisync test. That
+  case passed outside the sandbox.
+
 ## 2026-11-09 — Simplify the German user manual
 
 - Focus the installation and removal instructions on Windows Setup. Generate

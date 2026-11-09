@@ -6,6 +6,8 @@ Windows-Explorer öffnen, Dateien zwischen Ordnern übertragen und Übertragunge
 zeitgesteuert ausführen. Gespeicherte Profile halten fest, welche Ordner und
 Einstellungen Sie für wiederkehrende Aufgaben verwenden.
 
+## Inhalt
+
 [TOC]
 
 ## Voraussetzungen
@@ -17,10 +19,7 @@ Einstellungen Sie für wiederkehrende Aufgaben verwenden.
 - WinFsp für Einbindungen im Explorer. Für die Konfigurationsverwaltung und
   Übertragungen genügt rclone.
 
-Richten Sie rclone und bei Bedarf WinFsp separat ein. Die offiziellen
-Anleitungen finden Sie in btClone unter **Hilfe > Rclone-Anleitung** und
-**Hilfe > WinFsp-Anleitung**. Starten Sie btClone mit Ihrem normalen
-Windows-Benutzerkonto.
+Richten Sie rclone und bei Bedarf WinFsp separat ein.
 
 ## Installation
 
@@ -32,18 +31,21 @@ Windows-Benutzerkonto.
 Die Installation gilt für den aktuellen Windows-Benutzer und benötigt keine
 Administratorrechte. Der Standardordner ist
 `%LOCALAPPDATA%\Programs\btClone`. Wählen Sie bei einer Neuinstallation einen
-leeren Ordner. Für ein Update beenden Sie btClone vollständig und verwenden
-anschließend das bestehende Installationsverzeichnis.
+leeren Ordner. Für ein Update beenden Sie btClone vollständig und führen den neuen Installer aus. Dabei ist darauf zu achten, dass dasselbe Installationsverzeichnis verwendet wird.
 
 ## Erster Start
 
-1. Wählen Sie unter **Extras > Installationen** eine gefundene
-   rclone-Installation und übernehmen Sie die Auswahl. Über
-   **rclone.exe auswählen** können Sie direkt zu einer vorhandenen Datei
-   wechseln. Wenn Sie rclone oder WinFsp gerade eingerichtet haben, wählen Sie
-   **Erneut suchen**.
-2. Öffnen Sie **Extras > Konfiguration**, falls der Dialog noch nicht geöffnet
-   ist. Wählen Sie, welche rclone-Konfigurationsdatei btClone verwenden soll.
+1. Wenn Sie rclone noch nicht ausgewählt haben oder die gespeicherte Auswahl
+   nicht mehr verwendbar ist, öffnet btClone automatisch den Dialog
+   **Installationen**. Markieren Sie die gewünschte Installation in der Liste
+   und bestätigen Sie mit **Auswahl verwenden**. Ist Ihre Installation nicht
+   in der Liste, wählen Sie die vorhandene Programmdatei über
+   **rclone.exe auswählen**. Fehlt rclone noch, installieren Sie es separat und
+   wählen Sie anschließend **Erneut suchen**.
+2. Sobald rclone bereit ist und noch keine Konfigurationsdatei in btClone
+   eingerichtet wurde, öffnet sich automatisch der Dialog **Konfiguration**.
+   Wählen Sie **Konfiguration einrichten** und legen Sie fest, welche Datei
+   btClone verwenden soll.
 3. Sobald die Konfiguration bereit ist, zeigt **Verbindungen** die vorhandenen
    Einträge an. Sie können dort einen Eintrag testen oder eine neue Verbindung
    hinzufügen.
@@ -52,7 +54,7 @@ anschließend das bestehende Installationsverzeichnis.
 
 | Auswahl | Verwendung |
 | --- | --- |
-| **rclone-Standarddatei verwenden** | rclone ermittelt den Speicherort seiner Standarddatei. |
+| **rclone-Standarddatei verwenden** | rclone ermittelt den Speicherort seiner Standarddatei. Fehlt die Datei, können Sie sie dort nach Rückfrage erstellen. |
 | **Vorhandene Datei auswählen** | Sie geben den Speicherort einer bestehenden Datei vor. |
 | **Neue Datei erstellen** | Sie richten eine neue Konfiguration ein und wählen ihren Schutz. |
 | **Datei als private Kopie importieren** | btClone verwendet eine separate Kopie. Spätere Änderungen an der Kopie betreffen die ursprüngliche Datei nicht. |
