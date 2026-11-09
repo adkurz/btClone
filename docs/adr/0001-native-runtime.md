@@ -64,8 +64,17 @@ without initializing it at application startup. Explicitly exclude the upstream
 hook's null/chained/non-Windows alternatives. Use fresh output roots and
 isolated smoke state; retain failed builds with `build.incomplete`. The runtime
 ZIP is allowed only at `_internal/base_library.zip`; external dependencies,
-settings/configs and test payloads remain forbidden. No compiler installation or
-Onefile extraction is required. Verify the packaged credential helper separately.
+settings/configs and test payloads remain forbidden. PyInstaller uses its
+prebuilt bootloader. Verify the packaged credential helper separately.
+
+Wrap the checked onedir payload in an Inno Setup 7 executable by default. The
+installer follows the former btText per-user setup at commit `8b704e9`, with
+English and German wizard resources and shortcuts. Packaged GUI instances
+hold a session-local mutex for their process lifetime. Setup and Uninstall
+check it so the user can finish the normal Exit workflow before files change.
+The build uses an existing ISCC and stages the compiled installer on the
+output volume before replacement. The portable ZIP remains opt-in.
+See [Inno Setup AppMutex](https://jrsoftware.org/ishelp/topic_setup_appmutex.htm).
 
 PyInstaller's Windows bootloader uses `SetDllDirectoryW`, which children inherit.
 Before workers start, register bundled DLL lookup through `AddDllDirectory` for

@@ -2,9 +2,11 @@
 
 import argparse
 import os
+import sys
 import threading
 from pathlib import Path
 
+import win32event
 import wx
 
 from btclone.application.configurations import ConfigBindingService
@@ -74,7 +76,7 @@ def main() -> int:
     translation = Translation(Language.SYSTEM)
     app = None
     try:
-        prepare_external_program_runtime()
+        _prepare_interactive_runtime()
         directory = resolve_state_directory(args.state_dir or state_directory())
         instance = SingleInstance(directory)
         if not instance.primary:
@@ -158,6 +160,14 @@ def main() -> int:
         if logger:
             for handler in logger.handlers:
                 handler.close()
+
+
+def _prepare_interactive_runtime() -> None:
+    if getattr(sys, "frozen", False):
+        # Inno Setup checks for presence. Windows releases the handle at
+        # process exit, after the manager has finished shutting down.
+        win32event.CreateMutex(None, False, r"Local\btClone.Setup.Application").Detach()
+    prepare_external_program_runtime()
 
 
 def _dispatch_helper(args: argparse.Namespace) -> int | None:

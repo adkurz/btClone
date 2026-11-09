@@ -214,12 +214,12 @@ On 2026-10-21 the user removed support export from the product scope. Its ZIP
 writer and the technical report appended to desktop guidance are removed;
 Activity, installation details and localized recovery guidance remain available.
 
-The portable build keeps the existing locked onedir/helper/catalog policy,
-ships bilingual recovery instructions and verifies every ZIP member after
-compression against an in-memory hash inventory. Ship the license notices and
-keep the build manifest and build-environment SBOM with local evidence.
-Exclude external rclone/WinFsp and user data. Integrity hashes are not publisher
-signatures.
+The Inno Setup executable and optional ZIP share the locked onedir/helper/catalog
+policy and license notices. Setup provides Start menu and optional desktop
+shortcuts. The app continues to own its per-user login registration and user
+data. Verify every optional ZIP member after compression against an in-memory
+hash inventory. Keep the build manifest and build-environment SBOM with local
+evidence. Integrity hashes are not publisher signatures.
 Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for package
 verification. Portable deployment does not migrate Windows credentials.
 

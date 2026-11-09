@@ -83,25 +83,31 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 | Testing | `pytest`, `pytest-cov`, `hypothesis` for parsers/validation, isolated rclone integration tests |
 | Quality | Ruff (lint/format), mypy (type checking), Bandit and dependency audits, pre-commit and manually invoked local checks |
 | i18n | English source strings, complete German catalogs, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting |
-| Packaging | Portable Windows x64 ZIP containing the PyInstaller onedir layout; neither rclone nor WinFsp is included |
+| Packaging | Per-user Inno Setup 7 installer for Windows x64 with the PyInstaller onedir layout, plus an opt-in portable ZIP |
 
 **Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime verification. Subsequent dependency updates require explicit lockfile changes and the same regression and accessibility checks, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
-**No bundling means no `rclone.exe` or rclone archive in the source distribution, wheel, PyInstaller output, or portable ZIP.** btClone never downloads or installs these dependencies. Test infrastructure may install approved rclone versions in its own tool cache, which must never enter release artifacts.
+**No bundling means no rclone or WinFsp payload in the source distribution, wheel, PyInstaller output, setup executable or portable ZIP.** btClone never downloads or installs these dependencies. Test infrastructure may install approved rclone versions in its own tool cache, which must never enter release artifacts.
 
 **Packaging mode:** explicitly use PyInstaller `--onedir`, never `--onefile`.
 Use `target/package-<id>` for isolated build work and evidence. Deliver the
-verified ZIP directly in `dist` by default, atomically replacing any ZIP with
-the same versioned filename, and remove the staging application directory
-after successful packaging.
+Inno Setup executable directly in `dist` by default. Build the portable ZIP
+only with `--portable-only`. Atomically replace any artifact with the same
+versioned filename and remove the staging application directory after successful
+packaging. The English/German installer runs per user without requesting
+elevation. It updates the existing installation in place after safe Exit,
+provides a Start menu shortcut and an optional desktop shortcut, and removes
+its installed files and shortcuts through Windows Installed apps. User data,
+credentials and external dependencies are outside the installer's ownership.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
-its hooks in `uv.lock`; use its prebuilt Windows x64 bootloader without compiler
-downloads, UPX or elevation. Build into a fresh destination, preserve failed
-artifacts, and verify runtime resources, external-payload exclusion and actual
-English/German launches before reporting success. A missing resource, failed
-build or smoke run blocks delivery. Also verify the real packaged no-GUI password helper and Windows credential backend.
+its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
+or elevation. Build into a fresh destination and preserve failed artifacts.
+Verify runtime resources, external-payload exclusion, English startup and German
+catalog recovery. A missing resource, failed build or requested smoke failure
+blocks delivery. Also verify the real packaged no-GUI password helper and Windows
+credential backend.
 
 Discovery order and behavior:
 
@@ -344,7 +350,7 @@ The app must remain useful with high contrast, dark/light themes, and without in
 9. Any verification/conflict/warning dialog offers clear, default-safe actions; destructive actions are never the default button.
 10. No controls that function only on hover, drag-and-drop, color, pointer gestures, or invisible toolbars.
 11. Preserve text size under Windows display scaling and make dialogs resizable if content is substantial; no clipped labels.
-12. The portable app's first-run experience and dependency detection and selection flows must meet the same keyboard and screen-reader requirements.
+12. The native setup wizard and first-run dependency detection and selection flows must meet the same keyboard and screen-reader requirements.
 
 ## 6. Secure configuration and Windows Credential Manager design
 
@@ -727,7 +733,7 @@ Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 - All protection-mode/conversion/Windows-Credential-Manager/`keyring`/password-helper behavior requires negative-path tests: backend/storage/deletion failures, classification ambiguity, interrupted changes, no-credential plaintext operation, and recovery without silent protection changes.
 - No unhandled exceptions during the main mount lifecycle.
 - Document and deliberately triage medium/low risk issues; never mislabel a known data-loss bug as a minor defect.
-- Development, verification and builds are performed locally through manually invoked documented commands; no hosted automation is required. Local Windows x64 build evidence includes the build manifest, SBOM, ZIP checksum, exact Python dependency versions, the external-dependency test versions and actual smoke-test results. Record the external rclone/WinFsp versions used in tests, **not a bundled rclone hash**. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
+- Development, verification and builds are performed locally through manually invoked documented commands. Local Windows x64 build evidence includes the build manifest, SBOM, artifact checksum, exact Python dependency versions, the Inno Setup compiler version when used, the external-dependency test versions and actual smoke-test results. Assert that application artifacts contain neither rclone nor WinFsp binaries/archives/installers.
 - All newly shipped application-owned strings have reviewed German translations, valid placeholders/plurals, and passing catalog/build checks. A deliberately untranslated upstream metadata fallback is documented separately and must not conceal untranslated application UI.
 - Never relabel a skipped environment-dependent integration test as passed. A test with a missing prerequisite verifies the correct blocked state; it does not prove the corresponding success path.
 
@@ -919,14 +925,14 @@ pattern. Save through native Preferences, retain the previous binding across
 conflicts or failed saves, report unavailable registration, and preserve modal,
 shutdown, tray and pending-write safety.
 
-**Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the portable packaged build.
+**Working outcome:** a complete native English/German remote/mount manager operates at login, from the main window or tray, and from the installed or portable build.
 
 **Requirements**
 
 - Per-user login startup and selective automount use the persisted source choice and config UUID. Resolve default bindings through rclone in the actual login environment; revalidate explicit/private paths. Changed/missing sources must not auto-switch or recreate a file; offer explicit pinning for shell-only location settings. In both config protection modes: plaintext uses no unlock prompt, helper, or credential-store prerequisite; encrypted uses the verified keyring/helper path. Integrate existing single-instance activation with hidden/tray state, keyboard-accessible tray/menu parity, close-to-tray preference, explicit Exit/restoration, and no focus stealing.
 - Hiding the window keeps the same application's supervisor running. Explicit Exit gracefully stops its owned mounts or lets the user cancel; do not promise mounts survive full app exit unless a separate supervised service architecture is deliberately designed and tested.
 - Consolidated real Activity/log viewer, settings, mode-aware recovery guidance, dependency/version/compatibility details, and cache/remote-change limitations. Diagnostics exclude unredacted configs/backups **in either mode**, credentials, RC auth material, and private file content. Show config protection as nonsecret metadata, never dump the file to prove it.
-- PyInstaller onedir portable packaging, migration/recovery validation, local build evidence, license notices, and clean-machine setup preparation. Include the helper, pinned `keyring` Windows backend/bindings, and compiled German catalog; exclude external rclone/WinFsp payloads. Portable refers to deployment, not Windows credential portability. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
+- PyInstaller onedir packaging for the per-user Inno Setup installer and optional ZIP, migration/recovery validation, local build evidence and license notices. Include the helper, pinned `keyring` Windows backend/bindings and compiled German catalog. Keep rclone and WinFsp external. Encrypted config recovery on another computer/user requires its password and local registration; an unencrypted config needs no unlock credential, though backend keys/paths may require adjustment. A runtime credential-store failure must not prevent normal plaintext use.
 - Automated package regression checks, accessible dependency selection, and documented known limitations and rollback/recovery guidance.
 
 **Verification:** missing and available dependency states, rechecking after dependency changes, file-picker cancellation, **direct reuse of discovered/manually selected plaintext and encrypted configs plus optional private setup/import**, changed-default startup recovery, real remote/crypt management, drive/folder mounts, both-mode login automount, second-instance activation, keyboard tray restoration, pending-write shutdown, backup/restore/protection changes, and safe language switching. Include normal plaintext startup/automount with the credential store unavailable.
@@ -1070,8 +1076,8 @@ Keep the total unknown when the backend cannot report it.
   fresh reviews and occurrence-owned deferred automatic previews retain their
   guards. Dismissal preserves readable preview/history data and never starts a job.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
-- Portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references, and existing entries; they do not force a private copy or redirect an old private configuration to a new default. Retain passwords still needed by configs/backups; any credential removal is explicit, recovery-aware, and limited to exact application-owned entries.
-- Generate the portable onedir ZIP with a build manifest, ZIP checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
+- Setup and portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references and existing entries. Retain passwords still needed by configs/backups. Limit credential removal to explicit, recovery-aware removal of exact application-owned entries.
+- Generate the Inno Setup executable or optional portable ZIP with a build manifest, artifact checksum, SBOM and license notices. Follow [Testing](TESTING.md) for source and package checks.
 
 **Verification:** schedules in both protection modes survive restart without duplicate destructive runs, use the current validated mode after conversion, and distinguish plaintext readiness from encrypted missing-credential failures. Test missed triggers/timezones, outages/pending writes, ownership protections and missing/invalid/changed-dependency recovery.
 
@@ -1101,7 +1107,7 @@ Keep the total unknown when the backend cannot report it.
 | Tray | Optional convenience, never the only way to perform an action |
 | Offline files | Not claimed for VFS cache; real offline sync needs new design |
 | Explorer dynamic menu | Possible native Rust DLL + IPC; not Python in Explorer |
-| Portable distribution | Standalone ZIP excludes rclone and WinFsp |
+| Windows distribution | Per-user Inno Setup executable by default, with an optional standalone ZIP. Both exclude rclone and WinFsp. |
 | Missing rclone | Offer detected-executable selection, Choose rclone.exe, Search again, official instructions or Close |
 | Missing WinFsp | Report missing runtime and external-setup guidance; recheck; only mounting is blocked |
 | Localization | Babel catalogs and Python gettext; English source plus German translation |

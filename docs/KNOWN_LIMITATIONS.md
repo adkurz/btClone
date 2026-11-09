@@ -166,7 +166,7 @@ See [Testing](TESTING.md) for local verification procedures and the
   appear as proposed deletions. Preview details do not remove independent-writer
   races or cover every live cloud-account workflow.
 
-## Dependencies and portable deployment
+## Dependencies and Windows deployment
 
 - Dependencies are installed and maintained externally. btClone detects,
   validates, selects and rechecks them; it performs no download, installation,
@@ -176,8 +176,9 @@ See [Testing](TESTING.md) for local verification procedures and the
   Build into a new destination. `build.incomplete` blocks delivery. The local
   build-environment SBOM can include development-only tools. Builds are unsigned;
   inventory hashes are not signatures.
-- Upgrade into a new directory while preserving state/config/cache and retained
-  credential generations. Moving a deployment requires explicit login
-  re-registration. Windows can delay/disable startup. Hiding keeps supervision
-  running; full Exit does not leave owned mounts running. Portable deployment
-  does not transfer Windows credentials.
+- The per-user setup updates the registered installation directory after full
+  application Exit. Uninstall preserves application data and credentials. Turn
+  off login startup in btClone before uninstalling to remove that registration.
+- Upgrade a portable deployment in a new directory. Moving a deployment
+  requires explicit login re-registration. Windows can delay or disable startup.
+  Portable deployment does not transfer Windows credentials.

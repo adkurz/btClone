@@ -195,8 +195,10 @@ from product scope on 2026-10-27; see ADR 0002. Only detection, rechecking and
 explicit existing-executable selection remain. Existing binaries, journals and
 staging are preserved; installation work is never resumed.
 
-Portable upgrade uses a new folder and existing state/config/cache locations,
-preserving stable identities. Only preferences migrate: an original recovery backup
+Setup upgrades update the existing installation after the user fully exits
+btClone. Uninstall removes the installed files and shortcuts. Portable upgrade
+uses a new folder. Both use existing state/config/cache locations and preserve
+stable identities. Only preferences migrate: an original recovery backup
 precedes additive v1–v4 to v5 notification schema changes. Config/remote/mount/
 transfer stores are not rewritten. Re-register login explicitly after moving the
 portable executable. Never overlay a running package or restore stale databases

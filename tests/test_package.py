@@ -204,7 +204,9 @@ def test_failed_build_keeps_marker_and_cannot_be_checked_as_complete(
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
     )
-    monkeypatch.setattr(sys, "argv", ["package.py", "--output-dir", str(output)])
+    monkeypatch.setattr(
+        sys, "argv", ["package.py", "--portable-only", "--output-dir", str(output)]
+    )
 
     def fail(*args, **kwargs):
         raise subprocess.CalledProcessError(1, args[0])
@@ -288,10 +290,11 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
     assert not any("dependency_sources.json" in item for item in command)
 
 
-@pytest.mark.parametrize("archive_fails", [False, True])
-@pytest.mark.parametrize("existing_archive", [False, True])
-def test_build_publishes_only_the_versioned_zip_after_verification(
-    packager, artifact, tmp_path, monkeypatch, archive_fails, existing_archive
+@pytest.mark.parametrize("build_fails", [False, True])
+@pytest.mark.parametrize("existing_package", [False, True])
+@pytest.mark.parametrize("portable", [False, True])
+def test_build_publishes_only_the_selected_package_after_verification(
+    packager, artifact, tmp_path, monkeypatch, build_fails, existing_package, portable
 ):
     from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 
@@ -305,13 +308,25 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
     for name in ("PORTABLE_README.txt", "SCHEDULING.md"):
         (root / "docs" / name).write_text("Preserve documentation", encoding="utf-8")
     output = root / "dist"
-    archive = output / "btClone-2.3.4rc2-windows-x64.zip"
+    package = output / (
+        "btClone-2.3.4rc2-windows-x64.zip"
+        if portable
+        else "btClone-2.3.4rc2-setup-windows-x64.exe"
+    )
     previous = b"previous package"
-    if existing_archive:
+    if existing_package:
         output.mkdir()
-        archive.write_bytes(previous)
+        package.write_bytes(previous)
     monkeypatch.setattr(packager, "ROOT", root)
-    monkeypatch.setattr(sys, "argv", ["package.py"])
+    compiler = tmp_path / "Compiler with spaces ä" / "ISCC.exe"
+    if portable:
+        monkeypatch.setattr(sys, "argv", ["package.py", "--portable-only"])
+    else:
+        compiler.parent.mkdir()
+        compiler.touch()
+        monkeypatch.setattr(
+            sys, "argv", ["package.py", "--inno-compiler", str(compiler)]
+        )
     # Installed distribution metadata deliberately disagrees with the source.
     monkeypatch.setattr(packager.importlib.metadata, "version", lambda name: "0.0.1")
     monkeypatch.setattr(packager.importlib.metadata, "distributions", lambda: ())
@@ -342,45 +357,75 @@ def test_build_publishes_only_the_versioned_zip_after_verification(
             )
         elif Path(command[0]).name == "cyclonedx-py.exe":
             Path(command[-1]).write_text("{}", encoding="utf-8")
+        elif command[0] == str(compiler):
+            assert not portable
+            if command[1] == "--version":
+                return subprocess.CompletedProcess(command, 0, stdout=b"7.1.1\r\n")
+            assert command[-1] == str(root / "installer/btClone.iss")
+            assert "--define=MyAppVersion=2.3.4rc2" in command
+            assert "--define=MyWindowsVersion=2.3.4" in command
+            source = next(
+                arg for arg in command if arg.startswith("--define=MySourceDir=")
+            )
+            assert (Path(source.split("=", 2)[2]) / "btClone.exe").is_file()
+            stage = next(arg for arg in command if arg.startswith("--output-dir="))
+            staging = Path(stage.split("=", 1)[1])
+            assert staging.parent == output
+            (staging / package.name).write_bytes(b"compiled setup")
+            if build_fails:
+                raise subprocess.CalledProcessError(2, command)
 
     monkeypatch.setattr(packager.subprocess, "run", run)
-    if archive_fails:
+    if portable and build_fails:
 
         def fail_after_writing_archive(directory, path, *, expected):
             path.write_bytes(b"incomplete ZIP")
             raise ValueError("Portable ZIP hash mismatch")
 
         monkeypatch.setattr(packager, "create_portable", fail_after_writing_archive)
-        with pytest.raises(ValueError, match="ZIP hash mismatch"):
+    if build_fails:
+        with pytest.raises(ValueError if portable else subprocess.CalledProcessError):
             packager.main()
         (work,) = (root / "target").glob("package-*")
         assert (work / "btClone" / "btClone.exe").is_file()
         assert (work / "build.incomplete").is_file()
-        if existing_archive:
-            assert list(output.iterdir()) == [archive]
-            assert archive.read_bytes() == previous
+        if existing_package:
+            assert list(output.iterdir()) == [package]
+            assert package.read_bytes() == previous
         else:
             assert not list(output.iterdir())
         return
 
     assert packager.main() == 0
     assert observed == ["2.3.4rc2", "2.3.4rc2"]
-    assert list(output.iterdir()) == [archive]
-    with zipfile.ZipFile(archive) as contents:
-        assert contents.read("btClone/PORTABLE_README.txt") == b"Preserve documentation"
-        assert {
-            "release-manifest.json",
-            "build-manifest.json",
-            "build-environment-sbom.json",
-        }.isdisjoint(Path(name).name for name in contents.namelist())
+    assert list(output.iterdir()) == [package]
+    if portable:
+        with zipfile.ZipFile(package) as contents:
+            assert (
+                contents.read("btClone/PORTABLE_README.txt")
+                == b"Preserve documentation"
+            )
+            assert {
+                "release-manifest.json",
+                "build-manifest.json",
+                "build-environment-sbom.json",
+            }.isdisjoint(Path(name).name for name in contents.namelist())
+    else:
+        assert package.read_bytes() == b"compiled setup"
     (work,) = (root / "target").glob("package-*")
     build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
     assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
     assert build["release_target"] == "2.3"
+    assert build["installer_compiler"] == (
+        None
+        if portable
+        else {"name": "Inno Setup", "path": str(compiler), "version": "7.1.1"}
+    )
     assert not (work / "btClone").exists()
     assert not (work / "build.incomplete").exists()
     evidence = json.loads((work / "package-evidence.json").read_text(encoding="utf-8"))
-    assert evidence["portable_zip"] == str(archive)
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    assert evidence["portable_zip_sha256"] == digest
+    kind = "portable_zip" if portable else "installer"
+    assert evidence[kind] == str(package)
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    assert evidence[f"{kind}_sha256"] == digest

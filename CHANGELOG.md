@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-09 — Build a per-user Windows installer
+
+- Build a Windows x64 Inno Setup 7 executable by default using the former btText
+  installer as the basis. Keep the portable ZIP available through `--portable-only`.
+- Install the checked PyInstaller payload with English and German setup screens,
+  a Start menu shortcut and an optional desktop shortcut. Update in place after
+  full application Exit. Uninstall preserves user data and external dependencies.
+- Check compilation, install, upgrade and uninstall with disposable payloads,
+  including the running-application guard and preservation of unrelated files.
+- Quick checks passed 2,797 general and five focused tests. The full package
+  smoke passed with Inno Setup 7.1.1. An isolated installation with the final
+  payload matched all 2,009 application files and passed English startup,
+  running-application guards and uninstall with state preservation.
+
 ## 2026-11-09 — Complete focus and cleanup verification
 
 - The locked full check ran all 4,154 cases. Seven cases failed against stale

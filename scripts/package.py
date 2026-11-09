@@ -1,4 +1,4 @@
-"""Build and verify a portable Windows ZIP before replacing any previous build."""
+"""Build the Windows setup or an opt-in portable ZIP from PyInstaller onedir."""
 
 import argparse
 import hashlib
@@ -17,6 +17,8 @@ from pathlib import Path, PurePosixPath
 from portable import create as create_portable
 from portable import inventory
 from versioning import project_version, write_windows_version
+
+from installer import compile_setup, compiler_version, find_compiler
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -216,6 +218,12 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--check-only", type=Path)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
+    parser.add_argument(
+        "--portable-only", action="store_true", help="Build the ZIP instead of setup"
+    )
+    parser.add_argument(
+        "--inno-compiler", type=Path, help="Absolute path to Inno Setup 7 ISCC.exe"
+    )
     args = parser.parse_args()
     if args.check_only:
         if (args.check_only.parent / "build.incomplete").exists():
@@ -226,11 +234,25 @@ def main() -> int:
         raise ValueError("Packaging requires Windows x64")
     version = project_version(ROOT)
     release_target = f"{version.major}.{version.minor}"
+    compiler = None if args.portable_only else find_compiler(args.inno_compiler)
+    compiler_info = (
+        {
+            "name": "Inno Setup",
+            "path": str(compiler),
+            "version": compiler_version(compiler),
+        }
+        if compiler is not None
+        else None
+    )
     output = args.output_dir.absolute()
     prepare_output(output)
-    destination = output / f"btClone-{version}-windows-x64.zip"
+    destination = output / (
+        f"btClone-{version}-windows-x64.zip"
+        if args.portable_only
+        else f"btClone-{version}-setup-windows-x64.exe"
+    )
     if destination.is_symlink() or destination.is_junction():
-        raise ValueError(f"Linked portable ZIP destination: {destination}")
+        raise ValueError(f"Linked package destination: {destination}")
     target = ROOT / "target"
     prepare_output(target)
     work = target / f"package-{uuid.uuid4().hex}"
@@ -262,6 +284,7 @@ def main() -> int:
         "python": sys.version,
         "lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest(),
         "external_dependencies_bundled": False,
+        "installer_compiler": compiler_info,
         "build_environment": {
             distribution.metadata["Name"]: distribution.version
             for distribution in importlib.metadata.distributions()
@@ -311,7 +334,7 @@ def main() -> int:
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
     evidence = check_artifact(directory, resources=resources)
-    expected = inventory(directory)
+    expected = inventory(directory) if args.portable_only else None
     evidence["smoke_runs"] = 0
     evidence["catalog_recovery_smoke_runs"] = 0
     if args.smoke:
@@ -358,21 +381,27 @@ def main() -> int:
 
         evidence["schedule_smoke_evidence"] = str(verify_schedules(directory))
     evidence_path = work / "package-evidence.json"
-    # Stage on the destination volume so the old ZIP stays intact until the
+    # Stage on the destination volume so the previous build stays intact until the
     # verified replacement is ready to publish atomically.
     with tempfile.TemporaryDirectory(prefix=".package-", dir=output) as staging:
-        archive = create_portable(
-            directory, Path(staging) / destination.name, expected=expected
-        )
-        with archive.open("rb") as stream:
-            evidence["portable_zip_sha256"] = hashlib.file_digest(
+        staged = Path(staging) / destination.name
+        if compiler is None:
+            artifact = create_portable(directory, staged, expected=expected)
+            kind = "portable_zip"
+        else:
+            artifact = compile_setup(
+                compiler, ROOT / "installer/btClone.iss", directory, staged, version
+            )
+            kind = "installer"
+        with artifact.open("rb") as stream:
+            evidence[f"{kind}_sha256"] = hashlib.file_digest(
                 stream, "sha256"
             ).hexdigest()
-        evidence["portable_zip"] = str(destination)
+        evidence[kind] = str(destination)
         evidence_path.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
         if directory.resolve() != directory or not directory.is_relative_to(target):
             raise ValueError(f"Unexpected build cleanup path: {directory}")
-        archive.replace(destination)
+        artifact.replace(destination)
     shutil.rmtree(directory)
     marker.unlink()
     print(destination)

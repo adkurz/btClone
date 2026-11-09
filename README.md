@@ -61,12 +61,12 @@ their backups contain sensitive data.
 
 ## Installation and use
 
-The portable Windows build is delivered as
-`btClone-<version>-windows-x64.zip`. It includes the Python runtime, so Python
-does not need to be installed separately.
+Run `btClone-<version>-setup-windows-x64.exe` to install btClone for the
+current Windows user. The default folder is `%LOCALAPPDATA%\Programs\btClone`.
+The English and German setup includes a Start menu shortcut and offers an
+optional desktop shortcut. The package includes the Python runtime.
 
-1. Extract the entire ZIP to a local folder. Keep `btClone.exe` and `_internal`
-   together, and run `btClone.exe` without administrator privileges.
+1. Start **btClone** from the Start menu.
 2. Open **Tools > Installations** and select a detected rclone installation or
    browse for an existing `rclone.exe`. Install and maintain rclone and WinFsp
    outside btClone; neither is included in the application. Official dependency
@@ -87,9 +87,15 @@ can perform the saved profile's overwrites, moves and deletions. Exiting stops
 scheduling and requests safe shutdown of mounts; pending writes can block
 ordinary shutdown.
 
-Portable deployment keeps application files together, while settings and profiles
-remain in the current user's Windows application-data folders. Credentials stay
-in Windows Credential Manager on that computer. See the
+Before updating or uninstalling, use **File > Exit application** and wait for
+btClone to close. Install updates into the existing installation folder. To
+remove btClone, use **Settings > Apps > Installed apps**. If you enabled Windows
+login startup in btClone, turn it off in Preferences before uninstalling.
+Settings, profiles, configurations, caches and stored credentials are kept
+for future use.
+
+An optional portable ZIP is available for local builds. Extract the whole archive
+and keep `btClone.exe` and `_internal` together. See the
 [portable deployment guide](docs/PORTABLE_README.txt) for storage and upgrade details.
 
 ## Requirements
@@ -141,7 +147,8 @@ Bandit. Add `--tests <file-or-node-id> ...` for affected integration or native
 workflows. Quick checks omit coverage, the dependency audit and packaging.
 See [Testing](docs/TESTING.md) for prerequisites, test selection and evidence.
 
-Run the full checks and create a portable build with smoke verification:
+Install [Inno Setup 7](https://jrsoftware.org/isdl.php) as a build tool, then run
+the full checks and build the installer with smoke verification.
 
 ```powershell
 uv run --locked python scripts/check.py
@@ -149,9 +156,11 @@ uv run --locked python scripts/package.py --smoke
 ```
 
 Packaging uses PyInstaller in onedir mode and writes
-`dist/btClone-<version>-windows-x64.zip` by default. A successful build replaces
-an existing ZIP with the same versioned filename; use `--output-dir` to keep
-builds separately. Build evidence remains under `target/package-<id>/`.
+`dist/btClone-<version>-setup-windows-x64.exe` by default. Use `--inno-compiler`
+with an absolute path if `ISCC.exe` is outside the standard folders and `PATH`.
+Use `--portable-only` to build the ZIP. A successful build replaces an existing
+artifact with the same filename. Use `--output-dir` to keep builds separately.
+Build evidence remains under `target/package-<id>/`.
 The package is unsigned and excludes rclone and WinFsp.
 
 ## Documentation

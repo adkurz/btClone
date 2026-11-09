@@ -330,23 +330,25 @@ Documentation-only changes do not require new runtime translations or prose test
 
 ## Real integration and packaging
 
-Build and smoke-test the portable ZIP with the following command.
+With [Inno Setup 7](https://jrsoftware.org/isdl.php) installed, build the setup
+executable and smoke-test its PyInstaller payload with the following command.
 
 ```powershell
 uv run --locked python scripts/package.py --smoke
+# Optional portable ZIP without Inno Setup:
+uv run --locked python scripts/package.py --portable-only --smoke
 # Optional source/wheel delivery, after compiling catalogs:
 uv build --no-sources
 
 git diff --check
 ```
 
-The only deliverable is `dist/btClone-<version>-windows-x64.zip`.
-To recheck it, extract it into a fresh directory and pass the extracted
-`btClone` directory to `scripts/package.py --check-only`. Keep the entire
-application directory, including `_internal`, together.
-The structure check covers required runtime resources, notices and forbidden
-payloads. During assembly the package builder verifies the complete ZIP
-inventory and every member's SHA-256 against an in-memory payload inventory.
+The default deliverable is `dist/btClone-<version>-setup-windows-x64.exe`.
+Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To recheck
+the installed or extracted application, pass the application directory to
+`scripts/package.py --check-only`. The structure check covers required runtime
+resources, notices and forbidden payloads. The optional ZIP also gets a full
+inventory and per-member SHA-256 check against the onedir payload.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
@@ -356,18 +358,25 @@ restart. It does not depend on the history field's wording.
 No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.md)
 and [portable usage](PORTABLE_README.txt).
 
-The verified ZIP atomically replaces any existing ZIP with the same versioned
-filename. Use `--output-dir` to keep builds of the same version separately.
+The new artifact atomically replaces any existing artifact with the same
+versioned filename. Use `--output-dir` to keep builds of the same version separately.
 Assembly and smoke state stay under
 `target/package-<id>`, along with the build manifest and build-environment SBOM.
 The script removes the assembled application directory
-after publishing the verified ZIP. Failed builds retain their work and
+after placing the artifact in the output directory. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of
-`package-evidence.json`, which records the ZIP path and SHA-256. Compare the
-original archive with that checksum to verify its bytes after delivery.
+`package-evidence.json`, which records the artifact path and SHA-256. Compare the
+setup executable or ZIP with that checksum to verify its bytes after delivery.
 A structure-only `--check-only` pass does not replace the smoke workflows.
 Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.
+
+`tests/test_installer_integration.py` exercises the real Inno Setup lifecycle. It
+compiles the production definition with a unique test application ID, installs
+into a disposable directory, checks running-application guards and in-place
+upgrade, then uninstalls and checks that unrelated files remain. It skips when
+Inno Setup 7 is unavailable. Run it as a regular Windows user with
+`uv run --locked python -m pytest tests/test_installer_integration.py -q`.
 
 Retained-write upgrade regressions need an externally obtained reviewed rclone
 **1.75.1 Windows amd64 ZIP**, in addition to the currently installed rclone and
@@ -383,8 +392,9 @@ the affected regressions; wrong bytes fail instead of being accepted.
 
 The obsolete downloader, source manifest, WinFsp MSI fixtures and trust helpers
 have been removed. Old caches/evidence remain untouched; `BTCLONE_REVIEW_DIR`
-is no longer used. Installer/UAC/driver-maintenance procedures are outside current product scope. Current detection, selection and
-real mounts still need evidence.
+is no longer used. Installing, elevating and maintaining external dependencies
+is outside the product scope. See the integration tests for current detection,
+selection and mount workflows.
 
 ## Recording results
 

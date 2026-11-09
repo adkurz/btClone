@@ -40,12 +40,14 @@
 - `package.py --smoke`: PyInstaller onedir, license notices,
   forbidden-payload scan and real English starts.
   German catalog damage/recovery probes remain as resource tests with English fallback.
-  Seals all payload files, verifies a portable candidate ZIP and
-  runs `verify_desktop_package.py` for hidden login, second-instance restoration,
+  Runs `verify_desktop_package.py` for hidden login, second-instance restoration,
   real both-mode mount read/write and native safe Exit on disposable data.
-  Publishes only the ZIP to `dist` by default. Keeps the build manifest,
-  build-environment SBOM and ZIP checksum in the isolated work directory under
-  `target`.
+  Uses Inno Setup 7 to build the per-user setup executable and places it in
+  `dist` by default. Select an existing `ISCC.exe` with `--inno-compiler <absolute-path>`
+  or let the build look in the standard program folders and `PATH`.
+  `--portable-only` builds and checks the portable ZIP without ISCC. The build
+  manifest, build-environment SBOM and artifact checksum stay in the isolated
+  work directory under `target`.
 - `portable.py`: in-memory payload inventory, exclusive ZIP creation and
   SHA-256 validation of every archive member.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
