@@ -233,7 +233,13 @@ class MountController:
 
         def ready(remotes: tuple[Remote, ...]) -> None:
             if not remotes and profile is None:
-                self.owner.error(Issue.CONFIG_MISSING)
+                show_details(
+                    self.owner.frame,
+                    self._("Add mount"),
+                    self._(
+                        "The active configuration has no remotes. Set up a remote on the Remotes tab before adding a mount."
+                    ),
+                )
                 return
             dialog = MountForm(
                 self.owner.frame,

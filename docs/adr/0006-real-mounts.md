@@ -50,6 +50,10 @@ Active/retained profiles, foreground work and shutdown keep their edit guards.
 No configuration mutation, process stop or cache change is needed to edit an
 unrelated stopped profile.
 
+Adding a mount requires a remote from a fresh, verified configuration read.
+When the read succeeds with no remotes, the native dialog directs the user to
+the Remotes tab. The current configuration remains ready for remote creation.
+
 Each mount has one hidden, unelevated foreground rclone process with a Job object
 assigned before its initial thread resumes. Launch retains the verified executable,
 original absolute configuration path, source context and protection-specific helper
