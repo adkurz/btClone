@@ -284,6 +284,10 @@ that reject junction endpoints/descendants independent of traversal support.
 queries, rejection before a child process/durable launch intent, and reservation
 release. The ordinary launch-fault unit harness explicitly models an allowed
 folder session. Neither tests nor production change Windows mitigation settings.
+`test_mount_form_native.py` covers the selectable notice, its keyboard order
+and its visibility for folder and drive targets. `test_mount_empty_config_native.py`
+exercises worker-to-editor policy delivery across configuration sources and
+protection modes.
 `test_real_junction_and_dangling_parent_are_rejected_before_following` uses a real
 junction and forbids following `stat` calls; its security assertion does not
 require Windows to permit the unsafe traversal first.

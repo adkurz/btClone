@@ -8,9 +8,10 @@ import wx
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigState, ConfigView
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.domain.remotes import Remote
+from btclone.infrastructure import mount_targets
 from btclone.infrastructure.mount_activity import MountActivity, MountActivityResult
 from btclone.ui import vfs_diagnostics
 from btclone.ui.config_dialog import confirmation
@@ -253,7 +254,16 @@ class MountController:
     def form(self, profile: MountProfile | None = None) -> None:
         previous_focus = wx.Window.FindFocus()
 
-        def ready(remotes: tuple[Remote, ...]) -> None:
+        def load() -> tuple[tuple[Remote, ...], bool | None]:
+            remotes = self.service.remotes.list()
+            if profile is not None or not remotes:
+                return remotes, False
+            try:
+                return remotes, mount_targets.folder_mounts_blocked()
+            except OperationError:
+                return remotes, None
+
+        def ready(remotes: tuple[Remote, ...], folder_blocked: bool | None) -> None:
             if not remotes and profile is None:
                 show_details(
                     self.owner.frame,
@@ -270,6 +280,7 @@ class MountController:
                 profile,
                 self.owner.frame.remotes.selected(),
                 default_parent=self.owner.service.settings.default_mount_parent,
+                folder_blocked=folder_blocked,
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:
@@ -285,8 +296,8 @@ class MountController:
                     previous_focus.SetFocus()
 
         self.owner.submit(
-            self.service.remotes.list,
-            lambda remotes: wx.CallAfter(ready, remotes),
+            load,
+            lambda result: wx.CallAfter(ready, *result),
             "mount",
         )
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 20:50+0100\n"
+"POT-Creation-Date: 2026-11-10 21:22+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -32,7 +32,7 @@ msgstr ""
 "wurden nicht verändert."
 
 #: main.py:231 ui/config_location.py:90 ui/controller.py:828
-#: ui/mount_form.py:364 ui/mount_form.py:380 ui/transfer_form.py:388
+#: ui/mount_form.py:395 ui/mount_form.py:411 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -1165,7 +1165,7 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
 #: ui/controller.py:619 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:462 ui/mounts_panel.py:96
+#: ui/dependency_text.py:46 ui/mount_controller.py:473 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
 #: ui/transfers_panel.py:239 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1215,7 +1215,7 @@ msgstr "Vorhandene rclone-Programmdatei auswählen"
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:827 ui/mount_form.py:362 ui/mount_form.py:378
+#: ui/controller.py:827 ui/mount_form.py:393 ui/mount_form.py:409
 #: ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1626,7 +1626,7 @@ msgstr "Änderungs&protokoll anzeigen"
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:142 ui/mount_form.py:67
+#: ui/frame.py:142 ui/mount_form.py:68
 msgid "&Remote"
 msgstr "&Verbindung"
 
@@ -2666,11 +2666,11 @@ msgstr ""
 msgid "Mount profile and its cache files were removed."
 msgstr "Das Einbindungsprofil und seine Cache-Dateien wurden entfernt."
 
-#: ui/mount_controller.py:260
+#: ui/mount_controller.py:270
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:262
+#: ui/mount_controller.py:272
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2678,21 +2678,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:303
+#: ui/mount_controller.py:314
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:305
+#: ui/mount_controller.py:316
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:346
+#: ui/mount_controller.py:357
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:348
+#: ui/mount_controller.py:359
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2715,23 +2715,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:380 ui/mounts_panel.py:109
+#: ui/mount_controller.py:391 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:382 ui/mounts_panel.py:111
+#: ui/mount_controller.py:393 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:407
+#: ui/mount_controller.py:418
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:409
+#: ui/mount_controller.py:420
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2750,7 +2750,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:430
+#: ui/mount_controller.py:441
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2758,7 +2758,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:460
+#: ui/mount_controller.py:471
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2767,11 +2767,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:486
+#: ui/mount_controller.py:497
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:488
+#: ui/mount_controller.py:499
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2784,7 +2784,7 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:536
+#: ui/mount_controller.py:547
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2794,23 +2794,23 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:540
+#: ui/mount_controller.py:551
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:548
+#: ui/mount_controller.py:559
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:596
+#: ui/mount_controller.py:607
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:601
+#: ui/mount_controller.py:612
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:616
+#: ui/mount_controller.py:627
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2818,11 +2818,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:622
+#: ui/mount_controller.py:633
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:624
+#: ui/mount_controller.py:635
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2836,7 +2836,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:640
+#: ui/mount_controller.py:651
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2882,87 +2882,107 @@ msgstr ""
 "Es werden nur momentan freie Laufwerksbuchstaben angezeigt. Beim "
 "Einbinden wird die Verfügbarkeit erneut geprüft."
 
-#: ui/mount_form.py:40
+#: ui/mount_form.py:41
 msgid "Mount profile"
 msgstr "Einbindungsprofil"
 
-#: ui/mount_form.py:64 ui/transfer_form.py:72
+#: ui/mount_form.py:65 ui/transfer_form.py:72
 msgid "Profile &name"
 msgstr "Profil&name"
 
-#: ui/mount_form.py:79 ui/transfer_endpoint.py:48
+#: ui/mount_form.py:80 ui/transfer_endpoint.py:48
 msgid "(Remote unavailable)"
 msgstr "(Verbindung nicht verfügbar)"
 
-#: ui/mount_form.py:84
+#: ui/mount_form.py:85
 msgid "Remote &directory (empty for root)"
 msgstr "Verbindungsve&rzeichnis (leer für Stammverzeichnis)"
 
-#: ui/mount_form.py:87
+#: ui/mount_form.py:88
 msgid "Mount &target type"
 msgstr "&Zieltyp der Einbindung"
 
-#: ui/mount_form.py:91
+#: ui/mount_form.py:92
 msgid "Automatic drive letter"
 msgstr "Automatischer Laufwerksbuchstabe"
 
-#: ui/mount_form.py:92
+#: ui/mount_form.py:93
 msgid "Drive letter"
 msgstr "Laufwerksbuchstabe"
 
-#: ui/mount_form.py:93
+#: ui/mount_form.py:94
 msgid "Folder (must not exist)"
 msgstr "Ordner (darf noch nicht vorhanden sein)"
 
-#: ui/mount_form.py:122
+#: ui/mount_form.py:109
+msgid ""
+"Windows RedirectionGuard blocks folder mounts in this session. Choose "
+"Automatic drive letter or a free drive letter."
+msgstr ""
+"Windows RedirectionGuard blockiert Ordnereinbindungen in dieser Sitzung. "
+"Wählen Sie einen automatischen oder einen freien Laufwerksbuchstaben."
+
+#: ui/mount_form.py:113
+msgid ""
+"Windows folder mount support could not be checked. It will be checked "
+"again when mounting."
+msgstr ""
+"Es konnte nicht geprüft werden, ob Windows Ordnereinbindungen zulässt. "
+"Beim Einhängen wird das erneut geprüft."
+
+#: ui/mount_form.py:118
+msgid "Folder mount status"
+msgstr "Status der Ordnereinbindung"
+
+#: ui/mount_form.py:151
 msgid "&Parent folder"
 msgstr "&Übergeordneter Ordner"
 
-#: ui/mount_form.py:130 ui/preferences_dialog.py:67
+#: ui/mount_form.py:159 ui/preferences_dialog.py:67
 msgid "Choose parent &folder..."
 msgstr "Übergeordneten Ordner wäh&len..."
 
-#: ui/mount_form.py:135
+#: ui/mount_form.py:164
 msgid "New f&older name"
 msgstr "Name des neuen &Ordners"
 
-#: ui/mount_form.py:142
+#: ui/mount_form.py:171
 msgid "Mount &mode"
 msgstr "Einbindungs&modus"
 
-#: ui/mount_form.py:143 ui/mounts_panel.py:231
+#: ui/mount_form.py:172 ui/mounts_panel.py:231
 msgid "Fixed disk"
 msgstr "Festplatte"
 
-#: ui/mount_form.py:143 ui/mounts_panel.py:233
+#: ui/mount_form.py:172 ui/mounts_panel.py:233
 msgid "Network drive"
 msgstr "Netzlaufwerk"
 
-#: ui/mount_form.py:146
+#: ui/mount_form.py:175
 msgid "VFS pre&set"
 msgstr "VFS-Vor&einstellung"
 
-#: ui/mount_form.py:150
+#: ui/mount_form.py:179
 msgid "Conservative"
 msgstr "Konservativ"
 
-#: ui/mount_form.py:151
+#: ui/mount_form.py:180
 msgid "General purpose"
 msgstr "Allgemeine Verwendung"
 
-#: ui/mount_form.py:152
+#: ui/mount_form.py:181
 msgid "Read-only"
 msgstr "Schreibgeschützt"
 
-#: ui/mount_form.py:153
+#: ui/mount_form.py:182
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: ui/mount_form.py:158
+#: ui/mount_form.py:187
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr "Automatisch einhängen, wenn &btClone mit Windows startet"
 
-#: ui/mount_form.py:166
+#: ui/mount_form.py:195
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start. Review interrupted mounts separately."
@@ -2971,11 +2991,11 @@ msgstr ""
 "starten nur ausgewählte Profile dieser Konfiguration. Prüfen Sie "
 "unterbrochene Einhängungen gesondert."
 
-#: ui/mount_form.py:173
+#: ui/mount_form.py:202
 msgid "Automatic reco&very"
 msgstr "Automatische &Wiederherstellung"
 
-#: ui/mount_form.py:182
+#: ui/mount_form.py:211
 msgid ""
 "Save automatic recovery for this profile. Each regular mount or confirmed"
 " resume allows up to five recovery attempts with increasing delays. "
@@ -2991,75 +3011,75 @@ msgstr ""
 " geprüft werden. Diese Einstellung hängt Profile beim Programmstart nicht"
 " automatisch ein."
 
-#: ui/mount_form.py:189 ui/transfer_form.py:148
+#: ui/mount_form.py:218 ui/transfer_form.py:148
 msgid "Show advanc&ed settings"
 msgstr "Erweiterte Einstell&ungen anzeigen"
 
-#: ui/mount_form.py:195
+#: ui/mount_form.py:224
 msgid "VFS cac&he mode"
 msgstr "VFS-&Cachemodus"
 
-#: ui/mount_form.py:197 ui/mounts_panel.py:236
+#: ui/mount_form.py:226 ui/mounts_panel.py:236
 msgid "Off"
 msgstr "Aus"
 
-#: ui/mount_form.py:198
+#: ui/mount_form.py:227
 msgid "Minimal"
 msgstr "Minimal"
 
-#: ui/mount_form.py:199
+#: ui/mount_form.py:228
 msgid "Writes only"
 msgstr "Nur beim Schreiben"
 
-#: ui/mount_form.py:200
+#: ui/mount_form.py:229
 msgid "Full"
 msgstr "Vollständig"
 
-#: ui/mount_form.py:206
+#: ui/mount_form.py:235
 msgid "Read-onl&y filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
-#: ui/mount_form.py:210
+#: ui/mount_form.py:239
 msgid "Private cache d&irectory (empty for application default)"
 msgstr "Privates Cac&heverzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:215
+#: ui/mount_form.py:244
 msgid "Cache maximum size (MiB)"
 msgstr "Maximale Cachegröße (MiB)"
 
-#: ui/mount_form.py:216
+#: ui/mount_form.py:245
 msgid "Cache maximum age (seconds)"
 msgstr "Maximales Cachealter (Sekunden)"
 
-#: ui/mount_form.py:217
+#: ui/mount_form.py:246
 msgid "Minimum free disk space (MiB)"
 msgstr "Minimaler freier Speicherplatz (MiB)"
 
-#: ui/mount_form.py:218
+#: ui/mount_form.py:247
 msgid "Cache cleanup interval (seconds)"
 msgstr "Cachebereinigungsintervall (Sekunden)"
 
-#: ui/mount_form.py:219
+#: ui/mount_form.py:248
 msgid "Write-back delay (seconds)"
 msgstr "Verzögerung vor dem Hochladen (Sekunden)"
 
-#: ui/mount_form.py:220
+#: ui/mount_form.py:249
 msgid "Directory cache duration (seconds)"
 msgstr "Verzeichniscachedauer (Sekunden)"
 
-#: ui/mount_form.py:221
+#: ui/mount_form.py:250
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr "Pollingintervall der Verbindung (Sekunden; 0 deaktiviert)"
 
-#: ui/mount_form.py:222
+#: ui/mount_form.py:251
 msgid "Buffer per open file (MiB; maximum 1024)"
 msgstr "Puffer je geöffneter Datei (MiB; maximal 1024)"
 
-#: ui/mount_form.py:223
+#: ui/mount_form.py:252
 msgid "Read ahead (MiB; full cache only)"
 msgstr "Vorauslesen (MiB; nur vollständiger Cache)"
 
-#: ui/mount_form.py:240
+#: ui/mount_form.py:269
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
@@ -3070,30 +3090,30 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:293 ui/preferences_dialog.py:204
+#: ui/mount_form.py:324 ui/preferences_dialog.py:204
 msgid "Choose the existing parent folder"
 msgstr "Vorhandenen übergeordneten Ordner auswählen"
 
-#: ui/mount_form.py:311 ui/preferences_dialog.py:219
+#: ui/mount_form.py:342 ui/preferences_dialog.py:219
 msgid "Enter an absolute parent folder path."
 msgstr "Geben Sie den absoluten Pfad zum übergeordneten Ordner ein."
 
-#: ui/mount_form.py:322
+#: ui/mount_form.py:353
 msgid "Enter a valid name for the new folder."
 msgstr "Geben Sie einen gültigen Namen für den neuen Ordner ein."
 
-#: ui/mount_form.py:360 ui/mount_form.py:376 ui/mount_form.py:394
-#: ui/mount_form.py:455
+#: ui/mount_form.py:391 ui/mount_form.py:407 ui/mount_form.py:425
+#: ui/mount_form.py:486
 msgid "Invalid mount profile"
 msgstr "Ungültiges Einbindungsprofil"
 
-#: ui/mount_form.py:377
+#: ui/mount_form.py:408
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 "Die gespeicherte Verbindung ist nicht verfügbar. Wählen Sie eine "
 "verfügbare Verbindung."
 
-#: ui/mount_form.py:392
+#: ui/mount_form.py:423
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
@@ -3101,21 +3121,21 @@ msgstr ""
 "Wählen Sie einen freien Laufwerksbuchstaben aus. Warten Sie, bis die "
 "Prüfung abgeschlossen ist, oder aktualisieren Sie die Liste."
 
-#: ui/mount_form.py:413
+#: ui/mount_form.py:444
 msgid "Enter a whole number for this setting."
 msgstr "Geben Sie für diese Einstellung eine ganze Zahl ein."
 
-#: ui/mount_form.py:424
+#: ui/mount_form.py:455
 msgid "Review the numeric VFS settings and cache mode."
 msgstr "Prüfen Sie die numerischen VFS-Einstellungen und den Cache-Modus."
 
-#: ui/mount_form.py:431
+#: ui/mount_form.py:462
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 "Geben Sie ein absolutes Cache-Verzeichnis ein oder lassen Sie das Feld "
 "leer."
 
-#: ui/mount_form.py:453
+#: ui/mount_form.py:484
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."
@@ -5445,15 +5465,15 @@ msgstr ""
 "Probelauf und erfordert eine erneute ausdrückliche Prüfung. "
 "Unvollständige Listen können keinen Start freigeben."
 
-#: ui/transfer_review.py:61
+#: ui/transfer_review.py:73
 msgid "Review and start transfer"
 msgstr "Übertragung prüfen und starten"
 
-#: ui/transfer_review.py:102
+#: ui/transfer_review.py:114
 msgid "Transfer while mounts are running"
 msgstr "Übertragung bei laufenden Einbindungen"
 
-#: ui/transfer_review.py:104
+#: ui/transfer_review.py:116
 msgid ""
 "At least one mount is running. Parallel transfers can conflict with open "
 "files or pending mount uploads. Overwrites, moves and deletions can cause"

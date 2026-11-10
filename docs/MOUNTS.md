@@ -1,11 +1,13 @@
 # Mount profiles
 
 Windows RedirectionGuard can block access to folder mountpoints created by
-unelevated programs. When enforcement is active, btClone refuses a folder launch
-before starting rclone and explains the reason. Choose Automatic or a free drive
-letter for a new mount. An interrupted folder mount retains its original target
-and cache and requires a compatible session for recovery. Windows protection is
-never disabled and no mount target is changed automatically.
+unelevated programs. When adding a profile, select a folder target to see
+**Folder mount status** if enforcement is active or the policy could not be read.
+Choose **Automatic drive letter** or a free drive letter if folders are blocked.
+btClone checks the policy again before a folder launch. An interrupted folder
+mount retains its original target and cache and requires a compatible session
+for recovery. Windows protection is never disabled and no mount target is changed
+automatically.
 
 The profile editor shows **Mount automatically when btClone starts with Windows**
 and **Automatic recovery** above **Show advanced settings**.

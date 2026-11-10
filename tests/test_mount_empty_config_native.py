@@ -14,6 +14,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Language
+from btclone.infrastructure import mount_targets
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -59,9 +60,20 @@ def test_mount_creation_before_and_after_first_remote(
         "btclone.ui.controller.show_error", lambda *args: errors.append(args)
     )
     prompts, forms = [], []
+    policy_checks = []
+
+    def folder_mounts_blocked():
+        policy_checks.append(wx.IsMainThread())
+        return True
+
+    monkeypatch.setattr(mount_targets, "folder_mounts_blocked", folder_mounts_blocked)
 
     def modal(dialog):
         if isinstance(dialog, MountForm):
+            dialog.target_type.SetSelection(2)
+            dialog.target_changed()
+            assert dialog.folder_policy_notice is not None
+            assert dialog.folder_policy_notice.IsShown()
             forms.append(
                 (dialog.remote.GetCount(), dialog.fields["parent_folder"].GetValue())
             )
@@ -108,7 +120,7 @@ def test_mount_creation_before_and_after_first_remote(
         frame.mounts.table.SetFocus()
         request_mount()
         pump(app, lambda: bool(prompts or errors))
-        assert not errors and not forms
+        assert not errors and not forms and not policy_checks
         assert prompts == [[False]]
         assert owner.configuration.current == created
         assert frame.remotes.buttons["create"].IsEnabled()
@@ -131,6 +143,7 @@ def test_mount_creation_before_and_after_first_remote(
         request_mount()
         pump(app, lambda: bool(forms or errors))
         assert not errors and forms == [(1, str(root))]
+        assert policy_checks == [False]
         assert prompts == [[False]]
     finally:
         owner._dispose()

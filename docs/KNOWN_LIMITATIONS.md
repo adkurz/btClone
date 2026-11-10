@@ -63,11 +63,12 @@ artifact-specific evidence.
   Existing permissions are never silently changed. Preserve bytes and backups
   before explicit recovery.
 - Enforced Windows RedirectionGuard prevents access to folder mountpoints
-  created by the unelevated application. Folder launches are refused before
-  process creation with an explanation; new mounts can explicitly use Automatic
-  or a free drive letter. Recovery retains the original folder/cache and needs
-  a session that permits access. btClone never disables the protection or
-  silently changes the mount target. Audit-only protection does not block it.
+  created by the unelevated application. Add mount shows a notice when a folder
+  target is selected, so users can choose Automatic or a free drive letter.
+  Folder launches are refused before process creation. Recovery retains the
+  original folder/cache and needs a session that permits access. btClone never
+  disables the protection or silently changes the mount target. Audit-only
+  protection does not block it.
 - Independent clients do not honor application locks. Stop other config writers
   during mutation. Existing-file writes preserve permissions/link semantics but
   are not crash-atomic; backups and durable intent support explicit recovery.

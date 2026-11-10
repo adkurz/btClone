@@ -85,6 +85,13 @@ and [query API](https://learn.microsoft.com/en-us/windows/win32/api/processthrea
 Token-refresh tests use actual drive mounts; folder preflight and link rejection
 retain separate positive/negative coverage without disabling OS protection.
 
+Add mount reads the same policy on the worker after finding remotes. With a
+folder target selected, the editor shows a selectable notice for enforcement or
+an unreadable policy and leaves the target choice with the user. Keep the notice
+in the existing form under a narrow size exception so it shares target
+visibility, layout and keyboard order. The snapshot is advisory. The independent
+launch check still applies, including to retained recovery.
+
 Private cache directories use configuration UUID/profile UUID under the selected
 root. A separate native semaphore also prevents copied profiles in another manager
 from using the same live cache path. No two active mounts share a cache directory.

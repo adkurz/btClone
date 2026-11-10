@@ -164,8 +164,10 @@ gesondert über Crypt ein.
    Übernehmen Sie unter **Name des neuen Ordners** den Vorschlag aus dem
    Profilnamen oder geben Sie einen eigenen Namen ein. Der Zielordner darf noch
    nicht existieren. btClone verwendet für Ordnereinbindungen den Modus
-   **Festplatte**. Falls Windows Ordnereinbindungen blockiert, verwenden Sie
-   einen Laufwerksbuchstaben.
+   **Festplatte**. Beim Anlegen eines Profils zeigt **Status der Ordnereinbindung**
+   an, wenn Windows das Ordnerziel blockiert oder die Richtlinie nicht abgefragt
+   werden konnte. Wenn Ordner blockiert sind, wählen Sie einen automatischen oder
+   einen freien Laufwerksbuchstaben.
 4. Speichern Sie das Profil. Markieren Sie es unter **Einbindungen** und wählen
    Sie im Menü **Einhängen** den gleichnamigen Befehl. Sobald der Status
    **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.

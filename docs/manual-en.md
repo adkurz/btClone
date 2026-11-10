@@ -141,7 +141,9 @@ Use Crypt separately to encrypt the files at the storage location.
    **Parent folder** or use **Choose parent folder...**. Under **New folder name**,
    use the suggestion based on the profile name or enter your own name. The
    resulting folder must not exist yet. btClone uses **Fixed disk** mode for
-   folder mounts. If Windows blocks folder mounts, choose a drive letter.
+   folder mounts. When adding a profile, **Folder mount status** tells you if
+   Windows blocks the folder target or the policy could not be read. If folders
+   are blocked, choose an automatic or a free drive letter.
 4. Save the profile. Select it in **Mounts** and choose **Mount > Mount**.
    Once its status is **Mounted**, you can choose **Open in Explorer**.
 

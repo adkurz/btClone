@@ -33,6 +33,7 @@ class MountForm(wx.Dialog):
         selected: Remote | None = None,
         *,
         default_parent: str = "",
+        folder_blocked: bool | None = False,
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -101,6 +102,34 @@ class MountForm(wx.Dialog):
             else 2
         )
         layout.Add(self.target_type, 0, wx.EXPAND | wx.ALL, 10)
+        self.folder_policy_notice: wx.Panel | None = None
+        if folder_blocked is not False:
+            message = (
+                _(
+                    "Windows RedirectionGuard blocks folder mounts in this session. Choose Automatic drive letter or a free drive letter."
+                )
+                if folder_blocked
+                else _(
+                    "Windows folder mount support could not be checked. It will be checked again when mounting."
+                )
+            )
+            notice = self.folder_policy_notice = wx.Panel(body)
+            notice_layout = wx.BoxSizer(wx.VERTICAL)
+            caption = _("Folder mount status")
+            notice_layout.Add(wx.StaticText(notice, label=caption), 0, wx.BOTTOM, 6)
+            notice_layout.Add(
+                wx.TextCtrl(
+                    notice,
+                    value=message,
+                    style=wx.TE_MULTILINE | wx.TE_READONLY,
+                    size=self.FromDIP((-1, 68)),
+                    name=caption,
+                ),
+                0,
+                wx.EXPAND,
+            )
+            notice.SetSizer(notice_layout)
+            layout.Add(notice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.drive = MountDriveChoice(
             body,
             translation,
@@ -266,6 +295,8 @@ class MountForm(wx.Dialog):
 
     def target_changed(self, event: wx.Event | None = None) -> None:
         kind = self.target_type.GetSelection()
+        if self.folder_policy_notice is not None:
+            self.folder_policy_notice.Show(kind == 2)
         self.folder_target.Show(kind == 2)
         self.drive.Show(kind == 1)
         if kind == 1:

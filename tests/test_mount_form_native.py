@@ -104,6 +104,55 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
 
 
 @pytest.mark.native
+@pytest.mark.parametrize("folder_blocked", [False, True, None])
+def test_folder_policy_notice_follows_the_target_choice(app, folder_blocked):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    form = MountForm(
+        None,
+        Translation(Language.ENGLISH),
+        (remote,),
+        selected=remote,
+        folder_blocked=folder_blocked,
+    )
+    try:
+        form.Show()
+        app.Yield()
+        choice = form.target_type
+        choice.SetFocus()
+        notice = form.folder_policy_notice
+        assert choice.GetSelection() == 0
+        assert notice is None or not notice.IsShownOnScreen()
+
+        def select(kind):
+            choice.SetSelection(kind)
+            choice.ProcessEvent(wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId()))
+            assert choice.GetSelection() == kind
+            assert wx.Window.FindFocus() == choice, pformat(focus_state(choice))
+
+        select(2)
+        if folder_blocked is False:
+            assert notice is None
+        else:
+            assert notice.IsShownOnScreen()
+            label, message = notice.GetChildren()
+            assert isinstance(label, wx.StaticText) and label.GetLabel()
+            assert isinstance(message, wx.TextCtrl) and not message.IsEditable()
+            assert message.GetName() == label.GetLabel()
+            assert message.GetValue()
+            choice.Navigate(wx.NavigationKeyEvent.IsForward)
+            assert wx.Window.FindFocus() == message, pformat(focus_state(message))
+            choice.SetFocus()
+
+        for drive_target in (1, 0):
+            select(drive_target)
+            assert notice is None or not notice.IsShownOnScreen()
+            assert form.mode.IsEnabled()
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
 def test_folder_suggestion_tracks_profile_until_edited(app, workspace, monkeypatch):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     form = MountForm(
