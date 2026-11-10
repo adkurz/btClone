@@ -41,6 +41,7 @@ class OptionInput:
         self.choices = [v for v, _help in option.examples]
         if option.kind == "bool":
             self.choices = ["false", "true"]
+        self.suggestions: wx.Choice | None = None
         if option.secret:
             self.control = wx.TextCtrl(
                 parent,
@@ -56,13 +57,14 @@ class OptionInput:
             win32gui.SendMessage(
                 self.control.GetHandle(), win32con.EM_SETPASSWORDCHAR, ord("*"), 0
             )
-        elif self.choices or option.exclusive or option.kind == "bool":
+        elif option.exclusive or option.kind == "bool":
             if "" not in self.choices:
                 self.choices.insert(0, "")
-            # Examples need not be exhaustive. Retain existing/custom defaults
-            # without turning the native dropdown into an editable combobox.
-            if value not in self.choices and (
-                self.allows_custom or (editing and present and option.kind == "bool")
+            if (
+                value not in self.choices
+                and editing
+                and present
+                and option.kind == "bool"
             ):
                 self.choices.append(value)
             labels = [self.choice_label(value) for value in self.choices]
@@ -81,6 +83,8 @@ class OptionInput:
         self.details.Bind(wx.EVT_BUTTON, self.show_details)
         controls.Add(self.details, 0, wx.LEFT, 8)
         layout.Add(controls, 0, wx.EXPAND | wx.ALL, 8)
+        if self.choices and isinstance(self.control, wx.TextCtrl) and not option.secret:
+            self.add_suggestions(parent, layout)
         self.notice = wx.StaticText(parent)
         self.kept_notice = (
             _("A saved value is kept unless you enter a replacement.")
@@ -122,6 +126,26 @@ class OptionInput:
             browse.Bind(wx.EVT_BUTTON, choose)
             layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+    def add_suggestions(self, parent: wx.Window, layout: wx.BoxSizer) -> None:
+        _ = self._
+        if "" not in self.choices:
+            self.choices.insert(0, "")
+        presets = wx.BoxSizer(wx.HORIZONTAL)
+        label = wx.StaticText(
+            parent, label=_("Suggested values for %(field)s") % {"field": self.caption}
+        )
+        label.Wrap(parent.FromDIP(260))
+        presets.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        self.suggestions = wx.Choice(
+            parent, choices=[self.choice_label(choice) for choice in self.choices]
+        )
+        self.suggestions.SetMinSize(parent.FromDIP((220, -1)))
+        self.suggestions.Bind(wx.EVT_CHOICE, self.choose_suggestion)
+        self.control.Bind(wx.EVT_TEXT, self.update_suggestion)
+        self.update_suggestion()
+        presets.Add(self.suggestions, 1, wx.EXPAND)
+        layout.Add(presets, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
     def show_details(self, event: wx.Event) -> None:
         _ = self._
         dialog = wx.Dialog(
@@ -135,16 +159,6 @@ class OptionInput:
             dialog, value=self.help_text(), style=wx.TE_MULTILINE | wx.TE_READONLY
         )
         layout.Add(help_control, 1, wx.EXPAND | wx.ALL, 12)
-        custom = None
-        if self.allows_custom:
-            layout.Add(
-                wx.StaticText(dialog, label=_("Custom value")),
-                0,
-                wx.LEFT | wx.RIGHT,
-                12,
-            )
-            custom = wx.TextCtrl(dialog, value=self.value())
-            layout.Add(custom, 0, wx.EXPAND | wx.ALL, 12)
         reset = wx.CheckBox(dialog, label=_("Remove saved value and use the default"))
         reset.SetValue(self.remove_saved)
         reset.Show(self.editing and self.present)
@@ -158,8 +172,6 @@ class OptionInput:
         help_control.SetFocus()
         try:
             if dialog.ShowModal() == wx.ID_OK:
-                if custom is not None:
-                    self.set_value(custom.GetValue())
                 self.set_removed(reset.GetValue())
         finally:
             dialog.Destroy()
@@ -187,12 +199,19 @@ class OptionInput:
         )
         return "\n\n".join(sections)
 
-    @property
-    def allows_custom(self) -> bool:
-        """Offer free values separately only where upstream examples allow them."""
-        return bool(self.option.examples) and not (
-            self.option.exclusive or self.option.kind == "bool" or self.option.secret
-        )
+    def choose_suggestion(self, event: wx.CommandEvent) -> None:
+        """Copy the selected rclone value into the editable field."""
+        self.set_value(self.choices[event.GetSelection()])
+
+    def update_suggestion(self, event: wx.CommandEvent | None = None) -> None:
+        """Show a selected preset only while its value matches the text."""
+        if self.suggestions is not None:
+            value = self.value()
+            self.suggestions.SetSelection(
+                self.choices.index(value) if value in self.choices else wx.NOT_FOUND
+            )
+        if event is not None:
+            event.Skip()
 
     def choice_label(self, value: str) -> str:
         if not value:
@@ -218,6 +237,8 @@ class OptionInput:
         """Keep the pending removal visible and allow its explicit reversal."""
         self.remove_saved = removed
         self.control.Enable(not removed)
+        if self.suggestions is not None:
+            self.suggestions.Enable(not removed)
         self.notice.SetLabel(
             self._("Saved value will be removed.") if removed else self.kept_notice
         )
@@ -238,6 +259,11 @@ class OptionInput:
             return self.choices[index] if index >= 0 else ""
         return self.control.GetValue()
 
+    @property
+    def blank_uses_default(self) -> bool:
+        """A blank choice or suggestions field represents the provider default."""
+        return isinstance(self.control, wx.Choice) or self.suggestions is not None
+
     def change(self) -> tuple[str, str | None]:
         """Compare actual protected values; never replace a password with a mask."""
         if self.remove_saved:
@@ -253,7 +279,7 @@ class OptionInput:
             return "remove", None
         if value == self.initial or (self.option.secret and not value):
             return "keep", None
-        if isinstance(self.control, wx.Choice) and not value:
+        if not value and self.blank_uses_default:
             return ("remove", None) if self.editing and self.present else ("keep", None)
         if not value and self.editing and self.present and not self.option.required:
             return "remove", None

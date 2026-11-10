@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 00:15+0100\n"
+"POT-Creation-Date: 2026-11-10 18:25+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -760,43 +760,43 @@ msgstr "Gefundene Datei: %(path)s"
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:265
+#: ui/config_dialog.py:268
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:267
+#: ui/config_dialog.py:270
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:272
+#: ui/config_dialog.py:275
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:281
+#: ui/config_dialog.py:284
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:287
+#: ui/config_dialog.py:290
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:310
+#: ui/config_dialog.py:313
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:311
+#: ui/config_dialog.py:314
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:337
+#: ui/config_dialog.py:340
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:344
+#: ui/config_dialog.py:347
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -804,7 +804,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:349
+#: ui/config_dialog.py:352
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -1134,7 +1134,7 @@ msgstr "Von einer abgeschlossenen Transaktion referenziert"
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
-#: ui/controller.py:235 ui/desktop.py:221
+#: ui/controller.py:235 ui/desktop.py:196
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -1165,7 +1165,7 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
 #: ui/controller.py:619 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:437 ui/mounts_panel.py:96
+#: ui/dependency_text.py:46 ui/mount_controller.py:458 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
 #: ui/transfers_panel.py:239 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1401,7 +1401,7 @@ msgstr ""
 "Beim Ausblenden laufen Einhängungen und Überwachung weiter. Anwendung "
 "beenden hängt sicher aus oder lässt Sie abbrechen."
 
-#: ui/desktop.py:162 ui/messages.py:236
+#: ui/desktop.py:137 ui/messages.py:236
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -1410,7 +1410,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:238
+#: ui/desktop.py:213
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
@@ -2658,11 +2658,11 @@ msgstr ""
 msgid "Mount profile removed. Cache files are preserved."
 msgstr "Einbindungsprofil entfernt. Cache-Dateien bleiben erhalten."
 
-#: ui/mount_controller.py:238
+#: ui/mount_controller.py:257
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:240
+#: ui/mount_controller.py:259
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2670,21 +2670,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:280
+#: ui/mount_controller.py:299
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:282
+#: ui/mount_controller.py:301
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:321
+#: ui/mount_controller.py:342
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:323
+#: ui/mount_controller.py:344
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2707,23 +2707,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:355 ui/mounts_panel.py:109
+#: ui/mount_controller.py:376 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:357 ui/mounts_panel.py:111
+#: ui/mount_controller.py:378 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:382
+#: ui/mount_controller.py:403
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:384
+#: ui/mount_controller.py:405
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2742,7 +2742,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:405
+#: ui/mount_controller.py:426
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2750,7 +2750,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:435
+#: ui/mount_controller.py:456
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2759,11 +2759,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:454
+#: ui/mount_controller.py:482
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:456
+#: ui/mount_controller.py:484
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2776,7 +2776,7 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:500
+#: ui/mount_controller.py:532
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2786,23 +2786,23 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:504
+#: ui/mount_controller.py:536
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:512
+#: ui/mount_controller.py:544
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:558
+#: ui/mount_controller.py:592
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:563
+#: ui/mount_controller.py:597
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:578
+#: ui/mount_controller.py:612
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2810,11 +2810,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:584
+#: ui/mount_controller.py:618
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:586
+#: ui/mount_controller.py:620
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2828,7 +2828,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:602
+#: ui/mount_controller.py:636
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3462,7 +3462,7 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:341
+#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:343
 msgid "None"
 msgstr "Keine"
 
@@ -3505,12 +3505,12 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:130 ui/option_input.py:202 ui/transfer_text.py:112
+#: ui/mounts_panel.py:130 ui/option_input.py:221 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:132 ui/option_input.py:204 ui/transfer_text.py:112
+#: ui/mounts_panel.py:132 ui/option_input.py:223 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
@@ -3559,7 +3559,7 @@ msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
 #: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:222 ui/remotes_panel.py:33
+#: ui/remote_form.py:224 ui/remotes_panel.py:33
 msgid "Name"
 msgstr "Name"
 
@@ -3606,26 +3606,26 @@ msgstr "Ein"
 msgid "%(field)s (required)"
 msgstr "%(field)s (erforderlich)"
 
-#: ui/option_input.py:79
+#: ui/option_input.py:81
 msgid "Details..."
 msgstr "Details..."
 
-#: ui/option_input.py:80
+#: ui/option_input.py:82
 #, python-format
 msgid "Details for %(field)s"
 msgstr "Details zu %(field)s"
 
-#: ui/option_input.py:86
+#: ui/option_input.py:90
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 "Der gespeicherte Wert bleibt erhalten, solange Sie keinen neuen Wert "
 "eingeben."
 
-#: ui/option_input.py:92
+#: ui/option_input.py:96
 msgid "No password is saved."
 msgstr "Es ist kein Passwort gespeichert."
 
-#: ui/option_input.py:96
+#: ui/option_input.py:100
 msgid ""
 "The saved password could not be loaded. Leave the field unchanged to keep"
 " it."
@@ -3633,44 +3633,45 @@ msgstr ""
 "Das gespeicherte Passwort konnte nicht geladen werden. Lassen Sie das "
 "Feld unverändert, um es beizubehalten."
 
-#: ui/option_input.py:106
+#: ui/option_input.py:110
 msgid "Choose file..."
 msgstr "Datei wählen..."
 
-#: ui/option_input.py:111
+#: ui/option_input.py:115
 msgid "Choose an existing key or known hosts file"
 msgstr "Vorhandene Schlüsseldatei oder Datei mit bekannten Hosts wählen"
 
-#: ui/option_input.py:133
+#: ui/option_input.py:135
+#, python-format
+msgid "Suggested values for %(field)s"
+msgstr "Vorgeschlagene Werte für %(field)s"
+
+#: ui/option_input.py:157
 msgid "Field help"
 msgstr "Hilfe zum Feld"
 
-#: ui/option_input.py:141
-msgid "Custom value"
-msgstr "Eigener Wert"
-
-#: ui/option_input.py:148
+#: ui/option_input.py:162
 msgid "Remove saved value and use the default"
 msgstr "Gespeicherten Wert entfernen und Vorgabe verwenden"
 
-#: ui/option_input.py:182
+#: ui/option_input.py:194
 msgid "Original upstream help (English)"
 msgstr "Originalhilfe des Anbieters (Englisch)"
 
-#: ui/option_input.py:185
+#: ui/option_input.py:197
 #, python-format
 msgid "Default: %(value)s"
 msgstr "Standard: %(value)s"
 
-#: ui/option_input.py:186
+#: ui/option_input.py:198
 msgid "Secret; hidden"
 msgstr "Geheimwert; ausgeblendet"
 
-#: ui/option_input.py:199
+#: ui/option_input.py:218
 msgid "Use default"
 msgstr "Vorgabe verwenden"
 
-#: ui/option_input.py:222
+#: ui/option_input.py:243
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
@@ -4158,7 +4159,7 @@ msgstr "&Name der Verbindung"
 msgid "Choose a name you will recognize. Storage provider: %(provider)s."
 msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
 
-#: ui/remote_form.py:73 ui/remote_form.py:332
+#: ui/remote_form.py:73 ui/remote_form.py:334
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -4204,42 +4205,42 @@ msgstr "Hilfe zur Verbindungseinrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:147 ui/remote_form.py:240 ui/remote_setup.py:279
+#: ui/remote_form.py:147 ui/remote_form.py:242 ui/remote_setup.py:279
 msgid "&Next"
 msgstr "&Weiter"
 
-#: ui/remote_form.py:223
+#: ui/remote_form.py:225
 msgid "Remote settings"
 msgstr "Verbindungseinstellungen"
 
-#: ui/remote_form.py:224
+#: ui/remote_form.py:226
 msgid "Review and save"
 msgstr "Prüfen und speichern"
 
-#: ui/remote_form.py:227
+#: ui/remote_form.py:229
 #, python-format
 msgid "Step %(number)s of %(total)s: %(title)s"
 msgstr "Schritt %(number)s von %(total)s: %(title)s"
 
-#: ui/remote_form.py:240
+#: ui/remote_form.py:242
 msgid "&Save remote"
 msgstr "Verbindung &speichern"
 
-#: ui/remote_form.py:336
+#: ui/remote_form.py:338
 #, python-format
 msgid "Changed fields: %(fields)s"
 msgstr "Geänderte Felder: %(fields)s"
 
-#: ui/remote_form.py:338
+#: ui/remote_form.py:340
 msgid "None; existing values or defaults are kept"
 msgstr "Keine; vorhandene Werte oder Vorgaben bleiben erhalten"
 
-#: ui/remote_form.py:340
+#: ui/remote_form.py:342
 #, python-format
 msgid "Removed saved fields: %(fields)s"
 msgstr "Entfernte gespeicherte Felder: %(fields)s"
 
-#: ui/remote_form.py:345
+#: ui/remote_form.py:347
 msgid ""
 "Additional provider questions are completed here before the remote is "
 "saved."
@@ -4247,7 +4248,7 @@ msgstr ""
 "Weitere Fragen des Anbieters werden hier beantwortet, bevor die "
 "Verbindung gespeichert wird."
 
-#: ui/remote_form.py:348
+#: ui/remote_form.py:350
 msgid ""
 "Values and passwords are hidden in this summary. Saving keeps a backup; "
 "cloud files are not changed."
@@ -4256,7 +4257,7 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_form.py:362
+#: ui/remote_form.py:364
 msgid ""
 "Review the remote name and required fields, choices or numeric ranges. No"
 " changes have been saved."

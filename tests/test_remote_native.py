@@ -569,11 +569,13 @@ def test_native_variant_fields_follow_provider_choice(app, exclusive):
     try:
         assert form.holders["value", "first"].IsShown()
         assert not form.holders["value", "second"].IsShown()
-        control = form.inputs["provider", ""]
-        control.control.SetSelection(2)
-        control.control.GetEventHandler().ProcessEvent(
-            wx.CommandEvent(wx.EVT_CHOICE.typeId, control.control.GetId())
-        )
+        field = form.inputs["provider", ""]
+        choice = field.control if exclusive else field.suggestions
+        assert isinstance(choice, wx.Choice)
+        choice.SetSelection(2)
+        event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId())
+        event.SetInt(2)
+        choice.GetEventHandler().ProcessEvent(event)
         assert not form.holders["value", "first"].IsShown()
         assert form.holders["value", "second"].IsShown()
         form.inputs["value", "first"].control.ChangeValue("hidden-value")

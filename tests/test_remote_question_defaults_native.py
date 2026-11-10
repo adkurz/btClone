@@ -36,6 +36,7 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
             Option("flag", "", kind="bool", default="false", advanced=True),
             Option("optional", ""),
             Option("path", "", default="default-directory"),
+            Option("suggested", "", default="one", examples=(("two", ""),)),
             Option("required", "", required=True),
             Option("required_default", "", default="native-default", required=True),
             Option("pass", "", password=True),
@@ -57,6 +58,7 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
             "flag": "false",
             "optional": "",
             "path": "default-directory",
+            "suggested": "one",
             "required_default": "native-default",
             "count": "1",
         }
@@ -68,9 +70,11 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
         form.collect()
         assert form.parameters["flag"] == "true"
         form.inputs["path", ""].set_value("")
+        form.inputs["suggested", ""].set_value("")
         form.inputs["required_default", ""].set_value("")
         form.collect()
         assert form.parameters["path"] == ""
+        assert form.parameters["suggested"] == "one"
         assert "required_default" not in form.parameters
         form.inputs["provider", ""].set_value("two")
         form.inputs["pass", ""].set_value("disposable-password")

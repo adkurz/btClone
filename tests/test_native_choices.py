@@ -1,4 +1,4 @@
-"""Real Windows dropdowns preserve upstream defaults and nonexclusive values."""
+"""Native inputs preserve upstream defaults and accept nonexclusive values."""
 
 from unittest.mock import Mock
 from uuid import uuid4
@@ -29,7 +29,7 @@ def app():
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("stored", [None, "other", "existing-custom"])
-def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stored):
+def test_suggestions_preserve_defaults_and_saved_values(app, language, stored):
     parent = wx.Frame(None)
     provider = Provider(
         "webdav",
@@ -62,24 +62,31 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
     )
     try:
         field = form.inputs["vendor", ""]
-        assert isinstance(field.control, wx.Choice)
-        handle = field.control.GetHandle()
+        assert isinstance(field.control, wx.TextCtrl) and field.control.IsEditable()
+        suggestions = field.suggestions
+        assert isinstance(suggestions, wx.Choice)
+        handle = suggestions.GetHandle()
         assert win32gui.GetClassName(handle) == "ComboBox"
         assert (
             win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 3
             == win32con.CBS_DROPDOWNLIST
         )
         children = field.control.GetParent().GetChildren()
-        label = children[children.index(field.control) - 1]
-        assert isinstance(label, wx.StaticText) and label.GetLabel()
+        for control in (field.control, suggestions):
+            label = children[children.index(control) - 1]
+            assert isinstance(label, wx.StaticText) and label.GetLabel()
         assert field.value() == (stored or "other")
         form.collect()
         assert not form.parameters and not form.removed
-        field.control.SetSelection(field.choices.index("nextcloud"))
-        assert field.control.GetStringSelection() == display
+        select_suggestion(suggestions, field.choices.index("nextcloud"))
+        assert suggestions.GetStringSelection() == display
         form.collect()
         assert form.parameters == {"vendor": "nextcloud"}
-        field.control.SetSelection(0)
+        field.control.SetValue("typed-custom")
+        assert suggestions.GetSelection() == wx.NOT_FOUND
+        form.collect()
+        assert form.parameters == {"vendor": "typed-custom"}
+        select_suggestion(suggestions, 0)
         form.collect()
         assert not form.parameters
         assert form.removed == (("vendor",) if stored is not None else ())
@@ -89,12 +96,15 @@ def test_native_dropdown_preserves_defaults_and_saved_values(app, language, stor
         app.Yield()
 
 
+def select_suggestion(choice: wx.Choice, index: int) -> None:
+    choice.SetSelection(index)
+    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId())
+    event.SetInt(index)
+    choice.GetEventHandler().ProcessEvent(event)
+
+
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("result", [wx.ID_OK, wx.ID_CANCEL])
-def test_custom_values_use_labelled_details_and_respect_cancel(
-    app, language, result, monkeypatch
-):
+def test_custom_values_use_inline_validation(app):
     parent = wx.Frame(None)
     provider = Provider(
         "fixture",
@@ -109,36 +119,19 @@ def test_custom_values_use_labelled_details_and_respect_cancel(
             ),
         ),
     )
-    translate = Translation(language).gettext
-    form = RemoteForm(parent, RemoteEditor(None, provider, {}), translate)
+    form = RemoteForm(parent, RemoteEditor(None, provider, {}), lambda text: text)
     field = form.inputs["port", ""]
-    answer = "2022"
-
-    def choose(dialog):
-        controls = [
-            child
-            for child in dialog.GetChildren()
-            if isinstance(child, wx.TextCtrl) and child.IsEditable()
-        ]
-        assert len(controls) == 1
-        children = dialog.GetChildren()
-        assert children[children.index(controls[0]) - 1].GetLabel() == translate(
-            "Custom value"
-        )
-        controls[0].ChangeValue(answer)
-        return result
-
-    monkeypatch.setattr(wx.Dialog, "ShowModal", choose)
     try:
-        field.show_details(wx.CommandEvent())
-        assert field.value() == (answer if result == wx.ID_OK else "22")
+        assert isinstance(field.control, wx.TextCtrl)
+        field.control.SetValue("2022")
         form.collect()
-        assert form.parameters == ({"port": answer} if result == wx.ID_OK else {})
-        if result == wx.ID_OK:
-            answer = "invalid-port"
-            field.show_details(wx.CommandEvent())
-            with pytest.raises(OperationError):
-                form.collect()
+        assert form.parameters == {"port": "2022"}
+        field.control.SetValue("invalid-port")
+        with pytest.raises(OperationError):
+            form.collect()
+        field.control.SetValue("22")
+        form.collect()
+        assert not form.parameters and not form.removed
     finally:
         form.dispose()
         parent.Destroy()
@@ -158,7 +151,7 @@ def test_secret_examples_remain_password_fields(app):
         field = form.inputs["pass", ""]
         assert isinstance(field.control, wx.TextCtrl)
         assert field.control.HasFlag(wx.TE_PASSWORD)
-        assert field.value() == "" and not field.allows_custom
+        assert field.value() == "" and field.suggestions is None
     finally:
         form.dispose()
         parent.Destroy()
@@ -167,7 +160,9 @@ def test_secret_examples_remain_password_fields(app):
 
 @pytest.mark.native
 @pytest.mark.parametrize("examples", [(), (("suggested-file", ""),)])
-def test_file_picker_preserves_text_and_dropdown_inputs(app, examples, monkeypatch):
+def test_file_picker_preserves_text_with_or_without_suggestions(
+    app, examples, monkeypatch
+):
     parent = wx.Frame(None)
     provider = Provider("sftp", "SFTP", (Option("key_file", "", examples=examples),))
     form = RemoteForm(parent, RemoteEditor(None, provider, {}), lambda text: text)
@@ -195,21 +190,40 @@ def test_file_picker_preserves_text_and_dropdown_inputs(app, examples, monkeypat
 
 @pytest.mark.native
 @pytest.mark.integration
-def test_actual_rclone_webdav_metadata_uses_native_choices(app, configs):
+@pytest.mark.parametrize(("backend", "key"), [("seafile", "url"), ("webdav", "vendor")])
+def test_actual_rclone_suggestions_allow_inline_custom_values(
+    app, configs, backend, key
+):
     service, _root = configs
     ConfigTransactions(service).create(
         None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT, None
     )
     providers = RemoteService(service).registry(service.verified_active())
-    provider = next(item for item in providers if item.name == "webdav")
+    provider = next(item for item in providers if item.name == backend)
     parent = wx.Frame(None)
     form = RemoteForm(parent, RemoteEditor(None, provider, {}), lambda text: text)
     try:
-        assert isinstance(form.inputs["vendor", ""].control, wx.Choice)
-        for field in form.inputs.values():
-            assert not isinstance(field.control, wx.ComboBox)
-            if field.option.examples and not field.option.secret:
-                assert isinstance(field.control, wx.Choice)
+        form.name.ChangeValue("new-remote")
+        form.validate(wx.CommandEvent())
+        assert form.step == 1
+        form.validate(wx.CommandEvent())
+        assert form.step == 1 and form.invalid_input is form.inputs["url", ""]
+        field = form.inputs[key, ""]
+        assert isinstance(field.control, wx.TextCtrl) and field.control.IsEditable()
+        assert field.suggestions is not None
+        assert field.value() == ""
+        url = "https://server.example.invalid/storage"
+        expected = {"url": url}
+        form.inputs["url", ""].control.SetValue(url)
+        if backend == "seafile":
+            form.inputs["user", ""].control.SetValue("fixture-user")
+            expected["user"] = "fixture-user"
+        else:
+            field.control.SetValue("custom-vendor")
+            expected["vendor"] = "custom-vendor"
+        form.validate(wx.CommandEvent())
+        assert form.step == 2 and form.parameters == expected
+        assert all(value not in form.review.GetValue() for value in expected.values())
     finally:
         form.dispose()
         parent.Destroy()

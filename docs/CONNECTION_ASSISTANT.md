@@ -9,8 +9,10 @@ Remote/Remotes consistently. German uses Verbindung/Verbindungen. This includes
 create/edit commands, the primary button, provider selection, review, help and
 test results.
 
-Inputs have persistent native labels. Text fields stay editable; suggested values
-use native non-editable dropdowns. Unchanged values are
+Inputs have persistent native labels. Enter your own values, including server
+URLs such as Seafile's, directly in the settings fields. When rclone supplies
+suggestions, select one from the adjacent dropdown to fill the field. Exclusive
+choices and Yes/No fields use dropdowns. Unchanged values are
 omitted from writes; reverting to the initial value preserves the original.
 Saved server addresses, usernames and ordinary endpoint URLs populate their
 native fields; `Sensitive` is a diagnostic-redaction flag, not password input.

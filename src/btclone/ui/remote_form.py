@@ -215,6 +215,8 @@ class RemoteForm(wx.Dialog):
         self.pages[1].Layout()
         self.pages[1].FitInside()
         self.Layout()
+        if event is not None:
+            event.Skip()
 
     def show_step(self, step: int) -> None:
         self.step = step
@@ -281,7 +283,7 @@ class RemoteForm(wx.Dialog):
                 # so unchanged fields are not asked again. Blank private or
                 # required inputs remain open for the provider to request.
                 value = input_.value()
-                if not value and isinstance(input_.control, wx.Choice):
+                if not value and input_.blank_uses_default:
                     value = field.default
                 if value or not (field.required or field.secret):
                     parameters[name] = field.validate(value)
