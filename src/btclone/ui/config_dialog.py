@@ -247,10 +247,13 @@ class ConfigurationDialog(wx.Dialog):
             self.focus_overview()
 
 
-def confirmation(parent: wx.Window, title: str, message: str) -> bool:
+def confirmation(parent: wx.Window | None, title: str, message: str) -> bool:
     dialog = wx.MessageDialog(
         parent, message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
     )
+    if parent is None:
+        # wxMSW checks the window style separately when choosing a modal owner.
+        dialog.SetWindowStyleFlag(dialog.GetWindowStyleFlag() | wx.DIALOG_NO_PARENT)
     try:
         return dialog.ShowModal() == wx.ID_YES
     finally:

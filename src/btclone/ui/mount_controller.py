@@ -172,6 +172,25 @@ class MountController:
             result[key] = enabled
         return result
 
+    def tray_action(self, identity: str, action: str) -> None:
+        """Recheck the popup's profile and dispatch without activating the frame."""
+        profile = self._profile(identity)
+        if profile is None or not self.availability(profile).get(action, False):
+            return
+        if action == "start":
+            self.start(profile=profile)
+        elif action == "details":
+            self.details(profile=profile)
+        elif action in {"stop", "remount"}:
+            self.stop(profile=profile, remount=action == "remount")
+
+    def _profile(self, identity: str) -> MountProfile | None:
+        return next((p for p in self.view.rows if p.profile_id == identity), None)
+
+    def _dialog_parent(self) -> wx.Window | None:
+        frame = self.owner.frame
+        return frame if frame.IsShown() and not frame.IsIconized() else None
+
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
             return
@@ -288,8 +307,10 @@ class MountController:
                 "mount",
             )
 
-    def start(self, event: wx.Event | None = None) -> None:
-        if profile := self.view.selected():
+    def start(
+        self, event: wx.Event | None = None, *, profile: MountProfile | None = None
+    ) -> None:
+        if profile := profile or self.view.selected():
             observation = self.view.observations.get(profile.profile_id)
             if observation and (
                 observation.retained or observation.issue == Issue.MOUNT_RECOVERY
@@ -378,7 +399,7 @@ class MountController:
                 self.owner.error(Issue.REMOTE_STALE)
                 return
             if confirmation(
-                self.owner.frame,
+                self._dialog_parent(),
                 self._("Resume interrupted mount"),
                 self._(
                     "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes; interrupted writes may be incomplete. The original target and cache must be free. No cache or launch record is discarded."
@@ -447,10 +468,17 @@ class MountController:
             self.view.observations[observation.profile_id] = observation
             self.render_current()
 
-    def stop(self, event: wx.Event | None = None, *, remount: bool = False) -> None:
-        profile = self.view.selected()
+    def stop(
+        self,
+        event: wx.Event | None = None,
+        *,
+        remount: bool = False,
+        profile: MountProfile | None = None,
+    ) -> None:
+        from_tray = profile is not None
+        profile = profile or self.view.selected()
         if not profile or not confirmation(
-            self.owner.frame,
+            self._dialog_parent(),
             self._("Unmount safely"),
             self._(
                 "Save your changes and close all files and programs using this mount.\n\nUnmount now? If changes have not finished uploading or their status is unclear, the mount stays active."
@@ -468,7 +496,10 @@ class MountController:
             elif result.pid and result.state == MountState.BLOCKED:
                 self.completed(result, refresh=False)
                 wx.CallAfter(
-                    self.force, profile_id=profile.profile_id, blocked=result.issue
+                    self.force,
+                    profile_id=profile.profile_id,
+                    blocked=result.issue,
+                    from_tray=from_tray,
                 )
             else:
                 self.completed(result)
@@ -488,8 +519,9 @@ class MountController:
         *,
         profile_id: str = "",
         blocked: Issue = Issue.NONE,
+        from_tray: bool = False,
     ) -> None:
-        profile = self.view.selected()
+        profile = self._profile(profile_id) if from_tray else self.view.selected()
         if (
             profile is None
             or (profile_id and profile.profile_id != profile_id)
@@ -508,7 +540,7 @@ class MountController:
                 + warning
             )
         if confirmation(
-            self.owner.frame,
+            self._dialog_parent(),
             self._("Force stop — risk of data loss"),
             warning,
         ):
@@ -542,8 +574,10 @@ class MountController:
                 lambda: self.service.inspect(profile.profile_id), checked, "mount"
             )
 
-    def details(self, event: wx.Event | None = None) -> None:
-        if profile := self.view.selected():
+    def details(
+        self, event: wx.Event | None = None, *, profile: MountProfile | None = None
+    ) -> None:
+        if profile := profile or self.view.selected():
             o = self.view.observations.get(
                 profile.profile_id, MountObservation(profile.profile_id)
             )
@@ -555,7 +589,7 @@ class MountController:
             message = detail_text(
                 profile, o, str(root / profile.config_id / profile.profile_id), self._
             )
-            show_details(self.owner.frame, self._("Mount details"), message)
+            show_details(self._dialog_parent(), self._("Mount details"), message)
 
     def help(self) -> None:
         show_details(

@@ -97,33 +97,8 @@ class DesktopIntegration:
         self.owner.frame.Close()
 
     def mount_action(self, identity: str, action: str) -> None:
-        owner = self.owner
-        if owner.closing or owner.busy or owner.mounts is None:
-            return
-        row = next(
-            (
-                i
-                for i, p in enumerate(owner.frame.mounts.rows)
-                if p.profile_id == identity
-            ),
-            None,
-        )
-        if row is None:
-            return
-        self.restore()
-        table = owner.frame.mounts.table
-        previous = table.GetFirstSelected()
-        if previous >= 0:
-            table.Select(previous, False)
-        table.Select(row)
-        table.Focus(row)
-        owner.frame.notebook.SetSelection(
-            owner.frame.notebook.FindPage(owner.frame.mounts)
-        )
-        table.SetFocus()
-        owner.mounts.enable()
-        if owner.frame.GetMenuBar().IsEnabled(owner.frame.actions["mount_" + action]):
-            owner.mounts.handlers[action](None)
+        if self.owner.mounts:
+            self.owner.mounts.tray_action(identity, action)
 
     def configuration_loaded(self, view: ConfigView) -> None:
         if not self.login_pending:

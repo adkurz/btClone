@@ -1,7 +1,9 @@
 """Native tray/main-window dispatch, persistence, restoration and safe lifetime."""
 
 import threading
+from dataclasses import replace
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 from uuid import uuid4
 
 import pytest
@@ -22,6 +24,7 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.mount_controller import MountController
 from btclone.ui.mount_form import MountForm
 
 
@@ -140,47 +143,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             {},
         )
         assert frame.mounts.table.GetItemText(0, 6) == frame.translation.gettext("On")
-        dispatched = []
-        owner.mounts = SimpleNamespace(
-            loaded=True,
-            enable=lambda: None,
-            availability=lambda profile: {
-                "start": False,
-                "stop": True,
-                "remount": True,
-                "details": True,
-            },
-            handlers={
-                key: lambda event, key=key: dispatched.append(key)
-                for key in ("start", "stop", "remount", "details")
-            },
-        )
-        owner.winfsp_ready = True
-        owner.remotes = SimpleNamespace(ready=True, config_id=profile.config_id)
-        for action in owner.mounts.handlers:
-            frame.GetMenuBar().Enable(frame.actions["mount_" + action], True)
-        menu = tray.CreatePopupMenu()
-        try:
-            submenu = next(
-                item.GetSubMenu() for item in menu.GetMenuItems() if item.GetSubMenu()
-            )
-            assert not submenu.GetMenuItems()[0].IsEnabled()
-            assert all(item.IsEnabled() for item in list(submenu.GetMenuItems())[1:])
-        finally:
-            menu.Destroy()
-        owner.desktop.mount_action(profile.profile_id, "stop")
-        assert dispatched == ["stop"]
-        assert frame.mounts.selected() == profile
-        frame.GetMenuBar().Enable(frame.actions["mount_stop"], False)
-        owner.desktop.mount_action(profile.profile_id, "stop")
-        owner.desktop.mount_action(str(uuid4()), "stop")
-        assert dispatched == ["stop"]
-        owner.busy = True
-        owner.desktop.mount_action(profile.profile_id, "remount")
-        owner.busy = False
-        assert dispatched == ["stop"]
-        owner.mounts = None
-        owner.remotes = None
         remote = Remote(profile.config_id, profile.remote_id, "a" * 64, "disk", "local")
         form = MountForm(frame, frame.translation, (remote,), profile)
         try:
@@ -208,5 +170,130 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         owner.desktop.exit()
         app.Yield()
         assert owner.closing
+        for handler in logger.handlers:
+            handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("minimized", [True, False], ids=["minimized", "hidden"])
+def test_tray_mount_commands_keep_main_window_state(
+    app, workspace, monkeypatch, minimized
+):
+    cancel = threading.Event()
+    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    logger = activity_logger(workspace)
+    owner = Controller(frame, service, logger, cancel, ())
+    owner.timer.Stop()
+    other = MountProfile(*(str(uuid4()) for _ in range(3)), "other profile")
+    target = MountProfile(str(uuid4()), other.config_id, other.remote_id, "tray target")
+    backend = SimpleNamespace(
+        cancel=cancel, store=SimpleNamespace(path=workspace / "mounts")
+    )
+    owner.remotes = SimpleNamespace(ready=True, config_id=target.config_id)
+    owner.winfsp_ready = True
+    owner.mounts = ui = MountController(owner, backend)
+    mounted = MountObservation(
+        target.profile_id, MountState.MOUNTED, pid=123, ready=True
+    )
+    ui.render(((other, target), (mounted,)))
+    frame.mounts.table.Select(0)
+    frame.Show()
+    app.Yield()
+    page = frame.notebook.GetCurrentPage()
+    owner.submit = Mock()
+    prompts = []
+    accepted = False
+
+    def confirm(dialog):
+        # wxMSW may keep a wx parent while skipping it as the native modal owner.
+        assert dialog.HasFlag(wx.DIALOG_NO_PARENT)
+        assert frame.IsShown() == frame.IsIconized() == minimized
+        prompts.append(dialog.GetTitle())
+        return wx.ID_YES if accepted else wx.ID_NO
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)
+    try:
+        if minimized:
+            frame.Iconize(True)
+        else:
+            assert owner.desktop.hide()
+        app.Yield()
+        error_dialog = Mock()
+        monkeypatch.setattr("btclone.ui.controller.show_error", error_dialog)
+        owner.error(Issue.CHECK_FAILED)
+        error_dialog.assert_not_called()
+        assert frame.GetStatusBar().GetStatusText()
+        menu = owner.desktop.tray.CreatePopupMenu()
+        try:
+            submenu = [
+                item.GetSubMenu() for item in menu.GetMenuItems() if item.GetSubMenu()
+            ][1]
+            start, stop, remount, details = submenu.GetMenuItems()
+            assert not start.IsEnabled() and stop.IsEnabled() and remount.IsEnabled()
+
+            def invoke(item):
+                assert submenu.ProcessEvent(
+                    wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+                )
+                app.Yield()
+                assert frame.IsShown() == frame.IsIconized() == minimized
+                assert frame.notebook.GetCurrentPage() == page
+                assert frame.mounts.selected() == other
+
+            # A menu item can become unavailable after its popup was built.
+            owner.busy = True
+            invoke(stop)
+            owner.busy = False
+            assert not prompts
+            invoke(stop)
+            invoke(remount)
+            assert len(prompts) == 2
+            owner.submit.assert_not_called()
+
+            seen = []
+            original_modal = wx.Dialog.ShowModal
+
+            def review(dialog):
+                def close():
+                    seen.append(
+                        (dialog.GetParent(), frame.IsShown(), frame.IsIconized())
+                    )
+                    dialog.EndModal(wx.ID_OK)
+
+                wx.CallAfter(close)
+                return original_modal(dialog)
+
+            monkeypatch.setattr(wx.Dialog, "ShowModal", review)
+            invoke(details)
+            assert seen == [(None, minimized, minimized)]
+
+            accepted = True
+            backend.stop = Mock(
+                side_effect=(
+                    replace(
+                        mounted, state=MountState.BLOCKED, issue=Issue.MOUNT_WRITES
+                    ),
+                    replace(mounted, state=MountState.STOPPED, pid=None, retained=True),
+                )
+            )
+            owner.submit.side_effect = lambda work, complete, code, **kwargs: complete(
+                work()
+            )
+            ui.reload = Mock()
+            invoke(stop)
+            assert len(prompts) == 4
+            assert backend.stop.call_args_list == [
+                call(target.profile_id, writers_closed=True),
+                call(target.profile_id, force=True),
+            ]
+            ui.render(((other,), ()))
+            invoke(stop)
+            assert len(prompts) == 4
+        finally:
+            menu.Destroy()
+    finally:
+        owner._dispose()
+        app.Yield()
         for handler in logger.handlers:
             handler.close()

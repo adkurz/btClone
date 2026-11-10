@@ -72,7 +72,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
                 item = submenu.Append(
                     wx.ID_ANY, owner.frame.mount_captions[action].split("\t")[0]
                 )
-                # This is a snapshot for presentation. Dispatch reselects by UUID
+                # This is a snapshot for presentation. Dispatch resolves by UUID
                 # and repeats the main menu's current availability check.
                 available = bool(
                     owner.mounts and owner.mounts.availability(profile)[action]

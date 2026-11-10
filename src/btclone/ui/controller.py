@@ -812,7 +812,7 @@ class Controller:
                     remote_rows=None,
                 )
             )
-        if not self.frame.IsShown():
+        if not self.frame.IsShown() or self.frame.IsIconized():
             self.frame.SetStatusText(issue_text(issue, self._))
             return
         focus = wx.Window.FindFocus()

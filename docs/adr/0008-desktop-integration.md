@@ -162,13 +162,17 @@ between profiles and remains set through launch. No scheduling feature is added.
 Hide leaves the same GUI, serialized worker and mount supervisor alive. A real
 native wx notification icon exposes Show, Activity, Preferences and per-profile
 Mount/Unmount/Remount/Details, plus explicit Exit. MountController supplies one
-availability function to the main/context/tray menus. UUID dispatch rechecks the
-current selection and permissions after popup presentation. Restore occurs only
+availability function to the main/context/tray menus. Tray dispatch rechecks the
+profile by UUID and its permissions after popup presentation. Mount actions
+leave the main window and its selection alone, including when minimized or
+hidden. Required confirmations and requested details appear in their own native
+dialog when the main window is minimized or hidden. Restore occurs only
 on a user action or explicit second launch; background observations do not raise
 the window or post balloons. Duplicate login launches stay quiet. Initial login
 errors remain in reviewable Activity/config/mount status without surprise dialogs.
-The same rule applies after a normal launch is hidden: operation failures retain
-status and Activity without opening a modal dialog over another application.
+The same rule applies when the main window is minimized or hidden: operation
+failures retain status and Activity without opening a modal dialog over another
+application.
 Defer initial keyboard focus on the Remotes list until the main window is first
 shown. Assigning focus during construction can activate the hidden native frame
 and announce it to a screen reader during login startup.

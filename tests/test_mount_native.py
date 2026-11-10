@@ -235,8 +235,10 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
     )
-    ui.start()
+    frame.Iconize(True)
+    owner.desktop.mount_action(item.profile_id, "start")
     pump(app, lambda: not owner.busy and mounts.active())
+    assert frame.IsIconized()
     assert frame.mounts.observations[item.profile_id].automatic
     read_on_worker(
         lambda: command(
@@ -245,14 +247,16 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
             config.cancel,
         )
     )
-    ui.remount()
+    owner.desktop.mount_action(item.profile_id, "remount")
     pump(app, lambda: not owner.busy and mounts.active())
+    assert frame.IsIconized()
     assert frame.remotes.selected().revision != current.revision
     assert (
         frame.remotes.selected().revision
         == mounts.processes[item.profile_id].context.binding.observation.sha256
     )
     assert not errors
+    owner.desktop.restore()
     # Closing must ask, keep the UI alive during the worker, then exit only
     # after actual process/filesystem disappearance.
     assert not ui.request_exit()

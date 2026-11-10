@@ -4,13 +4,14 @@ import wx
 
 
 def show_details(
-    parent: wx.Window, title: str, details: str, *, action: str | None = None
+    parent: wx.Window | None, title: str, details: str, *, action: str | None = None
 ) -> bool:
     """Keep technical evidence selectable on demand and restore the caller's focus."""
-    focus = wx.Window.FindFocus()
-    dialog = wx.Dialog(
-        parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
-    )
+    focus = wx.Window.FindFocus() if parent is not None else None
+    style = wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+    if parent is None:
+        style |= wx.DIALOG_NO_PARENT
+    dialog = wx.Dialog(parent, title=title, style=style)
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
         margin = dialog.FromDIP(12)
@@ -28,7 +29,10 @@ def show_details(
         dialog.SetSizer(layout)
         dialog.SetMinSize(dialog.FromDIP((500, 300)))
         dialog.SetSize(dialog.FromDIP((680, 420)))
-        dialog.CentreOnParent()
+        if parent is None:
+            dialog.CentreOnScreen()
+        else:
+            dialog.CentreOnParent()
         text.SetFocus()
         return dialog.ShowModal() == wx.ID_APPLY
     finally:
