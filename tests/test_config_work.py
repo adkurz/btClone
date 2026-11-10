@@ -154,10 +154,17 @@ def test_review_changes_are_rechecked_without_deleting_other_files(work, change)
 
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_pending_and_bound_files_preserved_without_credentials(work, source, mode):
+@pytest.mark.parametrize("legacy", [False, True])
+def test_pending_and_bound_files_preserved_without_credentials(
+    work, source, mode, legacy
+):
     service, manager = work
     path = artifact(service)
     (item,) = manager.inventory()
+    if legacy:
+        Path(item.receipt).unlink()
+        (item,) = manager.inventory()
+        assert item.state == WorkState.UNVERIFIED
     binding = ConfigBinding(
         str(uuid4()),
         source,
@@ -176,9 +183,9 @@ def test_pending_and_bound_files_preserved_without_credentials(work, source, mod
     )
     service.repository.begin(pending)
     (fresh,) = manager.inventory()
-    assert fresh.state == WorkState.RECOVERY and not fresh.removable
+    assert fresh.state == WorkState.RECOVERY and not fresh.can_remove
     with pytest.raises(OperationError):
-        manager.remove(item)
+        manager.remove(item, allow_unverified=legacy)
     assert service.repository.pending() == pending
     assert path.read_bytes() == b"[local]\ntype = local\n"
 
@@ -232,16 +239,54 @@ def test_retained_references_distinguish_recovery_from_closed_history(work, refe
             assert connection.execute("SELECT count(*) FROM history").fetchone()[0] == 1
 
 
-def test_legacy_unknown_children_and_forged_names_are_never_adopted(work):
+@pytest.mark.parametrize(
+    "kind", [kind for kind in WorkKind if kind != WorkKind.UNKNOWN]
+)
+def test_legacy_generated_entries_require_explicit_removal(work, kind):
+    service, manager = work
+    path = artifact(service, kind)
+    (item,) = manager.inventory()
+    Path(item.receipt).unlink()
+    (item,) = manager.inventory()
+    assert item.state == WorkState.UNVERIFIED and item.can_remove
+    with pytest.raises(OperationError):
+        manager.remove(item)
+    assert path.exists()
+    manager.remove(item, allow_unverified=True)
+    assert not path.exists() and manager.inventory() == ()
+
+
+def test_legacy_empty_folder_can_be_removed_but_not_replaced_folder(work):
+    service, manager = work
+    path = artifact(service, WorkKind.TEST)
+    (item,) = manager.inventory()
+    Path(item.receipt).unlink()
+    path.unlink()
+    (item,) = manager.inventory()
+    assert item.state == WorkState.UNVERIFIED and item.can_remove
+    previous = path.parent.rename(path.parent.with_name("earlier"))
+    prepare_private_directory(path.parent)
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        manager.remove(item, allow_unverified=True)
+    items = {Path(item.path): item for item in manager.inventory()}
+    assert not items[previous].can_remove
+    manager.remove(items[path.parent], allow_unverified=True)
+    assert previous.exists() and not path.parent.exists()
+
+
+def test_legacy_folder_with_unexpected_child_is_preserved(work):
     service, manager = work
     path = artifact(service)
     (item,) = manager.inventory()
     Path(item.receipt).unlink()
     (item,) = manager.inventory()
-    assert item.state == WorkState.UNKNOWN and not item.removable
+    extra = path.with_name("notes.conf")
+    write_private(extra, b"preserve")
     with pytest.raises(OperationError):
-        manager.remove(item)
-    assert path.exists()
+        manager.remove(item, allow_unverified=True)
+    (fresh,) = manager.inventory()
+    assert fresh.state == WorkState.UNKNOWN and not fresh.can_remove
+    assert path.exists() and extra.read_bytes() == b"preserve"
 
 
 def test_missing_payload_can_remove_only_receipt_and_empty_folder(work):
@@ -254,12 +299,20 @@ def test_missing_payload_can_remove_only_receipt_and_empty_folder(work):
     assert not path.parent.exists()
 
 
-def test_changed_unowned_payload_after_release_is_preserved(work):
+def test_changed_unowned_payload_requires_new_review_and_explicit_removal(work):
     service, manager = work
     path = artifact(service)
     path.write_bytes(b"later external change")
     (item,) = manager.inventory()
-    assert item.state == WorkState.UNKNOWN and not item.removable
+    assert item.state == WorkState.UNVERIFIED and item.can_remove
+    with pytest.raises(OperationError):
+        manager.remove(item)
+    path.write_bytes(b"changed again since review")
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        manager.remove(item, allow_unverified=True)
+    (fresh,) = manager.inventory()
+    manager.remove(fresh, allow_unverified=True)
+    assert not path.exists()
 
 
 def test_copied_receipt_cannot_bypass_an_active_owner(work):

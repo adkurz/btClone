@@ -17,6 +17,7 @@ class WorkKind(StrEnum):
 
 class WorkState(StrEnum):
     UNUSED = "unused"
+    UNVERIFIED = "unverified"
     ACTIVE = "active"
     RECOVERY = "recovery"
     UNKNOWN = "unknown"
@@ -33,10 +34,16 @@ class ConfigWorkItem:
     receipt: str = ""
     fingerprint: tuple[str, str] = ("", "")
     history: bool = False
+    directory_id: tuple[int, int, int] | None = None
+    payload: str = ""
 
     @property
     def removable(self) -> bool:
         return self.state == WorkState.UNUSED and bool(self.receipt)
+
+    @property
+    def can_remove(self) -> bool:
+        return self.removable or self.state == WorkState.UNVERIFIED
 
 
 @dataclass(frozen=True)

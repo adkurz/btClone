@@ -27,6 +27,7 @@ from btclone.infrastructure.config_files import (
     opened,
     read,
     read_handle,
+    restricted,
     write_private,
 )
 from btclone.infrastructure.config_lock import config_lease
@@ -118,9 +119,11 @@ def owned_path(root: Path, relative: str, kind: WorkKind) -> Path:
     return root / path
 
 
-def fingerprint(path: Path) -> tuple[str, str]:
+def fingerprint(path: Path, *, require_private: bool = False) -> tuple[str, str]:
     """Read bounded bytes through a single held, nonlinked file identity."""
     with opened(path) as handle:
+        if require_private and not restricted(path):
+            raise OperationError(Issue.CLEANUP)
         info = win32file.GetFileInformationByHandle(handle)
         return digest(read_handle(handle)), repr(
             tuple(info[i] for i in (0, 1, 3, 4, 5, 6, 7, 8, 9))

@@ -17,7 +17,6 @@ from btclone.infrastructure.config_files import (
     digest,
     observe,
     read,
-    write_private,
 )
 from btclone.infrastructure.config_work import register, release
 from btclone.infrastructure.owned_files import dispose_leaf
@@ -58,11 +57,9 @@ def test_connection(
     if len(tuple(islice(root.iterdir(), 100))) >= 100:
         raise OperationError(Issue.WORK_FILES_FULL)
     directory = root / str(uuid4())
-    prepare_private_directory(directory)
     candidate = directory / "test.conf"
     try:
-        write_private(candidate, data)
-        register(service.repository.directory, candidate, WorkKind.TEST)
+        register(service.repository.directory, candidate, WorkKind.TEST, contents=data)
         context = replace(binding, path=str(candidate), observation=observe(candidate))
         with service.controller(context).running() as rc:
             result = rc.call(
@@ -92,7 +89,8 @@ def test_connection(
         try:
             if candidate.exists():
                 dispose_leaf(candidate)
-            dispose_leaf(directory, directory=True)
+            if directory.exists():
+                dispose_leaf(directory, directory=True)
         finally:
             release(service.repository.directory, candidate)
     if observe(Path(binding.path)) != binding.observation:

@@ -71,7 +71,9 @@ sys.stdin.buffer.read(1)
     (item,) = manager.inventory()
     assert item.removable is not changed
     if changed:
-        assert item.state == WorkState.UNKNOWN and path.exists()
+        assert item.state == WorkState.UNVERIFIED and path.exists()
+        manager.remove(item, allow_unverified=True)
+        assert not path.exists()
     else:
         manager.remove(item)
         assert not path.exists()

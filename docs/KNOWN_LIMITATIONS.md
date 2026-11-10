@@ -94,13 +94,11 @@ artifact-specific evidence.
   authority. At most 100 retained crash-snapshot directories are allowed before
   explicit cleanup review is required. The limit message offers the same action.
 - Configuration > Work files offers confirmed batch removal of unused runtime
-  files, editor drafts, test copies and transaction candidates with verified
-  private receipts. Each entry is rechecked and reported separately.
-  Inventory and receipt storage are bounded to 1,000 entries. Legacy files
-  without receipts, damaged receipts, links, unexpected children and changed
-  files are preserved. A crash after rclone replaces a copy but before its final
-  observation is recorded can therefore leave an unverified copy requiring
-  investigation. Active owners and configuration/backup/pending references
+  files, editor drafts, test copies and transaction candidates. Recognized private
+  entries with missing or stale receipts require explicit confirmation. Each entry
+  is rechecked and reported separately. Inventory and receipt storage are bounded
+  to 1,000 entries. Unrecognized layouts, damaged receipts, links and unexpected
+  children are preserved. Active owners and configuration/backup/pending references
   always block removal. No automatic sweep of retained work files or secure
   erasure is promised.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets

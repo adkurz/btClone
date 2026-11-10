@@ -1,4 +1,4 @@
-"""Review and explicit nonrecursive cleanup of proven configuration work files."""
+"""Review and explicit nonrecursive cleanup of configuration work files."""
 
 import json
 import stat
@@ -10,7 +10,8 @@ from uuid import UUID
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkRemoval, WorkState
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import digest, read, read_handle
+from btclone.infrastructure.config_files import digest, read, read_handle, restricted
+from btclone.infrastructure.config_legacy_work import remove_legacy, review_legacy
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_work import (
     fingerprint,
@@ -26,7 +27,7 @@ LIMIT = 1000
 
 
 class ConfigurationWorkFiles:
-    """Never read config values into review data or remove recovery/unknown files."""
+    """Keep recovery data and entries outside recognized work layouts protected."""
 
     def __init__(self, service: ConfigBindingService) -> None:
         self.service = service
@@ -70,7 +71,7 @@ class ConfigurationWorkFiles:
         )
 
     def inventory(self) -> tuple[ConfigWorkItem, ...]:
-        """Bound traversal, preserve malformed/legacy entries, and never create folders."""
+        """Bound traversal and distinguish recognized older work from unknown entries."""
         self._check_cancelled()
         with config_lease(lease_id(self.root)):
             protected, history = work_references(self.repository)
@@ -90,7 +91,7 @@ class ConfigurationWorkFiles:
                 known.add(path)
                 if len(items) >= LIMIT:
                     return tuple(items)
-            # Older artifacts without provenance remain visible and protected.
+            # Older generated artifacts do not necessarily have a receipt.
             for parent in (
                 self.root / "config-runtime",
                 self.root / "config-transactions",
@@ -106,7 +107,11 @@ class ConfigurationWorkFiles:
                         continue
                     if path in known or any(path == item.parent for item in known):
                         continue
-                    items.append(self._unknown(path))
+                    try:
+                        item = review_legacy(self.root, path, protected, history)
+                    except OperationError, ValueError, KeyError, OSError:
+                        item = self._unknown(path)
+                    items.append(item)
                     if len(items) >= LIMIT:
                         return tuple(items)
             return tuple(items)
@@ -146,9 +151,9 @@ class ConfigurationWorkFiles:
             and signature != ("", "")
             and signature != expected
         ):
-            state = WorkState.UNKNOWN
+            state = WorkState.UNVERIFIED if restricted(path) else WorkState.UNKNOWN
         if (
-            state == WorkState.UNUSED
+            state in {WorkState.UNUSED, WorkState.UNVERIFIED}
             and kind in {WorkKind.DRAFT, WorkKind.TEST, WorkKind.TRANSACTION}
             and any(child != path for child in self._children(path.parent))
         ):
@@ -176,14 +181,19 @@ class ConfigurationWorkFiles:
             datetime.fromtimestamp(stamp.st_mtime, UTC).isoformat(),
         )
 
-    def remove(self, selected: ConfigWorkItem) -> None:
+    def remove(
+        self, selected: ConfigWorkItem, *, allow_unverified: bool = False
+    ) -> None:
         """Recheck liveness, recovery references, layout, identity and exact bytes."""
         self._check_cancelled()
-        if not selected.removable:
+        if not selected.removable and not (allow_unverified and selected.can_remove):
             raise OperationError(Issue.CLEANUP)
         with config_lease(lease_id(self.root)):
             self.service.require_quiescent()
             protected, history = work_references(self.repository)
+            if not selected.receipt:
+                remove_legacy(self.root, selected, protected, history)
+                return
             receipt = Path(selected.receipt)
             with idle_receipt(receipt) as handle:
                 raw = read_handle(handle)
@@ -200,7 +210,8 @@ class ConfigurationWorkFiles:
                     check_active=False,
                 )
                 if (
-                    not fresh.removable
+                    not fresh.can_remove
+                    or fresh.state != selected.state
                     or path in protected
                     or fresh.fingerprint != selected.fingerprint
                 ):
@@ -226,7 +237,7 @@ class ConfigurationWorkFiles:
             dispose_leaf(receipt, expected_sha256=receipt_hash)
 
     def remove_many(
-        self, selected: tuple[ConfigWorkItem, ...]
+        self, selected: tuple[ConfigWorkItem, ...], *, allow_unverified: bool = False
     ) -> tuple[WorkRemoval, ...]:
         """Keep partial results and apply the same fresh checks to each entry."""
         if len(selected) > LIMIT:
@@ -234,7 +245,7 @@ class ConfigurationWorkFiles:
         results: list[WorkRemoval] = []
         for item in selected:
             try:
-                self.remove(item)
+                self.remove(item, allow_unverified=allow_unverified)
             except OperationError as exc:
                 issue = exc.issue
             except ValueError, TypeError, KeyError, OSError:

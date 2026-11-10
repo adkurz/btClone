@@ -13,7 +13,7 @@ from btclone.application.services import PreferencesService
 from btclone.domain.config_work import WorkKind, WorkState
 from btclone.domain.models import Issue, Language
 from btclone.infrastructure.activity import activity_logger
-from btclone.infrastructure.config_work import register, release
+from btclone.infrastructure.config_work import receipt_path, register, release
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -23,7 +23,8 @@ from btclone.ui.frame import MainFrame
 
 @pytest.mark.native
 @pytest.mark.parametrize(
-    "action", ["cancel", "decline", "delete", "stale", "capacity", "compact"]
+    "action",
+    ["cancel", "decline", "delete", "stale", "capacity", "compact", "unverified"],
 )
 def test_work_files_native_review_preserves_active_and_returns_focus(
     app, configs, monkeypatch, action
@@ -42,6 +43,8 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
     if action != "capacity":
         owner.error = errors.append
     unused = artifact(service)
+    if action == "unverified":
+        receipt_path(service.repository.directory, unused).unlink()
     second = artifact(service, WorkKind.TEST)
     active = artifact(service, active=True)
     observed = []
@@ -100,7 +103,7 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         for index, item in enumerate(items):
             select(index)
             assert item.path in details.GetValue()
-            assert dialog.FindWindow(wx.ID_DELETE).IsEnabled() == item.removable
+            assert dialog.FindWindow(wx.ID_DELETE).IsEnabled() == item.can_remove
             assert "[local]" not in details.GetValue()
             if item.state == WorkState.ACTIVE:
                 assert not dialog.FindWindow(wx.ID_DELETE).IsEnabled()
@@ -108,11 +111,11 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         if action in {"cancel", "capacity"} or len(observed) > 1:
             result = wx.ID_CANCEL
         else:
-            removable = [index for index, item in enumerate(items) if item.removable]
+            removable = [index for index, item in enumerate(items) if item.can_remove]
             assert len(removable) == 2
             select(
                 *removable,
-                next(i for i, item in enumerate(items) if not item.removable),
+                next(i for i, item in enumerate(items) if not item.can_remove),
             )
             assert not dialog.FindWindow(wx.ID_DELETE).IsEnabled()
             select(*removable)
@@ -144,6 +147,8 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         return original_modal(dialog)
 
     def consent(parent, title, message):
+        if action == "unverified":
+            assert title == "Remove unverified work files"
         confirmations.append(message)
         if action == "stale":
             unused.write_bytes(b"independent change after review")
@@ -170,12 +175,13 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         else:
             click(button)
         pump(app, lambda: bool(observed) and not owner.busy, timeout=20)
-        if action in {"delete", "stale"}:
+        if action in {"delete", "stale", "unverified"}:
             pump(app, lambda: len(observed) == 2 and not owner.busy, timeout=20)
             assert not second.exists()
             assert len(confirmations) == 1 and not errors
             (report,) = reports
-            assert str(unused) in report and str(second) in report
+            assert str(unused.parent if action == "unverified" else unused) in report
+            assert str(second) in report
             if action == "stale":
                 assert Issue.CONFIG_CONFLICT.value in report
                 assert unused.read_bytes() == b"independent change after review"

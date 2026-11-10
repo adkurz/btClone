@@ -169,8 +169,12 @@ and every pending candidate/binding remain protected. Closed history is displaye
 as context, not removed. Unknown children and links remain untouched. No recursive
 deletion, credential lookup, source mutation or database migration is introduced.
 The inventory and receipt count are bounded to 1,000; exhausted receipt capacity
-requires this explicit maintenance. Legacy files without receipts remain visible
-but cannot be removed through this workflow.
+requires this explicit maintenance. Recognized older files without receipts and
+files whose bytes or identity have changed since their valid receipt may be
+removed after a distinct confirmation. Review the current private file identity
+and hash. A generated operation folder may contain only the expected payload
+or be empty. Recheck the directory identity before removing it. Unknown layouts,
+invalid receipts, unexpected children, links and recovery references remain protected.
 
 The native work-file review supports multiple selection with a shared
 confirmation. The worker repeats all deletion checks independently and reports

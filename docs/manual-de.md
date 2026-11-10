@@ -463,6 +463,10 @@ der Konfiguration. Wählen Sie die unbenutzten Einträge aus und verwenden Sie
 **Ausgewählte Dateien entfernen** oberhalb der Liste. Die Auswahldetails
 erklären, wenn das Entfernen nicht verfügbar ist. Nach der Bestätigung prüft
 btClone jeden Eintrag erneut, zeigt das Ergebnis an und aktualisiert die Liste.
+Erkennbare Arbeitsdateien mit fehlendem oder veraltetem Herkunftsnachweis
+und leere Arbeitsordner lassen sich nach einem zusätzlichen Hinweis in der
+Bestätigung entfernen. Bei aktiven Dateien, Wiederherstellungsdaten oder
+unerwarteten Ordnerinhalten ist die Aktion gesperrt.
 
 ### Ein Laufwerk lässt sich nicht ein- oder aushängen
 

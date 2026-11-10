@@ -163,7 +163,7 @@ def test_real_saved_result_survives_cleanup_across_sources_and_modes(
         # rclone touch replaces the candidate after preparation released its
         # original receipt. Preserve that identity mismatch for explicit review;
         # a saved outcome must not grant new deletion authority.
-        assert item.state == WorkState.UNKNOWN and not item.removable
+        assert item.state == WorkState.UNVERIFIED and item.can_remove
         with pytest.raises(OperationError):
             manager.remove(item)
         assert retained[0].is_file()

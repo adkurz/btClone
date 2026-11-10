@@ -117,17 +117,22 @@ class ConfigurationWorkActions:
             details.SetMinSize((1, dialog.FromDIP(50)))
             layout.Add(details, 1, wx.EXPAND | wx.ALL, margin)
             first_eligible = next(
-                (index for index, item in enumerate(items) if item.removable), None
+                (index for index, item in enumerate(items) if item.can_remove), None
             )
 
             def selected(event: wx.Event | None = None) -> None:
                 selection = tuple(items[index] for index in choices.GetSelections())
                 can_remove = bool(selection) and all(
-                    item.removable for item in selection
+                    item.can_remove for item in selection
                 )
                 delete.Enable(can_remove)
                 text = "\n\n".join(
-                    self.describe(item) + "\n" + item.path for item in selection
+                    "\n".join(
+                        line
+                        for line in (self.describe(item), item.path, item.payload)
+                        if line
+                    )
+                    for item in selection
                 )
                 if first_eligible is None:
                     message = _(
@@ -163,7 +168,7 @@ class ConfigurationWorkActions:
         elif (
             result == wx.ID_DELETE
             and selection
-            and all(item.removable for item in selection)
+            and all(item.can_remove for item in selection)
         ):
             self.remove(parent, focus, selection)
 
@@ -180,15 +185,24 @@ class ConfigurationWorkActions:
             "Remove the %(count)s selected work files and their empty operation folders?",
             count,
         ) % {"count": count}
+        unverified = any(item.state == WorkState.UNVERIFIED for item in selection)
+        if unverified:
+            question += "\n\n" + _(
+                "Some selected work files have no matching record of their contents. Close other btClone or rclone sessions using these files and confirm only if you no longer need them."
+            )
         if confirmation(
             parent,
-            _("Remove configuration work files"),
+            _("Remove unverified work files")
+            if unverified
+            else _("Remove configuration work files"),
             question
             + "\n\n"
             + _("Each selected entry will be checked again before removal."),
         ):
             self.parent.owner.submit(
-                lambda: self.service.remove_many(selection),
+                lambda: self.service.remove_many(
+                    selection, allow_unverified=unverified
+                ),
                 lambda results: self.removed(parent, focus, results),
                 "configuration",
                 failed=lambda issue: self.restore_focus(focus),
@@ -233,9 +247,12 @@ class ConfigurationWorkActions:
         }[item.kind]
         state = {
             WorkState.UNUSED: _("Unused; eligible for removal"),
+            WorkState.UNVERIFIED: _(
+                "Missing or outdated receipt; removable after explicit confirmation"
+            ),
             WorkState.ACTIVE: _("Active or locked; preserved"),
             WorkState.RECOVERY: _("Referenced by configuration or recovery; preserved"),
-            WorkState.UNKNOWN: _("Unverified provenance or contents; preserved"),
+            WorkState.UNKNOWN: _("Unrecognized or unsafe work entry; preserved"),
         }[item.state]
         modified = (
             self.parent.view.translation.time(datetime.fromisoformat(item.modified_at))

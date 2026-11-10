@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 22:26+0100\n"
+"POT-Creation-Date: 2026-11-10 22:34+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1059,15 +1059,15 @@ msgstr "Arbeits&dateien"
 msgid "Selection &details"
 msgstr "De&tails zur Auswahl"
 
-#: ui/config_work.py:134
+#: ui/config_work.py:139
 msgid "This list contains no work files eligible for removal."
 msgstr "In dieser Liste kann keine Arbeitsdatei entfernt werden."
 
-#: ui/config_work.py:138
+#: ui/config_work.py:143
 msgid "Select only work files marked as eligible for removal."
-msgstr "Wählen Sie nur Arbeitsdateien mit dem Status „Unbenutzt; kann entfernt werden“ aus."
+msgstr "Wählen Sie nur Arbeitsdateien aus, deren Status das Entfernen zulässt."
 
-#: ui/config_work.py:179
+#: ui/config_work.py:184
 #, python-format
 msgid "Remove the selected work file and its empty operation folder?"
 msgid_plural ""
@@ -1078,83 +1078,102 @@ msgstr[1] ""
 "Die %(count)s ausgewählten Arbeitsdateien und ihre leeren Vorgangsordner "
 "entfernen?"
 
-#: ui/config_work.py:185
+#: ui/config_work.py:191
+msgid ""
+"Some selected work files have no matching record of their contents. Close"
+" other btClone or rclone sessions using these files and confirm only if "
+"you no longer need them."
+msgstr ""
+"Für einige ausgewählte Arbeitsdateien fehlt ein passender Nachweis über "
+"ihren Inhalt. Schließen Sie andere btClone- oder rclone-Sitzungen, die "
+"diese Dateien verwenden. Bestätigen Sie nur, wenn Sie die Dateien nicht "
+"mehr benötigen."
+
+#: ui/config_work.py:195
+msgid "Remove unverified work files"
+msgstr "Arbeitsdateien ohne passenden Nachweis entfernen"
+
+#: ui/config_work.py:197
 msgid "Remove configuration work files"
 msgstr "Arbeitsdateien der Konfiguration entfernen"
 
-#: ui/config_work.py:188
+#: ui/config_work.py:200
 msgid "Each selected entry will be checked again before removal."
 msgstr "Jeder ausgewählte Eintrag wird vor dem Entfernen erneut geprüft."
 
-#: ui/config_work.py:207
+#: ui/config_work.py:221
 #, python-format
 msgid "Cleaned up %(path)s"
 msgstr "%(path)s bereinigt"
 
-#: ui/config_work.py:209
+#: ui/config_work.py:223
 #, python-format
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:210 ui/controller.py:826 ui/controller.py:839
+#: ui/config_work.py:224 ui/controller.py:826 ui/controller.py:839
 #: ui/mount_form.py:393 ui/mount_form.py:409 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/config_work.py:218
+#: ui/config_work.py:232
 msgid "Work file cleanup results"
 msgstr "Ergebnisse der Arbeitsdateibereinigung"
 
-#: ui/config_work.py:227
+#: ui/config_work.py:241
 msgid "Local rclone authentication"
 msgstr "Lokale rclone-Authentifizierung"
 
-#: ui/config_work.py:228
+#: ui/config_work.py:242
 msgid "New configuration seed"
 msgstr "Ausgangsdatei für eine neue Konfiguration"
 
-#: ui/config_work.py:229
+#: ui/config_work.py:243
 msgid "Remote editor draft"
 msgstr "Entwurf aus dem Verbindungseditor"
 
-#: ui/config_work.py:230
+#: ui/config_work.py:244
 msgid "Connection test copy"
 msgstr "Kopie für einen Verbindungstest"
 
-#: ui/config_work.py:231
+#: ui/config_work.py:245
 msgid "Configuration transaction candidate"
 msgstr "Kandidat einer Konfigurationstransaktion"
 
-#: ui/config_work.py:232
+#: ui/config_work.py:246
 msgid "Unknown file or folder"
 msgstr "Unbekannte Datei oder unbekannter Ordner"
 
-#: ui/config_work.py:235
+#: ui/config_work.py:249
 msgid "Unused; eligible for removal"
 msgstr "Unbenutzt; kann entfernt werden"
 
-#: ui/config_work.py:236
+#: ui/config_work.py:251
+msgid "Missing or outdated receipt; removable after explicit confirmation"
+msgstr "Nachweis fehlt oder ist veraltet; nach ausdrücklicher Bestätigung entfernbar"
+
+#: ui/config_work.py:253
 msgid "Active or locked; preserved"
 msgstr "Aktiv oder gesperrt; bleibt erhalten"
 
-#: ui/config_work.py:237
+#: ui/config_work.py:254
 msgid "Referenced by configuration or recovery; preserved"
 msgstr "Für Konfiguration oder Wiederherstellung referenziert; bleibt erhalten"
 
-#: ui/config_work.py:238
-msgid "Unverified provenance or contents; preserved"
-msgstr "Herkunft oder Inhalt nicht bestätigt; bleibt erhalten"
+#: ui/config_work.py:255
+msgid "Unrecognized or unsafe work entry; preserved"
+msgstr "Unbekannter oder unsicherer Eintrag; bleibt erhalten"
 
-#: ui/config_work.py:243
+#: ui/config_work.py:260
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/config_work.py:246
+#: ui/config_work.py:263
 msgid "Referenced by a completed transaction"
 msgstr "Von einer abgeschlossenen Transaktion referenziert"
 
-#: ui/config_work.py:248
+#: ui/config_work.py:265
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
@@ -6150,3 +6169,6 @@ msgstr ""
 
 #~ msgid "No work files selected."
 #~ msgstr "Keine Arbeitsdateien ausgewählt."
+
+#~ msgid "Unverified provenance or contents; preserved"
+#~ msgstr "Herkunft oder Inhalt nicht bestätigt; bleibt erhalten"

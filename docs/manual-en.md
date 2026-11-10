@@ -401,6 +401,9 @@ work files** in the error message or **Work files** in the Configuration dialog.
 Select the unused entries and choose **Remove selected files** above the list.
 The selection details explain when removal is unavailable. After confirmation,
 btClone checks each entry again, shows the results, and refreshes the list.
+Recognized work files with missing or outdated receipts and empty operation
+folders can be removed after an additional warning in the confirmation. Active
+files, recovery data and folders with unexpected contents are protected.
 
 ### A drive cannot be mounted or unmounted
 

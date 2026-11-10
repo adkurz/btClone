@@ -206,11 +206,9 @@ class ConfigCommit:
             raise OperationError(Issue.WORK_FILES_FULL)
         operation = str(uuid4())
         stage = root / operation
-        prepare_private_directory(stage)
         path = stage / "candidate.conf"
         try:
-            write_private(path, data)
-            register(self.repository.directory, path, WorkKind.DRAFT)
+            register(self.repository.directory, path, WorkKind.DRAFT, contents=data)
             observation = observe(path)
             candidate = replace(binding, path=str(path), observation=observation)
             if (

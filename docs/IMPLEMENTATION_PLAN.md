@@ -316,7 +316,9 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   and one confirmation for the selected unused files. Recheck provenance,
   identity, hash and references per entry before removing it and its empty
   operation folder. Show per-entry results
-  and refresh the list. Preserve unknown/legacy entries, live owners, backups,
+  and refresh the list. Require explicit confirmation for recognized private work
+  entries with missing or stale receipts, including empty generated folders.
+  Preserve unrecognized entries, unexpected children, live owners, backups,
   bindings and pending recovery. No recursive deletion, automatic cleanup or
   secret display.
 - **Configuration recovery from the main window:** show the current file state
