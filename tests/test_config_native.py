@@ -4,7 +4,10 @@ import threading
 from pathlib import Path
 
 import pytest
+import win32con
 import wx
+from native_focus_helpers import focus_state
+from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_native import pump
 
 from btclone.application.services import PreferencesService
@@ -20,6 +23,7 @@ from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.ui.config_dialog import ConfigurationDialog
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 
@@ -28,6 +32,38 @@ def click(button):
     assert button.IsEnabled() and button.IsShown()
     event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
     button.GetEventHandler().ProcessEvent(event)
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("has_active_path", [False, True])
+def test_configuration_escape_restores_focus(app, has_active_path):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    dialog = ConfigurationDialog(frame, frame.translation)
+    opener = frame.remotes.table
+    target = dialog.buttons["source"]
+    if has_active_path:
+        dialog.active_path.ChangeValue(r"C:\fixture\rclone.conf")
+        target = dialog.active_path
+
+    try:
+        frame.Show()
+        app.Yield()
+        opener.SetFocus()
+        assert wx.Window.FindFocus() == opener, focus_state(opener)
+        dialog.open()
+        app.Yield()
+        assert wx.Window.FindFocus() == target, focus_state(target)
+
+        dispatched = []
+        with keyboard_modifiers():
+            post_key(target, win32con.VK_ESCAPE)
+            after_native_messages(lambda: dispatched.append(True))
+            pump(app, lambda: bool(dispatched))
+        assert not dialog.IsShown()
+        assert wx.Window.FindFocus() == opener, focus_state(opener)
+    finally:
+        frame.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native

@@ -3,6 +3,8 @@
 ## Configuration workflows
 
 Tools > Configuration shows source, protection, active path and readiness.
+Escape closes the dialog and returns focus to the previously focused control
+when it is still available.
 Change file (Set up configuration on first use) groups default discovery,
 existing file selection, creation and private copy. A recovery button appears
 next to the relevant status, including the offer to adopt an older private

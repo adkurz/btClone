@@ -145,6 +145,7 @@ class ConfigurationDialog(wx.Dialog):
         layout.AddStretchSpacer()
         close = wx.Button(self, wx.ID_CLOSE, _("&Close"))
         close.Bind(wx.EVT_BUTTON, lambda event: self.Close())
+        self.SetEscapeId(close.GetId())
         layout.Add(close, 0, wx.ALIGN_RIGHT | wx.ALL, margin)
         self.SetSizer(layout)
         self.Bind(wx.EVT_CLOSE, self._close)
