@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 22:12+0100\n"
+"POT-Creation-Date: 2026-11-10 22:26+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -677,7 +677,7 @@ msgstr "Technische D&etails..."
 msgid "&Work files..."
 msgstr "&Arbeitsdateien..."
 
-#: ui/config_dialog.py:146 ui/config_work.py:95 ui/dependencies_dialog.py:49
+#: ui/config_dialog.py:146 ui/config_work.py:84 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr "&Schließen"
 
@@ -1033,41 +1033,41 @@ msgstr ""
 msgid "Configuration work files"
 msgstr "Arbeitsdateien der Konfiguration"
 
-#: ui/config_work.py:68
-msgid ""
-"Select unused work files with verified provenance. Use Shift+Arrow for a "
-"range, or Ctrl+Arrow and Ctrl+Space for individual entries. Deselect "
-"active, recovery or unknown entries before removal. The list shows up to "
-"1,000 entries. Removal does not guarantee secure erasure."
-msgstr ""
-"Wählen Sie unbenutzte Arbeitsdateien mit nachgewiesener Herkunft aus. "
-"Wählen Sie einen Bereich mit Umschalt+Pfeiltaste oder einzelne Einträge "
-"mit Strg+Pfeiltaste und Strg+Leertaste. Heben Sie vor dem Entfernen die "
-"Auswahl aktiver, für die Wiederherstellung benötigter oder unbekannter "
-"Einträge auf. Die Liste zeigt bis zu 1.000 Einträge. Das Entfernen "
-"garantiert keine sichere Löschung."
-
-#: ui/config_work.py:74
-msgid "Work f&iles"
-msgstr "Arbeits&dateien"
-
-#: ui/config_work.py:86
-msgid "Selection &details"
-msgstr "De&tails zur Auswahl"
-
-#: ui/config_work.py:93
+#: ui/config_work.py:82
 msgid "&Remove selected files..."
 msgstr "Ausgewählte Dateien &entfernen..."
 
-#: ui/config_work.py:94
+#: ui/config_work.py:83
 msgid "Re&fresh"
 msgstr "A&ktualisieren"
 
-#: ui/config_work.py:111
-msgid "No work files selected."
-msgstr "Keine Arbeitsdateien ausgewählt."
+#: ui/config_work.py:91
+msgid ""
+"Use Shift+Arrow to select a range, or Ctrl+Arrow and Ctrl+Space to select"
+" individual files. The list shows up to 1,000 entries. Removal does not "
+"guarantee secure erasure."
+msgstr ""
+"Wählen Sie einen Bereich mit Umschalt+Pfeiltaste oder einzelne Dateien "
+"mit Strg+Pfeiltaste und Strg+Leertaste. Die Liste zeigt bis zu 1.000 "
+"Einträge. Das Entfernen garantiert keine sichere Löschung."
 
-#: ui/config_work.py:147
+#: ui/config_work.py:98
+msgid "Work f&iles"
+msgstr "Arbeits&dateien"
+
+#: ui/config_work.py:111
+msgid "Selection &details"
+msgstr "De&tails zur Auswahl"
+
+#: ui/config_work.py:134
+msgid "This list contains no work files eligible for removal."
+msgstr "In dieser Liste kann keine Arbeitsdatei entfernt werden."
+
+#: ui/config_work.py:138
+msgid "Select only work files marked as eligible for removal."
+msgstr "Wählen Sie nur Arbeitsdateien mit dem Status „Unbenutzt; kann entfernt werden“ aus."
+
+#: ui/config_work.py:179
 #, python-format
 msgid "Remove the selected work file and its empty operation folder?"
 msgid_plural ""
@@ -1078,83 +1078,83 @@ msgstr[1] ""
 "Die %(count)s ausgewählten Arbeitsdateien und ihre leeren Vorgangsordner "
 "entfernen?"
 
-#: ui/config_work.py:153
+#: ui/config_work.py:185
 msgid "Remove configuration work files"
 msgstr "Arbeitsdateien der Konfiguration entfernen"
 
-#: ui/config_work.py:156
+#: ui/config_work.py:188
 msgid "Each selected entry will be checked again before removal."
 msgstr "Jeder ausgewählte Eintrag wird vor dem Entfernen erneut geprüft."
 
-#: ui/config_work.py:175
+#: ui/config_work.py:207
 #, python-format
 msgid "Cleaned up %(path)s"
 msgstr "%(path)s bereinigt"
 
-#: ui/config_work.py:177
+#: ui/config_work.py:209
 #, python-format
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:178 ui/controller.py:826 ui/controller.py:839
+#: ui/config_work.py:210 ui/controller.py:826 ui/controller.py:839
 #: ui/mount_form.py:393 ui/mount_form.py:409 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
 
-#: ui/config_work.py:186
+#: ui/config_work.py:218
 msgid "Work file cleanup results"
 msgstr "Ergebnisse der Arbeitsdateibereinigung"
 
-#: ui/config_work.py:195
+#: ui/config_work.py:227
 msgid "Local rclone authentication"
 msgstr "Lokale rclone-Authentifizierung"
 
-#: ui/config_work.py:196
+#: ui/config_work.py:228
 msgid "New configuration seed"
 msgstr "Ausgangsdatei für eine neue Konfiguration"
 
-#: ui/config_work.py:197
+#: ui/config_work.py:229
 msgid "Remote editor draft"
 msgstr "Entwurf aus dem Verbindungseditor"
 
-#: ui/config_work.py:198
+#: ui/config_work.py:230
 msgid "Connection test copy"
 msgstr "Kopie für einen Verbindungstest"
 
-#: ui/config_work.py:199
+#: ui/config_work.py:231
 msgid "Configuration transaction candidate"
 msgstr "Kandidat einer Konfigurationstransaktion"
 
-#: ui/config_work.py:200
+#: ui/config_work.py:232
 msgid "Unknown file or folder"
 msgstr "Unbekannte Datei oder unbekannter Ordner"
 
-#: ui/config_work.py:203
+#: ui/config_work.py:235
 msgid "Unused; eligible for removal"
 msgstr "Unbenutzt; kann entfernt werden"
 
-#: ui/config_work.py:204
+#: ui/config_work.py:236
 msgid "Active or locked; preserved"
 msgstr "Aktiv oder gesperrt; bleibt erhalten"
 
-#: ui/config_work.py:205
+#: ui/config_work.py:237
 msgid "Referenced by configuration or recovery; preserved"
 msgstr "Für Konfiguration oder Wiederherstellung referenziert; bleibt erhalten"
 
-#: ui/config_work.py:206
+#: ui/config_work.py:238
 msgid "Unverified provenance or contents; preserved"
 msgstr "Herkunft oder Inhalt nicht bestätigt; bleibt erhalten"
 
-#: ui/config_work.py:211
+#: ui/config_work.py:243
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/config_work.py:214
+#: ui/config_work.py:246
 msgid "Referenced by a completed transaction"
 msgstr "Von einer abgeschlossenen Transaktion referenziert"
 
-#: ui/config_work.py:216
+#: ui/config_work.py:248
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
@@ -6147,3 +6147,6 @@ msgstr ""
 #~ "Die Datei wird erneut geprüft. "
 #~ "Konfigurationen, Sicherungen und benötigte "
 #~ "Wiederherstellungsdateien bleiben erhalten."
+
+#~ msgid "No work files selected."
+#~ msgstr "Keine Arbeitsdateien ausgewählt."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 22:12+0100\n"
+"POT-Creation-Date: 2026-11-10 22:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -562,7 +562,7 @@ msgstr ""
 msgid "&Work files..."
 msgstr ""
 
-#: ui/config_dialog.py:146 ui/config_work.py:95 ui/dependencies_dialog.py:49
+#: ui/config_dialog.py:146 ui/config_work.py:84 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr ""
 
@@ -868,35 +868,38 @@ msgstr ""
 msgid "Configuration work files"
 msgstr ""
 
-#: ui/config_work.py:68
-msgid ""
-"Select unused work files with verified provenance. Use Shift+Arrow for a "
-"range, or Ctrl+Arrow and Ctrl+Space for individual entries. Deselect "
-"active, recovery or unknown entries before removal. The list shows up to "
-"1,000 entries. Removal does not guarantee secure erasure."
-msgstr ""
-
-#: ui/config_work.py:74
-msgid "Work f&iles"
-msgstr ""
-
-#: ui/config_work.py:86
-msgid "Selection &details"
-msgstr ""
-
-#: ui/config_work.py:93
+#: ui/config_work.py:82
 msgid "&Remove selected files..."
 msgstr ""
 
-#: ui/config_work.py:94
+#: ui/config_work.py:83
 msgid "Re&fresh"
 msgstr ""
 
-#: ui/config_work.py:111
-msgid "No work files selected."
+#: ui/config_work.py:91
+msgid ""
+"Use Shift+Arrow to select a range, or Ctrl+Arrow and Ctrl+Space to select"
+" individual files. The list shows up to 1,000 entries. Removal does not "
+"guarantee secure erasure."
 msgstr ""
 
-#: ui/config_work.py:147
+#: ui/config_work.py:98
+msgid "Work f&iles"
+msgstr ""
+
+#: ui/config_work.py:111
+msgid "Selection &details"
+msgstr ""
+
+#: ui/config_work.py:134
+msgid "This list contains no work files eligible for removal."
+msgstr ""
+
+#: ui/config_work.py:138
+msgid "Select only work files marked as eligible for removal."
+msgstr ""
+
+#: ui/config_work.py:179
 #, python-format
 msgid "Remove the selected work file and its empty operation folder?"
 msgid_plural ""
@@ -905,83 +908,83 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/config_work.py:153
+#: ui/config_work.py:185
 msgid "Remove configuration work files"
 msgstr ""
 
-#: ui/config_work.py:156
+#: ui/config_work.py:188
 msgid "Each selected entry will be checked again before removal."
 msgstr ""
 
-#: ui/config_work.py:175
+#: ui/config_work.py:207
 #, python-format
 msgid "Cleaned up %(path)s"
 msgstr ""
 
-#: ui/config_work.py:177
+#: ui/config_work.py:209
 #, python-format
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:178 ui/controller.py:826 ui/controller.py:839
+#: ui/config_work.py:210 ui/controller.py:826 ui/controller.py:839
 #: ui/mount_form.py:393 ui/mount_form.py:409 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
 
-#: ui/config_work.py:186
+#: ui/config_work.py:218
 msgid "Work file cleanup results"
 msgstr ""
 
-#: ui/config_work.py:195
+#: ui/config_work.py:227
 msgid "Local rclone authentication"
 msgstr ""
 
-#: ui/config_work.py:196
+#: ui/config_work.py:228
 msgid "New configuration seed"
 msgstr ""
 
-#: ui/config_work.py:197
+#: ui/config_work.py:229
 msgid "Remote editor draft"
 msgstr ""
 
-#: ui/config_work.py:198
+#: ui/config_work.py:230
 msgid "Connection test copy"
 msgstr ""
 
-#: ui/config_work.py:199
+#: ui/config_work.py:231
 msgid "Configuration transaction candidate"
 msgstr ""
 
-#: ui/config_work.py:200
+#: ui/config_work.py:232
 msgid "Unknown file or folder"
 msgstr ""
 
-#: ui/config_work.py:203
+#: ui/config_work.py:235
 msgid "Unused; eligible for removal"
 msgstr ""
 
-#: ui/config_work.py:204
+#: ui/config_work.py:236
 msgid "Active or locked; preserved"
 msgstr ""
 
-#: ui/config_work.py:205
+#: ui/config_work.py:237
 msgid "Referenced by configuration or recovery; preserved"
 msgstr ""
 
-#: ui/config_work.py:206
+#: ui/config_work.py:238
 msgid "Unverified provenance or contents; preserved"
 msgstr ""
 
-#: ui/config_work.py:211
+#: ui/config_work.py:243
 msgid "File already absent"
 msgstr ""
 
-#: ui/config_work.py:214
+#: ui/config_work.py:246
 msgid "Referenced by a completed transaction"
 msgstr ""
 
-#: ui/config_work.py:216
+#: ui/config_work.py:248
 msgid "No completed transaction reference"
 msgstr ""
 

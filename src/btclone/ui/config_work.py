@@ -62,13 +62,37 @@ class ConfigurationWorkActions:
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         try:
+            display = wx.Display.GetFromWindow(parent)
+            area = wx.Display(max(0, display)).GetClientArea()
+            inset = dialog.FromDIP(8)
+            preferred = dialog.FromDIP((860, 540))
+            width = min(preferred.width, area.width - 2 * inset)
+            height = min(preferred.height, area.height - 2 * inset)
+            minimum = dialog.FromDIP((600, 420))
+            min_width = min(minimum.width, width)
+            dialog.SetMinSize((min_width, min(minimum.height, height)))
+            dialog.SetSize(
+                area.x + (area.width - width) // 2,
+                area.y + (area.height - height) // 2,
+                width,
+                height,
+            )
             layout = wx.BoxSizer(wx.VERTICAL)
-            margin = dialog.FromDIP(12)
+            margin = dialog.FromDIP(8)
+            delete = wx.Button(dialog, wx.ID_DELETE, _("&Remove selected files..."))
+            refresh = wx.Button(dialog, wx.ID_REFRESH, _("Re&fresh"))
+            close = wx.Button(dialog, wx.ID_CANCEL, _("&Close"))
+            row = wx.WrapSizer(wx.HORIZONTAL)
+            for button in (delete, refresh, close):
+                row.Add(button, 0, wx.RIGHT, margin)
+                button.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(event.GetId()))
+            layout.Add(row, 0, wx.EXPAND | wx.ALL, margin)
             explanation = _(
-                "Select unused work files with verified provenance. Use Shift+Arrow for a range, or Ctrl+Arrow and Ctrl+Space for individual entries. Deselect active, recovery or unknown entries before removal. The list shows up to 1,000 entries. Removal does not guarantee secure erasure."
+                "Use Shift+Arrow to select a range, or Ctrl+Arrow and Ctrl+Space to select individual files. The list shows up to 1,000 entries. Removal does not guarantee secure erasure."
             )
             hint = wx.StaticText(dialog, label=explanation)
-            hint.Wrap(dialog.FromDIP(660))
+            border = width - dialog.GetClientSize().width
+            hint.Wrap(max(1, min_width - border - 2 * margin))
             layout.Add(hint, 0, wx.EXPAND | wx.ALL, margin)
             layout.Add(
                 wx.StaticText(dialog, label=_("Work f&iles")),
@@ -81,6 +105,7 @@ class ConfigurationWorkActions:
                 choices=[self.describe(item) + " | " + item.path for item in items],
                 style=wx.LB_EXTENDED | wx.LB_HSCROLL,
             )
+            choices.SetMinSize((1, dialog.FromDIP(50)))
             layout.Add(choices, 1, wx.EXPAND | wx.ALL, margin)
             layout.Add(
                 wx.StaticText(dialog, label=_("Selection &details")),
@@ -89,37 +114,44 @@ class ConfigurationWorkActions:
                 margin,
             )
             details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            details.SetMinSize((1, dialog.FromDIP(50)))
             layout.Add(details, 1, wx.EXPAND | wx.ALL, margin)
-            delete = wx.Button(dialog, wx.ID_DELETE, _("&Remove selected files..."))
-            refresh = wx.Button(dialog, wx.ID_REFRESH, _("Re&fresh"))
-            close = wx.Button(dialog, wx.ID_CANCEL, _("&Close"))
-            row = wx.BoxSizer(wx.HORIZONTAL)
-            for button in (delete, refresh, close):
-                row.Add(button, 0, wx.RIGHT, margin)
-                button.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(event.GetId()))
-            layout.Add(row, 0, wx.ALL | wx.ALIGN_RIGHT, margin)
+            first_eligible = next(
+                (index for index, item in enumerate(items) if item.removable), None
+            )
 
             def selected(event: wx.Event | None = None) -> None:
                 selection = tuple(items[index] for index in choices.GetSelections())
-                delete.Enable(
-                    bool(selection) and all(item.removable for item in selection)
+                can_remove = bool(selection) and all(
+                    item.removable for item in selection
                 )
-                details.ChangeValue(
-                    "\n\n".join(
-                        self.describe(item) + "\n" + item.path for item in selection
+                delete.Enable(can_remove)
+                text = "\n\n".join(
+                    self.describe(item) + "\n" + item.path for item in selection
+                )
+                if first_eligible is None:
+                    message = _(
+                        "This list contains no work files eligible for removal."
                     )
-                    or _("No work files selected.")
+                elif not can_remove:
+                    message = _(
+                        "Select only work files marked as eligible for removal."
+                    )
+                else:
+                    message = ""
+                details.ChangeValue(
+                    "\n\n".join(part for part in (message, text) if part)
                 )
 
             if items:
-                choices.SetSelection(0)
+                choices.SetSelection(
+                    first_eligible if first_eligible is not None else 0
+                )
             choices.Bind(wx.EVT_LISTBOX, selected)
             selected()
             close.SetDefault()
             dialog.SetSizer(layout)
-            dialog.SetSize(dialog.FromDIP((860, 540)))
-            dialog.SetMinSize(dialog.FromDIP((700, 440)))
-            dialog.CentreOnParent()
+            dialog.Layout()
             choices.SetFocus()
             result = dialog.ShowModal()
             selection = tuple(items[index] for index in choices.GetSelections())

@@ -311,9 +311,11 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Configuration work files:** provide an explicit native review from Configuration,
   with purpose, modification time, path, active/recovery state and completed-journal
   reference. Offer this review directly when a draft, test copy or receipt limit
-  blocks an operation. Support keyboard selection and one confirmation for the
-  selected unused files. Recheck provenance, identity, hash and references per
-  entry before removing it and its empty operation folder. Show per-entry results
+  blocks an operation. Keep the actions above the list within the available
+  display area. Explain when removal is unavailable. Support keyboard selection
+  and one confirmation for the selected unused files. Recheck provenance,
+  identity, hash and references per entry before removing it and its empty
+  operation folder. Show per-entry results
   and refresh the list. Preserve unknown/legacy entries, live owners, backups,
   bindings and pending recovery. No recursive deletion, automatic cleanup or
   secret display.

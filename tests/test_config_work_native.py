@@ -22,7 +22,9 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("action", ["cancel", "decline", "delete", "stale", "capacity"])
+@pytest.mark.parametrize(
+    "action", ["cancel", "decline", "delete", "stale", "capacity", "compact"]
+)
 def test_work_files_native_review_preserves_active_and_returns_focus(
     app, configs, monkeypatch, action
 ):
@@ -43,11 +45,15 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
     second = artifact(service, WorkKind.TEST)
     active = artifact(service, active=True)
     observed = []
+    geometry = []
     reports = []
     confirmations = []
     frame.Show()
     config.open()
     original_modal = wx.Dialog.ShowModal
+    area = wx.Rect(40, 50, 460, 340)
+    if action == "compact":
+        monkeypatch.setattr(wx.Display, "GetClientArea", lambda display: area)
 
     def modal(dialog):
         controls = list(dialog.GetChildren())
@@ -79,6 +85,8 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         assert details.GetWindowStyle() & wx.TE_READONLY
         assert dialog.GetDefaultItem().GetId() == wx.ID_CANCEL
         items = config.work_files.service.inventory()
+        if action == "compact":
+            assert dialog.FindWindow(wx.ID_DELETE).IsEnabled()
 
         def select(*indices):
             for index in choices.GetSelections():
@@ -111,14 +119,35 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
             assert dialog.FindWindow(wx.ID_DELETE).IsEnabled()
             assert all(str(path) in details.GetValue() for path in (unused, second))
             result = wx.ID_DELETE
-        wx.CallAfter(dialog.EndModal, result)
+
+        def close_review():
+            if action == "compact":
+                buttons = [
+                    dialog.FindWindow(key)
+                    for key in (wx.ID_DELETE, wx.ID_REFRESH, wx.ID_CANCEL)
+                ]
+                geometry.append(
+                    (
+                        dialog.GetScreenRect(),
+                        wx.Rect(dialog.ClientToScreen((0, 0)), dialog.GetClientSize()),
+                        [
+                            (control.IsShownOnScreen(), control.GetScreenRect())
+                            for control in controls
+                        ],
+                    )
+                )
+                click(buttons[0])
+            else:
+                dialog.EndModal(result)
+
+        wx.CallAfter(close_review)
         return original_modal(dialog)
 
     def consent(parent, title, message):
         confirmations.append(message)
         if action == "stale":
             unused.write_bytes(b"independent change after review")
-        return action != "decline"
+        return action not in {"decline", "compact"}
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", modal)
     monkeypatch.setattr("btclone.ui.config_work.confirmation", consent)
@@ -154,8 +183,15 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
                 assert not unused.exists()
         else:
             assert unused.exists() and second.exists() and not errors and not reports
-            assert len(confirmations) == int(action == "decline")
+            assert len(confirmations) == int(action in {"decline", "compact"})
         assert active.exists()
+        if action == "compact":
+            ((bounds, client, controls),) = geometry
+            assert area.Contains(bounds)
+            assert all(
+                shown and rect.width > 0 and rect.height > 0 and client.Contains(rect)
+                for shown, rect in controls
+            )
         assert wx.Window.FindFocus() == (
             config.view.active_path if action == "capacity" else button
         )

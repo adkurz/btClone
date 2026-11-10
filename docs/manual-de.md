@@ -459,9 +459,10 @@ Aktion an.
 
 Wenn btClone die Grenze für temporäre Konfigurationsdateien erreicht, wählen
 Sie **Arbeitsdateien öffnen** in der Fehlermeldung oder **Arbeitsdateien** in
-der Konfiguration. Wählen Sie die unbenutzten Einträge aus, die Sie entfernen
-möchten, und bestätigen Sie die Auswahl einmal. btClone prüft jeden Eintrag
-erneut, zeigt das Ergebnis an und aktualisiert die Liste.
+der Konfiguration. Wählen Sie die unbenutzten Einträge aus und verwenden Sie
+**Ausgewählte Dateien entfernen** oberhalb der Liste. Die Auswahldetails
+erklären, wenn das Entfernen nicht verfügbar ist. Nach der Bestätigung prüft
+btClone jeden Eintrag erneut, zeigt das Ergebnis an und aktualisiert die Liste.
 
 ### Ein Laufwerk lässt sich nicht ein- oder aushängen
 

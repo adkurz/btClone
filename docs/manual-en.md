@@ -398,8 +398,9 @@ of your file. The dialog offers an action for the current state.
 
 If btClone reaches the limit for temporary configuration files, use **Open
 work files** in the error message or **Work files** in the Configuration dialog.
-Select the unused entries to remove and confirm the selection once. btClone
-checks each entry again, shows which ones it cleaned up, and refreshes the list.
+Select the unused entries and choose **Remove selected files** above the list.
+The selection details explain when removal is unavailable. After confirmation,
+btClone checks each entry again, shows the results, and refreshes the list.
 
 ### A drive cannot be mounted or unmounted
 
