@@ -62,13 +62,6 @@ artifact-specific evidence.
   junction tests skip when traversal is denied.
   Existing permissions are never silently changed. Preserve bytes and backups
   before explicit recovery.
-- Enforced Windows RedirectionGuard prevents access to folder mountpoints
-  created by the unelevated application. Add mount shows a notice when a folder
-  target is selected, so users can choose Automatic or a free drive letter.
-  Folder launches are refused before process creation. Recovery retains the
-  original folder/cache and needs a session that permits access. btClone never
-  disables the protection or silently changes the mount target. Audit-only
-  protection does not block it.
 - Independent clients do not honor application locks. Stop other config writers
   during mutation. Existing-file writes preserve permissions/link semantics but
   are not crash-atomic; backups and durable intent support explicit recovery.
@@ -125,15 +118,17 @@ artifact-specific evidence.
 
 - Mounting requires unelevated Windows, usable external WinFsp and compatible
   rclone. Dependency presence does not prove filesystem readiness.
+- Enforced Windows RedirectionGuard blocks folder mounts. Recovery of an
+  interrupted folder mount requires a Windows session that permits access to
+  its original target. See [Mounts](MOUNTS.md).
 - Free drive letters are a refreshed session snapshot, not reservations.
   Another process can occupy a listed letter before mount preflight.
 - Close writers before safe unmount. Unknown, busy or oversized cache scans
   block stopping; there is no atomic freeze of external writers. Caches are
   preserved. VFS caching is not a complete offline synchronization engine.
-- Emergency profile removal deletes the profile's known local caches. Locked
-  files, unsafe paths or storage failures can interrupt cleanup and require a
-  retry. Once deletion begins, the retained run cannot be resumed. Any target
-  still occupied in Windows must be resolved separately.
+- Locked files, unsafe paths or storage failures can interrupt cache deletion
+  during emergency profile removal. Any target still occupied in Windows must
+  be released separately. See [Mounts](MOUNTS.md).
 - Automatic recovery is a saved per-profile choice with five attempts per run.
   It never adopts unknown processes. Manager restart preserves the preference
   but interrupted writes require reviewed resume. Previously orphaned payloads
@@ -166,12 +161,9 @@ artifact-specific evidence.
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.
   Standalone rclone listings are not imported. Repointing a remote requires
   underlying-data/baseline review. See [Bisync](BISYNC.md).
-- Bisync has no upstream directional combined report. Sanitized dry-run output
-  can be shortened without limiting execution. The review groups deletion
-  messages with matching copy evidence, which can represent an artifact of the
-  dry run or a genuine deletion. Missing or shortened evidence can leave such
-  entries in the ordinary report. Preview details do not remove
-  independent-writer races or cover every live cloud-account workflow.
+- Bisync lacks a directional combined report. Missing or truncated dry-run
+  evidence can leave apparent deletions unflagged. Independent writers can
+  still change the outcome after preview. See [Bisync](BISYNC.md).
 
 ## Dependencies and Windows deployment
 
