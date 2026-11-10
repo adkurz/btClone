@@ -5,7 +5,9 @@ Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 ## Focus after asynchronous launch checks — 2026-11-09
 
 After preview or review dismissal, restore profile-list focus only if it is
-visible, enabled and belongs to the active main frame. A start from the main
+visible, enabled and belongs to the active main frame. If Windows is still
+reactivating the frame, check once more on the next GUI dispatch and move focus
+only from a window or notebook fallback. A start from the main
 menu on another page keeps the native focus on that page. Do not assign focus
 again when the subsequent mount check finishes: users can navigate to history
 or another main-window page while that worker runs. Focusing the hidden list at

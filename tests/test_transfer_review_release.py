@@ -17,7 +17,11 @@ from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError, SizeUnit
 from btclone.domain.transfers import TransferState
 from btclone.ui.transfer_controller import TransferController
-from btclone.ui.transfer_review import review_and_start, start_reviewed
+from btclone.ui.transfer_review import (
+    restore_profile_focus,
+    review_and_start,
+    start_reviewed,
+)
 
 
 @pytest.mark.parametrize("matching", [False, True])
@@ -112,6 +116,33 @@ def controller():
         review_id="old",
     )
     return ui, pending
+
+
+@pytest.mark.parametrize("destination", ["notebook", "control", "hidden", "inactive"])
+def test_deferred_profile_focus_only_replaces_a_fallback(destination, monkeypatch):
+    ui, _ = controller()
+    frame, table = ui.owner.frame, ui.view.table
+    frame.IsActive = MagicMock(return_value=False)
+    frame.notebook = object()
+    ui.view.notebook = object()
+    table.IsBeingDeleted.return_value = False
+    table.IsShownOnScreen.return_value = True
+    table.IsEnabled.return_value = True
+    call_after = MagicMock()
+    monkeypatch.setattr("btclone.ui.transfer_review.wx.CallAfter", call_after)
+    focus = object() if destination == "control" else frame.notebook
+    monkeypatch.setattr("btclone.ui.transfer_review.wx.Window.FindFocus", lambda: focus)
+
+    restore_profile_focus(ui)
+    table.SetFocus.assert_not_called()
+    call_after.assert_called_once()
+
+    frame.IsActive.return_value = destination != "inactive"
+    table.IsShownOnScreen.return_value = destination != "hidden"
+    (retry, controller_arg), kwargs = call_after.call_args
+    retry(controller_arg, **kwargs)
+    assert table.SetFocus.call_count == (destination == "notebook")
+    call_after.assert_called_once()
 
 
 @pytest.mark.parametrize("raises", [False, True])

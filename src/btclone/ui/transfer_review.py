@@ -13,17 +13,29 @@ if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
 
 
-def restore_profile_focus(controller: TransferController) -> None:
+def restore_profile_focus(
+    controller: TransferController, *, after_modal: bool = False
+) -> None:
     """Return to the visible list after a modal closes in the active frame."""
-    table = controller.view.table
-    if (
-        not controller.owner.closing
-        and controller.owner.frame.IsActive()
-        and table
-        and not table.IsBeingDeleted()
-        and table.IsShownOnScreen()
-        and table.IsEnabled()
+    frame, table = controller.owner.frame, controller.view.table
+    if controller.owner.closing or not (
+        frame and table and not table.IsBeingDeleted() and table.IsShownOnScreen()
     ):
+        return
+    if not frame.IsActive():
+        # Windows can reactivate the frame only after the modal stack unwinds.
+        if not after_modal:
+            wx.CallAfter(restore_profile_focus, controller, after_modal=True)
+        return
+    if after_modal and wx.Window.FindFocus() not in (
+        None,
+        frame,
+        frame.notebook,
+        controller.view.notebook,
+    ):
+        # Leave focus on a control that already received it during reactivation.
+        return
+    if table.IsEnabled():
         table.SetFocus()
 
 
