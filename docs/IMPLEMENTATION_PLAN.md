@@ -229,6 +229,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
   letter is unavailable. The list is a snapshot; mount preflight still checks
   and reserves the target. Folder targets retain their path field and picker.
 - Support **disk/fixed-drive mode** and **network mode** for Windows drive-letter mounts. Folder mountpoints are **fixed-disk mode only**; the UI must disallow network mode for a folder mountpoint.
+- For a folder mountpoint, enter or browse to its existing parent and edit the
+  new folder name separately. Suggest the sanitized, byte-limited fixed-drive
+  label from the profile name, with reserved Windows names made usable as
+  folder names. Keep manually entered names and saved targets when editing.
 - Check target collisions, reserved drives, path validation, duplicates, invalid characters, and permissions **before** attempting a mount.
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.
 - Support `off`, `minimal`, `writes`, and `full` VFS cache modes; cache directory, maximum size, maximum age, minimum disk-free reserve, cache polling, write-back delay, directory cache time, poll interval, buffer and advanced options.

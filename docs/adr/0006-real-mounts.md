@@ -68,6 +68,11 @@ held ancestors prevent replacement and a private temporary empty directory prove
 creation/deletion permission. Network mode is prohibited for folders. No selected
 mountpoint is created or deleted by the manager.
 
+The editor splits a saved folder target into its parent and leaf and stores the
+joined absolute path in the existing profile field. The directory picker updates
+the parent only. A fresh leaf suggestion uses the fixed-volume label formatter.
+A leading underscore makes reserved Windows device names usable as folder names.
+
 RedirectionGuard revision (2026-11-07): query the calling process's
 `ProcessRedirectionTrustPolicy` before folder launch. Enforcement rejects
 unelevated/user-created junctions, including the folder mountpoint; report

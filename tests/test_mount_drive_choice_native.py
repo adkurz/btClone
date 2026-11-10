@@ -40,9 +40,7 @@ def test_real_drive_snapshot_and_manual_save(app, language):
             "Free &drive letter (D: to Z:)"
         )
         assert tuple(form.drive.choice.GetStrings()) == free_drive_letters()
-        assert not form.fields["target"].IsShown()
-        assert not form.target_label.IsShown()
-        assert not form.browse_button.IsShown()
+        assert not form.folder_target.IsShown()
         assert form.drive.IsShown() and form.mode.IsEnabled()
         if not form.drive.choice.GetCount():
             pytest.skip("No free drive letter in the native session")
@@ -89,14 +87,16 @@ def test_refresh_preserves_selection_and_never_replaces_unavailable_saved_letter
         form.drive.choice.SetSelection(0)
         form.target_type.SetSelection(2)
         form.target_changed()
-        form.fields["target"].ChangeValue("C:\\parent\\new-folder")
-        assert form.fields["target"].IsShown() and not form.drive.IsShown()
+        form.fields["parent_folder"].ChangeValue("C:\\parent")
+        form.fields["folder_name"].SetValue("new-folder")
+        assert form.folder_target.IsShown() and not form.drive.IsShown()
         assert form.mode.GetSelection() == 0 and not form.mode.IsEnabled()
         form.target_type.SetSelection(1)
         form.target_changed()
         pump(app, lambda: form.drive.pending is None)
         assert form.drive.value() == "R:"
-        assert form.fields["target"].GetValue() == "C:\\parent\\new-folder"
+        assert form.fields["parent_folder"].GetValue() == "C:\\parent"
+        assert form.fields["folder_name"].GetValue() == "new-folder"
     finally:
         form.Destroy()
         app.Yield()

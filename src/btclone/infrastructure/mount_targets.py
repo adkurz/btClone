@@ -202,7 +202,8 @@ def reserve_cache(cache: Path) -> Generator[None]:
         handle.Close()
 
 
-def _volume_label(name: str, *, network: bool) -> str:
+def volume_label(name: str, *, network: bool) -> str:
+    """Derive the visible label within rclone's UTF-8 byte budget."""
     label = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f\ud800-\udfff]+', " ", name)
     label = " ".join(label.split()).strip(" .")
     if not network:
@@ -225,7 +226,7 @@ class MountVolume:
     @classmethod
     def for_profile(cls, profile: MountProfile) -> MountVolume:
         network = profile.mode == MountMode.NETWORK
-        label = _volume_label(profile.name, network=network)
+        label = volume_label(profile.name, network=network)
         # Share names can be identical after sanitizing or truncating. Give
         # each profile its own UNC server so both mappings can coexist.
         server = "btClone-" + profile.profile_id.replace("-", "")[:20]

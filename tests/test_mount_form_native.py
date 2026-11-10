@@ -1,5 +1,6 @@
 """Source-independent native mount form checks in English."""
 
+from pathlib import Path
 from pprint import pformat
 from uuid import uuid4
 
@@ -53,7 +54,8 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         form.choose_preset(wx.CommandEvent())
         form.fields["name"].ChangeValue("native fixture")
         form.fields["subpath"].ChangeValue(str(workspace / "content"))
-        form.fields["target"].ChangeValue(str(workspace / "mounted"))
+        form.fields["parent_folder"].ChangeValue(str(workspace))
+        form.fields["folder_name"].SetValue("mounted")
         form.target_type.SetSelection(2)
         form.target_changed()
 
@@ -67,6 +69,16 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert wx.Window.FindFocus() == form.fields["name"], pformat(
             focus_state(form.fields["name"])
         )
+        current = form.target_type
+        current.SetFocus()
+        for control in (
+            form.fields["parent_folder"],
+            form.browse_button,
+            form.fields["folder_name"],
+        ):
+            current.Navigate(wx.NavigationKeyEvent.IsForward)
+            assert wx.Window.FindFocus() == control, pformat(focus_state(control))
+            current = control
         form.preset.SetFocus()
         current = form.preset
         for control in (form.automount, form.automatic_recovery, form.advanced):
@@ -82,8 +94,110 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.config_id == remote.config_id
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
+        assert form.result.target == str(workspace / "mounted")
         assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
         assert form.result.automount and form.result.automatic_recovery
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_folder_suggestion_tracks_profile_until_edited(app, workspace, monkeypatch):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    form = MountForm(None, Translation(Language.ENGLISH), (remote,), selected=remote)
+    picked = []
+
+    class ParentPicker:
+        def __init__(self, owner, message, *, defaultPath, style):
+            picked.append((defaultPath, style))
+
+        def ShowModal(self):
+            return wx.ID_OK
+
+        def GetPath(self):
+            return str(workspace)
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(wx, "DirDialog", ParentPicker)
+    try:
+        form.target_type.SetSelection(2)
+        form.target_changed()
+        form.Show()
+        app.Yield()
+        name = form.fields["name"]
+        folder_name = form.fields["folder_name"]
+        parent = form.fields["parent_folder"]
+        assert folder_name.GetValue() == remote.name
+        name.SetValue("  München:/ " + "📁" * 8)
+        assert folder_name.GetValue() == "München " + "📁" * 5
+        name.SetValue("NUL.txt")
+        assert folder_name.GetValue() == "_NUL.txt"
+
+        folder_name.SetValue("My own folder")
+        name.SetValue("Renamed profile")
+        parent.ChangeValue(str(workspace.anchor))
+        form.browse(wx.CommandEvent())
+        assert picked == [
+            (str(workspace.anchor), wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+        ]
+        assert parent.GetValue() == str(workspace)
+        assert folder_name.GetValue() == "My own folder"
+        assert wx.Window.FindFocus() == folder_name
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_existing_folder_target_is_preserved_and_invalid_edits_are_rejected(
+    app, workspace, monkeypatch
+):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    parent = Path(workspace.anchor)
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "Saved profile",
+        target=str(parent / ("Existing mount name " + "x" * 35)),
+    )
+    form = MountForm(None, Translation(Language.ENGLISH), (remote,), profile)
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)
+    )
+    try:
+        form.Show()
+        app.Yield()
+        parent_control = form.fields["parent_folder"]
+        folder_control = form.fields["folder_name"]
+        saved_name = Path(profile.target).name
+        assert parent_control.GetValue() == str(parent)
+        assert folder_control.GetValue() == saved_name
+        form.fields["name"].SetValue("Renamed profile")
+        assert folder_control.GetValue() == saved_name
+
+        parent_control.SetValue("relative")
+        form.save(wx.CommandEvent())
+        assert form.result is None and len(errors) == 1
+        assert wx.Window.FindFocus() == parent_control
+        parent_control.SetValue(str(parent))
+
+        for count, invalid in enumerate(
+            ("", "..", r"nested\folder", "D:escape", "CON", "trailing."), 2
+        ):
+            folder_control.SetValue(invalid)
+            form.save(wx.CommandEvent())
+            assert form.result is None and len(errors) == count
+            assert wx.Window.FindFocus() == folder_control
+
+        folder_control.SetValue(saved_name)
+        wx.CallAfter(form.save, wx.CommandEvent())
+        assert form.ShowModal() == wx.ID_OK
+        assert form.result.target == profile.target
     finally:
         form.Destroy()
         app.Yield()

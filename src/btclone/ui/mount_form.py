@@ -1,6 +1,7 @@
 """Native labelled mount profile editor; every setting changes launch options."""
 
 from dataclasses import asdict
+from ntpath import isreserved
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,6 +18,7 @@ from btclone.domain.mounts import (
 )
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.mount_targets import volume_label
 from btclone.ui.dialogs import show_error
 from btclone.ui.mount_drive_choice import MountDriveChoice
 
@@ -97,25 +99,40 @@ class MountForm(wx.Dialog):
             else 2
         )
         layout.Add(self.target_type, 0, wx.EXPAND | wx.ALL, 10)
-        self.target_label = wx.StaticText(body, label=_("Target &path"))
-        layout.Add(self.target_label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10)
-        target = wx.TextCtrl(
-            body,
-            value=profile.target
-            if profile and len(profile.target) > 2 and profile.target != "auto"
-            else "",
-        )
-        self.fields["target"] = target
-        layout.Add(target, 0, wx.EXPAND | wx.ALL, 10)
         self.drive = MountDriveChoice(
             body,
             translation,
             profile.target if profile and len(profile.target) == 2 else "",
         )
         layout.Add(self.drive, 0, wx.EXPAND | wx.ALL, 10)
-        self.browse_button = wx.Button(body, label=_("Choose parent &folder..."))
-        layout.Add(self.browse_button, 0, wx.ALL, 10)
+        saved_folder = (
+            Path(profile.target)
+            if profile and self.target_type.GetSelection() == 2
+            else None
+        )
+        self.suggest_folder_name = saved_folder is None
+        self.folder_target = folder = wx.Panel(body)
+        folder_layout = wx.BoxSizer(wx.VERTICAL)
+        folder.SetSizer(folder_layout)
+        layout.Add(folder, 0, wx.EXPAND)
+        text(
+            "parent_folder",
+            _("&Parent folder"),
+            str(saved_folder.parent) if saved_folder else "",
+            parent=folder,
+        )
+        self.browse_button = wx.Button(folder, label=_("Choose parent &folder..."))
+        folder_layout.Add(self.browse_button, 0, wx.ALL, 10)
         self.browse_button.Bind(wx.EVT_BUTTON, self.browse)
+        text(
+            "folder_name",
+            _("New f&older name"),
+            saved_folder.name if saved_folder else "",
+            parent=folder,
+        )
+        self.update_folder_name()
+        self.fields["name"].Bind(wx.EVT_TEXT, self.update_folder_name)
+        self.fields["folder_name"].Bind(wx.EVT_TEXT, self.folder_name_edited)
         layout.Add(wx.StaticText(body, label=_("Mount &mode")), 0, wx.ALL, 10)
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
@@ -243,35 +260,66 @@ class MountForm(wx.Dialog):
 
     def target_changed(self, event: wx.Event | None = None) -> None:
         kind = self.target_type.GetSelection()
-        self.target_label.Show(kind == 2)
-        self.fields["target"].Show(kind == 2)
-        self.browse_button.Show(kind == 2)
+        self.folder_target.Show(kind == 2)
         self.drive.Show(kind == 1)
         if kind == 1:
             self.drive.refresh()
         if kind == 2:
             self.mode.SetSelection(0)
         self.mode.Enable(kind != 2)
-        self.fields["target"].GetParent().Layout()
-        self.fields["target"].GetParent().FitInside()
+        self.body.Layout()
+        self.body.FitInside()
+
+    def update_folder_name(self, event: wx.CommandEvent | None = None) -> None:
+        if self.suggest_folder_name:
+            label = volume_label(self.fields["name"].GetValue(), network=False)
+            if isreserved(label):
+                label = volume_label("_" + label, network=False)
+            self.fields["folder_name"].ChangeValue(label)
+
+    def folder_name_edited(self, event: wx.CommandEvent) -> None:
+        self.suggest_folder_name = False
 
     def browse(self, event: wx.Event) -> None:
+        parent = self.fields["parent_folder"]
         dialog = wx.DirDialog(
             self,
-            self._(
-                "Choose the existing parent; append a new folder name in Target path."
-            ),
+            self._("Choose the existing parent folder"),
+            defaultPath=parent.GetValue(),
+            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST,
         )
         try:
-            if dialog.ShowModal() == wx.ID_OK:
-                self.target_type.SetSelection(2)
-                self.target_changed()
-                self.fields["target"].ChangeValue(
-                    dialog.GetPath().rstrip("\\") + "\\btClone-mount"
-                )
-                self.fields["target"].SetFocus()
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            parent.ChangeValue(dialog.GetPath())
         finally:
             dialog.Destroy()
+        self.fields["folder_name"].SetFocus()
+
+    def folder_path(self) -> str | None:
+        """Validate the editable components before composing a mount target."""
+        parent_control = self.fields["parent_folder"]
+        parent = Path(parent_control.GetValue().strip())
+        if not parent.is_absolute():
+            self.input_error(
+                self._("Enter an absolute parent folder path."), parent_control
+            )
+            return None
+        name_control = self.fields["folder_name"]
+        name = name_control.GetValue()
+        if (
+            name in {"", ".", ".."}
+            or any(c in name for c in "\\/:")
+            or isreserved(name)
+        ):
+            self.input_error(
+                self._("Enter a valid name for the new folder."), name_control
+            )
+            return None
+        target = str(parent / name)
+        if self.profile and target == str(Path(self.profile.target)):
+            return self.profile.target
+        return target
 
     def apply_vfs(self, settings: VfsSettings) -> None:
         """Fill every VFS control without emitting user-edit text events.
@@ -328,9 +376,10 @@ class MountForm(wx.Dialog):
             self.remote.SetFocus()
             return
         kind = self.target_type.GetSelection()
+        target = "auto"
         if kind == 1:
             try:
-                self.drive.value()
+                target = self.drive.value()
             except ValueError:
                 wx.MessageBox(
                     self._(
@@ -341,6 +390,11 @@ class MountForm(wx.Dialog):
                     self,
                 )
                 return
+        if kind == 2:
+            folder_path = self.folder_path()
+            if folder_path is None:
+                return
+            target = folder_path
         values: dict[str, int] = {}
         for key in asdict(VfsSettings()):
             if key not in self.fields:
@@ -374,9 +428,6 @@ class MountForm(wx.Dialog):
             return
         try:
             remote = self.remotes[remote_index]
-            target = "auto" if kind == 0 else self.fields["target"].GetValue().strip()
-            if kind == 1:
-                target = self.drive.value()
             self.result = MountProfile(
                 self.profile.profile_id if self.profile else str(uuid4()),
                 remote.config_id,
