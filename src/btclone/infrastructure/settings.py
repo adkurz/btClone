@@ -19,7 +19,7 @@ from btclone.domain.models import (
     language_preference,
 )
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
-from btclone.infrastructure.settings_migration import migrate
+from btclone.infrastructure.settings_migration import SCHEMA_VERSION, migrate
 
 APPLICATION_ID = 0x52434D31
 
@@ -65,18 +65,19 @@ class SqliteSettings:
                         "size_unit TEXT NOT NULL DEFAULT 'automatic' "
                         "CHECK(size_unit IN ('automatic','bytes','kb','mb','gb')), "
                         "notifications TEXT NOT NULL DEFAULT 'errors' CHECK(notifications IN ('errors','all','quiet')), "
-                        "appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark')))"
+                        "appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark')), "
+                        "default_mount_parent TEXT NOT NULL DEFAULT '')"
                     )
                     connection.execute(
                         "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
-                    connection.execute("PRAGMA user_version=7")
-                elif app_id != APPLICATION_ID or version not in {1, 2, 3, 4, 5, 6, 7}:
+                    connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+                elif app_id != APPLICATION_ID or not 1 <= version <= SCHEMA_VERSION:
                     raise OperationError(Issue.STATE_STORAGE)
                 if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise OperationError(Issue.STATE_STORAGE)
-                if app_id == APPLICATION_ID and version < 7:
+                if app_id == APPLICATION_ID and version < SCHEMA_VERSION:
                     migrate(connection, self.path)
         except (sqlite3.Error, OperationError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -89,7 +90,8 @@ class SqliteSettings:
         try:
             with self._connect() as connection:
                 row = connection.execute(
-                    "SELECT language, selected, revision, close_to_tray, toggle_window_hotkey, size_unit, notifications, appearance FROM settings WHERE id=1"
+                    "SELECT language, selected, revision, close_to_tray, toggle_window_hotkey, "
+                    "size_unit, notifications, appearance, default_mount_parent FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -105,7 +107,11 @@ class SqliteSettings:
                     )
                     if not Path(selected.path).is_absolute():
                         raise OperationError(Issue.STATE_STORAGE)
-                if type(row[3]) is not int or row[3] not in {0, 1}:
+                if (
+                    type(row[3]) is not int
+                    or row[3] not in {0, 1}
+                    or not isinstance(row[8], str)
+                ):
                     raise OperationError(Issue.STATE_STORAGE)
                 return Settings(
                     language_preference(row[0]),
@@ -116,6 +122,7 @@ class SqliteSettings:
                     SizeUnit(row[5]),
                     NotificationMode(row[6]),
                     Appearance(row[7]),
+                    row[8],
                 )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -132,6 +139,7 @@ class SqliteSettings:
                 or type(settings.size_unit) is not SizeUnit
                 or type(settings.notifications) is not NotificationMode
                 or type(settings.appearance) is not Appearance
+                or not isinstance(settings.default_mount_parent, str)
             ):
                 raise OperationError(Issue.STATE_STORAGE)
             selected = (
@@ -139,7 +147,8 @@ class SqliteSettings:
             )
             with self._connect() as connection:
                 cursor = connection.execute(
-                    "UPDATE settings SET language=?, selected=?, close_to_tray=?, toggle_window_hotkey=?, size_unit=?, notifications=?, appearance=?, revision=revision+1 "
+                    "UPDATE settings SET language=?, selected=?, close_to_tray=?, toggle_window_hotkey=?, "
+                    "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
                         language_preference(settings.language),
@@ -149,6 +158,7 @@ class SqliteSettings:
                         settings.size_unit.value,
                         settings.notifications.value,
                         settings.appearance.value,
+                        settings.default_mount_parent,
                         settings.revision,
                     ),
                 )

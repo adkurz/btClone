@@ -56,7 +56,7 @@ def test_v5_upgrade_preserves_other_settings_and_original_backup(legacy_v5):
     assert saved.toggle_window_hotkey == "CTRL+ALT+F23"
     assert saved.notifications == NotificationMode.QUIET
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (7,)
+        assert db.execute("PRAGMA user_version").fetchone() == (8,)
     backup = next(path.parent.glob("settings-v5-*.sqlite3"))
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (5,)
@@ -76,7 +76,7 @@ def test_v6_upgrade_retires_startup_preference_and_keeps_original(legacy_v5):
     assert saved.selected == selected and saved.revision == 42
     assert saved.close_to_tray and saved.appearance == Appearance.DARK
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (7,)
+        assert db.execute("PRAGMA user_version").fetchone() == (8,)
         assert "login_startup" not in {
             row[1] for row in db.execute("PRAGMA table_info(settings)")
         }
@@ -111,7 +111,7 @@ def test_failed_v5_upgrade_preserves_original(legacy_v5, monkeypatch, failure):
                 self.connection.backup(destination, **kwargs)
 
             def execute(self, sql):
-                if "PRAGMA user_version=7" in sql:
+                if "PRAGMA user_version=8" in sql:
                     raise sqlite3.OperationalError("injected failure after ALTER")
                 return self.connection.execute(sql)
 

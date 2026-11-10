@@ -71,6 +71,8 @@ class PreferencesService:
         size_unit: SizeUnit | None = None,
         notifications: NotificationMode | None = None,
         appearance: Appearance | None = None,
+        *,
+        default_mount_parent: str | None = None,
     ) -> Settings:
         """Save the desktop preferences on the serialized worker."""
         original = self.settings
@@ -97,6 +99,9 @@ class PreferencesService:
                 appearance=appearance
                 if appearance is not None
                 else original.appearance,
+                default_mount_parent=default_mount_parent
+                if default_mount_parent is not None
+                else original.default_mount_parent,
             )
         )
         return self.settings

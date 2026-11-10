@@ -218,7 +218,7 @@ def test_localized_input_apply_registration_and_reopen(app, owner, language):
         assert view.hotkey.text.GetValue() == default
         assert not view.apply.IsEnabled()
         view.hotkey.text.SetValue(displayed.lower())
-        _, _, _, hotkey, appearance = view.values()
+        _, _, _, hotkey, appearance, _ = view.values()
         assert hotkey == candidate
         assert appearance == Appearance.SYSTEM
         click(view.apply)
@@ -238,7 +238,7 @@ def test_localized_input_apply_registration_and_reopen(app, owner, language):
         view.show_shortcuts()
         click(view.hotkey.default)
         assert view.hotkey.text.GetValue() == default
-        _, _, _, hotkey, appearance = view.values()
+        _, _, _, hotkey, appearance, _ = view.values()
         assert hotkey == DEFAULT_TOGGLE_HOTKEY
         assert appearance == Appearance.SYSTEM
         click(view.cancel)

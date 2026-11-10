@@ -153,6 +153,7 @@ class Settings:
     size_unit: SizeUnit = SizeUnit.AUTOMATIC
     notifications: NotificationMode = NotificationMode.ERRORS
     appearance: Appearance = Appearance.SYSTEM
+    default_mount_parent: str = ""
 
 
 @dataclass(frozen=True)

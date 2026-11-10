@@ -8,11 +8,13 @@ from uuid import uuid4
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.paths import create_state_file
 
+SCHEMA_VERSION = 8
+
 
 def migrate(connection: sqlite3.Connection, path: Path) -> None:
     """Back up the verified original before changing its schema transactionally."""
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    if version not in {1, 2, 3, 4, 5, 6}:
+    if not 1 <= version < SCHEMA_VERSION:
         raise OperationError(Issue.STATE_STORAGE)
     backup = path.with_name(f"settings-v{version}-{uuid4().hex}.sqlite3")
     create_state_file(backup)
@@ -49,6 +51,9 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
         connection.execute(
             "ALTER TABLE settings ADD COLUMN appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark'))"
         )
-    if version >= 2:
+    if 2 <= version <= 6:
         connection.execute("ALTER TABLE settings DROP COLUMN login_startup")
-    connection.execute("PRAGMA user_version=7")
+    connection.execute(
+        "ALTER TABLE settings ADD COLUMN default_mount_parent TEXT NOT NULL DEFAULT ''"
+    )
+    connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")

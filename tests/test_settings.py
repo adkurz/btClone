@@ -14,11 +14,36 @@ def test_preferences_roundtrip_and_conflict(workspace):
     store = SqliteSettings(workspace)
     original = store.load()
     choice = Assessment(State.READY, path=r"C:\Tools\rclone.exe", version="1.75.1")
-    saved = store.save(replace(original, language=Language.GERMAN, selected=choice))
+    saved = store.save(
+        replace(
+            original,
+            language=Language.GERMAN,
+            selected=choice,
+            default_mount_parent=str(workspace / "Einbindungen"),
+        )
+    )
     assert SqliteSettings(workspace).load() == saved
     with pytest.raises(OperationError):
         store.save(original)
     assert store.load() == saved
+
+
+def test_v7_upgrade_preserves_preferences_and_starts_without_a_mount_parent(workspace):
+    store = SqliteSettings(workspace)
+    saved = store.save(
+        replace(store.load(), language=Language.GERMAN, close_to_tray=True)
+    )
+    with closing(sqlite3.connect(store.path)) as connection, connection:
+        connection.execute("ALTER TABLE settings DROP COLUMN default_mount_parent")
+        connection.execute("PRAGMA user_version=7")
+        original = connection.execute("SELECT * FROM settings").fetchone()
+
+    assert SqliteSettings(workspace).load() == saved
+    assert saved.default_mount_parent == ""
+    (backup,) = workspace.glob("settings-v7-*.sqlite3")
+    with closing(sqlite3.connect(backup)) as connection:
+        assert connection.execute("PRAGMA user_version").fetchone() == (7,)
+        assert connection.execute("SELECT * FROM settings").fetchone() == original
 
 
 @pytest.mark.parametrize(

@@ -233,6 +233,8 @@ Run catalog and locale checks for English and German. Check focus and accessible
   new folder name separately. Suggest the sanitized, byte-limited fixed-drive
   label from the profile name, with reserved Windows names made usable as
   folder names. Keep manually entered names and saved targets when editing.
+  Preferences > Mounts can supply an editable parent-folder suggestion for new
+  profiles. With no default, the parent field starts empty for new profiles.
 - Check target collisions, reserved drives, path validation, duplicates, invalid characters, and permissions **before** attempting a mount.
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.
 - Support `off`, `minimal`, `writes`, and `full` VFS cache modes; cache directory, maximum size, maximum age, minimum disk-free reserve, cache polling, write-back delay, directory cache time, poll interval, buffer and advanced options.

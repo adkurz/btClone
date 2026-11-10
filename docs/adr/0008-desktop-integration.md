@@ -83,6 +83,12 @@ cancels recording without discarding drafts. Shared OK/Cancel/Apply keep their
 existing transaction semantics; save status remains visible below the notebook.
 Shortcut validation/registration errors select their page and focus its field.
 
+The Mounts preferences page has an optional default parent folder with a native
+directory picker. Schema v8 adds the path with an empty default after backing up
+the original preferences database. After OK or Apply, new mount profiles use it
+as an editable suggestion when the folder target is selected. Existing profiles
+open with their own saved target.
+
 Settings schema v2 introduced close-to-tray and the former login-startup flag.
 The user-directed 2026-10-21 global shortcut adds schema v3 with a nonsecret,
 locale-independent `toggle_window_hotkey` value, default `CTRL+SHIFT+ALT+C`.

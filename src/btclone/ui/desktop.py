@@ -180,15 +180,18 @@ class DesktopIntegration:
         ):
             return
         notifications = list(NotificationMode)[view.notifications.GetSelection()]
+        values = view.values()
         if (
-            view.values() == view.baseline
+            values == view.baseline
             and not view.repair
             and notifications == view.notification_baseline
         ):
             if close:
                 view.EndModal(wx.ID_OK)
             return
-        language, size_unit, close_to_tray, hotkey, appearance = view.values()
+        language, size_unit, close_to_tray, hotkey, appearance, default_parent = values
+        if not view.validate_mount_parent(default_parent):
+            return
         if not self.hotkey.prepare(hotkey):
             self.render_preferences()
             return
@@ -198,7 +201,13 @@ class DesktopIntegration:
 
         def work() -> Settings:
             return owner.service.desktop(
-                language, close_to_tray, hotkey, size_unit, notifications, appearance
+                language,
+                close_to_tray,
+                hotkey,
+                size_unit,
+                notifications,
+                appearance,
+                default_mount_parent=default_parent,
             )
 
         def complete(settings: Settings) -> None:

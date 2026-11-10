@@ -1,5 +1,7 @@
 """Native preferences draft; only explicit OK/Apply may persist changes."""
 
+from pathlib import Path
+
 import wx
 import wx.lib.scrolledpanel as scrolled
 
@@ -38,6 +40,7 @@ class PreferencesDialog(wx.Dialog):
             False,
             DEFAULT_TOGGLE_HOTKEY,
             Appearance.SYSTEM,
+            "",
         )
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
@@ -46,6 +49,37 @@ class PreferencesDialog(wx.Dialog):
         self.notebook.AddPage(self.shortcuts, _("Keyboard shortcuts"))
         self.design = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.design, _("Design"))
+        self.mounts = scrolled.ScrolledPanel(self.notebook)
+        self.notebook.AddPage(self.mounts, _("Mounts"))
+        margin = self.FromDIP(12)
+        mounts_content = wx.BoxSizer(wx.VERTICAL)
+        mounts_content.Add(
+            wx.StaticText(self.mounts, label=_("Default &parent folder")),
+            0,
+            wx.ALL,
+            margin,
+        )
+        self.default_mount_parent = wx.TextCtrl(self.mounts)
+        mounts_content.Add(
+            self.default_mount_parent, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin
+        )
+        self.browse_mount_parent = wx.Button(
+            self.mounts, label=_("Choose parent &folder...")
+        )
+        mounts_content.Add(self.browse_mount_parent, 0, wx.ALL, margin)
+        mounts_content.Add(
+            Summary(
+                self.mounts,
+                _(
+                    "New folder mounts use this parent folder as a suggestion. Leave it empty to start with a blank field."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM,
+            margin,
+        )
+        self.mounts.SetSizer(mounts_content)
+        self.mounts.SetupScrolling(scroll_x=False)
         design_content = wx.BoxSizer(wx.VERTICAL)
         self.appearance = wx.RadioBox(
             self.design,
@@ -68,7 +102,6 @@ class PreferencesDialog(wx.Dialog):
         self.design.SetSizer(design_content)
         self.design.SetupScrolling(scroll_x=False)
         content = wx.BoxSizer(wx.VERTICAL)
-        margin = self.FromDIP(12)
         content.Add(
             wx.StaticText(self.panel, label=_("&Interface language")),
             0,
@@ -151,6 +184,8 @@ class PreferencesDialog(wx.Dialog):
         self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
         self.notifications.Bind(wx.EVT_CHOICE, self._changed)
         self.close_to_tray.Bind(wx.EVT_CHECKBOX, self._changed)
+        self.default_mount_parent.Bind(wx.EVT_TEXT, self._changed)
+        self.browse_mount_parent.Bind(wx.EVT_BUTTON, self._browse_mount_parent)
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
         self.Bind(wx.EVT_CLOSE, self._close)
         self.Bind(wx.EVT_CHAR_HOOK, self._key)
@@ -161,6 +196,30 @@ class PreferencesDialog(wx.Dialog):
         """Make shortcut validation errors and their editable field visible."""
         self.notebook.SetSelection(self.notebook.FindPage(self.shortcuts))
         self.hotkey.text.SetFocus()
+
+    def _browse_mount_parent(self, event: wx.CommandEvent) -> None:
+        _ = self.translation.gettext
+        picker = wx.DirDialog(
+            self,
+            _("Choose the existing parent folder"),
+            defaultPath=self.default_mount_parent.GetValue().strip(),
+            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST,
+        )
+        try:
+            if picker.ShowModal() == wx.ID_OK:
+                self.default_mount_parent.SetValue(picker.GetPath())
+        finally:
+            picker.Destroy()
+
+    def validate_mount_parent(self, path: str) -> bool:
+        """Reject relative paths before submitting the preferences draft."""
+        if not path or ("\0" not in path and Path(path).is_absolute()):
+            return True
+        _ = self.translation.gettext
+        self.status.set_text(_("Enter an absolute parent folder path."))
+        self.notebook.SetSelection(self.notebook.FindPage(self.mounts))
+        self.default_mount_parent.SetFocus()
+        return False
 
     def _page_changed(self, event: wx.BookCtrlEvent) -> None:
         # A hidden page must never keep capturing keys intended for another page.
@@ -183,7 +242,7 @@ class PreferencesDialog(wx.Dialog):
         self.language.SetItems(labels)
         self.language.SetSelection(self.language_codes.index(saved))
 
-    def values(self) -> tuple[str, SizeUnit, bool, str, Appearance]:
+    def values(self) -> tuple[str, SizeUnit, bool, str, Appearance, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
             self.language_codes[self.language.GetSelection()],
@@ -191,6 +250,7 @@ class PreferencesDialog(wx.Dialog):
             self.close_to_tray.GetValue(),
             self.hotkey.value(),
             list(Appearance)[self.appearance.GetSelection()],
+            self.default_mount_parent.GetValue().strip(),
         )
 
     def load(self, settings: Settings) -> None:
@@ -203,6 +263,7 @@ class PreferencesDialog(wx.Dialog):
         )
         self.notification_baseline = settings.notifications
         self.close_to_tray.SetValue(settings.close_to_tray)
+        self.default_mount_parent.ChangeValue(settings.default_mount_parent)
         self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")
@@ -230,6 +291,8 @@ class PreferencesDialog(wx.Dialog):
         self.size_unit.Enable(not self.pending)
         self.notifications.Enable(not self.pending)
         self.close_to_tray.Enable(not self.pending)
+        self.default_mount_parent.Enable(not self.pending)
+        self.browse_mount_parent.Enable(not self.pending)
         self.hotkey.enable(not self.pending)
 
     def _changed(self, event: wx.CommandEvent) -> None:

@@ -205,6 +205,63 @@ def persisted(owner, app):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_default_mount_parent_draft_apply_and_clear(app, owner, workspace, monkeypatch):
+    parent = str(workspace)
+
+    class Picker:
+        def __init__(self, owner, message, *, defaultPath, style):
+            assert defaultPath == ""
+            assert style & wx.DD_DIR_MUST_EXIST
+
+        def ShowModal(self):
+            return wx.ID_OK
+
+        def GetPath(self):
+            return parent
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(wx, "DirDialog", Picker)
+
+    def edit():
+        view = owner.frame.preferences_window
+        field = view.default_mount_parent
+        assert isinstance(field.GetPrevSibling(), wx.StaticText)
+        assert not field.GetValue() and not view.apply.IsEnabled()
+        field.SetValue("relative")
+        click(view.apply)
+        assert view.notebook.GetCurrentPage() == view.mounts
+        assert wx.Window.FindFocus() == field
+        assert not view.pending and not owner.service.settings.default_mount_parent
+        field.SetValue("")
+        click(view.browse_mount_parent)
+        assert field.GetValue() == parent and view.apply.IsEnabled()
+        click(view.apply)
+        assert view.pending and not field.IsEnabled()
+        yield lambda: not view.pending
+        assert field.GetValue() == parent and not view.apply.IsEnabled()
+        field.SetValue("")
+        click(view.cancel)
+
+    modal(owner, edit())
+    assert persisted(owner, app).default_mount_parent == parent
+
+    def clear():
+        view = owner.frame.preferences_window
+        field = view.default_mount_parent
+        assert field.GetValue() == parent
+        view.notebook.SetSelection(view.notebook.FindPage(view.mounts))
+        field.SetValue("")
+        assert view.apply.IsEnabled()
+        click(view.ok)
+        yield lambda: not view.IsModal()
+
+    modal(owner, clear())
+    assert persisted(owner, app).default_mount_parent == ""
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_successful_preferences_save_survives_activity_failure(app, owner, monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import MagicMock
@@ -306,9 +363,10 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def edit():
         view = owner.frame.preferences_window
-        assert view.notebook.GetPageCount() == 3
-        expected = ["General", "Keyboard shortcuts", "Design"]
-        assert [view.notebook.GetPageText(i) for i in range(3)] == expected
+        expected = ["General", "Keyboard shortcuts", "Design", "Mounts"]
+        assert [
+            view.notebook.GetPageText(i) for i in range(view.notebook.GetPageCount())
+        ] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
         change(view.close_to_tray, True)

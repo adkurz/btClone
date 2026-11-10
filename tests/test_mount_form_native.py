@@ -42,6 +42,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         )
         form.target_type.SetSelection(2)
         form.target_changed()
+        assert form.fields["parent_folder"].GetValue() == ""
         assert form.mode.GetSelection() == 0 and not form.mode.IsEnabled()
         form.target_type.SetSelection(1)
         form.target_changed()
@@ -105,7 +106,13 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
 @pytest.mark.native
 def test_folder_suggestion_tracks_profile_until_edited(app, workspace, monkeypatch):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
-    form = MountForm(None, Translation(Language.ENGLISH), (remote,), selected=remote)
+    form = MountForm(
+        None,
+        Translation(Language.ENGLISH),
+        (remote,),
+        selected=remote,
+        default_parent=str(workspace),
+    )
     picked = []
 
     class ParentPicker:
@@ -130,6 +137,7 @@ def test_folder_suggestion_tracks_profile_until_edited(app, workspace, monkeypat
         name = form.fields["name"]
         folder_name = form.fields["folder_name"]
         parent = form.fields["parent_folder"]
+        assert parent.GetValue() == str(workspace)
         assert folder_name.GetValue() == remote.name
         name.SetValue("  München:/ " + "📁" * 8)
         assert folder_name.GetValue() == "München " + "📁" * 5
@@ -164,7 +172,13 @@ def test_existing_folder_target_is_preserved_and_invalid_edits_are_rejected(
         "Saved profile",
         target=str(parent / ("Existing mount name " + "x" * 35)),
     )
-    form = MountForm(None, Translation(Language.ENGLISH), (remote,), profile)
+    form = MountForm(
+        None,
+        Translation(Language.ENGLISH),
+        (remote,),
+        profile,
+        default_parent=str(workspace),
+    )
     errors = []
     monkeypatch.setattr(
         "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)

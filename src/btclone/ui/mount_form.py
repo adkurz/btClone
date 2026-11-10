@@ -31,6 +31,8 @@ class MountForm(wx.Dialog):
         remotes: tuple[Remote, ...],
         profile: MountProfile | None = None,
         selected: Remote | None = None,
+        *,
+        default_parent: str = "",
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -118,7 +120,11 @@ class MountForm(wx.Dialog):
         text(
             "parent_folder",
             _("&Parent folder"),
-            str(saved_folder.parent) if saved_folder else "",
+            str(saved_folder.parent)
+            if saved_folder
+            else default_parent
+            if profile is None
+            else "",
             parent=folder,
         )
         self.browse_button = wx.Button(folder, label=_("Choose parent &folder..."))

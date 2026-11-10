@@ -42,6 +42,7 @@ def test_mount_creation_before_and_after_first_remote(
         SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
     )
     preferences.select(service.executable.path)
+    preferences.desktop(Language.ENGLISH, False, default_mount_parent=str(root))
     logger = activity_logger(root / "state")
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     owner = Controller(
@@ -61,7 +62,9 @@ def test_mount_creation_before_and_after_first_remote(
 
     def modal(dialog):
         if isinstance(dialog, MountForm):
-            forms.append(dialog.remote.GetCount())
+            forms.append(
+                (dialog.remote.GetCount(), dialog.fields["parent_folder"].GetValue())
+            )
         else:
             prompts.append(
                 [
@@ -127,7 +130,7 @@ def test_mount_creation_before_and_after_first_remote(
         )
         request_mount()
         pump(app, lambda: bool(forms or errors))
-        assert not errors and forms == [1]
+        assert not errors and forms == [(1, str(root))]
         assert prompts == [[False]]
     finally:
         owner._dispose()

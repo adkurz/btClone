@@ -266,6 +266,7 @@ class MountController:
                 remotes,
                 profile,
                 self.owner.frame.remotes.selected(),
+                default_parent=self.owner.service.settings.default_mount_parent,
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:
