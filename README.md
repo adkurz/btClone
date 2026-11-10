@@ -122,8 +122,8 @@ Run these commands from the repository root on Windows:
 
 ```powershell
 uv sync --locked
-uv run --locked python scripts/translations.py compile
-uv run --locked python scripts/rclone_translations.py compile
+uv run --locked scripts/translations.py compile
+uv run --locked scripts/rclone_translations.py compile
 uv run --locked btclone
 ```
 
@@ -147,7 +147,7 @@ and GUI command use `btclone`.
 For focused development feedback:
 
 ```powershell
-uv run --locked python scripts/check.py --quick
+uv run --locked scripts/check.py --quick
 ```
 
 This runs Ruff, strict mypy, catalog checks and compilation, fast tests and
@@ -159,8 +159,8 @@ Install [Inno Setup 7](https://jrsoftware.org/isdl.php) as a build tool, then ru
 the full checks and build the installer with smoke verification.
 
 ```powershell
-uv run --locked python scripts/check.py
-uv run --locked python scripts/package.py --smoke
+uv run --locked scripts/check.py
+uv run --locked scripts/package.py --smoke
 ```
 
 Packaging uses PyInstaller in onedir mode and writes
