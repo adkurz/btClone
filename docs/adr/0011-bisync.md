@@ -69,6 +69,16 @@ is session-only and leaves durable diagnostic redaction intact. No action
 directions or counts are inferred.
 Log levels, execution behavior, baseline checks and review authority stay intact.
 
+### Deletions with copy evidence — 2026-11-10
+
+Match retained structured skipped deletions and copies by exact relative file
+path, or by a descendant copy path for directory removals. Put each matched
+deletion in a separate review section at the top of both report views, inside
+the existing shared budget for rclone text. Keep the original sanitized entry.
+The same evidence can represent a dry-run artifact or a genuine deletion during
+conflict resolution. Do not infer side, suppress deletion entries, parse
+free-form queue messages or change execution authority.
+
 ### Recovery preview correction — 2026-11-01
 
 For an explicitly enabled recovery preview, mirror retained `.lst-old` backups

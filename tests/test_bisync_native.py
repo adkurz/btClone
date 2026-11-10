@@ -156,6 +156,13 @@ def test_native_bisync_form_defaults_options_and_report(
     report = BisyncPreview(r.run_id)
     path = "nested/Müller's ausführlicher Dateiname_2026-11-01.txt"
     report.add({"msg": "Skipped copy", "object": path, "skipped": "copy"})
+    report.add(
+        {
+            "msg": "Skipped remove directory",
+            "object": "nested",
+            "skipped": "remove directory",
+        }
+    )
     report.finish(True)
     report.truncated = truncated
     controller = SimpleNamespace(
@@ -181,6 +188,10 @@ def test_native_bisync_form_defaults_options_and_report(
         assert not field.IsEditable() and path in field.GetValue()
         assert dialog.notebook.GetSelection() == 0
         assert path in dialog.summary.GetValue()
+        for control in (field, dialog.summary):
+            text = control.GetValue()
+            assert text.count(report.deletions_with_copies) == 1
+            assert text.index(report.deletions_with_copies) < text.index(path)
         assert _("Dry-run report") in dialog.summary.GetValue()
         assert not dialog.summary.IsEditable()
         notice = _(

@@ -152,12 +152,19 @@ counts or inferred action directions are displayed. A successful rclone dry-run,
 fresh source/executable/profile validation and explicit manual consent authorize
 Start; an unrelated one-way catalog is never used as Bisync evidence.
 
-Read proposed deletions carefully: a skipped dry-run copy can cause a later
-apparent deletion that would not occur in the real operation. A preview remains
-an estimate; stop other writers to the same trees. Measured statistics stay scoped
-to the owned job. The report is session-only and bounded to 2 MiB of display text;
-visible truncation limits memory, not file counts or the transfer. Error history
-keeps only the existing bounded redacted diagnostics, never complete reports.
+Both views put deletion messages with matching copy evidence at the top for
+review. The match uses structured dry-run operations retained in the report:
+the same relative file path, or a copy into a subpath of the directory to be
+removed. A skipped copy can leave a directory empty during the preview that
+would be filled by the real transfer. A conflict resolution can also genuinely
+delete one version before copying the other. Review both sides; the match alone
+does not identify the affected side or guarantee what will happen.
+
+A preview remains an estimate; stop other writers to the same trees. Measured
+statistics stay scoped to the owned job. The report is session-only and its
+rclone text is bounded to 2 MiB; truncation can omit matching evidence and does
+not limit file counts or the transfer. Error history keeps only the existing
+bounded redacted diagnostics, never complete reports.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.
 

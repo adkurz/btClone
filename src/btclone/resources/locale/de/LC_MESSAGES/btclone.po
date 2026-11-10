@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 20:33+0100\n"
+"POT-Creation-Date: 2026-11-10 20:50+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3791,7 +3791,7 @@ msgid "&OK"
 msgstr "&OK"
 
 #: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:95
+#: ui/transfer_review_dialog.py:107
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5493,7 +5493,23 @@ msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
 "aufgezeichnet."
 
-#: ui/transfer_review_dialog.py:75
+#: ui/transfer_review_dialog.py:76
+msgid ""
+"Review these deletions before starting. rclone also reported a skipped "
+"copy for the same file or for a file inside the directory. A deletion may"
+" appear only in the dry run, or it may still occur in the transfer. Check"
+" both sides."
+msgstr ""
+"Prüfen Sie diese Löschmeldungen vor dem Start. rclone hat auch eine "
+"übersprungene Kopie für dieselbe Datei oder für eine Datei in dem Ordner "
+"gemeldet. Die Löschung kann allein im Testlauf erscheinen oder auch bei "
+"der Übertragung stattfinden. Prüfen Sie beide Seiten."
+
+#: ui/transfer_review_dialog.py:81
+msgid "Other dry-run messages"
+msgstr "Weitere Meldungen aus dem Testlauf"
+
+#: ui/transfer_review_dialog.py:87
 msgid ""
 "The displayed Bisync report was shortened. This does not limit the "
 "transfer; review both directories and the settings before starting."
@@ -5502,23 +5518,23 @@ msgstr ""
 "Übertragung nicht; prüfen Sie vor dem Start beide Verzeichnisse und die "
 "Einstellungen."
 
-#: ui/transfer_review_dialog.py:80 ui/transfer_review_dialog.py:87
+#: ui/transfer_review_dialog.py:92 ui/transfer_review_dialog.py:99
 msgid "Dry-run report"
 msgstr "Testlaufbericht"
 
-#: ui/transfer_review_dialog.py:90
+#: ui/transfer_review_dialog.py:102
 msgid "Planned changes"
 msgstr "Geplante Änderungen"
 
-#: ui/transfer_review_dialog.py:93
+#: ui/transfer_review_dialog.py:105
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
 
-#: ui/transfer_review_dialog.py:94
+#: ui/transfer_review_dialog.py:106
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
-#: ui/transfer_review_dialog.py:158
+#: ui/transfer_review_dialog.py:170
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
@@ -5527,7 +5543,7 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:162
+#: ui/transfer_review_dialog.py:174
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."

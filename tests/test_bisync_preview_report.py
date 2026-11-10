@@ -71,6 +71,50 @@ def test_unstructured_objects_remain_redacted(operation):
     assert not report.complete
 
 
+@pytest.mark.parametrize("deletions_first", [True, False])
+def test_report_groups_only_structured_deletions_with_copy_evidence(deletions_first):
+    report = BisyncPreview(str(uuid4()))
+    copies = [
+        ("copy", "folder/nested/file.txt"),
+        ("copy", "similar-extra/file.txt"),
+        ("copy", "conflict.txt"),
+        ("copy", "case.txt"),
+        (None, "unstructured.txt"),
+    ]
+    deletions = [
+        ("remove directory", "folder"),
+        ("remove directory", "folder/nested"),
+        ("remove directory", "similar"),
+        ("delete", "conflict.txt"),
+        ("delete", "unstructured.txt"),
+        ("delete", "Case.txt"),
+    ]
+    operations = deletions + copies if deletions_first else copies + deletions
+    for operation, path in operations:
+        report.add({"skipped": operation, "object": path, "msg": "password=private"})
+    report.finish(True)
+    assert [
+        line.partition(": ")[0] for line in report.deletions_with_copies.splitlines()
+    ] == ["folder", "folder/nested", "conflict.txt"]
+    assert len(report.text.splitlines()) + len(
+        report.deletions_with_copies.splitlines()
+    ) == len(operations)
+    assert "private" not in report.deletions_with_copies
+    report.close()
+    assert not report.deletions_with_copies
+
+
+def test_report_does_not_group_a_deletion_with_a_truncated_copy(monkeypatch):
+    report = BisyncPreview(str(uuid4()))
+    report.add({"skipped": "delete", "object": "file.txt", "msg": "Skipped delete"})
+    monkeypatch.setattr("btclone.infrastructure.bisync_runtime.MAX_REPORT", report.size)
+    report.add({"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"})
+    report.finish(True)
+    assert report.truncated and report.complete
+    assert "file.txt" in report.text
+    assert not report.deletions_with_copies
+
+
 @pytest.mark.parametrize(
     "path", ["../outside", "a\nforged", "a\u202eforged", "a\\b", "https://host/file"]
 )

@@ -70,6 +70,18 @@ class TransferReviewDialog(wx.Dialog):
                 if self.report
                 else _("No detailed rclone error was recorded for this run.")
             )
+            if self.report and self.report.deletions_with_copies:
+                text = (
+                    _(
+                        "Review these deletions before starting. rclone also reported a skipped copy for the same file or for a file inside the directory. A deletion may appear only in the dry run, or it may still occur in the transfer. Check both sides."
+                    )
+                    + "\n\n"
+                    + self.report.deletions_with_copies
+                    + "\n\n"
+                    + _("Other dry-run messages")
+                    + "\n"
+                    + text
+                )
             if self.report and self.report.truncated:
                 text += "\n\n" + _(
                     "The displayed Bisync report was shortened. This does not limit the transfer; review both directories and the settings before starting."

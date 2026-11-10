@@ -3,6 +3,7 @@
 import hashlib
 import json
 import threading
+from bisect import bisect_left
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -145,6 +146,9 @@ class BisyncPreview:
         self.lines: list[str] = []
         self.size = 0
         self.text = ""
+        self.deletions_with_copies = ""
+        self._copies: set[str] = set()
+        self._deletions: dict[int, tuple[str, bool]] = {}
         self.directory: Path | None = None
         self.disposable: Path | None = None
         self.baseline: tuple[tuple[str, str], ...] = ()
@@ -174,13 +178,15 @@ class BisyncPreview:
         message, clipped = sanitize(raw["msg"])
         self.truncated |= clipped
         obj = raw.get("object")
+        operation = raw.get("skipped")
+        path = ""
         if isinstance(obj, str):
-            if obj and raw.get("skipped") in _PATH_OPERATIONS:
+            if obj and operation in _PATH_OPERATIONS:
                 # Structured dry-run paths are display data, like the one-way
                 # preview catalog. Diagnostic redaction hides legitimate long
                 # or quoted filenames. Validate framing before displaying them;
                 # free-form messages and other object fields stay redacted.
-                obj = preview_path(obj)
+                path = obj = preview_path(obj)
             else:
                 obj, clipped = sanitize(obj)
                 self.truncated |= clipped
@@ -189,21 +195,55 @@ class BisyncPreview:
         if self.size + size > MAX_REPORT:
             self.truncated = True
             return
+        if path:
+            if operation == "copy":
+                self._copies.add(path)
+            elif operation in ("delete", "remove directory"):
+                self._deletions[len(self.lines)] = (
+                    path,
+                    operation == "remove directory",
+                )
         self.lines.append(message)
         self.size += size
+
+    def _deletions_to_review(self) -> set[int]:
+        """Match reported relative paths without inferring sides or live effects."""
+        copies = sorted(self._copies)
+        result = set()
+        for index, (path, directory) in self._deletions.items():
+            if directory:
+                prefix = path + "/"
+                first = bisect_left(copies, prefix)
+                if first < len(copies) and copies[first].startswith(prefix):
+                    result.add(index)
+            elif path in self._copies:
+                result.add(index)
+        return result
 
     def finish(self, complete: bool, run: TransferRun | None = None) -> None:
         self.dispose_files()
         self.complete = complete and not self.failed
         self.finalized = True
-        self.text = "\n".join(self.lines)
+        # Keep each retained message once, within the shared report budget.
+        flagged = self._deletions_to_review()
+        self.deletions_with_copies = "\n".join(
+            self.lines[index] for index in sorted(flagged)
+        )
+        self.text = "\n".join(
+            line for index, line in enumerate(self.lines) if index not in flagged
+        )
         self.lines.clear()
+        self._copies.clear()
+        self._deletions.clear()
 
     def close(self) -> None:
         self.dispose_files()
         self.closed = True
         self.lines.clear()
+        self._copies.clear()
+        self._deletions.clear()
         self.text = ""
+        self.deletions_with_copies = ""
 
     def require_complete(self) -> None:
         if not self.complete or self.closed:

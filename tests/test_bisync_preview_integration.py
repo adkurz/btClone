@@ -1,5 +1,6 @@
-"""Real previews retain readable file paths without changing either data tree."""
+"""Real previews retain readable file operations without changing either tree."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -63,3 +64,57 @@ def test_real_bisync_report_shows_new_changed_deleted_and_long_paths(
     service.discard_preview()
     assert not report.text and report.closed
     assert (files(first), files(second)) == before
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_real_bisync_report_flags_dry_run_directory_removals_and_file_conflicts(
+    configs, monkeypatch, source, mode
+):
+    service, profile, first, second, _ = configured(configs, monkeypatch, source, mode)
+    profile = replace(
+        profile,
+        bisync=replace(
+            profile.bisync,
+            remove_empty_dirs=True,
+            conflict_resolve="path1",
+            conflict_loser="delete",
+        ),
+    )
+    service.save(profile)
+    for name in ("stable.txt", "conflict.txt", "deleted.txt", "another.txt"):
+        (first / name).write_bytes(b"baseline")
+    execute(service, profile, resync="default")
+
+    nested = "fills-after-copy/nested"
+    for root in (first, second):
+        (root / nested).mkdir(parents=True)
+    (first / nested / "new.txt").write_bytes(b"new content")
+    (second / "stays-empty").mkdir()
+    (first / "conflict.txt").write_bytes(b"winner from Path1")
+    (second / "conflict.txt").write_bytes(b"longer losing copy from Path2")
+    (second / "deleted.txt").unlink()
+    before = files(first), files(second)
+
+    service.preview(profile.profile_id)
+    review = wait(service)
+    assert review.state == TransferState.REVIEW, review
+    report = service.preview_catalog
+    assert isinstance(report, BisyncPreview) and report.complete
+    assert {
+        line.partition(": ")[0] for line in report.deletions_with_copies.splitlines()
+    } == {"conflict.txt", nested, "fills-after-copy"}
+    assert "stays-empty: Skipped remove directory" in report.text
+    assert "deleted.txt: Skipped delete" in report.text
+    assert report.directory is not None
+    assert baseline(report.directory) == report.baseline
+    assert (files(first), files(second)) == before
+    assert (second / nested).is_dir() and (second / "stays-empty").is_dir()
+
+    service.execute(review.run_id, confirmed=True)
+    assert wait(service).state == TransferState.SUCCEEDED
+    assert (second / nested / "new.txt").read_bytes() == b"new content"
+    assert (second / "conflict.txt").read_bytes() == b"winner from Path1"
+    assert not (second / "stays-empty").exists()
+    assert not (first / "deleted.txt").exists()

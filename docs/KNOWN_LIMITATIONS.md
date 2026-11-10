@@ -166,9 +166,11 @@ artifact-specific evidence.
   Standalone rclone listings are not imported. Repointing a remote requires
   underlying-data/baseline review. See [Bisync](BISYNC.md).
 - Bisync has no upstream directional combined report. Sanitized dry-run output
-  can be shortened without limiting execution, and skipped dry-run copies can
-  appear as proposed deletions. Preview details do not remove independent-writer
-  races or cover every live cloud-account workflow.
+  can be shortened without limiting execution. The review groups deletion
+  messages with matching copy evidence, which can represent an artifact of the
+  dry run or a genuine deletion. Missing or shortened evidence can leave such
+  entries in the ordinary report. Preview details do not remove
+  independent-writer races or cover every live cloud-account workflow.
 
 ## Dependencies and Windows deployment
 
