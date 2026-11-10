@@ -162,10 +162,8 @@ affected side or guarantee what will happen.
 
 A preview remains an estimate. Stop other writers to the same trees. Measured
 statistics stay scoped to the owned job. The session-only report shows at most
-2 MiB of rclone text. Matching also considers structured paths from omitted
-messages and uses a separate in-memory limit of 65,536 path entries or 8 MiB of
-UTF-8 path data. If a path cannot be indexed within those limits, both views
-mark the deletion check as incomplete. These limits apply to preview evidence.
+2 MiB of rclone text. Matching retains validated copy paths in memory for the
+preview, including paths whose messages are omitted from the display.
 Error history keeps the existing bounded redacted diagnostics.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.

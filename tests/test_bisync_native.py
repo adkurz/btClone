@@ -84,11 +84,9 @@ def test_native_bisync_choices_show_dynamic_defaults_and_preserve_overrides(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize(
-    "truncated,incomplete", [(False, False), (True, False), (False, True)]
-)
+@pytest.mark.parametrize("truncated", [False, True])
 def test_native_bisync_form_defaults_options_and_report(
-    language, truncated, incomplete, rclone_defaults, monkeypatch
+    language, truncated, rclone_defaults, monkeypatch
 ):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
@@ -169,7 +167,6 @@ def test_native_bisync_form_defaults_options_and_report(
     )
     report.finish(True)
     report.truncated = truncated
-    report.deletion_check_incomplete = incomplete
     controller = SimpleNamespace(
         service=SimpleNamespace(
             review=(r, None, time.monotonic()), preview_catalog=report
@@ -204,16 +201,6 @@ def test_native_bisync_form_defaults_options_and_report(
         )
         assert (notice in dialog.summary.GetValue()) == truncated
         assert (notice in field.GetValue()) == truncated
-        incomplete_notice = _(
-            "The Bisync deletion check is incomplete. Some deletions may lack a matching-copy warning. Review both sides before starting."
-        )
-        for control in (dialog.summary, field):
-            text = control.GetValue()
-            assert (incomplete_notice in text) == incomplete
-            if incomplete:
-                assert text.index(incomplete_notice) < text.index(
-                    report.deletions_with_copies
-                )
         assert dialog.GetDefaultItem() == dialog.cancel
         dialog.summary.SelectAll()
         assert dialog.summary.GetStringSelection() == dialog.summary.GetValue()

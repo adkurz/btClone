@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 21:41+0100\n"
+"POT-Creation-Date: 2026-11-10 21:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3078,7 +3078,7 @@ msgid "&OK"
 msgstr ""
 
 #: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:115
+#: ui/transfer_review_dialog.py:107
 msgid "&Cancel"
 msgstr ""
 
@@ -4473,35 +4473,29 @@ msgid ""
 "transfer; review both directories and the settings before starting."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:92
-msgid ""
-"The Bisync deletion check is incomplete. Some deletions may lack a "
-"matching-copy warning. Review both sides before starting."
-msgstr ""
-
-#: ui/transfer_review_dialog.py:100 ui/transfer_review_dialog.py:107
+#: ui/transfer_review_dialog.py:92 ui/transfer_review_dialog.py:99
 msgid "Dry-run report"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:110
+#: ui/transfer_review_dialog.py:102
 msgid "Planned changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:113
+#: ui/transfer_review_dialog.py:105
 msgid "&Refresh preview"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:114
+#: ui/transfer_review_dialog.py:106
 msgid "&Start this transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:178
+#: ui/transfer_review_dialog.py:170
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:182
+#: ui/transfer_review_dialog.py:174
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."
