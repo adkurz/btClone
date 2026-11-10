@@ -325,8 +325,13 @@ catalog, including added locales.
 For rclone catalog extensions, extract public metadata from the selected external
 executable with the command in [scripts/README.md](../scripts/README.md). Review
 exact source/context matches, including provider variants, and the fallback for
-changed source text. The German catalog's current basic/advanced field coverage
-uses rclone 1.76.0; its scope is recorded in
+changed source text. Compare effective lookups, including the shared
+`option/label` fallback, across every provider and provider variant. Review
+untranslated descriptions and choices separately: product names, endpoint URLs,
+region codes and other canonical identifiers intentionally retain their spelling.
+Do not count these as missing German prose or add identical translations merely
+to inflate coverage. The German catalog's current basic/advanced field coverage
+uses all providers exposed by rclone 1.76.0; its scope is recorded in
 [known limitations](KNOWN_LIMITATIONS.md). Existing catalog tests check compiled
 lookups and preserve canonical option values; do not add prose assertions for
 individual translations.

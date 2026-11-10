@@ -104,13 +104,17 @@ artifact-specific evidence.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
   conservatively block affected destructive actions and connection tests.
   Rclone owns backend option semantics and may reject stored values only when
-  the backend opens. The German upstream catalog covers basic and advanced
-  field labels and help for crypt, FTP, SFTP, WebDAV, local storage, Google
-  Drive, OneDrive, Dropbox, SMB, S3 and Seafile from rclone 1.76.0. It also includes
-  selected choice/example texts (including S3 access controls, authentication,
-  storage classes and Object Lock) and further labels for B2, HTTP, Alias, Union
-  and Combine. Other choices, providers and new or changed upstream text fall
-  back to live English until translated. Original English help remains available.
+  the backend opens. The German upstream catalog covers every basic and advanced
+  option label and help text exposed by rclone 1.76.0's `config providers`,
+  including provider variants. Descriptive choice/example texts also have German
+  translations, including authentication, public access, storage classes,
+  retention, chunking and cache behavior. Product names, technical identifiers,
+  endpoint URLs and region codes keep their original spelling; place names that
+  are identical in German also need no separate translation. Providers or text
+  added or changed by another rclone version fall back to live English until
+  translated. Original English help remains available. Additional questions
+  generated during provider setup are not part of this metadata snapshot and
+  may still use English.
 - A missing or damaged German application catalog falls back to English with a
   diagnostic. Upstream catalogs fall back independently. The package gate
   requires the shipped catalogs.
