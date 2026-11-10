@@ -106,8 +106,9 @@ artifact-specific evidence.
   Rclone owns backend option semantics and may reject stored values only when
   the backend opens. The German upstream catalog covers basic and advanced
   field labels and help for crypt, FTP, SFTP, WebDAV, local storage, Google
-  Drive, OneDrive and Dropbox from rclone 1.76.0. It also includes selected
-  choice/example texts and further labels for S3, B2, SMB, HTTP, Alias, Union
+  Drive, OneDrive, Dropbox, SMB, S3 and Seafile from rclone 1.76.0. It also includes
+  selected choice/example texts (including S3 access controls, authentication,
+  storage classes and Object Lock) and further labels for B2, HTTP, Alias, Union
   and Combine. Other choices, providers and new or changed upstream text fall
   back to live English until translated. Original English help remains available.
 - A missing or damaged German application catalog falls back to English with a
