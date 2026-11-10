@@ -20,6 +20,8 @@ from btclone.infrastructure.paths import prepare_private_directory, verify_leaf
 from btclone.infrastructure.transfer_diagnostics import sanitize
 
 MAX_REPORT = 2 * 1024 * 1024
+MAX_MATCH_PATHS = 65_536
+MAX_MATCH_PATH_BYTES = 8 * 1024 * 1024
 _PATH_OPERATIONS = (
     "copy",
     "move",
@@ -134,21 +136,23 @@ def work_directory(
 class BisyncPreview:
     """Rclone does not provide directional combined reports for Bisync.
 
-    Keep sanitized messages only in this process. Truncation limits display
-    memory, never transfer size, file count or successful rclone execution.
-    No fabricated counters or side/action rows authorize this command.
+    Keep sanitized messages and validated matching paths only in this process.
+    Separate display and matching budgets keep both bounded. Neither limits
+    transfer size, file count or successful rclone execution.
     """
 
     def __init__(self, run_id: str) -> None:
         self.run_id = run_id
         self.complete = self.closed = self.finalized = self.failed = False
         self.truncated = False
+        self.deletion_check_incomplete = False
         self.lines: list[str] = []
         self.size = 0
         self.text = ""
         self.deletions_with_copies = ""
         self._copies: set[str] = set()
-        self._deletions: dict[int, tuple[str, bool]] = {}
+        self._deletions: dict[tuple[str, bool], list[int]] = {}
+        self._match_path_bytes = 0
         self.directory: Path | None = None
         self.disposable: Path | None = None
         self.baseline: tuple[tuple[str, str], ...] = ()
@@ -191,33 +195,54 @@ class BisyncPreview:
                 obj, clipped = sanitize(obj)
                 self.truncated |= clipped
             message = obj + ": " + message
+        deletion_lines = self._index_operation(path, operation) if path else None
         size = len(message.encode("utf-8")) + 1
         if self.size + size > MAX_REPORT:
             self.truncated = True
             return
-        if path:
-            if operation == "copy":
-                self._copies.add(path)
-            elif operation in ("delete", "remove directory"):
-                self._deletions[len(self.lines)] = (
-                    path,
-                    operation == "remove directory",
-                )
+        if deletion_lines is not None:
+            deletion_lines.append(len(self.lines))
         self.lines.append(message)
         self.size += size
+
+    def _index_operation(self, path: str, operation: object) -> list[int] | None:
+        """Keep matching evidence even when its message does not fit the report."""
+        if operation == "copy":
+            if path not in self._copies and self._reserve_match_path(path):
+                self._copies.add(path)
+        elif operation in ("delete", "remove directory"):
+            key = (path, operation == "remove directory")
+            lines = self._deletions.get(key)
+            if lines is None and self._reserve_match_path(path):
+                lines = self._deletions[key] = []
+            return lines
+        return None
+
+    def _reserve_match_path(self, path: str) -> bool:
+        size = self._match_path_bytes + len(path.encode("utf-8"))
+        if (
+            len(self._copies) + len(self._deletions) >= MAX_MATCH_PATHS
+            or size > MAX_MATCH_PATH_BYTES
+        ):
+            self.deletion_check_incomplete = True
+            return False
+        self._match_path_bytes = size
+        return True
 
     def _deletions_to_review(self) -> set[int]:
         """Match reported relative paths without inferring sides or live effects."""
         copies = sorted(self._copies)
         result = set()
-        for index, (path, directory) in self._deletions.items():
+        for (path, directory), lines in self._deletions.items():
+            if not lines:
+                continue
             if directory:
                 prefix = path + "/"
                 first = bisect_left(copies, prefix)
                 if first < len(copies) and copies[first].startswith(prefix):
-                    result.add(index)
+                    result.update(lines)
             elif path in self._copies:
-                result.add(index)
+                result.update(lines)
         return result
 
     def finish(self, complete: bool, run: TransferRun | None = None) -> None:

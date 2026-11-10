@@ -104,15 +104,84 @@ def test_report_groups_only_structured_deletions_with_copy_evidence(deletions_fi
     assert not report.deletions_with_copies
 
 
-def test_report_does_not_group_a_deletion_with_a_truncated_copy(monkeypatch):
+@pytest.mark.parametrize(
+    "operation,deleted,copied",
+    [
+        ("delete", "file.txt", "file.txt"),
+        ("remove directory", "folder", "folder/nested/file.txt"),
+    ],
+)
+@pytest.mark.parametrize("deletion_first", [True, False])
+def test_report_groups_a_deletion_with_a_copy_outside_the_display_budget(
+    monkeypatch, operation, deleted, copied, deletion_first
+):
     report = BisyncPreview(str(uuid4()))
-    report.add({"skipped": "delete", "object": "file.txt", "msg": "Skipped delete"})
-    monkeypatch.setattr("btclone.infrastructure.bisync_runtime.MAX_REPORT", report.size)
-    report.add({"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"})
+    deletion = {"skipped": operation, "object": deleted, "msg": "Skipped deletion"}
+    copy = {
+        "skipped": "copy",
+        "object": copied,
+        "msg": "Skipped copy as --dry-run is set",
+    }
+    visible = f"{deleted}: Skipped deletion"
+    monkeypatch.setattr(
+        "btclone.infrastructure.bisync_runtime.MAX_REPORT", len(visible.encode()) + 1
+    )
+    for event in (deletion, copy) if deletion_first else (copy, deletion):
+        report.add(event)
     report.finish(True)
     assert report.truncated and report.complete
-    assert "file.txt" in report.text
-    assert not report.deletions_with_copies
+    assert not report.deletion_check_incomplete
+    assert report.deletions_with_copies == visible
+    assert not report.text
+
+
+@pytest.mark.parametrize("budget", ["MAX_MATCH_PATHS", "MAX_MATCH_PATH_BYTES"])
+def test_match_budget_preserves_known_matches_and_marks_check_incomplete(
+    monkeypatch, budget
+):
+    report = BisyncPreview(str(uuid4()))
+    matched, unmatched = "groß.txt", "other.txt"
+    count = 3
+    byte_count = len((matched * 2 + unmatched).encode())
+    monkeypatch.setattr(
+        f"btclone.infrastructure.bisync_runtime.{budget}",
+        count if budget == "MAX_MATCH_PATHS" else byte_count,
+    )
+    for operation, path in (
+        ("delete", matched),
+        ("copy", matched),
+        ("delete", matched),
+        ("copy", matched),
+        ("delete", unmatched),
+    ):
+        report.add(
+            {"skipped": operation, "object": path, "msg": f"Skipped {operation}"}
+        )
+    assert not report.deletion_check_incomplete
+
+    report.add({"skipped": "copy", "object": unmatched, "msg": "Skipped copy"})
+    report.finish(True)
+
+    assert report.deletion_check_incomplete and report.complete
+    assert not report.truncated
+    assert report.deletions_with_copies.count(matched) == 2
+    assert unmatched not in report.deletions_with_copies
+    assert f"{unmatched}: Skipped delete" in report.text
+
+
+def test_deletions_outside_the_display_budget_also_count_toward_match_budget(
+    monkeypatch,
+):
+    report = BisyncPreview(str(uuid4()))
+    monkeypatch.setattr("btclone.infrastructure.bisync_runtime.MAX_REPORT", 0)
+    monkeypatch.setattr("btclone.infrastructure.bisync_runtime.MAX_MATCH_PATHS", 1)
+    report.add({"skipped": "delete", "object": "file.txt", "msg": "Skipped delete"})
+    assert not report.deletion_check_incomplete
+    report.add({"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"})
+    report.finish(True)
+
+    assert report.truncated and report.deletion_check_incomplete
+    assert not report.text and not report.deletions_with_copies
 
 
 @pytest.mark.parametrize(

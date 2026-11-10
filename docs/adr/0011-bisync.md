@@ -75,6 +75,9 @@ Match retained structured skipped deletions and copies by exact relative file
 path, or by a descendant copy path for directory removals. Put each matched
 deletion in a separate review section at the top of both report views, inside
 the existing shared budget for rclone text. Keep the original sanitized entry.
+Index validated copy and deletion paths before applying the text budget. Keep
+the index in memory and bound both its distinct path entries and UTF-8 bytes.
+Report incomplete matching in both views if an entry exceeds either budget.
 The same evidence can represent a dry-run artifact or a genuine deletion during
 conflict resolution. Do not infer side, suppress deletion entries, parse
 free-form queue messages or change execution authority.

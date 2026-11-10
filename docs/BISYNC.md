@@ -153,18 +153,20 @@ fresh source/executable/profile validation and explicit manual consent authorize
 Start; an unrelated one-way catalog is never used as Bisync evidence.
 
 Both views put deletion messages with matching copy evidence at the top for
-review. The match uses structured dry-run operations retained in the report:
-the same relative file path, or a copy into a subpath of the directory to be
-removed. A skipped copy can leave a directory empty during the preview that
-would be filled by the real transfer. A conflict resolution can also genuinely
-delete one version before copying the other. Review both sides; the match alone
-does not identify the affected side or guarantee what will happen.
+review. The match uses structured dry-run operations for the same relative file
+path or for a copy into a subpath of the directory to be removed. A skipped copy
+can leave a directory empty during the preview that would be filled by the real
+transfer. A conflict resolution can also genuinely delete one version before
+copying the other. Review both sides. The match alone does not identify the
+affected side or guarantee what will happen.
 
-A preview remains an estimate; stop other writers to the same trees. Measured
-statistics stay scoped to the owned job. The report is session-only and its
-rclone text is bounded to 2 MiB; truncation can omit matching evidence and does
-not limit file counts or the transfer. Error history keeps only the existing
-bounded redacted diagnostics, never complete reports.
+A preview remains an estimate. Stop other writers to the same trees. Measured
+statistics stay scoped to the owned job. The session-only report shows at most
+2 MiB of rclone text. Matching also considers structured paths from omitted
+messages and uses a separate in-memory limit of 65,536 path entries or 8 MiB of
+UTF-8 path data. If a path cannot be indexed within those limits, both views
+mark the deletion check as incomplete. These limits apply to preview evidence.
+Error history keeps the existing bounded redacted diagnostics.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.
 

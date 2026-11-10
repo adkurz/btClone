@@ -161,9 +161,9 @@ artifact-specific evidence.
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.
   Standalone rclone listings are not imported. Repointing a remote requires
   underlying-data/baseline review. See [Bisync](BISYNC.md).
-- Bisync lacks a directional combined report. Missing or truncated dry-run
-  evidence can leave apparent deletions unflagged. Independent writers can
-  still change the outcome after preview. See [Bisync](BISYNC.md).
+- Bisync lacks a directional combined report. Missing rclone events or an
+  exhausted path index can leave apparent deletions unflagged. Independent
+  writers can still change the outcome after preview. See [Bisync](BISYNC.md).
 
 ## Dependencies and Windows deployment
 

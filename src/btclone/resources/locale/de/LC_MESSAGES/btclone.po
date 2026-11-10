@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 21:22+0100\n"
+"POT-Creation-Date: 2026-11-10 21:41+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -3811,7 +3811,7 @@ msgid "&OK"
 msgstr "&OK"
 
 #: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:107
+#: ui/transfer_review_dialog.py:115
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5538,23 +5538,32 @@ msgstr ""
 "Übertragung nicht; prüfen Sie vor dem Start beide Verzeichnisse und die "
 "Einstellungen."
 
-#: ui/transfer_review_dialog.py:92 ui/transfer_review_dialog.py:99
+#: ui/transfer_review_dialog.py:92
+msgid ""
+"The Bisync deletion check is incomplete. Some deletions may lack a "
+"matching-copy warning. Review both sides before starting."
+msgstr ""
+"Die Prüfung der Bisync-Löschungen ist unvollständig. Bei manchen "
+"Löschungen kann der Hinweis auf eine passende Kopie fehlen. Prüfen Sie "
+"beide Seiten vor dem Start."
+
+#: ui/transfer_review_dialog.py:100 ui/transfer_review_dialog.py:107
 msgid "Dry-run report"
 msgstr "Testlaufbericht"
 
-#: ui/transfer_review_dialog.py:102
+#: ui/transfer_review_dialog.py:110
 msgid "Planned changes"
 msgstr "Geplante Änderungen"
 
-#: ui/transfer_review_dialog.py:105
+#: ui/transfer_review_dialog.py:113
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
 
-#: ui/transfer_review_dialog.py:106
+#: ui/transfer_review_dialog.py:114
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
-#: ui/transfer_review_dialog.py:170
+#: ui/transfer_review_dialog.py:178
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
@@ -5563,7 +5572,7 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:174
+#: ui/transfer_review_dialog.py:182
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."

@@ -86,6 +86,14 @@ class TransferReviewDialog(wx.Dialog):
                 text += "\n\n" + _(
                     "The displayed Bisync report was shortened. This does not limit the transfer; review both directories and the settings before starting."
                 )
+            if self.report and self.report.deletion_check_incomplete:
+                text = (
+                    _(
+                        "The Bisync deletion check is incomplete. Some deletions may lack a matching-copy warning. Review both sides before starting."
+                    )
+                    + "\n\n"
+                    + text
+                )
             # The initial, focused summary must expose the proposed files too;
             # users should not have to discover another tab to review Bisync.
             self.summary.ChangeValue(
