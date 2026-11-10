@@ -34,7 +34,9 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     app, workspace, language, monkeypatch
 ):
     cancel = threading.Event()
-    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    store = SqliteSettings(workspace)
+    store.save(replace(store.load(), toggle_window_hotkey="CTRL+SHIFT+ALT+F23"))
+    service = PreferencesService(store, WindowsDependencies(cancel))
     frame = MainFrame(Translation(language), language)
     logger = activity_logger(workspace)
     owner = Controller(frame, service, logger, cancel, ())
@@ -43,6 +45,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
     tray = owner.desktop.tray
     try:
         assert tray.installed, "A real Windows notification area is required"
+        assert owner.desktop.hotkey.issue == Issue.NONE, "Test shortcut unavailable"
         assert "diagnostics" not in frame.actions
         assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
