@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from btclone.infrastructure.config_repository import ConfigRepository
 
 _owners: dict[Path, tuple[Path, pywintypes.HANDLE, bytes]] = {}
+RECEIPT_LIMIT = 1000
 
 
 def work_references(repository: ConfigRepository) -> tuple[set[Path], set[Path]]:
@@ -132,8 +133,15 @@ def receipt_path(root: Path, path: Path) -> Path:
     return root / "config-work" / f"{identity}.json"
 
 
-def register(root: Path, path: Path, kind: WorkKind) -> None:
-    """Track only an exclusively created application file, then keep its owner live."""
+def register(
+    root: Path,
+    path: Path,
+    kind: WorkKind,
+    *,
+    contents: bytes | None = None,
+    required_slots: int = 1,
+) -> None:
+    """Track an owned file, optionally creating it only after admitting its receipt."""
     relative = str(path.relative_to(root))
     if owned_path(root, relative, kind) != path:
         raise OperationError(Issue.CLEANUP)
@@ -142,8 +150,12 @@ def register(root: Path, path: Path, kind: WorkKind) -> None:
             raise OperationError(Issue.CLEANUP)
         directory = root / "config-work"
         prepare_private_directory(directory)
-        if len(tuple(islice(directory.iterdir(), 1000))) >= 1000:
-            raise OperationError(Issue.CLEANUP)
+        count = len(tuple(islice(directory.iterdir(), RECEIPT_LIMIT)))
+        if count + required_slots > RECEIPT_LIMIT:
+            raise OperationError(Issue.WORK_FILES_FULL)
+        if contents is not None:
+            prepare_private_directory(path.parent)
+            write_private(path, contents)
         receipt = receipt_path(root, path)
         data = json.dumps(
             {"path": relative, "kind": kind.value, "fingerprint": fingerprint(path)}
@@ -195,9 +207,9 @@ def release(root: Path, path: Path) -> None:
 
 
 @contextmanager
-def tracked(root: Path, path: Path, kind: WorkKind) -> Generator[None]:
+def tracked(root: Path, path: Path, kind: WorkKind, contents: bytes) -> Generator[None]:
     """Release the native owner lock on every exit, retaining failed-cleanup evidence."""
-    register(root, path, kind)
+    register(root, path, kind, contents=contents)
     try:
         yield
     finally:

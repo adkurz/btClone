@@ -396,6 +396,11 @@ of your file. The dialog offers an action for the current state.
 - **Check interrupted change** opens recovery for an unfinished configuration
   change. Follow the instructions in the dialog.
 
+If btClone reaches the limit for temporary configuration files, use **Open
+work files** in the error message or **Work files** in the Configuration dialog.
+Select the unused entries to remove and confirm the selection once. btClone
+checks each entry again, shows which ones it cleaned up, and refreshes the list.
+
 ### A drive cannot be mounted or unmounted
 
 Check that WinFsp is available, the drive letter is free, and the remote passes

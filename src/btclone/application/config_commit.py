@@ -78,12 +78,8 @@ class ConfigCommit:
         stage_root = self.repository.directory / "config-transactions"
         prepare_private_directory(stage_root)
         operation = str(uuid4())
-        stage = stage_root / operation
-        prepare_private_directory(stage)
-        path = stage / "candidate.conf"
+        path = stage_root / operation / "candidate.conf"
         data = read(Path(source.path))
-        write_private(path, data)
-        observation = observe(path)
         config_id = (
             source.config_id
             if action in {"replace", "restore", "restore_missing", "export"}
@@ -101,39 +97,47 @@ class ConfigCommit:
             if mode == ConfigProtectionMode.ENCRYPTED
             else None
         )
-        after = ConfigBinding(
-            config_id,
-            source.source
-            if action in {"replace", "restore", "restore_missing", "export"}
-            else ConfigSourceMode.MANAGED_PRIVATE,
-            str(destination),
-            source.cwd,
-            replace(
-                observation,
-                path=str(destination),
-                target=str(destination),
-                protection=mode,
-            ),
-            reference,
-            tuple(
-                (key, value)
-                for key, value in source.location_context
-                if key != "RCLONE_CONFIG"
-                or action in {"replace", "restore", "restore_missing", "export"}
-            ),
+        # Validation needs a temporary RC authentication receipt as well.
+        register(
+            self.repository.directory,
+            path,
+            WorkKind.TRANSACTION,
+            contents=data,
+            required_slots=2,
         )
-        pending = PendingConfig(
-            operation,
-            old_active,
-            after,
-            str(path),
-            observation.sha256,
-            "prepared",
-            action,
-        )
-        self.repository.begin(pending)
-        register(self.repository.directory, path, WorkKind.TRANSACTION)
         try:
+            observation = observe(path)
+            after = ConfigBinding(
+                config_id,
+                source.source
+                if action in {"replace", "restore", "restore_missing", "export"}
+                else ConfigSourceMode.MANAGED_PRIVATE,
+                str(destination),
+                source.cwd,
+                replace(
+                    observation,
+                    path=str(destination),
+                    target=str(destination),
+                    protection=mode,
+                ),
+                reference,
+                tuple(
+                    (key, value)
+                    for key, value in source.location_context
+                    if key != "RCLONE_CONFIG"
+                    or action in {"replace", "restore", "restore_missing", "export"}
+                ),
+            )
+            pending = PendingConfig(
+                operation,
+                old_active,
+                after,
+                str(path),
+                observation.sha256,
+                "prepared",
+                action,
+            )
+            self.repository.begin(pending)
             if new:
                 self.repository.retain_reference(new)
                 self.service.secrets.store(new, password or "")
@@ -182,10 +186,6 @@ class ConfigCommit:
             )
             self.repository.update(pending)
             return pending, definitions
-        except Exception:
-            # No live write has happened. Explicit reconciliation safely retires
-            # this attempt while retaining its exact paths/password generations.
-            raise
         finally:
             release(self.repository.directory, path)
 
@@ -203,7 +203,7 @@ class ConfigCommit:
         root = stage_root / "remote-drafts"
         prepare_private_directory(root)
         if len(tuple(islice(root.iterdir(), 100))) >= 100:
-            raise OperationError(Issue.CLEANUP)
+            raise OperationError(Issue.WORK_FILES_FULL)
         operation = str(uuid4())
         stage = root / operation
         prepare_private_directory(stage)

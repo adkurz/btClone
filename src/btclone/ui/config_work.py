@@ -6,8 +6,10 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.config_work import ConfigurationWorkFiles
-from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkState
+from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkRemoval, WorkState
+from btclone.domain.models import Issue
 from btclone.ui.config_dialog import confirmation
+from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
     from btclone.ui.config_controller import ConfigurationController
@@ -18,24 +20,44 @@ class ConfigurationWorkActions:
         self.parent = parent
         self.service = ConfigurationWorkFiles(parent.service)
 
-    def show(self, event: wx.Event | None = None) -> None:
+    def show(
+        self, event: wx.Event | None = None, *, parent: wx.Window | None = None
+    ) -> None:
+        focus = (
+            wx.Window.FindFocus() if parent else self.parent.view.buttons["work_files"]
+        )
+        self._load(parent or self.parent.view, focus)
+
+    def _load(self, parent: wx.Window, focus: wx.Window | None) -> None:
         self.parent.owner.submit(
             self.service.inventory,
-            self.review,
+            lambda items: self.review(parent, focus, items),
             "configuration",
-            failed=lambda issue: self.restore_focus(),
+            failed=lambda issue: self.restore_focus(focus),
         )
 
-    def restore_focus(self) -> None:
-        """Return to the initiating control after this foreground operation fails."""
-        if self.parent.view.IsShown():
-            self.parent.view.buttons["work_files"].SetFocus()
+    @staticmethod
+    def restore_focus(focus: wx.Window | None) -> None:
+        """Return to the initiating control when it can still receive focus."""
+        if (
+            focus
+            and not focus.IsBeingDeleted()
+            and focus.IsShownOnScreen()
+            and focus.IsEnabled()
+        ):
+            focus.SetFocus()
 
-    def review(self, items: tuple[ConfigWorkItem, ...]) -> None:
-        parent = self.parent
-        _ = parent._
+    def review(
+        self,
+        parent: wx.Window,
+        focus: wx.Window | None,
+        items: tuple[ConfigWorkItem, ...],
+    ) -> None:
+        if not parent or parent.IsBeingDeleted() or not parent.IsShown():
+            return
+        _ = self.parent._
         dialog = wx.Dialog(
-            parent.view,
+            parent,
             title=_("Configuration work files"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
@@ -43,7 +65,7 @@ class ConfigurationWorkActions:
             layout = wx.BoxSizer(wx.VERTICAL)
             margin = dialog.FromDIP(12)
             explanation = _(
-                "Review temporary files left by configuration operations. Only unused files with verified provenance can be removed. Active files, recovery candidates and unknown files are preserved. Lists up to 1,000 entries; refresh after removal to review more. Removal does not guarantee secure erasure."
+                "Select unused work files with verified provenance. Use Shift+Arrow for a range, or Ctrl+Arrow and Ctrl+Space for individual entries. Deselect active, recovery or unknown entries before removal. The list shows up to 1,000 entries. Removal does not guarantee secure erasure."
             )
             hint = wx.StaticText(dialog, label=explanation)
             hint.Wrap(dialog.FromDIP(660))
@@ -57,18 +79,18 @@ class ConfigurationWorkActions:
             choices = wx.ListBox(
                 dialog,
                 choices=[self.describe(item) + " | " + item.path for item in items],
-                style=wx.LB_SINGLE | wx.LB_HSCROLL,
+                style=wx.LB_EXTENDED | wx.LB_HSCROLL,
             )
             layout.Add(choices, 1, wx.EXPAND | wx.ALL, margin)
             layout.Add(
-                wx.StaticText(dialog, label=_("Selected file &details")),
+                wx.StaticText(dialog, label=_("Selection &details")),
                 0,
                 wx.LEFT | wx.RIGHT,
                 margin,
             )
             details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
             layout.Add(details, 1, wx.EXPAND | wx.ALL, margin)
-            delete = wx.Button(dialog, wx.ID_DELETE, _("&Remove selected file..."))
+            delete = wx.Button(dialog, wx.ID_DELETE, _("&Remove selected files..."))
             refresh = wx.Button(dialog, wx.ID_REFRESH, _("Re&fresh"))
             close = wx.Button(dialog, wx.ID_CANCEL, _("&Close"))
             row = wx.BoxSizer(wx.HORIZONTAL)
@@ -78,13 +100,15 @@ class ConfigurationWorkActions:
             layout.Add(row, 0, wx.ALL | wx.ALIGN_RIGHT, margin)
 
             def selected(event: wx.Event | None = None) -> None:
-                index = choices.GetSelection()
-                item = items[index] if index != wx.NOT_FOUND else None
-                delete.Enable(bool(item and item.removable))
+                selection = tuple(items[index] for index in choices.GetSelections())
+                delete.Enable(
+                    bool(selection) and all(item.removable for item in selection)
+                )
                 details.ChangeValue(
-                    self.describe(item) + "\n" + item.path
-                    if item
-                    else _("No configuration work files are listed.")
+                    "\n\n".join(
+                        self.describe(item) + "\n" + item.path for item in selection
+                    )
+                    or _("No work files selected.")
                 )
 
             if items:
@@ -98,30 +122,72 @@ class ConfigurationWorkActions:
             dialog.CentreOnParent()
             choices.SetFocus()
             result = dialog.ShowModal()
-            index = choices.GetSelection()
+            selection = tuple(items[index] for index in choices.GetSelections())
         finally:
             dialog.Destroy()
-            parent.view.buttons["work_files"].SetFocus()
+            self.restore_focus(focus)
         if result == wx.ID_REFRESH:
-            self.show()
+            self._load(parent, focus)
         elif (
-            result == wx.ID_DELETE and index != wx.NOT_FOUND and items[index].removable
+            result == wx.ID_DELETE
+            and selection
+            and all(item.removable for item in selection)
         ):
-            item = items[index]
-            if confirmation(
-                parent.view,
-                _("Remove configuration work file"),
-                _(
-                    "Remove only the reviewed work file %(path)s and its empty operation folder? The file will be checked again. Configurations, backups and required recovery files are preserved."
-                )
-                % {"path": item.path},
-            ):
-                parent.owner.submit(
-                    lambda: self.service.remove(item),
-                    lambda value: self.show(),
-                    "configuration",
-                    failed=lambda issue: self.restore_focus(),
-                )
+            self.remove(parent, focus, selection)
+
+    def remove(
+        self,
+        parent: wx.Window,
+        focus: wx.Window | None,
+        selection: tuple[ConfigWorkItem, ...],
+    ) -> None:
+        _ = self.parent._
+        count = len(selection)
+        question = self.parent.view.translation.catalog.ngettext(
+            "Remove the selected work file and its empty operation folder?",
+            "Remove the %(count)s selected work files and their empty operation folders?",
+            count,
+        ) % {"count": count}
+        if confirmation(
+            parent,
+            _("Remove configuration work files"),
+            question
+            + "\n\n"
+            + _("Each selected entry will be checked again before removal."),
+        ):
+            self.parent.owner.submit(
+                lambda: self.service.remove_many(selection),
+                lambda results: self.removed(parent, focus, results),
+                "configuration",
+                failed=lambda issue: self.restore_focus(focus),
+            )
+
+    def removed(
+        self,
+        parent: wx.Window,
+        focus: wx.Window | None,
+        results: tuple[WorkRemoval, ...],
+    ) -> None:
+        _ = self.parent._
+        lines = []
+        for result in results:
+            if result.issue == Issue.NONE:
+                line = _("Cleaned up %(path)s") % {"path": result.path}
+            else:
+                line = _("Cleanup incomplete for %(path)s") % {"path": result.path}
+                line += "\n" + _("Safe diagnostic code: %(code)s") % {
+                    "code": result.issue.value,
+                }
+            lines.append(line)
+        self.restore_focus(focus)
+        can_refresh = bool(parent and not parent.IsBeingDeleted() and parent.IsShown())
+        show_details(
+            parent if can_refresh else self.parent.owner.frame,
+            _("Work file cleanup results"),
+            "\n\n".join(lines),
+        )
+        if can_refresh:
+            self._load(parent, focus)
 
     def describe(self, item: ConfigWorkItem) -> str:
         _ = self.parent._

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 21:50+0100\n"
+"POT-Creation-Date: 2026-11-10 22:12+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:226 ui/controller.py:825 ui/transfer_form.py:385
+#: main.py:226 ui/controller.py:823 ui/controller.py:837
+#: ui/transfer_form.py:385
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +32,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:231 ui/config_location.py:90 ui/controller.py:828
+#: main.py:231 ui/config_location.py:90 ui/controller.py:840
 #: ui/mount_form.py:395 ui/mount_form.py:411 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -466,7 +467,7 @@ msgstr ""
 msgid "Encrypted (recommended)"
 msgstr "Verschlüsselt (empfohlen)"
 
-#: ui/config_controller.py:273 ui/config_dialog.py:28
+#: ui/config_controller.py:273 ui/config_dialog.py:30
 msgid "Unencrypted"
 msgstr "Unverschlüsselt"
 
@@ -476,11 +477,11 @@ msgstr ""
 "Wählen Sie den Speicherort für eine neue Datei. Vorhandene Dateien werden"
 " nicht überschrieben."
 
-#: ui/config_controller.py:307 ui/config_dialog.py:22
+#: ui/config_controller.py:307 ui/config_dialog.py:24
 msgid "Private configuration"
 msgstr "Private Konfiguration"
 
-#: ui/config_controller.py:307 ui/config_dialog.py:21
+#: ui/config_controller.py:307 ui/config_dialog.py:23
 msgid "Selected file"
 msgstr "Ausgewählte Datei"
 
@@ -552,25 +553,25 @@ msgstr ""
 "oder Sicherungen nicht nachträglich. Eine Löschung garantiert keine "
 "sichere Datenvernichtung."
 
-#: ui/config_dialog.py:20
+#: ui/config_dialog.py:22
 msgid "Rclone default"
 msgstr "Rclone-Standard"
 
-#: ui/config_dialog.py:28
+#: ui/config_dialog.py:30
 msgid "Encrypted"
 msgstr "Verschlüsselt"
 
-#: ui/config_dialog.py:34
+#: ui/config_dialog.py:36
 msgid "Configuration ready"
 msgstr "Konfiguration bereit"
 
-#: ui/config_dialog.py:36
+#: ui/config_dialog.py:38
 msgid "Configuration locked. Enter its existing password to unlock it."
 msgstr ""
 "Die Konfiguration ist gesperrt. Geben Sie ihr vorhandenes Passwort ein, "
 "um sie zu entsperren."
 
-#: ui/config_dialog.py:39
+#: ui/config_dialog.py:41
 msgid ""
 "No usable configuration file. Choose an existing file or explicitly "
 "create one."
@@ -578,7 +579,7 @@ msgstr ""
 "Keine verwendbare Konfigurationsdatei. Wählen Sie eine vorhandene Datei "
 "oder erstellen Sie ausdrücklich eine neue."
 
-#: ui/config_dialog.py:42
+#: ui/config_dialog.py:44
 msgid ""
 "The configuration or its location changed. Review the file before using "
 "it."
@@ -586,13 +587,13 @@ msgstr ""
 "Die Konfiguration oder ihr Speicherort hat sich geändert. Prüfen Sie die "
 "Datei vor der Übernahme."
 
-#: ui/config_dialog.py:45
+#: ui/config_dialog.py:47
 msgid "Configuration is invalid. Preserve it and restore a verified backup."
 msgstr ""
 "Konfiguration ungültig. Bewahren Sie sie auf und stellen Sie eine "
 "geprüfte Sicherung wieder her."
 
-#: ui/config_dialog.py:48
+#: ui/config_dialog.py:50
 msgid ""
 "Configuration unavailable. Check the selected rclone, file permissions "
 "and credential store, then reload."
@@ -601,7 +602,7 @@ msgstr ""
 "Dateiberechtigungen und Anmeldeinformationsverwaltung; laden Sie dann "
 "erneut."
 
-#: ui/config_dialog.py:51
+#: ui/config_dialog.py:53
 msgid ""
 "A configuration change was interrupted. Check the result before "
 "continuing."
@@ -609,19 +610,19 @@ msgstr ""
 "Eine Konfigurationsänderung wurde unterbrochen. Prüfen Sie das Ergebnis, "
 "bevor Sie fortfahren."
 
-#: ui/config_dialog.py:59
+#: ui/config_dialog.py:61
 msgid "An older private configuration was found. Review it before use."
 msgstr ""
 "Eine ältere private Konfiguration wurde gefunden. Prüfen Sie sie vor der "
 "Übernahme."
 
-#: ui/config_dialog.py:61
+#: ui/config_dialog.py:63
 msgid "The active file is missing. Restore a backup or choose another file."
 msgstr ""
 "Die aktive Datei fehlt. Stellen Sie eine Sicherung wieder her oder wählen"
 " Sie eine andere Datei."
 
-#: ui/config_dialog.py:72
+#: ui/config_dialog.py:76
 msgid ""
 "The file was saved and verified. Cleanup of temporary files failed; "
 "review Configuration > Work files. Do not repeat the save for this "
@@ -632,84 +633,84 @@ msgstr ""
 "Arbeitsdateien. Wiederholen Sie das Speichern wegen dieses Hinweises "
 "nicht."
 
-#: ui/config_dialog.py:88
+#: ui/config_dialog.py:92
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:99 ui/config_dialog.py:194
+#: ui/config_dialog.py:103 ui/config_dialog.py:198
 msgid "No active configuration"
 msgstr "Keine aktive Konfiguration"
 
-#: ui/config_dialog.py:102
+#: ui/config_dialog.py:106
 msgid "Active configuration path"
 msgstr "Aktiver Konfigurationspfad"
 
-#: ui/config_dialog.py:113
+#: ui/config_dialog.py:117
 msgid "Copy pat&h"
 msgstr "Pfad kop&ieren"
 
-#: ui/config_dialog.py:114
+#: ui/config_dialog.py:118
 msgid "Open f&older"
 msgstr "Ordner ö&ffnen"
 
-#: ui/config_dialog.py:117 ui/config_dialog.py:182
+#: ui/config_dialog.py:121 ui/config_dialog.py:186
 msgid "Set &up configuration..."
 msgstr "&Konfiguration einrichten..."
 
-#: ui/config_dialog.py:118
+#: ui/config_dialog.py:122
 msgid "Re&load"
 msgstr "&Neu laden"
 
-#: ui/config_dialog.py:119
+#: ui/config_dialog.py:123
 msgid "&Backups..."
 msgstr "Sicher&ungen..."
 
-#: ui/config_dialog.py:120
+#: ui/config_dialog.py:124
 msgid "&Encryption..."
 msgstr "&Verschlüsselung..."
 
-#: ui/config_dialog.py:123
+#: ui/config_dialog.py:127
 msgid "Technical &details..."
 msgstr "Technische D&etails..."
 
-#: ui/config_dialog.py:124
+#: ui/config_dialog.py:128
 msgid "&Work files..."
 msgstr "&Arbeitsdateien..."
 
-#: ui/config_dialog.py:142 ui/config_work.py:73 ui/dependencies_dialog.py:49
+#: ui/config_dialog.py:146 ui/config_work.py:95 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr "&Schließen"
 
-#: ui/config_dialog.py:182
+#: ui/config_dialog.py:186
 msgid "Change &file..."
 msgstr "&Datei wechseln..."
 
-#: ui/config_dialog.py:187
+#: ui/config_dialog.py:191
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr "Quelle: %(source)s   Schutz: %(mode)s"
 
-#: ui/config_dialog.py:197
+#: ui/config_dialog.py:201
 msgid "Check &interrupted change..."
 msgstr "Unterbrochene Änderung &prüfen..."
 
-#: ui/config_dialog.py:199
+#: ui/config_dialog.py:203
 msgid "Use &found file..."
 msgstr "Gefundene Datei &übernehmen..."
 
-#: ui/config_dialog.py:201
+#: ui/config_dialog.py:205
 msgid "Save existing &password..."
 msgstr "Vorhandenes Passwor&t hinterlegen..."
 
-#: ui/config_dialog.py:203
+#: ui/config_dialog.py:207
 msgid "Review changed &file..."
 msgstr "Geänderte Datei p&rüfen..."
 
-#: ui/config_dialog.py:205
+#: ui/config_dialog.py:209
 msgid "Restore from &backup..."
 msgstr "Aus Sicherung &wiederherstellen..."
 
-#: ui/config_dialog.py:213
+#: ui/config_dialog.py:217
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -722,7 +723,7 @@ msgstr ""
 "Arbeitsverzeichnis: %(cwd)s\n"
 "Konfigurations-ID: %(identity)s"
 
-#: ui/config_dialog.py:222
+#: ui/config_dialog.py:226
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
@@ -730,7 +731,7 @@ msgstr ""
 "Dateischreibzugriff geprüft; Ersetzung und unabhängige Token-Schreiber "
 "erfordern weiterhin ein Zeitfenster ohne andere Schreibzugriffe."
 
-#: ui/config_dialog.py:226
+#: ui/config_dialog.py:230
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
@@ -738,11 +739,11 @@ msgstr ""
 "Datei schreibgeschützt oder belegt. Prüfung ist möglich; Schreibzugriffe "
 "erfordern korrigierte Berechtigungen oder beendete Schreiber."
 
-#: ui/config_dialog.py:230
+#: ui/config_dialog.py:234
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr "Eingeschränkte Berechtigungen für aktuellen Benutzer und SYSTEM geprüft."
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:237
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
@@ -750,53 +751,53 @@ msgstr ""
 "Andere Benutzer können möglicherweise auf diese Datei zugreifen. Ihre "
 "bestehenden Berechtigungen wurden nicht geändert."
 
-#: ui/config_dialog.py:237
+#: ui/config_dialog.py:241
 #, python-format
 msgid "File found: %(path)s"
 msgstr "Gefundene Datei: %(path)s"
 
-#: ui/config_dialog.py:239
+#: ui/config_dialog.py:243
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:268
+#: ui/config_dialog.py:272
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:270
+#: ui/config_dialog.py:274
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:275
+#: ui/config_dialog.py:279
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:284
+#: ui/config_dialog.py:288
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:290
+#: ui/config_dialog.py:294
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:313
+#: ui/config_dialog.py:317
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:314
+#: ui/config_dialog.py:318
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:340
+#: ui/config_dialog.py:344
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:347
+#: ui/config_dialog.py:351
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -804,7 +805,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:352
+#: ui/config_dialog.py:356
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -1028,109 +1029,132 @@ msgstr ""
 "Daten zurück. Unbekannte oder beschädigte Inhalte bleiben gesperrt, bis "
 "eine ausdrücklich gewählte geprüfte Sicherung wiederhergestellt wird."
 
-#: ui/config_work.py:39
+#: ui/config_work.py:61
 msgid "Configuration work files"
 msgstr "Arbeitsdateien der Konfiguration"
 
-#: ui/config_work.py:46
+#: ui/config_work.py:68
 msgid ""
-"Review temporary files left by configuration operations. Only unused "
-"files with verified provenance can be removed. Active files, recovery "
-"candidates and unknown files are preserved. Lists up to 1,000 entries; "
-"refresh after removal to review more. Removal does not guarantee secure "
-"erasure."
+"Select unused work files with verified provenance. Use Shift+Arrow for a "
+"range, or Ctrl+Arrow and Ctrl+Space for individual entries. Deselect "
+"active, recovery or unknown entries before removal. The list shows up to "
+"1,000 entries. Removal does not guarantee secure erasure."
 msgstr ""
-"Prüfen Sie temporäre Dateien aus Konfigurationsvorgängen. Nur unbenutzte "
-"Dateien mit bestätigter Herkunft können entfernt werden. Aktive Dateien, "
-"Wiederherstellungskandidaten und unbekannte Dateien bleiben erhalten. Bis"
-" zu 1.000 Einträge werden angezeigt; aktualisieren Sie nach dem "
-"Entfernen, um weitere zu prüfen. Das Entfernen gewährleistet keine "
-"sichere Löschung."
+"Wählen Sie unbenutzte Arbeitsdateien mit nachgewiesener Herkunft aus. "
+"Wählen Sie einen Bereich mit Umschalt+Pfeiltaste oder einzelne Einträge "
+"mit Strg+Pfeiltaste und Strg+Leertaste. Heben Sie vor dem Entfernen die "
+"Auswahl aktiver, für die Wiederherstellung benötigter oder unbekannter "
+"Einträge auf. Die Liste zeigt bis zu 1.000 Einträge. Das Entfernen "
+"garantiert keine sichere Löschung."
 
-#: ui/config_work.py:52
+#: ui/config_work.py:74
 msgid "Work f&iles"
 msgstr "Arbeits&dateien"
 
-#: ui/config_work.py:64
-msgid "Selected file &details"
-msgstr "De&tails zur ausgewählten Datei"
+#: ui/config_work.py:86
+msgid "Selection &details"
+msgstr "De&tails zur Auswahl"
 
-#: ui/config_work.py:71
-msgid "&Remove selected file..."
-msgstr "Ausgewählte Datei &entfernen..."
+#: ui/config_work.py:93
+msgid "&Remove selected files..."
+msgstr "Ausgewählte Dateien &entfernen..."
 
-#: ui/config_work.py:72
+#: ui/config_work.py:94
 msgid "Re&fresh"
 msgstr "A&ktualisieren"
 
-#: ui/config_work.py:87
-msgid "No configuration work files are listed."
-msgstr "Keine Arbeitsdateien der Konfiguration aufgelistet."
+#: ui/config_work.py:111
+msgid "No work files selected."
+msgstr "Keine Arbeitsdateien ausgewählt."
 
-#: ui/config_work.py:113
-msgid "Remove configuration work file"
-msgstr "Arbeitsdatei der Konfiguration entfernen"
-
-#: ui/config_work.py:115
+#: ui/config_work.py:147
 #, python-format
-msgid ""
-"Remove only the reviewed work file %(path)s and its empty operation "
-"folder? The file will be checked again. Configurations, backups and "
-"required recovery files are preserved."
-msgstr ""
-"Nur die geprüfte Arbeitsdatei %(path)s und ihren leeren Vorgangsordner "
-"entfernen? Die Datei wird erneut geprüft. Konfigurationen, Sicherungen "
-"und benötigte Wiederherstellungsdateien bleiben erhalten."
+msgid "Remove the selected work file and its empty operation folder?"
+msgid_plural ""
+"Remove the %(count)s selected work files and their empty operation "
+"folders?"
+msgstr[0] "Die ausgewählte Arbeitsdatei und ihren leeren Vorgangsordner entfernen?"
+msgstr[1] ""
+"Die %(count)s ausgewählten Arbeitsdateien und ihre leeren Vorgangsordner "
+"entfernen?"
 
-#: ui/config_work.py:129
+#: ui/config_work.py:153
+msgid "Remove configuration work files"
+msgstr "Arbeitsdateien der Konfiguration entfernen"
+
+#: ui/config_work.py:156
+msgid "Each selected entry will be checked again before removal."
+msgstr "Jeder ausgewählte Eintrag wird vor dem Entfernen erneut geprüft."
+
+#: ui/config_work.py:175
+#, python-format
+msgid "Cleaned up %(path)s"
+msgstr "%(path)s bereinigt"
+
+#: ui/config_work.py:177
+#, python-format
+msgid "Cleanup incomplete for %(path)s"
+msgstr "Bereinigung für %(path)s unvollständig"
+
+#: ui/config_work.py:178 ui/controller.py:826 ui/controller.py:839
+#: ui/mount_form.py:393 ui/mount_form.py:409 ui/transfer_form.py:387
+#, python-format
+msgid "Safe diagnostic code: %(code)s"
+msgstr "Sicherer Diagnosecode: %(code)s"
+
+#: ui/config_work.py:186
+msgid "Work file cleanup results"
+msgstr "Ergebnisse der Arbeitsdateibereinigung"
+
+#: ui/config_work.py:195
 msgid "Local rclone authentication"
 msgstr "Lokale rclone-Authentifizierung"
 
-#: ui/config_work.py:130
+#: ui/config_work.py:196
 msgid "New configuration seed"
 msgstr "Ausgangsdatei für eine neue Konfiguration"
 
-#: ui/config_work.py:131
+#: ui/config_work.py:197
 msgid "Remote editor draft"
 msgstr "Entwurf aus dem Verbindungseditor"
 
-#: ui/config_work.py:132
+#: ui/config_work.py:198
 msgid "Connection test copy"
 msgstr "Kopie für einen Verbindungstest"
 
-#: ui/config_work.py:133
+#: ui/config_work.py:199
 msgid "Configuration transaction candidate"
 msgstr "Kandidat einer Konfigurationstransaktion"
 
-#: ui/config_work.py:134
+#: ui/config_work.py:200
 msgid "Unknown file or folder"
 msgstr "Unbekannte Datei oder unbekannter Ordner"
 
-#: ui/config_work.py:137
+#: ui/config_work.py:203
 msgid "Unused; eligible for removal"
 msgstr "Unbenutzt; kann entfernt werden"
 
-#: ui/config_work.py:138
+#: ui/config_work.py:204
 msgid "Active or locked; preserved"
 msgstr "Aktiv oder gesperrt; bleibt erhalten"
 
-#: ui/config_work.py:139
+#: ui/config_work.py:205
 msgid "Referenced by configuration or recovery; preserved"
 msgstr "Für Konfiguration oder Wiederherstellung referenziert; bleibt erhalten"
 
-#: ui/config_work.py:140
+#: ui/config_work.py:206
 msgid "Unverified provenance or contents; preserved"
 msgstr "Herkunft oder Inhalt nicht bestätigt; bleibt erhalten"
 
-#: ui/config_work.py:145
+#: ui/config_work.py:211
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/config_work.py:148
+#: ui/config_work.py:214
 msgid "Referenced by a completed transaction"
 msgstr "Von einer abgeschlossenen Transaktion referenziert"
 
-#: ui/config_work.py:150
+#: ui/config_work.py:216
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
@@ -1215,17 +1239,15 @@ msgstr "Vorhandene rclone-Programmdatei auswählen"
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:827 ui/mount_form.py:393 ui/mount_form.py:409
-#: ui/transfer_form.py:387
-#, python-format
-msgid "Safe diagnostic code: %(code)s"
-msgstr "Sicherer Diagnosecode: %(code)s"
+#: ui/controller.py:827
+msgid "Open &work files..."
+msgstr "&Arbeitsdateien öffnen..."
 
-#: ui/controller.py:848
+#: ui/controller.py:860
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:850
+#: ui/controller.py:862
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1242,7 +1264,7 @@ msgstr ""
 "Die Oberflächensprache speichern Sie in den Einstellungen. Unter "
 "Aktivität finden Sie die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:853
+#: ui/controller.py:865
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1258,11 +1280,11 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:855 ui/preferences_dialog.py:49
+#: ui/controller.py:867 ui/preferences_dialog.py:49
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:882
+#: ui/controller.py:894
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1401,7 +1423,7 @@ msgstr ""
 "Beim Ausblenden laufen Einhängungen und Überwachung weiter. Anwendung "
 "beenden hängt sicher aus oder lässt Sie abbrechen."
 
-#: ui/desktop.py:137 ui/messages.py:239
+#: ui/desktop.py:137 ui/messages.py:242
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -2508,31 +2530,40 @@ msgstr ""
 "verwenden, und prüfen Sie die Vorgangsdetails. Löschen Sie keine "
 "unbeteiligten Dateien."
 
-#: ui/messages.py:224
+#: ui/messages.py:219
+msgid ""
+"The limit for configuration work files was reached. Review Work files and"
+" remove unused entries before trying the operation again."
+msgstr ""
+"Die Grenze für Konfigurationsarbeitsdateien ist erreicht. Prüfen Sie die "
+"Arbeitsdateien und entfernen Sie unbenutzte Einträge, bevor Sie den "
+"Vorgang erneut versuchen."
+
+#: ui/messages.py:227
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: ui/messages.py:225
+#: ui/messages.py:228
 msgid "Missing"
 msgstr "Fehlt"
 
-#: ui/messages.py:226
+#: ui/messages.py:229
 msgid "Verified for dependency discovery"
 msgstr "Für Abhängigkeitserkennung geprüft"
 
-#: ui/messages.py:227
+#: ui/messages.py:230
 msgid "Invalid"
 msgstr "Ungültig"
 
-#: ui/messages.py:228
+#: ui/messages.py:231
 msgid "Check failed"
 msgstr "Prüfung fehlgeschlagen"
 
-#: ui/messages.py:234
+#: ui/messages.py:237
 msgid "Application started."
 msgstr "Anwendung gestartet."
 
-#: ui/messages.py:236
+#: ui/messages.py:239
 msgid ""
 "A transfer operation was recorded. Review Transfers for its measured "
 "progress, result and history."
@@ -2540,13 +2571,13 @@ msgstr ""
 "Ein Übertragungsvorgang wurde erfasst. Prüfen Sie unter Übertragungen den"
 " gemessenen Fortschritt, das Ergebnis und den Verlauf."
 
-#: ui/messages.py:242
+#: ui/messages.py:245
 msgid "Desktop integration needs attention. Review Preferences and Activity."
 msgstr ""
 "Die Desktop-Integration erfordert eine Prüfung. Prüfen Sie Einstellungen "
 "und Aktivitäten."
 
-#: ui/messages.py:245
+#: ui/messages.py:248
 msgid ""
 "A mount operation completed. Review Mounts for measured state and write-"
 "back status."
@@ -2554,7 +2585,7 @@ msgstr ""
 "Ein Einbindungsvorgang wurde abgeschlossen. Prüfen Sie unter Einbindungen"
 " den ermittelten Zustand und Schreibstatus."
 
-#: ui/messages.py:248
+#: ui/messages.py:251
 msgid ""
 "A mount needs attention. Review Mounts and mount details for its measured"
 " state and recovery options."
@@ -2563,7 +2594,7 @@ msgstr ""
 "Einbindungen und in den Einbindungsdetails den ermittelten Zustand und "
 "die Wiederherstellungsoptionen."
 
-#: ui/messages.py:251
+#: ui/messages.py:254
 msgid ""
 "A mount's status checks succeeded again. Review Mounts for current write-"
 "back status."
@@ -2571,23 +2602,23 @@ msgstr ""
 "Die Statusprüfungen einer Einbindung waren wieder erfolgreich. Prüfen Sie"
 " unter Einbindungen den aktuellen Schreibstatus."
 
-#: ui/messages.py:253
+#: ui/messages.py:256
 msgid "Dependency check completed."
 msgstr "Abhängigkeitsprüfung abgeschlossen."
 
-#: ui/messages.py:254
+#: ui/messages.py:257
 msgid "The verified rclone selection was saved."
 msgstr "Die geprüfte rclone-Auswahl wurde gespeichert."
 
-#: ui/messages.py:255
+#: ui/messages.py:258
 msgid "The dependency installation offer was reviewed."
 msgstr "Das Installationsangebot für die Abhängigkeit wurde geprüft."
 
-#: ui/messages.py:256
+#: ui/messages.py:259
 msgid "Dependency installation completed and was verified."
 msgstr "Die Installation der Abhängigkeit wurde abgeschlossen und geprüft."
 
-#: ui/messages.py:258
+#: ui/messages.py:261
 msgid ""
 "Preferences saved. Language changes apply after you exit and restart the "
 "application."
@@ -2595,11 +2626,11 @@ msgstr ""
 "Einstellungen gespeichert. Sprachänderungen gelten, nachdem Sie die "
 "Anwendung beenden und erneut starten."
 
-#: ui/messages.py:260
+#: ui/messages.py:263
 msgid "An operation failed."
 msgstr "Ein Vorgang ist fehlgeschlagen."
 
-#: ui/messages.py:262
+#: ui/messages.py:265
 msgid ""
 "A language catalog is missing or damaged. Fallback text is being used. "
 "Repair the application resources."
@@ -2607,7 +2638,7 @@ msgstr ""
 "Ein Sprachkatalog fehlt oder ist beschädigt. Ersatztexte werden "
 "verwendet. Reparieren Sie die Anwendungsressourcen."
 
-#: ui/messages.py:265
+#: ui/messages.py:268
 msgid ""
 "A configuration operation completed. Review Configuration for its current"
 " source, protection and recovery status."
@@ -4254,7 +4285,7 @@ msgstr "Hilfe zur Verbindungseinrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:147 ui/remote_form.py:242 ui/remote_setup.py:279
+#: ui/remote_form.py:147 ui/remote_form.py:242 ui/remote_setup.py:281
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -4382,7 +4413,7 @@ msgstr ""
 " Abschluss aller Schritte des Anbieters und erfolgreicher Prüfung "
 "gespeichert."
 
-#: ui/remote_setup.py:255
+#: ui/remote_setup.py:257
 msgid ""
 "Setup is complete. Save to apply the remote to the configuration. Back or"
 " Cancel discards the draft; the current configuration is unchanged."
@@ -4391,7 +4422,7 @@ msgstr ""
 "die Konfiguration zu übernehmen. Zurück oder Abbrechen verwirft den "
 "Entwurf; die aktuelle Konfiguration ist unverändert."
 
-#: ui/remote_setup.py:267
+#: ui/remote_setup.py:269
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
@@ -4400,7 +4431,7 @@ msgstr ""
 "Dialog und prüfen Sie die Konfiguration sowie eine eventuell ausstehende "
 "Wiederherstellung, bevor Sie es erneut versuchen."
 
-#: ui/remote_setup.py:287
+#: ui/remote_setup.py:289
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -4413,7 +4444,7 @@ msgstr ""
 "Abbruch oder Zeitüberschreitung vor dem Speichern bleibt das Original "
 "erhalten."
 
-#: ui/remote_setup.py:291
+#: ui/remote_setup.py:293
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -4421,11 +4452,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:295
+#: ui/remote_setup.py:297
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:305
+#: ui/remote_setup.py:307
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -4433,7 +4464,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:316
+#: ui/remote_setup.py:318
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -4444,7 +4475,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:355
+#: ui/remote_setup.py:357
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4457,7 +4488,7 @@ msgstr ""
 "der Barrierefreiheit haben. Die ursprüngliche Konfiguration bleibt bis "
 "zum Abschluss der Prüfung und Speicherung unverändert."
 
-#: ui/remote_setup.py:374
+#: ui/remote_setup.py:376
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
@@ -4465,7 +4496,7 @@ msgstr ""
 "Abbruch angefordert. Warten auf das Ende des gestarteten "
 "Autorisierungsprozesses."
 
-#: ui/remote_setup.py:382 ui/remote_setup.py:398
+#: ui/remote_setup.py:384 ui/remote_setup.py:400
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
@@ -4473,7 +4504,7 @@ msgstr ""
 "Die Einrichtung wurde geprüft und wird jetzt gespeichert. Das bestätigte "
 "Speicherergebnis wird abgewartet; ein Abbruch ist nicht mehr möglich."
 
-#: ui/remote_setup.py:411
+#: ui/remote_setup.py:413
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -6100,3 +6131,19 @@ msgstr ""
 #~ "erhalten. Ausstehende Uploads können danach"
 #~ " nicht mehr über dieses Profil "
 #~ "fortgesetzt werden."
+
+#~ msgid "No configuration work files are listed."
+#~ msgstr "Keine Arbeitsdateien der Konfiguration aufgelistet."
+
+#~ msgid ""
+#~ "Remove only the reviewed work file "
+#~ "%(path)s and its empty operation folder?"
+#~ " The file will be checked again. "
+#~ "Configurations, backups and required recovery"
+#~ " files are preserved."
+#~ msgstr ""
+#~ "Nur die geprüfte Arbeitsdatei %(path)s "
+#~ "und ihren leeren Vorgangsordner entfernen? "
+#~ "Die Datei wird erneut geprüft. "
+#~ "Konfigurationen, Sicherungen und benötigte "
+#~ "Wiederherstellungsdateien bleiben erhalten."

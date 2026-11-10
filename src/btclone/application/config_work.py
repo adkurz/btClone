@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkState
+from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkRemoval, WorkState
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_files import digest, read, read_handle
 from btclone.infrastructure.config_lock import config_lease
@@ -224,3 +224,23 @@ class ConfigurationWorkFiles:
                             raise OperationError(Issue.CLEANUP)
                         dispose_leaf(path.parent, directory=True)
             dispose_leaf(receipt, expected_sha256=receipt_hash)
+
+    def remove_many(
+        self, selected: tuple[ConfigWorkItem, ...]
+    ) -> tuple[WorkRemoval, ...]:
+        """Keep partial results and apply the same fresh checks to each entry."""
+        if len(selected) > LIMIT:
+            raise OperationError(Issue.CLEANUP)
+        results: list[WorkRemoval] = []
+        for item in selected:
+            try:
+                self.remove(item)
+            except OperationError as exc:
+                issue = exc.issue
+            except ValueError, TypeError, KeyError, OSError:
+                # A malformed receipt or disappearing file cannot authorize removal.
+                issue = Issue.CLEANUP
+            else:
+                issue = Issue.NONE
+            results.append(WorkRemoval(item.path, issue))
+        return tuple(results)

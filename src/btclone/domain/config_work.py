@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from btclone.domain.models import Issue
+
 
 class WorkKind(StrEnum):
     AUTH = "auth"
@@ -35,3 +37,11 @@ class ConfigWorkItem:
     @property
     def removable(self) -> bool:
         return self.state == WorkState.UNUSED and bool(self.receipt)
+
+
+@dataclass(frozen=True)
+class WorkRemoval:
+    """Outcome of rechecking and cleaning one selected work entry."""
+
+    path: str
+    issue: Issue

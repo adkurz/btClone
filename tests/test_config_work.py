@@ -339,3 +339,45 @@ def test_bounded_inventory_can_be_cleaned_and_refreshed_at_capacity(work, monkey
     manager.remove(items[0])
     remaining = manager.inventory()
     assert len(remaining) == 2 and all(item.path != items[0].path for item in remaining)
+
+
+def test_batch_reports_stale_and_damaged_entries_and_keeps_processing(work):
+    service, manager = work
+    stale = artifact(service)
+    damaged = artifact(service, WorkKind.TEST)
+    unused = artifact(service, WorkKind.AUTH)
+    items = {Path(item.path): item for item in manager.inventory()}
+    stale.write_bytes(b"externally changed")
+    receipt = Path(items[damaged].receipt)
+    receipt.write_bytes(b"{")
+
+    results = manager.remove_many(tuple(items[p] for p in (stale, damaged, unused)))
+
+    assert [(Path(result.path), result.issue) for result in results] == [
+        (stale, Issue.CONFIG_CONFLICT),
+        (damaged, Issue.CLEANUP),
+        (unused, Issue.NONE),
+    ]
+    assert stale.read_bytes() == b"externally changed"
+    assert damaged.exists() and receipt.exists()
+    assert not unused.exists() and not Path(items[unused].receipt).exists()
+
+
+def test_receipt_limit_blocks_new_artifact_until_confirmed_cleanup(work, monkeypatch):
+    service, manager = work
+    root = service.repository.directory
+    artifact(service, WorkKind.AUTH)
+    monkeypatch.setattr(config_work, "RECEIPT_LIMIT", 1)
+    prepare_private_directory(root / "config-transactions")
+    path = root / "config-transactions" / str(uuid4()) / "candidate.conf"
+
+    with pytest.raises(OperationError, match=Issue.WORK_FILES_FULL):
+        config_work.register(root, path, WorkKind.TRANSACTION, contents=b"private")
+    assert not path.parent.exists()
+    assert service.repository.pending() is None
+
+    (result,) = manager.remove_many(manager.inventory())
+    assert result.issue == Issue.NONE
+    config_work.register(root, path, WorkKind.TRANSACTION, contents=b"private")
+    config_work.release(root, path)
+    assert path.read_bytes() == b"private"

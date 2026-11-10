@@ -162,8 +162,8 @@ rclone token changes. A crash before that observation is recorded leaves changed
 copies unverified and preserved. Receipt updates are recoverable evidence rather
 than an atomicity claim; damaged receipts never authorize deletion.
 
-Explicit single-file removal rechecks the receipt lock, exact generated layout,
-full file identity/observation and hash immediately before held-handle deletion.
+Explicit removal rechecks the receipt lock, exact generated layout, full file
+identity/observation and hash immediately before held-handle deletion.
 Active/inactive binding paths and resolved targets, backup paths/source bindings
 and every pending candidate/binding remain protected. Closed history is displayed
 as context, not removed. Unknown children and links remain untouched. No recursive
@@ -171,6 +171,13 @@ deletion, credential lookup, source mutation or database migration is introduced
 The inventory and receipt count are bounded to 1,000; exhausted receipt capacity
 requires this explicit maintenance. Legacy files without receipts remain visible
 but cannot be removed through this workflow.
+
+The native work-file review supports multiple selection with a shared
+confirmation. The worker repeats all deletion checks independently and reports
+each outcome, including partial failures, before refreshing the list. Draft,
+connection-test and receipt limits offer a direct action to open the review.
+Receipt admission precedes creation of a new transaction candidate and recording
+write intent. Transaction validation also needs space for a transient RC receipt.
 
 Create/import/export/save/restore and protection changes use restricted candidates,
 mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,

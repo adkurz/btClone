@@ -215,6 +215,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.CLEANUP: _(
             "Temporary operation files could not be cleaned safely. They were retained. Close other programs using them and review the operation details; do not delete unrelated files."
         ),
+        Issue.WORK_FILES_FULL: _(
+            "The limit for configuration work files was reached. Review Work files and remove unused entries before trying the operation again."
+        ),
     }
     return messages[issue]
 

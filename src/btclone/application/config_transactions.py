@@ -165,8 +165,7 @@ class ConfigTransactions:
         stage_root = self.repository.directory / "config-runtime"
         prepare_private_directory(stage_root)
         seed = stage_root / f"empty-{uuid4()}.conf"
-        write_private(seed, b"")
-        register(self.repository.directory, seed, WorkKind.SEED)
+        register(self.repository.directory, seed, WorkKind.SEED, contents=b"")
         binding = ConfigBinding(
             str(uuid4()),
             source,

@@ -87,14 +87,16 @@ artifact-specific evidence.
 - An interrupted remote editor can leave a restricted draft under
   config-transactions/remote-drafts. It does not block reading the active
   configuration. After 100 retained entries, new drafts require cleanup review.
+  The limit message offers to open Work files.
   Preserve any candidate still referenced by the write journal.
 - Connection tests use same-mode isolated snapshots and discard their token
   updates. A successful listing proves neither mount readiness nor write
   authority. At most 100 retained crash-snapshot directories are allowed before
-  explicit cleanup review is required.
-- Configuration > Work files offers explicit removal of unused runtime files,
-  editor drafts, test copies and transaction candidates with verified private
-  receipts. Inventory/receipt storage is bounded to 1,000 entries. Legacy files
+  explicit cleanup review is required. The limit message offers the same action.
+- Configuration > Work files offers confirmed batch removal of unused runtime
+  files, editor drafts, test copies and transaction candidates with verified
+  private receipts. Each entry is rechecked and reported separately.
+  Inventory and receipt storage are bounded to 1,000 entries. Legacy files
   without receipts, damaged receipts, links, unexpected children and changed
   files are preserved. A crash after rclone replaces a copy but before its final
   observation is recorded can therefore leave an unverified copy requiring

@@ -28,7 +28,7 @@ from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
 )
-from btclone.infrastructure.config_files import LIMIT, digest, write_private
+from btclone.infrastructure.config_files import LIMIT, digest
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
@@ -68,8 +68,7 @@ class ConfigController:
             hashlib.sha1(self.password.encode(), usedforsecurity=False).digest()
         )
         auth_bytes = b"manager:{SHA}" + hashed + b"\n"
-        write_private(auth, auth_bytes)
-        with tracked(self.directory.parent, auth, WorkKind.AUTH):
+        with tracked(self.directory.parent, auth, WorkKind.AUTH, auth_bytes):
             yield from self._running(auth, auth_bytes)
 
     def _running(self, auth: Path, auth_bytes: bytes) -> Generator[ConfigController]:

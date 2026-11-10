@@ -97,6 +97,7 @@ class Issue(StrEnum):
     INSTALLER = "installer"
     OUTCOME_UNKNOWN = "outcome_unknown"
     CLEANUP = "cleanup"
+    WORK_FILES_FULL = "work_files_full"
     CONFIG_MISSING = "config_missing"
     CONFIG_INVALID = "config_invalid"
     CONFIG_LOCKED = "config_locked"

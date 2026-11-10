@@ -1,5 +1,7 @@
 """Native work-file review, selection, consent, worker cleanup and focus return."""
 
+from uuid import uuid4
+
 import pytest
 import wx
 from test_config_native import click
@@ -8,10 +10,10 @@ from test_native import app as app
 from test_native import pump
 
 from btclone.application.services import PreferencesService
-from btclone.domain.config_work import WorkState
-from btclone.domain.models import Language
+from btclone.domain.config_work import WorkKind, WorkState
+from btclone.domain.models import Issue, Language
 from btclone.infrastructure.activity import activity_logger
-from btclone.infrastructure.config_work import release
+from btclone.infrastructure.config_work import register, release
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -20,7 +22,7 @@ from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("action", ["cancel", "delete", "stale"])
+@pytest.mark.parametrize("action", ["cancel", "decline", "delete", "stale", "capacity"])
 def test_work_files_native_review_preserves_active_and_returns_focus(
     app, configs, monkeypatch, action
 ):
@@ -35,18 +37,41 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
     )
     config = owner.configuration
     errors = []
-    owner.error = errors.append
+    if action != "capacity":
+        owner.error = errors.append
     unused = artifact(service)
+    second = artifact(service, WorkKind.TEST)
     active = artifact(service, active=True)
     observed = []
+    reports = []
     confirmations = []
     frame.Show()
     config.open()
     original_modal = wx.Dialog.ShowModal
 
     def modal(dialog):
-        assert dialog.GetTitle() == "Configuration work files"
         controls = list(dialog.GetChildren())
+        if dialog.GetTitle() == "Error":
+            details = next(
+                child for child in controls if isinstance(child, wx.TextCtrl)
+            )
+            assert Issue.WORK_FILES_FULL.value in details.GetValue()
+            entry = next(
+                child
+                for child in controls
+                if isinstance(child, wx.Button) and child.GetId() != wx.ID_OK
+            )
+            wx.CallAfter(click, entry)
+            return original_modal(dialog)
+        if dialog.GetTitle() == "Work file cleanup results":
+            details = next(
+                child for child in controls if isinstance(child, wx.TextCtrl)
+            )
+            assert details.GetWindowStyle() & wx.TE_READONLY
+            reports.append(details.GetValue())
+            wx.CallAfter(dialog.EndModal, wx.ID_OK)
+            return original_modal(dialog)
+        assert dialog.GetTitle() == "Configuration work files"
         choices = next(child for child in controls if isinstance(child, wx.ListBox))
         details = next(child for child in controls if isinstance(child, wx.TextCtrl))
         assert isinstance(controls[controls.index(choices) - 1], wx.StaticText)
@@ -54,27 +79,37 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         assert details.GetWindowStyle() & wx.TE_READONLY
         assert dialog.GetDefaultItem().GetId() == wx.ID_CANCEL
         items = config.work_files.service.inventory()
-        for index, item in enumerate(items):
-            choices.SetSelection(index)
+
+        def select(*indices):
+            for index in choices.GetSelections():
+                choices.Deselect(index)
+            for index in indices:
+                choices.SetSelection(index)
             choices.GetEventHandler().ProcessEvent(
                 wx.CommandEvent(wx.EVT_LISTBOX.typeId, choices.GetId())
             )
+
+        for index, item in enumerate(items):
+            select(index)
             assert item.path in details.GetValue()
             assert dialog.FindWindow(wx.ID_DELETE).IsEnabled() == item.removable
             assert "[local]" not in details.GetValue()
             if item.state == WorkState.ACTIVE:
                 assert not dialog.FindWindow(wx.ID_DELETE).IsEnabled()
         observed.append(True)
-        if action == "cancel" or len(observed) > 1:
+        if action in {"cancel", "capacity"} or len(observed) > 1:
             result = wx.ID_CANCEL
         else:
-            choices.SetSelection(
-                next(
-                    index
-                    for index, item in enumerate(items)
-                    if item.path == str(unused)
-                )
+            removable = [index for index, item in enumerate(items) if item.removable]
+            assert len(removable) == 2
+            select(
+                *removable,
+                next(i for i, item in enumerate(items) if not item.removable),
             )
+            assert not dialog.FindWindow(wx.ID_DELETE).IsEnabled()
+            select(*removable)
+            assert dialog.FindWindow(wx.ID_DELETE).IsEnabled()
+            assert all(str(path) in details.GetValue() for path in (unused, second))
             result = wx.ID_DELETE
         wx.CallAfter(dialog.EndModal, result)
         return original_modal(dialog)
@@ -83,24 +118,47 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
         confirmations.append(message)
         if action == "stale":
             unused.write_bytes(b"independent change after review")
-        return True
+        return action != "decline"
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", modal)
     monkeypatch.setattr("btclone.ui.config_work.confirmation", consent)
     try:
         button = config.view.buttons["work_files"]
-        click(button)
-        pump(app, lambda: bool(observed) and not owner.busy, timeout=20)
-        if action == "delete":
-            pump(app, lambda: len(observed) == 2 and not owner.busy, timeout=20)
-            assert not unused.exists()
-            assert len(confirmations) == 1 and not errors
-        elif action == "stale":
-            assert errors and unused.read_bytes() == b"independent change after review"
+        if action == "capacity":
+            # Exercise the actual limit error through the foreground worker.
+            monkeypatch.setattr("btclone.infrastructure.config_work.RECEIPT_LIMIT", 3)
+            config.view.active_path.SetFocus()
+            target = (
+                service.repository.directory / "config-runtime" / f"rc-{uuid4()}.auth"
+            )
+            owner.submit(
+                lambda: register(
+                    service.repository.directory, target, WorkKind.AUTH, contents=b""
+                ),
+                lambda value: pytest.fail("Capacity unexpectedly admitted a receipt"),
+                "configuration",
+            )
         else:
-            assert unused.exists() and not confirmations and not errors
+            click(button)
+        pump(app, lambda: bool(observed) and not owner.busy, timeout=20)
+        if action in {"delete", "stale"}:
+            pump(app, lambda: len(observed) == 2 and not owner.busy, timeout=20)
+            assert not second.exists()
+            assert len(confirmations) == 1 and not errors
+            (report,) = reports
+            assert str(unused) in report and str(second) in report
+            if action == "stale":
+                assert Issue.CONFIG_CONFLICT.value in report
+                assert unused.read_bytes() == b"independent change after review"
+            else:
+                assert not unused.exists()
+        else:
+            assert unused.exists() and second.exists() and not errors and not reports
+            assert len(confirmations) == int(action == "decline")
         assert active.exists()
-        assert wx.Window.FindFocus() == button
+        assert wx.Window.FindFocus() == (
+            config.view.active_path if action == "capacity" else button
+        )
     finally:
         release(service.repository.directory, active)
         frame.Close()

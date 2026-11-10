@@ -816,6 +816,18 @@ class Controller:
             self.frame.SetStatusText(issue_text(issue, self._))
             return
         focus = wx.Window.FindFocus()
+        if issue == Issue.WORK_FILES_FULL and self.configuration:
+            parent = wx.GetTopLevelParent(focus) if focus else self.frame
+            if show_details(
+                parent,
+                self._("Error"),
+                issue_text(issue, self._)
+                + "\n\n"
+                + self._("Safe diagnostic code: %(code)s") % {"code": issue.value},
+                action=self._("Open &work files..."),
+            ):
+                self.configuration.work_files.show(parent=parent)
+            return
         show_error(
             self.frame.preferences_window
             if self.frame.preferences_window.IsModal()

@@ -236,6 +236,8 @@ class RemoteSetup:
             self.question = None
             self.display(self.failure_message(result))
             self.status.SetFocus()
+            if result == Issue.WORK_FILES_FULL:
+                self.owner.error(result)
         elif result is not None and result.question is not None:
             self.show_question(result.question)
             if (

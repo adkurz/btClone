@@ -56,7 +56,7 @@ def test_connection(
     root = service.repository.directory / "remote-tests"
     prepare_private_directory(root)
     if len(tuple(islice(root.iterdir(), 100))) >= 100:
-        raise OperationError(Issue.CLEANUP)
+        raise OperationError(Issue.WORK_FILES_FULL)
     directory = root / str(uuid4())
     prepare_private_directory(directory)
     candidate = directory / "test.conf"
