@@ -75,7 +75,9 @@ In-place upgrades may retain resource files shipped by older installers.
 
 Wrap the checked onedir payload in an Inno Setup 7 executable by default. The
 installer follows the former btText per-user setup at commit `8b704e9`, with
-English and German wizard resources and shortcuts. Packaged GUI instances
+English and German wizard resources and shortcuts. Setup and Uninstall use
+Inno Setup's Modern Dynamic style to follow the Windows app theme at startup
+and use native styling in high contrast. Packaged GUI instances
 hold a session-local mutex for their process lifetime. Setup and Uninstall
 check it so the user can finish the normal Exit workflow before files change.
 Same-user global presence markers prevent the data-removal helper from running

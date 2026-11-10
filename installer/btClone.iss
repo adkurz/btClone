@@ -1,4 +1,3 @@
-; Based on the per-user PyInstaller installer in btText (commit 8b704e9).
 ; scripts/package.py supplies the version, source, and output with ISCC switches.
 
 #ifndef MyAppVersion
@@ -33,7 +32,7 @@ OutputBaseFilename={#MyAppName}-{#MyAppVersion}-setup-windows-x64
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dynamic
 AppMutex={#MyAppMutex}
 CloseApplications=no
 RestartApplications=no

@@ -16,6 +16,26 @@ from packaging.version import Version
 from win32com.client import Dispatch
 from win32com.shell import shell, shellcon
 
+THEME_PROBE = """
+procedure LogTheme;
+begin
+  Log(Format('btClone theme probe: %d %d %d', [Ord(IsDarkInstallMode),
+    Ord(IsWinDark), Ord(HighContrastActive)]));
+end;
+
+function InitializeSetup: Boolean;
+begin
+  LogTheme;
+  Result := True;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  LogTheme;
+  Result := True;
+end;
+"""
+
 
 @pytest.mark.integration
 def test_real_installer_preserves_files_and_requires_closed_application(
@@ -31,6 +51,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
         pytest.skip(str(exc))
     compiler_version(compiler)
     identity = f"btClone-Setup-Test-{uuid.uuid4().hex}"
+    mutex_name = rf"Local\{identity}.Setup.Application"
     key = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{identity}_is1"
     run_key = rf"Software\{identity}"
     startup = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_STARTUP, None, 0))
@@ -39,8 +60,10 @@ def test_real_installer_preserves_files_and_requires_closed_application(
     script = tmp_path / "installer.iss"
     script.write_text(
         definition.replace("btClone.AdrianKurz", identity)
+        .replace(r"Local\btClone.Setup.Application", mutex_name)
         .replace(r"{userstartup}\{#MyAppName}", rf"{{userstartup}}\{identity}")
-        .replace(r"Software\Microsoft\Windows\CurrentVersion\Run", run_key),
+        .replace(r"Software\Microsoft\Windows\CurrentVersion\Run", run_key)
+        + THEME_PROBE,
         encoding="utf-8",
     )
     source = tmp_path / "PyInstaller payload ä"
@@ -58,13 +81,24 @@ def test_real_installer_preserves_files_and_requires_closed_application(
         setup = tmp_path / f"btClone-{version}-setup-windows-x64.exe"
         return compile_setup(compiler, script, source, setup, Version(version))
 
+    setup_log = tmp_path / "setup.log"
+    uninstall_log = tmp_path / "uninstall.log"
     silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+
+    def assert_theme(log: Path, *, no_style: bool = False) -> None:
+        _, marker, values = log.read_text(encoding="utf-8-sig").partition(
+            "btClone theme probe: "
+        )
+        assert marker, "Inno Setup did not log the active theme"
+        dark, windows_dark, high_contrast = map(int, values.splitlines()[0].split())
+        assert dark == (windows_dark and not high_contrast and not no_style)
 
     def install(setup, *options):
         return subprocess.run(
             [
                 str(setup),
                 *silent,
+                f"/LOG={setup_log}",
                 "/LANG=english",
                 f"/DIR={destination}",
                 f"/GROUP={identity}",
@@ -75,7 +109,9 @@ def test_real_installer_preserves_files_and_requires_closed_application(
 
     def uninstall():
         (executable,) = destination.glob("unins*.exe")
-        return subprocess.run([str(executable), *silent], timeout=45).returncode
+        return subprocess.run(
+            [str(executable), *silent, f"/LOG={uninstall_log}"], timeout=45
+        ).returncode
 
     first = build("1.2.3rc1")
     destination.mkdir()
@@ -87,9 +123,11 @@ def test_real_installer_preserves_files_and_requires_closed_application(
 
     try:
         assert install(first) == 0
+        assert_theme(setup_log)
         assert not startup_link.exists()
         startup_link.write_bytes(b"unmanaged startup shortcut")
-        assert install(first) == 0
+        assert install(first, "/NOSTYLE") == 0
+        assert_theme(setup_log, no_style=True)
         assert startup_link.read_bytes() == b"unmanaged startup shortcut"
         startup_link.unlink()
         assert (
@@ -98,7 +136,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
         unrelated.write_bytes(b"unrelated user file")
         (source / "btClone.exe").write_bytes(b"updated executable payload")
         update = build("1.2.3")
-        mutex = win32event.CreateMutex(None, False, r"Local\btClone.Setup.Application")
+        mutex = win32event.CreateMutex(None, False, mutex_name)
         try:
             assert install(update) != 0
             assert uninstall() != 0
@@ -147,6 +185,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
             startup_link.unlink(missing_ok=True)
             with suppress(FileNotFoundError):
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, run_key)
+    assert_theme(uninstall_log)
     # Inno removes the original uninstaller after its temporary process exits.
     deadline = time.monotonic() + 10
     while list(destination.glob("unins*.exe")) and time.monotonic() < deadline:
