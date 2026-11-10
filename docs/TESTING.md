@@ -371,16 +371,24 @@ Use an absolute new `--state-dir` for direct source/package probes, never normal
 application state. Verification flags are not end-user setup requirements.
 
 `tests/test_installer_integration.py` exercises the real Inno Setup lifecycle. It
-compiles the production definition with a unique test application ID, installs
-into a disposable directory, checks running-application guards and in-place
-upgrade, then uninstalls and checks that unrelated files remain. It also checks
+compiles the production definition with a unique test application ID, mutex,
+Start menu group, Startup shortcut name and registry path for legacy startup
+values. It installs into a disposable directory, checks running-application
+guards and in-place upgrade, then uninstalls and checks that unrelated files
+remain. It also checks
 the optional Startup shortcut's target and `--login` argument, deselection on
 upgrade, cleanup on uninstall, and scoped removal of the former Run value.
-It skips when Inno Setup 7 is unavailable. Run it as a regular Windows user with
-`uv run --locked python -m pytest tests/test_installer_integration.py -q`.
-The opt-in regression supplies consent in an isolated build and uses disposable
-data. A locked cache file must stop uninstall while leaving the program
-available. After the file closes, retry removes the cache and program.
+It skips when Inno Setup 7 is unavailable. Run it as a regular Windows user and
+keep the installer and pytest temporary files under `target/test-runs` with
+`uv run --locked python scripts/test_runner.py --tests tests/test_installer_integration.py`.
+The opt-in regression supplies consent in an isolated build, with disposable
+data and a test-specific data-removal mutex. A locked cache file must stop
+uninstall while leaving the program available. After the file closes, retry
+removes the cache and program.
+The test registers cleanup before launching Setup and checks that the real
+uninstaller removes the test's Windows registration and Start menu shortcut.
+A separate case removes the test uninstaller and verifies that fallback cleanup
+removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
 external paths, Windows links and exact vault entries.
 

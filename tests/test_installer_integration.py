@@ -5,7 +5,7 @@ import sys
 import time
 import uuid
 import winreg
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from pathlib import Path
 
 import pytest
@@ -15,6 +15,8 @@ import win32file
 from packaging.version import Version
 from win32com.client import Dispatch
 from win32com.shell import shell, shellcon
+
+pytestmark = [pytest.mark.integration, pytest.mark.usefixtures("installer_temp")]
 
 THEME_PROBE = """
 procedure LogTheme;
@@ -37,7 +39,38 @@ end;
 """
 
 
-@pytest.mark.integration
+@pytest.fixture
+def installer_temp(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    scratch = tmp_path / "inno-temp"
+    scratch.mkdir()
+    monkeypatch.setenv("TEMP", str(scratch))
+    monkeypatch.setenv("TMP", str(scratch))
+
+
+def isolated_definition(definition: str, identity: str) -> str:
+    return (
+        definition.replace("btClone.AdrianKurz", identity)
+        .replace("DefaultGroupName={#MyAppName}", f"DefaultGroupName={identity}")
+        .replace(
+            r"Local\btClone.Setup.Application", rf"Local\{identity}.Setup.Application"
+        )
+        .replace(r"{userstartup}\{#MyAppName}", rf"{{userstartup}}\{identity}")
+        .replace(
+            r"Software\Microsoft\Windows\CurrentVersion\Run", rf"Software\{identity}"
+        )
+    )
+
+
+def remove_test_key(key: str) -> None:
+    with suppress(FileNotFoundError):
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, key)
+
+
+def remove_empty_test_group(group: Path) -> None:
+    with suppress(FileNotFoundError):
+        group.rmdir()
+
+
 def test_real_installer_preserves_files_and_requires_closed_application(
     monkeypatch, tmp_path
 ):
@@ -59,11 +92,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
     definition = (root / "installer/btClone.iss").read_text(encoding="utf-8")
     script = tmp_path / "installer.iss"
     script.write_text(
-        definition.replace("btClone.AdrianKurz", identity)
-        .replace(r"Local\btClone.Setup.Application", mutex_name)
-        .replace(r"{userstartup}\{#MyAppName}", rf"{{userstartup}}\{identity}")
-        .replace(r"Software\Microsoft\Windows\CurrentVersion\Run", run_key)
-        + THEME_PROBE,
+        isolated_definition(definition, identity) + THEME_PROBE,
         encoding="utf-8",
     )
     source = tmp_path / "PyInstaller payload ä"
@@ -101,7 +130,6 @@ def test_real_installer_preserves_files_and_requires_closed_application(
                 f"/LOG={setup_log}",
                 "/LANG=english",
                 f"/DIR={destination}",
-                f"/GROUP={identity}",
                 *options,
             ],
             timeout=45,
@@ -183,8 +211,7 @@ def test_real_installer_preserves_files_and_requires_closed_application(
             assert not startup_link.exists()
         finally:
             startup_link.unlink(missing_ok=True)
-            with suppress(FileNotFoundError):
-                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, run_key)
+            remove_test_key(run_key)
     assert_theme(uninstall_log)
     # Inno removes the original uninstaller after its temporary process exits.
     deadline = time.monotonic() + 10
@@ -198,8 +225,12 @@ def test_real_installer_preserves_files_and_requires_closed_application(
     assert state.read_bytes() == b"state canary"
 
 
-@pytest.mark.integration
-def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp_path):
+@pytest.mark.parametrize(
+    "missing_uninstaller", [False, True], ids=["locked-cache", "missing-uninstaller"]
+)
+def test_installer_runs_consented_purge_before_removing_program(
+    monkeypatch, tmp_path, missing_uninstaller
+):
     root = Path(__file__).resolve().parents[1]
     monkeypatch.syspath_prepend(str(root / "scripts"))
     from installer import compile_setup, compiler_version, find_compiler
@@ -210,6 +241,10 @@ def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp
         pytest.skip(str(exc))
     compiler_version(compiler)
     identity = f"btClone-Purge-Test-{uuid.uuid4().hex}"
+    namespace = f"btClone-test-{uuid.uuid4().hex}"
+    key = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{identity}_is1"
+    programs = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_PROGRAMS, None, 0))
+    menu_link = programs / identity / "btClone.lnk"
     state, private = tmp_path / "local", tmp_path / "roaming"
     pending = state / "mount-cache" / "pending.dat"
     pending.parent.mkdir(parents=True)
@@ -217,8 +252,12 @@ def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp
     helper = tmp_path / "purge.py"
     helper.write_text(
         "from pathlib import Path\n"
+        "from btclone.infrastructure import user_data_access\n"
         "from btclone.infrastructure.uninstall_data import remove_user_data\n"
-        f"remove_user_data(Path({str(state)!r}), Path({str(private)!r}))\n",
+        "# Scope the real presence mutex to this test process's disposable state.\n"
+        f"user_data_access.user_sid = lambda: {namespace!r}\n"
+        f"remove_user_data(Path({str(state)!r}), Path({str(private)!r}), "
+        f"namespace={namespace!r})\n",
         encoding="utf-8",
     )
     definition = (root / "installer/btClone.iss").read_text(encoding="utf-8")
@@ -228,7 +267,7 @@ def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp
     # Exercise the real uninstall event with suppressed dialogs supplying Yes
     # and a helper explicitly bound to disposable roots, never live user data.
     definition = (
-        definition.replace("btClone.AdrianKurz", identity)
+        isolated_definition(definition, identity)
         .replace(" or UninstallSilent", "")
         .replace("MB_DEFBUTTON2, IDNO", "MB_DEFBUTTON2, IDYES")
         .replace(
@@ -245,31 +284,70 @@ def test_installer_runs_consented_purge_before_removing_program(monkeypatch, tmp
     setup = tmp_path / "btClone-1.2.3-setup-windows-x64.exe"
     compile_setup(compiler, script, source, setup, Version("1.2.3"))
     silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
-    subprocess.run(
-        [
-            str(setup),
-            *silent,
-            "/LANG=english",
-            f"/DIR={destination}",
-            f"/GROUP={identity}",
-        ],
-        check=True,
-        timeout=45,
-    )
 
-    def uninstall() -> int:
+    def uninstaller() -> Path:
         (executable,) = destination.glob("unins*.exe")
-        return subprocess.run([str(executable), *silent], timeout=45).returncode
+        return executable
 
-    handle = win32file.CreateFile(
-        str(pending), win32con.GENERIC_READ, 0, None, win32con.OPEN_EXISTING, 0, None
-    )
-    try:
-        try:
-            assert uninstall() != 0
-            assert installed.is_file() and pending.is_file()
-        finally:
-            handle.Close()
-    finally:
-        assert uninstall() == 0
-    assert not installed.exists() and not state.exists()
+    def uninstall(attempt: str) -> int:
+        log = tmp_path / f"uninstall-{attempt}.log"
+        return subprocess.run(
+            [str(uninstaller()), *silent, f"/LOG={log}"], timeout=45
+        ).returncode
+
+    def assert_windows_entries_removed() -> None:
+        assert not menu_link.exists()
+        with (
+            pytest.raises(FileNotFoundError),
+            winreg.OpenKey(winreg.HKEY_CURRENT_USER, key),
+        ):
+            pass
+
+    def finish_uninstall() -> None:
+        if any(destination.glob("unins*.exe")):
+            assert uninstall("cleanup") == 0
+            # Check the real uninstaller before the test removes any leftovers.
+            assert_windows_entries_removed()
+
+    with ExitStack() as cleanup:
+        cleanup.callback(remove_test_key, key)
+        cleanup.callback(remove_empty_test_group, menu_link.parent)
+        cleanup.callback(menu_link.unlink, missing_ok=True)
+        cleanup.callback(finish_uninstall)
+        subprocess.run(
+            [
+                str(setup),
+                *silent,
+                "/LANG=english",
+                f"/DIR={destination}",
+                f"/LOG={tmp_path / 'setup.log'}",
+                "/MERGETASKS=!autostart,!desktopicon",
+            ],
+            check=True,
+            timeout=45,
+        )
+        assert menu_link.is_file()
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as registration:
+            assert winreg.QueryValueEx(registration, "DisplayVersion")[0] == "1.2.3"
+        if missing_uninstaller:
+            # Model a partial install that left its Windows registration behind.
+            uninstaller().unlink()
+        else:
+            handle = win32file.CreateFile(
+                str(pending),
+                win32con.GENERIC_READ,
+                0,
+                None,
+                win32con.OPEN_EXISTING,
+                0,
+                None,
+            )
+            try:
+                assert uninstall("locked") != 0
+                assert installed.is_file() and pending.is_file()
+            finally:
+                handle.Close()
+    assert_windows_entries_removed()
+    assert not menu_link.parent.exists()
+    if not missing_uninstaller:
+        assert not installed.exists() and not state.exists()

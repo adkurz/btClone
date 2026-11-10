@@ -26,7 +26,12 @@ from btclone.infrastructure.user_data_access import user_data_access
 
 
 @pytest.fixture
-def roots(tmp_path):
+def roots(tmp_path, monkeypatch):
+    # Retain real mutex behavior within this case, scoped to its disposable state.
+    guard_id = f"test-{uuid4().hex}"
+    monkeypatch.setattr(
+        "btclone.infrastructure.user_data_access.user_sid", lambda: guard_id
+    )
     state, private = tmp_path / "local" / "btClone", tmp_path / "roaming" / "btClone"
     for root in (state, private):
         root.mkdir(parents=True)
