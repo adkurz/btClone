@@ -137,10 +137,11 @@ Use Crypt separately to encrypt the files at the storage location.
    the remote's root directory.
 3. Under **Mount target type**, choose **Automatic drive letter** or select
    **Drive letter** and pick a free letter. To mount a folder, choose
-   **Folder (must not exist)** and enter its **Target path**. Its parent folder
-   must already exist on a local NTFS drive. btClone uses **Fixed disk** mode
-   for folder mounts. If Windows blocks folder mounts, choose a drive letter
-   for the new mount.
+   **Folder (must not exist)**. Enter an existing local NTFS folder in
+   **Parent folder** or use **Choose parent folder...**. Under **New folder name**,
+   use the suggestion based on the profile name or enter your own name. The
+   resulting folder must not exist yet. btClone uses **Fixed disk** mode for
+   folder mounts. If Windows blocks folder mounts, choose a drive letter.
 4. Save the profile. Select it in **Mounts** and choose **Mount > Mount**.
    Once its status is **Mounted**, you can choose **Open in Explorer**.
 
@@ -292,6 +293,11 @@ Open **Tools > Preferences** with `Ctrl+,`.
   you can still read results in run history.
 - Under **Design**, choose light or dark appearance, or follow the Windows
   setting.
+- Under **Mounts**, enter the absolute path of an existing folder in
+  **Default parent folder** or use **Choose parent folder...**. After you save,
+  btClone suggests this parent for new profiles when you select a folder target.
+  You can change it in each new profile. Clear the setting to start with an
+  empty parent field. Existing profiles keep their saved targets.
 - Under **Keyboard shortcuts**, edit or record the global shortcut to show and
   hide the window. The default is `Ctrl+Alt+Shift+C`.
 

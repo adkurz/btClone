@@ -37,7 +37,7 @@ ACL and link validation.
   imports retain bundled lookup without mutating loader state around launches.
 - `infrastructure/paths.py`, `settings.py`: real Windows known-folder discovery,
   current-user/SYSTEM directory ACL, local NTFS/reparse/hardlink checks, SQLite
-  settings schema v6 with protected migrations, application ID, integrity
+  settings schema v8 with protected migrations, application ID, integrity
   checking, transactional CAS revision and thread-owned connections. Corrupt/foreign/future databases are preserved.
 - `infrastructure/instance.py`: current-user/session/state-scoped named mutex and
   ACL-protected, remote-rejecting pipe. Only a fixed bounded activation message is
@@ -72,19 +72,12 @@ Missing WinFsp blocks mounts; it does not block configuration or non-mount
 transfers. The application stays unelevated and does not download, install,
 update, repair or roll back dependencies.
 
-Dependency discovery uses safe PATH directories and Windows registration;
-saved executables are revalidated directly and the native picker supports manual
-selection. There is no installation journal adapter, model, fixture builder or
-legacy installer compatibility. Existing unrelated files are ignored. The
-application package contains no dependency
-downloader, source manifest, ZIP extractor or MSI trust helper. The reviewed
-rclone ZIP validator in `tests/rclone_archive.py` serves only disposable
-retained-write upgrade tests and is absent from the wheel and portable runtime.
-See [ADR 0002](adr/0002-dependency-installation.md).
+Dependency discovery uses safe PATH directories and Windows registration. It
+revalidates saved executables directly, supports explicit selection through the
+native picker and ignores old installer records. See [ADR 0002](adr/0002-dependency-installation.md).
 
 `owned_files.py` holds local ancestors and fixed leaves, prevents directory
 renames through held Windows handles and rejects unsafe link/identity changes.
-Its shared file-safety operations remain in use; they are not an installer path.
 
 See [ADR 0001](adr/0001-native-runtime.md) and [TESTING.md](TESTING.md).
 

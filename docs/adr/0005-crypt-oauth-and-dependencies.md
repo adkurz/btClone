@@ -62,11 +62,7 @@ not a universal cross-process transaction protocol.
 
 ## OAuth
 
-The 2026-11-01 code-review cleanup removes the superseded standalone OAuth
-progress dialog and unused independence and setup helpers. The shared
-assistant below remains the only production UI owner; dependency decisions
-continue to use `RemoteGraph`. Obsolete installer utilities and installation
-journal compatibility were subsequently removed; see ADR 0002.
+The shared assistant owns the OAuth UI. Dependency decisions use `RemoteGraph`.
 
 Remote creation/editing keeps the same native assistant open through provider
 questions and authorization. Next from remote settings starts preparation before

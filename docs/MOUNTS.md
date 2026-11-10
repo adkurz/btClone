@@ -54,8 +54,12 @@ changes still require stopped workloads, except for the recovery preference.
 
 Use **Mount > Add mount** (`Ctrl+M`) from a selected remote, or the Mounts page.
 Choose a name, remote, optional remote directory, and target. Automatic letters
-are reserved from Z: down to D:. Explicit letters must be free. A folder target
-must not exist; its local NTFS parent must exist and permit directory creation.
+are reserved from Z: down to D:. Explicit letters must be free. For a folder
+target, enter or choose the existing **Parent folder** on a local NTFS drive,
+then enter the **New folder name**. The parent must permit directory creation
+and the target folder must not exist. **Tools > Preferences > Mounts** can
+prefill the editable parent for new profiles. Existing profiles keep their
+saved targets.
 Folder mounts use fixed disk mode. Drive letters support fixed and network modes.
 Run btClone normally, without administrator elevation, so drives appear in the
 same session as Explorer. WinFsp and rclone must be installed separately.

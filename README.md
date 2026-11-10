@@ -110,7 +110,7 @@ keep `btClone.exe` and `_internal` together.
 
 - Windows 11 x64, running as a regular user without administrator elevation.
 - A separately installed compatible Windows x64 rclone executable for remote
-  management, mounts and transfers. See [rclone compatibility](docs/TESTING.md#external-rclone-compatibility).
+  management, mounts and transfers.
 - A separately installed WinFsp runtime for mounting. Configuration management
   and non-mount transfers do not require WinFsp.
 - For source development: CPython 3.15.2 x64 and uv. The locked environment

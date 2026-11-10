@@ -151,35 +151,23 @@ not publish those copies. Existing reports never establish a new gate result.
 not mean coverage thresholds, dependency audit or packaging checks
 passed. A failed later report/check retains its actual nonzero exit code.
 
-## Faster fixtures and history setup
+## Fixtures and history setup
 
-The 70 mocked mount cases formerly using the real `configs` fixture now use
-`unit_configs`. They retain real isolated SQLite/Win32 file behavior but supply
-test-only dependency/capability assessments. Unexpected subprocess or credential
-backend access fails immediately. Real integration/native tests keep the original
-`configs` fixture, actual executable validation, helper and vault behavior.
-A collection guard rejects accidental mixing of real and unit configuration
-fixtures across these test layers.
+Mocked mount tests use `unit_configs` for isolated SQLite/Win32 file behavior
+and test-only dependency/capability assessments. Unexpected subprocess or
+credential backend access fails immediately. Integration and native tests use
+`configs` for real executable validation, helper and vault behavior. A collection
+guard keeps the fixtures in their respective test layers.
 
-`tests/history_helpers.py` inserts historical filler through production encoding
-and a single real SQLite transaction. Tests still perform the decisive production
-`record()` calls across the 200-row pruning boundary, and retain all paging,
-latest-result, error retention, restart and recovery assertions. Differential
-tests compare batch preparation with the former individual writes and verify
-rollback on an insertion error. No production transaction or durability setting
-is changed.
+`tests/history_helpers.py` batch-inserts filler using production encoding and
+a real SQLite transaction. Tests call production `record()` across the 200-row
+pruning boundary to verify paging, latest results, error retention, restart and
+recovery. The batch helper has equivalence and rollback tests. The latest-result
+native paging test runs in English and checks selectable error details.
 
-The differential comparison shares one history of individually recorded filler
-across three saved profiles with older review, success and failure records.
-Real writes cross the pruning boundary and replace each profile's latest run.
-The NTFS test for rejecting a nonempty directory advances the retry clock in the
-test. Its native filesystem calls still run, as does the separate real
-delete-pending reader regression.
-
-The newer real and EN/DE native latest-result paging tests now use this same
-batch helper for their first 198 filler rows, followed by three real `record()`
-calls across the retention boundary. Their original paging, migration, status
-and selectable-error assertions remain intact.
+The nonempty-directory NTFS test advances the retry clock while exercising
+native filesystem calls. A separate regression keeps a real delete-sharing
+reader open during cleanup.
 
 ## Native focus and assistant coverage
 

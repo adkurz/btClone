@@ -158,11 +158,14 @@ gesondert über Crypt ein.
    einzubinden.
 3. Wählen Sie als **Zieltyp der Einbindung** einen automatischen oder einen
    bestimmten freien Laufwerksbuchstaben. Für eine Ordnereinbindung wählen
-   Sie **Ordner (darf noch nicht vorhanden sein)** und geben den **Zielpfad**
-   ein. Sein übergeordneter Ordner muss auf einem lokalen NTFS-Laufwerk liegen
-   und bereits existieren. btClone verwendet dafür den Modus **Festplatte**.
-   Falls Windows Ordnereinbindungen blockiert, verwenden Sie für eine neue
-   Einbindung einen Laufwerksbuchstaben.
+   Sie **Ordner (darf noch nicht vorhanden sein)**. Geben Sie unter
+   **Übergeordneter Ordner** einen vorhandenen Ordner auf einem lokalen
+   NTFS-Laufwerk an oder nutzen Sie **Übergeordneten Ordner wählen...**.
+   Übernehmen Sie unter **Name des neuen Ordners** den Vorschlag aus dem
+   Profilnamen oder geben Sie einen eigenen Namen ein. Der Zielordner darf noch
+   nicht existieren. btClone verwendet für Ordnereinbindungen den Modus
+   **Festplatte**. Falls Windows Ordnereinbindungen blockiert, verwenden Sie
+   einen Laufwerksbuchstaben.
 4. Speichern Sie das Profil. Markieren Sie es unter **Einbindungen** und wählen
    Sie im Menü **Einhängen** den gleichnamigen Befehl. Sobald der Status
    **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.
@@ -338,6 +341,13 @@ aktivieren und speichern Sie den Zeitplan erneut.
   weiterhin im Verlauf nachlesen.
 - Unter **Design** wählen Sie eine helle oder dunkle Darstellung oder
   übernehmen die Windows-Einstellung.
+- Unter **Einbindungen** geben Sie als **Standardordner für Einbindungen** den
+  absoluten Pfad zu einem vorhandenen Ordner ein oder nutzen
+  **Übergeordneten Ordner wählen...**. Nach dem Speichern schlägt btClone diesen
+  Ordner bei neuen Profilen vor, sobald Sie als Zieltyp einen Ordner wählen.
+  Sie können den Vorschlag im Profil ändern. Wenn Sie die Einstellung leeren,
+  bleibt das Feld für den übergeordneten Ordner bei neuen Profilen leer.
+  Bestehende Profile behalten ihr gespeichertes Ziel.
 - Unter **Tastenkürzel** ändern oder erfassen Sie das globale Kürzel zum
   Ein- und Ausblenden. Die Vorgabe lautet `Strg+Alt+Umschalt+C`.
 

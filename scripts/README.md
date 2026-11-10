@@ -55,7 +55,6 @@
   packaged scheduler in six source/protection cases, actual additions, restart
   deduplication and native English schedule history; included by `package.py --smoke`.
 
-The former dependency-download/MSI-verification script has been removed.
 Retained-write upgrade tests use an externally obtained reviewed rclone ZIP
 and `tests/rclone_archive.py`; see the [fixture prerequisites](../docs/TESTING.md#real-integration-and-packaging).
 

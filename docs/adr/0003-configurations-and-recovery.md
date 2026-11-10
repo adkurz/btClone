@@ -178,9 +178,6 @@ encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.
 The selected executable's real help/usage and password-command support gate
 conversion availability. No speculative minimum version is inferred.
-The configuration workflows used the rclone 1.75.2 integration baseline.
-All versions are subject to the same executable and per-operation validation
-requirements. See [external rclone compatibility](../TESTING.md#external-rclone-compatibility).
 
 For an existing target, hold all resolved ancestors and the target itself with
 Windows write/delete sharing denied. Compare its current bytes before writing

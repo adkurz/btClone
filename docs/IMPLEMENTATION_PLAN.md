@@ -5,15 +5,13 @@ Product naming: **btClone** in native UI and Windows executable metadata;
 gettext catalogs. Application storage, credential namespaces, activation pipes
 and configuration mutexes use btClone.
 
-**Automated test language revision (2026-11-03):** native UI and packaged workflow
-tests run in English only. Retain all configuration-source/protection and
-behavioral cases in English. Source-independent native UI mechanics may use
+Native UI and packaged workflow tests run in English only. Retain all
+configuration-source/protection and behavioral cases in English.
+Source-independent native UI mechanics may use
 representative plaintext/encrypted cases while baseline native mount/transfer
 workflows and source/protection safety integration tests retain all six pairs;
 see [the current test scope](TESTING.md#test-scope).
-German catalog, translation, fallback and
-locale-formatting tests remain required. This supersedes earlier requirements
-for automated English/German native runs; dated evidence remains historical.
+German catalog, translation, fallback and locale-formatting tests remain required.
 Catalog validation and non-native localized text/formatting tests automatically
 include every `resources/locale/*/LC_MESSAGES/btclone.po` in addition to English
 source/fallback checks. New catalogs require no test-language list changes;
@@ -227,7 +225,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
   letters instead of a text field. Refresh on entering this mode and on explicit
   request, preserve still-free selections, and require a new choice when a saved
   letter is unavailable. The list is a snapshot; mount preflight still checks
-  and reserves the target. Folder targets retain their path field and picker.
+  and reserves the target.
 - Support **disk/fixed-drive mode** and **network mode** for Windows drive-letter mounts. Folder mountpoints are **fixed-disk mode only**; the UI must disallow network mode for a folder mountpoint.
 - For a folder mountpoint, enter or browse to its existing parent and edit the
   new folder name separately. Suggest the sanitized, byte-limited fixed-drive
@@ -303,7 +301,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
-- **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). The focused 2026-10-17 UI refinement removes the repetitive Notes column; see [layout evidence](UI_LAYOUT.md#remote-list-without-repetitive-notes-2026-10-17). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
+- **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
 - **Configuration setup at startup:** on a visible interactive launch, once the selected rclone is ready and the configuration check confirms there is no active binding, continue from Installations to Configuration. Offer the existing native source actions and leave the choice explicit. Prompt once per launch and allow dismissal. A saved binding with a missing or locked file remains a recovery case.
 - **Configuration work files:** provide an explicit native review from Configuration,
@@ -322,7 +320,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   replacement for each endpoint still in use before saving. Clearing an
   optional backup directory remains an explicit way to disable that backup.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back queue/summary if available, Autostart.
-- List actions use native main/context menus with keyboard alternatives. The Remotes view retains its Add and Details buttons; the focused 2026-10-17 Mounts refinement removes the redundant button row. Details remain available through the menus and Enter. Use native labelled controls in dialogs, not a custom grid. See [layout evidence](UI_LAYOUT.md).
+- List actions use native main/context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details through the menus or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
 - Standard **File**, **Remote**, **Mount**, **Tools**, **View**, **Help** menus. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space show only actions that make sense; do not accidentally use the previously selected row.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
@@ -602,102 +600,9 @@ Use SQLite for settings/profiles/history and migrations, not as a substitute for
 
 ## 9. Repository layout and maintainability
 
-Target structure, added incrementally as its real implementations arrive (adjust modules when warranted, but preserve dependencies; do not create dozens of empty placeholders):
-
-```text
-btClone/
-  README.md
-  AGENTS.md
-  docs/
-    IMPLEMENTATION_PLAN.md
-    ARCHITECTURE.md
-    MOUNTS.md
-    TRANSFERS.md
-    SCHEDULING.md
-    BISYNC.md
-    CONNECTION_ASSISTANT.md
-    UI_LAYOUT.md
-    TEST_PERFORMANCE.md
-    KNOWN_LIMITATIONS.md
-    TESTING.md
-    changelog-de.md
-    changelog-en.md
-    adr/
-  pyproject.toml
-  uv.lock
-  babel.cfg
-  src/btclone/
-    __main__.py
-    bootstrap.py
-    domain/
-      models.py
-      enums.py
-      errors.py
-      protocols.py
-      validation.py
-    application/
-      remote_service.py
-      mount_service.py
-      crypt_service.py
-      config_security_service.py
-      config_binding_service.py
-      event_dispatcher.py
-      dependency_service.py
-    infrastructure/
-      rclone/
-        executable.py
-        compatibility.py
-        commands.py
-        config.py
-        config_locator.py
-        providers.py
-        rc_client.py
-        mount_process.py
-      windows/
-        credential_store.py
-        winfsp.py
-        single_instance.py
-        paths.py
-        trust.py
-      dependencies/
-        discovery.py
-      localization/
-        service.py
-        formatting.py
-        provider_labels.py
-      persistence/
-        sqlite_store.py
-        migrations/
-      security/
-        password_helper.py
-        redaction.py
-        permissions.py
-    ui/
-      main_frame.py
-      controllers/
-      dialogs/
-      panels/
-      accessibility.py
-      shortcuts.py
-      tray.py
-    resources/
-      locale/
-        btclone.pot
-        de/LC_MESSAGES/btclone.po
-  tests/
-    unit/
-    integration/
-    security/
-    accessibility/
-    fixtures/
-  scripts/
-    verify-toolchain.ps1
-    build.ps1
-    smoke-test.ps1
-    check_i18n.py
-    compile_i18n.py
-  .github/workflows/
-```
+The [project structure](../README.md#project-structure) describes the top-level
+layout. See [Architecture](ARCHITECTURE.md) for module responsibilities and the
+[script reference](../scripts/README.md) for local verification and builds.
 
 ### Coding standards
 

@@ -46,11 +46,11 @@ the serialized worker and preserve focus on completion.
 
 ## Native light/dark appearance (2026-11-02)
 
-Preferences has a third, scrollable Design page, following btText's native
-`wx.RadioBox` with System setting, Light and Dark. The persistent Appearance group
-label and all choices/restart instructions are translated into German. Native
-Tab/arrow navigation and OK/Cancel/Apply use the existing worker save and focus
-restoration. Saving freezes the group; a failed save keeps the draft editable.
+The scrollable Design page uses a native `wx.RadioBox` with System setting,
+Light and Dark. The Appearance label, choices and restart instructions are
+translated into German. Native Tab/arrow navigation and OK/Cancel/Apply use
+the existing worker save and focus restoration. Saving freezes the group.
+A failed save keeps the draft editable.
 Cancel discards only changes since the last successful Apply. No theme changes
 occur in the active session.
 
@@ -67,22 +67,24 @@ System. Upgrades from v1–v5 retain a protected original database backup and al
 existing values. No rclone configuration, credential or dependency changes are
 involved. See [Testing](TESTING.md) for native and package verification.
 
-## Separate preferences dialog (2026-10-21)
+## Preferences dialog
 
-The current main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
-Preferences now opens through Tools > Preferences... / Ctrl+, or the notification
-area, in a separate resizable native dialog inspired by btText. General contains interface language,
-size display unit and close to
-notification area. The global shortcut field, Record shortcut, Use default
-shortcut and shortcut status have their own Keyboard shortcuts tab (German:
-Tastenkürzel). Left/Right changes pages with focus on the native tab headers;
-Tab enters page controls and Shift+Tab returns to the headers. Ctrl+Tab retains
+The main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
+Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
+resizable native dialog. General contains interface language, size display unit,
+close to notification area and transfer notifications. Mounts contains the
+optional default parent folder and its native picker. New folder mount profiles
+use the saved parent as an editable suggestion. The Keyboard shortcuts tab
+(Tastenkürzel in German) contains the global shortcut field, Record shortcut,
+Use default shortcut and shortcut status. Left/Right changes pages with focus
+on the native tab headers. Tab enters page controls and Shift+Tab returns to
+the headers. Ctrl+Tab retains
 native behavior. Leaving a page cancels recording; drafts survive page switches.
 Validation and registration errors reveal the shortcut page and focus the field.
 The editable shortcut uses translated key names in the running interface
 language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and
 resetting use the same names; manual input accepts these and portable names.
-The labeled size-unit choice (2026-10-24) offers Standard (automatic), Bytes,
+The labeled size-unit choice offers Standard (automatic), Bytes,
 KB, MB and GB. Successful OK/Apply immediately updates measured transfer sizes
 and rates; fixed units never switch automatically. The selection is nonsecret,
 stored in settings schema v4 and retained after restart. Upgrades keep a protected
@@ -106,24 +108,13 @@ standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
 Scrollable content and DPI-aware minimum sizing retain access on small windows.
 No configuration, credential, remote or mount-cache policy changes are involved.
 
-## Remote list without repetitive notes (2026-10-17)
+## Remotes list and actions
 
-The native remote list omits the repetitive Notes column in both languages.
-The remaining columns show name,
-backend, validation and content encryption. Native row selection, focus and
-menu actions retain their existing behavior. Removal confirmations and service
-safety checks are unchanged. The obsolete messages are removed from the Babel
-template and German catalog; the runtime catalog is recompiled.
-
-## Connections-tab menu actions (2026-10-13)
-
-The Connections tab now has only Add connection and Details buttons. The
-connection menu in the menu bar and the native context menu already include
-Reload; both retain the same worker handler and availability checks. F5/Ctrl+R,
-right-click, Shift+F10 and Menu remain available. Removing the two extra buttons
-reduces tab stops without removing a command. Both languages retain the existing
-menu labels; obsolete button messages are removed from the active Babel catalogs.
-Configuration/credential storage and security policy are unchanged.
+The native list shows name, backend, validation and content encryption.
+The Remotes tab provides Add and Details buttons. Reload is available through
+the Remote menu, the native context menu and F5 or Ctrl+R. Right-click,
+Shift+F10 and the Menu key open the same context menu. Reload entry points
+share the worker handler and availability checks.
 
 ## Saved rclone selection at startup (2026-10-13)
 
