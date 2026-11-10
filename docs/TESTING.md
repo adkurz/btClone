@@ -329,6 +329,16 @@ individual translations.
 
 Documentation-only changes do not require new runtime translations or prose tests.
 
+## External rclone compatibility
+
+The historical integration baseline was **rclone 1.75.2 Windows amd64** for
+configuration, recovery, remote/Crypt/OAuth-peer, mount, transfer, scheduling
+and VFS workflows. btClone validates the selected executable and checks the
+capabilities required by the requested operation and configuration protection
+mode. The tested version is for reference and does not set a minimum version.
+See [fixture prerequisites](#real-integration-and-packaging) for the older
+version used in retained-write upgrade tests.
+
 ## Real integration and packaging
 
 With [Inno Setup 7](https://jrsoftware.org/isdl.php) installed, build the setup
@@ -414,4 +424,6 @@ selection and mount workflows.
 
 Report concise automated results and skips with the change. Retain detailed
 machine evidence with the tested artifact under `target/` or its build output.
+For rclone integrations, record the executable version, date, source revision,
+tested workflows and source/protection cases alongside those results.
 See [known limitations](KNOWN_LIMITATIONS.md) for known issues.

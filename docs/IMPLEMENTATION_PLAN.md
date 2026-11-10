@@ -128,7 +128,7 @@ Discovery order and behavior:
 5. Persist the absolute path, discovered version, architecture, source/ownership category, last validation time, and observed file identity/hash as nonsecret metadata. An observed hash is a change detector, not provenance proof unless matched to a trusted release record.
 6. Start subsequent child processes using that exact absolute executable path and a purpose-scoped environment. **Do not discard config-location inputs indiscriminately:** default discovery preserves the supported path variables, including the exact `RCLONE_CONFIG` name, as specified in Section 6. Runtime operations then use the verified bound path. Inherited password commands, config passwords, RC/debug overrides, and backend-specific environment overrides are not implicitly approved by path discovery. Never rely on a shell to resolve `rclone`.
 
-Record tested external rclone versions, dates, test scope and limitations in `compatibility/README.md`, with links to actual integration evidence. Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
+Record the tested external rclone version, date, scope and limitations with the integration evidence as described in [Testing](TESTING.md#recording-results). Developer-only reviewed fixtures remain test tools, not runtime installation offers or portable payloads. Runtime compatibility is established through the selected executable and requested operation checks below.
 
 - Select actual test versions through real integration tests, not guesses. Pin local verification tools independently from the user's runtime binary. Reproducible application builds do not imply a pinned user-installed rclone.
 - Distinguish `Verified/tested`, `Compatible but not regression-tested`, `Unsupported`, `Missing`, and `Invalid`. A newer or different version is not automatically unsupported merely because it differs from a tested version; require its relevant feature/security probes, explain untested status, and permit only the capabilities actually established.
@@ -626,7 +626,6 @@ btClone/
   pyproject.toml
   uv.lock
   babel.cfg
-  compatibility/README.md
   src/btclone/
     __main__.py
     bootstrap.py
