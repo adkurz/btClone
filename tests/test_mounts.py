@@ -270,9 +270,12 @@ def test_independent_mounts_pending_stop_and_force_recovery(
         assert mounts.profiles() == (profiles[1],)
         assert not mounts.store.previous(identity)
         with mounts.store.connect() as connection:
-            assert connection.execute(
-                "SELECT path FROM cache_locations WHERE path=?", (str(cache),)
-            ).fetchone() == (str(cache),)
+            assert (
+                connection.execute(
+                    "SELECT path FROM cache_locations WHERE path=?", (str(cache),)
+                ).fetchone()
+                is None
+            )
             for table in ("run_identity", "recovery"):
                 assert (
                     connection.execute(
@@ -287,8 +290,9 @@ def test_independent_mounts_pending_stop_and_force_recovery(
         ):
             time.sleep(0.05)
         assert target + "\\" not in win32api.GetLogicalDriveStrings()
-        assert payload.read_text() == "retained dirty payload"
+        assert not cache.exists()
         assert (backend / "existing.txt").read_text() == "keep this file"
+        assert not (backend / "pending.txt").exists()
         mounts.store.delete(profiles[1].profile_id)
         assert not mounts.remote_referenced(remote.config_id, remote.remote_id)
     finally:

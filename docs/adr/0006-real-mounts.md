@@ -164,12 +164,16 @@ asks to stop active mounts and retains the app when work or stopping is blocked
 or cancelled.
 
 An inactive retained profile can be forcibly removed from **Resolve problem**
-after separate consent to abandon recovery. The launch and removal share a
+after separate consent to permanently discard its cache. Launch and removal share a
 same-user profile reservation across Windows sessions. The worker rechecks
-ownership and deletes the retained run, recovery policy and profile in a single
-transaction. The cache and its custom-cache inventory remain. This operation
-requires neither configuration access nor a readable cache or free mountpoint.
-It performs no Windows target or cloud operations.
+ownership and records removal in the retained run before deleting verified
+private profile leaves at default and recorded custom locations. Directory
+and file handles protect traversal and deletion. Reparse points, hard links,
+sharing violations and protected paths block cleanup. An interrupted cleanup
+keeps the profile and inventory for a retry and disallows resume. After
+cleanup the worker removes the run, recovery policy, profile and its cache
+inventory in a single transaction. The operation uses local metadata and
+leaves the Windows target and cloud data untouched.
 
 Manager source/protection/remote mutations are blocked while mounts exist because
 rclone may refresh tokens in the original configuration. Read-only operations and

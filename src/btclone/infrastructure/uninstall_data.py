@@ -1,20 +1,21 @@
 """Remove btClone-owned current-user data after explicit uninstall consent."""
 
-import os
 import re
 import sqlite3
-import stat
 from collections.abc import Callable
 from pathlib import Path
 
 import pywintypes
-import win32con
 
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import OperationError
 from btclone.infrastructure.credentials import WindowsCredentialStore
-from btclone.infrastructure.owned_files import dispose_leaf, held_directory
+from btclone.infrastructure.owned_files import (
+    dispose_leaf,
+    held_directory,
+    owned_entry,
+    remove_owned_tree,
+)
 from btclone.infrastructure.paths import (
-    prepare_private_directory,
     private_config_directory,
     state_directory,
 )
@@ -49,52 +50,21 @@ _PRIVATE_FILE = re.compile(
 )
 
 
-def _entry(path: Path) -> os.stat_result | None:
-    try:
-        result = path.lstat()
-    except FileNotFoundError:
-        return None
-    if result.st_file_attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
-        raise OperationError(Issue.CLEANUP)
-    return result
-
-
-def _remove_tree(path: Path, protected: set[Path], *, directory: bool) -> bool:
-    if path in protected:
-        return False
-    entry = _entry(path)
-    if entry is None:
-        return True
-    if directory:
-        with held_directory(path):
-            empty = True
-            for child in path.iterdir():
-                entry = child.lstat()
-                if not _remove_tree(
-                    child, protected, directory=stat.S_ISDIR(entry.st_mode)
-                ):
-                    empty = False
-        if not empty:
-            return False
-    dispose_leaf(path, directory=directory)
-    return True
-
-
 def _remove_selected(
     root: Path, select: Callable[[Path], bool], protected: set[Path]
 ) -> None:
-    if _entry(root) is None:
+    if owned_entry(root) is None:
         return
     with held_directory(root):
         for path in root.iterdir():
             if select(path):
-                _remove_tree(
+                remove_owned_tree(
                     path, protected, directory=path.name.casefold() in _STATE_DIRS
                 )
 
 
 def _remove_empty_directory(path: Path) -> None:
-    if _entry(path) is not None:
+    if owned_entry(path) is not None:
         with held_directory(path):
             if next(path.iterdir(), None) is not None:
                 return
@@ -109,16 +79,14 @@ def remove_user_data(state: Path, private: Path, *, namespace: str = "btClone") 
 
 def _remove(state: Path, private: Path, namespace: str) -> None:
     protected: set[Path] = set()
-    if _entry(state) is not None:
+    if owned_entry(state) is not None:
         protected, references = configuration_inventory(state, namespace)
         for cache in sorted(mount_cache_inventory(state)):
-            if cache.is_relative_to(state / "mount-cache") or _entry(cache) is None:
+            if cache.is_relative_to(state / "mount-cache"):
                 continue
             # A custom parent belongs to the user. Verify only the recorded
             # private profile leaf and leave its parent and siblings intact.
-            with held_directory(cache):
-                prepare_private_directory(cache)
-            _remove_tree(cache, protected, directory=True)
+            remove_owned_tree(cache, protected, directory=True, private=True)
         _remove_selected(
             state,
             lambda path: (
@@ -137,11 +105,11 @@ def _remove(state: Path, private: Path, namespace: str) -> None:
     if private != state:
         _remove_empty_directory(private)
     # If anything above failed, the uninstaller can retry with both inventories.
-    if _entry(state) is not None:
+    if owned_entry(state) is not None:
         with held_directory(state):
             for database in _DATABASES:
                 for suffix in ("-wal", "-shm", "-journal", ""):
-                    _remove_tree(
+                    remove_owned_tree(
                         state / (database + suffix), protected, directory=False
                     )
     if not any(path.is_relative_to(state) for path in protected):

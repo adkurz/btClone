@@ -3,6 +3,7 @@
 import ctypes
 import hashlib
 import os
+import stat
 import time
 from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
@@ -16,10 +17,11 @@ import win32file
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.dependencies import local_absolute
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 @contextmanager
-def held_directory(directory: Path) -> Generator[None]:
+def held_directory(directory: Path) -> Generator[pywintypes.HANDLE]:
     """Deny ancestor replacement/deletion for the entire filesystem operation."""
     local_absolute(str(directory))
     with ExitStack() as handles:
@@ -44,7 +46,7 @@ def held_directory(directory: Path) -> Generator[None]:
                     or not attributes & win32con.FILE_ATTRIBUTE_DIRECTORY
                 ):
                     raise OperationError(Issue.DESTINATION)
-            yield
+            yield handle
         except (OSError, pywintypes.error) as exc:
             raise OperationError(Issue.DESTINATION) from exc
 
@@ -87,6 +89,7 @@ def dispose_leaf(
     directory: bool = False,
     expected_sha256: str | None = None,
     expected_file_info: str | None = None,
+    expected_directory_id: tuple[int, int, int] | None = None,
 ) -> None:
     """Delete only the opened leaf, retaining ancestor/target handles throughout.
 
@@ -119,6 +122,11 @@ def dispose_leaf(
                 if not directory and os.stat(path).st_nlink != 1:
                     raise OperationError(Issue.CLEANUP)
                 if (
+                    expected_directory_id is not None
+                    and (info[4], info[8], info[9]) != expected_directory_id
+                ):
+                    raise OperationError(Issue.CLEANUP)
+                if (
                     expected_file_info is not None
                     and repr(tuple(info[i] for i in (0, 1, 3, 4, 5, 6, 7, 8, 9)))
                     != expected_file_info
@@ -136,6 +144,46 @@ def dispose_leaf(
                 handle.Close()
         except pywintypes.error as exc:
             raise OperationError(Issue.CLEANUP) from exc
+
+
+def owned_entry(path: Path) -> os.stat_result | None:
+    """Inspect a tree entry without following a reparse point."""
+    try:
+        result = path.lstat()
+    except FileNotFoundError:
+        return None
+    if result.st_file_attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise OperationError(Issue.CLEANUP)
+    return result
+
+
+def remove_owned_tree(
+    path: Path, protected: set[Path], *, directory: bool, private: bool = False
+) -> bool:
+    """Remove an owned tree by handle, preserving protected paths and links."""
+    if path in protected:
+        return False
+    if owned_entry(path) is None:
+        return True
+    if not directory:
+        dispose_leaf(path)
+        return True
+    with held_directory(path) as handle:
+        if private:
+            # Validate existing permissions while the tree root is pinned.
+            prepare_private_directory(path)
+        empty = True
+        for child in path.iterdir():
+            if not remove_owned_tree(
+                child, protected, directory=stat.S_ISDIR(child.lstat().st_mode)
+            ):
+                empty = False
+        info = win32file.GetFileInformationByHandle(handle)
+    if empty:
+        dispose_leaf(
+            path, directory=True, expected_directory_id=(info[4], info[8], info[9])
+        )
+    return empty
 
 
 def _mark_deleted(handle: int, *, directory: bool) -> None:

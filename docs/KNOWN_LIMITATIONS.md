@@ -129,9 +129,10 @@ artifact-specific evidence.
 - Close writers before safe unmount. Unknown, busy or oversized cache scans
   block stopping; there is no atomic freeze of external writers. Caches are
   preserved. VFS caching is not a complete offline synchronization engine.
-- Emergency profile removal abandons the run's recovery record. Cache files can
-  remain on disk with unuploaded changes and no profile to resume them. Any
-  target still occupied in Windows must be resolved separately.
+- Emergency profile removal deletes the profile's known local caches. Locked
+  files, unsafe paths or storage failures can interrupt cleanup and require a
+  retry. Once deletion begins, the retained run cannot be resumed. Any target
+  still occupied in Windows must be resolved separately.
 - Automatic recovery is a saved per-profile choice with five attempts per run.
   It never adopts unknown processes. Manager restart preserves the preference
   but interrupted writes require reviewed resume. Previously orphaned payloads

@@ -33,6 +33,7 @@ from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_cache_removal import discard_profile_caches
 from btclone.infrastructure.mount_process import MountProcess, write_status
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.mount_targets import (
@@ -161,12 +162,15 @@ class MountService:
         return result
 
     def force_remove(self, identity: str) -> None:
-        """Abandon a retained run and its inactive profile after explicit consent."""
+        """Discard an inactive retained run, including its owned cache files."""
         if identity in self.processes:
             raise OperationError(Issue.MOUNT_BUSY)
         with reserve_profile(identity):
+            previous = self.store.previous(identity)
+            if previous is None:
+                raise OperationError(Issue.MOUNT_RECOVERY)
             self.supervisor.revoke(identity)
-            self.store.delete(identity, discard_run=True)
+            discard_profile_caches(self.store, identity, previous[0])
         self.observations.pop(identity, None)
         self.polling.pop(identity, None)
 
@@ -248,7 +252,10 @@ class MountService:
         unelevated()
         if len(self.processes) >= 8 or identity in self.processes:
             raise OperationError(Issue.MOUNT_BUSY)
-        previous = self.store.previous(identity)
+        retained = self.store.retained(identity)
+        if retained is not None and retained[2]:
+            raise OperationError(Issue.MOUNT_CACHE_REMOVAL)
+        previous = retained[:2] if retained is not None else None
         if previous is not None and not recover:
             raise OperationError(Issue.MOUNT_RECOVERY)
         if recover and previous is None:
@@ -386,7 +393,7 @@ class MountService:
         process = self.processes.get(identity)
         if process is None:
             result = self.observations.get(identity, MountObservation(identity))
-            previous = self.store.previous(identity)
+            previous = self.store.retained(identity)
             if previous is None:
                 return result
             # Durable intent, including a failed resume, remains actionable even
@@ -399,7 +406,9 @@ class MountService:
                 ready=False,
                 rc=False,
                 writes=WriteStatus(),
-                issue=Issue.MOUNT_RECOVERY,
+                issue=Issue.MOUNT_CACHE_REMOVAL
+                if previous[2]
+                else Issue.MOUNT_RECOVERY,
                 retained=True,
             )
         if not process.alive():

@@ -160,12 +160,13 @@ resume retains the original launch record. A verified normal stop clears it.
 
 If recovery is impossible, select the inactive profile and choose **Mount >
 Resolve problem > Force remove profile**. The warning names the profile and
-explains that unuploaded changes may be lost. Confirming removes the profile and
-its recovery record, ending btClone's ability to resume that run. Cache files
-and cloud data are preserved. This action works even if the old cache or
-configuration is unavailable. It only changes btClone's profile database. If
-Windows still shows an occupied target, resolve that separately in Windows or
-the program that owns it.
+explains that unuploaded changes will be lost. Confirming permanently deletes
+the profile's local cache files, including known previous locations, and
+removes the profile and its recovery record. Cloud data is preserved. If
+cleanup is interrupted or files are locked or unsafe to remove, the profile
+remains available to retry removal. Once cleanup begins, the mount cannot be
+resumed. If Windows still shows an occupied target, resolve that separately in
+Windows or the program that owns it.
 
 Recovery uses the reviewed current configuration. Rclone handles backend options,
 credentials and token changes; btClone does not compare historical definitions,

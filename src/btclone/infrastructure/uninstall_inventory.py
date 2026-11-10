@@ -92,11 +92,12 @@ def configuration_inventory(
     return protected, references
 
 
-def _cache_leaf(value: str) -> Path:
+def cache_leaf(value: str) -> Path:
+    """Validate a local cache path with the generated configuration/profile suffix."""
     if not isinstance(value, str) or len(value) > 4096:
         raise OperationError(Issue.CLEANUP)
     path = local_absolute(value)
-    if ".." in path.parts or any(
+    if any(part.endswith((" ", ".")) for part in path.parts[1:]) or any(
         str(UUID(part)) != part for part in (path.parent.name, path.name)
     ):
         raise OperationError(Issue.CLEANUP)
@@ -117,14 +118,15 @@ def mount_cache_inventory(state: Path) -> set[Path]:
             profile = decode(value)
             if identity != profile.profile_id:
                 raise OperationError(Issue.CLEANUP)
+            caches.add(state / "mount-cache" / profile.config_id / identity)
             if profile.cache_root:
                 caches.add(
-                    _cache_leaf(
+                    cache_leaf(
                         str(Path(profile.cache_root) / profile.config_id / identity)
                     )
                 )
             if (value := runs.pop(identity, None)) is not None:
-                path = _cache_leaf(value)
+                path = cache_leaf(value)
                 if (path.parent.name, path.name) != (profile.config_id, identity):
                     raise OperationError(Issue.CLEANUP)
                 caches.add(path)
@@ -136,5 +138,5 @@ def mount_cache_inventory(state: Path) -> set[Path]:
             rows = db.execute("SELECT path FROM cache_locations LIMIT 8193").fetchall()
             if len(rows) > 8192:
                 raise OperationError(Issue.CLEANUP)
-            caches.update(_cache_leaf(value) for (value,) in rows)
+            caches.update(cache_leaf(value) for (value,) in rows)
     return caches

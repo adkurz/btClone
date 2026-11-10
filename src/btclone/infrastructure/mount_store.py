@@ -16,6 +16,9 @@ from btclone.infrastructure.paths import (
     verify_leaf,
 )
 
+_RETAINED = 1
+_REMOVING = 2
+
 
 def decode(value: str) -> MountProfile:
     try:
@@ -147,35 +150,64 @@ class MountStore:
                 "UPDATE profiles SET value=? WHERE id=?", (value, identity)
             )
 
-    def delete(self, identity: str, *, discard_run: bool = False) -> None:
-        """Delete a stopped profile, or explicitly abandon its retained run.
-
-        The caller must hold the profile reservation when abandoning a run.
-        Cache files and the independent custom cache inventory are untouched.
-        """
+    def delete(self, identity: str) -> None:
+        """Delete an ordinary stopped profile."""
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            if discard_run:
-                removed = connection.execute("DELETE FROM runs WHERE id=?", (identity,))
-                if removed.rowcount != 1:
-                    raise OperationError(Issue.MOUNT_RECOVERY)
-            elif connection.execute(
+            if connection.execute(
                 "SELECT 1 FROM runs WHERE id=?", (identity,)
             ).fetchone():
                 raise OperationError(Issue.MOUNT_BUSY)
             connection.execute("DELETE FROM profiles WHERE id=?", (identity,))
 
+    def begin_removal(self, identity: str) -> None:
+        """Disable resume durably before the caller deletes cache files."""
+        with self.connect() as connection:
+            updated = connection.execute(
+                "UPDATE runs SET uncertain=? WHERE id=? AND uncertain IN (?,?)",
+                (_REMOVING, identity, _RETAINED, _REMOVING),
+            )
+            if updated.rowcount != 1:
+                raise OperationError(Issue.MOUNT_RECOVERY)
+
+    def complete_removal(self, identity: str) -> None:
+        """Commit removal of the profile, run and inventory after cache deletion."""
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            removed = connection.execute(
+                "DELETE FROM runs WHERE id=? AND uncertain=?", (identity, _REMOVING)
+            )
+            if removed.rowcount != 1:
+                raise OperationError(Issue.MOUNT_RECOVERY)
+            if connection.execute(
+                "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='cache_locations'"
+            ).fetchone():
+                suffix = "\\" + identity
+                connection.execute(
+                    "DELETE FROM cache_locations WHERE substr(replace(path, '/', char(92)), -?)=?",
+                    (len(suffix), suffix),
+                )
+            connection.execute("DELETE FROM profiles WHERE id=?", (identity,))
+
     def previous(self, identity: str) -> tuple[str, str] | None:
         """Read retained launch locations without clearing uncertain intent."""
+        run = self.retained(identity)
+        return run[:2] if run is not None else None
+
+    def retained(self, identity: str) -> tuple[str, str, bool] | None:
+        """Read the original target, cache and whether cache removal has begun."""
         with self.connect() as connection:
             row = connection.execute(
-                "SELECT target,cache FROM runs WHERE id=?", (identity,)
+                "SELECT target,cache,uncertain FROM runs WHERE id=?", (identity,)
             ).fetchone()
         if row is None:
             return None
-        if any(not isinstance(v, str) or not v or len(v) > 4096 for v in row):
+        target, cache, status = row
+        if status not in (_RETAINED, _REMOVING) or any(
+            not isinstance(v, str) or not v or len(v) > 4096 for v in (target, cache)
+        ):
             raise OperationError(Issue.STATE_STORAGE)
-        return row[0], row[1]
+        return target, cache, status == _REMOVING
 
     def launch(
         self,
@@ -189,16 +221,19 @@ class MountStore:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             previous = connection.execute(
-                "SELECT target,cache FROM runs WHERE id=?", (identity,)
+                "SELECT target,cache,uncertain FROM runs WHERE id=?", (identity,)
             ).fetchone()
+            if previous is not None and previous[2] == _REMOVING:
+                raise OperationError(Issue.MOUNT_CACHE_REMOVAL)
             if previous is not None or recover:
-                if not recover or previous != (target, cache):
+                if not recover or previous != (target, cache, _RETAINED):
                     raise OperationError(Issue.MOUNT_RECOVERY)
                 # Recovery keeps the original durable intent through preflight,
                 # failed launches and another crash. Only a clean stop clears it.
             else:
                 connection.execute(
-                    "INSERT INTO runs VALUES (?,1,?,?)", (identity, target, cache)
+                    "INSERT INTO runs VALUES (?,?,?,?)",
+                    (identity, _RETAINED, target, cache),
                 )
                 connection.execute(
                     "INSERT INTO run_identity VALUES (?, '', '')", (identity,)

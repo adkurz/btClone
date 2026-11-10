@@ -71,7 +71,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Unmount is blocked by pending, failed or unknown write-back. Close files and applications, wait for uploads and check again. Force stop is a separate action with a data-loss warning."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "The previous mount was interrupted or forced to stop. Select Mount to review the current configuration and resume retained writes. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile. Unuploaded changes may be lost."
+            "The previous mount was interrupted or forced to stop. Select Mount to review the current configuration and resume retained writes. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
+        ),
+        Issue.MOUNT_CACHE_REMOVAL: _(
+            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Then choose Mount > Resolve problem > Force remove profile to retry."
         ),
         Issue.MOUNT_IDENTITY: _(
             "A retained mount still needs its original rclone cache. Complete recovery before renaming its remote. If cache locations are missing, changed or unreadable, review mount details and restore the retained cache before retrying. Cache files and the launch record are preserved."

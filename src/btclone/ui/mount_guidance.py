@@ -23,8 +23,10 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             )
         case Issue.MOUNT_RECOVERY | Issue.MOUNT_IDENTITY:
             return _(
-                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Review and retry to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile abandons the recovery record and keeps the cache files. Unuploaded changes may be lost."
+                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Review and retry to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
             )
+        case Issue.MOUNT_CACHE_REMOVAL:
+            return issue_text(o.issue, _)
         case Issue.MOUNT_BUSY | Issue.MOUNT_INPUT:
             return _(
                 "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Mount > Edit and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. BtClone does not stop unrelated processes."

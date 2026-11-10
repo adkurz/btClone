@@ -260,7 +260,8 @@ def test_force_remove_requires_explicit_consent_for_retained_profile(
         shown.append(dialog.GetMessage())
         ui.service.force_remove.assert_not_called()
         assert profile.name in shown[-1]
-        assert "Changes that have not been uploaded may be lost" in shown[-1]
+        assert "all its local cache files" in shown[-1]
+        assert "Changes that have not been uploaded will be lost" in shown[-1]
         return wx.ID_YES if accepted else wx.ID_NO
 
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)

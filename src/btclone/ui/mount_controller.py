@@ -117,6 +117,7 @@ class MountController:
             observation
             and (observation.retained or observation.issue == Issue.MOUNT_RECOVERY)
         )
+        removing = bool(observation and observation.issue == Issue.MOUNT_CACHE_REMOVAL)
         # These actions add only a saved-preference/issue requirement. Process,
         # source and busy guards still apply uniformly before this final filter.
         requirements = {
@@ -168,6 +169,8 @@ class MountController:
                 enabled = self.owner.busy and self.starting
             if key == "retry":
                 enabled = enabled and (active or (ready and self.owner.winfsp_ready))
+            if key in {"start", "retry", "automatic", "disable"} and removing:
+                enabled = False
             enabled = enabled and requirements.get(key, True)
             result[key] = enabled
         return result

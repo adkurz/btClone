@@ -1,6 +1,7 @@
 """Profile corruption, queue uncertainty, reservations and stop failure paths."""
 
 import json
+import os
 import sqlite3
 import threading
 from contextlib import ExitStack
@@ -11,6 +12,8 @@ from uuid import uuid4
 
 import pytest
 import pywintypes
+import win32con
+import win32file
 
 from btclone.application.mounts import MountService
 from btclone.domain.models import Issue, OperationError
@@ -32,7 +35,7 @@ from btclone.infrastructure.mount_targets import (
     target_free,
     unelevated,
 )
-from btclone.infrastructure.paths import prepare_directory
+from btclone.infrastructure.paths import prepare_directory, prepare_private_directory
 
 
 def profile(**changes):
@@ -329,9 +332,10 @@ def mount_service(configs):
     process.profile = item
     process.target, process.suppressed = "Z:", 0
     process.volume = MountVolume("label", 123)
-    process.cache = service.store.path.parent / "cache"
-    if not process.cache.exists():
-        prepare_directory(process.cache)
+    root = service.store.path.parent / "mount-cache"
+    process.cache = root / item.config_id / item.profile_id
+    for directory in (root, process.cache.parent, process.cache):
+        prepare_private_directory(directory)
     process.process.pid = 123
     process.rc_verified = True
     process.drain_issue = Issue.NONE
@@ -441,7 +445,7 @@ def test_emergency_stop_can_terminate_with_unreadable_recovery_policy(unit_confi
     assert not service.active()
     assert service.store.previous(identity) == ("Z:", str(process.cache))
     service.force_remove(identity)
-    assert not service.profiles() and process.cache.is_dir()
+    assert not service.profiles() and not process.cache.exists()
 
 
 def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_configs):
@@ -449,7 +453,8 @@ def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_conf
     identity = item.profile_id
     other = profile()
     service.store.save(other)
-    service.store.launch(other.profile_id, "Y:", "other-cache")
+    other_cache = process.cache.parent.parent / other.config_id / other.profile_id
+    service.store.launch(other.profile_id, "Y:", str(other_cache))
     with pytest.raises(OperationError, match="mount_busy"):
         service.force_remove(identity)
     process.dispose.assert_not_called()
@@ -465,15 +470,112 @@ def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_conf
         service.force_remove(identity)
     assert service.store.previous(identity) == ("Z:", str(process.cache))
     assert service.profile(identity) == item
+    assert not process.cache.exists()
+    assert service.inspect(identity).issue == Issue.MOUNT_CACHE_REMOVAL
+    with pytest.raises(OperationError, match="mount_cache_removal"):
+        service.start(identity, recover=True)
     with service.store.connect() as connection:
         connection.execute("DROP TRIGGER refuse_removal")
     service.force_remove(identity)
     assert service.profiles() == (other,)
     assert service.store.uncertain() == (other.profile_id,)
-    assert process.cache.is_dir()
     service.store.save(item)
     with pytest.raises(OperationError, match="mount_recovery"):
         service.force_remove(identity)
+    assert service.profile(identity) == item
+
+
+def test_force_remove_deletes_historical_profile_caches_only(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    historical_config = str(uuid4())
+    custom = service.store.path.parent / "custom"
+    old_default = process.cache.parent.parent / historical_config / identity
+    old_custom = custom / historical_config / identity
+    for directory in (
+        custom,
+        old_default.parent,
+        old_default,
+        old_custom.parent,
+        old_custom,
+    ):
+        prepare_private_directory(directory)
+    sibling = old_custom.parent / "unrelated.txt"
+    sibling.write_bytes(b"unrelated")
+    for cache in (process.cache, old_default, old_custom):
+        (cache / "pending.txt").write_bytes(b"unuploaded")
+    other = profile(cache_root=str(custom))
+    service.store.save(other)
+    other_cache = custom / other.config_id / other.profile_id
+    for directory in (other_cache.parent, other_cache):
+        prepare_private_directory(directory)
+    other_file = other_cache / "pending.txt"
+    other_file.write_bytes(b"other profile")
+    service.store.launch(other.profile_id, "Y:", str(other_cache), remember_cache=True)
+    with service.store.connect() as connection:
+        connection.execute("INSERT INTO cache_locations VALUES (?)", (str(old_custom),))
+    service.stop(identity, force=True)
+
+    service.force_remove(identity)
+
+    assert all(not cache.exists() for cache in (process.cache, old_default, old_custom))
+    assert sibling.read_bytes() == b"unrelated"
+    assert other_file.read_bytes() == b"other profile"
+    with service.store.connect() as connection:
+        assert connection.execute("SELECT path FROM cache_locations").fetchall() == [
+            (str(other_cache),)
+        ]
+
+
+def test_force_remove_can_retry_locked_cache_without_resuming(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    payload = process.cache / "pending.txt"
+    payload.write_bytes(b"unuploaded")
+    service.stop(identity, force=True)
+    handle = win32file.CreateFile(
+        str(payload), win32con.GENERIC_READ, 0, None, win32con.OPEN_EXISTING, 0, None
+    )
+    try:
+        with pytest.raises(OperationError, match="mount_cache_removal"):
+            service.force_remove(identity)
+        assert service.profile(identity) == item
+        assert MountStore(service.store.path.parent).retained(identity) == (
+            "Z:",
+            str(process.cache),
+            True,
+        )
+        assert service.inspect(identity).issue == Issue.MOUNT_CACHE_REMOVAL
+        with pytest.raises(OperationError, match="mount_cache_removal"):
+            service.start(identity, recover=True)
+    finally:
+        handle.Close()
+
+    assert payload.read_bytes() == b"unuploaded"
+    service.force_remove(identity)
+    assert not process.cache.exists() and not service.profiles()
+
+
+def test_force_remove_refuses_cache_hardlinks_and_foreign_paths(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    foreign = service.store.path.parent / "foreign"
+    foreign.mkdir()
+    protected = foreign / "keep.txt"
+    protected.write_bytes(b"unrelated")
+    link = process.cache / "linked.txt"
+    os.link(protected, link)
+    service.stop(identity, force=True)
+    with pytest.raises(OperationError, match="mount_cache_removal"):
+        service.force_remove(identity)
+    assert link.read_bytes() == protected.read_bytes() == b"unrelated"
+    with service.store.connect() as connection:
+        connection.execute(
+            "UPDATE runs SET cache=? WHERE id=?", (str(foreign), identity)
+        )
+    with pytest.raises(OperationError, match="mount_cache_removal"):
+        service.force_remove(identity)
+    assert protected.read_bytes() == b"unrelated"
     assert service.profile(identity) == item
 
 

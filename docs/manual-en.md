@@ -171,9 +171,10 @@ Confirm recovery only if the remote and storage location still match. Pending
 uploads from the cache can overwrite newer files.
 
 If the mount has stopped and recovery is impossible, choose **Mount > Resolve
-problem > Force remove profile**. Confirming deletes the profile and its
-recovery record. The cache files and cloud data remain, but btClone can no
-longer resume pending uploads from that profile.
+problem > Force remove profile**. Confirming permanently deletes the profile's
+local cache files and removes the profile and its recovery record. Pending
+uploads are lost. Cloud data remains. If cleanup is interrupted, the profile
+remains available to retry removal.
 
 ### Mount automatically
 

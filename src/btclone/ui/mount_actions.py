@@ -161,7 +161,7 @@ class MountActions:
             parent.owner.frame,
             _("Force remove mount profile — risk of data loss"),
             _(
-                'Remove "%(profile)s" and give up recovery of its interrupted mount? Changes that have not been uploaded may be lost. The cache files and cloud data are kept. This profile will no longer be available to resume uploads.'
+                'Permanently delete "%(profile)s" and all its local cache files? Changes that have not been uploaded will be lost. Existing cloud data is kept.'
             )
             % {"profile": profile.name},
         ):
@@ -169,7 +169,7 @@ class MountActions:
 
         def removed(_result: None) -> None:
             parent.view.status.set_text(
-                _("Mount profile removed. Cache files are preserved.")
+                _("Mount profile and its cache files were removed.")
             )
             parent.reload()
 

@@ -204,9 +204,10 @@ stimmen. Ausstehende Uploads aus dem Cache können neuere Dateien überschreiben
 
 Wenn die Einbindung beendet ist und sich nicht wiederherstellen lässt, wählen
 Sie **Einhängen > Problem beheben > Profil zwangsweise entfernen**. Mit Ihrer
-Bestätigung werden das Profil und sein Wiederherstellungseintrag entfernt.
-Cache-Dateien und Cloud-Daten bleiben erhalten. btClone kann ausstehende Uploads
-dieses Profils danach nicht mehr fortsetzen.
+Bestätigung werden die lokalen Cache-Dateien des Profils endgültig gelöscht.
+btClone entfernt auch das Profil und seinen Wiederherstellungseintrag.
+Ausstehende Uploads gehen verloren. Cloud-Daten bleiben erhalten. Wird die
+Bereinigung unterbrochen, können Sie das Entfernen des Profils erneut versuchen.
 
 ### Automatisch einhängen
 
