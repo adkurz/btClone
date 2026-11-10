@@ -141,7 +141,8 @@ selects resync, blindly restarts uncertain work or discards recovery evidence.
 Rclone Bisync has no `--combined` logger. Its native selectable **Dry-run report**
 therefore replaces the directional Planned changes table. It also appears in
 the initially focused **Summary**, so proposed files are available without
-switching tabs. Both views include the same report-truncation notice.
+switching tabs. Both views explain that rclone can omit changes or leave their
+direction unclear. They also indicate when the displayed report was shortened.
 The report uses actual rclone JSON message/object fields. Recognized structured
 dry-run operations retain their complete relative file/directory paths, including
 long and quoted names, using the same path-framing validation as other transfer
@@ -159,6 +160,12 @@ can leave a directory empty during the preview that would be filled by the real
 transfer. A conflict resolution can also genuinely delete one version before
 copying the other. Review both sides. The match alone does not identify the
 affected side or guarantee what will happen.
+
+In local tests with rclone 1.76.0, the same structured delete event described a
+deletion on either side. Conflict renames could omit the copies that would follow
+them, and Resync copy events did not identify their destination. See
+[the dry-run comparison](adr/0011-bisync.md#directional-dry-run-evidence--2026-11-10)
+for the tested cases.
 
 A preview remains an estimate. Stop other writers to the same trees. Measured
 statistics stay scoped to the owned job. The session-only report shows at most

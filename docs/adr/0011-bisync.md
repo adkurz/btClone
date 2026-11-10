@@ -82,6 +82,31 @@ The same evidence can represent a dry-run artifact or a genuine deletion during
 conflict resolution. Do not infer side, suppress deletion entries, parse
 free-form queue messages or change execution authority.
 
+### Directional dry-run evidence — 2026-11-10
+
+Compare rclone 1.76.0 dry runs at NOTICE (the btClone setting) and INFO with
+actual runs on disposable local trees exposed as two aliases. Initialize a
+baseline for each case and verify both trees and the retained listings are
+unchanged after the previews. Compare paths and file contents on both sides
+after execution.
+
+| Case | Dry-run evidence | Observed execution |
+| --- | --- | --- |
+| Delete the same baseline file on opposite sides | Identical structured delete events after excluding timestamps | The file is deleted on the opposite side in each run |
+| Conflict loser deleted, with each side chosen as winner | A delete and copy for the same path, with no side in either event | The losing side receives the winning contents |
+| Default conflict renames | Two skipped renames for the original path, with no structured copies for the renamed files | Both renamed versions appear on both sides |
+| Resync with either side preferred | Copy events without a destination; INFO describes the two passes | Unique files copy in both directions, and the preferred version replaces the other |
+| Empty-directory removal, mirrored | Removal messages without a side for both a genuinely empty directory and a directory that would receive a skipped copy | The first directory is removed, and the latter remains and receives the file |
+
+INFO logs can name a side in a queue message. A queued action can still differ
+from the effect of the actual run, and the logs use free-form text, sometimes
+with full endpoint paths. The [operation logger](https://raw.githubusercontent.com/rclone/rclone/v1.76.0/fs/operations/operations.go)
+records skipped operations against a single subject, while
+[Resync](https://raw.githubusercontent.com/rclone/rclone/v1.76.0/cmd/bisync/resync.go)
+can copy in two passes. Keep the selectable report and flag its coverage and
+direction limits in both views. A directional change list needs structured
+evidence for the affected side and the operation.
+
 ### Recovery preview correction — 2026-11-01
 
 For an explicitly enabled recovery preview, mirror retained `.lst-old` backups

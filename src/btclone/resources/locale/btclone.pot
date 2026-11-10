@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 22:34+0100\n"
+"POT-Creation-Date: 2026-11-10 23:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
-#: ui/config_dialog.py:103 ui/config_dialog.py:198
+#: ui/config_dialog.py:103 ui/config_dialog.py:199
 msgid "No active configuration"
 msgstr ""
 
@@ -538,7 +538,7 @@ msgstr ""
 msgid "Open f&older"
 msgstr ""
 
-#: ui/config_dialog.py:121 ui/config_dialog.py:186
+#: ui/config_dialog.py:121 ui/config_dialog.py:187
 msgid "Set &up configuration..."
 msgstr ""
 
@@ -566,36 +566,36 @@ msgstr ""
 msgid "&Close"
 msgstr ""
 
-#: ui/config_dialog.py:186
+#: ui/config_dialog.py:187
 msgid "Change &file..."
 msgstr ""
 
-#: ui/config_dialog.py:191
+#: ui/config_dialog.py:192
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr ""
 
-#: ui/config_dialog.py:201
+#: ui/config_dialog.py:202
 msgid "Check &interrupted change..."
 msgstr ""
 
-#: ui/config_dialog.py:203
+#: ui/config_dialog.py:204
 msgid "Use &found file..."
 msgstr ""
 
-#: ui/config_dialog.py:205
+#: ui/config_dialog.py:206
 msgid "Save existing &password..."
 msgstr ""
 
-#: ui/config_dialog.py:207
+#: ui/config_dialog.py:208
 msgid "Review changed &file..."
 msgstr ""
 
-#: ui/config_dialog.py:209
+#: ui/config_dialog.py:210
 msgid "Restore from &backup..."
 msgstr ""
 
-#: ui/config_dialog.py:217
+#: ui/config_dialog.py:218
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -604,77 +604,77 @@ msgid ""
 "Config ID: %(identity)s"
 msgstr ""
 
-#: ui/config_dialog.py:226
+#: ui/config_dialog.py:227
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
 msgstr ""
 
-#: ui/config_dialog.py:230
+#: ui/config_dialog.py:231
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
 msgstr ""
 
-#: ui/config_dialog.py:234
+#: ui/config_dialog.py:235
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr ""
 
-#: ui/config_dialog.py:237
+#: ui/config_dialog.py:238
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
 msgstr ""
 
-#: ui/config_dialog.py:241
+#: ui/config_dialog.py:242
 #, python-format
 msgid "File found: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:243
+#: ui/config_dialog.py:244
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:272
+#: ui/config_dialog.py:273
 msgid "New configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:274
+#: ui/config_dialog.py:275
 msgid "Existing configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:279
+#: ui/config_dialog.py:280
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 
-#: ui/config_dialog.py:288
+#: ui/config_dialog.py:289
 msgid "Con&firm password"
 msgstr ""
 
-#: ui/config_dialog.py:294
+#: ui/config_dialog.py:295
 msgid "Generate and show a strong &password"
 msgstr ""
 
-#: ui/config_dialog.py:317
+#: ui/config_dialog.py:318
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 
-#: ui/config_dialog.py:318
+#: ui/config_dialog.py:319
 msgid "Password required"
 msgstr ""
 
-#: ui/config_dialog.py:344
+#: ui/config_dialog.py:345
 msgid "Generated configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:351
+#: ui/config_dialog.py:352
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
 msgstr ""
 
-#: ui/config_dialog.py:356
+#: ui/config_dialog.py:357
 msgid "&Generated password"
 msgstr ""
 
@@ -3125,7 +3125,7 @@ msgid "&OK"
 msgstr ""
 
 #: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:107
+#: ui/transfer_review_dialog.py:114
 msgid "&Cancel"
 msgstr ""
 
@@ -4520,29 +4520,35 @@ msgid ""
 "transfer; review both directories and the settings before starting."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:92 ui/transfer_review_dialog.py:99
+#: ui/transfer_review_dialog.py:91
+msgid ""
+"The Bisync report may omit changes or leave their direction unclear. "
+"Review both sides before starting."
+msgstr ""
+
+#: ui/transfer_review_dialog.py:99 ui/transfer_review_dialog.py:106
 msgid "Dry-run report"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:102
+#: ui/transfer_review_dialog.py:109
 msgid "Planned changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:105
+#: ui/transfer_review_dialog.py:112
 msgid "&Refresh preview"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:106
+#: ui/transfer_review_dialog.py:113
 msgid "&Start this transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:170
+#: ui/transfer_review_dialog.py:177
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:174
+#: ui/transfer_review_dialog.py:181
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."

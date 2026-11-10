@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 22:34+0100\n"
+"POT-Creation-Date: 2026-11-10 23:02+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -637,7 +637,7 @@ msgstr ""
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:103 ui/config_dialog.py:198
+#: ui/config_dialog.py:103 ui/config_dialog.py:199
 msgid "No active configuration"
 msgstr "Keine aktive Konfiguration"
 
@@ -653,7 +653,7 @@ msgstr "Pfad kop&ieren"
 msgid "Open f&older"
 msgstr "Ordner ö&ffnen"
 
-#: ui/config_dialog.py:121 ui/config_dialog.py:186
+#: ui/config_dialog.py:121 ui/config_dialog.py:187
 msgid "Set &up configuration..."
 msgstr "&Konfiguration einrichten..."
 
@@ -681,36 +681,36 @@ msgstr "&Arbeitsdateien..."
 msgid "&Close"
 msgstr "&Schließen"
 
-#: ui/config_dialog.py:186
+#: ui/config_dialog.py:187
 msgid "Change &file..."
 msgstr "&Datei wechseln..."
 
-#: ui/config_dialog.py:191
+#: ui/config_dialog.py:192
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr "Quelle: %(source)s   Schutz: %(mode)s"
 
-#: ui/config_dialog.py:201
+#: ui/config_dialog.py:202
 msgid "Check &interrupted change..."
 msgstr "Unterbrochene Änderung &prüfen..."
 
-#: ui/config_dialog.py:203
+#: ui/config_dialog.py:204
 msgid "Use &found file..."
 msgstr "Gefundene Datei &übernehmen..."
 
-#: ui/config_dialog.py:205
+#: ui/config_dialog.py:206
 msgid "Save existing &password..."
 msgstr "Vorhandenes Passwor&t hinterlegen..."
 
-#: ui/config_dialog.py:207
+#: ui/config_dialog.py:208
 msgid "Review changed &file..."
 msgstr "Geänderte Datei p&rüfen..."
 
-#: ui/config_dialog.py:209
+#: ui/config_dialog.py:210
 msgid "Restore from &backup..."
 msgstr "Aus Sicherung &wiederherstellen..."
 
-#: ui/config_dialog.py:217
+#: ui/config_dialog.py:218
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -723,7 +723,7 @@ msgstr ""
 "Arbeitsverzeichnis: %(cwd)s\n"
 "Konfigurations-ID: %(identity)s"
 
-#: ui/config_dialog.py:226
+#: ui/config_dialog.py:227
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
@@ -731,7 +731,7 @@ msgstr ""
 "Dateischreibzugriff geprüft; Ersetzung und unabhängige Token-Schreiber "
 "erfordern weiterhin ein Zeitfenster ohne andere Schreibzugriffe."
 
-#: ui/config_dialog.py:230
+#: ui/config_dialog.py:231
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
@@ -739,11 +739,11 @@ msgstr ""
 "Datei schreibgeschützt oder belegt. Prüfung ist möglich; Schreibzugriffe "
 "erfordern korrigierte Berechtigungen oder beendete Schreiber."
 
-#: ui/config_dialog.py:234
+#: ui/config_dialog.py:235
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr "Eingeschränkte Berechtigungen für aktuellen Benutzer und SYSTEM geprüft."
 
-#: ui/config_dialog.py:237
+#: ui/config_dialog.py:238
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
@@ -751,53 +751,53 @@ msgstr ""
 "Andere Benutzer können möglicherweise auf diese Datei zugreifen. Ihre "
 "bestehenden Berechtigungen wurden nicht geändert."
 
-#: ui/config_dialog.py:241
+#: ui/config_dialog.py:242
 #, python-format
 msgid "File found: %(path)s"
 msgstr "Gefundene Datei: %(path)s"
 
-#: ui/config_dialog.py:243
+#: ui/config_dialog.py:244
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:272
+#: ui/config_dialog.py:273
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:274
+#: ui/config_dialog.py:275
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:279
+#: ui/config_dialog.py:280
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:288
+#: ui/config_dialog.py:289
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:294
+#: ui/config_dialog.py:295
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:317
+#: ui/config_dialog.py:318
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:318
+#: ui/config_dialog.py:319
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:344
+#: ui/config_dialog.py:345
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:351
+#: ui/config_dialog.py:352
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -805,7 +805,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:356
+#: ui/config_dialog.py:357
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -1151,7 +1151,9 @@ msgstr "Unbenutzt; kann entfernt werden"
 
 #: ui/config_work.py:251
 msgid "Missing or outdated receipt; removable after explicit confirmation"
-msgstr "Nachweis fehlt oder ist veraltet; nach ausdrücklicher Bestätigung entfernbar"
+msgstr ""
+"Nachweis fehlt oder ist veraltet; nach ausdrücklicher Bestätigung "
+"entfernbar"
 
 #: ui/config_work.py:253
 msgid "Active or locked; preserved"
@@ -3861,7 +3863,7 @@ msgid "&OK"
 msgstr "&OK"
 
 #: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:107
+#: ui/transfer_review_dialog.py:114
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5588,23 +5590,31 @@ msgstr ""
 "Übertragung nicht; prüfen Sie vor dem Start beide Verzeichnisse und die "
 "Einstellungen."
 
-#: ui/transfer_review_dialog.py:92 ui/transfer_review_dialog.py:99
+#: ui/transfer_review_dialog.py:91
+msgid ""
+"The Bisync report may omit changes or leave their direction unclear. "
+"Review both sides before starting."
+msgstr ""
+"Im Bisync-Bericht können Änderungen fehlen oder ihre Richtung kann unklar "
+"sein. Prüfen Sie vor dem Start beide Seiten."
+
+#: ui/transfer_review_dialog.py:99 ui/transfer_review_dialog.py:106
 msgid "Dry-run report"
 msgstr "Testlaufbericht"
 
-#: ui/transfer_review_dialog.py:102
+#: ui/transfer_review_dialog.py:109
 msgid "Planned changes"
 msgstr "Geplante Änderungen"
 
-#: ui/transfer_review_dialog.py:105
+#: ui/transfer_review_dialog.py:112
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
 
-#: ui/transfer_review_dialog.py:106
+#: ui/transfer_review_dialog.py:113
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
-#: ui/transfer_review_dialog.py:170
+#: ui/transfer_review_dialog.py:177
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
@@ -5613,7 +5623,7 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:174
+#: ui/transfer_review_dialog.py:181
 msgid ""
 "This preview has expired. You can keep reading it. Refresh the preview "
 "before starting."
