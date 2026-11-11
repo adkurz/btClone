@@ -118,6 +118,15 @@ previous host key setting. Test the remote again afterward.
 Your files remain at the storage location. If other remotes or profiles use the
 entry, resolve those references first.
 
+### Allow a WebDAV token command
+
+If your WebDAV remote uses `bearer_token_command`, choose **Remote > Review
+WebDAV token command** on that remote. Review the local command and its working
+directory. Choose **Allow this command** if you trust it to run with your Windows
+account. btClone remembers this approval for future tests, mounts and transfers,
+including automatic starts. Review a changed command again or use the same menu
+to revoke approval. If you use a wrapper, select its underlying WebDAV remote.
+
 ### Encrypt files with Crypt
 
 When adding a remote, choose **crypt** to have rclone encrypt files you store

@@ -32,6 +32,12 @@ def write_identities(
     connection.executemany(
         "INSERT INTO remotes VALUES(?,?,?,?)", [(config_id, *row) for row in updates]
     )
+    connection.execute(
+        "DELETE FROM webdav_command_trust WHERE config_id=? AND NOT EXISTS "
+        "(SELECT 1 FROM remotes WHERE remotes.config_id=webdav_command_trust.config_id "
+        "AND remotes.remote_id=webdav_command_trust.remote_id AND backend='webdav')",
+        (config_id,),
+    )
 
 
 class RemoteRepository:
@@ -92,3 +98,27 @@ class RemoteRepository:
                 ).fetchone()
                 is not None
             )
+
+    def command_trusted(self, remote: Remote, digest: str) -> bool:
+        with self.configurations.connect() as connection:
+            return (
+                connection.execute(
+                    "SELECT 1 FROM webdav_command_trust WHERE config_id=? AND remote_id=? AND digest=?",
+                    (remote.config_id, remote.remote_id, digest),
+                ).fetchone()
+                is not None
+            )
+
+    def set_command_trust(self, remote: Remote, digest: str, *, allow: bool) -> None:
+        with self.configurations.connect() as connection:
+            if allow:
+                connection.execute(
+                    "INSERT INTO webdav_command_trust VALUES(?,?,?) "
+                    "ON CONFLICT(config_id,remote_id) DO UPDATE SET digest=excluded.digest",
+                    (remote.config_id, remote.remote_id, digest),
+                )
+            else:
+                connection.execute(
+                    "DELETE FROM webdav_command_trust WHERE config_id=? AND remote_id=? AND digest=?",
+                    (remote.config_id, remote.remote_id, digest),
+                )

@@ -7,6 +7,7 @@ from pathlib import Path
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.application.transfer_configuration import refresh
+from btclone.application.webdav_command import require_command_trust
 from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
@@ -34,6 +35,7 @@ class PreparedTransfer:
     )
     source_backup: str = ""
     bisync_roots: tuple[str, ...] = ()
+    allow_webdav_command: bool = False
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
@@ -67,8 +69,10 @@ class _EndpointResolver:
     graph: RemoteGraph
     providers: dict[str, Provider]
     protected: tuple[str, ...]
+    check_command_trust: bool
     local_roots: list[str] = field(default_factory=list[str])
     names: set[str] = field(default_factory=set[str])
+    allow_webdav_command: bool = False
 
     def local(self, value: str) -> StoragePath:
         path = local_path(value, self.protected)
@@ -94,6 +98,10 @@ class _EndpointResolver:
         for node in lineage:
             fields = self.definitions[node]
             secure_options(self.providers[fields["type"]], fields)
+            if self.check_command_trust:
+                self.allow_webdav_command |= require_command_trust(
+                    self.remotes, self.binding, self.rows, node, fields
+                )
             if fields["type"] in {"crypt", "chunker"}:
                 transformed = True
                 # The selected subpath no longer names a literal backend path.
@@ -134,6 +142,8 @@ def prepare(
     remotes: RemoteService,
     profile: TransferProfile,
     cancel: threading.Event | None = None,
+    *,
+    check_command_trust: bool = True,
 ) -> PreparedTransfer:
     """Validate identity/trust before either dry-run or any mutating child launch."""
     binding, definitions, rows = remotes.snapshot()
@@ -151,7 +161,14 @@ def prepare(
         str(remotes.service.private_directory),
     )
     resolver = _EndpointResolver(
-        remotes, binding, definitions, rows, graph, providers, protected
+        remotes,
+        binding,
+        definitions,
+        rows,
+        graph,
+        providers,
+        protected,
+        check_command_trust,
     )
 
     source, destination = (
@@ -198,6 +215,7 @@ def prepare(
         LiveConfiguration.capture(binding, definitions, tuple(sorted(resolver.names))),
         source_backup[0] if source_backup else "",
         bisync_roots,
+        resolver.allow_webdav_command,
     )
 
 

@@ -82,6 +82,7 @@ class TransferProcess:
         self.context, self.run = context, run
         self.local_roots = local_roots
         self.bisync_roots: tuple[str, ...] = ()
+        self.allow_webdav_command = False
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
@@ -141,6 +142,12 @@ class TransferProcess:
                         if baseline(work) != self.catalog.baseline:
                             raise OperationError(Issue.TRANSFER_REVIEW)
                 options += ["--workdir", str(work)]
+            binding = self.context.binding
+            if (
+                self.allow_webdav_command
+                and observe(Path(binding.path)) != binding.observation
+            ):
+                raise OperationError(Issue.CONFIG_CONFLICT)
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),
@@ -156,7 +163,10 @@ class TransferProcess:
                 stderr=subprocess.PIPE,
                 shell=False,
                 cwd=self.context.binding.cwd,
-                env=operation_environment(self.context.binding.location_context),
+                env=operation_environment(
+                    self.context.binding.location_context,
+                    allow_webdav_command=self.allow_webdav_command,
+                ),
                 creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
             )
             try:

@@ -106,6 +106,7 @@ class RemoteGraph:
                 mentions_remote(value, names, budget)
                 for key, value in fields.items()
                 if not (backend in SINGLE_TARGET and key == "remote")
+                and not (backend == "webdav" and key == "bearer_token_command")
             ):
                 uncertain.add(name)
         return cls(edges, frozenset(uncertain))

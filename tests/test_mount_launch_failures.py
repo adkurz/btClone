@@ -11,6 +11,7 @@ from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigSourceMode
 from btclone.domain.models import Assessment, Issue, OperationError, State
 from btclone.domain.mounts import MountState, VfsSettings
+from btclone.domain.remotes import Provider
 from btclone.infrastructure.config_files import write_private
 
 
@@ -237,3 +238,50 @@ def test_polling_capability_comes_from_selected_backend(unit_configs, monkeypatc
     rc.running.return_value.__enter__.return_value.call.assert_called_once_with(
         "operations/fsinfo", {"fs": "disk:"}
     )
+
+
+def test_webdav_mount_checks_command_before_polling_or_launch(
+    unit_configs, monkeypatch
+):
+    service, item, binding = arranged(unit_configs, monkeypatch)
+    service.store.save(replace(item, vfs=VfsSettings(poll_s=60)))
+    definitions = {
+        "disk": {"type": "alias", "remote": "dav:"},
+        "dav": {
+            "type": "webdav",
+            "url": "https://example.invalid/",
+            "bearer_token_command": "local command",
+        },
+    }
+    rows = service.remotes.identities.refresh(
+        binding.config_id, binding.observation.sha256, definitions
+    )
+    # Give the existing profile the alias's stable identity.
+    alias = next(remote for remote in rows if remote.name == "disk")
+    service.store.save(
+        replace(service.profile(item.profile_id), remote_id=alias.remote_id)
+    )
+    monkeypatch.setattr(
+        service.remotes, "snapshot", lambda: (binding, definitions, rows)
+    )
+    monkeypatch.setattr(
+        service.remotes,
+        "registry",
+        lambda _: (
+            Provider("alias", "", (), virtual=True),
+            Provider("webdav", "", (), virtual=False),
+        ),
+    )
+    graph = MagicMock()
+    graph.lineage.return_value = ("disk", "dav")
+    monkeypatch.setattr(
+        "btclone.application.mounts.RemoteGraph.build", lambda *args: graph
+    )
+    controller = MagicMock()
+    factory = MagicMock()
+    monkeypatch.setattr(service.remotes, "controller", controller)
+    monkeypatch.setattr("btclone.application.mounts.MountProcess", factory)
+    with pytest.raises(OperationError, match=Issue.WEBDAV_COMMAND_TRUST):
+        service.start(item.profile_id)
+    controller.assert_not_called()
+    factory.assert_not_called()

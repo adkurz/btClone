@@ -80,6 +80,7 @@ def test_measured_queue_preserves_actual_values():
 @pytest.fixture
 def service():
     process = MagicMock()
+    process.allow_webdav_command = False
     process.alive.return_value = True
     process.remote = "local:C:/fixture"
     replies = {
@@ -125,6 +126,22 @@ def test_observation_uses_exact_live_process_and_whitelist(service):
     assert forget_directories(service, "fixture", confirmed=True).queue == result.queue
     with pytest.raises(OperationError):
         forget_directories(service, "fixture")
+
+
+def test_changed_mount_config_cannot_trigger_a_new_token_command(service, monkeypatch):
+    process = service.processes["fixture"]
+    process.allow_webdav_command = True
+    process.context.binding.path = "C:/fixture.conf"
+    process.live_configuration.binding.observation = object()
+    monkeypatch.setattr(
+        "btclone.application.vfs_diagnostics.observe", lambda _: object()
+    )
+    result = diagnostics(service, "fixture")
+    assert result.issue == Issue.CONFIG_CONFLICT
+    assert result.features is None and result.queue
+    assert all(
+        call.args[0] != "operations/fsinfo" for call in process.call.call_args_list
+    )
 
 
 @pytest.mark.parametrize(

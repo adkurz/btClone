@@ -48,7 +48,9 @@ def location_context(source: ConfigSourceMode) -> tuple[tuple[str, str], ...]:
     )
 
 
-def operation_environment(context: tuple[tuple[str, str], ...]) -> dict[str, str]:
+def operation_environment(
+    context: tuple[tuple[str, str], ...], *, allow_webdav_command: bool = False
+) -> dict[str, str]:
     environment = config_environment()
     if context:
         for key in (
@@ -64,6 +66,10 @@ def operation_environment(context: tuple[tuple[str, str], ...]) -> dict[str, str
         environment.update(
             (key, value) for key, value in context if key != "RCLONE_CONFIG"
         )
+    if not allow_webdav_command:
+        # Rclone checks this backend override before file options, even when empty.
+        # This also covers the interval between preflight and the child reading the file.
+        environment["RCLONE_WEBDAV_BEARER_TOKEN_COMMAND"] = ""
     return environment
 
 

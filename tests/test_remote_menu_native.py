@@ -36,7 +36,9 @@ def app():
         ("writable", "sftp"),
         ("writable", "local"),
         ("writable", "alias"),
+        ("writable", "webdav"),
         ("read_only", "sftp"),
+        ("read_only", "webdav"),
         ("unavailable", "sftp"),
         ("busy", "sftp"),
         ("closing", "sftp"),
@@ -66,6 +68,7 @@ def test_remote_menu_actions_and_context_parity(
         "remote_edit",
         "remote_test",
         "remote_trust",
+        "remote_webdav_command",
         "remote_authorize",
         "remote_dependencies",
         "remote_duplicate",
@@ -76,13 +79,15 @@ def test_remote_menu_actions_and_context_parity(
     ]
     read_only_actions = {
         "remote_test",
+        "remote_webdav_command",
         "remote_dependencies",
         "remote_details",
         "remote_refresh",
     }
     enabled = [
-        (state == "writable" and (key != "remote_trust" or backend != "local"))
-        or (state == "read_only" and key in read_only_actions)
+        (state == "writable" or (state == "read_only" and key in read_only_actions))
+        and (key != "remote_trust" or backend in {"sftp", "alias"})
+        and (key != "remote_webdav_command" or backend == "webdav")
         for key in expected_actions
     ]
     main_menu = frame.GetMenuBar().GetMenu(1)
@@ -130,6 +135,7 @@ def test_remote_menu_actions_and_context_parity(
                 expected_actions, expected, enabled, strict=True
             )
             if key != "remote_trust" or backend == "sftp"
+            if key != "remote_webdav_command" or backend == "webdav"
         ]
         assert captured == [context_items, context_items]
         assert (

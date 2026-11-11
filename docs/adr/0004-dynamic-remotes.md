@@ -274,6 +274,28 @@ Reject password commands and external SSH/server commands. FTP retains explicitl
 selected plain/TLS transport, with a separate UI acknowledgement. btClone does
 not manage a global trust store.
 
+### Local WebDAV token commands
+
+Treat `bearer_token_command` as a local executable command. Saving or loading a
+WebDAV definition uses ordinary configuration APIs. Before backend instantiation,
+connection tests, mounts and transfers require a matching user approval for
+each command in their verified remote lineage. This also applies to automatic
+starts and to mount capability probing. Profile edits can be saved before
+approval because they only inspect configuration metadata and local paths.
+
+The native Remote menu displays the command on request and offers approval or
+revocation. Review revalidates the active revision before saving only a digest
+scoped to the configuration and remote UUIDs, configured path, resolved target,
+and working directory. Removed remote identities lose their approvals. Schema
+v3 adds the approval table to the existing configuration database. Rclone config
+bytes, permissions and protection remain as selected, including read-only files.
+
+Children that need no approved WebDAV command get an explicit empty rclone
+backend override, which takes precedence over the file. Authorized children
+use the normal rclone option from the verified configuration. Their launch uses
+the existing source rechecks and shared-file semantics. Active mount diagnostics
+recheck the source before asking rclone to open the backend for capability data.
+
 ### Explicit SSH host trust (2026-11-08)
 
 The Remotes menu and an SSH trust failure's result dialog expose native host-key

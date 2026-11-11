@@ -135,6 +135,17 @@ Verbindung. Testen Sie die Verbindung anschließend erneut.
 Die Dateien am Speicherort bleiben erhalten. Wenn andere Verbindungen oder
 Profile den Eintrag verwenden, lösen Sie zuerst deren Verweise auf.
 
+### Einen WebDAV-Tokenbefehl erlauben
+
+Wenn Ihre WebDAV-Verbindung `bearer_token_command` verwendet, wählen Sie für
+diese Verbindung **Verbindung > WebDAV-Tokenbefehl prüfen**. Prüfen Sie den lokalen
+Befehl und sein Arbeitsverzeichnis. Wählen Sie **Diesen Befehl erlauben**, wenn Sie
+ihm die Ausführung unter Ihrem Windows-Konto erlauben möchten. btClone merkt sich
+die Freigabe für spätere Tests, Einbindungen und Übertragungen, auch bei
+automatischen Starts. Prüfen Sie einen geänderten Befehl erneut. Im selben Menü
+können Sie die Freigabe widerrufen. Bei einem Alias wählen Sie die zugrunde
+liegende WebDAV-Verbindung.
+
 ### Dateien mit Crypt verschlüsseln
 
 Wählen Sie beim Hinzufügen den Typ **Crypt**, wenn rclone die über diese

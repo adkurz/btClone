@@ -18,6 +18,7 @@ from btclone.application.mount_identity import (
 from btclone.application.mount_supervision import MountSupervisor
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
+from btclone.application.webdav_command import require_command_trust
 from btclone.domain.configuration import ConfigBinding, ConfigState, ConfigView
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError, State
@@ -60,6 +61,7 @@ class _MountStart:
     lineage: tuple[str, ...]
     previous: tuple[str, str] | None
     remote: Remote
+    allow_webdav_command: bool = False
 
 
 class MountService:
@@ -278,24 +280,48 @@ class MountService:
         registry = self.remotes.registry(binding)
         providers = {p.name: p for p in registry}
         lineage = RemoteGraph.build(definitions, registry).lineage(remote.name)
+        allow_webdav_command = False
         for name in lineage:
             secure_options(providers[definitions[name]["type"]], definitions[name])
+            allow_webdav_command |= require_command_trust(
+                self.remotes, binding, remotes, name, definitions[name]
+            )
         if previous is not None:
             require_recovery(self.store, identity, Path(previous[1]))
         # Feature discovery is remote-specific, never a provider-name allowlist.
         if profile.vfs.poll_s:
-            with self.remotes.controller(binding).running() as rc:
-                features = rc.call(
-                    "operations/fsinfo", {"fs": remote.name + ":" + profile.subpath}
-                ).get("Features")
-            if (
-                not isinstance(features, dict)
-                or cast(dict[str, Any], features).get("ChangeNotify") is not True
-            ):
-                raise OperationError(Issue.REMOTE_UNSUPPORTED)
+            self._require_change_notify(
+                binding, remote.name + ":" + profile.subpath, allow_webdav_command
+            )
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        return _MountStart(profile, binding, definitions, lineage, previous, remote)
+        return _MountStart(
+            profile,
+            binding,
+            definitions,
+            lineage,
+            previous,
+            remote,
+            allow_webdav_command,
+        )
+
+    def _require_change_notify(
+        self, binding: ConfigBinding, remote: str, allow_webdav_command: bool
+    ) -> None:
+        controller = self.remotes.controller(binding)
+        controller.allow_webdav_command = allow_webdav_command
+        with controller.running() as rc:
+            if (
+                allow_webdav_command
+                and observe(Path(binding.path)) != binding.observation
+            ):
+                raise OperationError(Issue.CONFIG_CONFLICT)
+            features = rc.call("operations/fsinfo", {"fs": remote}).get("Features")
+        if (
+            not isinstance(features, dict)
+            or cast(dict[str, Any], features).get("ChangeNotify") is not True
+        ):
+            raise OperationError(Issue.REMOTE_UNSUPPORTED)
 
     def _start(
         self, identity: str, *, reset_cancel: bool, recover: bool
@@ -351,6 +377,7 @@ class MountService:
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
             )
+            process.allow_webdav_command = prepared.allow_webdav_command
             process.live_configuration = LiveConfiguration.capture(
                 binding, prepared.definitions, prepared.lineage
             )

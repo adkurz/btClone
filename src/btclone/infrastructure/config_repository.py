@@ -1,4 +1,4 @@
-"""Independent nonsecret binding, backup and recovery journal; schema v2."""
+"""Independent nonsecret binding, backup and recovery journal; schema v3."""
 
 import json
 import sqlite3
@@ -22,6 +22,10 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_retention import prune_backups, prune_history
+from btclone.infrastructure.config_schema import (
+    CONFIG_DATABASE_ID,
+    CONFIG_DATABASE_VERSIONS,
+)
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -68,7 +72,8 @@ def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
         if (
             destination.execute("PRAGMA quick_check").fetchone()[0] != "ok"
             or destination.execute("PRAGMA user_version").fetchone()[0] != 1
-            or destination.execute("PRAGMA application_id").fetchone()[0] != 1380142387
+            or destination.execute("PRAGMA application_id").fetchone()[0]
+            != CONFIG_DATABASE_ID
         ):
             raise OperationError(Issue.STATE_STORAGE)
     finally:
@@ -129,9 +134,11 @@ class ConfigRepository:
                 connection.execute(
                     "CREATE TABLE history (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
-                connection.execute("PRAGMA application_id=1380142387")
+                connection.execute(f"PRAGMA application_id={CONFIG_DATABASE_ID}")
                 connection.execute("PRAGMA user_version=1")
-            elif version not in {1, 2} or app_id != 1380142387:
+            elif (
+                version not in CONFIG_DATABASE_VERSIONS or app_id != CONFIG_DATABASE_ID
+            ):
                 raise OperationError(Issue.STATE_STORAGE)
             if version < 2:
                 # Additive, transactional migration preserves all v1 records.
@@ -142,6 +149,15 @@ class ConfigRepository:
                     "CREATE TABLE remotes (config_id TEXT NOT NULL, remote_id TEXT NOT NULL, name TEXT NOT NULL, backend TEXT NOT NULL, PRIMARY KEY(config_id,remote_id), UNIQUE(config_id,name))"
                 )
                 connection.execute("PRAGMA user_version=2")
+            if version < 3:
+                if version == 2:
+                    connection.execute("BEGIN IMMEDIATE")
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS webdav_command_trust ("
+                    "config_id TEXT NOT NULL, remote_id TEXT NOT NULL, digest TEXT NOT NULL, "
+                    "PRIMARY KEY(config_id,remote_id))"
+                )
+                connection.execute("PRAGMA user_version=3")
             if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
 

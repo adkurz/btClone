@@ -89,8 +89,9 @@ See [ADR 0001](adr/0001-native-runtime.md) and [TESTING.md](TESTING.md).
   exact source. `config_transactions.py` coordinates public mutations, backup,
   export, restore and recovery; `config_commit.py` owns prepare/validate/commit.
   `config_serialization.py` holds the identity lease for complete operations.
-- `config_repository.py` owns call-local SQLite connections and schema v2 (an additive v1 migration) for
-  active/inactive identities, generation references, backups and recovery intent.
+- `config_repository.py` owns call-local SQLite connections and additive migrations
+  through schema v3 for active/inactive identities, generation references, backups,
+  recovery intent and WebDAV command approval digests.
   Preferences and dependency journals keep their independent schemas. No backend
   options or password values are persisted in manager metadata.
 - `config_locator.py` invokes the selected real binary. `config_environment.py`

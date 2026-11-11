@@ -2,10 +2,12 @@
 
 from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.vfs_diagnostics import VfsDiagnostics, count, queue_entries
+from btclone.infrastructure.config_files import observe
 
 if TYPE_CHECKING:
     from btclone.application.mounts import MountService
@@ -49,6 +51,13 @@ def diagnostics(service: MountService, identity: str) -> VfsDiagnostics:
                     else None,
                 )
         if "operations/fsinfo" in routes:
+            if process.allow_webdav_command and (
+                process.live_configuration is None
+                or observe(Path(process.context.binding.path))
+                != process.live_configuration.binding.observation
+            ):
+                # This RC route can open a backend anew after a config reload.
+                raise OperationError(Issue.CONFIG_CONFLICT)
             raw: Any = process.call("operations/fsinfo", {"fs": process.remote}).get(
                 "Features"
             )

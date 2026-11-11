@@ -114,7 +114,7 @@ def test_capture_cannot_approve_a_changed_snapshot(approved, monkeypatch, fault)
     authority, schedule, binding, _, evidence = approved
     monkeypatch.setattr(
         "btclone.application.schedule_authority.prepare",
-        lambda *args: SimpleNamespace(
+        lambda *args, **kwargs: SimpleNamespace(
             context=SimpleNamespace(
                 binding=replace(binding, cwd="C:/different")
                 if fault == "binding"

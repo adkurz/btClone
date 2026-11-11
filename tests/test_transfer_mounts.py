@@ -93,7 +93,9 @@ def test_mount_consent_is_required_per_execution_and_rechecks_live_state(
     service = TransferService(config)
     p = profile()
     prepared = SimpleNamespace(context=object())
-    monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
+    monkeypatch.setattr(
+        "btclone.application.transfers.prepare", lambda *a, **kw: prepared
+    )
     monkeypatch.setattr("btclone.application.transfers.revalidate", lambda *a: prepared)
     launch = MagicMock(return_value=run(profile=p, preview=False))
     monkeypatch.setattr(service, "_launch", launch)

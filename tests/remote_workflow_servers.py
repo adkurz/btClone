@@ -28,7 +28,13 @@ def server(handler):
 
 
 @contextlib.contextmanager
-def writable_webdav(root: Path, *, response_status=None):
+def writable_webdav(root: Path, *, response_status=None, bearer_token=None):
+    auth = (
+        f"Bearer {bearer_token}"
+        if bearer_token is not None
+        else "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
+    )
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -46,7 +52,6 @@ def writable_webdav(root: Path, *, response_status=None):
             if response_status is not None and (status := response_status()):
                 self.reply(status)
                 return None
-            auth = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
             if self.headers.get("Authorization") != auth:
                 self.reply(401, headers={"WWW-Authenticate": 'Basic realm="test"'})
                 return None
@@ -107,7 +112,10 @@ def writable_webdav(root: Path, *, response_status=None):
             self.reply(207, body, {"Content-Type": "application/xml"})
 
     with server(Handler) as url:
-        yield {"url": url + "/", "vendor": "other", "user": USER, "pass": PASSWORD}
+        fields = {"url": url + "/", "vendor": "other"}
+        if bearer_token is None:
+            fields.update(user=USER, **{"pass": PASSWORD})
+        yield fields
 
 
 @contextlib.contextmanager
