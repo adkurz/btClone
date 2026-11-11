@@ -22,6 +22,7 @@ from btclone.domain.configuration import LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile, WriteStatus
+from btclone.domain.vfs_diagnostics import count
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -34,42 +35,26 @@ from btclone.infrastructure.process_tree import ProcessTree
 
 
 def write_status(
-    stats: dict[str, Any], queue: dict[str, Any], core: dict[str, Any], cached: bool
+    stats: dict[str, Any], core: dict[str, Any], cached: bool
 ) -> WriteStatus:
-    """Missing/malformed counters remain unknown, never an invented empty queue."""
-    raw_disk = stats.get("diskCache", {})
-    disk = cast(dict[str, Any], raw_disk) if isinstance(raw_disk, dict) else {}
-    values: list[Any] = (
-        [
-            disk.get(key)
-            for key in ("uploadsQueued", "uploadsInProgress", "erroredFiles")
-        ]
-        if cached
-        else [None] * 3
-    )
-    if not cached:
-        values = [0, 0, 0]
+    """Read aggregate counters independently of the per-file VFS queue."""
+    if cached:
+        raw_disk = stats.get("diskCache")
+        if not isinstance(raw_disk, dict):
+            return WriteStatus()
+        disk = cast(dict[str, Any], raw_disk)
+        queued = count(disk.get("uploadsQueued"))
+        uploading = count(disk.get("uploadsInProgress"))
+        failed = count(disk.get("erroredFiles"))
+        if queued is None or uploading is None or failed is None:
+            return WriteStatus()
+    else:
+        queued = uploading = failed = 0
+    errors = count(core.get("errors"))
     transfers = core.get("transferring", [])
-    if not isinstance(transfers, list) or len(transfers) > 4096:
+    if errors is None or not isinstance(transfers, list):
         return WriteStatus()
-    items = queue.get("queue")
-    if (
-        not isinstance(items, list)
-        or len(items) > 4096
-        or any(type(v) is not int or v < 0 for v in values)
-    ):
-        return WriteStatus()
-    if len(items) != values[0] + values[1]:
-        return WriteStatus()
-    if type(core.get("errors")) is not int or core["errors"] < 0:
-        return WriteStatus()
-    return WriteStatus(
-        values[0],
-        values[1],
-        max(values[2], core["errors"]),
-        len(transfers),
-        False if not cached else None,
-    )
+    return WriteStatus(queued, uploading, max(failed, errors), len(transfers))
 
 
 class MountProcess:

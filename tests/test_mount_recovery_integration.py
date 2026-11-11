@@ -18,7 +18,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
 from btclone.infrastructure.credentials import backend as credential_backend
 from btclone.infrastructure.mount_cache import cache_open_files
@@ -53,6 +53,47 @@ def idle(service, identity):
             return result
         time.sleep(0.1)
     pytest.fail(f"fixture did not drain: {result}")
+
+
+@pytest.mark.integration
+def test_large_vfs_upload_queue_keeps_status_and_blocks_unmount(configs, monkeypatch):
+    _, service, profile, backend = fixture(
+        configs,
+        monkeypatch,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        delay=600,
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        mounted = Path(process.target + "\\")
+        queued = 4097
+        # Long names also put the real per-file RC response over the byte budget.
+        for index in range(queued):
+            (mounted / ("x" * 200 + f"-{index:04d}.bin")).write_bytes(b"pending")
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            observed = service.inspect(identity)
+            if observed.writes.queued == queued:
+                break
+            time.sleep(0.1)
+        assert observed.ready and observed.state == MountState.MOUNTED
+        assert observed.writes.queued == queued
+        with pytest.raises(OperationError) as error:
+            process.call("vfs/queue")
+        assert error.value.issue == Issue.OUTPUT_LIMIT
+
+        blocked = service.stop(identity, writers_closed=True)
+        assert (
+            blocked.state == MountState.BLOCKED and blocked.issue == Issue.MOUNT_WRITES
+        )
+        assert blocked.writes.queued == queued and process.alive()
+        assert not any(backend.iterdir())
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
 
 
 @pytest.mark.integration

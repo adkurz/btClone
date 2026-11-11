@@ -95,7 +95,18 @@ def test_handle_release_clears_stop_block_on_next_inspection(configs):
     assert "Cache" not in write_text(recovered, lambda text: text)
 
 
-@pytest.mark.parametrize("late_state", ["queued", "unknown", "rc_failure", "active"])
+@pytest.mark.parametrize(
+    "late_state",
+    [
+        "queued",
+        "unknown",
+        "rc_failure",
+        "active",
+        "pending_queue",
+        "missing_queue",
+        "oversized_queue",
+    ],
+)
 def test_counters_are_rechecked_after_a_clear_handle_probe(
     unit_configs, monkeypatch, late_state
 ):
@@ -124,10 +135,15 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
                         "erroredFiles": 0,
                     }
                 }
-            if late_state == "queued" and route == "vfs/queue":
-                return {"queue": [{}]}
             if late_state == "active" and route == "core/stats":
                 return {"errors": 0, "transferring": [{}]}
+            if route == "vfs/queue":
+                if late_state == "pending_queue":
+                    return {"queue": [{}]}
+                if late_state == "missing_queue":
+                    return {}
+                if late_state == "oversized_queue":
+                    raise OperationError(Issue.OUTPUT_LIMIT)
         return original(route, values)
 
     monkeypatch.setattr("btclone.application.mounts.cache_open_files", probe)
@@ -135,7 +151,9 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
     observation = service.stop(item.profile_id, writers_closed=True)
     assert observation.state == MountState.BLOCKED and not observation.writes.clear
     assert service.active()
-    assert "core/quit" not in [call.args[0] for call in process.call.call_args_list]
+    routes = [call.args[0] for call in process.call.call_args_list]
+    assert "core/quit" not in routes
+    assert ("vfs/queue" in routes) == late_state.endswith("_queue")
     process.dispose.assert_not_called()
     if late_state == "queued":
         assert observation.writes.queued == 1

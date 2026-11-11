@@ -126,9 +126,11 @@ counter and the private endpoint needed by the worker. Upstream filenames, token
 and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
 
 Normal stop requires explicit confirmation that applications/files are closed and
-current `vfs/stats`, `vfs/queue` and `core/stats` evidence. Missing, malformed,
-inconsistent, pending or failed counters block stop. Rclone does not expose an
-atomic external-writer freeze/open-writer count through these APIs; VFS `inUse`
+current `vfs/stats` and `core/stats` counters. The upload status uses the aggregate
+counts from rclone's write-back queue, so the size of its per-file RC response
+does not hide pending work. Missing, malformed, pending or failed counters block
+stop. Rclone exposes neither an atomic external-writer freeze nor an open-writer
+count through these APIs. VFS `inUse`
 is a VFS reference count, not a count of open files. The unelevated WinFsp experiment
 returned unsupported for `FSCTL_LOCK_VOLUME`; it is not used as a false guarantee.
 The confirmation makes the user's writer coordination explicit. Independent
@@ -157,8 +159,12 @@ waiting status automatically; the stop predicate still requires clear counters
 and a negative native handle probe. An apparently clear observation rereads RC
 counters after the native probe: releasing the last cache handle can enqueue an
 upload after the earlier counters were sampled. A newly queued/active, malformed
-or failed readback blocks stop. This closes stale-zero sampling during the probe;
-it does not claim an atomic freeze of future external writes. No arbitrary delay,
+or failed readback blocks stop. When the new counts are all zero on a cached
+mount, require an explicit empty `vfs/queue` response before allowing safe stop
+or metadata forgetting. A missing, unreadable or nonempty list blocks both.
+Detailed queue diagnostics retain the bounded per-file RC response.
+These checks detect uploads queued during the probe. External writers can still
+start afterward. No arbitrary delay,
 ignored handle or speculative release timeout is used.
 
 After the check, authenticated `core/quit` requests rclone's exit hooks. A bounded

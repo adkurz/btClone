@@ -20,19 +20,18 @@ from btclone.domain.mounts import (
     MountProfile,
     MountState,
     VfsSettings,
+    WriteStatus,
 )
 from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.mount_targets import folder_mounts_blocked
 
 
-def test_write_status_never_invents_known_empty_queue():
-    assert not write_status({}, {}, {}, True).clear
-    good = {
-        "diskCache": {"uploadsQueued": 0, "uploadsInProgress": 0, "erroredFiles": 0}
+def test_write_status_counts_large_backlogs_and_active_transfers():
+    stats = {
+        "diskCache": {"uploadsQueued": 5000, "uploadsInProgress": 2, "erroredFiles": 3}
     }
-    assert not write_status(good, {"queue": []}, {"errors": 0}, True).clear
-    assert not write_status(good, {"queue": [{}]}, {"errors": 0}, True).clear
-    assert not write_status(good, {"queue": []}, {"errors": 1}, True).clear
+    core = {"errors": 4, "transferring": [{}] * 4097}
+    assert write_status(stats, core, True) == WriteStatus(5000, 2, 4, 4097)
 
 
 @pytest.mark.integration

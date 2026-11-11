@@ -142,6 +142,9 @@ artifact-specific evidence.
   user action because safe RC counters cannot classify every network/auth fault.
 - Cache limits are soft; concurrent writers can exhaust free space. Unknown VFS
   queue state never establishes an empty queue or authorizes metadata forgetting.
+  Large upload backlogs remain visible in the aggregate counters. The detailed
+  per-file queue can be unavailable when the RC response exceeds the diagnostic
+  limits.
   Metadata forgetting does not delete cached contents or remote data.
 - Transfer history retains sanitized diagnostics within its output limits.
   Messages discarded at those limits are unavailable in history.

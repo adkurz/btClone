@@ -437,13 +437,14 @@ class MountService:
         if process.drain_issue != Issue.NONE:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
+            cached = process.profile.vfs.cache_mode != CacheMode.OFF
             writes = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
                     process.cache, entry_budget=cache_budget, cancel=cancel
                 )
-                if process.profile.vfs.cache_mode != CacheMode.OFF
+                if cached
                 else False,
             )
             if writes.clear:
@@ -451,6 +452,13 @@ class MountService:
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
                 writes = replace(self._write_counters(process), cache_open=False)
+                # Only a candidate for safe unmount needs the per-file queue.
+                if (
+                    cached
+                    and writes.clear
+                    and process.call("vfs/queue").get("queue") != []
+                ):
+                    writes = replace(writes, queued=None, uploading=None)
             try:
                 polling = process.call("vfs/poll-interval").get("supported")
                 self.polling[identity] = polling if type(polling) is bool else None
@@ -481,12 +489,7 @@ class MountService:
             self.store.verify_cache_paths(
                 process.profile.profile_id, cache_paths(stats, process.cache)
             )
-        return write_status(
-            stats,
-            process.call("vfs/queue") if cached else {"queue": []},
-            process.call("core/stats"),
-            cached,
-        )
+        return write_status(stats, process.call("core/stats"), cached)
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())

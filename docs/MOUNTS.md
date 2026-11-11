@@ -103,8 +103,10 @@ support; unsupported or unknown support is refused. Use directory-cache duration
 and **Refresh root directory** when polling is unavailable. This refresh is shallow.
 VFS caching does not provide an offline synchronization engine.
 
-The list and Details show measured state, queue status, observation time and safe
-diagnostic codes. `Mounted` requires filesystem identity and an owned live process.
+The list and Details show measured state, aggregate upload counters, observation
+time and safe diagnostic codes. The counters remain available when a large
+backlog exceeds the response limit for the per-file queue in VFS diagnostics.
+`Mounted` requires filesystem identity and an owned live process.
 An unknown queue is not empty. RC failure leaves the mount owned and degrades the
 status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
@@ -155,6 +157,8 @@ failure. Review the separate failed-upload counter and Details. Do not force-sto
 or delete a cache merely to dismiss a temporary waiting status.
 After an apparently clear native probe, btClone rereads the upload counters so
 an upload enqueued during handle release cannot be hidden by earlier zero counts.
+For cached mounts, an explicitly empty queue must confirm the new zero counts
+before btClone allows safe unmount or metadata forgetting.
 
 **Force stop** terminates the owned mount process and can lose open or unuploaded
 writes. It preserves all cache files and marks the launch uncertain. The profile

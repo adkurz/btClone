@@ -23,6 +23,7 @@ from btclone.domain.mounts import (
     MountProfile,
     MountState,
     VfsSettings,
+    WriteStatus,
 )
 from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.mount_store import MountStore, decode
@@ -309,18 +310,28 @@ def test_network_readiness_needs_exact_unc_mapping(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "stats,queue,core,cached",
+    "stats,core,cached",
     [
-        ({"diskCache": []}, {"queue": []}, {"errors": 0}, True),
-        ({}, {"queue": []}, {"transferring": "wrong", "errors": 0}, False),
-        ({}, {"queue": []}, {"transferring": [None] * 4097, "errors": 0}, False),
-        ({}, {"queue": [None] * 4097}, {"errors": 0}, False),
-        ({}, {"queue": []}, {}, False),
-        ({}, {"queue": []}, {"errors": -1}, False),
+        ({"diskCache": []}, {"errors": 0}, True),
+        ({"diskCache": {"uploadsQueued": 0}}, {"errors": 0}, True),
+        (
+            {
+                "diskCache": {
+                    "uploadsQueued": False,
+                    "uploadsInProgress": 0,
+                    "erroredFiles": 0,
+                }
+            },
+            {"errors": 0},
+            True,
+        ),
+        ({}, {"transferring": "wrong", "errors": 0}, False),
+        ({}, {}, False),
+        ({}, {"errors": -1}, False),
     ],
 )
-def test_unknown_or_oversized_write_status_blocks_stop(stats, queue, core, cached):
-    assert not write_status(stats, queue, core, cached).clear
+def test_malformed_write_counters_are_unknown(stats, core, cached):
+    assert write_status(stats, core, cached) == WriteStatus()
 
 
 def mount_service(configs):

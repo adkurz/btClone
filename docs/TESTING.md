@@ -192,6 +192,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Mount problem actions and reviewed resume | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_live_retry.py`, `test_mount_recovery_native.py`, `test_mount_workload_native.py` |
 | Blocked unmount and emergency profile removal | `test_mount_actions_native.py`, `test_mount_boundaries.py`, `test_mounts.py::test_independent_mounts_pending_stop_and_force_recovery` |
 | Large cache unmount and resume, open handles and cancellation | `test_mount_process.py`, `test_mount_status.py`, `test_mount_menu_native.py`, `test_mount_recovery_integration.py::test_large_cache_supports_safe_unmount_and_reviewed_resume` |
+| Large VFS upload backlog and empty-queue confirmation | `test_mount_status.py`, `test_mount_recovery_integration.py::test_large_vfs_upload_queue_keeps_status_and_blocks_unmount` |
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py` |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
 | Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
