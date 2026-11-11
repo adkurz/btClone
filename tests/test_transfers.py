@@ -460,6 +460,7 @@ def test_process_running_and_start_failure_ownership(monkeypatch):
     monkeypatch.setattr(transfer_process, "verified_executable", executable)
     monkeypatch.setattr(transfer_process, "config_arguments", lambda *a, **k: ())
     monkeypatch.setattr(transfer_process, "observe", lambda path: "observed")
+    monkeypatch.setattr(transfer_process, "operation_environment", lambda c: {})
     monkeypatch.setattr(transfer_process, "PreviewCatalog", MagicMock())
     monkeypatch.setattr(transfer_process.subprocess, "Popen", lambda *a, **k: child)
     monkeypatch.setattr(
@@ -506,12 +507,8 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         service.profile("missing")
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute("missing", confirmed=True)
-    prepared = SimpleNamespace(
-        context=SimpleNamespace(), local_roots=(), allow_webdav_command=False
-    )
-    monkeypatch.setattr(
-        "btclone.application.transfers.prepare", lambda *a, **kw: prepared
-    )
+    prepared = SimpleNamespace(context=SimpleNamespace(), local_roots=())
+    monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
     monkeypatch.setattr("btclone.application.transfers.revalidate", lambda *a: prepared)
     p = profile()
     service.save(p)

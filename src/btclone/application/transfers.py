@@ -155,7 +155,7 @@ class TransferService:
 
     def save(self, profile: TransferProfile) -> None:
         self.idle()
-        prepare(self.remotes, profile, check_command_trust=False)
+        prepare(self.remotes, profile)
         self.store.save(profile)
         self.review = None
 
@@ -268,7 +268,6 @@ class TransferService:
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(prepared.context, run, prepared.local_roots)
-        process.allow_webdav_command = prepared.allow_webdav_command
         if profile.kind == TransferKind.BISYNC:
             process.bisync_roots = prepared.bisync_roots
         self.process = process

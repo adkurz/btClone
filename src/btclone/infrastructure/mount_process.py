@@ -27,7 +27,7 @@ from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
 )
-from btclone.infrastructure.config_files import digest, observe, write_private
+from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.mount_targets import MountVolume, ready
 from btclone.infrastructure.owned_files import dispose_leaf
@@ -94,7 +94,6 @@ class MountProcess:
         self.drainer: threading.Thread | None = None
         self.rc_verified = False
         self.live_configuration: LiveConfiguration | None = None
-        self.allow_webdav_command = False
 
     def start(self, cancel: threading.Event) -> None:
         hashed = base64.b64encode(
@@ -138,12 +137,6 @@ class MountProcess:
                 "--vfs-handle-caching",
                 "0s",
             ]
-            binding = self.context.binding
-            if (
-                self.allow_webdav_command
-                and observe(Path(binding.path)) != binding.observation
-            ):
-                raise OperationError(Issue.CONFIG_CONFLICT)
             self.process = subprocess.Popen(  # noqa: S603 -- validated executable and typed options
                 arguments,
                 stdin=subprocess.DEVNULL,
@@ -151,10 +144,7 @@ class MountProcess:
                 stderr=subprocess.PIPE,
                 shell=False,
                 cwd=self.context.binding.cwd,
-                env=operation_environment(
-                    self.context.binding.location_context,
-                    allow_webdav_command=self.allow_webdav_command,
-                ),
+                env=operation_environment(self.context.binding.location_context),
                 creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
             )
             try:

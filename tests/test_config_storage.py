@@ -238,7 +238,6 @@ def test_capacity_failure_during_v1_migration_preserves_schema_and_backup(
 ):
     repository, binding, _ = storage
     with repository.connect() as connection:
-        connection.execute("DROP TABLE webdav_command_trust")
         connection.execute("DROP TABLE remotes")
         connection.execute("PRAGMA user_version=1")
     with closing(sqlite3.connect(repository.path)) as connection:

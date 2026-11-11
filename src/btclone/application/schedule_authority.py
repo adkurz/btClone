@@ -23,9 +23,7 @@ class ScheduleAuthority:
 
     def capture(self, schedule: Schedule, binding: ConfigBinding) -> LiveConfiguration:
         """Read chains at Save or an exact-revision session bootstrap."""
-        prepared = prepare(
-            self.transfers.remotes, schedule.profile, check_command_trust=False
-        )
+        prepared = prepare(self.transfers.remotes, schedule.profile)
         if prepared.context.binding != binding or prepared.configuration is None:
             raise OperationError(Issue.CONFIG_CONFLICT)
         return prepared.configuration

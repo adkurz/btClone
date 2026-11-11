@@ -8,7 +8,6 @@ from uuid import uuid4
 from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
-from btclone.application.webdav_command import require_command_trust
 from btclone.domain.config_work import WorkKind
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
@@ -33,18 +32,14 @@ def test_connection(
     A test can refresh backend tokens in its disposable candidate, never overwrite
     the shared live configuration. Raw entries/errors are discarded in memory.
     """
-    binding, definitions, remotes = service.snapshot()
+    binding, definitions, _ = service.snapshot()
     service.selected(remote, binding)
     # Even an unsupported wrapper can cause rclone to contact other backends.
     # Establish the entire selected path before creating any listing controller.
     registry = service.registry(binding)
     providers = {provider.name: provider for provider in registry}
-    allow_webdav_command = False
     for name in RemoteGraph.build(definitions, registry).lineage(remote.name):
         secure_options(providers[definitions[name]["type"]], definitions[name])
-        allow_webdav_command |= require_command_trust(
-            service, binding, remotes, name, definitions[name]
-        )
     if len(path) > 32768 or any(ord(c) < 32 for c in path):
         raise OperationError(Issue.REMOTE_INPUT)
     if any(
@@ -63,9 +58,7 @@ def test_connection(
     try:
         register(service.repository.directory, candidate, WorkKind.TEST, contents=data)
         context = replace(binding, path=str(candidate), observation=observe(candidate))
-        controller = service.controller(context)
-        controller.allow_webdav_command = allow_webdav_command
-        with controller.running() as rc:
+        with service.controller(context).running() as rc:
             result = rc.call(
                 "operations/list",
                 {

@@ -97,7 +97,6 @@ class MainFrame(wx.Frame):
             "remote_edit": _("&Edit...\tCtrl+E"),
             "remote_test": _("&Test..."),
             "remote_trust": _("Trust SSH &host key..."),
-            "remote_webdav_command": _("Review WebDAV token &command..."),
             "remote_authorize": _("Authori&ze again..."),
             "remote_dependencies": _("Dependent re&motes..."),
             "remote_duplicate": _("D&uplicate..."),

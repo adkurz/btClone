@@ -35,7 +35,7 @@ def scheduler(workspace, schedule, monkeypatch):
     binding = transfers.configurations.verified_active.return_value
     transfers.configurations.definitions.return_value = {}
 
-    def prepared(*args, **kwargs):
+    def prepared(*args):
         return SimpleNamespace(
             context=SimpleNamespace(binding=binding),
             configuration=LiveConfiguration.capture(binding, {}, ()),

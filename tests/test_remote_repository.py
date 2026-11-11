@@ -23,7 +23,6 @@ def test_real_v1_migration_preserves_bindings_backups_and_new_ids(configs):
     before = service.repository.active()
     backup = transactions.backup()
     with service.repository.connect() as connection:
-        connection.execute("DROP TABLE webdav_command_trust")
         connection.execute("DROP TABLE remotes")
         connection.execute("PRAGMA user_version=1")
     migrated = ConfigRepository(service.repository.directory)
@@ -39,7 +38,7 @@ def test_real_v1_migration_preserves_bindings_backups_and_new_ids(configs):
     finally:
         recovery.close()
     with migrated.connect() as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
     remotes = RemoteService(service)
     first = remotes.begin("first", "local", {}).remotes[0]
     remotes.basic("delete", first)
@@ -62,7 +61,6 @@ def test_real_v1_migration_preserves_bindings_backups_and_new_ids(configs):
 def test_invalid_identity_sets_rejected_before_deleting_prior(damage):
     connection = sqlite3.connect(":memory:")
     connection.execute("CREATE TABLE remotes(config_id,remote_id,name,backend)")
-    connection.execute("CREATE TABLE webdav_command_trust(config_id,remote_id,digest)")
     config, identity = str(uuid4()), str(uuid4())
     original = ((identity, "original", "local"),)
     write_identities(connection, config, original)

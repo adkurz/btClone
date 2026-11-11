@@ -233,6 +233,18 @@ def test_diagnostics_keep_large_unicode_runs_readable(workspace):
     assert TransferStore(workspace).history() == (original,)
 
 
+def test_history_reads_retired_webdav_approval_issue(workspace):
+    store = TransferStore(workspace)
+    original = run(state=TransferState.FAILED, issue=Issue.REMOTE_UNSUPPORTED)
+    row = asdict(original)
+    row["issue"] = "webdav_command_trust"
+    with store.connect() as db:
+        db.execute(
+            "INSERT INTO history VALUES (?, ?)", (original.run_id, json.dumps(row))
+        )
+    assert store.history() == (replace(original, issue=Issue.WEBDAV_COMMAND_TRUST),)
+
+
 @pytest.mark.parametrize("version", [1, 2])
 def test_upgrade_removes_legacy_text_from_all_rows_before_read_or_backup(
     workspace, version

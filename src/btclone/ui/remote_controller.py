@@ -19,7 +19,6 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.remote_text import connection_status, connection_text
 from btclone.ui.remote_trust import RemoteTrust
 from btclone.ui.remote_workflows import RemoteWorkflows
-from btclone.ui.webdav_command import WebdavCommandActions
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -35,7 +34,6 @@ class RemoteController:
         )
         self.workflows = RemoteWorkflows(self)
         self.trust = RemoteTrust(self)
-        self.webdav_command = WebdavCommandActions(self)
         self.ready = False
         self.writable = False
         self.config_id = ""
@@ -51,7 +49,6 @@ class RemoteController:
             "remote_details": self.workflows.details,
             "remote_test": self.test,
             "remote_trust": self.trust.review,
-            "remote_webdav_command": self.webdav_command.review,
             "remote_duplicate": lambda event: self.workflows.basic("duplicate"),
             "remote_rename": lambda event: self.workflows.basic("rename"),
             "remote_delete": lambda event: self.workflows.basic("delete"),
@@ -83,10 +80,6 @@ class RemoteController:
             selected = self.view.selected()
             if selected is None or selected.backend not in SINGLE_TARGET | {"sftp"}:
                 return False
-        if action == "remote_webdav_command":
-            selected = self.view.selected()
-            if selected is None or selected.backend != "webdav":
-                return False
         return (
             self.ready
             and not self.owner.busy
@@ -97,7 +90,6 @@ class RemoteController:
                 in {
                     "remote_details",
                     "remote_test",
-                    "remote_webdav_command",
                     "remote_refresh",
                     "remote_dependencies",
                 }
@@ -283,10 +275,6 @@ class RemoteController:
                     continue
                 if key == "remote_trust" and (
                     selected is None or selected.backend != "sftp"
-                ):
-                    continue
-                if key == "remote_webdav_command" and (
-                    selected is None or selected.backend != "webdav"
                 ):
                     continue
                 item = menu.Append(wx.ID_ANY, caption)

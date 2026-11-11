@@ -67,8 +67,6 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             return _(
                 "Unmount safely before changing remote settings. On the Remotes tab select this profile's remote, then use Remote > Edit, Test or Authorize again as appropriate. Review dependent remotes too. If change polling is unsupported, edit the inactive mount profile and set its polling interval to zero. Retry only after reviewing the current configuration."
             )
-        case Issue.WEBDAV_COMMAND_TRUST:
-            return issue_text(o.issue, _)
         case Issue.NONE:
             return _("No specific error was reported. Press F5 to refresh the status.")
         case _:

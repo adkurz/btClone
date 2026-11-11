@@ -107,7 +107,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."
         ),
         Issue.WEBDAV_COMMAND_TRUST: _(
-            "A WebDAV remote uses a local token command that has not been approved. Select the underlying WebDAV remote and choose Remote > Review WebDAV token command. Then retry the operation."
+            "An earlier version blocked the WebDAV token command. Retry the operation with the current configuration."
         ),
         Issue.REMOTE_SETUP: _(
             "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."

@@ -49,7 +49,6 @@ class ConfigController:
         self.password = secrets.token_urlsafe(32)
         self._client: httpx.Client | None = None
         self._started = False
-        self.allow_webdav_command = False
 
     @contextmanager
     def running(self) -> Generator[ConfigController]:
@@ -96,10 +95,7 @@ class ConfigController:
                     stderr=subprocess.PIPE,
                     shell=False,
                     cwd=self.context.binding.cwd,
-                    env=operation_environment(
-                        self.context.binding.location_context,
-                        allow_webdav_command=self.allow_webdav_command,
-                    ),
+                    env=operation_environment(self.context.binding.location_context),
                     creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
                 )
                 self.tree = ProcessTree(self.process.pid)

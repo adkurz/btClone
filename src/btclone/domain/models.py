@@ -91,7 +91,7 @@ class Issue(StrEnum):
     ARCHIVE = "archive"
     SIGNATURE = "signature"
     TRUST_UNAVAILABLE = "trust_unavailable"
-    WEBDAV_COMMAND_TRUST = "webdav_command_trust"
+    WEBDAV_COMMAND_TRUST = "webdav_command_trust"  # Historical persisted issue.
     DESTINATION = "destination"
     ALREADY_INSTALLED = "already_installed"
     ELEVATION = "elevation"

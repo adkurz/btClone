@@ -257,7 +257,6 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         destination="destination",
         backup="",
         local_roots=(),
-        allow_webdav_command=False,
     )
     with pytest.raises(
         OperationError, match=Issue.STATE_STORAGE if storage_failure else Issue.CLEANUP

@@ -63,21 +63,5 @@ Configuration UUID/revision checks, same-mode backup, private draft validation,
 external-change rejection and recoverable publication remain required.
 Back/Cancel never publishes the draft or skips candidate cleanup.
 
-## WebDAV token commands
-
-WebDAV supports rclone's `bearer_token_command` option. It runs a local
-program with your Windows account. You can save the option in the connection
-assistant or use an existing rclone configuration with it. Before first use,
-select the WebDAV remote and choose **Remote > Review WebDAV token command**.
-Review the exact command and its working directory, then choose **Allow this
-command** if you trust it. For an alias or other wrapper, review the underlying
-WebDAV remote. This also works with a read-only rclone configuration.
-
-btClone saves the approval for this remote, command and configuration location.
-It applies to connection tests, mounts, previews and transfers, including
-automatic starts. A changed command needs approval before it can run. The same
-menu action lets you revoke approval for future starts. WebDAV with a stored
-token, password or other authentication works without this review.
-
 For architecture boundaries see [dynamic remotes](adr/0004-dynamic-remotes.md)
 and [Crypt/OAuth](adr/0005-crypt-oauth-and-dependencies.md).

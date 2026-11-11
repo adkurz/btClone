@@ -68,10 +68,6 @@ SQLite bytes for synthetic credentials and provider response bodies. The history
 upgrade tests exercise both old schema versions and check that the v1 index
 backup contains no legacy diagnostic text.
 
-`tests/test_webdav_command.py` uses a disposable token script and a loopback
-WebDAV server to check command blocking, approval, use after reopening and
-revocation across the configuration source/protection combinations.
-
 The check suite stops after the first failure. `--keep-going` gathers diagnostic
 failures without accepting the run. The default is six bounded workers for
 explicitly reviewed independent integration functions; native and shared-resource

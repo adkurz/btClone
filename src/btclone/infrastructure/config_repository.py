@@ -1,4 +1,4 @@
-"""Independent nonsecret binding, backup and recovery journal; schema v3."""
+"""Independent nonsecret binding, backup and recovery journal."""
 
 import json
 import sqlite3
@@ -149,15 +149,6 @@ class ConfigRepository:
                     "CREATE TABLE remotes (config_id TEXT NOT NULL, remote_id TEXT NOT NULL, name TEXT NOT NULL, backend TEXT NOT NULL, PRIMARY KEY(config_id,remote_id), UNIQUE(config_id,name))"
                 )
                 connection.execute("PRAGMA user_version=2")
-            if version < 3:
-                if version == 2:
-                    connection.execute("BEGIN IMMEDIATE")
-                connection.execute(
-                    "CREATE TABLE IF NOT EXISTS webdav_command_trust ("
-                    "config_id TEXT NOT NULL, remote_id TEXT NOT NULL, digest TEXT NOT NULL, "
-                    "PRIMARY KEY(config_id,remote_id))"
-                )
-                connection.execute("PRAGMA user_version=3")
             if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-11 22:26+0100\n"
+"POT-Creation-Date: 2026-11-11 22:56+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1189,7 +1189,7 @@ msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:168
+#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:167
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr "Bereit"
@@ -1380,11 +1380,11 @@ msgstr "rclone.e&xe auswählen..."
 msgid "Search &again"
 msgstr "Erneut s&uchen"
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:106 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:105 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:213
+#: ui/dependencies_dialog.py:47 ui/frame.py:212
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1471,7 +1471,7 @@ msgstr "Übersicht"
 msgid "Activity"
 msgstr "Aktivitäten"
 
-#: ui/frame.py:40 ui/remote_controller.py:256
+#: ui/frame.py:40 ui/remote_controller.py:248
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1491,7 +1491,7 @@ msgstr "Übertragung &hinzufügen..."
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:105
+#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:104
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -1523,7 +1523,7 @@ msgstr "Laufdetai&ls..."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:76 ui/frame.py:144
+#: ui/frame.py:76 ui/frame.py:143
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1596,110 +1596,106 @@ msgid "Trust SSH &host key..."
 msgstr "SSH-&Hostschlüssel vertrauen..."
 
 #: ui/frame.py:100
-msgid "Review WebDAV token &command..."
-msgstr "WebDAV-Tokenbe&fehl prüfen..."
-
-#: ui/frame.py:101
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:102
+#: ui/frame.py:101
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:103
+#: ui/frame.py:102
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:104
+#: ui/frame.py:103
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:107
+#: ui/frame.py:106
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:112
+#: ui/frame.py:111
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:113
+#: ui/frame.py:112
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:114 ui/mount_actions.py:81
+#: ui/frame.py:113 ui/mount_actions.py:81
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:115 ui/mount_actions.py:79
+#: ui/frame.py:114 ui/mount_actions.py:79
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:116
+#: ui/frame.py:115
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:117
+#: ui/frame.py:116
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:118
+#: ui/frame.py:117
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:119 ui/frame.py:228
+#: ui/frame.py:118 ui/frame.py:227
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:124
+#: ui/frame.py:123
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:125
+#: ui/frame.py:124
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:129
+#: ui/frame.py:128
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:132
+#: ui/frame.py:131
 msgid "User &manual"
 msgstr "&Benutzerhandbuch"
 
-#: ui/frame.py:136
+#: ui/frame.py:135
 msgid "View &changelog"
 msgstr "Änderungs&protokoll anzeigen"
 
-#: ui/frame.py:142
+#: ui/frame.py:141
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:143 ui/mount_form.py:68
+#: ui/frame.py:142 ui/mount_form.py:68
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:145
+#: ui/frame.py:144
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:146
+#: ui/frame.py:145
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:147
+#: ui/frame.py:146
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:148
+#: ui/frame.py:147
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:179
+#: ui/frame.py:178
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:181
+#: ui/frame.py:180
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1707,11 +1703,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:184
+#: ui/frame.py:183
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:186
+#: ui/frame.py:185
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1719,19 +1715,19 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:208
+#: ui/frame.py:207
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:212
+#: ui/frame.py:211
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:216
+#: ui/frame.py:215
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:256
+#: ui/frame.py:255
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -2217,14 +2213,11 @@ msgstr ""
 
 #: ui/messages.py:110
 msgid ""
-"A WebDAV remote uses a local token command that has not been approved. "
-"Select the underlying WebDAV remote and choose Remote > Review WebDAV "
-"token command. Then retry the operation."
+"An earlier version blocked the WebDAV token command. Retry the operation "
+"with the current configuration."
 msgstr ""
-"Eine WebDAV-Verbindung verwendet einen lokalen Tokenbefehl, für den die "
-"Freigabe fehlt. Wählen Sie die zugrunde liegende WebDAV-Verbindung und "
-"dann Verbindung > WebDAV-Tokenbefehl prüfen. Wiederholen Sie anschließend"
-" den Vorgang."
+"Eine frühere Version hat den WebDAV-Tokenbefehl blockiert. Wiederholen "
+"Sie den Vorgang mit der aktuellen Konfiguration."
 
 #: ui/messages.py:113
 msgid ""
@@ -3379,13 +3372,13 @@ msgstr ""
 "Einbindungsprofil und setzen Sie dessen Abfrageintervall auf null. "
 "Versuchen Sie es erst nach Prüfung der aktuellen Konfiguration erneut."
 
-#: ui/mount_guidance.py:73
+#: ui/mount_guidance.py:71
 msgid "No specific error was reported. Press F5 to refresh the status."
 msgstr ""
 "Es wurde kein bestimmter Fehler gemeldet. Drücken Sie F5, um den Status "
 "zu aktualisieren."
 
-#: ui/mount_guidance.py:79
+#: ui/mount_guidance.py:77
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
 "Installations. Preserve retained caches. Stop active mounts safely before"
@@ -3398,7 +3391,7 @@ msgstr ""
 "Verbindungseinstellungen ändern. Wählen Sie Einhängen > Einhängen, um das"
 " gestoppte Profil zu starten oder fortzusetzen."
 
-#: ui/mount_guidance.py:89
+#: ui/mount_guidance.py:87
 msgid ""
 "Automatic configuration refresh could not safely resolve this change. "
 "Normal access token renewal is handled automatically when the "
@@ -3429,7 +3422,7 @@ msgstr ""
 "den Mount danach erneut ein. Statusprüfung und Neuladen übernehmen keine "
 "geänderten Einstellungen in einen laufenden Mount."
 
-#: ui/mount_guidance.py:93
+#: ui/mount_guidance.py:91
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
@@ -3444,7 +3437,7 @@ msgstr ""
 "Wenn das Profil gestoppt ist, wählen Sie Einhängen > Einhängen. "
 "Bestätigen Sie das Fortsetzen ausstehender Schreibvorgänge separat."
 
-#: ui/mount_guidance.py:97
+#: ui/mount_guidance.py:95
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -3460,7 +3453,7 @@ msgstr ""
 "zur Behebung eines Entsperrfehlers weder die Verschlüsselung noch die "
 "Backend-Schlüssel."
 
-#: ui/mount_guidance.py:101
+#: ui/mount_guidance.py:99
 msgid ""
 "Open Tools > Configuration and choose Check interrupted change next to "
 "the status. If the result cannot be verified, open Backups, select a "
@@ -3475,7 +3468,7 @@ msgstr ""
 "Einstellungsordner, Transaktionsdateien und Sicherungen auf. Hängen Sie "
 "aktive Mounts vor der Konfigurationsänderung sicher aus."
 
-#: ui/mount_guidance.py:105
+#: ui/mount_guidance.py:103
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -4192,7 +4185,7 @@ msgstr ""
 "Definitionen und Verwaltungsidentitäten werden gemeinsam gespeichert. "
 "Cloud-Dateien und Verschlüsselungsschlüssel bleiben erhalten. Fortfahren?"
 
-#: ui/remote_controller.py:129
+#: ui/remote_controller.py:121
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4203,7 +4196,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:137
+#: ui/remote_controller.py:129
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
@@ -4212,7 +4205,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:177
+#: ui/remote_controller.py:169
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -4221,15 +4214,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:179
+#: ui/remote_controller.py:171
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:189
+#: ui/remote_controller.py:181
 msgid "FTP transport"
 msgstr "FTP-Transport"
 
-#: ui/remote_controller.py:191
+#: ui/remote_controller.py:183
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
@@ -4239,11 +4232,11 @@ msgstr ""
 " TLS-Optionen eingerichtet sind. Mit dem ausdrücklich gewählten Transport"
 " dieser Verbindung fortfahren?"
 
-#: ui/remote_controller.py:207
+#: ui/remote_controller.py:199
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:208
+#: ui/remote_controller.py:200
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -4252,11 +4245,11 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:215
+#: ui/remote_controller.py:207
 msgid "Review SSH host key..."
 msgstr "SSH-Hostschlüssel prüfen..."
 
-#: ui/remote_controller.py:258
+#: ui/remote_controller.py:250
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -6136,57 +6129,6 @@ msgstr ""
 "erneut einliest? Ausstehende, fehlgeschlagene oder unbekannte "
 "Schreibvorgänge blockieren diese Aktion. Zwischengespeicherte "
 "Dateiinhalte und Upload-Daten bleiben erhalten."
-
-#: ui/webdav_command.py:35
-msgid "WebDAV token command"
-msgstr "WebDAV-Tokenbefehl"
-
-#: ui/webdav_command.py:38
-msgid "This remote has no local token command."
-msgstr "Für diese Verbindung ist kein lokaler Tokenbefehl hinterlegt."
-
-#: ui/webdav_command.py:42
-#, python-format
-msgid ""
-"Remote: %(remote)s\n"
-"Configuration: %(path)s\n"
-"Working directory: %(cwd)s"
-msgstr ""
-"Verbindung: %(remote)s\n"
-"Konfiguration: %(path)s\n"
-"Arbeitsverzeichnis: %(cwd)s"
-
-#: ui/webdav_command.py:45
-msgid ""
-"Rclone can run this command with your Windows account during connection "
-"tests, mounts and transfers, including automatic runs. Allow it only if "
-"you recognize the command and trust what it runs."
-msgstr ""
-"Rclone kann diesen Befehl unter Ihrem Windows-Konto bei Verbindungstests,"
-" Einbindungen und Übertragungen ausführen, auch bei automatischen Starts."
-" Erlauben Sie ihn nur, wenn Sie den Befehl kennen und dem aufgerufenen "
-"Programm vertrauen."
-
-#: ui/webdav_command.py:47
-#, python-format
-msgid "Command: %(command)s"
-msgstr "Befehl: %(command)s"
-
-#: ui/webdav_command.py:48
-msgid "&Revoke permission"
-msgstr "Freigabe &widerrufen"
-
-#: ui/webdav_command.py:48
-msgid "&Allow this command"
-msgstr "Diesen Befehl &erlauben"
-
-#: ui/webdav_command.py:57
-msgid "Permission revoked for future starts."
-msgstr "Die Freigabe für künftige Starts wurde widerrufen."
-
-#: ui/webdav_command.py:59
-msgid "Command approved. You can now retry the operation."
-msgstr "Der Befehl ist freigegeben. Sie können den Vorgang jetzt wiederholen."
 
 #~ msgid "&Browse..."
 #~ msgstr "S&uchen..."
