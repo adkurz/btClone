@@ -211,6 +211,16 @@ btClone entfernt auch das Profil und seinen Wiederherstellungseintrag.
 Ausstehende Uploads gehen verloren. Cloud-Daten bleiben erhalten. Wird die
 Bereinigung unterbrochen, können Sie das Entfernen des Profils erneut versuchen.
 
+### Eine laufende Einbindung prüfen
+
+btClone prüft laufende Einbindungen im Hintergrund. Wählen Sie bei einer
+Störung **Einhängen > Problem beheben > Status prüfen**, um den Zustand zu
+aktualisieren. Läuft rclone noch, prüft **Erneut prüfen und Versuche
+zurücksetzen** den laufenden Prozess sofort, auch wenn alle automatischen
+Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
+Wiederherstellung pausiert für diese Einbindung. Sie können sie über
+**Einhängen > Automatische Wiederherstellung aktivieren** wieder einschalten.
+
 ### Automatisch einhängen
 
 Wählen Sie im btClone-Installationsprogramm **btClone bei der Anmeldung

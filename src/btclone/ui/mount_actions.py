@@ -54,21 +54,22 @@ class MountActions:
                 str(root / profile.config_id / profile.profile_id),
                 _,
             )
+            if observation.pid:
+                details += "\n\n" + _(
+                    "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Mount > Enable automatic recovery."
+                )
             text = wx.TextCtrl(
                 dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
             )
             layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
             actions = [("check", _("Check &status"))]
             if observation.pid:
+                actions.append(("retry_live", _("Recheck and reset &attempts")))
                 actions.append(("stop", _("&Unmount safely...")))
                 actions.append(("force", _("Force s&top...")))
             else:
                 if observation.retained:
                     actions.append(("force_remove", _("Force remo&ve profile...")))
-                if parent.owner.frame.GetMenuBar().IsEnabled(
-                    parent.owner.frame.actions["mount_retry"]
-                ):
-                    actions.append(("retry", _("Review and retr&y...")))
                 if parent.owner.frame.GetMenuBar().IsEnabled(
                     parent.owner.frame.actions["mount_edit"]
                 ):
@@ -119,10 +120,12 @@ class MountActions:
         if profile_id and (current is None or current.profile_id != profile_id):
             return
         parent.enable()
-        if action in {"stop", "force", "retry", "edit"}:
+        if action in {"stop", "force", "edit"}:
             identity = parent.owner.frame.actions["mount_" + action]
             if parent.owner.frame.GetMenuBar().IsEnabled(identity):
                 parent.handlers[action](None)
+        elif action == "retry_live":
+            parent.retry_live(current)
         elif action == "force_remove":
             self.force_remove(current)
         elif action == "check":
@@ -133,15 +136,12 @@ class MountActions:
                 parent.owner.configuration.reload()
         elif action == "installations":
             parent.owner.open_installations()
-        elif action == "remotes":
+        elif action == "remotes" and current is not None:
             frame = parent.owner.frame
-            profile = parent.view.selected()
-            if profile is None:
-                return
             frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
             for index, remote in enumerate(frame.remotes.rows):
                 frame.remotes.table.Select(index, False)
-                if remote.remote_id == profile.remote_id:
+                if remote.remote_id == current.remote_id:
                     frame.remotes.table.Select(index)
                     frame.remotes.table.Focus(index)
             frame.remotes.table.SetFocus()

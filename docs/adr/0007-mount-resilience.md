@@ -148,8 +148,12 @@ Active profile edits and source/remote mutations continue to defer while writers
 exist; the sole exception is the independent recovery preference, which changes
 no mount arguments or target/cache identity. The GUI's existing
 serialized result delivery publishes exact configuration views before operation
-continuations, including failures. Native menus provide enable, disable and reviewed
-retry in both languages without focus theft or repeated modal fault reports.
+continuations, including failures. Native menus provide enable and disable in
+both languages. **Mount > Resolve problem** offers **Recheck and reset attempts**
+for a running mount with a measured issue. **Check status** uses the regular
+observation path. The native dialog restores focus before dispatching the chosen
+action and rechecks the selected profile and current observation. Stopped
+profiles use **Mount > Mount** for both regular starts and reviewed resumes.
 Remount uses the same launch/failure continuation as initial Mount. Protection
 maintenance also invalidates mount rows after an exception, ensuring a worker
 readback even when every process has already stopped. Original errors and exact
@@ -158,7 +162,8 @@ configuration-before-error ordering remain intact.
 Consent and process lifetime are checked at the worker boundary. A live health
 retry explicitly uses `live_only=True`: a process disappearing while the action
 waits cannot turn that read into a fresh start or retained-write replay. It
-preserves desired intent and resets accounting without enabling automatic replay.
+preserves desired intent, resets accounting and revokes automatic replay for
+the current mount while preserving the saved profile preference.
 Maintenance receives a separate explicit `quiesce` permission; a workload that
 appears after a no-mount GUI snapshot blocks the change before any pause/stop or
 configuration mutation. Configuration-change consent alone never grants stop

@@ -23,7 +23,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             )
         case Issue.MOUNT_RECOVERY | Issue.MOUNT_IDENTITY:
             return _(
-                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Review and retry to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
+                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Mount to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
             )
         case Issue.MOUNT_CACHE_REMOVAL:
             return issue_text(o.issue, _)
@@ -46,8 +46,12 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                 "Open Tools > Installations and review WinFsp and the saved rclone selection. Choose rclone.exe if you already have an executable elsewhere. After installing or repairing a dependency outside btClone, choose Search again. Then retry the mount."
             )
         case Issue.RC | Issue.TIMEOUT | Issue.MOUNT_START:
+            if o.pid:
+                return _(
+                    "Check network access and the mount target in Explorer. Then open Mount > Resolve problem and choose Recheck and reset attempts. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings."
+                )
             return _(
-                "Check network access and the mount target in Explorer, then choose Mount > Review and retry to check the owned process again. A live retry never restarts it. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings. An exited mount requires explicit review before retained writes resume."
+                "Check network access and whether the mount target is free. Review Tools > Installations and Tools > Configuration, then choose Mount > Mount. If there are retained writes, review the remote and confirm the resume."
             )
         case Issue.STATE_STORAGE | Issue.ACTIVITY_STORAGE:
             return _(
@@ -64,15 +68,13 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                 "Unmount safely before changing remote settings. On the Remotes tab select this profile's remote, then use Remote > Edit, Test or Authorize again as appropriate. Review dependent remotes too. If change polling is unsupported, edit the inactive mount profile and set its polling interval to zero. Retry only after reviewing the current configuration."
             )
         case Issue.NONE:
-            return _(
-                "No specific error was reported. Choose Check status for a fresh observation. Use Mount > Review and retry for an explicit health check or a reviewed resume; interrupted cached writes always require confirmation."
-            )
+            return _("No specific error was reported. Press F5 to refresh the status.")
         case _:
             return (
                 issue_text(o.issue, _)
                 + "\n"
                 + _(
-                    "Choose Check status, review Tools > Configuration and Tools > Installations, then use Mount > Review and retry. Preserve retained caches. Stop active mounts safely before changing configuration or remote settings."
+                    "Choose Check status and review Tools > Configuration and Tools > Installations. Preserve retained caches. Stop active mounts safely before changing configuration or remote settings. Choose Mount > Mount to start or resume the stopped profile."
                 )
             )
 
@@ -86,7 +88,7 @@ def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str |
             )
         case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
             return _(
-                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile; profiles are never silently moved to another source. Then choose Mount > Review and retry. Retained writes require a separate resume confirmation."
+                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile. When the profile is stopped, choose Mount > Mount. Retained writes require a separate resume confirmation."
             )
         case Issue.CONFIG_LOCKED | Issue.CREDENTIAL:
             return _(

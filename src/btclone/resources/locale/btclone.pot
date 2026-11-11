@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-10 23:02+0100\n"
+"POT-Creation-Date: 2026-11-11 18:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1007,7 +1007,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:167
+#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:166
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
@@ -1031,7 +1031,7 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
 #: ui/controller.py:619 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:473 ui/mounts_panel.py:96
+#: ui/dependency_text.py:46 ui/mount_controller.py:467 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
 #: ui/transfers_panel.py:239 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1177,11 +1177,11 @@ msgstr ""
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:105 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:104 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:212
+#: ui/dependencies_dialog.py:47 ui/frame.py:211
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1270,7 +1270,7 @@ msgstr ""
 msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:104
+#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:103
 msgid "&Remove..."
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:76 ui/frame.py:143
+#: ui/frame.py:76 ui/frame.py:142
 msgid "&Mount"
 msgstr ""
 
@@ -1346,163 +1346,159 @@ msgstr ""
 msgid "Cancel &start"
 msgstr ""
 
-#: ui/frame.py:87 ui/mount_actions.py:71
-msgid "Review and retr&y..."
-msgstr ""
-
-#: ui/frame.py:88
+#: ui/frame.py:87
 msgid "Enable automatic rec&overy..."
 msgstr ""
 
-#: ui/frame.py:89
+#: ui/frame.py:88
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/frame.py:96
+#: ui/frame.py:95
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:97
+#: ui/frame.py:96
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/frame.py:98
+#: ui/frame.py:97
 msgid "&Test..."
 msgstr ""
 
-#: ui/frame.py:99
+#: ui/frame.py:98
 msgid "Trust SSH &host key..."
 msgstr ""
 
-#: ui/frame.py:100
+#: ui/frame.py:99
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/frame.py:101
+#: ui/frame.py:100
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/frame.py:102
+#: ui/frame.py:101
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/frame.py:103
+#: ui/frame.py:102
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/frame.py:106
+#: ui/frame.py:105
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:111
+#: ui/frame.py:110
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:112
+#: ui/frame.py:111
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:113 ui/mount_actions.py:80
+#: ui/frame.py:112 ui/mount_actions.py:81
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:114 ui/mount_actions.py:78
+#: ui/frame.py:113 ui/mount_actions.py:79
 msgid "Con&figuration..."
 msgstr ""
 
-#: ui/frame.py:115
+#: ui/frame.py:114
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:116
+#: ui/frame.py:115
 msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:117
+#: ui/frame.py:116
 msgid "&Activity\tCtrl+L"
 msgstr ""
 
-#: ui/frame.py:118 ui/frame.py:227
+#: ui/frame.py:117 ui/frame.py:226
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:123
+#: ui/frame.py:122
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:124
+#: ui/frame.py:123
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:128
+#: ui/frame.py:127
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:131
+#: ui/frame.py:130
 msgid "User &manual"
 msgstr ""
 
-#: ui/frame.py:135
+#: ui/frame.py:134
 msgid "View &changelog"
 msgstr ""
 
-#: ui/frame.py:141
+#: ui/frame.py:140
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:142 ui/mount_form.py:68
+#: ui/frame.py:141 ui/mount_form.py:68
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:144
+#: ui/frame.py:143
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:145
+#: ui/frame.py:144
 msgid "&View"
 msgstr ""
 
-#: ui/frame.py:146
+#: ui/frame.py:145
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:147
+#: ui/frame.py:146
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:178
+#: ui/frame.py:177
 msgid "User manual"
 msgstr ""
 
-#: ui/frame.py:180
+#: ui/frame.py:179
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:183
+#: ui/frame.py:182
 msgid "Changelog"
 msgstr ""
 
-#: ui/frame.py:185
+#: ui/frame.py:184
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:207
+#: ui/frame.py:206
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:211
+#: ui/frame.py:210
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:215
+#: ui/frame.py:214
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:255
+#: ui/frame.py:254
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -2186,27 +2182,38 @@ msgstr ""
 msgid "Problem and required actions"
 msgstr ""
 
-#: ui/mount_actions.py:61
+#: ui/mount_actions.py:59
+msgid ""
+"Recheck and reset attempts checks the running process immediately and "
+"resets the attempt counter. It pauses automatic recovery for this mount. "
+"To reactivate it, choose Mount > Enable automatic recovery."
+msgstr ""
+
+#: ui/mount_actions.py:65
 msgid "Check &status"
 msgstr ""
 
-#: ui/mount_actions.py:63
+#: ui/mount_actions.py:67
+msgid "Recheck and reset &attempts"
+msgstr ""
+
+#: ui/mount_actions.py:68
 msgid "&Unmount safely..."
 msgstr ""
 
-#: ui/mount_actions.py:64
+#: ui/mount_actions.py:69
 msgid "Force s&top..."
 msgstr ""
 
-#: ui/mount_actions.py:67
+#: ui/mount_actions.py:72
 msgid "Force remo&ve profile..."
 msgstr ""
 
-#: ui/mount_actions.py:75
+#: ui/mount_actions.py:76
 msgid "&Edit profile..."
 msgstr ""
 
-#: ui/mount_actions.py:79
+#: ui/mount_actions.py:80
 msgid "&Remotes"
 msgstr ""
 
@@ -2225,29 +2232,29 @@ msgstr ""
 msgid "Mount profile and its cache files were removed."
 msgstr ""
 
-#: ui/mount_controller.py:270
+#: ui/mount_controller.py:267
 msgid "Add mount"
 msgstr ""
 
-#: ui/mount_controller.py:272
+#: ui/mount_controller.py:269
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
 msgstr ""
 
-#: ui/mount_controller.py:314
+#: ui/mount_controller.py:311
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:316
+#: ui/mount_controller.py:313
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:357
+#: ui/mount_controller.py:351
 msgid "Enable automatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:359
+#: ui/mount_controller.py:353
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2259,19 +2266,19 @@ msgid ""
 "mount. This resets the running mount's retry budget."
 msgstr ""
 
-#: ui/mount_controller.py:391 ui/mounts_panel.py:109
+#: ui/mount_controller.py:385 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:393 ui/mounts_panel.py:111
+#: ui/mount_controller.py:387 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:418
+#: ui/mount_controller.py:412
 msgid "Resume interrupted mount"
 msgstr ""
 
-#: ui/mount_controller.py:420
+#: ui/mount_controller.py:414
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2282,24 +2289,24 @@ msgid ""
 "launch record is discarded."
 msgstr ""
 
-#: ui/mount_controller.py:441
+#: ui/mount_controller.py:435
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:471
+#: ui/mount_controller.py:465
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:497
+#: ui/mount_controller.py:491
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:499
+#: ui/mount_controller.py:493
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2307,40 +2314,40 @@ msgid ""
 "unclear, the mount stays active."
 msgstr ""
 
-#: ui/mount_controller.py:547
+#: ui/mount_controller.py:541
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:551
+#: ui/mount_controller.py:545
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:559
+#: ui/mount_controller.py:553
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:607
+#: ui/mount_controller.py:601
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:612
+#: ui/mount_controller.py:606
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:627
+#: ui/mount_controller.py:621
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:633
+#: ui/mount_controller.py:627
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:635
+#: ui/mount_controller.py:629
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2348,7 +2355,7 @@ msgid ""
 " status is unclear, btClone stays open."
 msgstr ""
 
-#: ui/mount_controller.py:651
+#: ui/mount_controller.py:645
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2643,11 +2650,11 @@ msgstr ""
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
-"Mount > Review and retry to review the current remote and confirm "
-"resuming retained uploads. If the cache was moved or is inaccessible, "
-"restore its original location and permissions first. If recovery is "
-"impossible and the mount has stopped, Force remove profile permanently "
-"deletes the profile and its cache. Unuploaded changes will be lost."
+"Mount > Mount to review the current remote and confirm resuming retained "
+"uploads. If the cache was moved or is inaccessible, restore its original "
+"location and permissions first. If recovery is impossible and the mount "
+"has stopped, Force remove profile permanently deletes the profile and its"
+" cache. Unuploaded changes will be lost."
 msgstr ""
 
 #: ui/mount_guidance.py:32
@@ -2667,16 +2674,22 @@ msgid ""
 "Search again. Then retry the mount."
 msgstr ""
 
-#: ui/mount_guidance.py:50
+#: ui/mount_guidance.py:51
 msgid ""
-"Check network access and the mount target in Explorer, then choose Mount "
-"> Review and retry to check the owned process again. A live retry never "
-"restarts it. If the problem persists, review Tools > Installations and "
-"Tools > Configuration. Unmount safely before changing settings. An exited"
-" mount requires explicit review before retained writes resume."
+"Check network access and the mount target in Explorer. Then open Mount > "
+"Resolve problem and choose Recheck and reset attempts. If the problem "
+"persists, review Tools > Installations and Tools > Configuration. Unmount"
+" safely before changing settings."
 msgstr ""
 
 #: ui/mount_guidance.py:54
+msgid ""
+"Check network access and whether the mount target is free. Review Tools >"
+" Installations and Tools > Configuration, then choose Mount > Mount. If "
+"there are retained writes, review the remote and confirm the resume."
+msgstr ""
+
+#: ui/mount_guidance.py:58
 msgid ""
 "Check free space and Windows permissions for the btClone settings "
 "directory. Preserve the database files, backups and VFS cache; do not "
@@ -2685,7 +2698,7 @@ msgid ""
 "and closing btClone."
 msgstr ""
 
-#: ui/mount_guidance.py:64
+#: ui/mount_guidance.py:68
 msgid ""
 "Unmount safely before changing remote settings. On the Remotes tab select"
 " this profile's remote, then use Remote > Edit, Test or Authorize again "
@@ -2694,23 +2707,19 @@ msgid ""
 " to zero. Retry only after reviewing the current configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:68
-msgid ""
-"No specific error was reported. Choose Check status for a fresh "
-"observation. Use Mount > Review and retry for an explicit health check or"
-" a reviewed resume; interrupted cached writes always require "
-"confirmation."
+#: ui/mount_guidance.py:71
+msgid "No specific error was reported. Press F5 to refresh the status."
 msgstr ""
 
-#: ui/mount_guidance.py:75
+#: ui/mount_guidance.py:77
 msgid ""
-"Choose Check status, review Tools > Configuration and Tools > "
-"Installations, then use Mount > Review and retry. Preserve retained "
-"caches. Stop active mounts safely before changing configuration or remote"
-" settings."
+"Choose Check status and review Tools > Configuration and Tools > "
+"Installations. Preserve retained caches. Stop active mounts safely before"
+" changing configuration or remote settings. Choose Mount > Mount to start"
+" or resume the stopped profile."
 msgstr ""
 
-#: ui/mount_guidance.py:85
+#: ui/mount_guidance.py:87
 msgid ""
 "Automatic configuration refresh could not safely resolve this change. "
 "Normal access token renewal is handled automatically when the "
@@ -2726,17 +2735,16 @@ msgid ""
 "does not apply changed settings to a running mount."
 msgstr ""
 
-#: ui/mount_guidance.py:89
+#: ui/mount_guidance.py:91
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
 "use Review changed file next to the status. Select the configuration "
-"belonging to this profile; profiles are never silently moved to another "
-"source. Then choose Mount > Review and retry. Retained writes require a "
-"separate resume confirmation."
+"belonging to this profile. When the profile is stopped, choose Mount > "
+"Mount. Retained writes require a separate resume confirmation."
 msgstr ""
 
-#: ui/mount_guidance.py:93
+#: ui/mount_guidance.py:95
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -2745,7 +2753,7 @@ msgid ""
 " repair an unlock failure."
 msgstr ""
 
-#: ui/mount_guidance.py:97
+#: ui/mount_guidance.py:99
 msgid ""
 "Open Tools > Configuration and choose Check interrupted change next to "
 "the status. If the result cannot be verified, open Backups, select a "
@@ -2754,7 +2762,7 @@ msgid ""
 "before changing the configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:101
+#: ui/mount_guidance.py:103
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -2888,12 +2896,12 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:130 ui/option_input.py:221 ui/transfer_text.py:112
+#: ui/mounts_panel.py:130 ui/option_input.py:226 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:132 ui/option_input.py:223 ui/transfer_text.py:112
+#: ui/mounts_panel.py:132 ui/option_input.py:228 ui/transfer_text.py:112
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr ""
@@ -2964,73 +2972,73 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: ui/option_input.py:37
+#: ui/option_input.py:42
 #, python-format
 msgid "%(field)s (required)"
 msgstr ""
 
-#: ui/option_input.py:81
+#: ui/option_input.py:85
 msgid "Details..."
 msgstr ""
 
-#: ui/option_input.py:82
+#: ui/option_input.py:86
 #, python-format
 msgid "Details for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:90
+#: ui/option_input.py:92
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 
-#: ui/option_input.py:96
+#: ui/option_input.py:98
 msgid "No password is saved."
 msgstr ""
 
-#: ui/option_input.py:100
+#: ui/option_input.py:102
 msgid ""
 "The saved password could not be loaded. Leave the field unchanged to keep"
 " it."
 msgstr ""
 
-#: ui/option_input.py:110
+#: ui/option_input.py:112
 msgid "Choose file..."
 msgstr ""
 
-#: ui/option_input.py:115
+#: ui/option_input.py:117
 msgid "Choose an existing key or known hosts file"
 msgstr ""
 
-#: ui/option_input.py:135
+#: ui/option_input.py:141
 #, python-format
 msgid "Suggested values for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:157
+#: ui/option_input.py:162
 msgid "Field help"
 msgstr ""
 
-#: ui/option_input.py:162
+#: ui/option_input.py:167
 msgid "Remove saved value and use the default"
 msgstr ""
 
-#: ui/option_input.py:194
+#: ui/option_input.py:199
 msgid "Original upstream help (English)"
 msgstr ""
 
-#: ui/option_input.py:197
+#: ui/option_input.py:202
 #, python-format
 msgid "Default: %(value)s"
 msgstr ""
 
-#: ui/option_input.py:198
+#: ui/option_input.py:203
 msgid "Secret; hidden"
 msgstr ""
 
-#: ui/option_input.py:218
+#: ui/option_input.py:223
 msgid "Use default"
 msgstr ""
 
-#: ui/option_input.py:243
+#: ui/option_input.py:248
 msgid "Saved value will be removed."
 msgstr ""
 

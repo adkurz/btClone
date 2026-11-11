@@ -60,7 +60,6 @@ class MountController:
             "resolve": MountActions(self).show,
             "force": self.force,
             "cancel": lambda event: service.cancel.set(),
-            "retry": self.retry,
             "automatic": self.automatic,
             "disable": self.disable,
         }
@@ -168,9 +167,7 @@ class MountController:
                 )
             if key == "cancel":
                 enabled = self.owner.busy and self.starting
-            if key == "retry":
-                enabled = enabled and (active or (ready and self.owner.winfsp_ready))
-            if key in {"start", "retry", "automatic", "disable"} and removing:
+            if key in {"start", "automatic", "disable"} and removing:
                 enabled = False
             enabled = enabled and requirements.get(key, True)
             result[key] = enabled
@@ -334,13 +331,12 @@ class MountController:
                 return
             self.launch(profile)
 
-    def retry(self, event: wx.Event | None = None) -> None:
-        """Live retries measure health; exited mounts require full cache review."""
-        profile = self.view.selected()
-        observation = (
-            self.view.observations.get(profile.profile_id) if profile else None
-        )
-        if profile and observation and observation.pid:
+    def retry_live(self, profile: MountProfile | None) -> None:
+        """Reset health checks without granting authority to launch or replay writes."""
+        if profile is None or not self.availability(profile)["resolve"]:
+            return
+        observation = self.view.observations.get(profile.profile_id)
+        if observation and observation.pid:
             self.owner.submit(
                 lambda: self.service.supervisor.retry(
                     profile.profile_id, live_only=True
@@ -348,8 +344,6 @@ class MountController:
                 self.completed,
                 "mount",
             )
-            return
-        self.start(event)
 
     def automatic(self, event: wx.Event | None = None) -> None:
         if (profile := self.view.selected()) and confirmation(

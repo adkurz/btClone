@@ -155,13 +155,13 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         pump(app, lambda: not owner.busy)
         accepted[0] = False
         previous_confirmations = len(confirmations)
-        ui.retry()
+        ui.handlers["start"](None)
         pump(
             app, lambda: not owner.busy and len(confirmations) > previous_confirmations
         )
         assert not worker(service.active)
         accepted[0] = True
-        ui.retry()
+        ui.handlers["start"](None)
         pump(
             app,
             lambda: (

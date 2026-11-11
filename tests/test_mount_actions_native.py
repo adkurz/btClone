@@ -89,7 +89,9 @@ def problem_ui(request):
         "check",
         "installations",
         "remotes",
-        "retry",
+        "retry_live",
+        "retry_live_stopped",
+        "retry_live_healthy",
         "edit",
     ],
 )
@@ -105,7 +107,7 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         is None
     )
     ui.render(((profile,), (observation,)))
-    if action in {"retry", "edit"}:
+    if action == "edit":
         observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
         ui.render(((profile,), (observation,)))
         ui.enable()
@@ -117,7 +119,9 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     calls, failures = [], []
     ui.reload = lambda: calls.append("check")
     ui.handlers["stop"] = lambda event: calls.append("stop")
-    ui.handlers["retry"] = lambda event: calls.append("retry")
+    retry = MagicMock()
+    ui.service.supervisor = SimpleNamespace(retry=retry)
+    owner.submit = lambda work, complete, code: work()
     ui.handlers["edit"] = lambda event: calls.append("edit")
     ui.handlers["force"] = lambda event: calls.append("force")
     monkeypatch.setattr(
@@ -133,7 +137,7 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         "check": _("Check &status"),
         "installations": _("&Installations..."),
         "remotes": _("&Remotes"),
-        "retry": _("Review and retr&y..."),
+        "retry_live": _("Recheck and reset &attempts"),
         "edit": _("&Edit profile..."),
     }
 
@@ -152,18 +156,26 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
             assert isinstance(children[children.index(text) - 1], wx.StaticText)
             assert text.GetValue().startswith(action_text(observation, _))
             assert not calls and not owner.configuration.open.called
+            retry.assert_not_called()
+            buttons = {w.GetLabel(): w for w in children if isinstance(w, wx.Button)}
+            assert (labels["retry_live"] in buttons) == bool(observation.pid)
+            button_action = "retry_live" if action.startswith("retry_live") else action
             button = (
                 dialog.FindWindowById(wx.ID_CLOSE)
                 if action == "close"
-                else next(
-                    w
-                    for w in children
-                    if isinstance(w, wx.Button) and w.GetLabel() == labels[action]
-                )
+                else buttons[labels[button_action]]
             )
             button.GetEventHandler().ProcessEvent(
                 wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
             )
+            if action == "retry_live_stopped":
+                ui.view.observations[profile.profile_id] = replace(
+                    observation, pid=None, issue=Issue.MOUNT_RECOVERY, retained=True
+                )
+            elif action == "retry_live_healthy":
+                ui.view.observations[profile.profile_id] = replace(
+                    observation, issue=Issue.NONE
+                )
         except Exception as exc:
             failures.append(exc)
             dialog.EndModal(wx.ID_CANCEL)
@@ -196,10 +208,12 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     app.Yield()
     assert not failures
     assert calls == (
-        [action]
-        if action in {"check", "stop", "force", "force_remove", "retry", "edit"}
-        else []
+        [action] if action in {"check", "stop", "force", "force_remove", "edit"} else []
     )
+    if action == "retry_live":
+        retry.assert_called_once_with(profile.profile_id, live_only=True)
+    else:
+        retry.assert_not_called()
     assert owner.configuration.open.call_count == (action == "configuration")
     assert owner.configuration.reload.call_count == (action == "configuration")
     assert owner.open_installations.call_count == (action == "installations")

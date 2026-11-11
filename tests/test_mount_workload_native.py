@@ -2,6 +2,7 @@
 
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock, create_autospec
 
@@ -213,8 +214,10 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
         assert foreground_results[0].issue == Issue.CANCELLED
         assert not foreground_results[0].automatic and not errors
         assert not service.active()
-        assert frame.mounts.observations[profile.profile_id].pid
-        ui.retry()  # Deliberately stale live row: this must only inspect.
+        stale = frame.mounts.observations[profile.profile_id]
+        assert stale.pid
+        frame.mounts.observations[profile.profile_id] = replace(stale, issue=Issue.RC)
+        ui.retry_live(profile)  # Stale live row: this must only inspect.
         pump(
             app,
             lambda: (
@@ -225,13 +228,13 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
         assert not service.active() and not confirmations
         assert worker(lambda: service.store.previous(profile.profile_id)) == retained
         assert not worker(lambda: (backend / "pending.bin").exists())
-        ui.retry()  # Current retained row now requires a separate review.
+        ui.start()  # Current retained row now requires a separate review.
         pump(app, lambda: bool(confirmations) and not owner.busy)
         assert not service.active() and not worker(
             lambda: (backend / "pending.bin").exists()
         )
         accepted[0] = True
-        ui.retry()
+        ui.start()
         pump(
             app,
             lambda: (

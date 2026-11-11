@@ -178,6 +178,15 @@ local cache files and removes the profile and its recovery record. Pending
 uploads are lost. Cloud data remains. If cleanup is interrupted, the profile
 remains available to retry removal.
 
+### Check a running mount
+
+btClone monitors running mounts in the background. When a mount reports a
+problem, choose **Mount > Resolve problem > Check status** to refresh its status.
+While rclone is still running, **Recheck and reset attempts** checks the current
+process immediately, even after all automatic attempts have been used. The
+process keeps running. Automatic recovery pauses for this mount. Choose
+**Mount > Enable automatic recovery** to reactivate it.
+
 ### Mount automatically
 
 In btClone Setup, select **Start btClone automatically when I sign in**. If

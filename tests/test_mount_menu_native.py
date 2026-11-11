@@ -30,7 +30,6 @@ ACTIVE_ACTIONS = {
     "details",
     "force",
     "automatic",
-    "retry",
 }
 
 
@@ -188,8 +187,6 @@ def test_context_actions_follow_runtime_availability(
     enabled.discard("resolve")
     if issue != Issue.NONE and not busy:
         enabled.add("resolve")
-    if not pid and not busy:
-        enabled.add("retry")
     if not busy:
         enabled.add("automatic")
     if state is not None:
@@ -255,7 +252,7 @@ def test_pending_recovery_can_be_disabled_and_requires_review(
     ui.context(wx.ContextMenuEvent())
     actual = {identity for identity, available, _ in captured if available}
     assert (owner.frame.actions["mount_disable"] in actual) == automatic
-    assert owner.frame.actions["mount_retry"] in actual
+    assert owner.frame.actions["mount_start"] in actual
     assert owner.frame.actions["mount_edit"] not in actual
     assert owner.frame.actions["mount_delete"] not in actual
 
@@ -278,6 +275,7 @@ def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
     ui, owner, _profile, _captured = menu_ui
     assert not any(isinstance(child, wx.Button) for child in ui.view.GetChildren())
     menu = owner.frame.GetMenuBar()
+    assert "mount_retry" not in owner.frame.actions
     for key in ("create", "start", "stop", "details", "cancel"):
         assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
 

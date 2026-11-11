@@ -84,7 +84,6 @@ class MainFrame(wx.Frame):
             "resolve": _("Resolve &problem..."),
             "force": _("&Force stop..."),
             "cancel": _("Cancel &start"),
-            "retry": _("Review and retr&y..."),
             "automatic": _("Enable automatic rec&overy..."),
             "disable": _("Disable au&tomatic recovery"),
         }

@@ -812,7 +812,11 @@ cache reload.
 
 **Requirements**
 
-- Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, manual retry/reset, and authentication/config failures that require user intervention.
+- Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, and authentication/config failures that require user intervention.
+- **Mount > Resolve problem > Recheck and reset attempts** is available for a
+  running mount with a reported issue. It resets health retry accounting and
+  checks the owned process immediately. **Mount > Mount** starts stopped profiles
+  and opens the required resume review for retained runs.
 - Automatic recovery is an explicitly chosen, durable per-profile preference,
   editable while mounted, stopped or awaiting retained-write review. Apply it to
   each regular mount or confirmed resume without repeated activation. Each new

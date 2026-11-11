@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 
 from btclone.application.mount_supervision import MountSupervisor
+from btclone.domain.models import Issue
 from btclone.domain.mount_recovery import RecoveryPolicy
 from btclone.domain.mounts import MountObservation
 from btclone.ui.mount_controller import MountController
@@ -31,14 +32,14 @@ def test_stale_live_retry_cannot_launch_or_replay(retained):
     queued = []
     ui = SimpleNamespace(
         service=service,
+        availability=lambda _: {"resolve": True},
         view=SimpleNamespace(
-            selected=lambda: profile,
-            observations={identity: MountObservation(identity, pid=123)},
+            observations={identity: MountObservation(identity, pid=123, issue=Issue.RC)}
         ),
         owner=SimpleNamespace(submit=lambda work, complete, code: queued.append(work)),
         completed=MagicMock(),
     )
-    MountController.retry(ui)
+    MountController.retry_live(ui, profile)
     assert len(queued) == 1
     queued[0]()
     service.start.assert_not_called()

@@ -32,9 +32,14 @@ retries while preserving the saved preference for the next regular mount.
 Saving the setting never mounts a profile. After an application restart, interrupted mounts still require
 explicit reviewed resume before cached writes can be replayed.
 
-Review and retry on a live process resets its health budget and reads its current
-state without restarting it or enabling automatic replay. An exited process still
-requires the full interrupted-write review.
+For a mount with a reported problem and a running process, open **Mount > Resolve
+problem** and choose **Recheck and reset attempts**. This clears the health
+retry delay and attempt count and checks the running process immediately. It
+pauses automatic recovery for the current mount while preserving the saved
+profile setting. Use **Mount > Enable automatic recovery** to reactivate it.
+**Check status** refreshes the mount state without resetting the attempt count.
+For a stopped profile, use **Mount > Mount** and confirm the recovery review
+when a retained run exists.
 
 An owned process crash can be retried with its exact retained target/cache. A
 manager restart always requires explicit review before resuming writes. Configuration
@@ -42,7 +47,8 @@ changes, unknown cache/target ownership, credential problems, failed writes or l
 cache free space require user action. A live degraded mount is retained for safe
 stopping; health retries never terminate it. Check Details, free disk space without
 deleting retained cache files, repair the source/credentials through Configuration,
-then retry or explicitly enable recovery again. A supported rclone replacement is
+then check the running mount, mount the stopped profile, or explicitly enable
+recovery again. A supported rclone replacement is
 validated before new launches; running mounts keep their existing context.
 
 Protection/password changes offer safe stopping of all mounts and an optional
