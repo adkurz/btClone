@@ -11,8 +11,33 @@ from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
 from btclone.domain.models import Issue, OperationError
 
 MAX_DIAGNOSTICS = 12
-MAX_DIAGNOSTIC_LENGTH = 1024
-MAX_DIAGNOSTIC_BYTES = 16384
+
+
+class TransferDiagnosticKind(StrEnum):
+    ERROR = "error"
+    COMMAND_FAILED = "command_failed"
+    FILESYSTEM = "filesystem"
+    PERMISSION = "permission"
+    HTTP = "http"
+    BISYNC_ACCESS = "bisync_access"
+    BISYNC_RESYNC = "bisync_resync"
+
+
+@dataclass(frozen=True)
+class TransferDiagnostic:
+    """An application-owned category with optional bounded HTTP status evidence."""
+
+    kind: TransferDiagnosticKind
+    status: int | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not TransferDiagnosticKind:
+            raise ValueError("Invalid transfer diagnostic kind")
+        if self.kind == TransferDiagnosticKind.HTTP:
+            if type(self.status) is not int or not 400 <= self.status <= 599:
+                raise ValueError("Invalid HTTP error status")
+        elif self.status is not None:
+            raise ValueError("Unexpected HTTP error status")
 
 
 class TransferKind(StrEnum):
@@ -221,7 +246,7 @@ class TransferRun:
     source: str = ""
     destination: str = ""
     config_path: str = ""
-    diagnostics: tuple[str, ...] = ()
+    diagnostics: tuple[TransferDiagnostic, ...] = ()
     diagnostics_truncated: bool = False
     # Historical run metadata only; new launches never select this retired mode.
     additions_only: bool = False
@@ -241,18 +266,10 @@ class TransferRun:
         if (
             type(self.diagnostics) is not tuple
             or len(self.diagnostics) > MAX_DIAGNOSTICS
+            or any(type(d) is not TransferDiagnostic for d in self.diagnostics)
             or type(self.diagnostics_truncated) is not bool
         ):
             raise ValueError("Invalid transfer diagnostics")
-        for message in self.diagnostics:
-            if type(message) is not str or not message.isprintable():
-                raise ValueError("Invalid transfer diagnostic")
-            text(message, MAX_DIAGNOSTIC_LENGTH)
-        if (
-            sum(len(message.encode("utf-8")) for message in self.diagnostics)
-            > MAX_DIAGNOSTIC_BYTES
-        ):
-            raise ValueError("Transfer diagnostics exceed storage budget")
         for value in (self.source, self.destination, self.config_path):
             text(value, 8192, empty=True)
         if (

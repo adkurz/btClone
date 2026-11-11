@@ -15,9 +15,9 @@ from btclone.infrastructure.bisync_preview_files import (
     check_only_copies,
     dispose_preview,
 )
+from btclone.infrastructure.bisync_report_text import sanitize
 from btclone.infrastructure.owned_files import held_file
 from btclone.infrastructure.paths import prepare_private_directory, verify_leaf
-from btclone.infrastructure.transfer_diagnostics import sanitize
 
 MAX_REPORT = 2 * 1024 * 1024
 _PATH_OPERATIONS = (

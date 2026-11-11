@@ -63,6 +63,11 @@ do not add both counts as distinct tests. Paths are relative to the repository
 root. Quote node IDs containing spaces or shell metacharacters. `--tests` requires
 `--quick`; invalid or empty selections fail rather than silently passing.
 
+Transfer diagnostic regressions inspect the run model, selectable details and
+SQLite bytes for synthetic credentials and provider response bodies. The history
+upgrade tests exercise both old schema versions and check that the v1 index
+backup contains no legacy diagnostic text.
+
 `tests/test_webdav_command.py` uses a disposable token script and a loopback
 WebDAV server to check command blocking, approval, use after reopening and
 revocation across the configuration source/protection combinations.

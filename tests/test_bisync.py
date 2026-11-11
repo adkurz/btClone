@@ -13,7 +13,13 @@ from test_transfers import profile, run
 
 from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint, TransferKind, TransferState
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferDiagnostic,
+    TransferDiagnosticKind,
+    TransferKind,
+    TransferState,
+)
 from btclone.infrastructure.bisync_runtime import (
     BisyncPreview,
     baseline,
@@ -262,7 +268,9 @@ def test_process_drains_json_report_and_preserves_failure():
     assert not report.complete
     assert "Skipped copy" in report.text
     assert process.run.metrics.bytes == 5
-    assert process.run.diagnostics == ("Must run --resync",)
+    assert process.run.diagnostics == (
+        TransferDiagnostic(TransferDiagnosticKind.BISYNC_RESYNC),
+    )
     process._read(io.BytesIO(b"unexpected report\n"), True)
     assert process.issue == Issue.TRANSFER_FAILED
 

@@ -25,7 +25,7 @@ def file_report(
         path = line[2:].removesuffix(b"\n").decode("utf-8", "strict")
         catalog.move_report(path, "matched" if code == b"= " else "error")
     if not preview or code not in (b"+ ", b"* ", b"- ", b"= "):
-        return  # Error records retain only their counter/redacted diagnostics.
+        return  # Error paths never enter the preview catalog.
     path = line[2:].removesuffix(b"\n").decode("utf-8", "strict")
     if code in (b"+ ", b"* "):
         catalog.add(

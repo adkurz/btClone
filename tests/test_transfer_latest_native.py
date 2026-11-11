@@ -10,12 +10,11 @@ import pytest
 import wx
 from history_helpers import seed_history
 from test_native import app as app
-from test_transfers import profile, run
+from test_transfers import log_error, profile, run
 
 from btclone.domain.models import Issue, Language
 from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
@@ -48,7 +47,7 @@ def test_old_profile_status_and_details_survive_paging(
             )
         )
         records = tuple(
-            TransferDiagnostics().retain(r, "Failed to copy: 423 Locked")
+            log_error(r, "Failed to copy: 423 Locked")
             if r.state == TransferState.FAILED
             else r
             for r in records
@@ -113,7 +112,7 @@ def test_old_profile_status_and_details_survive_paging(
                 assert len(fields) == 1
                 field = fields[0]
                 assert isinstance(field.GetPrevSibling(), wx.StaticText)
-                assert not field.IsEditable() and "423 Locked" in field.GetValue()
+                assert not field.IsEditable() and "423" in field.GetValue()
                 field.SelectAll()
                 assert field.GetStringSelection() == field.GetValue()
             except BaseException as exc:

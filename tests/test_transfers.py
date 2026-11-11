@@ -39,6 +39,13 @@ def profile():
     )
 
 
+def log_error(run, message, **fields):
+    """Inject one structured rclone error through the production parser."""
+    from btclone.infrastructure.transfer_diagnostics import retain_log
+
+    return retain_log(run, {"level": "error", "msg": message, **fields})
+
+
 def run(**values):
     return replace(
         TransferRun(
@@ -326,11 +333,12 @@ def test_store_corruption_schema_limits_and_id_mismatch(workspace):
     store = TransferStore(workspace)
     p = profile()
     with store.connect() as db:
-        db.execute("PRAGMA user_version=3")
+        (version,) = db.execute("PRAGMA user_version").fetchone()
+        db.execute(f"PRAGMA user_version={version + 1}")
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
         TransferStore(workspace)
     with store.connect() as db:
-        db.execute("PRAGMA user_version=2")
+        db.execute(f"PRAGMA user_version={version}")
         db.execute(
             "INSERT INTO profiles VALUES (?,?)", ("wrong", json.dumps(asdict(p)))
         )

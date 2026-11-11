@@ -136,7 +136,7 @@ Speed and remaining time are omitted from preview details. Comparison counts and
 errors describe the checks already performed; source removals use future wording.
 Actual transfer details retain measured speed, progress and completed files, plus
 actual observed deletions, including an explicit unknown value when unavailable.
-Source/destination paths, settings, limits, backup location, results and redacted
+Source/destination paths, settings, limits, backup location, results and safe
 error messages remain selectable. Dates and decimal size/rate values use the selected
 language. The settings show Unlimited, Blocked (0), Disabled or All files where
 appropriate instead of empty fields or unexplained numeric conventions.
@@ -217,17 +217,13 @@ their safe error category. A failed configuration readback cannot consume the
 original completed result or authorize an old preview. Repeated polling does not
 reopen the same run's error dialog. Open **Transfer > Details** to read it again.
 The native read-only text is selectable and remains available after restart.
-The surrounding guidance is localized; upstream messages retain their original
-language. URLs, quoted values, credentials, opaque identifiers and structured
-response bodies are removed before storage. This can also hide filenames or
-other provider details. Up to 12 messages of 1,024 characters each are retained
-within a 16-KiB UTF-8 budget. Identical sanitized error messages across files
-share one example. When rclone emits a final failure summary, it can displace
-later examples to fit the budget. Omitted messages or text are indicated.
-Unrecognized unstructured output is also omitted to protect unlabeled secrets.
-Raw provider output and filenames
-from comparison reports are not stored. Older failed runs show that no detailed
-rclone error was recorded; discarded historical messages cannot be recovered.
+The guidance and diagnostic categories are localized. The history records up
+to 12 distinct categories or recognized HTTP error status codes. It stores no
+rclone error text, provider response bodies or diagnostic filenames. When
+rclone emits a final failure summary, its category or status can displace a
+later entry. Details indicate when diagnostic information is unavailable.
+The upgrade removes previous free-form diagnostics from the active database
+while keeping the runs, exit codes and counters.
 Equal observed byte counts alone do not prove success: rclone's exit code,
 comparison errors and measured transfer errors still determine the result.
 

@@ -8,14 +8,13 @@ from unittest.mock import MagicMock
 
 import pytest
 from history_helpers import seed_history
-from test_transfers import profile, run
+from test_transfers import log_error, profile, run
 
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
-from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.transfer_controller import TransferController
 
@@ -79,7 +78,7 @@ def test_readback_failure_cannot_consume_completed_error(
     workspace, monkeypatch, preview
 ):
     service = service_for(workspace, monkeypatch)
-    failed = TransferDiagnostics().retain(
+    failed = log_error(
         run(preview=preview, state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 503 Service Unavailable",
     )
@@ -157,7 +156,7 @@ def test_final_readback_config_change_requires_new_preview_without_failure_dialo
 def test_history_prunes_old_results_regardless_of_outcome(workspace, prune_on_restart):
     store = TransferStore(workspace)
     p = profile()
-    failed = TransferDiagnostics().retain(
+    failed = log_error(
         run(profile=p, state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 423 Locked",
     )
@@ -205,9 +204,7 @@ def test_polling_failure_retries_delivery_but_only_opens_one_error_dialog():
 
 
 def test_history_query_failure_preserves_completed_result_for_redelivery():
-    finished = TransferDiagnostics().retain(
-        run(state=TransferState.FAILED), "Failed to copy: 423 Locked"
-    )
+    finished = log_error(run(state=TransferState.FAILED), "Failed to copy: 423 Locked")
     service = MagicMock()
     service.poll.return_value = finished
     service.history.side_effect = OperationError(Issue.STATE_STORAGE)
@@ -241,7 +238,7 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         worker = SimpleNamespace(process=None, catalog=catalog, run=original)
 
         def start(*args):
-            worker.run = TransferDiagnostics().retain(
+            worker.run = log_error(
                 worker.run, "Failed to copy: 503 Service Unavailable"
             )
             if storage_failure:
@@ -274,7 +271,7 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         assert service.poll() == failed
         assert service.completed is None
     failed = TransferStore(workspace).history()[0]
-    assert failed.issue == Issue.CHECK_FAILED and "503" in failed.diagnostics[0]
+    assert failed.issue == Issue.CHECK_FAILED and failed.diagnostics[0].status == 503
     catalog.close.assert_called_once_with()
 
 

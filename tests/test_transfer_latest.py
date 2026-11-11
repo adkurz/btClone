@@ -231,7 +231,7 @@ def test_v1_migration_preserves_all_payloads_and_original_backup(workspace):
             original, 262144
         )
     with store.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         plan = db.execute(
             "EXPLAIN QUERY PLAN SELECT rowid FROM history INDEXED BY history_profile "
             "WHERE json_extract(value,'$.profile.profile_id')=? ORDER BY rowid DESC LIMIT 1",

@@ -22,7 +22,7 @@ Use the retained run's preview flag when presenting failed/cancelled states and
 generic transfer-failure guidance. A failed preview has not started the transfer;
 partial-result warnings belong to actual runs. Share this distinction across
 profile status, history and selectable error details in English/German. Preserve
-other issue guidance, redacted diagnostics and all execution/review guards.
+other issue guidance, safe diagnostics and all execution/review guards.
 
 ## Configuration recovery entry — 2026-11-07
 
@@ -252,19 +252,12 @@ One supervised CLI process executes `copy`, `move` or one-way `sync`. This keeps
 per-job statistics isolated without another privileged RC API. Processes start
 suspended, enter an owned kill-on-close Windows Job and run hidden/unelevated.
 Two bounded drainers retain validated numeric statistics, combined-report counts
-and a bounded, redacted set of error messages. Before persistence, remove URLs,
-quoted values, authentication/cookie material, credential assignments, opaque
-identifiers and structured/multiline response bodies. This deliberately hides
-some filenames and provider details too. No configuration/credential read is
-introduced for redaction. Raw JSON fields other than error `msg` and `object`
-are excluded. At most 12 distinct messages of 1,024 characters each survive;
-duplicates do not consume entries and clipping/overflow is visible. A separate
-16-KiB UTF-8 budget preserves run-payload headroom for long Unicode paths and
-large profiles. Unstructured stderr accepts known rclone startup-error prefixes;
-unknown/malformed lines are omitted with the limit indicator instead of storing
-potential bare secrets or traceback continuation values. Oversized
-lines are discarded in full, including their unread tail. No unbounded output or
-raw provider errors enter history, Activity, exceptions or widgets. Unknown
+and up to 12 distinct transfer diagnostics. Classify rclone error messages as
+application-owned categories or recognized HTTP error status codes. Raw error
+text, object names, arbitrary JSON fields and response bodies never enter the
+run model. Unstructured stderr contributes categories only for recognized
+startup-error prefixes. Unknown lines and overflow are indicated. Oversized
+lines are discarded in full, including their unread tail. Unknown
 counters remain unknown. A nonzero exit, comparison error or measured transfer
 error prevents success. Automatic high-level job retries are disabled: rclone's
 combined reports [do not support their duplicate records](https://rclone.org/commands/rclone_sync/#logger-flags), and another job attempt
@@ -435,22 +428,21 @@ updates and clock changes never reorder runs. History paging stays independent.
 Profile rows, status/details and preference-driven size reformatting use these
 worker-loaded results. Missing indexes, malformed results and mismatched IDs
 fail closed, with completed results retained for retry delivery.
-The additive v1 upgrade first keeps a complete nonsecret SQLite recovery backup; backup
-and index construction each have ten-second work budgets. Migration failures
-roll back schema changes, preserve all original payloads and retain the backup.
-Five retained upgrade attempts require explicit inspection rather than automatic
-backup deletion. No config/credential access, run replay or payload migration is
-introduced. Results pruned before this upgrade cannot be reconstructed; the
-English/German empty status therefore says No recorded run.
-Redacted errors are stored in each run's existing JSON payload without a schema
-rewrite. Older records default to no diagnostics and remain readable; no old
-error text can be reconstructed. Startup recovery retains existing diagnostics.
-Live diagnostics group equal sanitized messages before adding an example object.
-The rclone CLI [emits its final command failure at NOTICE](https://github.com/rclone/rclone/blob/v1.76.0/cmd/cmd.go#L307-L321).
+The v1 index upgrade keeps a SQLite recovery backup before adding the index.
+Backup and index construction each have ten-second work budgets. Index failures
+roll back the schema change and retain the backup. Five retained attempts
+require explicit inspection. Results pruned before this upgrade cannot be
+reconstructed; the English/German empty status says No recorded run.
+Schema v3 stores validated diagnostic categories and optional HTTP error status
+codes. The upgrade clears legacy strings across the active history, marks those
+details unavailable and preserves row IDs and other fields. SQLite secure deletion
+is enabled for the update. On a v1 upgrade the scrub commits before the existing
+index migration copies the database. Existing backup files are left in place.
+Startup recovery preserves typed diagnostics. The rclone CLI
+[emits its final command failure at NOTICE](https://github.com/rclone/rclone/blob/v1.76.0/cmd/cmd.go#L307-L321).
 Recognize that summary for the active command without admitting other notices.
-Prioritized messages can evict the newest examples to stay within the existing
-count and UTF-8 budgets. The durable record still contains sanitized strings and
-the omission flag. The process exit and measured errors determine the result.
+A new final diagnostic can evict the newest earlier entry at capacity. The
+process exit and measured errors determine the result.
 There are no unlock secrets, backend credentials, raw report paths or PIDs for
 adoption. Durable intent precedes process creation. Startup marks unfinished runs
 and expired reviews as interrupted; nothing resumes automatically. Final readback
@@ -479,9 +471,8 @@ second. Unknown metrics stay unknown without an invented unit. This is a display
 conversion only: stored byte metrics and precise saved bandwidth settings remain
 unchanged.
 Failure status points to Transfer > Details. The existing selectable, read-only
-native details dialog includes redacted errors, visible diagnostic-limit notices,
-and an honest missing-details message for failed old runs. Upstream error text
-retains its original language; it is not machine-translated. Per the 2026-10-24
+native details dialog includes localized error categories and indicates when
+diagnostic details are unavailable, including for older runs. Per the 2026-10-24
 clarification, the same safe details now appear automatically in a selectable
 native error dialog on failure, after ending preview progress. Mark notification
 ownership before entering the nested modal loop; repeated polls cannot reopen
@@ -514,7 +505,7 @@ confirmation remains mandatory. Preview counts are explicitly
 identified as estimates without completed file changes, including the difference
 between destination-only files and expected sync deletions. Compact EN/DE text
 retains resolved source/destination paths, configuration path, settings, counters,
-limits, timestamps and bounded redacted diagnostics. Exit codes remain in history
+limits, timestamps and bounded typed diagnostics. Exit codes remain in history
 details and internal failure detection, while review omits that technical line.
 Errors remain visible in review. Backup paths on
 remotes explicitly use the destination remote. Unknown values remain unknown.

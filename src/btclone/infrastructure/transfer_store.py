@@ -13,6 +13,8 @@ from btclone.domain.bisync import BisyncOptions
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import (
     Endpoint,
+    TransferDiagnostic,
+    TransferDiagnosticKind,
     TransferKind,
     TransferMetrics,
     TransferProfile,
@@ -24,7 +26,11 @@ from btclone.infrastructure.paths import (
     prepare_directory,
     verify_leaf,
 )
-from btclone.infrastructure.transfer_migration import PROFILE_INDEX, migrate
+from btclone.infrastructure.transfer_migration import (
+    PROFILE_INDEX,
+    migrate,
+    scrub_legacy_diagnostics,
+)
 
 # Each saved profile performs one indexed reverse-rowid seek, independent of
 # global pagination and timestamps. Updates to an old run never make it newest.
@@ -97,10 +103,16 @@ def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
         if "diagnostics" in raw:
             if not isinstance(raw["diagnostics"], list):
                 raise ValueError("Invalid transfer diagnostics")
-            raw["diagnostics"] = tuple(raw["diagnostics"])
+            raw["diagnostics"] = tuple(map(_diagnostic_from, raw["diagnostics"]))
         return TransferRun(**raw)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def _diagnostic_from(item: object) -> TransferDiagnostic:
+    if not isinstance(item, dict) or set(item) != {"kind", "status"}:
+        raise ValueError("Invalid transfer diagnostic fields")
+    return TransferDiagnostic(TransferDiagnosticKind(item["kind"]), item["status"])
 
 
 class TransferStore:
@@ -127,14 +139,20 @@ class TransferStore:
                     "CREATE TABLE history (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
                 db.execute(PROFILE_INDEX)
-                db.execute("PRAGMA user_version=2")
+                db.execute("PRAGMA user_version=3")
                 db.execute("PRAGMA application_id=1112818516")
-            elif version not in {1, 2} or app_id != 1112818516:
+            elif version not in {1, 2, 3} or app_id != 1112818516:
                 raise OperationError(Issue.STATE_STORAGE)
             if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise OperationError(Issue.STATE_STORAGE)
-            if version == 1:
-                migrate(db, self.path)
+            if version in {1, 2}:
+                scrub_legacy_diagnostics(db)
+                if version == 1:
+                    # Retire unsafe strings before the existing index migration
+                    # makes its recovery copy. The scrub is safe to retry.
+                    db.commit()
+                    migrate(db, self.path)
+                db.execute("PRAGMA user_version=3")
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:

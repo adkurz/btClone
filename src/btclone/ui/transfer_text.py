@@ -7,10 +7,14 @@ from babel.dates import format_datetime
 
 from btclone.domain.models import Issue, SizeUnit
 from btclone.domain.transfers import (
+    TransferDiagnostic,
     TransferKind,
     TransferProfile,
     TransferRun,
     TransferState,
+)
+from btclone.domain.transfers import (
+    TransferDiagnosticKind as DiagnosticKind,
 )
 from btclone.ui.bisync_text import access_check_failure
 from btclone.ui.messages import issue_text
@@ -279,6 +283,22 @@ def detail_text(
     return "\n\n".join(sections)
 
 
+def diagnostic_text(diagnostic: TransferDiagnostic, _: Callable[[str], str]) -> str:
+    """Render only application-owned text and the reported status code."""
+    if diagnostic.kind == DiagnosticKind.HTTP:
+        return _("Reported HTTP status: %(status)s") % {"status": diagnostic.status}
+    return {
+        DiagnosticKind.ERROR: _("rclone reported an error."),
+        DiagnosticKind.COMMAND_FAILED: _("rclone reported that the command failed."),
+        DiagnosticKind.FILESYSTEM: _("rclone could not open a transfer endpoint."),
+        DiagnosticKind.PERMISSION: _("rclone reported a permission error."),
+        DiagnosticKind.BISYNC_ACCESS: _(
+            "rclone reported a Bisync access check failure."
+        ),
+        DiagnosticKind.BISYNC_RESYNC: _("rclone requires a Bisync resync."),
+    }[diagnostic.kind]
+
+
 def _completion_sections(
     run: TransferRun,
     _: Callable[[str], str],
@@ -314,9 +334,11 @@ def _completion_sections(
     sections.append(timing)
     if run.diagnostics:
         sections.append(
-            _("rclone error messages (sensitive details removed; original language):")
+            _("rclone error details")
             + "\n"
-            + "\n".join(run.diagnostics)
+            + "\n".join(
+                diagnostic_text(diagnostic, _) for diagnostic in run.diagnostics
+            )
         )
     elif run.state == TransferState.FAILED:
         sections.append(
@@ -327,11 +349,7 @@ def _completion_sections(
             else _("No detailed rclone error was recorded for this run.")
         )
     if run.diagnostics_truncated:
-        sections.append(
-            _(
-                "Some error messages or message text were omitted because of the diagnostic limits."
-            )
-        )
+        sections.append(_("Some diagnostic details are unavailable."))
     return sections
 
 

@@ -13,9 +13,13 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewQuery, PreviewType
 from btclone.domain.transfers import (
     Endpoint,
+    TransferDiagnostic,
     TransferKind,
     TransferProfile,
     TransferState,
+)
+from btclone.domain.transfers import (
+    TransferDiagnosticKind as DiagnosticKind,
 )
 from btclone.infrastructure.transfer_store import TransferStore
 
@@ -223,7 +227,7 @@ def test_real_sync_preview_limits_overwrites_backup_and_explicit_retry(
     assert failure.state == TransferState.FAILED
     assert failure.exit_code != 0
     assert failure.metrics.errors > 0
-    assert any(message.startswith("Failed to sync") for message in failure.diagnostics)
+    assert TransferDiagnostic(DiagnosticKind.COMMAND_FAILED) in failure.diagnostics
     assert TransferStore(config.repository.directory).history()[0] == failure
     assert service.review is None
     assert len(list(dest.iterdir())) >= 2
@@ -344,7 +348,10 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
     backend.mkdir()
     (src / "content.txt").write_bytes(b"private crypt content" * 100)
     status = [None]
-    with writable_webdav(backend, response_status=lambda: status[0]) as fields:
+    body_canary = b"plain-body-canary"
+    with writable_webdav(
+        backend, response_status=lambda: status[0], response_body=body_canary
+    ) as fields:
         remotes.begin("web", "webdav", fields)
         remotes.begin(
             "vault",
@@ -386,7 +393,7 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
         # statistics. Preserve unavailable counters instead of inventing zero.
         assert failed.exit_code != 0 and service.review is None
         assert failed.metrics.errors is None or failed.metrics.errors > 0
-        assert failed.diagnostics and "503" in " ".join(failed.diagnostics)
+        assert TransferDiagnostic(DiagnosticKind.HTTP, 503) in failed.diagnostics
         assert TransferStore(config.repository.directory).history()[0] == failed
         assert fields["url"] not in repr(failed.diagnostics)
         assert "Disposable" not in repr(service.history())
@@ -394,6 +401,10 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
         service.preview(p.profile_id)
         failed_preview = wait(service)
         assert failed_preview.preview and failed_preview.state == TransferState.FAILED
-        assert "503" in " ".join(failed_preview.diagnostics)
-        reopened = TransferStore(config.repository.directory).history()
+        assert (
+            TransferDiagnostic(DiagnosticKind.HTTP, 503) in failed_preview.diagnostics
+        )
+        store = TransferStore(config.repository.directory)
+        reopened = store.history()
         assert reopened[0] == failed_preview and failed in reopened
+        assert body_canary not in store.path.read_bytes()

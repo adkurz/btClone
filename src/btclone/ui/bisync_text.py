@@ -2,7 +2,12 @@
 
 from collections.abc import Callable
 
-from btclone.domain.transfers import TransferKind, TransferRun, TransferState
+from btclone.domain.transfers import (
+    TransferDiagnosticKind,
+    TransferKind,
+    TransferRun,
+    TransferState,
+)
 
 
 def access_check_notice(_: Callable[[str], str]) -> str:
@@ -15,18 +20,16 @@ def access_check_notice(_: Callable[[str], str]) -> str:
 def access_check_failure(run: TransferRun, _: Callable[[str], str]) -> str:
     """Explain observed access failures, including previously recorded runs.
 
-    Diagnostics have already crossed the bounded redaction boundary. This hint
-    grants no execution authority and never treats a missing marker as proof of
-    a broken configuration or an inaccessible backend.
+    The stored category grants no execution authority. A missing marker alone
+    does not establish a broken configuration or an inaccessible backend.
     """
     if (
         run.profile.kind != TransferKind.BISYNC
         or run.state != TransferState.FAILED
         or not run.profile.bisync.check_access
         or not any(
-            message.startswith("Access test failed:")
-            or message == "Bisync critical error: check file check failed"
-            for message in run.diagnostics
+            diagnostic.kind == TransferDiagnosticKind.BISYNC_ACCESS
+            for diagnostic in run.diagnostics
         )
     ):
         return ""

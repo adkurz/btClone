@@ -28,7 +28,9 @@ def server(handler):
 
 
 @contextlib.contextmanager
-def writable_webdav(root: Path, *, response_status=None, bearer_token=None):
+def writable_webdav(
+    root: Path, *, response_status=None, response_body=b"", bearer_token=None
+):
     auth = (
         f"Bearer {bearer_token}"
         if bearer_token is not None
@@ -50,7 +52,7 @@ def writable_webdav(root: Path, *, response_status=None, bearer_token=None):
 
         def local_path(self):
             if response_status is not None and (status := response_status()):
-                self.reply(status)
+                self.reply(status, response_body)
                 return None
             if self.headers.get("Authorization") != auth:
                 self.reply(401, headers={"WWW-Authenticate": 'Basic realm="test"'})

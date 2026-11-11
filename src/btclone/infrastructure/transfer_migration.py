@@ -1,4 +1,4 @@
-"""Backed-up additive transfer-history indexing; never rewrite run payloads."""
+"""Transfer-history indexing and retirement of legacy free-form diagnostics."""
 
 import sqlite3
 import time
@@ -10,6 +10,18 @@ from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.paths import create_state_file
 
 PROFILE_INDEX = "CREATE INDEX history_profile ON history(json_extract(value, '$.profile.profile_id'))"
+
+
+def scrub_legacy_diagnostics(db: sqlite3.Connection) -> None:
+    """Remove only old diagnostic strings, preserving row IDs and other evidence."""
+    db.execute("PRAGMA secure_delete=ON")
+    db.execute("BEGIN IMMEDIATE")
+    db.execute(
+        "UPDATE history SET value=json_set(value, '$.diagnostics', json('[]'), "
+        "'$.diagnostics_truncated', json('true')) "
+        "WHERE json_type(value, '$.diagnostics')='array' AND EXISTS "
+        "(SELECT 1 FROM json_each(history.value, '$.diagnostics') WHERE type='text')"
+    )
 
 
 def migrate(db: sqlite3.Connection, path: Path) -> None:

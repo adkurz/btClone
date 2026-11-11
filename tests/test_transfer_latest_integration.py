@@ -63,7 +63,7 @@ def test_real_results_remain_available_after_paging_upgrade_and_restart(
     restarted = TransferService(config)
     assert restarted.latest() == (page[0], failed, completed)
     with restarted.store.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         assert (
             db.execute("SELECT id,value FROM history ORDER BY rowid").fetchall()
             == before

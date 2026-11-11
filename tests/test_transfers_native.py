@@ -26,18 +26,17 @@ from btclone.ui.transfers_panel import detail_text, review_text
 def test_native_recorded_errors_are_selectable_after_history_reopen(
     workspace, language, monkeypatch
 ):
-    from test_transfers import run
+    from test_transfers import log_error, run
 
     from btclone.domain.models import Issue
-    from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
     from btclone.infrastructure.transfer_store import TransferStore
     from btclone.ui.dialogs import show_details
 
     store = TransferStore(workspace)
-    failed = TransferDiagnostics().retain(
+    failed = log_error(
         run(state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED, preview=False),
         "Failed to copy: 423 Locked https://user:canary-secret@host/private",
-        "folder/content.txt",
+        object="folder/content.txt",
     )
     store.record(failed)
     reopened = TransferStore(workspace).history()[0]
@@ -61,16 +60,9 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
                 field = fields[0]
                 assert wx.Window.FindFocus() == field
                 assert field.GetValue() == message
-                assert (
-                    "folder/content.txt: Failed to copy: 423 Locked" in field.GetValue()
-                )
+                assert "423" in field.GetValue()
                 assert "canary" not in field.GetValue()
-                assert (
-                    _(
-                        "rclone error messages (sensitive details removed; original language):"
-                    )
-                    in field.GetValue()
-                )
+                assert "folder/content.txt" not in field.GetValue()
                 field.SelectAll()
                 assert field.GetStringSelection() == message
                 observed.append(True)

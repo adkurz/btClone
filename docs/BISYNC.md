@@ -83,8 +83,8 @@ resync**, review the new dry-run and start only after reviewing its proposed
 changes. Repeating resync without correcting the markers will fail again.
 
 The profile editor explains this prerequisite, and failed-run details provide
-English/German correction guidance alongside the original redacted rclone
-errors, including for retained older runs. btClone never creates markers or
+English/German correction guidance when the recorded error category identifies
+a Bisync access check failure. btClone never creates markers or
 disables the check automatically: either could hide an unavailable or incorrect
 endpoint. Configurations and existing comparison/recovery files are preserved.
 
@@ -171,7 +171,7 @@ A preview remains an estimate. Stop other writers to the same trees. Measured
 statistics stay scoped to the owned job. The session-only report shows at most
 2 MiB of rclone text. Matching retains validated copy paths in memory for the
 preview, including paths whose messages are omitted from the display.
-Error history keeps the existing bounded redacted diagnostics.
+Error history keeps bounded diagnostic categories and recognized HTTP error status codes.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.
 

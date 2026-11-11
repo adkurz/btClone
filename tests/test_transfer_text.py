@@ -10,13 +10,18 @@ from test_transfers import profile, run
 from btclone.domain.models import Issue
 from btclone.domain.transfers import (
     Endpoint,
+    TransferDiagnostic,
     TransferKind,
     TransferMetrics,
     TransferState,
 )
+from btclone.domain.transfers import (
+    TransferDiagnosticKind as Kind,
+)
 from btclone.ui.messages import issue_text
 from btclone.ui.transfer_text import (
     detail_text,
+    diagnostic_text,
     profile_text,
     review_text,
     run_state_text,
@@ -37,7 +42,7 @@ def test_preview_outcomes_do_not_claim_partial_transfers(language, kind, state):
         issue=Issue.TRANSFER_FAILED
         if state == TransferState.FAILED
         else Issue.CANCELLED,
-        diagnostics=("#recycle: permission denied",),
+        diagnostics=(TransferDiagnostic(Kind.PERMISSION),),
         exit_code=1,
     )
     actual = replace(preview, preview=False)
@@ -46,7 +51,7 @@ def test_preview_outcomes_do_not_claim_partial_transfers(language, kind, state):
         preview_text, actual_text = render(preview, _), render(actual, _)
         assert run_state_text(preview, _) in preview_text
         assert run_state_text(actual, _) not in preview_text
-        assert preview.diagnostics[0] in detail_text(preview, _)
+        assert diagnostic_text(preview.diagnostics[0], _) in detail_text(preview, _)
         if state == TransferState.FAILED:
             assert issue_text(Issue.TRANSFER_FAILED, _) not in preview_text
             assert issue_text(Issue.TRANSFER_FAILED, _) in actual_text
@@ -91,7 +96,7 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(
         issue=Issue.TRANSFER_FAILED,
         exit_code=exit_code,
         preview=preview,
-        diagnostics=("Failed to copy: 423 Locked",),
+        diagnostics=(TransferDiagnostic(Kind.HTTP, 423),),
         diagnostics_truncated=True,
     )
     review = review_text(failed, _, translation.language)
@@ -102,13 +107,8 @@ def test_review_omits_exit_code_and_preserves_errors_and_history(
     assert code in history
     for text in (review, history):
         assert (issue_text(failed.issue, _) in text) == (not preview)
-        assert failed.diagnostics[0] in text
-        assert (
-            _(
-                "Some error messages or message text were omitted because of the diagnostic limits."
-            )
-            in text
-        )
+        assert diagnostic_text(failed.diagnostics[0], _) in text
+        assert _("Some diagnostic details are unavailable.") in text
     assert failed.exit_code == exit_code
 
 
@@ -218,7 +218,7 @@ def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
         state=TransferState.FAILED,
         issue=Issue.TRANSFER_FAILED,
         metrics=TransferMetrics(deletes=deletes, errors=2),
-        diagnostics=("Failed to copy: 423 Locked",),
+        diagnostics=(TransferDiagnostic(Kind.HTTP, 423),),
         diagnostics_truncated=True,
         exit_code=9,
         finished_at="2026-10-23T10:12:13+00:00",
@@ -245,13 +245,8 @@ def test_history_places_deletions_after_file_counts_and_keeps_failure_evidence(
     assert changes_heading not in text
     assert _("Preview only — no files have been changed.") not in text
     assert _("Exit code: %(exit)s") % {"exit": 9} in text
-    assert failed.diagnostics[0] in text
-    assert (
-        _(
-            "Some error messages or message text were omitted because of the diagnostic limits."
-        )
-        in text
-    )
+    assert diagnostic_text(failed.diagnostics[0], _) in text
+    assert _("Some diagnostic details are unavailable.") in text
     assert "2026" in text and failed.started_at not in text
     assert failed.run_id not in text and failed.profile.config_id not in text
 

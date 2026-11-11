@@ -9,7 +9,11 @@ from test_transfers_integration import wait
 
 from btclone.domain.bisync import BisyncOptions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import (
+    TransferDiagnostic,
+    TransferDiagnosticKind,
+    TransferState,
+)
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.ui.bisync_text import access_check_failure
 
@@ -48,11 +52,15 @@ def test_real_access_initialization_requires_matching_unfiltered_markers(
 
     # No markers, then only Path1: resync cannot populate Path2 to pass the test.
     failed = failed_preview()
-    assert any("Path1 count 0, Path2 count 0" in d for d in failed.diagnostics)
+    assert (
+        TransferDiagnostic(TransferDiagnosticKind.BISYNC_ACCESS) in failed.diagnostics
+    )
     assert not (first / filename).exists()
     (first / filename).write_bytes(b"")
     failed = failed_preview()
-    assert any("Path1 count 1, Path2 count 0" in d for d in failed.diagnostics)
+    assert (
+        TransferDiagnostic(TransferDiagnosticKind.BISYNC_ACCESS) in failed.diagnostics
+    )
 
     # The same basename in a different directory must still fail.
     (second / "nested").mkdir()
@@ -67,7 +75,9 @@ def test_real_access_initialization_requires_matching_unfiltered_markers(
     service.preview(profile.profile_id, bisync_resync="default")
     failed = wait(service)
     assert failed.state == TransferState.FAILED and service.review is None
-    assert any("Path1 count 0, Path2 count 0" in d for d in failed.diagnostics)
+    assert (
+        TransferDiagnostic(TransferDiagnosticKind.BISYNC_ACCESS) in failed.diagnostics
+    )
     service.save(profile)
 
     initial = execute(service, profile, resync="default")

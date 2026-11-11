@@ -975,9 +975,10 @@ shutdown, tray and pending-write safety.
   preparation/start errors and completed results even when later readback fails.
   On startup and when recording results, keep the newest 200 history entries
   regardless of outcome, plus the latest run for each saved profile. Use bounded
-  history pages and keep secret redaction and diagnostic bounds explicit.
-  Group identical sanitized errors across files and prioritize rclone's final
-  failure summary within the existing diagnostic budget.
+  history pages and store only fixed diagnostic categories and recognized
+  HTTP error status codes. Deduplicate diagnostics and prioritize rclone's
+  final failure within the existing entry budget. Remove legacy free-form
+  diagnostic strings from the active transfer database on upgrade.
 - **Last profile result (2026-10-26 correction):** resolve each saved profile's
   latest run independently of history pagination and retain it through pruning.
   Preserve native status/counters/details and selection during paging and size
