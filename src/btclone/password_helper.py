@@ -10,10 +10,6 @@ from ctypes import wintypes as w
 from pathlib import Path
 
 from btclone.domain.configuration import CredentialReference
-from btclone.infrastructure.config_schema import (
-    CONFIG_DATABASE_ID,
-    CONFIG_DATABASE_VERSIONS,
-)
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 
@@ -39,12 +35,11 @@ def main(arguments: list[str] | None = None) -> int:
         with closing(
             sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=2)
         ) as connection:
-            if (
-                connection.execute("PRAGMA application_id").fetchone()[0]
-                != CONFIG_DATABASE_ID
-                or connection.execute("PRAGMA user_version").fetchone()[0]
-                not in CONFIG_DATABASE_VERSIONS
-            ):
+            if connection.execute("PRAGMA application_id").fetchone()[
+                0
+            ] != 1380142387 or connection.execute("PRAGMA user_version").fetchone()[
+                0
+            ] not in {1, 2}:
                 return 1
             row = connection.execute(
                 "SELECT value FROM credentials WHERE service=?", (reference.service,)

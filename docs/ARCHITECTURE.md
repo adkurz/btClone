@@ -91,8 +91,6 @@ See [ADR 0001](adr/0001-native-runtime.md) and [TESTING.md](TESTING.md).
   `config_serialization.py` holds the identity lease for complete operations.
 - `config_repository.py` owns call-local SQLite connections and schema v2 (an additive v1 migration) for
   active/inactive identities, generation references, backups and recovery intent.
-  The app, password helper and uninstall inventory also read existing schema v3
-  databases. The retired WebDAV approval table is left in place and ignored.
   Preferences and dependency journals keep their independent schemas. No backend
   options or password values are persisted in manager metadata.
 - `config_locator.py` invokes the selected real binary. `config_environment.py`

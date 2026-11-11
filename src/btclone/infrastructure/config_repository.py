@@ -1,4 +1,4 @@
-"""Independent nonsecret binding, backup and recovery journal."""
+"""Independent nonsecret binding, backup and recovery journal; schema v2."""
 
 import json
 import sqlite3
@@ -22,10 +22,6 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_retention import prune_backups, prune_history
-from btclone.infrastructure.config_schema import (
-    CONFIG_DATABASE_ID,
-    CONFIG_DATABASE_VERSIONS,
-)
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -72,8 +68,7 @@ def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
         if (
             destination.execute("PRAGMA quick_check").fetchone()[0] != "ok"
             or destination.execute("PRAGMA user_version").fetchone()[0] != 1
-            or destination.execute("PRAGMA application_id").fetchone()[0]
-            != CONFIG_DATABASE_ID
+            or destination.execute("PRAGMA application_id").fetchone()[0] != 1380142387
         ):
             raise OperationError(Issue.STATE_STORAGE)
     finally:
@@ -134,11 +129,9 @@ class ConfigRepository:
                 connection.execute(
                     "CREATE TABLE history (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
-                connection.execute(f"PRAGMA application_id={CONFIG_DATABASE_ID}")
+                connection.execute("PRAGMA application_id=1380142387")
                 connection.execute("PRAGMA user_version=1")
-            elif (
-                version not in CONFIG_DATABASE_VERSIONS or app_id != CONFIG_DATABASE_ID
-            ):
+            elif version not in {1, 2} or app_id != 1380142387:
                 raise OperationError(Issue.STATE_STORAGE)
             if version < 2:
                 # Additive, transactional migration preserves all v1 records.

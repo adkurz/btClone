@@ -2,7 +2,7 @@
 
 import json
 import sqlite3
-from collections.abc import Collection, Generator
+from collections.abc import Generator
 from contextlib import closing, contextmanager
 from pathlib import Path
 from uuid import UUID
@@ -11,10 +11,6 @@ from btclone.domain.configuration import ConfigSourceMode, CredentialReference
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_repository import binding_from
-from btclone.infrastructure.config_schema import (
-    CONFIG_DATABASE_ID,
-    CONFIG_DATABASE_VERSIONS,
-)
 from btclone.infrastructure.dependencies import local_absolute
 from btclone.infrastructure.mount_store import decode
 from btclone.infrastructure.owned_files import held_directory
@@ -23,7 +19,7 @@ from btclone.infrastructure.paths import verify_leaf
 
 @contextmanager
 def _database(
-    path: Path, app_id: int, versions: Collection[int]
+    path: Path, app_id: int, versions: set[int]
 ) -> Generator[sqlite3.Connection | None]:
     # No store constructors, migrations, or new databases during removal.
     with held_directory(path.parent):
@@ -64,9 +60,7 @@ def configuration_inventory(
         if binding.credential and binding.credential.namespace == namespace:
             references.add(binding.credential)
 
-    with _database(
-        state / "configurations.sqlite3", CONFIG_DATABASE_ID, CONFIG_DATABASE_VERSIONS
-    ) as db:
+    with _database(state / "configurations.sqlite3", 1380142387, {1, 2}) as db:
         if db is None:
             return protected, references
         rows = db.execute("SELECT service,value FROM credentials LIMIT 1001").fetchall()

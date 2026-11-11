@@ -18,10 +18,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     CredentialReference,
 )
-from btclone.infrastructure.config_repository import ConfigRepository
-from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.settings import SqliteSettings
-from btclone.infrastructure.uninstall_inventory import configuration_inventory
 
 
 def pipe_result(operation):
@@ -52,50 +49,6 @@ def pipe_result(operation):
         reader.Close()
         if not writer_closed:
             writer.Close()
-
-
-def test_retired_webdav_schema_remains_readable(workspace, monkeypatch):
-    repository = ConfigRepository(workspace)
-    reference = CredentialReference.new(str(uuid4()), f"btClone-test-{uuid4()}")
-    repository.retain_reference(reference)
-    with repository.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (2,)
-        db.execute(
-            "CREATE TABLE webdav_command_trust (config_id TEXT NOT NULL, "
-            "remote_id TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(config_id,remote_id))"
-        )
-        row = (reference.config_id, str(uuid4()), "a" * 64)
-        db.execute("INSERT INTO webdav_command_trust VALUES (?, ?, ?)", row)
-        db.execute("PRAGMA user_version=3")
-
-    reopened = ConfigRepository(workspace)
-    assert reopened.references() == (reference,)
-    assert configuration_inventory(workspace, reference.namespace) == (
-        set(),
-        {reference},
-    )
-    monkeypatch.delenv("RCLONE_PASSWORD_CHANGE", raising=False)
-
-    def retrieve(store, selected):
-        assert selected == reference
-        return "fixture-password"
-
-    monkeypatch.setattr(WindowsCredentialStore, "retrieve", retrieve)
-    arguments = [
-        reference.config_id,
-        reference.config_id,
-        reference.generation,
-        "none",
-        reference.namespace,
-        str(workspace),
-    ]
-    assert pipe_result(lambda: password_helper.main(arguments)) == (
-        0,
-        b"fixture-password\n",
-    )
-    with reopened.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (3,)
-        assert db.execute("SELECT * FROM webdav_command_trust").fetchone() == row
 
 
 @pytest.mark.integration
