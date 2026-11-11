@@ -146,11 +146,6 @@ artifact-specific evidence.
   per-file queue can be unavailable when the RC response exceeds the diagnostic
   limits.
   Metadata forgetting does not delete cached contents or remote data.
-- Transfer history keeps fixed diagnostic categories and recognized HTTP error
-  status codes. It prioritizes the diagnostic from rclone's final failure summary.
-  The upgrade clears free-form error text from the active transfer database.
-  Previously deleted SQLite data, existing backups and filesystem snapshots can
-  still contain old text.
 - Transfers and independent writers can conflict with mounts. Explicit
   concurrent-operation consent cannot guarantee upload ordering or prevent
   external data changes; follow [Transfers](TRANSFERS.md).
