@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from conftest import config_service
-from test_config_work import artifact
+from test_config_work import artifact, inventory
 from test_crypt_remotes_integration import ready
 
 from btclone.application import config_cleanup
@@ -63,7 +63,7 @@ def test_cleanup_warning_preserves_checks_and_releases_owner(
         root, path, expected_sha256=expected, remove_directory=True
     )
     assert path.exists() == (fault in {"file", "changed", "os-error"})
-    items = ConfigurationWorkFiles(service).inventory()
+    items = inventory(ConfigurationWorkFiles(service))
     assert all(item.state.value != "active" for item in items)
     if fault == "changed":
         assert path.read_bytes() == b"independently changed candidate"
@@ -89,7 +89,7 @@ def test_successful_cleanup_has_no_warning(workspace):
         remove_directory=True,
     )
     assert not path.parent.exists()
-    assert ConfigurationWorkFiles(service).inventory() == ()
+    assert inventory(ConfigurationWorkFiles(service)) == ()
 
 
 @pytest.mark.parametrize("release_fails", [False, True])
@@ -111,7 +111,7 @@ def test_cleanup_does_not_hide_programming_errors(
         monkeypatch.setattr(config_cleanup, "release", fail_release)
     with pytest.raises(RuntimeError):
         cleanup_committed(service.repository.directory, path)
-    (item,) = ConfigurationWorkFiles(service).inventory()
+    (item,) = inventory(ConfigurationWorkFiles(service))
     assert item.removable
 
 
@@ -157,7 +157,7 @@ def test_real_saved_result_survives_cleanup_across_sources_and_modes(
         assert saved.pop("saved") == {"type": "local"}
     assert saved == definitions
     manager = ConfigurationWorkFiles(service)
-    item = next(item for item in manager.inventory() if item.path == str(retained[0]))
+    item = next(item for item in inventory(manager) if item.path == str(retained[0]))
     assert item.history
     if operation == "save":
         # rclone touch replaces the candidate after preparation released its
@@ -242,7 +242,7 @@ def test_created_config_survives_seed_cleanup_failure(configs, monkeypatch, mode
     assert view.cleanup_failed and view.state == ConfigState.READY
     assert service.repository.active() == view.binding
     assert service.repository.pending() is None
-    items = ConfigurationWorkFiles(service).inventory()
+    items = inventory(ConfigurationWorkFiles(service))
     (item,) = items
     assert item.kind == WorkKind.SEED and item.removable
     ConfigurationWorkFiles(service).remove(item)

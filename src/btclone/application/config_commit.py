@@ -1,7 +1,6 @@
 """Mode-preserving recovery transactions; no cached full-file rollback."""
 
 from dataclasses import replace
-from itertools import islice
 from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -97,13 +96,11 @@ class ConfigCommit:
             if mode == ConfigProtectionMode.ENCRYPTED
             else None
         )
-        # Validation needs a temporary RC authentication receipt as well.
         register(
             self.repository.directory,
             path,
             WorkKind.TRANSACTION,
             contents=data,
-            required_slots=2,
         )
         try:
             observation = observe(path)
@@ -202,8 +199,6 @@ class ConfigCommit:
         prepare_private_directory(stage_root)
         root = stage_root / "remote-drafts"
         prepare_private_directory(root)
-        if len(tuple(islice(root.iterdir(), 100))) >= 100:
-            raise OperationError(Issue.WORK_FILES_FULL)
         operation = str(uuid4())
         stage = root / operation
         path = stage / "candidate.conf"

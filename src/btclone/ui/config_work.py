@@ -6,8 +6,15 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.config_work import ConfigurationWorkFiles
-from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkRemoval, WorkState
+from btclone.domain.config_work import (
+    ConfigWorkItem,
+    WorkFilePage,
+    WorkKind,
+    WorkRemoval,
+    WorkState,
+)
 from btclone.domain.models import Issue
+from btclone.infrastructure.config_work import WorkFileScan
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 
@@ -20,20 +27,31 @@ class ConfigurationWorkActions:
         self.parent = parent
         self.service = ConfigurationWorkFiles(parent.service)
 
-    def show(
-        self, event: wx.Event | None = None, *, parent: wx.Window | None = None
-    ) -> None:
-        focus = (
-            wx.Window.FindFocus() if parent else self.parent.view.buttons["work_files"]
-        )
-        self._load(parent or self.parent.view, focus)
+    def show(self, event: wx.Event | None = None) -> None:
+        view = self.parent.view
+        self._load(view, view.buttons["work_files"], self.service.start_scan(), False)
 
-    def _load(self, parent: wx.Window, focus: wx.Window | None) -> None:
+    def _close_scan(self, scan: WorkFileScan) -> None:
+        owner = self.parent.owner
+        if not owner.closing:
+            owner.executor.submit(scan.close)
+
+    def _load(
+        self,
+        parent: wx.Window,
+        focus: wx.Window | None,
+        scan: WorkFileScan,
+        removable_only: bool,
+    ) -> None:
+        def failed(issue: Issue) -> None:
+            self._close_scan(scan)
+            self.restore_focus(focus)
+
         self.parent.owner.submit(
-            self.service.inventory,
-            lambda items: self.review(parent, focus, items),
+            lambda: self.service.page(scan, removable_only=removable_only),
+            lambda page: self.review(parent, focus, scan, page, removable_only),
             "configuration",
-            failed=lambda issue: self.restore_focus(focus),
+            failed=failed,
         )
 
     @staticmethod
@@ -51,10 +69,14 @@ class ConfigurationWorkActions:
         self,
         parent: wx.Window,
         focus: wx.Window | None,
-        items: tuple[ConfigWorkItem, ...],
+        scan: WorkFileScan,
+        page: WorkFilePage,
+        removable_only: bool,
     ) -> None:
         if not parent or parent.IsBeingDeleted() or not parent.IsShown():
+            self._close_scan(scan)
             return
+        items = page.items
         _ = self.parent._
         dialog = wx.Dialog(
             parent,
@@ -81,14 +103,20 @@ class ConfigurationWorkActions:
             margin = dialog.FromDIP(8)
             delete = wx.Button(dialog, wx.ID_DELETE, _("&Remove selected files..."))
             refresh = wx.Button(dialog, wx.ID_REFRESH, _("Re&fresh"))
+            forward = wx.Button(dialog, wx.ID_FORWARD, _("&Next page"))
+            forward.Enable(page.has_more)
             close = wx.Button(dialog, wx.ID_CANCEL, _("&Close"))
             row = wx.WrapSizer(wx.HORIZONTAL)
-            for button in (delete, refresh, close):
+            for button in (delete, refresh, forward, close):
                 row.Add(button, 0, wx.RIGHT, margin)
                 button.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(event.GetId()))
             layout.Add(row, 0, wx.EXPAND | wx.ALL, margin)
+            filter_box = wx.CheckBox(dialog, label=_("Show &only removable files"))
+            filter_box.SetValue(removable_only)
+            filter_box.Bind(wx.EVT_CHECKBOX, lambda event: dialog.EndModal(wx.ID_APPLY))
+            layout.Add(filter_box, 0, wx.LEFT | wx.RIGHT, margin)
             explanation = _(
-                "Use Shift+Arrow to select a range, or Ctrl+Arrow and Ctrl+Space to select individual files. The list shows up to 1,000 entries. Removal does not guarantee secure erasure."
+                "Use Shift+Arrow to select a range, or Ctrl+Arrow and Ctrl+Space to select individual files. Removal does not guarantee secure erasure."
             )
             hint = wx.StaticText(dialog, label=explanation)
             border = width - dialog.GetClientSize().width
@@ -136,7 +164,7 @@ class ConfigurationWorkActions:
                 )
                 if first_eligible is None:
                     message = _(
-                        "This list contains no work files eligible for removal."
+                        "This page contains no work files eligible for removal."
                     )
                 elif not can_remove:
                     message = _(
@@ -157,26 +185,37 @@ class ConfigurationWorkActions:
             close.SetDefault()
             dialog.SetSizer(layout)
             dialog.Layout()
-            choices.SetFocus()
+            if items:
+                choices.SetFocus()
+            elif page.has_more:
+                forward.SetFocus()
+            else:
+                filter_box.SetFocus()
             result = dialog.ShowModal()
             selection = tuple(items[index] for index in choices.GetSelections())
+            removable_only = filter_box.GetValue()
         finally:
             dialog.Destroy()
             self.restore_focus(focus)
-        if result == wx.ID_REFRESH:
-            self._load(parent, focus)
+        if result == wx.ID_FORWARD and page.has_more:
+            self._load(parent, focus, scan, removable_only)
+            return
+        self._close_scan(scan)
+        if result in {wx.ID_REFRESH, wx.ID_APPLY}:
+            self._load(parent, focus, self.service.start_scan(), removable_only)
         elif (
             result == wx.ID_DELETE
             and selection
             and all(item.can_remove for item in selection)
         ):
-            self.remove(parent, focus, selection)
+            self.remove(parent, focus, selection, removable_only)
 
     def remove(
         self,
         parent: wx.Window,
         focus: wx.Window | None,
         selection: tuple[ConfigWorkItem, ...],
+        removable_only: bool,
     ) -> None:
         _ = self.parent._
         count = len(selection)
@@ -203,7 +242,7 @@ class ConfigurationWorkActions:
                 lambda: self.service.remove_many(
                     selection, allow_unverified=unverified
                 ),
-                lambda results: self.removed(parent, focus, results),
+                lambda results: self.removed(parent, focus, results, removable_only),
                 "configuration",
                 failed=lambda issue: self.restore_focus(focus),
             )
@@ -213,6 +252,7 @@ class ConfigurationWorkActions:
         parent: wx.Window,
         focus: wx.Window | None,
         results: tuple[WorkRemoval, ...],
+        removable_only: bool,
     ) -> None:
         _ = self.parent._
         lines = []
@@ -233,7 +273,7 @@ class ConfigurationWorkActions:
             "\n\n".join(lines),
         )
         if can_refresh:
-            self._load(parent, focus)
+            self._load(parent, focus, self.service.start_scan(), removable_only)
 
     def describe(self, item: ConfigWorkItem) -> str:
         _ = self.parent._

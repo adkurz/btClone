@@ -475,12 +475,18 @@ Aktion an.
 - **Unterbrochene Änderung prüfen** öffnet die Wiederherstellung einer noch
   offenen Konfigurationsänderung. Folgen Sie den Hinweisen im Dialog.
 
-Wenn btClone die Grenze für temporäre Konfigurationsdateien erreicht, wählen
-Sie **Arbeitsdateien öffnen** in der Fehlermeldung oder **Arbeitsdateien** in
-der Konfiguration. Wählen Sie die unbenutzten Einträge aus und verwenden Sie
+Zur Prüfung zurückgebliebener temporärer Konfigurationsdateien öffnen Sie
+**Arbeitsdateien** in der Konfiguration. Mit **Nächste Seite** blättern Sie
+weiter, mit **Aktualisieren** kehren Sie zur ersten Seite zurück. **Nur
+löschbare Dateien anzeigen** filtert die Liste. Eine Seite kann leer sein,
+auch wenn **Nächste Seite** verfügbar ist.
+
+Wählen Sie unbenutzte Einträge auf der aktuellen Seite aus und verwenden Sie
 **Ausgewählte Dateien entfernen** oberhalb der Liste. Die Auswahldetails
 erklären, wenn das Entfernen nicht verfügbar ist. Nach der Bestätigung prüft
-btClone jeden Eintrag erneut, zeigt das Ergebnis an und aktualisiert die Liste.
+btClone jeden Eintrag erneut, zeigt das Ergebnis an und kehrt mit dem aktuellen
+Filter zur ersten Seite zurück.
+
 Erkennbare Arbeitsdateien mit fehlendem oder veraltetem Herkunftsnachweis
 und leere Arbeitsordner lassen sich nach einem zusätzlichen Hinweis in der
 Bestätigung entfernen. Bei aktiven Dateien, Wiederherstellungsdaten oder

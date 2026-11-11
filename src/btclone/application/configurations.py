@@ -262,11 +262,7 @@ class ConfigBindingService:
                 Issue.CONFIG_INVALID: ConfigState.INVALID,
                 Issue.CONFIG_CONFLICT: ConfigState.CHANGED,
             }
-            return ConfigView(
-                binding,
-                states.get(exc.issue, ConfigState.UNAVAILABLE),
-                work_files_full=exc.issue == Issue.WORK_FILES_FULL,
-            )
+            return ConfigView(binding, states.get(exc.issue, ConfigState.UNAVAILABLE))
 
     def _retire_legacy_draft(
         self, binding: ConfigBinding, pending: PendingConfig

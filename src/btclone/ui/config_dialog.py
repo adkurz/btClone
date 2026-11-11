@@ -11,9 +11,7 @@ from btclone.domain.configuration import (
     ConfigState,
     ConfigView,
 )
-from btclone.domain.models import Issue
 from btclone.infrastructure.localization import Translation
-from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 
 
@@ -61,8 +59,6 @@ def configuration_status(view: ConfigView, _: Callable[[str], str]) -> str:
         text = _("An older private configuration was found. Review it before use.")
     elif view.binding and view.state == ConfigState.MISSING:
         text = _("The active file is missing. Restore a backup or choose another file.")
-    elif view.work_files_full:
-        text = issue_text(Issue.WORK_FILES_FULL, _)
     else:
         text = status_text(view.state, _)
     if view.cleanup_failed:

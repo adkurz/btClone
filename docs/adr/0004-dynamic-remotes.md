@@ -242,11 +242,11 @@ errors are discarded. Reviewable results carry UUID, revision and timestamp;
 edits make them stale. Activity records failed results as failed checks.
 
 Completed snapshot tests remove only their held owned file and empty directory.
-Unknown children are preserved; 100 retained snapshot directories block new tests
-for explicit cleanup review. There is no recursive cleanup or automatic pruning.
+Unknown children are preserved. There is no recursive cleanup or automatic pruning.
 Configuration > Work files now supplies that explicit review for new artifacts
 with private provenance receipts. Live editor/test owners and pending recovery
-stay protected; unknown or legacy entries without verifiable receipts stay intact.
+stay protected. Recognized private legacy files need explicit confirmation. See
+[paged work-file review](0003-configurations-and-recovery.md#paged-work-file-review--2026-11-11).
 Windows legacy deletion can retain a snapshot's directory entry until its last
 reader closes. Since 2026-11-09, dispose verified file leaves with
 `FileDispositionInfoEx` (`DELETE | POSIX_SEMANTICS`) on the already held handle.

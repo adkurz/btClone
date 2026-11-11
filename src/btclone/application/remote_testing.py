@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 from datetime import UTC, datetime
-from itertools import islice
 from pathlib import Path
 from uuid import uuid4
 
@@ -54,8 +53,6 @@ def test_connection(
         raise OperationError(Issue.CONFIG_CONFLICT)
     root = service.repository.directory / "remote-tests"
     prepare_private_directory(root)
-    if len(tuple(islice(root.iterdir(), 100))) >= 100:
-        raise OperationError(Issue.WORK_FILES_FULL)
     directory = root / str(uuid4())
     candidate = directory / "test.conf"
     try:

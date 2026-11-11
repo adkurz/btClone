@@ -1,19 +1,26 @@
 """Review and explicit nonrecursive cleanup of configuration work files."""
 
 import json
+import os
 import stat
 from datetime import UTC, datetime
-from itertools import islice
 from pathlib import Path
 from uuid import UUID
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.domain.config_work import ConfigWorkItem, WorkKind, WorkRemoval, WorkState
+from btclone.domain.config_work import (
+    ConfigWorkItem,
+    WorkFilePage,
+    WorkKind,
+    WorkRemoval,
+    WorkState,
+)
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import digest, read, read_handle, restricted
+from btclone.infrastructure.config_files import digest, opened, read_handle, restricted
 from btclone.infrastructure.config_legacy_work import remove_legacy, review_legacy
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_work import (
+    WorkFileScan,
     fingerprint,
     idle_receipt,
     lease_id,
@@ -23,7 +30,8 @@ from btclone.infrastructure.config_work import (
 )
 from btclone.infrastructure.owned_files import dispose_leaf, held_directory
 
-LIMIT = 1000
+PAGE_SIZE = 200
+RECEIPT_SIZE = 4096
 
 
 class ConfigurationWorkFiles:
@@ -43,9 +51,9 @@ class ConfigurationWorkFiles:
             or str(UUID(receipt.stem)) != receipt.stem
         ):
             raise OperationError(Issue.CLEANUP)
-        raw = read(receipt) if raw is None else raw
-        if len(raw) > 4096:
-            raise OperationError(Issue.CLEANUP)
+        if raw is None:
+            with opened(receipt) as handle:
+                raw = read_handle(handle, limit=RECEIPT_SIZE)
         data = json.loads(raw)
         if (
             not isinstance(data, dict)
@@ -70,51 +78,32 @@ class ConfigurationWorkFiles:
             (signature[0], signature[1]),
         )
 
-    def inventory(self) -> tuple[ConfigWorkItem, ...]:
-        """Bound traversal and distinguish recognized older work from unknown entries."""
+    def start_scan(self) -> WorkFileScan:
+        return WorkFileScan(self.root)
+
+    def page(self, scan: WorkFileScan, *, removable_only: bool = False) -> WorkFilePage:
+        """Review one batch of directory entries under a fresh work lease."""
         self._check_cancelled()
         with config_lease(lease_id(self.root)):
             protected, history = work_references(self.repository)
+            paths, has_more = scan.take(PAGE_SIZE)
             items: list[ConfigWorkItem] = []
-            known: set[Path] = set()
-            for receipt in self._children(self.root / "config-work"):
+            item: ConfigWorkItem | None
+            for entry in paths:
                 self._check_cancelled()
                 try:
-                    path, kind, expected = self._receipt(receipt)
-                    item = self._item(
-                        path, kind, receipt, protected, history, expected=expected
-                    )
+                    if entry.parent == self.root / "config-work":
+                        path, kind, expected = self._receipt(entry)
+                        item = self._item(
+                            path, kind, entry, protected, history, expected=expected
+                        )
+                    else:
+                        item = review_legacy(self.root, entry, protected, history)
                 except OperationError, ValueError, TypeError, KeyError, OSError:
-                    item = self._unknown(receipt)
-                    path = receipt
-                items.append(item)
-                known.add(path)
-                if len(items) >= LIMIT:
-                    return tuple(items)
-            # Older generated artifacts do not necessarily have a receipt.
-            for parent in (
-                self.root / "config-runtime",
-                self.root / "config-transactions",
-                self.root / "config-transactions" / "remote-drafts",
-                self.root / "remote-tests",
-            ):
-                for path in self._children(parent):
-                    self._check_cancelled()
-                    if (
-                        path.name == "remote-drafts"
-                        and path.parent.name == "config-transactions"
-                    ):
-                        continue
-                    if path in known or any(path == item.parent for item in known):
-                        continue
-                    try:
-                        item = review_legacy(self.root, path, protected, history)
-                    except OperationError, ValueError, KeyError, OSError:
-                        item = self._unknown(path)
+                    item = None if removable_only else self._unknown(entry)
+                if item is not None and (not removable_only or item.can_remove):
                     items.append(item)
-                    if len(items) >= LIMIT:
-                        return tuple(items)
-            return tuple(items)
+            return WorkFilePage(tuple(items), has_more)
 
     def _check_cancelled(self) -> None:
         if self.service.cancel.is_set():
@@ -155,7 +144,7 @@ class ConfigurationWorkFiles:
         if (
             state in {WorkState.UNUSED, WorkState.UNVERIFIED}
             and kind in {WorkKind.DRAFT, WorkKind.TEST, WorkKind.TRANSACTION}
-            and any(child != path for child in self._children(path.parent))
+            and self._unexpected_children(path)
         ):
             state = WorkState.UNKNOWN
         return ConfigWorkItem(
@@ -163,17 +152,20 @@ class ConfigurationWorkFiles:
         )
 
     @staticmethod
-    def _children(path: Path) -> tuple[Path, ...]:
+    def _unexpected_children(path: Path) -> bool:
         try:
-            path.lstat()
+            path.parent.lstat()
         except FileNotFoundError:
-            return ()
-        with held_directory(path):
-            return tuple(islice(path.iterdir(), LIMIT))
+            return False
+        with held_directory(path.parent), os.scandir(path.parent) as entries:
+            return any(path.with_name(entry.name) != path for entry in entries)
 
     @staticmethod
-    def _unknown(path: Path) -> ConfigWorkItem:
-        stamp = path.lstat()
+    def _unknown(path: Path) -> ConfigWorkItem | None:
+        try:
+            stamp = path.lstat()
+        except FileNotFoundError:
+            return None
         return ConfigWorkItem(
             str(path),
             WorkKind.UNKNOWN,
@@ -196,7 +188,7 @@ class ConfigurationWorkFiles:
                 return
             receipt = Path(selected.receipt)
             with idle_receipt(receipt) as handle:
-                raw = read_handle(handle)
+                raw = read_handle(handle, limit=RECEIPT_SIZE)
                 path, kind, expected = self._receipt(receipt, raw)
                 if str(path) != selected.path or kind != selected.kind:
                     raise OperationError(Issue.CONFIG_CONFLICT)
@@ -240,8 +232,6 @@ class ConfigurationWorkFiles:
         self, selected: tuple[ConfigWorkItem, ...], *, allow_unverified: bool = False
     ) -> tuple[WorkRemoval, ...]:
         """Keep partial results and apply the same fresh checks to each entry."""
-        if len(selected) > LIMIT:
-            raise OperationError(Issue.CLEANUP)
         results: list[WorkRemoval] = []
         for item in selected:
             try:

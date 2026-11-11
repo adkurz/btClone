@@ -117,9 +117,9 @@ def opened(path: Path, *, write: bool = False) -> Generator[pywintypes.HANDLE]:
             raise OperationError(Issue.CONFIG_ACCESS) from exc
 
 
-def read_handle(handle: pywintypes.HANDLE) -> bytes:
+def read_handle(handle: pywintypes.HANDLE, *, limit: int = LIMIT) -> bytes:
     size = win32file.GetFileSize(handle)
-    if size > LIMIT:
+    if size > limit:
         raise OperationError(Issue.CONFIG_INVALID)
     win32file.SetFilePointer(handle, 0, win32con.FILE_BEGIN)
     return win32file.ReadFile(handle, size)[1] if size else b""

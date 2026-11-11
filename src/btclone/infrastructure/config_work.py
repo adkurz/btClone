@@ -8,9 +8,10 @@ releases native handles without making a journal's candidate disposable.
 """
 
 import json
+import os
 from collections.abc import Generator
 from contextlib import contextmanager
-from itertools import islice
+from itertools import chain, islice
 from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -38,7 +39,50 @@ if TYPE_CHECKING:
     from btclone.infrastructure.config_repository import ConfigRepository
 
 _owners: dict[Path, tuple[Path, pywintypes.HANDLE, bytes]] = {}
-RECEIPT_LIMIT = 1000
+
+
+class WorkFileScan:
+    """A forward-only name scan with at most one open directory enumeration."""
+
+    def __init__(self, root: Path) -> None:
+        self._entries = self._paths(root)
+        self._following: Path | None = None
+
+    @staticmethod
+    def _paths(root: Path) -> Generator[Path]:
+        for directory in (
+            root / "config-work",
+            root / "config-runtime",
+            root / "config-transactions",
+            root / "config-transactions" / "remote-drafts",
+            root / "remote-tests",
+        ):
+            try:
+                directory.lstat()
+            except FileNotFoundError:
+                continue
+            with held_directory(directory):
+                entries = os.scandir(directory)
+            # Keep only the enumeration between pages. Every file inspection
+            # and deletion validates the current path independently.
+            with entries:
+                for entry in entries:
+                    if (
+                        directory.name == "config-transactions"
+                        and entry.name == "remote-drafts"
+                    ):
+                        continue
+                    yield directory / entry.name
+
+    def take(self, size: int) -> tuple[tuple[Path, ...], bool]:
+        previous = (self._following,) if self._following is not None else ()
+        paths = tuple(islice(chain(previous, self._entries), size))
+        self._following = next(self._entries, None)
+        return paths, self._following is not None
+
+    def close(self) -> None:
+        self._following = None
+        self._entries.close()
 
 
 def work_references(repository: ConfigRepository) -> tuple[set[Path], set[Path]]:
@@ -142,9 +186,8 @@ def register(
     kind: WorkKind,
     *,
     contents: bytes | None = None,
-    required_slots: int = 1,
 ) -> None:
-    """Track an owned file, optionally creating it only after admitting its receipt."""
+    """Track an owned file and optionally create it under the work lease."""
     relative = str(path.relative_to(root))
     if owned_path(root, relative, kind) != path:
         raise OperationError(Issue.CLEANUP)
@@ -153,9 +196,6 @@ def register(
             raise OperationError(Issue.CLEANUP)
         directory = root / "config-work"
         prepare_private_directory(directory)
-        count = len(tuple(islice(directory.iterdir(), RECEIPT_LIMIT)))
-        if count + required_slots > RECEIPT_LIMIT:
-            raise OperationError(Issue.WORK_FILES_FULL)
         if contents is not None:
             prepare_private_directory(path.parent)
             write_private(path, contents)

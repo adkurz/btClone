@@ -52,3 +52,11 @@ class WorkRemoval:
 
     path: str
     issue: Issue
+
+
+@dataclass(frozen=True)
+class WorkFilePage:
+    """Entries reviewed in one batch and whether the scan can continue."""
+
+    items: tuple[ConfigWorkItem, ...]
+    has_more: bool

@@ -310,10 +310,12 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Configuration setup at startup:** on a visible interactive launch, once the selected rclone is ready and the configuration check confirms there is no active binding, continue from Installations to Configuration. Offer the existing native source actions and leave the choice explicit. Prompt once per launch and allow dismissal. A saved binding with a missing or locked file remains a recovery case.
 - **Configuration work files:** provide an explicit native review from Configuration,
   with purpose, modification time, path, active/recovery state and completed-journal
-  reference. Offer this review directly when a draft, test copy or receipt limit
-  blocks an operation. Keep the actions above the list within the available
-  display area. Explain when removal is unavailable. Support keyboard selection
-  and one confirmation for the selected unused files. Recheck provenance,
+  reference. Review bounded pages on the background worker, with a filter for
+  entries eligible for removal and refresh from the first page. The accumulated
+  count of drafts, test copies or receipts does not block new operations. Keep the
+  actions above the list within the available display area. Explain when removal
+  is unavailable. Support keyboard selection and one confirmation for the selected
+  unused files on the current page. Recheck provenance,
   identity, hash and references per entry before removing it and its empty
   operation folder. Show per-entry results
   and refresh the list. Require explicit confirmation for recognized private work

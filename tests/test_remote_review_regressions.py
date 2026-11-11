@@ -22,14 +22,18 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Option
 from btclone.infrastructure.config_rc import ConfigController
+from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.provider_metadata import providers
 from btclone.infrastructure.remote_repository import safe_backend
 
 
-def ready(configs):
+def ready(configs, mode=ConfigProtectionMode.PLAINTEXT):
     service, root = configs
     ConfigTransactions(service).create(
-        None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT
+        None,
+        ConfigSourceMode.MANAGED_PRIVATE,
+        mode,
+        "isolated-test-password" if mode == ConfigProtectionMode.ENCRYPTED else None,
     )
     remotes = RemoteService(service)
     remote = remotes.begin("localfixture", "local", {"nounc": "true"}).remotes[0]
@@ -104,60 +108,42 @@ def test_snapshot_rejects_external_write_before_backend_contact(configs, monkeyp
 
 
 @pytest.mark.integration
-def test_snapshot_cleanup_and_crash_artifact_bound(configs):
-    service, remotes, root, remote = ready(configs)
-    assert connection(remotes, remote, str(root)).state == "success"
-    directory = service.repository.directory / "remote-tests"
-    assert not list(directory.iterdir())
-    for index in range(100):
-        (directory / str(index)).mkdir()
-    with pytest.raises(OperationError) as error:
-        connection(remotes, remote, str(root))
-    assert error.value.issue == Issue.WORK_FILES_FULL
-    assert len(list(directory.iterdir())) == 100
-
-
-@pytest.mark.integration
-def test_remote_draft_limit_preserves_live_config_and_retained_entries(configs):
-    service, remotes, _, _ = ready(configs)
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_large_work_inventory_allows_draft_test_and_save(configs, mode):
+    service, remotes, root, remote = ready(configs, mode)
     path = Path(service.repository.active().path)
     before = path.read_bytes()
-    directory = service.repository.directory / "config-transactions" / "remote-drafts"
-    directory.mkdir(parents=True, exist_ok=True)
-    for index in range(100):
-        (directory / str(index)).mkdir()
+    state = service.repository.directory
+    drafts = state / "config-transactions" / "remote-drafts"
+    snapshots = state / "remote-tests"
+    receipts = state / "config-work"
+    for directory in (drafts, snapshots):
+        prepare_private_directory(directory)
+        for index in range(101):
+            (directory / str(index)).mkdir()
+    for index in range(1001):
+        (receipts / f"unknown-{index}").touch()
+    retained = {
+        directory: set(directory.iterdir())
+        for directory in (drafts, snapshots, receipts)
+    }
 
-    with pytest.raises(OperationError, match=Issue.WORK_FILES_FULL):
-        remotes.begin("blocked", "local", {})
-
-    assert len(list(directory.iterdir())) == 100
+    assert service.reload().state == ConfigState.READY
+    assert connection(remotes, remote, str(root)).state == "success"
+    result = remotes.begin("newdraft", "local", {}, ask_all=True)
+    assert result.question
+    candidate = Path(remotes.candidate(remotes.setup).path)
+    assert candidate.exists() and candidate.parent.parent == drafts
+    remotes.abort()
     assert path.read_bytes() == before
     assert service.repository.pending() is None and remotes.setup is None
-
-
-@pytest.mark.integration
-def test_transaction_checks_receipt_space_before_recording_intent(configs, monkeypatch):
-    from test_config_work import artifact
-
-    service, _, _, _ = ready(configs)
-    artifact(service)
-    monkeypatch.setattr("btclone.infrastructure.config_work.RECEIPT_LIMIT", 2)
-    path = Path(service.repository.active().path)
-    before = path.read_bytes()
-    stages = service.repository.directory / "config-transactions"
-    retained = set(stages.iterdir())
-
-    with pytest.raises(OperationError, match=Issue.WORK_FILES_FULL):
-        ConfigTransactions(service).save()
-
-    assert path.read_bytes() == before
+    view = ConfigTransactions(service).save()
+    assert (
+        view.state == ConfigState.READY and view.binding.observation.protection == mode
+    )
+    assert [remote.name for remote in remotes.list()] == ["localfixture"]
     assert service.repository.pending() is None
-    assert set(stages.iterdir()) == retained
-
-    monkeypatch.setattr("btclone.infrastructure.config_work.RECEIPT_LIMIT", 1)
-    view = service.reload()
-    assert view.state == ConfigState.UNAVAILABLE and view.work_files_full
-    assert view.binding == service.repository.active()
+    assert {directory: set(directory.iterdir()) for directory in retained} == retained
 
 
 @pytest.mark.integration

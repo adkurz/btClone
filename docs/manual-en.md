@@ -412,11 +412,16 @@ of your file. The dialog offers an action for the current state.
 - **Check interrupted change** opens recovery for an unfinished configuration
   change. Follow the instructions in the dialog.
 
-If btClone reaches the limit for temporary configuration files, use **Open
-work files** in the error message or **Work files** in the Configuration dialog.
-Select the unused entries and choose **Remove selected files** above the list.
-The selection details explain when removal is unavailable. After confirmation,
-btClone checks each entry again, shows the results, and refreshes the list.
+To review retained temporary configuration files, open **Work files** in the
+Configuration dialog. Use **Next page** to browse and **Refresh** to return to
+the first page. **Show only removable files** filters the list. A page can be
+empty even when **Next page** is available.
+
+Select unused entries on the current page and choose **Remove selected files**
+above the list. The selection details explain when removal is unavailable.
+After confirmation, btClone checks each entry again, shows the results, and
+returns to the first page with the current filter.
+
 Recognized work files with missing or outdated receipts and empty operation
 folders can be removed after an additional warning in the confirmation. Active
 files, recovery data and folders with unexpected contents are protected.

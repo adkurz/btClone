@@ -10,6 +10,7 @@ import pytest
 import win32con
 import win32file
 from conftest import config_service
+from test_config_work import inventory
 
 from btclone.application.config_work import ConfigurationWorkFiles
 from btclone.domain.config_work import WorkState
@@ -61,14 +62,14 @@ sys.stdin.buffer.read(1)
             assert child.poll() is None
             assert time.monotonic() < deadline
             time.sleep(0.02)
-        (item,) = ConfigurationWorkFiles(service).inventory()
+        (item,) = inventory(ConfigurationWorkFiles(service))
         assert item.state == WorkState.ACTIVE and not item.removable
     finally:
         child.kill()
         child.communicate(timeout=5)
     reopened = config_service(workspace)
     manager = ConfigurationWorkFiles(reopened)
-    (item,) = manager.inventory()
+    (item,) = inventory(manager)
     assert item.removable is not changed
     if changed:
         assert item.state == WorkState.UNVERIFIED and path.exists()
@@ -108,7 +109,7 @@ def test_completed_real_configuration_operations_leave_no_work_files(
         else None,
     )
     transactions.save()
-    assert ConfigurationWorkFiles(service).inventory() == ()
+    assert inventory(ConfigurationWorkFiles(service)) == ()
 
 
 @pytest.mark.integration
@@ -158,7 +159,7 @@ def test_remote_cleanup_does_not_wait_for_readers_of_owned_copies(
         assert result.state == ConnectionState.SUCCESS
         assert Path(original.path).read_bytes() == before
         assert removed and all(not path.parent.exists() for path in removed)
-        assert ConfigurationWorkFiles(service).inventory() == ()
+        assert inventory(ConfigurationWorkFiles(service)) == ()
         assert not service.repository.pending()
     finally:
         for reader in readers:

@@ -31,12 +31,9 @@ def _layout(root: Path, entry: Path) -> tuple[Path, WorkKind]:
 
 def review_legacy(
     root: Path, entry: Path, protected: set[Path], history: set[Path]
-) -> ConfigWorkItem:
-    """Require the generated layout, private storage and a fresh deletion snapshot."""
+) -> ConfigWorkItem | None:
+    """Review private legacy entries; registered entries are listed by receipt."""
     payload, kind = _layout(root, entry)
-    modified = datetime.fromtimestamp(entry.lstat().st_mtime, UTC).isoformat()
-    if any(ref.is_relative_to(entry) for ref in protected):
-        return ConfigWorkItem(str(entry), kind, WorkState.RECOVERY, modified)
     receipt = receipt_path(root, payload)
     owned_entry(receipt.parent)
     try:
@@ -44,7 +41,11 @@ def review_legacy(
     except FileNotFoundError:
         pass
     else:
-        raise OperationError(Issue.CLEANUP)
+        return None
+
+    modified = datetime.fromtimestamp(entry.lstat().st_mtime, UTC).isoformat()
+    if any(ref.is_relative_to(entry) for ref in protected):
+        return ConfigWorkItem(str(entry), kind, WorkState.RECOVERY, modified)
 
     directory_id = None
     if payload == entry:

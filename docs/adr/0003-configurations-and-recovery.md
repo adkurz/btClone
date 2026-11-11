@@ -168,20 +168,29 @@ Active/inactive binding paths and resolved targets, backup paths/source bindings
 and every pending candidate/binding remain protected. Closed history is displayed
 as context, not removed. Unknown children and links remain untouched. No recursive
 deletion, credential lookup, source mutation or database migration is introduced.
-The inventory and receipt count are bounded to 1,000; exhausted receipt capacity
-requires this explicit maintenance. Recognized older files without receipts and
-files whose bytes or identity have changed since their valid receipt may be
-removed after a distinct confirmation. Review the current private file identity
+Recognized older files without receipts and files whose bytes or identity have
+changed since their valid receipt may be removed after a distinct confirmation.
+Review the current private file identity
 and hash. A generated operation folder may contain only the expected payload
 or be empty. Recheck the directory identity before removing it. Unknown layouts,
 invalid receipts, unexpected children, links and recovery references remain protected.
 
 The native work-file review supports multiple selection with a shared
 confirmation. The worker repeats all deletion checks independently and reports
-each outcome, including partial failures, before refreshing the list. Draft,
-connection-test and receipt limits offer a direct action to open the review.
-Receipt admission precedes creation of a new transaction candidate and recording
-write intent. Transaction validation also needs space for a transient RC receipt.
+each outcome, including partial failures, before refreshing the list.
+
+### Paged work-file review — 2026-11-11
+
+Remove the draft, test snapshot and receipt admission counts. A new operation
+still needs to create its files in restricted storage and handle real storage
+errors. Retain the former issue code for existing Activity records.
+
+The worker reviews one batch of directory entries per page. It holds the work
+lease while reading that batch and only keeps a directory enumeration between
+pages. A canonical receipt is listed once, even if its payload is found later in
+an operation directory. The removable filter applies to the current batch, so an
+empty page can have a next page. Refresh and successful or partial cleanup start
+a fresh scan. Confirmation and revalidation use the selected page's snapshots.
 
 Create/import/export/save/restore and protection changes use restricted candidates,
 mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
