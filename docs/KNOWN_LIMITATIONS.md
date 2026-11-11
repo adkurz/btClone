@@ -128,9 +128,11 @@ artifact-specific evidence.
   its original target. See [Mounts](MOUNTS.md).
 - Free drive letters are a refreshed session snapshot, not reservations.
   Another process can occupy a listed letter before mount preflight.
-- Close writers before safe unmount. Unknown, busy or oversized cache scans
-  block stopping; there is no atomic freeze of external writers. Caches are
-  preserved. VFS caching is not a complete offline synchronization engine.
+- Close writers before safe unmount. Open handles, unreadable cache entries
+  and uncertain write-back block stopping. Periodic status checks may leave
+  handle status unknown on large caches; unmount and resume scan the full cache
+  and can take longer. There is no atomic freeze of external writers. Caches
+  are preserved. VFS caching is not a complete offline synchronization engine.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
   during emergency profile removal. Any target still occupied in Windows must
   be released separately. See [Mounts](MOUNTS.md).

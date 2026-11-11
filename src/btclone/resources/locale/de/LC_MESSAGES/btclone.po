@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-11 18:22+0100\n"
+"POT-Creation-Date: 2026-11-11 18:52+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1183,7 +1183,7 @@ msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:166
+#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:167
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr "Bereit"
@@ -1210,7 +1210,7 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
 #: ui/controller.py:619 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:467 ui/mounts_panel.py:96
+#: ui/dependency_text.py:46 ui/mount_controller.py:477 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:167 ui/transfer_text.py:289
 #: ui/transfers_panel.py:239 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1378,11 +1378,11 @@ msgstr "rclone.e&xe auswählen..."
 msgid "Search &again"
 msgstr "Erneut s&uchen"
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:104 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:105 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:211
+#: ui/dependencies_dialog.py:47 ui/frame.py:212
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1489,7 +1489,7 @@ msgstr "Übertragung &hinzufügen..."
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:103
+#: ui/frame.py:57 ui/frame.py:75 ui/frame.py:104
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -1521,7 +1521,7 @@ msgstr "Laufdetai&ls..."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:76 ui/frame.py:142
+#: ui/frame.py:76 ui/frame.py:143
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1566,130 +1566,134 @@ msgid "Cancel &start"
 msgstr "Start abbre&chen"
 
 #: ui/frame.py:87
+msgid "Ca&ncel unmount"
+msgstr "Aushängen abbreche&n"
+
+#: ui/frame.py:88
 msgid "Enable automatic rec&overy..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
-#: ui/frame.py:88
+#: ui/frame.py:89
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/frame.py:95
+#: ui/frame.py:96
 msgid "&Add...\tCtrl+N"
 msgstr "Verbindung &Hinzufügen...\tCtrl+N"
 
-#: ui/frame.py:96
+#: ui/frame.py:97
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/frame.py:97
+#: ui/frame.py:98
 msgid "&Test..."
 msgstr "&Testen..."
 
-#: ui/frame.py:98
+#: ui/frame.py:99
 msgid "Trust SSH &host key..."
 msgstr "SSH-&Hostschlüssel vertrauen..."
 
-#: ui/frame.py:99
+#: ui/frame.py:100
 msgid "Authori&ze again..."
 msgstr "Erneut &autorisieren..."
 
-#: ui/frame.py:100
+#: ui/frame.py:101
 msgid "Dependent re&motes..."
 msgstr "Abhängige &Verbindungen..."
 
-#: ui/frame.py:101
+#: ui/frame.py:102
 msgid "D&uplicate..."
 msgstr "&Duplizieren..."
 
-#: ui/frame.py:102
+#: ui/frame.py:103
 msgid "Re&name...\tF2"
 msgstr "&Umbenennen...\tF2"
 
-#: ui/frame.py:105
+#: ui/frame.py:106
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/frame.py:110
+#: ui/frame.py:111
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:111
+#: ui/frame.py:112
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:112 ui/mount_actions.py:81
+#: ui/frame.py:113 ui/mount_actions.py:81
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:113 ui/mount_actions.py:79
+#: ui/frame.py:114 ui/mount_actions.py:79
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:114
+#: ui/frame.py:115
 msgid "Check &again\tF5"
 msgstr "Erneut &prüfen\tF5"
 
-#: ui/frame.py:115
+#: ui/frame.py:116
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:116
+#: ui/frame.py:117
 msgid "&Activity\tCtrl+L"
 msgstr "&Aktivitäten\tCtrl+L"
 
-#: ui/frame.py:117 ui/frame.py:226
+#: ui/frame.py:118 ui/frame.py:227
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:122
+#: ui/frame.py:123
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:123
+#: ui/frame.py:124
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:127
+#: ui/frame.py:128
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:130
+#: ui/frame.py:131
 msgid "User &manual"
 msgstr "&Benutzerhandbuch"
 
-#: ui/frame.py:134
+#: ui/frame.py:135
 msgid "View &changelog"
 msgstr "Änderungs&protokoll anzeigen"
 
-#: ui/frame.py:140
+#: ui/frame.py:141
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:141 ui/mount_form.py:68
+#: ui/frame.py:142 ui/mount_form.py:68
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:143
+#: ui/frame.py:144
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:144
+#: ui/frame.py:145
 msgid "&View"
 msgstr "&Ansicht"
 
-#: ui/frame.py:145
+#: ui/frame.py:146
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:146
+#: ui/frame.py:147
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:177
+#: ui/frame.py:178
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:179
+#: ui/frame.py:180
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1697,11 +1701,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:182
+#: ui/frame.py:183
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:184
+#: ui/frame.py:185
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1709,19 +1713,19 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:206
+#: ui/frame.py:207
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:210
+#: ui/frame.py:211
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:214
+#: ui/frame.py:215
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:254
+#: ui/frame.py:255
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -2729,11 +2733,11 @@ msgstr ""
 msgid "Mount profile and its cache files were removed."
 msgstr "Das Einbindungsprofil und seine Cache-Dateien wurden entfernt."
 
-#: ui/mount_controller.py:267
+#: ui/mount_controller.py:277
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:269
+#: ui/mount_controller.py:279
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2741,21 +2745,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:311
+#: ui/mount_controller.py:321
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:313
+#: ui/mount_controller.py:323
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:351
+#: ui/mount_controller.py:361
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:353
+#: ui/mount_controller.py:363
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2778,23 +2782,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:385 ui/mounts_panel.py:109
+#: ui/mount_controller.py:395 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:387 ui/mounts_panel.py:111
+#: ui/mount_controller.py:397 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:412
+#: ui/mount_controller.py:422
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:414
+#: ui/mount_controller.py:424
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2813,7 +2817,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:435
+#: ui/mount_controller.py:445
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2821,7 +2825,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:465
+#: ui/mount_controller.py:475
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2830,11 +2834,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:491
+#: ui/mount_controller.py:501
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:493
+#: ui/mount_controller.py:503
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2847,7 +2851,19 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:541
+#: ui/mount_controller.py:546
+msgid ""
+"Checking cached files for safe unmount. To cancel, choose Mount > Cancel "
+"unmount."
+msgstr ""
+"Cache-Dateien werden für das sichere Aushängen geprüft. Zum Abbrechen "
+"wählen Sie Einhängen > Aushängen abbrechen."
+
+#: ui/mount_controller.py:564
+msgid "Unmount cancelled. Review the current mount states."
+msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
+
+#: ui/mount_controller.py:604
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2857,23 +2873,23 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:545
+#: ui/mount_controller.py:608
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:553
+#: ui/mount_controller.py:616
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:601
+#: ui/mount_controller.py:664
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:606
+#: ui/mount_controller.py:669
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:621
+#: ui/mount_controller.py:684
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2881,11 +2897,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:627
+#: ui/mount_controller.py:690
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:629
+#: ui/mount_controller.py:692
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2899,7 +2915,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:645
+#: ui/mount_controller.py:708
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -6013,7 +6029,7 @@ msgstr "&Aktivitäten"
 msgid "&Preferences..."
 msgstr "&Einstellungen..."
 
-#: ui/tray.py:89
+#: ui/tray.py:99
 msgid "E&xit application"
 msgstr "Anwendung &beenden"
 

@@ -57,6 +57,16 @@ class TrayIcon(wx.adv.TaskBarIcon):
                 lambda event, call=handler: wx.CallAfter(call),
                 id=item.GetId(),
             )
+        mounts = owner.mounts
+        if mounts and mounts.availability(None).get("cancel_stop"):
+            cancel = mounts.stop_cancel
+            cancel_unmount = mounts.cancel_unmount
+            item = menu.Append(wx.ID_ANY, owner.frame.mount_captions["cancel_stop"])
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda event: wx.CallAfter(cancel_unmount, expected=cancel),
+                id=item.GetId(),
+            )
         for profile in owner.frame.mounts.rows:
             submenu = wx.Menu()
             observation = owner.frame.mounts.observations.get(

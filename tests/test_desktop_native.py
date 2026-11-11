@@ -3,7 +3,7 @@
 import threading
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import Mock, call
+from unittest.mock import ANY, Mock, call
 from uuid import uuid4
 
 import pytest
@@ -287,7 +287,7 @@ def test_tray_mount_commands_keep_main_window_state(
             invoke(stop)
             assert len(prompts) == 4
             assert backend.stop.call_args_list == [
-                call(target.profile_id, writers_closed=True),
+                call(target.profile_id, writers_closed=True, cancel=ANY),
                 call(target.profile_id, force=True),
             ]
             ui.render(((other,), ()))

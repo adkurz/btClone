@@ -3,7 +3,6 @@
 import io
 import threading
 from contextlib import contextmanager
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -36,12 +35,9 @@ def test_cache_handles_do_not_confuse_attributes_with_sharing(workspace):
     assert cache_open_files(workspace) is False
 
 
-def test_cache_unreadable_reparse_and_bounds_are_unknown(workspace, monkeypatch):
+def test_cache_unreadable_and_reparse_are_unknown(workspace, monkeypatch):
     prepare_directory(workspace)
     monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x400)
-    assert cache_open_files(workspace) is None
-    monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x10)
-    monkeypatch.setattr(Path, "iterdir", lambda path: iter([workspace / "fake"] * 8193))
     assert cache_open_files(workspace) is None
 
     def denied(path):
@@ -49,6 +45,14 @@ def test_cache_unreadable_reparse_and_bounds_are_unknown(workspace, monkeypatch)
 
     monkeypatch.setattr("win32api.GetFileAttributes", denied)
     assert cache_open_files(workspace) is None
+
+
+def test_cache_observation_budget_never_establishes_clear_after_partial_scan(workspace):
+    prepare_directory(workspace)
+    (workspace / "first").touch()
+    (workspace / "second").touch()
+    assert cache_open_files(workspace, entry_budget=1) is None
+    assert cache_open_files(workspace, entry_budget=2) is False
 
 
 @pytest.mark.parametrize(

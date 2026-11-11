@@ -139,10 +139,14 @@ A real negative test showed that Windows may retain an open cache file after the
 application closed it, before it enters the upload queue. Zero-sharing native
 data-access probes detect these handles without reading cache content. An attribute
 handle is insufficient because Windows does not enforce that sharing check for
-attribute-only access. The bounded scan refuses uncertainty, reparse paths or more
-than 8,192 cache entries. Open/unknown handles block normal stop even with an empty
-queue. VFS handle caching is explicitly disabled to avoid retaining handles merely
-for reuse. This complements the required user coordination; it is not an atomic
+attribute-only access. Periodic observations still limit their work to 8,192
+cache entries. Unmount and retained-run resume stream the tree on the mount
+worker, keeping only the current directory branch open. They can be cancelled
+between entries and close all enumerators on every outcome. Unreadable entries,
+reparse paths and open handles block normal stop even with an empty queue.
+Cancellation before the graceful stop request or relaunch preserves cache files
+and launch intent. VFS handle caching is explicitly disabled to avoid retaining
+handles merely for reuse. This complements the required user coordination; it is not an atomic
 kernel freeze. No cache is cleared to obtain a clean result.
 
 Presentation keeps native handle observations separate from measured RC counters:

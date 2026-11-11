@@ -5,14 +5,14 @@ from logging import Logger
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import ANY, MagicMock
 from uuid import uuid4
 
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
 
-from btclone.domain.models import Issue, Language
+from btclone.domain.models import Issue, Language, OperationError
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.operation_activity import OperationActivity
@@ -20,6 +20,7 @@ from btclone.ui.frame import MainFrame
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_controller import MountController
 from btclone.ui.mount_guidance import action_text
+from btclone.ui.tray import TrayIcon
 
 pytestmark = pytest.mark.native
 
@@ -245,7 +246,9 @@ def test_blocked_safe_unmount_requires_separate_force_stop_consent(
         if len(prompts) == 1:
             stop.assert_not_called()
             return wx.ID_YES
-        stop.assert_called_once_with(profile.profile_id, writers_closed=True)
+        stop.assert_called_once_with(
+            profile.profile_id, writers_closed=True, cancel=ANY
+        )
         assert profile.name in prompts[-1]
         assert "Changes that have not been uploaded may be lost" in prompts[-1]
         return wx.ID_YES if accepted else wx.ID_NO
@@ -258,6 +261,46 @@ def test_blocked_safe_unmount_requires_separate_force_stop_consent(
     assert stop.call_count == 1 + accepted
     if accepted:
         stop.assert_called_with(profile.profile_id, force=True)
+
+
+def test_tray_cancellation_completes_unmount_without_force_prompt(
+    problem_ui, monkeypatch
+):
+    app, ui, owner, profile, observation = problem_ui
+    owner.mounts = ui
+    owner.submit = MagicMock()
+    confirm = MagicMock(return_value=wx.ID_YES)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)
+
+    def stop(identity, *, writers_closed, cancel):
+        assert (identity, writers_closed) == (profile.profile_id, True)
+        assert cancel.is_set()
+        raise OperationError(Issue.CANCELLED)
+
+    ui.service.stop = stop
+    ui.stop()
+    work, finished, _ = owner.submit.call_args.args
+    owner.busy = True
+    desktop = SimpleNamespace(owner=owner, restore=lambda: None)
+    menu = TrayIcon.CreatePopupMenu(SimpleNamespace(desktop=desktop))
+    try:
+        item = next(
+            item
+            for item in menu.GetMenuItems()
+            if item.GetItemLabel() == owner.frame.mount_captions["cancel_stop"]
+        )
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+        app.Yield()
+    finally:
+        menu.Destroy()
+    assert ui.stop_cancel.is_set()
+    assert work() == Issue.CANCELLED
+    owner.busy = False
+    finished(Issue.CANCELLED)
+    app.Yield()
+    assert ui.stop_cancel is None
+    assert ui.view.observations[profile.profile_id] == observation
+    confirm.assert_called_once()
 
 
 @pytest.mark.parametrize("accepted", [False, True])

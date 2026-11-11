@@ -45,6 +45,10 @@ from btclone.infrastructure.mount_targets import (
 )
 from btclone.infrastructure.paths import prepare_private_directory
 
+# Periodic observations share a worker with interactive operations. Explicit
+# stop and resume instead check the entire cache with cooperative cancellation.
+_CACHE_OBSERVATION_BUDGET = 8192
+
 
 @dataclass(frozen=True, repr=False)
 class _MountStart:
@@ -330,7 +334,10 @@ class MountService:
             reservation.enter_context(reserve_profile(identity))
             reservation.enter_context(reserve_cache(cache))
             target = reservation.enter_context(reserve(target_profile))
-            if previous is not None and cache_open_files(cache) is not False:
+            if (
+                previous is not None
+                and cache_open_files(cache, cancel=self.cancel) is not False
+            ):
                 raise OperationError(Issue.MOUNT_RECOVERY)
             if self.cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
@@ -390,6 +397,15 @@ class MountService:
         )
 
     def inspect(self, identity: str) -> MountObservation:
+        return self._inspect(identity, cache_budget=_CACHE_OBSERVATION_BUDGET)
+
+    def _inspect(
+        self,
+        identity: str,
+        *,
+        cache_budget: int | None,
+        cancel: threading.Event | None = None,
+    ) -> MountObservation:
         process = self.processes.get(identity)
         if process is None:
             result = self.observations.get(identity, MountObservation(identity))
@@ -424,7 +440,9 @@ class MountService:
             writes = self._write_counters(process)
             writes = replace(
                 writes,
-                cache_open=cache_open_files(process.cache)
+                cache_open=cache_open_files(
+                    process.cache, entry_budget=cache_budget, cancel=cancel
+                )
                 if process.profile.vfs.cache_mode != CacheMode.OFF
                 else False,
             )
@@ -452,6 +470,8 @@ class MountService:
                 writes,
             )
         except OperationError as exc:
+            if exc.issue == Issue.CANCELLED:
+                raise
             return self._update(identity, MountState.DEGRADED, exc.issue)
 
     def _write_counters(self, process: MountProcess) -> WriteStatus:
@@ -491,7 +511,12 @@ class MountService:
         return self.inspect(identity)
 
     def stop(
-        self, identity: str, *, writers_closed: bool = False, force: bool = False
+        self,
+        identity: str,
+        *,
+        writers_closed: bool = False,
+        force: bool = False,
+        cancel: threading.Event | None = None,
     ) -> MountObservation:
         process = self.processes.get(identity)
         if force and process is not None:
@@ -508,6 +533,8 @@ class MountService:
                     issue=Issue.MOUNT_RECOVERY,
                 )
             return result
+        if cancel is not None and cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
         try:
             self.supervisor.pause(identity, stopped=True)
         except OperationError as exc:
@@ -518,14 +545,16 @@ class MountService:
             return self.inspect(identity)
         if not writers_closed:
             raise OperationError(Issue.MOUNT_WRITES)
-        status = self.inspect(identity)
+        status = self._inspect(identity, cache_budget=None, cancel=cancel)
+        if cancel is not None and cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
         if identity not in self.processes:
             return status
         if not status.writes.clear:
             return self._update(
                 identity, MountState.BLOCKED, Issue.MOUNT_WRITES, status.writes
             )
-        self._update(identity, MountState.STOPPING, writes=status.writes)
+        self.observations[identity] = replace(status, state=MountState.STOPPING)
         try:
             process.call("core/quit")
         except OperationError as exc:

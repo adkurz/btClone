@@ -1,8 +1,10 @@
 """Mount menus, keyboard parity and explicit shutdown consent on the GUI thread."""
 
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING
+from threading import Event
+from typing import TYPE_CHECKING, Literal
 
 import wx
 
@@ -44,6 +46,7 @@ class MountController:
         self.loaded = False
         self.next_poll = 0.0
         self.starting = False
+        self.stop_cancel: Event | None = None
         self.activity = MountActivity(owner.operation_activity)
         self.handlers = {
             "create": self.create,
@@ -60,6 +63,7 @@ class MountController:
             "resolve": MountActions(self).show,
             "force": self.force,
             "cancel": lambda event: service.cancel.set(),
+            "cancel_stop": self.cancel_unmount,
             "automatic": self.automatic,
             "disable": self.disable,
         }
@@ -167,6 +171,12 @@ class MountController:
                 )
             if key == "cancel":
                 enabled = self.owner.busy and self.starting
+            if key == "cancel_stop":
+                enabled = (
+                    self.owner.busy
+                    and self.stop_cancel is not None
+                    and not self.stop_cancel.is_set()
+                )
             if key in {"start", "automatic", "disable"} and removing:
                 enabled = False
             enabled = enabled and requirements.get(key, True)
@@ -513,11 +523,64 @@ class MountController:
             else:
                 self.completed(result)
 
-        self.owner.submit(
-            lambda: self.service.stop(profile.profile_id, writers_closed=True),
+        self._submit_unmount(
+            lambda cancel: self.service.stop(
+                profile.profile_id, writers_closed=True, cancel=cancel
+            ),
             complete,
-            "mount",
         )
+
+    def _submit_unmount[T](
+        self, work: Callable[[Event], T], complete: Callable[[T], None]
+    ) -> None:
+        """Keep cancellation scoped to one accepted unmount request or batch."""
+        if (
+            self.stop_cancel is not None
+            or self.owner.closing
+            or (self.owner.busy and not self.owner.background)
+        ):
+            return
+        cancel = self.stop_cancel = Event()
+        self.view.status.set_text(
+            self._(
+                "Checking cached files for safe unmount. To cancel, choose Mount > Cancel unmount."
+            )
+        )
+
+        def run() -> T | Literal[Issue.CANCELLED]:
+            try:
+                return work(cancel)
+            except OperationError as exc:
+                if exc.issue == Issue.CANCELLED:
+                    return Issue.CANCELLED
+                raise
+
+        def finished(result: T | Literal[Issue.CANCELLED]) -> None:
+            self.stop_cancel = None
+            if result is Issue.CANCELLED:
+                self.loaded = False
+                self.next_poll = 0.0
+                self.view.status.set_text(
+                    self._("Unmount cancelled. Review the current mount states.")
+                )
+                self.enable()
+            else:
+                complete(result)
+
+        def failed(issue: Issue) -> None:
+            self.stop_cancel = None
+            self.operation_failed(issue)
+
+        self.owner.submit(run, finished, "mount", failed=failed)
+
+    def cancel_unmount(
+        self, event: wx.Event | None = None, *, expected: Event | None = None
+    ) -> None:
+        if self.stop_cancel is not None and (
+            expected is None or self.stop_cancel is expected
+        ):
+            self.stop_cancel.set()
+            self.enable()
 
     def remount(self, event: wx.Event | None = None) -> None:
         self.stop(remount=True)
@@ -631,9 +694,9 @@ class MountController:
         ):
             return False
 
-        def work() -> bool:
+        def work(cancel: Event) -> bool:
             for identity in tuple(self.service.processes):
-                self.service.stop(identity, writers_closed=True)
+                self.service.stop(identity, writers_closed=True, cancel=cancel)
             return not self.service.active()
 
         def complete(stopped: bool) -> None:
@@ -647,7 +710,7 @@ class MountController:
                 )
                 self.reload()
 
-        self.owner.submit(work, complete, "mount")
+        self._submit_unmount(work, complete)
         return False
 
     def key(self, event: wx.KeyEvent) -> None:
@@ -688,7 +751,10 @@ class MountController:
                 "stop",
                 *(key for key in captions if key not in {"start", "stop"}),
             ):
-                if self.view.selected() is None and key != "create":
+                if self.view.selected() is None and key not in {
+                    "create",
+                    "cancel_stop",
+                }:
                     continue
                 caption = captions[key]
                 identity = self.owner.frame.actions["mount_" + key]

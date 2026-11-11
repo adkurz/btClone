@@ -134,9 +134,13 @@ unavailable until configuration recovery/reload succeeds. Previously opened
 editors still require their original revision and cannot overwrite newer changes.
 
 Open native cache handles also block normal stop, including delayed Windows close
-processing before an upload becomes visible. Cache content is not read by this
-check. Unreadable/reparse storage or more than 8,192 cache entries yields unknown
-status and requires recovery review or separately confirmed force stop.
+processing before an upload becomes visible. The background scan checks handles
+without reading file contents. Unreadable or reparse-point entries yield unknown
+status. Periodic status checks have a limited scan budget; a requested unmount or
+resume checks the entire cache, even if periodic status could not verify it.
+Choose **Cancel unmount** in the Mount or tray menu to interrupt the check before
+btClone sends the stop request to rclone. For a batch stop, mounts already stopped
+stay stopped.
 
 Upload counters remain visible while handles are in use. **Cache still in use**
 means a sharing probe detected an open handle, which can belong to rclone or
@@ -163,8 +167,9 @@ an interrupted write may be incomplete. Cancelling preserves the blocked profile
 The original mountpoint must be free, including the previous letter for automatic
 drive selection. The exact retained cache must exist and pass both the exclusive
 manager reservation and native open-handle checks. Missing, occupied or uncertain
-locations remain blocked; no alternate target/cache is substituted. A failed
-resume retains the original launch record. A verified normal stop clears it.
+locations remain blocked. **Cancel start** can interrupt the check. A cancelled
+or failed check retains the original target, cache and launch record. A verified
+normal stop clears the record.
 
 If recovery is impossible, select the inactive profile and choose **Mount >
 Resolve problem > Force remove profile**. The warning names the profile and

@@ -391,15 +391,21 @@ def test_context_add_dispatches_new_profile_with_or_without_selection(
 
 
 @pytest.mark.parametrize("surface", ["main", "context"])
-def test_start_cancellation_remains_reachable_through_menus(
-    menu_ui, monkeypatch, surface
+@pytest.mark.parametrize("action", ["cancel", "cancel_stop"])
+def test_mount_cancellation_remains_reachable_through_menus(
+    menu_ui, monkeypatch, surface, action
 ):
     ui, owner, _profile, _captured = menu_ui
-    owner.busy = ui.starting = True
+    owner.busy = True
+    if action == "cancel":
+        ui.starting = True
+        cancel = ui.service.cancel
+    else:
+        cancel = ui.stop_cancel = Event()
     ui.enable()
-    identity = owner.frame.actions["mount_cancel"]
+    identity = owner.frame.actions["mount_" + action]
     assert owner.frame.GetMenuBar().IsEnabled(identity)
-    assert not ui.service.cancel.is_set()
+    assert not cancel.is_set()
     ui.view.table.SetFocus()
 
     def dispatch(target):
@@ -411,7 +417,9 @@ def test_start_cancellation_remains_reachable_through_menus(
         ui.context(wx.ContextMenuEvent())
     else:
         dispatch(owner.frame.GetEventHandler())
-    assert ui.service.cancel.is_set()
+    assert cancel.is_set()
+    if action == "cancel_stop":
+        assert not ui.service.cancel.is_set()
     assert wx.Window.FindFocus() == ui.view.table
 
 

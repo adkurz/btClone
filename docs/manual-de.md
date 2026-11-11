@@ -194,6 +194,9 @@ Fähigkeiten** und warten Sie auf ausstehende Uploads. Wählen Sie dann
 **Aushängen**. btClone blockiert das normale Aushängen, solange noch offene
 Dateien, ausstehende oder fehlgeschlagene Uploads vorliegen oder sich der
 Zustand nicht zuverlässig prüfen lässt.
+Bei einem großen Cache kann die Prüfung länger dauern. Wählen Sie
+**Einhängen > Aushängen abbrechen** oder den entsprechenden Eintrag im
+Infobereich, solange btClone den Stopp noch nicht angefordert hat.
 
 Wenn das sichere Aushängen scheitert, bietet btClone **Stoppen erzwingen** an.
 Bestätigen Sie nur, wenn Sie den möglichen Verlust noch nicht hochgeladener
@@ -203,6 +206,7 @@ rufen Sie **Einhängen** auf. Für das Fortsetzen müssen der ursprüngliche
 Einbindungspunkt frei und der ursprüngliche Cache verfügbar sein. Bestätigen
 Sie im Wiederherstellungsdialog nur, wenn Verbindung und Speicherort noch
 stimmen. Ausstehende Uploads aus dem Cache können neuere Dateien überschreiben.
+Mit **Start abbrechen** können Sie die Cache-Prüfung beim Fortsetzen beenden.
 
 Wenn die Einbindung beendet ist und sich nicht wiederherstellen lässt, wählen
 Sie **Einhängen > Problem beheben > Profil zwangsweise entfernen**. Mit Ihrer

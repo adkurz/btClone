@@ -1,6 +1,7 @@
 """Upload counters survive native cache-handle use, uncertainty and release."""
 
 from dataclasses import replace
+from threading import Event
 from uuid import uuid4
 
 import pytest
@@ -10,7 +11,7 @@ import wx
 from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_mount_boundaries import mount_service, profile
 
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language, OperationError
 from btclone.domain.mounts import MountObservation, MountState, WriteStatus
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
@@ -98,13 +99,11 @@ def test_handle_release_clears_stop_block_on_next_inspection(configs):
 def test_counters_are_rechecked_after_a_clear_handle_probe(
     unit_configs, monkeypatch, late_state
 ):
-    from btclone.domain.models import Issue, OperationError
-
     service, item, process = mount_service(unit_configs)
     original = process.call.side_effect
     probed = False
 
-    def probe(root):
+    def probe(root, **kwargs):
         nonlocal probed
         probed = True
         return False
@@ -142,6 +141,31 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
         assert observation.writes.queued == 1
     if late_state == "active":
         assert observation.writes.active_transfers == 1
+
+
+def test_cancelled_scan_keeps_mount_and_retained_cache(unit_configs, monkeypatch):
+    service, item, process = mount_service(unit_configs)
+    cached = process.cache / "cached"
+    write_private(cached, b"retained write")
+    retained = service.store.previous(item.profile_id)
+    cancel = Event()
+    original = win32file.CreateFile
+
+    def opened(path, *args):
+        handle = original(path, *args)
+        if path == str(cached):
+            cancel.set()
+        return handle
+
+    monkeypatch.setattr(win32file, "CreateFile", opened)
+    with pytest.raises(OperationError, match="cancelled"):
+        service.stop(item.profile_id, writers_closed=True, cancel=cancel)
+    assert cancel.is_set()
+    assert service.active()
+    assert service.store.previous(item.profile_id) == retained
+    assert cached.read_bytes() == b"retained write"
+    assert "core/quit" not in [call.args[0] for call in process.call.call_args_list]
+    process.dispose.assert_not_called()
 
 
 @pytest.mark.native

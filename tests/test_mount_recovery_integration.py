@@ -5,6 +5,9 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+import win32api
+import win32con
+import win32file
 from test_crypt_remotes_integration import ready
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -50,6 +53,78 @@ def idle(service, identity):
             return result
         time.sleep(0.1)
     pytest.fail(f"fixture did not drain: {result}")
+
+
+@pytest.mark.integration
+def test_large_cache_supports_safe_unmount_and_reviewed_resume(configs, monkeypatch):
+    _, service, profile, _ = fixture(
+        configs,
+        monkeypatch,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        cache = process.cache
+        retained = service.store.previous(identity)
+        assert retained is not None
+        padding = cache / "large-tree"
+        padding.mkdir()
+        for number in range(8193):
+            (padding / f"{number:05d}.bin").touch()
+        sentinel = padding / "08192.bin"
+        sentinel.write_bytes(b"preserved cache contents")
+        assert service.inspect(identity).writes.cache_open is None
+
+        handle = win32file.CreateFile(
+            str(sentinel), win32con.GENERIC_READ, 3, None, 3, 0, None
+        )
+        try:
+            blocked = service.stop(identity, writers_closed=True)
+            assert blocked.state == MountState.BLOCKED
+            assert blocked.writes.cache_open is True
+            assert process.alive()
+            service.stop(identity, force=True)
+            deadline = time.monotonic() + 10
+            while True:
+                try:
+                    target_free(retained[0])
+                    break
+                except OperationError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.1)
+            with pytest.raises(OperationError, match="mount_recovery"):
+                service.start(identity, recover=True)
+            assert not service.active() and service.store.previous(identity) == retained
+        finally:
+            handle.Close()
+
+        attributes = win32api.GetFileAttributes
+
+        def cancel_during_scan(path):
+            if Path(path).parent == padding:
+                service.cancel.set()
+            return attributes(path)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(win32api, "GetFileAttributes", cancel_during_scan)
+            with pytest.raises(OperationError, match="cancelled"):
+                service.start(identity, recover=True)
+        assert not service.active() and service.store.previous(identity) == retained
+
+        resumed = service.supervisor.retry(identity, recover=True)
+        assert resumed.ready
+        assert service.store.previous(identity) == retained
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and not stopped.retained
+        assert service.store.previous(identity) is None
+        assert sentinel.read_bytes() == b"preserved cache contents"
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
 
 
 @pytest.mark.integration

@@ -164,13 +164,16 @@ Save your work and close files and applications using the mount. If needed,
 check **Mount > VFS queue and capabilities** and wait for pending uploads.
 Then choose **Unmount**. btClone blocks normal unmounting while files are open,
 uploads are pending or have failed, or it cannot reliably check the state.
+Large caches may take longer to check. Choose **Mount > Cancel unmount** or
+the same action in the tray menu before btClone sends the stop request.
 
 If safe unmount fails, btClone offers **Force stop**. Confirm only if you accept
 that unuploaded changes may be lost. btClone keeps the cache for recovery.
 After a crash or forced stop, select the affected profile and choose **Mount**.
 The original mount point must be free and the original cache available to resume.
 Confirm recovery only if the remote and storage location still match. Pending
-uploads from the cache can overwrite newer files.
+uploads from the cache can overwrite newer files. **Cancel start** can interrupt
+the cache check when resuming.
 
 If the mount has stopped and recovery is impossible, choose **Mount > Resolve
 problem > Force remove profile**. Confirming permanently deletes the profile's
