@@ -2,6 +2,9 @@
 
 import io
 import json
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -69,6 +72,52 @@ def test_unstructured_objects_remain_redacted(operation):
     assert "do-not-display" not in report.text
     assert "[redacted URL]" in report.text
     assert not report.complete
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Failed near +123.https://example.invalid/canary",
+        "Failed near ..custom-credential=canary",
+        "Failed near ..login canary",
+        "Failed near ..custom=canary",
+        "Failed near canary@example.invalid",
+        r"""Failed near "unclosed \" and 'escaped \' canary' """,
+    ],
+)
+def test_free_form_report_still_hides_sensitive_values(message):
+    report = BisyncPreview(str(uuid4()))
+    report.add({"msg": message})
+    report.finish(False)
+    assert "canary" not in report.text
+
+
+def test_full_length_log_lines_do_not_stall_bisync_preview():
+    # Bound the test itself when a regression takes many seconds per log line.
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from test_bisync_preview_report import _read_full_length_log_lines\n"
+            "_read_full_length_log_lines()",
+        ],
+        cwd=Path(__file__).resolve().parent,
+        timeout=10,
+        check=True,
+    )
+
+
+def _read_full_length_log_lines():
+    process = TransferProcess(SimpleNamespace(), run(profile=bisync()))
+    report = process.catalog = BisyncPreview(process.run.run_id)
+    messages = ("a." * 32000, "x" * 64000, "password" * 7999 + "/", '"' + r"\"" * 15000)
+    lines = [
+        json.dumps({"level": "error", "msg": msg}).encode() + b"\n" for msg in messages
+    ]
+    assert all(len(line) <= 65536 for line in lines)
+    process._read(io.BytesIO(b"".join(lines)), False)
+    assert process.issue == Issue.NONE
+    assert len(report.lines) == len(messages) and report.truncated
 
 
 @pytest.mark.parametrize("deletions_first", [True, False])

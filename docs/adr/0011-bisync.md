@@ -69,6 +69,12 @@ is session-only and leaves durable diagnostic redaction intact. No action
 directions or counts are inferred.
 Log levels, execution behavior, baseline checks and review authority stay intact.
 
+Bisync filters free-form report text while holding the transfer lock shared by
+status and cancellation. Each filter scans a log line in linear time, including
+long runs without a matching delimiter and strings with escaped quotes. The
+filter checks the complete first line before clipping the displayed text so the
+display limit cannot expose a partial sensitive value.
+
 ### Deletions with copy evidence — 2026-11-10
 
 Match retained structured skipped deletions and copies by exact relative file
