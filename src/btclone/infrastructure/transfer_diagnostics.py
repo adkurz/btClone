@@ -10,6 +10,7 @@ needed, including for plaintext jobs.
 
 import re
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import replace
 
 from btclone.domain.transfers import (
@@ -40,6 +41,10 @@ _PLAIN_ERROR = re.compile(
     r"(?:(?:ERROR|CRITICAL|FATAL)\s*:\s*|Failed(?:\s|:))",
     re.IGNORECASE,
 )
+_FAILURE_SUMMARY = re.compile(
+    r"^Failed to ([a-z]+)(?:: | with [0-9]+ errors: last error was: )"
+)
+_FATAL_LEVELS = ("fatal", "critical", "alert", "emergency")
 
 
 def sanitize(message: str) -> tuple[str, bool]:
@@ -66,39 +71,88 @@ def sanitize(message: str) -> tuple[str, bool]:
     return result[:MAX_DIAGNOSTIC_LENGTH], truncated
 
 
-def retain(run: TransferRun, message: str, obj: str = "") -> TransferRun:
-    """Keep the first distinct errors and signal bounds without altering counters."""
-    message, clipped = sanitize(message) if message else ("", False)
-    obj, obj_clipped = sanitize(obj) if obj else ("", False)
-    # Reserve room for the actual error even when a provider supplies a long
-    # object path. Both this clipping and the final combined limit are visible.
-    obj_clipped |= len(obj) > 256
-    obj = obj[:256]
-    combined = f"{obj}: {message}" if obj and message else message or obj
-    if not combined:
+class TransferDiagnostics:
+    """Collect sanitized errors for one child under its run lock."""
+
+    def __init__(self) -> None:
+        # Group by message before adding the example object's display text.
+        self._messages: dict[str, str] = {}
+
+    def retain_log(self, run: TransferRun, entry: Mapping[str, object]) -> TransferRun:
+        """Include rclone's command failure summary, which uses NOTICE."""
+        message = entry.get("msg")
+        if not isinstance(message, str):
+            return run
+        level = entry.get("level")
+        summary = (
+            "object" not in entry
+            and "stats" not in entry
+            and (match := _FAILURE_SUMMARY.match(message)) is not None
+            and match[1] == run.profile.kind
+        )
+        if (
+            level == "error"
+            or level in _FATAL_LEVELS
+            or (level == "notice" and summary)
+        ):
+            obj = entry.get("object")
+            return self.retain(
+                run,
+                message,
+                obj if isinstance(obj, str) else "",
+                priority=summary or level in _FATAL_LEVELS,
+            )
         return run
-    clipped |= obj_clipped or len(combined) > MAX_DIAGNOSTIC_LENGTH
-    combined = combined[:MAX_DIAGNOSTIC_LENGTH]
-    if combined in run.diagnostics:
-        return replace(run, diagnostics_truncated=run.diagnostics_truncated or clipped)
-    full = (
-        len(run.diagnostics) >= MAX_DIAGNOSTICS
-        or sum(len(item.encode("utf-8")) for item in (*run.diagnostics, combined))
-        > MAX_DIAGNOSTIC_BYTES
-    )
-    return replace(
-        run,
-        diagnostics=run.diagnostics if full else (*run.diagnostics, combined),
-        diagnostics_truncated=run.diagnostics_truncated or clipped or full,
-    )
 
+    def retain(
+        self, run: TransferRun, message: str, obj: str = "", *, priority: bool = False
+    ) -> TransferRun:
+        """Keep distinct errors and make room for a final or fatal message."""
+        message, clipped = sanitize(message)
+        obj, obj_clipped = sanitize(obj)
+        # Reserve room for the actual error when the object path is long.
+        obj_clipped |= len(obj) > 256
+        obj = obj[:256]
+        combined = f"{obj}: {message}" if obj and message else message or obj
+        if not combined:
+            return run
+        clipped |= obj_clipped or len(combined) > MAX_DIAGNOSTIC_LENGTH
+        combined = combined[:MAX_DIAGNOSTIC_LENGTH]
+        key = message or combined
+        previous = self._messages.get(key)
+        truncated = run.diagnostics_truncated or clipped
+        if combined in self._messages.values():
+            return replace(run, diagnostics_truncated=truncated)
+        if previous is not None and not priority:
+            return replace(run, diagnostics_truncated=True)
 
-def retain_unstructured(run: TransferRun, message: str) -> TransferRun:
-    """Accept known startup-error prefixes; never persist arbitrary pipe debris.
+        messages = self._messages.copy()
+        if previous is not None:
+            del messages[key]
+            truncated = True
+        size = len(combined.encode("utf-8")) + sum(
+            len(item.encode("utf-8")) for item in messages.values()
+        )
+        while len(messages) >= MAX_DIAGNOSTICS or size > MAX_DIAGNOSTIC_BYTES:
+            if not priority:
+                return replace(run, diagnostics_truncated=True)
+            # Drop the newest example first so early causes remain available.
+            _, removed = messages.popitem()
+            size -= len(removed.encode("utf-8"))
+            truncated = True
+        messages[key] = combined
+        self._messages = messages
+        return replace(
+            run,
+            diagnostics=tuple(messages.values()),
+            diagnostics_truncated=truncated,
+        )
 
-    Traceback continuation lines or malformed JSON can be bare secrets without
-    any label to redact. Omit those rather than treating them as error messages.
-    """
-    if _PLAIN_ERROR.match(message):
-        return retain(run, message)
-    return replace(run, diagnostics_truncated=True)
+    def retain_unstructured(self, run: TransferRun, message: str) -> TransferRun:
+        """Accept known startup-error prefixes and omit arbitrary pipe debris.
+
+        Traceback continuations and malformed JSON may contain unlabeled secrets.
+        """
+        if _PLAIN_ERROR.match(message):
+            return self.retain(run, message)
+        return replace(run, diagnostics_truncated=True)

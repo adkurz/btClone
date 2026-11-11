@@ -11,7 +11,7 @@ from test_transfers import run
 from btclone.domain.models import Issue, Language, Settings
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.infrastructure.transfer_diagnostics import retain
+from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfers_panel import TransfersPanel
 
@@ -42,7 +42,7 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
         reload=MagicMock(),
     )
     history = TransferHistory(ui)
-    failed = retain(
+    failed = TransferDiagnostics().retain(
         run(state=TransferState.FAILED, preview=preview, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 503 Service Unavailable https://user:private-canary@host/path",
     )

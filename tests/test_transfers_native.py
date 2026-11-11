@@ -29,12 +29,12 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
     from test_transfers import run
 
     from btclone.domain.models import Issue
-    from btclone.infrastructure.transfer_diagnostics import retain
+    from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
     from btclone.infrastructure.transfer_store import TransferStore
     from btclone.ui.dialogs import show_details
 
     store = TransferStore(workspace)
-    failed = retain(
+    failed = TransferDiagnostics().retain(
         run(state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED, preview=False),
         "Failed to copy: 423 Locked https://user:canary-secret@host/private",
         "folder/content.txt",

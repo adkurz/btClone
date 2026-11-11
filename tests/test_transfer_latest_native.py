@@ -15,7 +15,7 @@ from test_transfers import profile, run
 from btclone.domain.models import Issue, Language
 from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.infrastructure.transfer_diagnostics import retain
+from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
@@ -48,7 +48,7 @@ def test_old_profile_status_and_details_survive_paging(
             )
         )
         records = tuple(
-            retain(r, "Failed to copy: 423 Locked")
+            TransferDiagnostics().retain(r, "Failed to copy: 423 Locked")
             if r.state == TransferState.FAILED
             else r
             for r in records

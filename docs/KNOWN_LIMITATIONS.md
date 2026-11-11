@@ -146,8 +146,9 @@ artifact-specific evidence.
   per-file queue can be unavailable when the RC response exceeds the diagnostic
   limits.
   Metadata forgetting does not delete cached contents or remote data.
-- Transfer history retains sanitized diagnostics within its output limits.
-  Messages discarded at those limits are unavailable in history.
+- Transfer history prioritizes rclone's final failure summary when emitted and
+  keeps examples of distinct sanitized errors within its diagnostic limits.
+  Omitted diagnostics and messages discarded by earlier versions are unavailable.
 - Transfers and independent writers can conflict with mounts. Explicit
   concurrent-operation consent cannot guarantee upload ordering or prevent
   external data changes; follow [Transfers](TRANSFERS.md).

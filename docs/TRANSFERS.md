@@ -220,8 +220,10 @@ The native read-only text is selectable and remains available after restart.
 The surrounding guidance is localized; upstream messages retain their original
 language. URLs, quoted values, credentials, opaque identifiers and structured
 response bodies are removed before storage. This can also hide filenames or
-other provider details. Up to 12 distinct messages of 1,024 characters each are
-retained within a 16-KiB UTF-8 budget; omitted messages/text are indicated.
+other provider details. Up to 12 messages of 1,024 characters each are retained
+within a 16-KiB UTF-8 budget. Identical sanitized error messages across files
+share one example. When rclone emits a final failure summary, it can displace
+later examples to fit the budget. Omitted messages or text are indicated.
 Unrecognized unstructured output is also omitted to protect unlabeled secrets.
 Raw provider output and filenames
 from comparison reports are not stored. Older failed runs show that no detailed

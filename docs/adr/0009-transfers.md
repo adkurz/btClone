@@ -445,6 +445,12 @@ English/German empty status therefore says No recorded run.
 Redacted errors are stored in each run's existing JSON payload without a schema
 rewrite. Older records default to no diagnostics and remain readable; no old
 error text can be reconstructed. Startup recovery retains existing diagnostics.
+Live diagnostics group equal sanitized messages before adding an example object.
+The rclone CLI [emits its final command failure at NOTICE](https://github.com/rclone/rclone/blob/v1.76.0/cmd/cmd.go#L307-L321).
+Recognize that summary for the active command without admitting other notices.
+Prioritized messages can evict the newest examples to stay within the existing
+count and UTF-8 budgets. The durable record still contains sanitized strings and
+the omission flag. The process exit and measured errors determine the result.
 There are no unlock secrets, backend credentials, raw report paths or PIDs for
 adoption. Durable intent precedes process creation. Startup marks unfinished runs
 and expired reviews as interrupted; nothing resumes automatically. Final readback

@@ -975,6 +975,8 @@ shutdown, tray and pending-write safety.
   On startup and when recording results, keep the newest 200 history entries
   regardless of outcome, plus the latest run for each saved profile. Use bounded
   history pages and keep secret redaction and diagnostic bounds explicit.
+  Group identical sanitized errors across files and prioritize rclone's final
+  failure summary within the existing diagnostic budget.
 - **Last profile result (2026-10-26 correction):** resolve each saved profile's
   latest run independently of history pagination and retain it through pruning.
   Preserve native status/counters/details and selection during paging and size

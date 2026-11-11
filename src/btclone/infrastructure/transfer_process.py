@@ -34,7 +34,7 @@ from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_arguments import arguments as arguments
-from btclone.infrastructure.transfer_diagnostics import retain, retain_unstructured
+from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics
 from btclone.infrastructure.transfer_local import validate_trees
 
 
@@ -86,6 +86,7 @@ class TransferProcess:
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
         self.readers: list[threading.Thread] = []
+        self.diagnostics = TransferDiagnostics()
         self.issue = Issue.NONE
         self.cancelled = False
         self.started = time.monotonic()
@@ -263,26 +264,15 @@ class TransferProcess:
                     except ValueError, OperationError:
                         self.catalog.failed = True
                         self.issue = Issue.OUTPUT_LIMIT
-                message = entry.get("msg")
-                if entry.get("level") in (
-                    "error",
-                    "fatal",
-                    "critical",
-                    "alert",
-                    "emergency",
-                ) and isinstance(message, str):
-                    obj = entry.get("object", "")
-                    self.run = retain(
-                        self.run,
-                        message,
-                        obj if isinstance(obj, str) else "",
-                    )
+                self.run = self.diagnostics.retain_log(self.run, entry)
         except ValueError, TypeError, OverflowError, RecursionError:
             if self.run.profile.kind == TransferKind.BISYNC:
                 self.issue = Issue.TRANSFER_FAILED
             # Early startup failures can precede JSON logging.
             # Apply the same redaction; never store raw stderr.
-            self.run = retain_unstructured(self.run, line.decode("utf-8", "replace"))
+            self.run = self.diagnostics.retain_unstructured(
+                self.run, line.decode("utf-8", "replace")
+            )
 
     def request_cancel(self) -> None:
         if self.process is not None and self.process.poll() is None:

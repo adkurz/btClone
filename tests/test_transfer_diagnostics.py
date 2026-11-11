@@ -12,7 +12,7 @@ from test_transfers import run
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import MAX_DIAGNOSTICS, TransferMetrics, TransferState
-from btclone.infrastructure.transfer_diagnostics import retain, sanitize
+from btclone.infrastructure.transfer_diagnostics import TransferDiagnostics, sanitize
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore, decode, encode
 from btclone.ui.transfers_panel import detail_text, run_status_text
@@ -50,29 +50,34 @@ from btclone.ui.transfers_panel import detail_text, run_status_text
     ],
 )
 def test_redaction_precedes_retention_and_persistence(message, secret):
-    result = retain(run(), message)
+    result = TransferDiagnostics().retain(run(), message)
     assert result.diagnostics and "Failed:" in result.diagnostics[0]
     assert secret not in repr(result) and secret not in encode(result, 262144)
     assert "redacted" in result.diagnostics[0] or "\n" in message
 
 
 def test_bounds_duplicates_controls_and_invalid_values():
-    result = retain(run(), "Failed: 423 Locked", "folder/content.txt")
+    diagnostics = TransferDiagnostics()
+    result = diagnostics.retain(run(), "Failed: 423 Locked", "folder/content.txt")
     assert result.diagnostics == ("folder/content.txt: Failed: 423 Locked",)
-    assert retain(result, "Failed: 423 Locked", "folder/content.txt") == result
+    assert (
+        diagnostics.retain(result, "Failed: 423 Locked", "folder/content.txt") == result
+    )
     for i in range(MAX_DIAGNOSTICS + 5):
-        result = retain(result, f"Error {i}: 503 Service Unavailable")
+        result = diagnostics.retain(result, f"Error {i}: 503 Service Unavailable")
     assert len(result.diagnostics) == MAX_DIAGNOSTICS and result.diagnostics_truncated
     assert result.diagnostics[0].startswith("folder/content.txt:")
     # Limits apply after redaction; credentials crossing the boundary stay hidden.
-    result = retain(run(), "ordinary words " * 150 + "password=canary-secret")
+    result = TransferDiagnostics().retain(
+        run(), "ordinary words " * 150 + "password=canary-secret"
+    )
     assert len(result.diagnostics[0]) == 1024 and result.diagnostics_truncated
     assert "canary" not in repr(result)
     assert (
         sanitize("error\x00\x1b\u202e\ud800 403 Forbidden")[0] == "error 403 Forbidden"
     )
     assert sanitize("") == ("", False)
-    assert not retain(run(), "\x00").diagnostics
+    assert not TransferDiagnostics().retain(run(), "\x00").diagnostics
     for values in (
         {"diagnostics": ["invalid"]},
         {"diagnostics": (12,)},
@@ -138,6 +143,58 @@ def test_plain_startup_error_and_failed_attempt_do_not_override_final_success():
     assert process.inspect().state == TransferState.SUCCEEDED
 
 
+@pytest.mark.parametrize("preview", [True, False])
+@pytest.mark.parametrize(
+    "summary_prefix",
+    ["Failed to copy: ", "Failed to copy with 28 errors: last error was: "],
+)
+def test_final_notice_survives_message_limit_and_sqlite_reopen(
+    workspace, preview, summary_prefix
+):
+    process = TransferProcess(SimpleNamespace(), run(preview=preview))
+    rows = [
+        {"level": "error", "msg": "HTTP 423 Locked", "object": f"file-{i}.txt"}
+        for i in range(MAX_DIAGNOSTICS + 1)
+    ]
+    rows += [
+        {"level": "error", "msg": f"Distinct error {i}"}
+        for i in range(MAX_DIAGNOSTICS - 1)
+    ]
+    summary = summary_prefix + "HTTP 403 Forbidden"
+    rows += [
+        {"level": "notice", "msg": summary + " token=summary-secret"},
+        {"level": "notice", "msg": "ordinary private notice"},
+        {"level": "notice", "msg": "Failed to sync: unrelated command"},
+        {
+            "level": "notice",
+            "msg": "Failed to copy: per-file notice",
+            "object": "a.txt",
+        },
+        {
+            "level": "notice",
+            "msg": "Failed to copy: stats notice",
+            "stats": {"errors": 28},
+        },
+        {"level": "error", "msg": "late ordinary error"},
+    ]
+    process._read(
+        io.BytesIO(b"".join(json.dumps(row).encode() + b"\n" for row in rows)), False
+    )
+    process.process = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
+    process.process.poll.return_value = 1
+    failed = process.inspect()
+    assert failed.state == TransferState.FAILED and failed.metrics.errors == 28
+    assert failed.diagnostics == (
+        "file-0.txt: HTTP 423 Locked",
+        *(f"Distinct error {i}" for i in range(MAX_DIAGNOSTICS - 2)),
+        summary + " [redacted credential]",
+    )
+    assert failed.diagnostics_truncated
+    TransferStore(workspace).record(failed)
+    assert TransferStore(workspace).history() == (failed,)
+    assert "summary-secret" not in encode(failed, 262144)
+
+
 def test_unstructured_continuations_cannot_store_bare_secrets():
     process = TransferProcess(SimpleNamespace(), run())
     process._read(
@@ -156,7 +213,9 @@ def test_unstructured_continuations_cannot_store_bare_secrets():
 
 
 def test_long_object_name_cannot_hide_the_actual_error():
-    result = retain(run(), "Failed to copy: 423 Locked", "folder name/" * 100)
+    result = TransferDiagnostics().retain(
+        run(), "Failed to copy: 423 Locked", "folder name/" * 100
+    )
     assert "Failed to copy: 423 Locked" in result.diagnostics[0]
     assert result.diagnostics_truncated
 
@@ -171,12 +230,19 @@ def test_unicode_error_budget_keeps_large_runs_readable(workspace):
         config_path="🦉" * 8192,
     )
     encode(original.profile, 131072)
+    diagnostics = TransferDiagnostics()
     for i in range(MAX_DIAGNOSTICS):
-        original = retain(original, f"Error {i}: " + "🦉" * 510)
+        original = diagnostics.retain(original, f"Error {i}: " + "🦉" * 512)
     assert (
         original.diagnostics_truncated
         and 0 < len(original.diagnostics) < MAX_DIAGNOSTICS
     )
+    earlier = original.diagnostics
+    summary = "Failed to copy: " + "🦉" * 1024
+    original = diagnostics.retain_log(original, {"level": "notice", "msg": summary})
+    assert len(original.diagnostics) < len(earlier)
+    assert original.diagnostics[:-1] == earlier[: len(original.diagnostics) - 1]
+    assert original.diagnostics[-1] == summary[:1024]
     store = TransferStore(workspace)
     store.record(original)
     assert TransferStore(workspace).history() == (original,)
@@ -184,7 +250,9 @@ def test_unicode_error_budget_keeps_large_runs_readable(workspace):
 
 def test_sqlite_reopen_legacy_and_recovery_preserve_diagnostics(workspace):
     store = TransferStore(workspace)
-    original = retain(run(), "Failed to copy: 503 Service Unavailable", "content.txt")
+    original = TransferDiagnostics().retain(
+        run(), "Failed to copy: 503 Service Unavailable", "content.txt"
+    )
     store.record(original)
     reopened = TransferStore(workspace)
     assert reopened.history() == (original,)
@@ -203,7 +271,7 @@ def test_sqlite_reopen_legacy_and_recovery_preserve_diagnostics(workspace):
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_localized_details_show_errors_bounds_and_missing_legacy_text(language):
     _ = CatalogTranslation(language).gettext
-    failed = retain(
+    failed = TransferDiagnostics().retain(
         run(state=TransferState.FAILED), "Failed to copy: 423 Locked", "content.txt"
     )
     details = detail_text(failed, _)

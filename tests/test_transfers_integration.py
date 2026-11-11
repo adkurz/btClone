@@ -17,6 +17,7 @@ from btclone.domain.transfers import (
     TransferProfile,
     TransferState,
 )
+from btclone.infrastructure.transfer_store import TransferStore
 
 
 @pytest.mark.integration
@@ -222,6 +223,8 @@ def test_real_sync_preview_limits_overwrites_backup_and_explicit_retry(
     assert failure.state == TransferState.FAILED
     assert failure.exit_code != 0
     assert failure.metrics.errors > 0
+    assert any(message.startswith("Failed to sync") for message in failure.diagnostics)
+    assert TransferStore(config.repository.directory).history()[0] == failure
     assert service.review is None
     assert len(list(dest.iterdir())) >= 2
 
@@ -384,8 +387,6 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
         assert failed.exit_code != 0 and service.review is None
         assert failed.metrics.errors is None or failed.metrics.errors > 0
         assert failed.diagnostics and "503" in " ".join(failed.diagnostics)
-        from btclone.infrastructure.transfer_store import TransferStore
-
         assert TransferStore(config.repository.directory).history()[0] == failed
         assert fields["url"] not in repr(failed.diagnostics)
         assert "Disposable" not in repr(service.history())
