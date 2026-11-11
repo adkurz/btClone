@@ -276,9 +276,10 @@ not manage a global trust store.
 
 ### Explicit SSH host trust (2026-11-08)
 
-The Remotes menu/context menu and an SSH trust failure's result dialog expose
-native host-key review. Resolve only verified single-target wrapper lineages to
-their SFTP definition. A separate, bounded btClone helper uses the already pinned
+The Remotes menu and an SSH trust failure's result dialog expose native host-key
+review. The context menu shows this action only for the SFTP backend. Resolve
+only verified single-target wrapper lineages to their SFTP definition. A separate,
+bounded btClone helper uses the already pinned
 Paramiko 5.1.0 (now a runtime dependency) for an SSH handshake without login,
 agent access, private-key loading or backend credentials. Isolated source imports
 and the windowed package share this helper; its process tree, DNS, protocol work

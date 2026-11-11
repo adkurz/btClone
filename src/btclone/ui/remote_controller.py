@@ -264,13 +264,18 @@ class RemoteController:
             if row >= 0:
                 table.Select(row)
                 table.Focus(row)
+        selected = self.view.selected()
         menu = wx.Menu()
         try:
             for key, caption in self.owner.frame.remote_captions.items():
-                if self.view.selected() is None and key not in {
+                if selected is None and key not in {
                     "remote_create",
                     "remote_refresh",
                 }:
+                    continue
+                if key == "remote_trust" and (
+                    selected is None or selected.backend != "sftp"
+                ):
                     continue
                 item = menu.Append(wx.ID_ANY, caption)
                 menu.Enable(

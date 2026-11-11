@@ -31,9 +31,20 @@ def app():
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
-    "state", ["writable", "read_only", "unavailable", "busy", "closing"]
+    ("state", "backend"),
+    [
+        ("writable", "sftp"),
+        ("writable", "local"),
+        ("writable", "alias"),
+        ("read_only", "sftp"),
+        ("unavailable", "sftp"),
+        ("busy", "sftp"),
+        ("closing", "sftp"),
+    ],
 )
-def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, state):
+def test_remote_menu_actions_and_context_parity(
+    app, monkeypatch, language, state, backend
+):
     frame = MainFrame(Translation(language), language)
     owner = SimpleNamespace(
         frame=frame,
@@ -46,7 +57,7 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
     controller.writable = state != "read_only"
     config_id = str(uuid4())
     frame.remotes.render(
-        (Remote(str(uuid4()), config_id, "a" * 64, "fixture", "sftp"),)
+        (Remote(str(uuid4()), config_id, "a" * 64, "fixture", backend),)
     )
     frame.remotes.table.Select(0)
     controller.enable()
@@ -70,7 +81,8 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
         "remote_refresh",
     }
     enabled = [
-        state == "writable" or (state == "read_only" and key in read_only_actions)
+        (state == "writable" and (key != "remote_trust" or backend != "local"))
+        or (state == "read_only" and key in read_only_actions)
         for key in expected_actions
     ]
     main_menu = frame.GetMenuBar().GetMenu(1)
@@ -112,14 +124,20 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
             wx.Point(rectangle.x + 8, rectangle.y + 8)
         )
         controller.context(wx.ContextMenuEvent(pos=position))
-        context_items = list(zip(expected, enabled, strict=True))
+        context_items = [
+            (label, active)
+            for key, label, active in zip(
+                expected_actions, expected, enabled, strict=True
+            )
+            if key != "remote_trust" or backend == "sftp"
+        ]
         assert captured == [context_items, context_items]
         assert (
             invoked
             == [
                 key
-                for key, active in zip(controller.handlers, enabled, strict=True)
-                if active
+                for key, active in zip(expected_actions, enabled, strict=True)
+                if active and (key != "remote_trust" or backend == "sftp")
             ]
             * 2
         )
@@ -145,20 +163,6 @@ def test_remote_menu_actions_and_context_parity(app, monkeypatch, language, stat
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == empty_items
         assert wx.Window.FindFocus() == frame.remotes.table
-        if state == "writable":
-            frame.remotes.render(
-                (Remote(str(uuid4()), config_id, "b" * 64, "local", "local"),)
-            )
-            frame.remotes.table.Select(0)
-            controller.enable()
-            local_enabled = [key != "remote_trust" for key in expected_actions]
-            assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == (
-                local_enabled
-            )
-            invoked.clear()
-            controller.context(wx.ContextMenuEvent())
-            assert captured[-1] == list(zip(expected, local_enabled, strict=True))
-            assert "remote_trust" not in invoked
     finally:
         frame.Destroy()
         app.Yield()
