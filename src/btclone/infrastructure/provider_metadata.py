@@ -20,7 +20,7 @@ def flag(raw: dict[str, Any], name: str) -> bool:
     return value
 
 
-def option(raw: Any) -> Option:
+def option(raw: Any, *, backend: str = "") -> Option:
     if not isinstance(raw, dict):
         raise OperationError(Issue.REMOTE_METADATA)
     raw = cast(dict[str, Any], raw)
@@ -58,6 +58,8 @@ def option(raw: Any) -> Option:
         tuple(pairs),
         text(raw.get("Provider", ""), 1024),
         bool(hide & 2),
+        # WebDAV accepts Authorization and Cookie here as ordinary CSV.
+        private_input=backend == "webdav" and name == "headers",
     )
 
 
@@ -77,7 +79,7 @@ def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
         fields: Any = value.get("Options") or []
         if not isinstance(fields, list) or len(fields) > 512:
             raise OperationError(Issue.REMOTE_METADATA)
-        options = tuple(option(o) for o in fields)
+        options = tuple(option(o, backend=name) for o in fields)
         # Some backends expose a key once per provider variant (Koofr's three
         # password prompts). Only indistinguishable duplicates are malformed.
         if len({(o.name, o.provider) for o in options}) != len(options):

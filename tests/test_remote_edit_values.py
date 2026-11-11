@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -10,15 +11,18 @@ import win32gui
 import wx
 
 from btclone.application.config_transactions import ConfigTransactions
-from btclone.application.remote_editing import visible_value
+from btclone.application.remote_editing import editor, visible_value
+from btclone.application.remote_setup_state import setup_question
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language
 from btclone.domain.remotes import Provider, Remote, RemoteEditor
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
-from btclone.infrastructure.provider_metadata import option
+from btclone.infrastructure.provider_metadata import option, providers
 from btclone.ui.remote_form import RemoteForm
+
+_HEADERS = 'Authorization,Bearer fixture-token,Cookie,"session=fixture,value"'
 
 
 @pytest.fixture(scope="module")
@@ -27,6 +31,63 @@ def app():
     application.SetExitOnFrameDelete(False)
     yield application
     application.Destroy()
+
+
+@pytest.fixture
+def webdav_headers():
+    metadata = {"Name": "headers", "Type": "CommaSepList", "Advanced": True}
+    (provider,) = providers({"providers": [{"Name": "webdav", "Options": [metadata]}]})
+    identity = str(uuid4())
+    remote = Remote(identity, identity, "a" * 64, "headers-fixture", "webdav")
+    definitions = {remote.name: {"type": "webdav", "headers": _HEADERS}}
+    service = SimpleNamespace(
+        snapshot=lambda: (object(), definitions, (remote,)),
+        selected=lambda *args, **kwargs: None,
+        provider=lambda *args: provider,
+    )
+    return editor(service, remote, False), metadata
+
+
+def test_webdav_headers_stay_out_of_editor_values_and_question_defaults(webdav_headers):
+    model, metadata = webdav_headers
+    assert "headers" in model.present
+    assert "headers" not in model.values and "headers" not in model.passwords
+    field = model.provider.option("headers")
+    assert field.secret and not field.password
+    assert not option(metadata, backend="future_backend").secret
+    question = setup_question(
+        {**metadata, "Default": _HEADERS}, False, backend="webdav"
+    )
+    assert question.option.secret and not question.option.password
+    assert question.option.default == ""
+
+
+@pytest.mark.native
+def test_webdav_headers_use_protected_native_editing(app, webdav_headers):
+    model, _ = webdav_headers
+    parent = wx.Frame(None)
+    form = RemoteForm(parent, model, lambda text: text)
+    try:
+        field = form.inputs["headers", ""]
+        control = field.control
+        assert win32gui.GetClassName(control.GetHandle()) == "Edit"
+        assert win32gui.GetWindowLong(control.GetHandle(), win32con.GWL_STYLE) & (
+            win32con.ES_PASSWORD
+        )
+        assert field.value() == ""
+        form.collect()
+        assert not form.parameters and not form.removed
+        replacement = 'Authorization,Bearer new-token,Cookie,"session=new,value"'
+        control.ChangeValue(replacement)
+        form.collect()
+        assert form.parameters == {"headers": replacement} and not form.removed
+        field.set_removed(True)
+        form.collect()
+        assert not form.parameters and form.removed == ("headers",)
+    finally:
+        form.dispose()
+        parent.Destroy()
+        app.Yield()
 
 
 @pytest.mark.parametrize(
@@ -130,6 +191,7 @@ def test_real_native_editor_values_and_changed_only_save(
                 endpoint: address,
                 "user": "stored-user",
                 "pass": passwords[backend],
+                **({"headers": _HEADERS} if backend == "webdav" else {}),
             },
         )
     parent = wx.Frame(None)
@@ -148,6 +210,12 @@ def test_real_native_editor_values_and_changed_only_save(
             assert model.provider.option("pass").password
             assert "pass" not in model.values
             assert model.passwords["pass"] == passwords[backend]
+            if backend == "webdav":
+                assert definitions[remote.name]["headers"] == _HEADERS
+                assert model.provider.option("headers").secret
+                assert (
+                    "headers" not in model.values and "headers" not in model.passwords
+                )
             assert not remotes.editor(remote, diagnostics=True).values
             assert not remotes.editor(remote, diagnostics=True).passwords
             for language in (Language.ENGLISH,):

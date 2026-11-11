@@ -72,7 +72,9 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
     if state:
         if service.auth_cancel.is_set():
             raise OperationError(Issue.CANCELLED)
-        question = setup_question(raw.get("Option"), bool(error))
+        question = setup_question(
+            raw.get("Option"), bool(error), backend=setup.provider.name
+        )
         question_supported(state, question.option.name)
         setup.state = state
         setup.question = question

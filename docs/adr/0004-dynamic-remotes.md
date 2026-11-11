@@ -61,6 +61,11 @@ metadata without backend or field allowlists. The existing additional secret-nam
 protection for tokens/private-key bodies remains. Private generated token/code
 questions explicitly request private input without changing `IsPassword` or
 triggering password obscuring for a nonpassword answer.
+WebDAV `headers` can contain credentials in arbitrary HTTP headers. Treat the
+entire CSV field as private input in the native editor and provider questions.
+An existing value stays in the rclone configuration. An empty editor field
+preserves it, and Details offers explicit removal. Replacements are entered in
+a protected native field and passed through RC as the original CSV.
 Ordinary endpoint URLs populate the editor unchanged. URI userinfo, queries,
 fragments, malformed authorities and embedded/ambiguous expressions stay hidden;
 no partial/sanitized URL is substituted. Leaving these fields blank preserves

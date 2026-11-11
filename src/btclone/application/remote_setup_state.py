@@ -68,9 +68,9 @@ class Setup:
                 self.provider_variant = answer
 
 
-def setup_question(raw: object, retry: bool) -> Question:
+def setup_question(raw: object, retry: bool, *, backend: str = "") -> Question:
     """Generated token commands/defaults/choices never cross into UI models."""
-    parsed = option(raw)
+    parsed = option(raw, backend=backend)
     if parsed.name in {"config_token", "config_verification_code"}:
         parsed = replace(
             parsed,

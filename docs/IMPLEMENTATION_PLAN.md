@@ -752,6 +752,9 @@ Support one active configuration at a time.
   Decode in the worker, retain values only in memory for protected editing, and
   exclude them from repr, review, diagnostics, logs and application persistence.
   Unknown/unsupported values remain blank and preserved with explicit guidance.
+- Treat WebDAV `headers` as a protected native input, including in provider
+  questions. Preserve a saved value when the field is left blank and use the
+  ordinary rclone CSV format for deliberate replacements.
 - Use native dropdowns for exclusive choices and booleans. For fields with nonexclusive examples, put the labelled suggestions dropdown before the labelled editable field in both layout and keyboard order. Preserve existing values and provider defaults.
 - A functional Remotes view, create/edit dialogs, redacted details, read-only diagnostics, real safe connection tests, and correct error distinctions. Preserve untouched fields and existing secrets when editing; do not overwrite a secret with a mask or blank field by accident.
 - Backed-by-tests create/read/update/delete and duplicate/rename services using actual supported commands/APIs, **mode-preserving transactional backups**, config-scoped persistent manager IDs, the active binding's original path, current-file conflict checks, and partial-write protection. Do not invent a `config/rename` API, force encryption during edits, or decrypt an encrypted config to simplify a mutation.
