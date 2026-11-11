@@ -47,11 +47,11 @@ initial values, password maps and pending parameters. Native masking follows
 Windows UTF-16 edit semantics. Config encryption and keyring policy are unchanged.
 Passwords stay out of repr, ordinary UI text, diagnostics and persistence outside
 the established rclone files.
-Fields with nonexclusive examples use a native text field and a separate labelled
-`wx.Choice` on the same page. This allows direct entry for endpoints such as
-the Seafile server URL. Choosing a localized suggestion fills the text field
-with its original rclone value. Use default clears the text and retains the
-existing default/removal semantics. The text field preserves custom existing
+Fields with nonexclusive examples use a labelled native `wx.Choice` followed by
+a labelled text field in layout and keyboard order. This allows direct entry for
+endpoints such as the Seafile server URL. Choosing a localized suggestion fills
+the text field with its original rclone value. Use default clears the text and
+retains the existing default/removal semantics. The text field preserves custom existing
 values and defaults. Exclusive choices and booleans use `wx.Choice` alone.
 Secrets remain password text fields.
 Rclone's `Sensitive` flag requests redaction in exported diagnostics, whereas

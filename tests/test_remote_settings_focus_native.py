@@ -1,6 +1,7 @@
 """Native settings-page focus for checkbox-only providers, including real Dropbox metadata."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pprint import pformat
 from types import SimpleNamespace
 
@@ -23,7 +24,9 @@ from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
 
 
-def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
+def inspect_settings(
+    app, remote_editor, *, checkbox_only, suggestions_first=False, visits=1
+):
     parent = wx.Frame(None)
     translation = Translation(Language.ENGLISH).gettext
     form = RemoteForm(parent, remote_editor, translation)
@@ -70,9 +73,22 @@ def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
                     focus_state(form.advanced)
                 )
             else:
-                assert wx.Window.FindFocus() == form.inputs["url", ""].control, pformat(
-                    focus_state(form.inputs["url", ""].control)
-                )
+                field = form.inputs["url", ""]
+                first = field.suggestions if suggestions_first else field.control
+                assert first is not None
+                assert wx.Window.FindFocus() == first, pformat(focus_state(first))
+                if suggestions_first:
+                    assert (
+                        first.GetRect().GetBottom() < field.control.GetRect().GetTop()
+                    )
+                    assert first.Navigate(wx.NavigationKeyEvent.IsForward)
+                    yield
+                    assert wx.Window.FindFocus() == field.control, pformat(
+                        focus_state(field.control)
+                    )
+                    assert field.control.Navigate(wx.NavigationKeyEvent.IsBackward)
+                    yield
+                    assert wx.Window.FindFocus() == first, pformat(focus_state(first))
             if not editing:
                 # Model the native Back action, including its initial focus.
                 form.back.SetFocus()
@@ -141,11 +157,21 @@ def inspect_settings(app, remote_editor, *, checkbox_only, visits=1):
         ("hidden", False),
         ("advanced", True),
         ("basic", True),
+        ("suggestions", False),
+        ("suggestions", True),
     ],
 )
 def test_settings_focus_uses_visible_page_control(app, fields, editing):
     remote_editor = editor(editing=editing)
-    if fields != "basic":
+    if fields == "suggestions":
+        provider = remote_editor.provider
+        option = replace(
+            provider.option("url"), examples=(("https://example.test", ""),)
+        )
+        remote_editor = replace(
+            remote_editor, provider=replace(provider, options=(option,))
+        )
+    elif fields != "basic":
         provider = Provider(
             "fixture",
             "Fixture",
@@ -161,7 +187,8 @@ def test_settings_focus_uses_visible_page_control(app, fields, editing):
     inspect_settings(
         app,
         remote_editor,
-        checkbox_only=fields != "basic",
+        checkbox_only=fields not in {"basic", "suggestions"},
+        suggestions_first=fields == "suggestions",
         visits=2 if fields == "none" and not editing else 1,
     )
 

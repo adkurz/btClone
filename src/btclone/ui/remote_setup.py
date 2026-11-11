@@ -330,7 +330,7 @@ class RemoteSetup:
             )
             self.fields.Layout()
             self.page.FitInside()
-            self.input.control.SetFocus()
+            (self.input.suggestions or self.input.control).SetFocus()
 
     def continue_setup(self) -> None:
         if self.busy or self.question is None:

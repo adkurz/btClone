@@ -250,7 +250,7 @@ class RemoteForm(wx.Dialog):
                 return
             first = next(
                 (
-                    input_.control
+                    input_.suggestions or input_.control
                     for key, input_ in self.inputs.items()
                     if self.holders[key].IsShown()
                     and self.holders[key].GetParent().IsShown()

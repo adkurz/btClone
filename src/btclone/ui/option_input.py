@@ -32,16 +32,17 @@ class OptionInput:
         self.on_change: Callable[[], None] | None = None
         self.metadata = metadata or RemoteMetadataText("")
         self.caption = option_label(option, self.metadata, _)
+        self.choices = [v for v, _help in option.examples]
+        if option.kind == "bool":
+            self.choices = ["false", "true"]
+        exclusive = option.exclusive or option.kind == "bool"
+        self.suggestions = self.add_suggestions(parent, layout, exclusive=exclusive)
         caption = self.caption
         if option.required:
             caption = _("%(field)s (required)") % {"field": caption}
         label = wx.StaticText(parent, label=caption)
         label.Wrap(parent.FromDIP(560))
         layout.Add(label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 8)
-        self.choices = [v for v, _help in option.examples]
-        if option.kind == "bool":
-            self.choices = ["false", "true"]
-        self.suggestions: wx.Choice | None = None
         if option.secret:
             self.control = wx.TextCtrl(
                 parent,
@@ -57,7 +58,7 @@ class OptionInput:
             win32gui.SendMessage(
                 self.control.GetHandle(), win32con.EM_SETPASSWORDCHAR, ord("*"), 0
             )
-        elif option.exclusive or option.kind == "bool":
+        elif exclusive:
             if "" not in self.choices:
                 self.choices.insert(0, "")
             if (
@@ -74,6 +75,9 @@ class OptionInput:
             )
         else:
             self.control = wx.TextCtrl(parent, value=value)
+        if self.suggestions is not None:
+            self.control.Bind(wx.EVT_TEXT, self.update_suggestion)
+            self.update_suggestion()
         self.initial = self.value()
         controls = wx.BoxSizer(wx.HORIZONTAL)
         controls.Add(self.control, 1, wx.EXPAND)
@@ -83,8 +87,6 @@ class OptionInput:
         self.details.Bind(wx.EVT_BUTTON, self.show_details)
         controls.Add(self.details, 0, wx.LEFT, 8)
         layout.Add(controls, 0, wx.EXPAND | wx.ALL, 8)
-        if self.choices and isinstance(self.control, wx.TextCtrl) and not option.secret:
-            self.add_suggestions(parent, layout)
         self.notice = wx.StaticText(parent)
         self.kept_notice = (
             _("A saved value is kept unless you enter a replacement.")
@@ -126,7 +128,11 @@ class OptionInput:
             browse.Bind(wx.EVT_BUTTON, choose)
             layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-    def add_suggestions(self, parent: wx.Window, layout: wx.BoxSizer) -> None:
+    def add_suggestions(
+        self, parent: wx.Window, layout: wx.BoxSizer, *, exclusive: bool
+    ) -> wx.Choice | None:
+        if not self.choices or self.option.secret or exclusive:
+            return None
         _ = self._
         if "" not in self.choices:
             self.choices.insert(0, "")
@@ -136,15 +142,14 @@ class OptionInput:
         )
         label.Wrap(parent.FromDIP(260))
         presets.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.suggestions = wx.Choice(
+        suggestions = wx.Choice(
             parent, choices=[self.choice_label(choice) for choice in self.choices]
         )
-        self.suggestions.SetMinSize(parent.FromDIP((220, -1)))
-        self.suggestions.Bind(wx.EVT_CHOICE, self.choose_suggestion)
-        self.control.Bind(wx.EVT_TEXT, self.update_suggestion)
-        self.update_suggestion()
-        presets.Add(self.suggestions, 1, wx.EXPAND)
-        layout.Add(presets, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        suggestions.SetMinSize(parent.FromDIP((220, -1)))
+        suggestions.Bind(wx.EVT_CHOICE, self.choose_suggestion)
+        presets.Add(suggestions, 1, wx.EXPAND)
+        layout.Add(presets, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        return suggestions
 
     def show_details(self, event: wx.Event) -> None:
         _ = self._
