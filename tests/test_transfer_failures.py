@@ -153,51 +153,36 @@ def test_final_readback_config_change_requires_new_preview_without_failure_dialo
     assert service.poll() is None
 
 
-def test_history_pages_keep_old_errors_after_success_retry_delete_and_recovery(
-    workspace,
-):
+@pytest.mark.parametrize("prune_on_restart", [False, True])
+def test_history_prunes_old_results_regardless_of_outcome(workspace, prune_on_restart):
     store = TransferStore(workspace)
     p = profile()
-    store.save(p)
     failed = retain(
         run(profile=p, state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 423 Locked",
     )
-    store.record(failed)
-    interrupted = run(
-        profile=p,
-        preview=False,
-        state=TransferState.INTERRUPTED,
-        issue=Issue.OUTCOME_UNKNOWN,
-    )
-    store.record(interrupted)
-    seed_history(
-        store,
-        (
-            run(profile=p, state=TransferState.SUCCEEDED, preview=False)
-            for _ in range(198)
+    old = (
+        failed,
+        replace(failed, run_id=run().run_id, preview=False),
+        run(profile=p, state=TransferState.INTERRUPTED, issue=Issue.OUTCOME_UNKNOWN),
+        run(profile=p, state=TransferState.CANCELLED),
+        replace(
+            failed, run_id=run().run_id, state=TransferState.SUCCEEDED, issue=Issue.NONE
         ),
     )
-    for _ in range(7):
-        store.record(run(profile=p, state=TransferState.SUCCEEDED, preview=False))
-    store.delete(p.profile_id)
-    store = TransferStore(workspace)
-    store.recover()
-    newest = store.history()
-    assert len(newest) == 200 and failed not in newest
-    older = store.history(newest[-1].run_id)
-    assert older == (interrupted, failed)
-    assert not store.history(older[-1].run_id)
-    assert not store.profiles()
-    # Successful runs with retained errors must survive pruning too.
-    warned = replace(
-        failed, run_id=run().run_id, state=TransferState.SUCCEEDED, issue=Issue.NONE
+    recent = (
+        replace(failed, run_id=run().run_id),
+        *(run(profile=p, state=TransferState.SUCCEEDED) for _ in range(199)),
     )
-    store.record(warned)
-    seed_history(store, (run(state=TransferState.SUCCEEDED) for _ in range(198)))
-    for _ in range(3):
-        store.record(run(state=TransferState.SUCCEEDED))
-    assert warned in store.history(store.history()[-1].run_id)
+    seed_history(store, (*old, *recent[:-1]))
+    if prune_on_restart:
+        seed_history(store, recent[-1:])
+        store = TransferStore(workspace)
+        store.recover()
+    else:
+        store.record(recent[-1])
+    assert store.history() == tuple(reversed(recent))
+    assert not store.history(recent[0].run_id)
 
 
 def test_polling_failure_retries_delivery_but_only_opens_one_error_dialog():

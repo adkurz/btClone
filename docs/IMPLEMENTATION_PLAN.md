@@ -966,12 +966,12 @@ shutdown, tray and pending-write safety.
   saved values and finite deletion enforcement. Mandatory preview, confirmation,
   single-attempt job policy and observable move reports remain safety requirements.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
-- **Failure dialogs and retention (user clarification, 2026-10-24):** failed
+- **Failure dialogs and retention:** failed
   previews and transfers open a selectable native error dialog. Retain safe
   preparation/start errors and completed results even when later readback fails.
-  Preserve redacted errors across retries, profile removal, restart and history
-  pruning. Page older retained errors with bounded reads; clean successful runs
-  may still be pruned. Keep secret redaction and diagnostic bounds explicit.
+  On startup and when recording results, keep the newest 200 history entries
+  regardless of outcome, plus the latest run for each saved profile. Use bounded
+  history pages and keep secret redaction and diagnostic bounds explicit.
 - **Last profile result (2026-10-26 correction):** resolve each saved profile's
   latest run independently of history pagination and retain it through pruning.
   Preserve native status/counters/details and selection during paging and size

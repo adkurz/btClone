@@ -186,11 +186,11 @@ selects `--checksum`; a saved disabled comparison sends `--checksum=false`, so a
 future upstream default change cannot alter that saved setting. Where no common checksum exists, rclone falls back to size
 only, as the option explains. A backend may not provide a total, rate or ETA:
 the UI displays **Unknown**, with no invented percentage. Measured bytes, totals,
-throughput and ETA appear in the profile row. History reads up to 200 entries per
-page. **Older runs** opens earlier retained results; **Newest runs** returns to
-the latest page. Errors and uncertain/partial outcomes are never automatically
-deleted. Only successful, error-free results and clean previews outside the newest
-200 runs are pruned. Retained failures can therefore increase database disk usage.
+throughput and ETA appear in the profile row. btClone keeps the newest 200
+history entries across previews and transfers, including failures and
+interrupted runs. It also keeps the last result of each saved profile, even
+if that result is older. **Older runs** opens those older results, and
+**Newest runs** returns to the latest page.
 
 Sizes automatically use decimal KB, MB or GB (1 KB = 1,000
 bytes, 1 MB = 1,000,000 bytes, 1 GB = 1,000,000,000 bytes). Values have exactly two

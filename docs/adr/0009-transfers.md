@@ -413,17 +413,15 @@ The WebDAV path rules were checked against rclone 1.75.2
 and real loopback WebDAV operations.
 
 The independent nonsecret SQLite database has a validated application ID and
-schema version and at most 128 profiles. Per the 2026-10-24 failure-retention
-clarification, history reads at most 200 rows per page using a parameterized
-rowid cursor. Older failed, interrupted, cancelled, active or diagnostic-bearing
-records are exempt from automatic pruning, including records whose detailed
-messages were omitted at the safe-output boundary. Only clean successful runs
-and clean reviews outside the newest 200 rows are removed, except the last run
-of each saved profile (2026-10-26 correction). The database may
-therefore grow with retained failures; this user-requested retention supersedes
-the former 200-row storage cap. Startup recovery reads the newest page and the
-last run of each saved profile, at most 328 distinct records, so old retained
-reviews lose their session authority too. Profile payloads
+schema version and at most 128 profiles. History reads at most 200 rows per
+page using a parameterized rowid cursor. Since the 2026-11-11 clarification,
+the same pruning rule applies to every outcome, including failures and runs
+with diagnostics. Recording a run prunes history in the same transaction.
+Startup recovery also applies the rule to existing histories. Both keep the
+newest 200 rows and the last run of each saved profile (2026-10-26 correction).
+Startup recovery reads the newest page and the last run of each saved profile,
+at most 328 distinct records, so retained reviews lose their session authority.
+Profile payloads
 are limited to 128 KiB and run payloads to 256 KiB in UTF-8. Encoding
 limits are enforced before writes, with run headroom; oversized Unicode filters
 cannot poison otherwise readable state. Unpaired surrogates are rejected.
@@ -482,8 +480,8 @@ clarification, the same safe details now appear automatically in a selectable
 native error dialog on failure, after ending preview progress. Mark notification
 ownership before entering the nested modal loop; repeated polls cannot reopen
 the same failure. Restore focus afterward. Failure dialogs do not grant review
-authority or retry transfers. Native Older runs / Newest runs buttons keep old
-errors reachable without loading an unbounded collection into the GUI.
+authority or retry transfers. Native Older runs / Newest runs buttons keep
+retained results reachable with bounded reads.
 
 Preparation failures retain a profile snapshot, safe issue and finish timestamp
 without persisting exception text. Process-start failures retain the original

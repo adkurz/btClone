@@ -1,4 +1,4 @@
-"""SQLite history with paged reads and retained sanitized failures."""
+"""SQLite history with bounded retention and paged reads."""
 
 import json
 import sqlite3
@@ -33,6 +33,14 @@ _LATEST = (
     "(SELECT rowid FROM history INDEXED BY history_profile "
     "WHERE json_extract(value, '$.profile.profile_id') = p.id "
     "ORDER BY rowid DESC LIMIT 1) ORDER BY h.rowid DESC LIMIT 129"
+)
+_PRUNE_HISTORY = (
+    "DELETE FROM history WHERE rowid NOT IN "
+    "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+    "AND rowid NOT IN (SELECT h.rowid FROM profiles p JOIN history h "
+    "ON h.rowid=(SELECT rowid FROM history INDEXED BY history_profile "
+    "WHERE json_extract(value, '$.profile.profile_id')=p.id "
+    "ORDER BY rowid DESC LIMIT 1))"
 )
 
 
@@ -184,24 +192,13 @@ class TransferStore:
                 "INSERT INTO history VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
                 (run.run_id, value),
             )
-            db.execute(
-                "DELETE FROM history WHERE rowid NOT IN "
-                "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
-                "AND rowid NOT IN (SELECT h.rowid FROM profiles p JOIN history h "
-                "ON h.rowid=(SELECT rowid FROM history INDEXED BY history_profile "
-                "WHERE json_extract(value, '$.profile.profile_id')=p.id "
-                "ORDER BY rowid DESC LIMIT 1)) "
-                "AND json_extract(value, '$.state') IN ('review', 'succeeded') "
-                "AND json_extract(value, '$.issue') = 'none' "
-                "AND COALESCE(json_array_length(value, '$.diagnostics'), 0) = 0 "
-                "AND COALESCE(json_extract(value, '$.diagnostics_truncated'), 0) = 0"
-            )
+            db.execute(_PRUNE_HISTORY)
 
     def latest(self) -> tuple[TransferRun, ...]:
         """Read at most one validated run per saved profile (at most 128).
 
-        No history-page walk or GUI-thread I/O is needed, even when failures
-        accumulate. Missing indexes and mismatched identities fail closed.
+        No history-page walk or GUI-thread I/O is needed. Missing indexes and
+        mismatched identities fail closed.
         """
         with self.connect() as db:
             rows = db.execute(_LATEST).fetchall()
@@ -216,7 +213,7 @@ class TransferStore:
         return tuple(r for r in result if isinstance(r, TransferRun))
 
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
-        """Read at most 200 rows; older failures are never automatically purged."""
+        """Read at most 200 rows, starting before the supplied run ID if any."""
         with self.connect() as db:
             rows = db.execute(
                 "SELECT id,value FROM history "
@@ -237,7 +234,7 @@ class TransferStore:
         from dataclasses import replace
 
         # Include old per-profile reviews retained outside the global page. The
-        # union is bounded at 200 + 128; never scan the growing failure archive.
+        # union is bounded at 200 + 128, including with a preexisting backlog.
         runs = {r.run_id: r for r in (*self.history(), *self.latest())}
         for run in runs.values():
             if (
@@ -259,3 +256,6 @@ class TransferStore:
                         else Issue.OUTCOME_UNKNOWN,
                     )
                 )
+        # Apply the same retention to existing histories even without a new run.
+        with self.connect() as db:
+            db.execute(_PRUNE_HISTORY)

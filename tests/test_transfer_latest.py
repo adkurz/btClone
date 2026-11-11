@@ -101,6 +101,8 @@ def test_old_profile_results_survive_pages_restart_rename_and_delete(workspace, 
     store.delete(p.profile_id)
     assert len(store.latest()) == 1
     assert old in store.history(store.history()[-1].run_id)
+    store.record(run(profile=other, state=TransferState.SUCCEEDED, preview=False))
+    assert not store.history(store.history()[-1].run_id)
 
 
 def test_latest_uses_launch_order_and_updates_existing_run_without_reordering(

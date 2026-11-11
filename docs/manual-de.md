@@ -286,6 +286,10 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
 4. Öffnen Sie unter **Übertragungen > Verlauf** die **Laufdetails** des
    ausgewählten Laufs, um Ergebnis und Meldungen zu prüfen.
 
+btClone behält die neuesten 200 Einträge für Vorschauen und Übertragungen,
+auch fehlgeschlagene. Ältere Einträge werden automatisch entfernt. Das letzte
+Ergebnis jedes gespeicherten Profils bleibt auch dann verfügbar, wenn es älter ist.
+
 Die Vorschau zeigt die erwarteten Änderungen vor der eigentlichen Übertragung.
 Sie gilt bis zu fünf Minuten. Ist sie abgelaufen, wählen Sie **Vorschau
 aktualisieren** und prüfen Sie das Ergebnis erneut. Beim Start vergleicht rclone

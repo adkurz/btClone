@@ -144,9 +144,8 @@ artifact-specific evidence.
 - Cache limits are soft; concurrent writers can exhaust free space. Unknown VFS
   queue state never establishes an empty queue or authorizes metadata forgetting.
   Metadata forgetting does not delete cached contents or remote data.
-- Failed preview/transfer history is retained beyond ordinary pruning. Pages
-  are bounded to 200 rows but retained failures can grow the database. Unsafe or
-  oversized raw output is not archived; discarded old messages cannot be restored.
+- Transfer history retains sanitized diagnostics within its output limits.
+  Messages discarded at those limits are unavailable in history.
 - Transfers and independent writers can conflict with mounts. Explicit
   concurrent-operation consent cannot guarantee upload ordering or prevent
   external data changes; follow [Transfers](TRANSFERS.md).

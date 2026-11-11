@@ -244,6 +244,10 @@ the selected rclone version's default.
 4. Go to **Transfers > Run history** and open **Run details** for the selected
    run to review the result and messages.
 
+btClone keeps the newest 200 preview and transfer entries, including failures.
+It removes older entries automatically and keeps the last result of each saved
+profile even if that result is older.
+
 The preview shows expected changes before the actual transfer. It is valid for
 up to five minutes. If it expires, choose **Refresh preview** and review the new
 result. rclone compares both sides again at launch, so avoid other changes to
