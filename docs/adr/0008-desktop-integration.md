@@ -190,9 +190,17 @@ windows or reinterpret close-to-tray as application Exit when a child is open.
 Alt+F4 uses the saved close preference. File > Exit application, its Ctrl+Q
 accelerator and tray Exit always use the existing confirmation and measured
 safe-stop workflow. Declining Exit does not change the next ordinary close.
-Pending, failed, open or unknown
-writes block normal Exit. OS shutdown/crashes may interrupt writes and retain
-recovery records; no claim is made that mounts survive full manager exit.
+Pending, failed, open or unknown writes block normal Exit. On Windows session
+end, btClone receives the query ahead of its rclone children. The existing
+transfer exit guard applies before it runs the graceful mount stop checks on
+the serialized worker. The Windows query waits briefly
+for verified completion. Otherwise, btClone vetoes with a localized native
+reason, including when hidden, and finishes the attempt in the background.
+A blocked mount opens a selectable explanation with a safe retry after the
+user closes files and waits for uploads. Writable mounts in cache mode
+`off` or `minimal` need this confirmation because writes can bypass the
+cache. After a veto, the user starts Windows shutdown again. Forced session
+end and crashes can still interrupt writes and leave recovery records.
 Keyboard restoration uses Windows' native notification-area menu or launching
 the same application again, which uses the existing authenticated activation pipe.
 The icon's default activation invokes Show btClone through the same guarded

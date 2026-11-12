@@ -136,6 +136,10 @@ artifact-specific evidence.
   handle status unknown on large caches; unmount and resume scan the full cache
   and can take longer. There is no atomic freeze of external writers. Caches
   are preserved. VFS caching is not a complete offline synchronization engine.
+- Windows can force session end and interrupt a mount. If safe unmount takes
+  longer than the Windows query permits, cancel shutdown and start it again
+  after btClone finishes. Writable mounts in cache mode `off` or `minimal`
+  need confirmation that files and applications are closed.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
   during emergency profile removal. Any target still occupied in Windows must
   be released separately. See [Mounts](MOUNTS.md).

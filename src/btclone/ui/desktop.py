@@ -7,9 +7,11 @@ import wx
 from btclone.application.login_mounts import LoginMounts, LoginResult
 from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue, NotificationMode, Settings
+from btclone.infrastructure.windows_shutdown import session_is_ending
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.messages import issue_text
 from btclone.ui.preferences_dialog import PreferencesDialog
+from btclone.ui.session_shutdown import SessionShutdown
 from btclone.ui.tray import TrayIcon
 
 if TYPE_CHECKING:
@@ -26,6 +28,7 @@ class DesktopIntegration:
         self.preferences_used = False
         self.last_focus = None
         self.login_mounts = LoginMounts(owner.mounts.service) if owner.mounts else None
+        self.shutdown = SessionShutdown(owner, owner.mounts) if owner.mounts else None
         self.tray = TrayIcon(self)
         frame = owner.frame
         self._bind_preferences()
@@ -108,11 +111,14 @@ class DesktopIntegration:
         self.login_ready = self.login_mounts is not None
 
     def poll(self) -> None:
+        if self.shutdown and self.shutdown.poll():
+            return
         if (
             self.login_ready
             and not self.owner.busy
             and not self.owner.closing
             and self.login_mounts
+            and not session_is_ending()
         ):
             self.login_ready = False
             if self.owner.mounts:

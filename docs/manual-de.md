@@ -392,6 +392,16 @@ abgeschlossen ist. Bei aktiven Einbindungen fragt btClone vor dem Aushängen
 nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
+Beim Herunterfahren, Neustart oder Abmelden versucht btClone, aktive
+Einbindungen automatisch auszuhängen. Wenn Windows meldet, dass btClone das
+Herunterfahren blockiert, wählen Sie **Abbrechen**. Wenn btClone den Dialog
+**Herunterfahren angehalten** öffnet, speichern Sie Ihre Änderungen, schließen
+Sie Dateien und Programme, die die Einbindungen verwenden, und warten Sie auf
+das Ende der Uploads. Wählen Sie **Erneut sicher aushängen** oder verwenden Sie
+die Registerkarte **Einbindungen**. Sobald alle Einbindungen sicher ausgehängt
+sind, starten Sie das Herunterfahren erneut. Erzwungenes Herunterfahren kann
+Uploads unterbrechen.
+
 ## Daten, Sicherungen und Deinstallation
 
 btClone speichert Einstellungen, Profile und Verläufe normalerweise unter

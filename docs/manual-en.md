@@ -337,6 +337,14 @@ and wait for cancellation to finish. If mounts are active, btClone asks before
 unmounting them. If safe unmounting is blocked, btClone stays open so you can
 check upload or file status.
 
+When Windows shuts down, restarts, or signs you out, btClone tries to unmount
+active mounts automatically. If Windows reports that btClone is blocking
+shutdown, choose **Cancel**. If btClone opens **Windows shutdown paused**, save
+your changes, close files and programs using the mounts, and wait for uploads.
+Choose **Retry safe unmount** or use the **Mounts** tab. Once the mounts are
+safely unmounted, start Windows shutdown again. Forcing shutdown can interrupt
+uploads.
+
 ## Data, backups, and uninstalling
 
 btClone usually stores settings, profiles, and run history under

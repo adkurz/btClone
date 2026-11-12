@@ -65,9 +65,9 @@ class _MountStart:
 class MountService:
     """At most eight owned processes; explicit resume never discards cached writes.
 
-    Stop requires user confirmation that applications have closed their files.
-    Rclone's counters cannot establish that external writers have stopped. Unknown
-    or busy write-back counters never authorize ordinary stop or application Exit.
+    Interactive stop requires confirmation that applications have closed files.
+    Session shutdown can use the cache-handle check for fully cached writes.
+    Unknown or busy write-back evidence never authorizes a graceful stop.
     """
 
     def __init__(self, configurations: ConfigBindingService) -> None:
@@ -513,6 +513,30 @@ class MountService:
             raise OperationError(Issue.RC)
         return self.inspect(identity)
 
+    def stop_for_session(
+        self, cancel: threading.Event, *, writers_closed: bool
+    ) -> Issue:
+        """Gracefully stop each owned mount and disarm pending automatic recovery."""
+        issue = Issue.NONE
+        for identity in dict.fromkeys((*self.processes, *self.supervisor.authorized)):
+            try:
+                result = self.stop(
+                    identity,
+                    writers_closed=writers_closed,
+                    cancel=cancel,
+                    session_ending=True,
+                )
+            except OperationError as exc:
+                if exc.issue == Issue.CANCELLED:
+                    return exc.issue
+                issue = issue if issue != Issue.NONE else exc.issue
+            else:
+                if issue == Issue.NONE:
+                    issue = result.issue
+        if issue == Issue.NONE and (self.active() or self.supervisor.pending()):
+            return Issue.MOUNT_BUSY
+        return issue
+
     def stop(
         self,
         identity: str,
@@ -520,6 +544,7 @@ class MountService:
         writers_closed: bool = False,
         force: bool = False,
         cancel: threading.Event | None = None,
+        session_ending: bool = False,
     ) -> MountObservation:
         process = self.processes.get(identity)
         if force and process is not None:
@@ -541,13 +566,27 @@ class MountService:
         try:
             self.supervisor.pause(identity, stopped=True)
         except OperationError as exc:
-            if process is None or not writers_closed:
+            if process is None or not (writers_closed or session_ending):
                 raise
             return self._update(identity, MountState.BLOCKED, exc.issue)
         if process is None:
             return self.inspect(identity)
         if not writers_closed:
-            raise OperationError(Issue.MOUNT_WRITES)
+            if not session_ending:
+                raise OperationError(Issue.MOUNT_WRITES)
+            vfs = process.profile.vfs
+            if not vfs.read_only and vfs.cache_mode in {
+                CacheMode.OFF,
+                CacheMode.MINIMAL,
+            }:
+                # Streaming writers can be outside the cache. They still need
+                # the same explicit assurance used for interactive unmounts.
+                return self._update(identity, MountState.BLOCKED, Issue.MOUNT_WRITES)
+        return self._graceful_stop(identity, process, cancel)
+
+    def _graceful_stop(
+        self, identity: str, process: MountProcess, cancel: threading.Event | None
+    ) -> MountObservation:
         status = self._inspect(identity, cache_budget=None, cancel=cancel)
         if cancel is not None and cancel.is_set():
             raise OperationError(Issue.CANCELLED)

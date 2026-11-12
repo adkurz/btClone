@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-11 23:38+0100\n"
+"POT-Creation-Date: 2026-11-12 17:41+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:226 ui/controller.py:825 ui/transfer_form.py:385
+#: main.py:227 ui/controller.py:825 ui/transfer_form.py:385
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:229
+#: main.py:230
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:231 ui/config_location.py:90 ui/controller.py:828
+#: main.py:232 ui/config_location.py:90 ui/controller.py:828
 #: ui/mount_form.py:395 ui/mount_form.py:411 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -1185,7 +1185,7 @@ msgstr "Von einer abgeschlossenen Transaktion referenziert"
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
-#: ui/controller.py:235 ui/desktop.py:199
+#: ui/controller.py:235 ui/desktop.py:205
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -1438,7 +1438,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed"
 msgstr "Installiert"
 
-#: ui/desktop.py:49
+#: ui/desktop.py:52
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel."
@@ -1446,7 +1446,7 @@ msgstr ""
 "Beim Ausblenden laufen Einhängungen und Überwachung weiter. Anwendung "
 "beenden hängt sicher aus oder lässt Sie abbrechen."
 
-#: ui/desktop.py:137 ui/messages.py:245
+#: ui/desktop.py:143 ui/messages.py:245
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -1455,7 +1455,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:222
+#: ui/desktop.py:228
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
@@ -5081,6 +5081,44 @@ msgstr ""
 "gültiges Intervall oder eine gültige Uhrzeit ein oder wählen Sie ein "
 "vorheriges Profil."
 
+#: ui/session_shutdown.py:54
+msgid "Cancel shutdown to let btClone finish its active transfer."
+msgstr ""
+"Brechen Sie das Herunterfahren ab, damit btClone die laufende Übertragung "
+"abschließen kann."
+
+#: ui/session_shutdown.py:74
+msgid "Cancel shutdown to let btClone safely unmount its drives."
+msgstr ""
+"Brechen Sie das Herunterfahren ab, damit btClone die Einbindungen sicher "
+"aushängen kann."
+
+#: ui/session_shutdown.py:145
+msgid "Mounts are safely unmounted. Start Windows shutdown again."
+msgstr ""
+"Die Einbindungen wurden sicher ausgehängt. Starten Sie das Herunterfahren"
+" erneut."
+
+#: ui/session_shutdown.py:170
+msgid "Windows shutdown paused"
+msgstr "Herunterfahren angehalten"
+
+#: ui/session_shutdown.py:174
+msgid ""
+"Save your changes, close all files and programs using the mounts, and let"
+" uploads finish. Then retry safe unmount or use the Mounts tab. Start "
+"Windows shutdown again after the mounts are safely unmounted."
+msgstr ""
+"Speichern Sie Ihre Änderungen, schließen Sie alle Dateien und Programme, "
+"die die Einbindungen verwenden, und warten Sie auf das Ende der Uploads. "
+"Versuchen Sie das sichere Aushängen erneut oder verwenden Sie die "
+"Registerkarte Einbindungen. Starten Sie das Herunterfahren erneut, sobald"
+" die Einbindungen sicher ausgehängt sind."
+
+#: ui/session_shutdown.py:176
+msgid "Retry safe unmount"
+msgstr "Erneut sicher aushängen"
+
 #: ui/transfer_controller.py:126
 msgid ""
 "This profile belongs to another configuration. Select its original "
@@ -5119,7 +5157,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:531
+#: ui/transfer_controller.py:535
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."

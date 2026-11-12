@@ -523,8 +523,12 @@ class TransferController:
             menu.Destroy()
             table.SetFocus()
 
+    def blocks_exit(self) -> bool:
+        """Keep in-progress transfer preparation and execution under supervision."""
+        return self.service.active() or self.preparing
+
     def request_exit(self) -> bool:
-        if not self.service.active() and not self.preparing:
+        if not self.blocks_exit():
             return True
         self.owner.frame.SetStatusText(
             self._(

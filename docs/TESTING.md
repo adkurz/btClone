@@ -148,6 +148,13 @@ assertions. Test shared queue saturation, coalescing, original event timestamps
 and retry after the final mount exits. Use an automatic drive target to exercise
 Activity independently of folder-junction policy; retain folder safety cases.
 
+Session shutdown is covered by `test_mount_exit_safety.py` and
+`test_session_shutdown_native.py`. The native tests send query and cancellation
+messages to owned windows, leaving the Windows session running. Verify the
+blocker on a hidden frame, the selectable retry dialog, verified unmount after
+queued writes reach the disposable backend, and a subsequent accepted query.
+The real mount cases use default plaintext and explicit encrypted sources.
+
 ## Workflow selections
 
 Retired additions-only execution is covered by `test_transfer_legacy_history.py`:

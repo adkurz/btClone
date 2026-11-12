@@ -33,6 +33,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.user_data_access import user_data_access
+from btclone.infrastructure.windows_shutdown import configure_shutdown_order
 from btclone.ui import theme
 from btclone.ui.controller import Controller
 from btclone.ui.dialogs import show_error
@@ -96,7 +97,7 @@ def main() -> int:
         translation = Translation(args.language or service.settings.language)
         logger = activity_logger(directory)
         events = history(directory)
-        events += (record(logger, "startup"),)
+        events += (record(logger, "startup", configure_shutdown_order()),)
         if translation.catalog_failed:
             events += (record(logger, "catalog"),)
         configurations = ConfigBindingService(
