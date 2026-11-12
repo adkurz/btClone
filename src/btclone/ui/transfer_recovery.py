@@ -49,7 +49,7 @@ class TransferRecovery:
             or not self.available()
             or not owner.frame.IsShown()
             or owner.frame.IsIconized()
-            or owner.frame.notebook.GetCurrentPage() != ui.view
+            or owner.frame.notebook.GetCurrentPage() not in (ui.view, ui.history_view)
             or (owner.configuration and owner.configuration.view.IsShown())
             or any(
                 isinstance(window, wx.Dialog) and window.IsModal()

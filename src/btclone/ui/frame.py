@@ -14,7 +14,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
-from btclone.ui.transfers_panel import TransfersPanel
+from btclone.ui.transfers_panel import TransferHistoryPanel, TransferProfilesPanel
 
 
 class MainFrame(wx.Frame):
@@ -40,8 +40,10 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
         self.mounts = MountsPanel(self.notebook, translation)
         self.notebook.InsertPage(1, self.mounts, _("Mounts"))
-        self.transfers = TransfersPanel(self.notebook, translation)
-        self.notebook.InsertPage(2, self.transfers, _("Transfers"))
+        self.transfers = TransferProfilesPanel(self.notebook, translation)
+        self.notebook.InsertPage(2, self.transfers, _("Transfer profiles"))
+        self.transfer_history = TransferHistoryPanel(self.notebook, translation)
+        self.notebook.InsertPage(3, self.transfer_history, _("Transfer history"))
         self.actions: dict[str, int] = {}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()

@@ -111,10 +111,10 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     # A compatible renewal can produce a review, but cancelling that review
     # releases its authority too. Incompatible changes never grant it at all.
     assert service.review is None
-    assert frame.transfers.runs[0] == finished
+    assert frame.transfer_history.runs[0] == finished
     caption = run_state_text(finished, ui._)
     assert frame.transfers.table.GetItemText(0, 2) == caption
-    assert frame.transfers.history.GetItemText(0, 1) == caption
+    assert frame.transfer_history.table.GetItemText(0, 1) == caption
     assert ui.view.status.text.startswith(caption)
     assert len(reviews) == (1 if change == "token" else 0)
     assert ui.preview_dialog is None and not errors
@@ -145,5 +145,5 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     assert ui.current.run_id != finished.run_id and not ui.review_id
     assert len(reviews) == (2 if change == "token" else 1)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-    assert len(frame.transfers.runs) == 2 and not state.errors
+    assert len(frame.transfer_history.runs) == 2 and not state.errors
     assert not state.read_on_worker(lambda: (state.root / "empty-destination").exists())

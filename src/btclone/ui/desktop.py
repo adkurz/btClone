@@ -220,9 +220,7 @@ class DesktopIntegration:
             self.hotkey.commit()
             view.load(settings)
             frame.transfers.size_unit = settings.size_unit
-            frame.transfers.render(
-                frame.transfers.rows, frame.transfers.runs, frame.transfers.latest_runs
-            )
+            frame.transfers.render(frame.transfers.rows, frame.transfers.latest_runs)
             self.render_preferences()
             message = owner._(
                 "Preferences saved. Use Exit application, then reopen to apply the language and appearance."

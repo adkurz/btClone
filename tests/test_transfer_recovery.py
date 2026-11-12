@@ -34,8 +34,12 @@ def recovery(monkeypatch):
     return result
 
 
-def test_automatic_recovery_is_once_per_blocked_episode_and_never_starts(recovery):
+@pytest.mark.parametrize("page", ["view", "history_view"], ids=["profiles", "history"])
+def test_automatic_recovery_is_once_per_blocked_episode_and_never_starts(
+    recovery, page
+):
     ui, owner = recovery.controller, recovery.controller.owner
+    owner.frame.notebook.GetCurrentPage.return_value = getattr(ui, page)
     assert recovery.poll()
     owner.submit.assert_called_once_with(
         ui.service.recheck_configuration,

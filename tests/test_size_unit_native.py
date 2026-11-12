@@ -1,6 +1,7 @@
 """Native size-unit preference drafts, immediate application and safe retries."""
 
 import threading
+from dataclasses import replace
 
 import pytest
 import wx
@@ -11,9 +12,17 @@ from test_transfers import run
 
 from btclone.domain.models import Issue, Language, OperationError, SizeUnit
 from btclone.domain.transfers import TransferMetrics
+from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.transfer_metrics import byte_size
 
 pytestmark = pytest.mark.native
+
+
+@pytest.fixture(autouse=True)
+def isolate_preferences_hotkey(workspace):
+    """Keep a running btClone instance's shortcut out of the preferences draft."""
+    store = SqliteSettings(workspace)
+    store.save(replace(store.load(), toggle_window_hotkey="CTRL+SHIFT+ALT+F23"))
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
@@ -23,7 +32,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
         metrics=TransferMetrics(bytes=1_234_567, total=2_000_000_000, speed=500_000)
     )
     # The profile's last result may lie outside the displayed history page.
-    panel.render((measured.profile,), (), (measured,))
+    panel.render((measured.profile,), (measured,))
     panel.table.Select(0)
     panel.table.Focus(0)
 
@@ -57,7 +66,10 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
             yield lambda: not view.pending
             assert view.IsModal() and not view.apply.IsEnabled()
             assert panel.size_unit == owner.service.settings.size_unit == unit
-            assert panel.latest_runs == (measured,) and not panel.runs
+            assert (
+                panel.latest_runs == (measured,)
+                and not owner.frame.transfer_history.runs
+            )
             assert [panel.table.GetItemText(0, i) for i in (3, 4, 5)] == [
                 byte_size(1_234_567, panel.translation.language, unit),
                 byte_size(2_000_000_000, panel.translation.language, unit),
@@ -70,7 +82,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
         yield lambda: not view.pending
 
     modal(owner, edit())
-    assert persisted(owner, app)[0].size_unit == SizeUnit.BYTES
+    assert persisted(owner, app).size_unit == SizeUnit.BYTES
 
     def reopen():
         view = owner.frame.preferences_window
@@ -82,7 +94,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
         yield lambda: True
 
     modal(owner, reopen())
-    assert persisted(owner, app)[0].size_unit == panel.size_unit == SizeUnit.BYTES
+    assert persisted(owner, app).size_unit == panel.size_unit == SizeUnit.BYTES
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
@@ -124,7 +136,7 @@ def test_failed_unit_save_retains_draft_and_does_not_change_display(
 
     modal(owner, edit())
     assert (
-        persisted(owner, app)[0].size_unit
+        persisted(owner, app).size_unit
         == owner.frame.transfers.size_unit
         == SizeUnit.MB
     )

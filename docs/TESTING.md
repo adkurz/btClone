@@ -122,6 +122,8 @@ across event-loop turns; worker idleness alone does not prove modal completion.
 Preserve strict focus assertions and bounded cleanup instead of masking races
 with global input, repeated focus assignment or arbitrary sleeps.
 
+`test_native_labels.py` uses arrow keys on the main tab strip to reach Transfer
+profiles and Transfer history, and Tab to enter each list.
 `test_transfer_focus_native.py` starts via the Transfer menu and holds the real
 mount-start check while navigating to transfer history or Activity, then
 completes a real transfer. Delivery must preserve the new focused control;

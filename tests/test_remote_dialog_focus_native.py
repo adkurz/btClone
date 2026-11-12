@@ -76,7 +76,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         "add_button": (frame.remotes, frame.remotes.buttons["create"]),
         "mounts": (frame.mounts, frame.mounts.table),
         "transfers": (frame.transfers, frame.transfers.table),
-        "history": (frame.transfers, frame.transfers.history),
+        "history": (frame.transfer_history, frame.transfer_history.table),
         "overview": (frame.overview, frame.summary_details),
         # Ctrl+N belongs to text editing inside Activity's text control.
         "activity": (frame.activity, frame.notebook),
@@ -138,10 +138,6 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     frame.Show()
     frame.Raise()
     frame.notebook.SetSelection(frame.notebook.FindPage(page))
-    if origin == "history":
-        frame.transfers.notebook.SetSelection(
-            frame.transfers.notebook.FindPage(frame.transfers.history_page)
-        )
     app.Yield()
     focus.SetFocus()
     app.Yield()

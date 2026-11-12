@@ -18,7 +18,7 @@ from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
-from btclone.ui.transfers_panel import detail_text, review_text
+from btclone.ui.transfer_text import detail_text, review_text
 
 
 @pytest.mark.native
@@ -140,7 +140,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
     assert not frame.transfers.start.IsEnabled()
     assert frame.transfers.table.IsShownOnScreen()
-    assert not frame.transfers.history.IsShownOnScreen()
+    assert not frame.transfer_history.table.IsShownOnScreen()
     click(frame.transfers.add)
     pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
     p = frame.transfers.rows[0]
@@ -194,7 +194,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert wx.Window.FindFocus() == frame.transfers.table, pformat(
         focus_state(frame.transfers.table)
     )
-    assert len(frame.transfers.runs) == 3
+    assert len(frame.transfer_history.runs) == 3
     table = frame.transfers.table
     from btclone.ui.transfer_metrics import byte_size
 
@@ -205,7 +205,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert table.GetColumn(4).GetText() == owner._("Total")
     assert table.GetColumn(5).GetText() == owner._("Speed")
     assert progress == [True, True]
-    assert frame.transfers.runs[1].run_id != first_preview
+    assert frame.transfer_history.runs[1].run_id != first_preview
     captured = []
     monkeypatch.setattr(
         "btclone.ui.transfer_history.show_details",
@@ -213,34 +213,29 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     )
     ui.details()
     assert expected_amount in captured[-1]
-    frame.transfers.notebook.SetSelection(
-        frame.transfers.notebook.FindPage(frame.transfers.history_page)
-    )
+    history = frame.transfer_history
+    frame.notebook.SetSelection(frame.notebook.FindPage(history))
     assert not table.IsShownOnScreen()
-    assert frame.transfers.history.IsShownOnScreen()
+    assert history.table.IsShownOnScreen()
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
-    frame.transfers.history.Select(1)
-    frame.transfers.history.SetFocus()
-    assert wx.Window.FindFocus() == frame.transfers.history, pformat(
-        focus_state(frame.transfers.history)
-    )
+    history.table.Select(1)
+    history.table.SetFocus()
+    assert wx.Window.FindFocus() == history.table, pformat(focus_state(history.table))
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_details"])
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
-    frame.transfers.run_details.SetFocus()
-    click(frame.transfers.run_details)
+    history.run_details.SetFocus()
+    click(history.run_details)
     assert captured[-1] == detail_text(
-        frame.transfers.runs[1], owner._, frame.transfers.translation.language, unit
+        history.runs[1], owner._, frame.translation.language, unit
     )
-    assert frame.transfers.runs[1].run_id not in captured[-1]
+    assert history.runs[1].run_id not in captured[-1]
     menu_event = wx.CommandEvent(
         wx.EVT_MENU.typeId, frame.actions["transfer_run_details"]
     )
     assert frame.ProcessWindowEvent(menu_event)
     assert captured[-1] == captured[-2]
-    frame.transfers.notebook.SetSelection(
-        frame.transfers.notebook.FindPage(frame.transfers.profiles_page)
-    )
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     assert frame.transfers.selected() == p and frame.transfers.start.IsEnabled()
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
     # A real second read preserves complete profile settings; retry is a new
@@ -520,22 +515,22 @@ def test_native_transfer_context_parity_and_empty_space(
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         frame.transfers.render((p,), (run(profile=p),))
         table.Select(0)
-        frame.transfers.notebook.SetSelection(
-            frame.transfers.notebook.FindPage(frame.transfers.history_page)
-        )
+        history = frame.transfer_history
+        history.render((run(profile=p),))
+        frame.notebook.SetSelection(frame.notebook.FindPage(history))
         run_details = []
         monkeypatch.setattr(
             ui.history,
             "details",
-            lambda event: run_details.append(frame.transfers.selected_run()),
+            lambda event: run_details.append(history.selected_run()),
         )
-        table = frame.transfers.history
+        table = history.table
         monkeypatch.setattr(table, "PopupMenu", capture)
         table.Select(0)
         table.Focus(0)
         context(wx.DefaultPosition)
         assert menus[-1] == [(frame.transfer_run_details_caption, True)]
-        assert run_details == [frame.transfers.runs[0]]
+        assert run_details == [history.runs[0]]
         table.Select(0, False)
         count = len(menus)
         context(wx.DefaultPosition)
@@ -543,7 +538,7 @@ def test_native_transfer_context_parity_and_empty_space(
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[-1] == [(frame.transfer_run_details_caption, True)]
-        assert run_details == [frame.transfers.runs[0]] * 2
+        assert run_details == [history.runs[0]] * 2
         count = len(menus)
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
         assert len(menus) == count
@@ -602,8 +597,8 @@ def test_native_start_failure_refreshes_durable_history_without_f5(
     pump(
         state.app,
         lambda: (
-            owner.frame.transfers.runs
-            and owner.frame.transfers.runs[0].state == TransferState.FAILED
+            owner.frame.transfer_history.runs
+            and owner.frame.transfer_history.runs[0].state == TransferState.FAILED
             and not owner.busy
         ),
     )

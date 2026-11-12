@@ -28,10 +28,7 @@ from btclone.ui.transfer_review import (
     restore_profile_focus,
     review_and_start,
 )
-from btclone.ui.transfers_panel import (
-    run_state_text,
-    run_status_text,
-)
+from btclone.ui.transfer_text import run_state_text, run_status_text
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -50,6 +47,7 @@ class TransferController:
             owner.frame.transfers,
             owner._,
         )
+        self.history_view = owner.frame.transfer_history
         self.next_poll = 0.0
         self.loaded = False
         self.preparing = False
@@ -77,7 +75,11 @@ class TransferController:
             )
         for table, details, selection_changed in (
             (self.view.table, self.details, self.selection_changed),
-            (self.view.history, self.history.details, self.history_selection_changed),
+            (
+                self.history_view.table,
+                self.history.details,
+                self.history_selection_changed,
+            ),
         ):
             table.Bind(wx.EVT_LIST_ITEM_SELECTED, selection_changed)
             table.Bind(wx.EVT_LIST_ITEM_DESELECTED, selection_changed)
@@ -85,30 +87,26 @@ class TransferController:
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.view.add.Bind(wx.EVT_BUTTON, self.create)
         self.view.start.Bind(wx.EVT_BUTTON, self.start)
-        self.view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
+        self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
         owner.frame.Bind(
             wx.EVT_MENU,
             self.history.details,
             id=owner.frame.actions["transfer_run_details"],
         )
-        for notebook in (self.view.notebook, owner.frame.notebook):
-            notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.page_changed)
+        owner.frame.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.page_changed)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
     def history_active(self) -> bool:
-        return (
-            self.owner.frame.notebook.GetCurrentPage() == self.view
-            and self.view.notebook.GetCurrentPage() == self.view.history_page
-        )
+        return self.owner.frame.notebook.GetCurrentPage() == self.history_view
 
     def page_changed(self, event: wx.BookCtrlEvent) -> None:
         self.enable()
         event.Skip()
 
     def history_selection_changed(self, event: wx.ListEvent | None = None) -> None:
-        selected = self.view.selected_run() is not None
-        self.view.run_details.Enable(selected)
+        selected = self.history_view.selected_run() is not None
+        self.history_view.run_details.Enable(selected)
         frame = self.owner.frame
         frame.GetMenuBar().Enable(
             frame.actions["transfer_run_details"], self.history_active() and selected
@@ -244,7 +242,8 @@ class TransferController:
         run, profiles, history, latest, *schedules = result
         self.loaded = True
         self.poll_issue = Issue.NONE
-        self.view.render(profiles, history, latest, schedules[0] if schedules else None)
+        self.view.render(profiles, latest, schedules[0] if schedules else None)
+        self.history_view.render(history)
         if self.saved_profile_id:
             self.view.select_profile(self.saved_profile_id)
             self.saved_profile_id = ""
@@ -345,9 +344,6 @@ class TransferController:
             self.saved_profile_id = saved.profile_id
             self.owner.frame.notebook.SetSelection(
                 self.owner.frame.notebook.FindPage(self.view)
-            )
-            self.view.notebook.SetSelection(
-                self.view.notebook.FindPage(self.view.profiles_page)
             )
             self.view.table.SetFocus()
             self.reload()
@@ -491,8 +487,8 @@ class TransferController:
         try:
             self.enable()
             frame = self.owner.frame
-            if table == self.view.history:
-                if self.view.selected_run() is not None:
+            if table == self.history_view.table:
+                if self.history_view.selected_run() is not None:
                     item = menu.Append(wx.ID_ANY, frame.transfer_run_details_caption)
                     menu.Bind(wx.EVT_MENU, self.history.details, id=item.GetId())
                     table.PopupMenu(menu)

@@ -10,7 +10,7 @@ from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_endpoint import TransferInputError
 from btclone.ui.transfer_form import TransferForm
-from btclone.ui.transfers_panel import profile_text
+from btclone.ui.transfer_text import profile_text
 
 
 @pytest.mark.native

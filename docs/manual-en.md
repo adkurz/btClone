@@ -80,7 +80,8 @@ keys.
 | --- | --- |
 | **Remotes** | Add, edit, test, and inspect remotes in the active configuration. |
 | **Mounts** | Manage profiles, mount and unmount storage locations, and check uploads. |
-| **Transfers** | Edit profiles, preview changes, start transfers, and read run history. |
+| **Transfer profiles** | Edit profiles, preview changes, and start transfers. |
+| **Transfer history** | Review previews and completed runs. |
 | **Overview** | Check the selected rclone installation, WinFsp, and configuration status. |
 | **Activity** | Read and copy recent messages and errors. |
 
@@ -203,7 +204,7 @@ resume.
 
 ## Transfer files
 
-Open **Transfers > Profiles** and choose **Add transfer**. Choose the operation
+Open **Transfer profiles** and choose **Add transfer**. Choose the operation
 and select a local folder or remote for both source and destination. For a
 remote, enter a directory relative to its root, such as `Photos/2026`. Leave
 the directory field blank to use the root. rclone transfers the contents of the
@@ -241,7 +242,7 @@ the selected rclone version's default.
 3. Choose **Start this transfer** if the preview matches your expectations. If
    any mounts are active, btClone asks for additional confirmation because open
    files and pending uploads can conflict with the transfer.
-4. Go to **Transfers > Run history** and open **Run details** for the selected
+4. Go to **Transfer history** and open **Run details** for the selected
    run to review the result and messages.
 
 btClone keeps the newest 200 preview and transfer entries, including failures.
@@ -300,7 +301,7 @@ notification area. A due schedule waits while a transfer is running. If a daily
 or interval schedule misses several times, btClone can combine them into one
 run. Errors, interruptions, and relevant changes to a profile or its remotes
 can pause the schedule. Check the **History** in the **Schedule** dialog and the
-**Run details** under **Transfers > Run history**. Resolve the issue, then enable
+**Run details** on the **Transfer history** tab. Resolve the issue, then enable
 and save the schedule again.
 
 ## Preferences
@@ -445,7 +446,7 @@ cache for recovery.
 
 ### A preview or transfer fails
 
-Select the entry in **Transfers > Run history** and open **Run details** with
+Select the entry on the **Transfer history** tab and open **Run details** with
 `Enter` or from the **Transfer** menu. Check the reported paths, permissions,
 filters, and deletion limits. If the transfer itself failed, some changes may
 already have been made. Resolve the issue and create a new preview before

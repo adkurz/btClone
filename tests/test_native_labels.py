@@ -1,9 +1,12 @@
 """Native label order for lists and provider search without duplicated names."""
 
 import pytest
+import win32con
 import wx
+from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_label_helpers import assert_native_label
 from test_native import app as app
+from test_native import pump
 
 from btclone.domain.models import Language
 from btclone.domain.remotes import Provider
@@ -26,7 +29,7 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
         for control in (
             frame.installation_window.rclone_list,
             frame.transfers.table,
-            frame.transfers.history,
+            frame.transfer_history.table,
             picker.search,
             picker.providers,
         ):
@@ -49,5 +52,42 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
             assert_native_label(control)
     finally:
         picker.Destroy()
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_transfer_tabs_are_reachable_from_main_tab_headers(app):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    notebook = frame.notebook
+    try:
+        frame.Show()
+        frame.Raise()
+        notebook.SetSelection(notebook.FindPage(frame.mounts))
+        notebook.SetFocus()
+        pump(app, lambda: wx.Window.FindFocus() == notebook)
+        with keyboard_modifiers():
+            for page, hidden in (
+                (frame.transfers, frame.transfer_history),
+                (frame.transfer_history, frame.transfers),
+            ):
+                post_key(notebook, win32con.VK_RIGHT)
+                pump(app, lambda page=page: notebook.GetCurrentPage() == page)
+                assert wx.Window.FindFocus() == notebook
+                assert (
+                    page.table.IsShownOnScreen() and not hidden.table.IsShownOnScreen()
+                )
+        with keyboard_modifiers():
+            post_key(notebook, win32con.VK_TAB)
+            pump(app, lambda: wx.Window.FindFocus() == frame.transfer_history.table)
+        with keyboard_modifiers((win32con.VK_SHIFT, win32con.VK_LSHIFT)):
+            post_key(frame.transfer_history.table, win32con.VK_TAB)
+            pump(app, lambda: wx.Window.FindFocus() == notebook)
+        with keyboard_modifiers():
+            post_key(notebook, win32con.VK_LEFT)
+            pump(app, lambda: notebook.GetCurrentPage() == frame.transfers)
+            post_key(notebook, win32con.VK_TAB)
+            pump(app, lambda: wx.Window.FindFocus() == frame.transfers.table)
+    finally:
         frame.Destroy()
         app.Yield()

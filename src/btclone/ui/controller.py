@@ -504,9 +504,9 @@ class Controller:
         if self.view.IsShown():
             self._discover(rescan=True)
             return
-        if (
-            self.transfers
-            and self.frame.notebook.GetCurrentPage() == self.frame.transfers
+        if self.transfers and self.frame.notebook.GetCurrentPage() in (
+            self.frame.transfers,
+            self.frame.transfer_history,
         ):
             self.transfers.recovery.refresh()
             return
@@ -831,9 +831,9 @@ class Controller:
             focus.SetFocus()
 
     def help(self, event: wx.Event) -> None:
-        if (
-            self.transfers
-            and self.frame.notebook.GetCurrentPage() == self.frame.transfers
+        if self.transfers and self.frame.notebook.GetCurrentPage() in (
+            self.frame.transfers,
+            self.frame.transfer_history,
         ):
             self.transfers.help()
             return

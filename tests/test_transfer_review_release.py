@@ -124,7 +124,6 @@ def test_deferred_profile_focus_only_replaces_a_fallback(destination, monkeypatc
     frame, table = ui.owner.frame, ui.view.table
     frame.IsActive = MagicMock(return_value=False)
     frame.notebook = object()
-    ui.view.notebook = object()
     table.IsBeingDeleted.return_value = False
     table.IsShownOnScreen.return_value = True
     table.IsEnabled.return_value = True

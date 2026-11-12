@@ -64,7 +64,7 @@ def test_quiet_suppresses_modal_and_all_reports_once(monkeypatch):
     owner._ = lambda text: text
     ui = SimpleNamespace(
         owner=owner,
-        view=SimpleNamespace(older=MagicMock(), newest=MagicMock()),
+        history_view=SimpleNamespace(older=MagicMock(), newest=MagicMock()),
         _=owner._,
     )
     history = TransferHistory(ui)
@@ -85,7 +85,7 @@ def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
     owner = MagicMock()
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
     owner._ = lambda text: text
-    ui = SimpleNamespace(owner=owner, view=MagicMock(), _=owner._)
+    ui = SimpleNamespace(owner=owner, history_view=MagicMock(), _=owner._)
     history = TransferHistory(ui)
     clock = [100.0]
     monkeypatch.setattr("btclone.ui.transfer_history.monotonic", lambda: clock[0])

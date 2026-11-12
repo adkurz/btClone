@@ -450,9 +450,10 @@ reloads the actual same-mode configuration so token updates invalidate stale UI.
 Exit waits for an active transfer to be explicitly cancelled and observed stopped;
 closing to the tray keeps it supervised.
 
-The native Transfers tab separates Profiles and Run history. Profiles has
-direct Add transfer and Review and start buttons backed by the same actions
-as the Transfer menu. After saving, the profile is selected by its stable ID
+The main window has adjacent native Transfer profiles and Transfer history
+tabs. Transfer profiles has direct Add transfer and Review and start buttons
+backed by the same actions as the Transfer menu. After saving, the profile is
+selected by its stable ID
 and scrolled into view. Transfer details uses the selected profile and its
 latest result. Run details uses the selected history entry and is available
 from the history button, Transfer menu, context menu and Enter.
@@ -539,7 +540,8 @@ preview required. Actual interrupted writes retain OUTCOME_UNKNOWN. Neither
 history nor a successful configuration recheck can grant execution authority.
 
 Per the user clarification on 2026-10-23, transfers automatically check a blocked
-configuration on the visible Transfers page, independent of profile selection.
+configuration when either transfer tab is visible, independent of profile
+selection.
 Configuration-related failures in preparation or profile editing also request a
 check, even before the GUI has marked the source unavailable. There is no Check
 configuration menu/context action or button. Wait for startup discovery, loaded

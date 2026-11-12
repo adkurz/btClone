@@ -7,7 +7,7 @@ from test_transfers import run
 from btclone.domain.models import SizeUnit
 from btclone.domain.transfers import TransferMetrics
 from btclone.ui.transfer_metrics import byte_size, megabytes
-from btclone.ui.transfers_panel import detail_text, review_text
+from btclone.ui.transfer_text import detail_text, review_text
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

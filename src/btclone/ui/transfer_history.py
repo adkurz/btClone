@@ -20,21 +20,21 @@ class TransferHistory:
         self.before = ""
         self.notified = ""
         self.balloon_after = 0.0
-        view = controller.view
+        view = controller.history_view
         view.older.Bind(wx.EVT_BUTTON, self.older)
         view.newest.Bind(wx.EVT_BUTTON, self.newest)
 
     def enable(self) -> None:
         ui = self.controller
         available = ui.loaded and not ui.owner.busy and not ui.owner.closing
-        ui.view.older.Enable(available and len(ui.view.runs) == 200)
-        ui.view.newest.Enable(available and bool(self.before))
+        ui.history_view.older.Enable(available and len(ui.history_view.runs) == 200)
+        ui.history_view.newest.Enable(available and bool(self.before))
 
     def older(self, event=None) -> None:
         if self.controller.owner.busy or self.controller.owner.closing:
             return
-        if self.controller.view.runs:
-            self.before = self.controller.view.runs[-1].run_id
+        if self.controller.history_view.runs:
+            self.before = self.controller.history_view.runs[-1].run_id
             self.controller.reload()
 
     def newest(self, event=None) -> None:
@@ -83,7 +83,7 @@ class TransferHistory:
 
     def details(self, event=None) -> None:
         ui = self.controller
-        if run := ui.view.selected_run():
+        if run := ui.history_view.selected_run():
             self.show(run)
 
     def profile_details(self) -> None:

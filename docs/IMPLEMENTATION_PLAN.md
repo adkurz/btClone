@@ -302,7 +302,9 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   Left/Right changes tabs while focus stays on the headers; Tab enters page
   controls. Leaving the shortcut page cancels recording. Validation errors reveal
   the shortcut page and field; save status stays visible on either page.
-- **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`, `Transfers`, and `Activity` only when their corresponding workflows are implemented.
+- **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`,
+  `Transfer profiles`, `Transfer history`, and `Activity` only when their
+  corresponding workflows are implemented.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
@@ -900,7 +902,7 @@ shutdown, tray and pending-write safety.
 **Requirements**
 
 - Actual transfer engine/jobs use config-scoped profiles and an immutable validated binding, never a same-named remote from a newly selected file. Apply the same protection-mode launch policy: plaintext needs no unlock store/helper, encrypted uses the scoped helper. Implement local/remote paths, profiles/history, filters, limits/concurrency, backup/versioning, and backend-aware integrity checks; config protection must not remove transfer features.
-- The Transfers view connects to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
+- The transfer tabs connect to real rclone operations. Show only observed counters, throughput, totals and ETA when available; scope metrics to the correct job. Unknown totals remain unknown. Reflect retries, cancellation, partial completion, failure, and final results faithfully.
 - **Transfer save feedback:** Keep a labelled, selectable read-only save status
   outside the scrolling editor, visible only while a save is pending. Hide both
   its label and field when merely opening/editing or after failure. Freeze
@@ -908,12 +910,12 @@ shutdown, tray and pending-write safety.
   the draft/focus on failure.
   Activity I/O cannot delay that result. Readback/presentation errors are
   reported separately without replaying the write or retaining stale readiness.
-- **Transfer navigation:** Use separate native Profiles and Run history tabs
-  within Transfers. Profiles offers direct Add transfer and Review and start
-  actions with the same availability as the Transfer menu. Select and reveal
-  the saved profile after creating or editing it. Run history provides its
-  own Run details action and paging controls. Enter and the context menu
-  open details for the selected row in the corresponding list.
+- **Transfer navigation:** Use adjacent native Transfer profiles and Transfer
+  history tabs in the main window. Transfer profiles offers direct Add transfer
+  and Review and start actions with the same availability as the Transfer menu.
+  Select and reveal the saved profile after creating or editing it. Transfer
+  history provides its own Run details action and paging controls. Enter and the
+  context menu open details for the selected row in the corresponding list.
 - **Size display (user clarification, 2026-10-24):** automatically choose decimal
   KB/MB/GB (1,000/1,000,000/1,000,000,000 bytes) for measured transferred and total
   sizes in lists, review and history details. Show units after each number, with
@@ -993,7 +995,7 @@ shutdown, tray and pending-write safety.
 - **Automatic configuration checks (user clarification, 2026-10-23):** remove
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation
-  failures on the active Transfers page. Defer during transfers/modal input;
+  failures when either transfer tab is active. Defer during transfers/modal input;
   bound automatic attempts and let the user open recovery from the blocked status. Keep
   deliberate F5/Ctrl+R retry and fresh explicit transfer review/start authority.
 - **Concurrent mounts (user clarification, 2026-10-22):** allow profile edits,

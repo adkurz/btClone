@@ -11,8 +11,8 @@ from test_transfers import log_error, run
 from btclone.domain.models import Issue, Language, Settings
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
+from btclone.ui.frame import MainFrame
 from btclone.ui.transfer_history import TransferHistory
-from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
@@ -23,13 +23,15 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
 ):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
-    frame = wx.Frame(None)
-    view = TransfersPanel(frame, Translation(language))
+    frame = MainFrame(Translation(language), language)
+    view, history_view = frame.transfers, frame.transfer_history
     frame.Show()
+    frame.notebook.SetSelection(frame.notebook.FindPage(view))
     view.table.SetFocus()
     app.Yield()
     ui = SimpleNamespace(
         view=view,
+        history_view=history_view,
         owner=SimpleNamespace(
             frame=frame,
             busy=False,
@@ -82,22 +84,23 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
         history.notify(failed)
         assert observed == [True] and not errors, errors
         assert wx.Window.FindFocus() == view.table
-        view.runs = (failed,) * 200
+        history_view.runs = (failed,) * 200
         history.enable()
-        assert view.older.IsEnabled() and not view.newest.IsEnabled()
+        assert history_view.older.IsEnabled() and not history_view.newest.IsEnabled()
         history.older()
         assert history.before == failed.run_id
         history.enable()
-        assert view.newest.IsEnabled()
+        assert history_view.newest.IsEnabled()
         history.newest()
         assert not history.before and ui.reload.call_count == 2
         latest = replace(
             failed, state=TransferState.SUCCEEDED, issue=Issue.NONE, diagnostics=()
         )
-        view.render((failed.profile,), (failed,), (latest,))
+        view.render((failed.profile,), (latest,))
+        history_view.render((failed,))
         assert view.latest_runs == (latest,)
         assert view.table.GetItemText(0, 2) == ui._("Completed")
-        assert view.history.GetItemText(0, 1) == ui._(
+        assert history_view.table.GetItemText(0, 1) == ui._(
             "Preview failed" if preview else "Failed / partial results possible"
         )
         assert failed.diagnostics and failed.state == TransferState.FAILED

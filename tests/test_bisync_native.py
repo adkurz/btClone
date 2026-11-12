@@ -31,7 +31,7 @@ from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_endpoint import TransferInputError
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
-from btclone.ui.transfers_panel import TransfersPanel
+from btclone.ui.transfers_panel import TransferProfilesPanel
 
 
 @pytest.mark.native
@@ -149,9 +149,9 @@ def test_native_bisync_form_defaults_options_and_report(
     finally:
         form.Destroy()
     r = run(profile=p, state=TransferState.REVIEW)
-    panel = TransfersPanel(parent, translation)
+    panel = TransferProfilesPanel(parent, translation)
     planned = replace(r, metrics=TransferMetrics(bytes=9, total=99, speed=2, eta=1))
-    panel.render((p,), (planned,), (planned,))
+    panel.render((p,), (planned,))
     assert all(
         panel.table.GetItemText(0, column) == _("Unknown") for column in (3, 5, 6)
     )

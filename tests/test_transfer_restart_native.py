@@ -102,7 +102,7 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         assert owner.configuration.current.state == ConfigState.READY
         assert "transfer_resolve" not in frame.actions
         assert not hasattr(frame.transfers, "resolve")
-        assert frame.transfers.runs[0].issue == Issue.TRANSFER_REVIEW
+        assert frame.transfer_history.runs[0].issue == Issue.TRANSFER_REVIEW
         assert frame.transfers.table.GetItemText(0, 2) == owner._(
             "New preview required"
         )

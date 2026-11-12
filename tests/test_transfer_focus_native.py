@@ -72,10 +72,8 @@ def test_launch_readback_preserves_focus_after_user_navigation(
         assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
         target = initial
         if destination == "history":
-            ui.view.notebook.SetSelection(
-                ui.view.notebook.FindPage(ui.view.history_page)
-            )
-            target = ui.view.history
+            frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfer_history))
+            target = frame.transfer_history.table
         elif destination == "activity":
             frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
             target = frame.activity_text

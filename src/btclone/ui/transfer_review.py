@@ -31,7 +31,6 @@ def restore_profile_focus(
         None,
         frame,
         frame.notebook,
-        controller.view.notebook,
     ):
         # Leave focus on a control that already received it during reactivation.
         return

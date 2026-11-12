@@ -9,7 +9,7 @@ from test_transfers import run
 from btclone.domain.models import Language
 from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.ui.transfers_panel import TransfersPanel
+from btclone.ui.transfers_panel import TransferProfilesPanel
 
 
 @pytest.mark.native
@@ -19,7 +19,7 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     parent = wx.Frame(None)
-    panel = TransfersPanel(parent, translation)
+    panel = TransferProfilesPanel(parent, translation)
     measured = run(
         preview=False,
         state=TransferState.RUNNING,

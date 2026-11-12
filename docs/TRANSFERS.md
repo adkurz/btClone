@@ -3,7 +3,7 @@
 For initialization, two-way deletion/conflict rules, recovery and defaults, see
 the [Bisync safety and usage guide](BISYNC.md).
 
-Open **Transfers** and choose **Transfer > Add transfer**. Choose Copy, Move or
+Open **Transfer profiles** and choose **Add transfer**. Choose Copy, Move or
 One-way sync or Bisync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. In the editor, `/test` and
@@ -45,10 +45,11 @@ with a delay. Avoid changing the same files through the mount during a transfer.
 The mount and its cache remain untouched. Configuration/source/protection changes
 remain guarded, and a second transfer or new mount cannot start during a transfer.
 
-If configuration-dependent actions are disabled, the active Transfers page
-automatically checks the configuration, even without a selected profile. Related
-errors during preparation or profile editing also trigger a check after the
-current dialog closes. Checks wait until no transfer or modal input is active.
+If configuration-dependent actions are disabled, btClone automatically checks
+the configuration when either transfer tab is active, even without a selected
+profile. Related errors during preparation or profile editing also trigger a
+check after the current dialog closes. Checks wait until no transfer or modal
+input is active.
 A worker reads and validates the same selected source; successful readback
 restores Add/Edit/Review and start as applicable. The separate **Check configuration**
 menu action and button have been removed. F5 / Ctrl+R deliberately retries a

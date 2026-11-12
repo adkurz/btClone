@@ -90,7 +90,8 @@ Zugangsdaten und Schlüssel enthalten kann.
 | --- | --- |
 | **Verbindungen** | Verbindungen der aktiven Konfiguration anlegen, bearbeiten, testen und prüfen. |
 | **Einbindungen** | Profile verwalten, Speicherorte ein- und aushängen sowie Uploads prüfen. |
-| **Übertragungen** | Profile bearbeiten, Vorschauen erstellen, Übertragungen starten und den Verlauf lesen. |
+| **Übertragungsprofile** | Profile bearbeiten, Vorschauen erstellen und Übertragungen starten. |
+| **Übertragungsverlauf** | Vorschauen und abgeschlossene Läufe prüfen. |
 | **Übersicht** | Ausgewählte rclone-Installation, WinFsp und Zustand der Konfiguration prüfen. |
 | **Aktivitäten** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
 
@@ -241,7 +242,7 @@ unterbrochenen Einbindung selbst.
 
 ## Dateien übertragen
 
-Öffnen Sie **Übertragungen > Profile** und wählen Sie **Übertragung hinzufügen**.
+Öffnen Sie **Übertragungsprofile** und wählen Sie **Übertragung hinzufügen**.
 Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel jeweils einen
 lokalen Ordner oder eine Verbindung. Bei einer Verbindung geben Sie das
 Verzeichnis relativ zu deren Stammverzeichnis an, beispielsweise `Fotos/2026`.
@@ -283,7 +284,7 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
    Erwartungen entspricht. Bei laufenden Einbindungen fragt btClone zusätzlich
    nach, da geöffnete Dateien und ausstehende Uploads mit der Übertragung
    kollidieren können.
-4. Öffnen Sie unter **Übertragungen > Verlauf** die **Laufdetails** des
+4. Öffnen Sie im **Übertragungsverlauf** die **Laufdetails** des
    ausgewählten Laufs, um Ergebnis und Meldungen zu prüfen.
 
 btClone behält die neuesten 200 Einträge für Vorschauen und Übertragungen,
@@ -349,7 +350,7 @@ Zeitplan. Mehrere verpasste Zeitpunkte eines täglichen oder wiederkehrenden
 Zeitplans können zu einem Lauf zusammengefasst werden. Bei Fehlern,
 Unterbrechungen oder relevanten Änderungen an Profil oder Verbindungen kann der
 Zeitplan pausieren. Prüfen Sie den Verlauf im Dialog **Zeitplan** und die
-**Laufdetails** unter **Übertragungen > Verlauf**. Beheben Sie die Ursache und
+**Laufdetails** im **Übertragungsverlauf**. Beheben Sie die Ursache und
 aktivieren und speichern Sie den Zeitplan erneut.
 
 ## Einstellungen
@@ -514,7 +515,7 @@ einer Unterbrechung den Cache für die Wiederherstellung auf.
 
 ### Eine Vorschau oder Übertragung schlägt fehl
 
-Markieren Sie unter **Übertragungen > Verlauf** den Eintrag und öffnen Sie
+Markieren Sie im **Übertragungsverlauf** den Eintrag und öffnen Sie
 die **Laufdetails** mit `Eingabe` oder über das Menü **Übertragung**. Prüfen
 Sie die gemeldeten Pfade, Zugriffsrechte, Filter und Löschgrenzen. Ist die
 Übertragung selbst fehlgeschlagen, können bereits Änderungen erfolgt sein.

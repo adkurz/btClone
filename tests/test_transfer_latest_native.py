@@ -16,10 +16,10 @@ from btclone.domain.models import Issue, Language
 from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.transfer_store import TransferStore
+from btclone.ui.frame import MainFrame
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_text import run_state_text
-from btclone.ui.transfers_panel import TransfersPanel
 
 
 @pytest.mark.native
@@ -84,10 +84,11 @@ def test_old_profile_status_and_details_survive_paging(
         profiles, newest, older, latest, records, never = worker.submit(load).result(
             timeout=20
         )
-    frame = wx.Frame(None)
-    view = TransfersPanel(frame, Translation(language))
+    frame = MainFrame(Translation(language), language)
+    view, history_view = frame.transfers, frame.transfer_history
     ui = SimpleNamespace(
         view=view,
+        history_view=history_view,
         owner=SimpleNamespace(
             frame=frame,
             busy=False,
@@ -126,7 +127,9 @@ def test_old_profile_status_and_details_survive_paging(
     monkeypatch.setattr(wx.Dialog, "ShowModal", show)
     try:
         frame.Show()
-        view.render(profiles, newest, latest)
+        frame.notebook.SetSelection(frame.notebook.FindPage(view))
+        view.render(profiles, latest)
+        history_view.render(newest)
         for r in records:
             row = profiles.index(r.profile)
             assert view.table.GetItemText(row, 2) == run_state_text(r, view._)
@@ -141,7 +144,8 @@ def test_old_profile_status_and_details_survive_paging(
         view.table.SetFocus()
         app.Yield()
         for page in (older, newest):
-            view.render(profiles, page, latest)
+            view.render(profiles, latest)
+            history_view.render(page)
             TransferController.selection_changed(ui)
             assert view.selected() == failed.profile
             assert view.table.GetFocusedItem() == row
