@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+from btclone.application.config_cleanup import discard_draft_on_error
 from btclone.application.config_source_snapshot import source_snapshot
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
@@ -247,11 +248,8 @@ class RemoteService:
             )
             self.auth_cancel.clear()
             self.auth_committing.clear()
-            try:
+            with discard_draft_on_error(self.abort):
                 return self._step("config/update" if remote else "config/create")
-            except Exception:
-                self.abort()
-                raise
 
     def candidate(self, setup: Setup) -> ConfigBinding:
         return replace(
@@ -270,7 +268,7 @@ class RemoteService:
         setup = self.setup
         if setup is None:
             raise OperationError(Issue.REMOTE_SETUP)
-        try:
+        with discard_draft_on_error(self.abort):
             if question != setup.question:
                 raise OperationError(Issue.REMOTE_SETUP)
             affected = (setup.name,) if setup.name in setup.before else ()
@@ -292,9 +290,6 @@ class RemoteService:
             )
             with config_lease(setup.pending.after.config_id):
                 return self._step("config/update", value)
-        except Exception:
-            self.abort()
-            raise
 
     @verified_operation
     def finish(self, setup: Setup) -> RemoteResult:
@@ -373,7 +368,7 @@ class RemoteService:
         setup = self.setup
         if setup is None or not setup.defer_save or not setup.validated_hash:
             raise OperationError(Issue.REMOTE_SETUP)
-        try:
+        with discard_draft_on_error(self.abort):
             if self.auth_cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
             if time.monotonic() - setup.started > 600:
@@ -381,9 +376,6 @@ class RemoteService:
             with config_lease(setup.pending.after.config_id):
                 setup.defer_save = False
                 return self.finish(setup)
-        except Exception:
-            self.abort()
-            raise
 
     @verified_operation
     def publish(

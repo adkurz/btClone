@@ -210,6 +210,10 @@ comparison: it must preserve the external bytes, retain the same-mode candidate
 and `commit_intent`, and report recovery on startup reload. Cover plaintext and
 encrypted configurations without replacing the production comparison with a
 stubbed error.
+With an unexpected file in the draft directory, check that a failed cleanup
+keeps the original conflict in Activity and shows both messages in the selectable
+assistant status. Preserve the unexpected file, the external configuration and,
+where publication reached write intent, the separate recovery candidate.
 In-process restart fixtures must release the old draft's native owner before
 creating a fresh service, while retaining the candidate and all restart checks.
 

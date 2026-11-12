@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from btclone.application.config_cleanup import cleanup_committed
+from btclone.application.config_cleanup import cleanup_committed, discard_draft_on_error
 from btclone.application.config_source_snapshot import source_snapshot
 from btclone.application.remote_operations import apply_definition
 from btclone.domain.configuration import ConfigBinding
@@ -76,7 +76,9 @@ def publish_setup(
                 affected=affected,
             )
         pending, _ = service.transactions.commit.prepare_remote(source)
-        try:
+        with discard_draft_on_error(
+            lambda: service.transactions.commit.discard_remote(pending)
+        ):
             path = Path(pending.candidate)
             updated = replace(binding, path=str(path), observation=observe(path))
             with service.controller(updated).running() as rc:
@@ -95,9 +97,6 @@ def publish_setup(
                 cancellable=True,
                 affected=affected,
             )
-        except Exception:
-            service.transactions.commit.discard_remote(pending)
-            raise
     failed = cleanup_committed(
         service.repository.directory,
         Path(candidate.path),

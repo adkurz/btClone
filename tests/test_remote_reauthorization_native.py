@@ -27,6 +27,7 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import Option, Provider
 from btclone.infrastructure.config_files import observe
+from btclone.ui.messages import issue_text
 from btclone.ui.remote_workflows import RemoteWorkflows
 
 
@@ -181,11 +182,20 @@ def test_reauthorization_shared_source_protection_flow(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize(
-    "fault", ["cancel_browser", "cancel_review", "back", "external_write"]
+    "fault",
+    [
+        "cancel_browser",
+        "cancel_review",
+        "back",
+        "external_write",
+        "external_write_cleanup",
+    ],
 )
 def test_reauthorization_preserves_original_before_save(
     app, native_setup, monkeypatch, mode, fault
 ):
+    external_write = fault in {"external_write", "external_write_cleanup"}
+    cleanup_failure = fault == "external_write_cleanup"
     with oauth_endpoint() as (endpoint, exchanges):
         service, remotes, form, setup, closed = native_setup(
             mode, ConfigSourceMode.EXPLICIT_PATH, Language.ENGLISH, endpoint=endpoint
@@ -200,8 +210,11 @@ def test_reauthorization_preserves_original_before_save(
             complete_browser(app, setup.url)
             pump(app, lambda: not setup.busy, timeout=45)
             assert setup.ready and fixture_io(app, path.read_bytes) == before
-            if fault == "external_write":
+            if external_write:
                 draft = Path(remotes.setup.pending.candidate)
+                child = draft.parent / "keep.txt"
+                if cleanup_failure:
+                    fixture_io(app, lambda: child.write_bytes(b"unrecognized file"))
                 write = MagicMock(wraps=config_commit.commit_bytes)
                 monkeypatch.setattr(config_commit, "commit_bytes", write)
                 before = fixture_io(
@@ -225,10 +238,22 @@ def test_reauthorization_preserves_original_before_save(
         pump(app, lambda: not setup.busy, timeout=45)
         assert fixture_io(app, path.read_bytes) == before and remotes.setup is None
         assert len(exchanges) == (0 if fault == "cancel_browser" else 1)
-        if fault == "external_write":
-            assert not closed and setup.status.GetValue() == setup.failure_message(
-                Issue.CONFIG_CONFLICT
-            )
+        if external_write:
+            assert not closed
+            conflict = issue_text(Issue.CONFIG_CONFLICT, setup._)
+            if cleanup_failure:
+                assert not setup.status.IsEditable()
+                assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
+                setup.status.SelectAll()
+                primary, _, warning = setup.status.GetStringSelection().partition(
+                    "\n\n"
+                )
+                assert primary == conflict and warning == issue_text(
+                    Issue.CLEANUP, setup._
+                )
+                assert setup.owner.events[-1].issue == Issue.CONFIG_CONFLICT
+            else:
+                assert setup.status.GetValue() == conflict
         elif fault == "back":
             assert form.step == 1 and not setup.started and not closed
             click(form.next)
@@ -243,11 +268,15 @@ def test_reauthorization_preserves_original_before_save(
             assert closed == [wx.ID_CANCEL]
         pending = read_on_worker(app, setup, service.repository.pending)
         assert pending is None
-        if fault == "external_write":
+        if external_write:
             # Source validation precedes write intent. No live write was tried,
             # so there is no uncertain publication to retain for recovery.
             write.assert_not_called()
-            assert not fixture_io(app, draft.parent.exists)
+            if cleanup_failure:
+                assert not fixture_io(app, draft.exists)
+                assert fixture_io(app, child.read_bytes) == b"unrecognized file"
+            else:
+                assert not fixture_io(app, draft.parent.exists)
 
 
 @pytest.mark.native

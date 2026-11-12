@@ -25,6 +25,7 @@ from btclone.domain.models import (
     OperationError,
     State,
 )
+from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.config_controller import ConfigurationController
@@ -253,8 +254,12 @@ class Controller:
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
 
+                cleanup_failed = isinstance(exc, RemoteDraftCleanupError)
+
                 def deliver(issue: Issue = issue) -> None:
-                    self._operation_failed(issue, code, background, failed)
+                    self._operation_failed(
+                        issue, code, background, failed, cleanup_failed=cleanup_failed
+                    )
 
                 code_to_record = "error"
             else:
@@ -375,13 +380,18 @@ class Controller:
         code: str,
         background: bool,
         failed: Callable[[Issue], None] | None,
+        *,
+        cleanup_failed: bool = False,
     ) -> None:
         """GUI-only: clean up the operation before showing its safe failure."""
         try:
             if failed is not None:
                 failed(issue)
         finally:
-            self._show_operation_failure(issue, code, background)
+            if cleanup_failed:
+                self.error(issue, cleanup_failed=True)
+            else:
+                self._show_operation_failure(issue, code, background)
 
     def _show_operation_failure(
         self, issue: Issue, code: str, background: bool
@@ -790,7 +800,7 @@ class Controller:
         if self.frame.activity_text.GetValue() != text:
             self.frame.activity_text.ChangeValue(text)
 
-    def error(self, issue: Issue) -> None:
+    def error(self, issue: Issue, *, cleanup_failed: bool = False) -> None:
         self.desktop.login_pending = False
         if self.mounts:
             self.mounts.starting = False
@@ -811,8 +821,11 @@ class Controller:
                     remote_rows=None,
                 )
             )
+        message = issue_text(issue, self._)
+        if cleanup_failed and issue != Issue.CLEANUP:
+            message += "\n\n" + issue_text(Issue.CLEANUP, self._)
         if not self.frame.IsShown() or self.frame.IsIconized():
-            self.frame.SetStatusText(issue_text(issue, self._))
+            self.frame.SetStatusText(message)
             return
         focus = wx.Window.FindFocus()
         show_error(
@@ -822,7 +835,7 @@ class Controller:
             if self.view.IsShown()
             else self.frame,
             self._("Error"),
-            issue_text(issue, self._),
+            message,
             self._("Safe diagnostic code: %(code)s") % {"code": issue.value},
             self._("Details"),
         )

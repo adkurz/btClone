@@ -17,6 +17,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.config_files import digest
 from btclone.infrastructure.config_work import release
 
@@ -191,8 +192,9 @@ def test_draft_rejects_changed_remote_or_dependency(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("cleanup_failure", [False, True])
 def test_rebased_draft_keeps_a_later_writer_and_recovery_candidate(
-    configs, monkeypatch
+    configs, monkeypatch, cleanup_failure
 ):
     service, remotes, _ = ready(
         configs,
@@ -202,6 +204,9 @@ def test_rebased_draft_keeps_a_later_writer_and_recovery_candidate(
     )
     assert remotes.begin("draft", "local", {}, defer_save=True).ready_to_save
     draft = Path(remotes.setup.pending.candidate)
+    child = draft.parent / "keep.txt"
+    if cleanup_failure:
+        child.write_bytes(b"unrecognized file")
     first = external_remote_change(remotes, "create", "first", {}, type="local")
     write = config_commit.commit_bytes
     latest = b""
@@ -213,14 +218,19 @@ def test_rebased_draft_keeps_a_later_writer_and_recovery_candidate(
         return write(path, expected, data)
 
     monkeypatch.setattr(config_commit, "commit_bytes", late_writer)
-    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT) as error:
         remotes.save_setup()
+    assert isinstance(error.value, RemoteDraftCleanupError) == cleanup_failure
     pending = service.repository.pending()
     assert (
         pending.phase == "commit_intent"
         and pending.before.observation.sha256 == digest(first)
     )
-    assert Path(pending.candidate).is_file() and not draft.parent.exists()
+    assert Path(pending.candidate).is_file() and not draft.exists()
+    if cleanup_failure:
+        assert child.read_bytes() == b"unrecognized file"
+    else:
+        assert not draft.parent.exists()
     assert Path(service.repository.active().path).read_bytes() == latest
 
 

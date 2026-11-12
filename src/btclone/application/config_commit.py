@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from btclone.application.config_cleanup import cleanup_committed
+from btclone.application.config_cleanup import cleanup_committed, discard_draft_on_error
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
@@ -204,7 +204,7 @@ class ConfigCommit:
         operation = str(uuid4())
         stage = root / operation
         path = stage / "candidate.conf"
-        try:
+        with discard_draft_on_error(lambda: self._remove_remote_stage(path)):
             register(self.repository.directory, path, WorkKind.DRAFT, contents=data)
             observation = observe(path)
             candidate = replace(binding, path=str(path), observation=observation)
@@ -214,9 +214,6 @@ class ConfigCommit:
                 or self.service.definitions(candidate) != definitions
             ):
                 raise OperationError(Issue.CONFIG_INVALID)
-        except Exception:
-            self._remove_remote_stage(path)
-            raise
         return PendingConfig(
             operation, binding, binding, str(path), observation.sha256, "validated"
         ), definitions

@@ -8,7 +8,12 @@ import wx
 
 from btclone.application.remote_oauth import reauthorize, request_cancel
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Question, RemoteResult
+from btclone.domain.remotes import (
+    Question,
+    RemoteDraftCleanupError,
+    RemoteDraftCleanupFailure,
+    RemoteResult,
+)
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.messages import issue_text
 from btclone.ui.option_input import OptionInput
@@ -187,9 +192,11 @@ class RemoteSetup:
         )
         self.status.SetFocus()
 
-        def guarded() -> RemoteResult | Issue | None:
+        def guarded() -> RemoteResult | RemoteDraftCleanupFailure | Issue | None:
             try:
                 return work()
+            except RemoteDraftCleanupError as exc:
+                return RemoteDraftCleanupFailure(exc.issue)
             except Exception as exc:
                 # Never expose exception strings or provider output to the form.
                 return (
@@ -207,7 +214,13 @@ class RemoteSetup:
         self.cancelled = self.returning = self.ready = False
         self.completed(issue)
 
-    def completed(self, result: RemoteResult | Issue | None) -> None:
+    def completed(
+        self, result: RemoteResult | RemoteDraftCleanupFailure | Issue | None
+    ) -> None:
+        cleanup_failed = False
+        if isinstance(result, RemoteDraftCleanupFailure):
+            cleanup_failed = True
+            result = result.issue
         self.busy = self.authorizing = False
         self.url = ""
         self.open.Hide()
@@ -224,17 +237,16 @@ class RemoteSetup:
         if self.cancelled:
             if self.service.setup is not None:
                 self.run(self.service.abort)
-            else:
-                if isinstance(result, Issue) and result != Issue.CANCELLED:
-                    self.cancelled = False
-                    self.display(self.failure_message(result))
-                    self.status.SetFocus()
-                    return
+                return
+            if not isinstance(result, Issue) or (
+                result == Issue.CANCELLED and not cleanup_failed
+            ):
                 self.form.EndModal(wx.ID_CANCEL)
-            return
+                return
+            self.cancelled = False
         if isinstance(result, Issue):
             self.question = None
-            self.display(self.failure_message(result))
+            self.display(self.failure_message(result, cleanup_failed=cleanup_failed))
             self.status.SetFocus()
         elif result is not None and result.question is not None:
             self.show_question(result.question)
@@ -261,12 +273,16 @@ class RemoteSetup:
             self.result = result
             self.form.EndModal(wx.ID_OK)
 
-    def failure_message(self, issue: Issue) -> str:
+    def failure_message(self, issue: Issue, *, cleanup_failed: bool = False) -> str:
         if issue == Issue.TIMEOUT:
-            return self._(
+            message = self._(
                 "Remote setup timed out. Close this dialog and review the configuration and any pending recovery before trying again."
             )
-        return issue_text(issue, self._)
+        else:
+            message = issue_text(issue, self._)
+        if cleanup_failed and issue != Issue.CLEANUP:
+            message += "\n\n" + issue_text(Issue.CLEANUP, self._)
+        return message
 
     def show_question(self, question: Question) -> None:
         self.question = question

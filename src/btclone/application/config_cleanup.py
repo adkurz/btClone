@@ -1,10 +1,31 @@
-"""Report disposable-file cleanup separately after a verified durable commit."""
+"""Keep disposable-file cleanup distinct from the configuration operation."""
 
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
 
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.config_work import release
 from btclone.infrastructure.owned_files import dispose_leaf
+
+
+@contextmanager
+def discard_draft_on_error(discard: Callable[[], None]) -> Generator[None]:
+    """Discard on failure and retain the primary issue if cleanup also fails."""
+    try:
+        yield
+    except Exception as primary:
+        try:
+            discard()
+        except Exception as cleanup:
+            issue = (
+                primary.issue
+                if isinstance(primary, OperationError)
+                else Issue.UNEXPECTED
+            )
+            raise RemoteDraftCleanupError(issue) from cleanup
+        raise
 
 
 def cleanup_committed(

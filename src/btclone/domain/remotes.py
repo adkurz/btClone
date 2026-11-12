@@ -210,3 +210,14 @@ class RemoteResult:
     question: Question | None = None
     ready_to_save: bool = False
     config_view: ConfigView | None = None
+
+
+@dataclass(frozen=True)
+class RemoteDraftCleanupFailure:
+    """Safe worker result when both the draft operation and its cleanup fail."""
+
+    issue: Issue
+
+
+class RemoteDraftCleanupError(OperationError):
+    """Keep the draft operation's issue when discarding its files fails too."""
