@@ -109,6 +109,7 @@ class Issue(StrEnum):
     RC = "rc"
     CONFIG_CONTEXT = "config_context"
     REMOTE_INPUT = "remote_input"
+    REMOTE_CREATE_TRANSFER = "remote_create_transfer"
     REMOTE_METADATA = "remote_metadata"
     REMOTE_DEPENDENCY = "remote_dependency"
     REMOTE_UNSUPPORTED = "remote_unsupported"

@@ -87,7 +87,8 @@ is bounded to ten minutes. Back/Cancel abandons the candidate; Back retains user
 input and reruns setup on the next attempt. No authorization result is replayed
 after restart. While the draft is open, Reload can still read the active
 configuration. Save journals the live-write intent after rechecking the source
-and workload quiescence.
+and the workload guard for that action. A new remote can be prepared, authorized
+and saved while mounts are active. Reauthorization requires quiescence.
 Creation/editor callbacks schedule opening with `wx.CallAfter` so the owner's
 result timer can return before the modal loop needs its next worker result.
 The reauthorization menu also opens this shared assistant, through `wx.CallAfter`,

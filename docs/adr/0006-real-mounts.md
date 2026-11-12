@@ -192,10 +192,15 @@ cleanup the worker removes the run, recovery policy, profile and its cache
 inventory in a single transaction. The operation uses local metadata and
 leaves the Windows target and cloud data untouched.
 
-Manager source/protection/remote mutations are blocked while mounts exist because
-rclone may refresh tokens in the original configuration. Read-only operations and
-additional independent mounts remain available. Independent writers are outside
-the manager's locks and must be coordinated by the user. There is no stale restore.
+Creating a remote can proceed while mounts exist. Setup uses a private draft.
+Save checks the live revision, takes a same-mode backup and compares the file
+under a write handle before changing it. Observed concurrent updates abort the
+write. Rclone may refresh tokens in the original configuration and its saves do
+not share the manager's lock. The comparison cannot coordinate every interleaving
+with a writer that has already loaded an older revision. Source, protection and
+existing-remote mutations still require workload quiescence. Read-only operations
+and additional independent mounts remain available. Coordinate independent
+writers during mutation.
 
 API/source checks matched the selected external rclone 1.75.2 and were compared
 with 1.75.1: [VFS RC](https://github.com/rclone/rclone/blob/v1.75.2/vfs/rc.go),

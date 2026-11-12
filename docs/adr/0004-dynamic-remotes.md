@@ -142,8 +142,10 @@ candidates are never decrypted for CRUD.
 Schema 2 adds only nonsecret config-scoped identities in a transaction over
 schema 1, after a private, verified SQLite recovery backup with a deadline and
 explicit retention bound. Failed backups are preserved and prevent migration.
-At Save, recheck the binding, revision and workload quiescence and retain a
-same-mode backup. The first durable journal entry records live-write intent and
+At Save, recheck the binding and revision and retain a same-mode backup. New
+remote creation can proceed with active mounts. It checks for active transfers
+at preparation and Save. Other remote writes still require workload quiescence.
+The first durable journal entry records live-write intent and
 the intended identity set together. Final
 binding, UUIDs and journal retirement commit in the same SQLite transaction.
 Exact-byte reconciliation uses that path too, including crashes after file writes.

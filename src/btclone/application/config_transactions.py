@@ -38,7 +38,7 @@ from btclone.infrastructure.paths import prepare_private_directory
 class ConfigTransactions:
     """Candidates are private; held-target comparison excludes concurrent writes.
 
-    Manager mutations require mount quiescence; controllers are call-scoped.
+    Workload checks belong to the calling workflow; controllers are call-scoped.
     Independent clients must still pause writers; manager locks cannot own them.
     Intent remains durable on uncertain/partial writes; recovery never retries a
     mutation or restores stale bytes automatically.
@@ -54,8 +54,15 @@ class ConfigTransactions:
     def backup(
         self, binding: ConfigBinding | None = None, *, preserve: Path | None = None
     ) -> ConfigBackup:
+        return self.backup_revision(
+            binding or self.service.verified_active(), preserve=preserve
+        )
+
+    def backup_revision(
+        self, binding: ConfigBinding, *, preserve: Path | None = None
+    ) -> ConfigBackup:
+        """Back up the verified revision while the caller holds its config lease."""
         self.service.require_idle()
-        binding = binding or self.service.verified_active()
         root = self.repository.directory / "config-backups"
         prepare_private_directory(root)
         directory = root / binding.config_id

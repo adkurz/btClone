@@ -190,7 +190,6 @@ class ConfigCommit:
         self, source: SourceSnapshot
     ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
         """Stage same-mode bytes privately without recording live-write intent."""
-        self.service.require_quiescent()
         binding = source.context.binding
         definitions = source.reuse(self.service, binding)
         data = read(Path(binding.path))

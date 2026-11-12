@@ -212,6 +212,7 @@ class RemoteService:
                     {**definitions, name: {**effective, "type": backend}},
                     self.registry(binding),
                 ).require_safe()
+            self.service.require_remote_write_idle(creating=remote is None)
             pending, before = self.transactions.commit.prepare_remote(source)
             identities = tuple((r.remote_id, r.name, r.backend) for r in remotes)
             if not remote:
@@ -340,6 +341,7 @@ class RemoteService:
             # All native setup steps may be cancelled, including a provider
             # question after OAuth. Share the existing publication gate.
             cancellable=True,
+            creating=setup.name not in setup.before,
         )
         self.setup = None
         return result
@@ -377,6 +379,7 @@ class RemoteService:
         identities: tuple[tuple[str, str, str], ...],
         *,
         cancellable: bool = False,
+        creating: bool = False,
     ) -> RemoteResult:
         if (
             candidate.observation.protection != pending.after.observation.protection
@@ -396,11 +399,11 @@ class RemoteService:
             ),
             remote_updates=identities,
         )
-        self.service.require_quiescent()
+        self.service.require_remote_write_idle(creating=creating)
         binding = self.service.verified_active()
         if binding != pending.before:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        self.transactions.backup(binding)
+        self.transactions.backup_revision(binding)
         if cancellable:
             from btclone.application.remote_oauth import commit_authorization
 

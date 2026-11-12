@@ -8,6 +8,7 @@ import pytest
 from test_crypt_remotes_integration import ready
 
 from btclone.application.remote_oauth import request_cancel
+from btclone.application.transfers import TransferService
 from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
@@ -58,7 +59,7 @@ def test_real_draft_needs_explicit_save(configs, monkeypatch, mode, source):
             "external_write",
             "missing_credential",
             "restart",
-            "workload",
+            "transfer",
         )
         if fault != "missing_credential" or mode == ConfigProtectionMode.ENCRYPTED
     ],
@@ -100,8 +101,8 @@ def test_draft_save_refuses_stale_or_unavailable_authority(
         with pytest.raises(OperationError, match=Issue.REMOTE_SETUP):
             remotes.save_setup()
         return
-    elif fault == "workload":
-        monkeypatch.setattr(service, "workloads", lambda: True)
+    elif fault == "transfer":
+        TransferService(service).launching = True
     with pytest.raises(OperationError) as error:
         remotes.save_setup()
     expected = {
@@ -110,7 +111,7 @@ def test_draft_save_refuses_stale_or_unavailable_authority(
         "candidate": Issue.CONFIG_CONFLICT,
         "external_write": Issue.CONFIG_CONFLICT,
         "missing_credential": Issue.CONFIG_LOCKED,
-        "workload": Issue.MOUNT_BUSY,
+        "transfer": Issue.REMOTE_CREATE_TRANSFER,
     }
     assert error.value.issue == expected[fault]
     assert path.read_bytes() == before and remotes.setup is None

@@ -5,15 +5,18 @@ import queue
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 import pytest
 from remote_workflow_servers import oauth_endpoint
 from test_crypt_remotes_integration import ready, selected
 
+from btclone.application.mounts import MountService
 from btclone.application.remote_oauth import reauthorize, request_cancel
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import MountProfile
 
 
 def browser_question(remotes, result):
@@ -27,7 +30,7 @@ def browser_question(remotes, result):
     pytest.fail("No browser question from the selected rclone")
 
 
-def begin(remotes, endpoint):
+def begin(remotes, endpoint, *, defer_save=False):
     result = remotes.begin(
         "account",
         "dropbox",
@@ -37,6 +40,7 @@ def begin(remotes, endpoint):
             "auth_url": endpoint + "/authorize",
             "token_url": endpoint + "/token",
         },
+        defer_save=defer_save,
     )
     return browser_question(remotes, result)
 
@@ -64,6 +68,63 @@ def wait_url(remotes, future):
                 pytest.fail("Authorization finished without a URL")
     remotes.auth_cancel.set()
     pytest.fail("Authorization URL was not published")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, source):
+    service, remotes, root = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    disk = selected(remotes, "disk")
+    mounts = MountService(service)
+    live = Path(service.verified_active().path)
+    before = live.read_bytes()
+    definitions = service.definitions(service.verified_active())
+    try:
+        for index in range(2):
+            backend = root / f"backend-{index}"
+            backend.mkdir()
+            (backend / "fixture.txt").write_text(backend.name, encoding="utf-8")
+            profile = MountProfile(
+                str(uuid4()), disk.config_id, disk.remote_id, backend.name, str(backend)
+            )
+            mounts.save(profile)
+            assert mounts.start(profile.profile_id).ready
+        processes = dict(mounts.processes)
+
+        with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
+            remotes.begin("disk", "local", {}, disk, defer_save=True)
+        with oauth_endpoint() as (endpoint, exchanges):
+            question = begin(remotes, endpoint, defer_save=True)
+            assert complete(remotes, question).ready_to_save
+            assert live.read_bytes() == before
+            assert service.repository.pending() is None
+            assert len(exchanges) == 1
+            result = remotes.save_setup()
+
+        assert any(row.name == "account" for row in result.remotes)
+        assert result.config_view.binding.observation.protection == mode
+        updated = service.definitions(service.verified_active())
+        assert json.loads(updated.pop("account")["token"])["access_token"] == (
+            "fixture-access-token"
+        )
+        assert updated == definitions
+        assert service.repository.pending() is None
+        assert any(
+            Path(backup.path).read_bytes() == before
+            for backup in service.repository.backups()
+        )
+        for profile in mounts.profiles():
+            process = mounts.processes[profile.profile_id]
+            assert process is processes[profile.profile_id] and process.alive()
+            assert (Path(process.target + "\\") / "fixture.txt").read_text(
+                encoding="utf-8"
+            ) == profile.name
+    finally:
+        remotes.abort()
+        for identity in tuple(mounts.processes):
+            mounts.stop(identity, force=True)
 
 
 @pytest.mark.integration

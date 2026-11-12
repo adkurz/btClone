@@ -94,6 +94,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.REMOTE_INPUT: _(
             "A remote name or option is invalid. Review required values, secure transport, choices and ports. No unsafe fallback was used."
         ),
+        Issue.REMOTE_CREATE_TRANSFER: _(
+            "A transfer is active. Wait for it to finish before adding a remote."
+        ),
         Issue.REMOTE_METADATA: _(
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
         ),

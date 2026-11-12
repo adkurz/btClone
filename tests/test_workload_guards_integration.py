@@ -43,6 +43,9 @@ def test_source_changes_and_referenced_remote_deletion_are_guarded(
             config.accept(binding)
         with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
             ConfigTransactions(config).change_protection(binding.observation.protection)
+        with pytest.raises(OperationError, match=Issue.REMOTE_CREATE_TRANSFER):
+            remotes.begin("new-remote", "local", {}, defer_save=True)
+        assert remotes.setup is None
         with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
             mounts.start(str(uuid4()))
         assert Path(binding.path).read_bytes() == before

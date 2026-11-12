@@ -28,6 +28,11 @@ caches. Run native GUI tests and package probes sequentially on an unlocked,
 otherwise unused Windows desktop. OAuth tests share callback port 53682 and
 remain serial. See [runner isolation and evidence](TEST_PERFORMANCE.md).
 
+`test_create_oauth_remote_with_active_mounts` runs browser authorization against
+a loopback fixture while two WinFsp drives are mounted. It checks explicit Save,
+the same-mode backup, and continued access to both drives in all configuration
+source and protection modes.
+
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths
 without changing persistent Windows environment settings. Retain missing/invalid

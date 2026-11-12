@@ -42,11 +42,11 @@ def test_publication_checks_committed_binding(tmp_path, has_binding):
     # adapters; source/protection CRUD integration tests cover those boundaries.
     service = SimpleNamespace(
         service=SimpleNamespace(
-            require_quiescent=lambda: None,
+            require_remote_write_idle=lambda *, creating: None,
             verified_active=lambda: binding,
         ),
         transactions=SimpleNamespace(
-            backup=lambda selected: None,
+            backup_revision=lambda selected: None,
             commit=SimpleNamespace(commit=lambda *args, **kwargs: view),
         ),
     )

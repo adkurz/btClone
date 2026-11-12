@@ -18,6 +18,7 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_repository
 from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_repository import ConfigRepository
 
 
@@ -48,7 +49,10 @@ def test_capacity_blocks_publication_and_keeps_real_source_reconcilable(
     # the live-file commit. Force real SQLITE_FULL at that exact boundary.
     identities = tuple((str(uuid4()), str(i) + "x" * 115, "local") for i in range(4096))
     monkeypatch.setattr(config_repository, "MAX_DATABASE_BYTES", limit)
-    with pytest.raises(OperationError, match=Issue.STATE_STORAGE) as failure:
+    with (
+        config_lease(binding.config_id),
+        pytest.raises(OperationError, match=Issue.STATE_STORAGE) as failure,
+    ):
         remotes.publish(pending, candidate, definitions, identities)
     assert isinstance(failure.value.__cause__, sqlite3.Error)
     assert failure.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_FULL
