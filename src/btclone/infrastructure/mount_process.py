@@ -28,6 +28,7 @@ from btclone.infrastructure.config_environment import (
     operation_environment,
 )
 from btclone.infrastructure.config_files import digest, write_private
+from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.mount_targets import MountVolume, ready
 from btclone.infrastructure.owned_files import dispose_leaf
@@ -211,6 +212,7 @@ class MountProcess:
         return self.alive() and ready(self.target, self.volume)
 
     def call(self, route: str, values: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Read the full config with the same byte budget as a fresh controller."""
         if (
             route
             not in {
@@ -230,6 +232,7 @@ class MountProcess:
             or self.client is None
         ):
             raise OperationError(Issue.RC)
+        response_limit = CONFIG_SIZE_LIMIT if route == "config/dump" else 1024 * 1024
         try:
             self.rc_verified = False
             self.client.cookies.clear()
@@ -240,7 +243,7 @@ class MountProcess:
                 deadline = time.monotonic() + 5
                 for chunk in response.iter_bytes():
                     if (
-                        len(data) + len(chunk) > 1024 * 1024
+                        len(data) + len(chunk) > response_limit
                         or time.monotonic() > deadline
                     ):
                         raise OperationError(Issue.OUTPUT_LIMIT)

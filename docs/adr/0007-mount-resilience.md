@@ -4,7 +4,9 @@ User-directed refresh revision (2026-10-20): before reporting a live configurati
 conflict, attempt a bounded read-only reconciliation. A fresh rclone controller
 validates the same approved source; the owned mount's authenticated `config/dump`
 must return the same complete configuration, including unrelated fields that a
-later token save must preserve. Matching rclone reads and
+later token save must preserve. Both config readbacks use the shared 256 MiB
+configuration response bound. Mount status and VFS responses retain the
+1 MiB bound. Matching rclone reads and
 unchanged mounted settings permit token renewal without remounting. Unknown or
 unsafe changes remain actionable. The previous UI-only correction below is
 historical; its instructions now describe failures that remain after this attempt.

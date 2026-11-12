@@ -17,6 +17,7 @@ from btclone.domain.models import Issue
 from btclone.domain.mounts import MountState
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_activity import MountActivity
 from btclone.infrastructure.operation_activity import OperationActivity
@@ -130,6 +131,54 @@ def test_real_token_refresh_preserves_mount_writes_and_authority(
             service.stop(profile.profile_id, force=True)
         for handler in logger.handlers:
             handler.close()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_large_unrelated_config_edit_preserves_live_mount_recovery(
+    configs, monkeypatch, mode, source
+):
+    config, service, profile, _ = fixture(configs, monkeypatch, mode, source)
+    identity = profile.profile_id
+    service.supervisor.enable(identity)
+    try:
+        initial = service.supervisor.retry(identity, recover=False)
+        assert initial.ready and initial.automatic
+        binding = config.repository.active()
+        # Write independently of the manager through rclone, preserving the
+        # source's protection. The JSON dump exceeds the small VFS response cap.
+        with ConfigController(
+            config.context(binding),
+            config.repository.directory / "config-runtime",
+            config.cancel,
+        ).running() as controller:
+            controller.call(
+                "config/create",
+                {
+                    "name": "unrelated-large",
+                    "type": "local",
+                    "parameters": {"description": "x" * (1024 * 1024)},
+                    "opt": {"nonInteractive": True, "noOutput": True},
+                },
+            )
+        path = Path(binding.path)
+        updated = observe(path)
+        assert updated != binding.observation and updated.protection == mode
+        assert config.repository.active() == binding
+
+        observed = service.supervisor.inspect(identity)
+        assert observed.state == MountState.MOUNTED and observed.issue == Issue.NONE
+        assert observed.pid == initial.pid and observed.ready and observed.automatic
+        view = service.take_configuration_view()
+        assert view is not None and view.state == ConfigState.READY
+        assert view.binding == replace(binding, observation=updated)
+        assert service.supervisor.authorized[identity].binding == view.binding
+        assert observe(path) == updated
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
 
 
 @pytest.mark.integration

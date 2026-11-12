@@ -133,6 +133,26 @@ def test_rc_success_drops_cookies_and_owns_cleanup(workspace):
         item.call("core/version")
 
 
+def test_mount_config_dump_enforces_the_configuration_response_limit(
+    workspace, monkeypatch
+):
+    item = process(workspace)
+    content = b'{"local":{"type":"local"}}'
+    monkeypatch.setattr(
+        "btclone.infrastructure.mount_process.CONFIG_SIZE_LIMIT", len(content)
+    )
+
+    def respond(request):
+        return httpx.Response(200, content=content)
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as item.client:
+        assert item.call("config/dump") == {"local": {"type": "local"}}
+        content += b" "
+        with pytest.raises(OperationError, match=Issue.OUTPUT_LIMIT):
+            item.call("config/dump")
+        assert not item.rc_verified
+
+
 @pytest.mark.parametrize("job_failure", [True, False])
 def test_launch_owns_before_resume_and_retains_live_on_dispose(
     workspace, monkeypatch, job_failure
