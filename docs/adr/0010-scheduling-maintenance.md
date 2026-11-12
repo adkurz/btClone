@@ -69,6 +69,8 @@ abandoned progress and declined/failed start checks release their own authority.
 Before idle dispatch, expire stale manual authority. An unexpired manual review
 continues to defer scheduling; an occurrence-owned automatic preview is guarded
 by the current claim and keeps its original expiry and intervention policy.
+Scheduled previews also run alongside mounts. A review-only schedule records
+the preview for review and keeps the usual confirmation for a later manual start.
 
 No expiring lease replays uncertain work. Startup marks unfinished intent
 Interrupted and pauses its schedule. Failures, source/profile changes

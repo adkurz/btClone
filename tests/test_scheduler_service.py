@@ -191,7 +191,7 @@ def test_success_event_is_retained_before_dispatch_guards(
     assert scheduler.store.schedules()[0].event_run == ""
 
 
-@pytest.mark.parametrize("fault", ["source", "profile", "mount", "unexpected"])
+@pytest.mark.parametrize("fault", ["source", "profile", "unexpected"])
 def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
     if fault == "source":
         scheduler.transfers.configurations.verified_active.return_value.path = (
@@ -201,8 +201,6 @@ def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
         scheduler.transfers.profile.return_value = replace(
             schedule.profile, name="other"
         )
-    elif fault == "mount":
-        scheduler.transfers.running_mounts.return_value = True
     else:
         scheduler.transfers.preview.side_effect = RuntimeError("private details")
     with pytest.raises((OperationError, RuntimeError)):
@@ -212,6 +210,15 @@ def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
     assert scheduler.store.history()[0].state == OccurrenceState.FAILED
     assert "private details" not in repr(scheduler.store.history())
     assert scheduler.tick(NOW + timedelta(days=2)) is None
+
+
+def test_scheduled_preview_remains_available_with_running_mounts(scheduler):
+    scheduler.transfers.running_mounts.return_value = True
+    preview = scheduler.tick(NOW + timedelta(days=1))
+    assert preview is not None
+    scheduler.advance(replace(preview, state=TransferState.REVIEW))
+    assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
+    scheduler.transfers.execute.assert_not_called()
 
 
 def test_unexpected_child_retains_ownership_and_suspends(scheduler, schedule):

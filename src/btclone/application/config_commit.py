@@ -54,7 +54,8 @@ class ConfigCommit:
         password: str | None,
         action: str,
     ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
-        self.service.require_quiescent()
+        if action != "export":
+            self.service.require_quiescent()
         validate_components(destination)
         if action in {"create", "import", "export"} and destination.exists():
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -79,6 +80,8 @@ class ConfigCommit:
         operation = str(uuid4())
         path = stage_root / operation / "candidate.conf"
         data = read(Path(source.path))
+        if action == "export" and digest(data) != source.observation.sha256:
+            raise OperationError(Issue.CONFIG_CONFLICT)
         config_id = (
             source.config_id
             if action in {"replace", "restore", "restore_missing", "export"}

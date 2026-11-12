@@ -420,9 +420,12 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_controller.context()
         assert menus[0] == menus[1]
         remote_menu = frame.GetMenuBar().GetMenu(1)
+        trust = remote_menu.FindItemById(frame.actions["remote_trust"])
+        assert trust is not None and not trust.IsEnabled()
         assert menus[0] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
+            if item.GetId() != trust.GetId()
         )
         refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
@@ -524,9 +527,11 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         for action in ("remote_details", "remote_test", "remote_refresh"):
             assert remote_controller.allowed(action)
         remote_controller.context()
+        assert not trust.IsEnabled()
         assert menus[-1] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
+            if item.GetId() != trust.GetId()
         )
         owner.busy = True
         remote_controller.enable()

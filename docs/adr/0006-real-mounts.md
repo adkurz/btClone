@@ -192,18 +192,17 @@ cleanup the worker removes the run, recovery policy, profile and its cache
 inventory in a single transaction. The operation uses local metadata and
 leaves the Windows target and cloud data untouched.
 
-Creating a remote and removing an unused remote can proceed with independent
-mounts active. Both use a private candidate. Removal checks the dependency
-chains captured at launch as well as current references. Publication checks the
+Remote changes can proceed with independent mounts active. Additive changes
+leave existing definitions intact. Changes to existing definitions check the
+dependency chains captured at launch. Publication checks the
 live revision, takes a same-mode backup and compares the file
 under a write handle before changing it. Observed concurrent updates abort the
 write. Rclone may refresh tokens in the original configuration and its saves do
 not share the manager's lock. The comparison cannot coordinate every interleaving
-with a writer that has already loaded an older revision. Source changes,
-protection changes, remote editing, renaming and duplication require workload
-quiescence. Read-only operations
-and additional independent mounts remain available. Coordinate independent
-writers during mutation.
+with a writer that has already loaded an older revision. Switching, rewriting or
+changing the protection of the active configuration requires workload quiescence.
+Backups, exports to new files and removal of verified unused work files can
+proceed while mounts run. Coordinate independent writers during mutation.
 
 API/source checks matched the selected external rclone 1.75.2 and were compared
 with 1.75.1: [VFS RC](https://github.com/rclone/rclone/blob/v1.75.2/vfs/rc.go),

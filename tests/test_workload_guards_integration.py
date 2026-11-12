@@ -45,6 +45,8 @@ def test_source_changes_and_referenced_remote_deletion_are_guarded(
             ConfigTransactions(config).change_protection(binding.observation.protection)
         with pytest.raises(OperationError, match=Issue.REMOTE_CREATE_TRANSFER):
             remotes.begin("new-remote", "local", {}, defer_save=True)
+        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_TRANSFER):
+            remotes.begin("guarded", "alias", {"remote": str(src)}, remote)
         with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_TRANSFER):
             remotes.basic("delete", remote)
         assert remotes.setup is None

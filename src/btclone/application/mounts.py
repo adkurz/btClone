@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Generator
+from collections.abc import Collection, Generator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -92,13 +92,13 @@ class MountService:
             for p in self.store.profiles()
         )
 
-    def blocks_remote_removal(self, config: str, name: str) -> bool:
+    def uses_any_remote(self, config: str, names: Collection[str]) -> bool:
         """Check launch dependencies, which can differ from the current file."""
         for process in self.processes.values():
             if process.profile.config_id != config:
                 continue
             live = process.live_configuration
-            if live is None or name in live.names:
+            if live is None or any(name in names for name in live.names):
                 return True
         return False
 

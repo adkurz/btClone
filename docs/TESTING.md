@@ -41,6 +41,13 @@ native menu with its base drive still mounted across all source and protection
 modes. It verifies the retained backup, exact remaining definitions and continued
 access to the same mounted drive. `test_remote_removal_protects_mount_launch_chain_after_external_edit`
 protects a dependency that a running mount still uses after an external retarget.
+`test_independent_remote_changes_and_config_copies_with_live_mount` covers
+duplication, edits, graph renames, backup management and exports with a live
+mount in every source/protection pair. It also checks that a mount started
+during review blocks publishing changes to its dependency chain.
+`test_scheduled_review_runs_with_independent_mount` verifies that a scheduled
+preview reaches manual review while the mount is active and leaves the
+destination untouched.
 
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths

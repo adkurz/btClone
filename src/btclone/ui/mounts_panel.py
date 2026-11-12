@@ -143,7 +143,7 @@ def detail_text(
 def help_text(_: Callable[[str], str]) -> str:
     """Explain the implemented keyboard and cooperative stop contract."""
     return _(
-        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Close applications and files before unmounting; pending, failed, open or unknown cache state blocks normal stop. Rclone or Windows may still use cache files after an application closes a file. Status updates automatically after these handles close; upload counters remain visible. Force stop preserves caches and requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Configuration changes require stopped mounts. Exit asks before stopping active mounts."
+        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Close applications and files before unmounting; pending, failed, open or unknown cache state blocks normal stop. Rclone or Windows may still use cache files after an application closes a file. Status updates automatically after these handles close; upload counters remain visible. Force stop preserves caches and requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Switching the active configuration or changing its protection requires stopped mounts. Exit asks before stopping active mounts."
     )
 
 

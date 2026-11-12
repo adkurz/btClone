@@ -94,7 +94,7 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             assert mounts.start(profile.profile_id).ready
         processes = dict(mounts.processes)
 
-        with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
+        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
             remotes.begin("disk", "local", {}, disk, defer_save=True)
         with oauth_endpoint() as (endpoint, exchanges):
             question = begin(remotes, endpoint, defer_save=True)
@@ -121,6 +121,24 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             Path(backup.path).read_bytes() == latest
             for backup in service.repository.backups()
         )
+        with oauth_endpoint() as (endpoint, exchanges):
+            account = selected(remotes, "account")
+            question = browser_question(
+                remotes,
+                reauthorize(
+                    remotes,
+                    account,
+                    {
+                        "auth_url": endpoint + "/authorize",
+                        "token_url": endpoint + "/token",
+                    },
+                    defer_save=True,
+                ),
+            )
+            assert complete(remotes, question).ready_to_save
+            remotes.save_setup()
+            assert len(exchanges) == 1
+            assert selected(remotes, "account").remote_id == account.remote_id
         for profile in mounts.profiles():
             process = mounts.processes[profile.profile_id]
             assert process is processes[profile.profile_id] and process.alive()

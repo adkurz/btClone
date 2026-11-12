@@ -244,6 +244,9 @@ def test_backup_rotation_failures_and_protected_sources(
 
         bound_backup = replace(binding, path=str(path), observation=observe(path))
         service.repository.save(bound_backup, binding)
+        service.workloads = lambda: True
+        with pytest.raises(OperationError, match=Issue.BACKUP_IN_USE):
+            transactions.delete_backup(backup)
     if fault == "missing":
         new = transactions.backup(binding)
         assert service.repository.backups() == (new,)

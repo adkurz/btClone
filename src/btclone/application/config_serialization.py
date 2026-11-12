@@ -16,7 +16,6 @@ def serialized[T, **P](
 ) -> Callable[Concatenate[ConfigTransactions, P], T]:
     @wraps(operation)
     def wrapped(self: ConfigTransactions, /, *args: P.args, **kwargs: P.kwargs) -> T:
-        self.service.require_quiescent()
         active = self.repository.active()
         identity = (
             active.config_id
@@ -25,5 +24,19 @@ def serialized[T, **P](
         )
         with config_lease(identity):
             return operation(self, *args, **kwargs)
+
+    return wrapped
+
+
+def quiescent[T, **P](
+    operation: Callable[Concatenate[ConfigTransactions, P], T],
+) -> Callable[Concatenate[ConfigTransactions, P], T]:
+    """Serialize operations that replace or switch the active configuration."""
+
+    @serialized
+    @wraps(operation)
+    def wrapped(self: ConfigTransactions, /, *args: P.args, **kwargs: P.kwargs) -> T:
+        self.service.require_quiescent()
+        return operation(self, *args, **kwargs)
 
     return wrapped

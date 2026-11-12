@@ -20,7 +20,8 @@ HISTORY_LIMIT = 1000
 HISTORY_BYTES = 8 * 1024 * 1024
 
 
-def _protected(connection: sqlite3.Connection) -> set[Path]:
+def protected_paths(connection: sqlite3.Connection) -> set[Path]:
+    """Collect configuration sources, resolved targets and recovery paths."""
     paths: set[Path] = set()
     for (value,) in connection.execute(
         "SELECT value FROM active UNION ALL SELECT value FROM identities"
@@ -62,7 +63,7 @@ def prune_backups(
         return
     if connection.execute("SELECT 1 FROM pending").fetchone():
         raise OperationError(Issue.CONFIG_RECOVERY)
-    protected = _protected(connection)
+    protected = protected_paths(connection)
     if preserve is not None:
         protected.add(preserve)
     for identity, value in rows[:-1]:
@@ -99,7 +100,7 @@ def prune_history(
     size = sum(len(value.encode("utf-8")) for _, value in rows) + len(
         incoming.encode("utf-8")
     )
-    protected = _protected(connection) | {Path(json.loads(incoming)["candidate"])}
+    protected = protected_paths(connection) | {Path(json.loads(incoming)["candidate"])}
     for identity, value in rows:
         if count <= HISTORY_LIMIT and size <= HISTORY_BYTES:
             break

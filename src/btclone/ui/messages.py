@@ -97,6 +97,12 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.REMOTE_CREATE_TRANSFER: _(
             "A transfer is active. Wait for it to finish before adding a remote."
         ),
+        Issue.REMOTE_CHANGE_TRANSFER: _(
+            "A transfer is active. Wait for it to finish before changing remote settings."
+        ),
+        Issue.REMOTE_CHANGE_MOUNT: _(
+            "A running mount uses a remote that would change, or btClone could not verify which remotes it uses. Stop the affected mount before applying this change."
+        ),
         Issue.REMOTE_DELETE_TRANSFER: _(
             "A transfer is active. Wait for it to finish before removing the remote."
         ),
@@ -226,6 +232,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         ),
         Issue.CLEANUP: _(
             "Temporary operation files could not be cleaned safely. They were retained. Close other programs using them and review the operation details; do not delete unrelated files."
+        ),
+        Issue.BACKUP_IN_USE: _(
+            "This backup is referenced by a configuration source or a pending transaction. Choose a different backup to delete."
         ),
         Issue.WORK_FILES_FULL: _(
             "An earlier operation reached the former limit for configuration work files."

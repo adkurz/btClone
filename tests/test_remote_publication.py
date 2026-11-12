@@ -42,7 +42,7 @@ def test_publication_checks_committed_binding(tmp_path, has_binding):
     # adapters; source/protection CRUD integration tests cover those boundaries.
     service = SimpleNamespace(
         service=SimpleNamespace(
-            require_remote_write_idle=lambda *, creating: None,
+            guards=SimpleNamespace(require_remote_write=lambda config, affected: None),
             verified_active=lambda: binding,
         ),
         transactions=SimpleNamespace(
@@ -52,10 +52,10 @@ def test_publication_checks_committed_binding(tmp_path, has_binding):
     )
     publish = RemoteService.publish.__wrapped__
     if has_binding:
-        result = publish(service, pending, binding, {}, ())
+        result = publish(service, pending, binding, {}, (), affected=())
         assert result.config_view is view
         assert result.remotes == ()
     else:
         with pytest.raises(OperationError) as failure:
-            publish(service, pending, binding, {}, ())
+            publish(service, pending, binding, {}, (), affected=())
         assert failure.value.issue == Issue.CONFIG_RECOVERY

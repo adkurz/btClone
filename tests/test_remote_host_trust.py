@@ -136,10 +136,10 @@ def test_trust_refuses_stale_approval_or_unsafe_publication(
                 )
         elif fault == "busy":
 
-            def busy():
-                raise OperationError(Issue.MOUNT_BUSY)
+            def busy(config, affected):
+                raise OperationError(Issue.REMOTE_CHANGE_MOUNT)
 
-            monkeypatch.setattr(service, "require_quiescent", busy)
+            monkeypatch.setattr(service.guards, "require_remote_write", busy)
         else:
             service.secrets.delete(service.repository.active().credential)
         path = Path(service.repository.active().path)

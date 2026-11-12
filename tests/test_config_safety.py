@@ -222,7 +222,7 @@ def test_retained_backup_generation_cannot_be_retired_before_last_backup(configs
     transactions.retire_reference(reference)
     assert reference not in service.repository.references()
     with pytest.raises(OperationError) as failure:
-        service.repository.forget_backup(first)
+        service.repository.delete_backup(first)
     assert failure.value.issue == Issue.CONFIG_CONFLICT
 
 

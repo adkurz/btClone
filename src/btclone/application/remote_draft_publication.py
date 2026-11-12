@@ -27,7 +27,8 @@ def publish_setup(
     """Reuse an unchanged source or apply only the reviewed entry to fresh bytes."""
     original = setup.launch.binding
     creating = setup.name not in setup.before
-    service.service.require_remote_write_idle(creating=creating)
+    affected = () if creating else (setup.name,)
+    service.service.guards.require_remote_write(original.config_id, affected)
     service.service.require_idle()
     stored = service.repository.active()
     if (
@@ -46,7 +47,7 @@ def publish_setup(
             approved,
             setup.identities,
             cancellable=True,
-            creating=creating,
+            affected=affected,
         )
     with source_snapshot(service.service, stored, fresh_revision=True) as source:
         if source.context.binding != binding:
@@ -72,7 +73,7 @@ def publish_setup(
                 approved,
                 identities,
                 cancellable=True,
-                creating=creating,
+                affected=affected,
             )
         pending, _ = service.transactions.commit.prepare_remote(source)
         try:
@@ -92,7 +93,7 @@ def publish_setup(
                 expected,
                 identities,
                 cancellable=True,
-                creating=creating,
+                affected=affected,
             )
         except Exception:
             service.transactions.commit.discard_remote(pending)

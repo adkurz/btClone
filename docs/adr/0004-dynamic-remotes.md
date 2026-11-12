@@ -143,10 +143,11 @@ Schema 2 adds only nonsecret config-scoped identities in a transaction over
 schema 1, after a private, verified SQLite recovery backup with a deadline and
 explicit retention bound. Failed backups are preserved and prevent migration.
 At Save, recheck the binding and revision and retain a same-mode backup. New
-remote creation can proceed with active mounts. Removal can proceed when the
-current graph, saved profiles and owned mounts' launch dependencies permit it.
-Both operations check for active transfers before preparation and publication.
-Editing, renaming and duplicating require workload quiescence.
+remote creation and duplication can proceed with active mounts. Edits,
+reauthorization and renames check affected names against owned mounts' launch
+dependencies. Removal also checks incoming references and saved profiles. Check
+for active transfers before preparation and publication, and recheck the mount
+scope before provider continuation steps and publication.
 For reviewed assistant drafts, a changed revision triggers a fresh read of the
 approved file. Preserve changes outside the selected definition and the settings
 of the remotes it depends on. For creation, the selected name must still be
@@ -161,6 +162,8 @@ The first durable journal entry records live-write intent and
 the intended identity set together. Final
 binding, UUIDs and journal retirement commit in the same SQLite transaction.
 Exact-byte reconciliation uses that path too, including crashes after file writes.
+Reconciliation of a same-binding remote transaction can complete while mounts
+run. It checks the current bytes again before adopting metadata.
 Publication requires a bound configuration in the returned commit view. A missing
 binding raises the typed recovery error in normal and optimized Python execution;
 this invariant must not depend on an `assert` removed by `python -O`.

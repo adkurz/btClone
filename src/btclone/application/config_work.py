@@ -181,7 +181,6 @@ class ConfigurationWorkFiles:
         if not selected.removable and not (allow_unverified and selected.can_remove):
             raise OperationError(Issue.CLEANUP)
         with config_lease(lease_id(self.root)):
-            self.service.require_quiescent()
             protected, history = work_references(self.repository)
             if not selected.receipt:
                 remove_legacy(self.root, selected, protected, history)

@@ -59,13 +59,6 @@ class ConfigBindingService:
         if self.workloads():
             raise OperationError(Issue.MOUNT_BUSY)
 
-    def require_remote_write_idle(self, *, creating: bool) -> None:
-        """An additive write may share the configuration with existing mounts."""
-        if not creating:
-            self.require_quiescent()
-        elif self.guards.transfers_active():
-            raise OperationError(Issue.REMOTE_CREATE_TRANSFER)
-
     def protection_capable(self) -> bool:
         """Verify the selected binary's commands before offering conversion."""
         selected = self.executable

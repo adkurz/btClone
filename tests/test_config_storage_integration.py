@@ -53,7 +53,7 @@ def test_capacity_blocks_publication_and_keeps_real_source_reconcilable(
         config_lease(binding.config_id),
         pytest.raises(OperationError, match=Issue.STATE_STORAGE) as failure,
     ):
-        remotes.publish(pending, candidate, definitions, identities)
+        remotes.publish(pending, candidate, definitions, identities, affected=())
     assert isinstance(failure.value.__cause__, sqlite3.Error)
     assert failure.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_FULL
     reopened = ConfigRepository(service.repository.directory)

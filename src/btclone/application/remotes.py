@@ -2,6 +2,7 @@
 
 import queue
 import threading
+from collections.abc import Collection
 from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
@@ -224,7 +225,9 @@ class RemoteService:
                     self.registry(binding),
                     root=name,
                 ).lineage(name)
-            self.service.require_remote_write_idle(creating=remote is None)
+            self.service.guards.require_remote_write(
+                binding.config_id, {name} if remote else ()
+            )
             pending, before = self.transactions.commit.prepare_remote(source)
             identities = tuple((r.remote_id, r.name, r.backend) for r in remotes)
             if not remote:
@@ -270,6 +273,10 @@ class RemoteService:
         try:
             if question != setup.question:
                 raise OperationError(Issue.REMOTE_SETUP)
+            affected = (setup.name,) if setup.name in setup.before else ()
+            self.service.guards.require_remote_write(
+                setup.launch.binding.config_id, affected
+            )
             question.option.validate(value)
             if not question.option.name.startswith("config_"):
                 setup.changed_by_backend.add(question.option.name)
@@ -387,7 +394,7 @@ class RemoteService:
         identities: tuple[tuple[str, str, str], ...],
         *,
         cancellable: bool = False,
-        creating: bool = False,
+        affected: Collection[str],
         removing: Remote | None = None,
     ) -> RemoteResult:
         if (
@@ -409,7 +416,7 @@ class RemoteService:
             remote_updates=identities,
         )
         if removing is None:
-            self.service.require_remote_write_idle(creating=creating)
+            self.service.guards.require_remote_write(pending.after.config_id, affected)
         else:
             self.service.guards.require_remote_removal(removing)
         binding = self.service.verified_active()

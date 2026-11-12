@@ -299,8 +299,6 @@ class Scheduler:
             raise OperationError(Issue.CONFIG_CONFLICT)
         if self.transfers.profile(schedule.schedule_id) != schedule.profile:
             raise OperationError(Issue.TRANSFER_REVIEW)
-        if not schedule.automatic_run and self.transfers.running_mounts():
-            raise OperationError(Issue.TRANSFER_MOUNTS)
         if schedule.automatic_run:
             revision = self.authority.check(schedule, binding)
             if revision != schedule.approval_revision:

@@ -97,6 +97,7 @@ class Issue(StrEnum):
     INSTALLER = "installer"
     OUTCOME_UNKNOWN = "outcome_unknown"
     CLEANUP = "cleanup"
+    BACKUP_IN_USE = "backup_in_use"
     WORK_FILES_FULL = "work_files_full"  # Historical Activity records.
     CONFIG_MISSING = "config_missing"
     CONFIG_INVALID = "config_invalid"
@@ -110,6 +111,8 @@ class Issue(StrEnum):
     CONFIG_CONTEXT = "config_context"
     REMOTE_INPUT = "remote_input"
     REMOTE_CREATE_TRANSFER = "remote_create_transfer"
+    REMOTE_CHANGE_TRANSFER = "remote_change_transfer"
+    REMOTE_CHANGE_MOUNT = "remote_change_mount"
     REMOTE_DELETE_TRANSFER = "remote_delete_transfer"
     REMOTE_DELETE_MOUNT = "remote_delete_mount"
     REMOTE_DELETE_PROFILE = "remote_delete_profile"

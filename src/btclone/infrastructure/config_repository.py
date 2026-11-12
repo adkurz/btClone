@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from btclone.domain.configuration import (
     ConfigBackup,
@@ -21,7 +21,12 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
-from btclone.infrastructure.config_retention import prune_backups, prune_history
+from btclone.infrastructure.config_retention import (
+    protected_paths,
+    prune_backups,
+    prune_history,
+)
+from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -322,8 +327,24 @@ class ConfigRepository:
                 "DELETE FROM credentials WHERE service=?", (reference.service,)
             )
 
-    def forget_backup(self, backup: ConfigBackup) -> None:
+    def delete_backup(self, backup: ConfigBackup) -> None:
+        """Remove a verified backup while excluding configuration adoption."""
+        path = Path(backup.path)
+        try:
+            expected = (
+                self.directory
+                / "config-backups"
+                / str(UUID(backup.binding.config_id))
+                / f"{UUID(backup.backup_id)}.conf"
+            )
+        except ValueError as exc:
+            raise OperationError(Issue.CONFIG_INVALID) from exc
+        if path != expected:
+            raise OperationError(Issue.CONFIG_INVALID)
         with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if path in protected_paths(connection):
+                raise OperationError(Issue.BACKUP_IN_USE)
             if (
                 connection.execute(
                     "DELETE FROM backups WHERE id=? AND value=?",
@@ -332,6 +353,7 @@ class ConfigRepository:
                 != 1
             ):
                 raise OperationError(Issue.CONFIG_CONFLICT)
+            dispose_leaf(path, expected_sha256=backup.sha256)
 
     def rebind_backup(
         self, backup: ConfigBackup, reference: CredentialReference

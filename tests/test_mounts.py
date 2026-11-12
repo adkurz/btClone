@@ -11,6 +11,7 @@ import win32file
 from remote_workflow_servers import writable_webdav
 from test_crypt_remotes_integration import external_remote_change, ready, selected
 
+from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
@@ -297,6 +298,102 @@ def test_independent_mounts_pending_stop_and_force_recovery(
     finally:
         for identity in tuple(mounts.processes):
             mounts.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_independent_remote_changes_and_config_copies_with_live_mount(
+    configs, monkeypatch, mode, source
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    remotes.begin("mounted-wrapper", "alias", {"remote": "disk:"})
+    remotes.begin("unused", "local", {})
+    remotes.begin("unused-wrapper", "alias", {"remote": "unused:child"})
+    disk, wrapper = (selected(remotes, name) for name in ("disk", "mounted-wrapper"))
+    assert remotes.begin(
+        "disk", "local", {"nounc": "true"}, disk, defer_save=True
+    ).ready_to_save
+    backend = root / "backend"
+    backend.mkdir()
+    (backend / "payload.txt").write_bytes(b"independent actions")
+    profile = MountProfile(
+        str(uuid4()), wrapper.config_id, wrapper.remote_id, "Wrapper", str(backend)
+    )
+    mounts = MountService(config)
+    mounts.save(profile)
+    try:
+        assert mounts.start(profile.profile_id).ready
+        process = mounts.processes[profile.profile_id]
+        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
+            remotes.save_setup()
+        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
+            remotes.basic("rename", disk, "in-use")
+        assert remotes.setup is None and not config.repository.pending()
+
+        remotes.basic("duplicate", disk, "disk-copy")
+        unused = selected(remotes, "unused")
+        remotes.begin("unused", "local", {"nounc": "true"}, unused)
+        remotes.basic("rename", selected(remotes, "unused"), "renamed")
+        assert selected(remotes, "renamed").remote_id == unused.remote_id
+        binding = config.verified_active()
+        definitions = config.definitions(binding)
+        assert definitions["renamed"]["nounc"] == "true"
+        assert definitions["unused-wrapper"]["remote"] == "renamed:child"
+        assert definitions["mounted-wrapper"]["remote"] == "disk:"
+        assert definitions["disk"] == definitions["disk-copy"] == {"type": "local"}
+
+        tx = ConfigTransactions(config)
+        original = Path(binding.path).read_bytes()
+        with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
+            tx.change_protection(mode)
+        backup = tx.backup()
+        assert Path(backup.path).read_bytes() == original
+        export = tx.export(root / "export.conf", mode)
+        assert export.binding.observation.protection == mode
+        assert config.definitions(export.binding) == definitions
+        if mode == ConfigProtectionMode.ENCRYPTED:
+            backup = tx.register_backup_password(backup, "Disposable-config-unlock!")
+            with pytest.raises(OperationError, match=Issue.CONFIG_RECOVERY):
+                tx.retire_reference(binding.credential)
+            reference = backup.binding.credential
+            assert reference != binding.credential
+        tx.delete_backup(backup)
+        assert not Path(backup.path).exists()
+        if mode == ConfigProtectionMode.ENCRYPTED:
+            tx.retire_reference(reference)
+        assert config.verified_active() == binding
+        assert Path(binding.path).read_bytes() == original
+        assert not config.repository.pending()
+        if source == ConfigSourceMode.EXPLICIT_PATH:
+            save = config.repository.save
+
+            def fail_commit(binding, expected, *, clear_pending=False):
+                if clear_pending:
+                    raise OperationError(Issue.STATE_STORAGE)
+                return save(binding, expected, clear_pending=clear_pending)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(config.repository, "save", fail_commit)
+                with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+                    remotes.basic("rename", selected(remotes, "renamed"), "recovered")
+            assert config.repository.pending() is not None
+            tx.reconcile()
+            assert selected(remotes, "recovered").remote_id == unused.remote_id
+            assert not config.repository.pending()
+        assert mounts.processes[profile.profile_id] is process and process.alive()
+        assert (
+            Path(process.target + "\\") / "payload.txt"
+        ).read_bytes() == b"independent actions"
+        assert (
+            mounts.stop(profile.profile_id, writers_closed=True).state
+            == MountState.STOPPED
+        )
+    finally:
+        remotes.abort()
+        if mounts.active():
+            mounts.stop(profile.profile_id, force=True)
 
 
 @pytest.mark.integration

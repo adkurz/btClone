@@ -23,9 +23,7 @@ def basic(
 ) -> RemoteResult:
     active = service.service.verified_active()
     removing = remote if action == "delete" else None
-    if removing is None:
-        service.service.require_quiescent()
-    else:
+    if removing is not None:
         service.service.guards.require_remote_removal(removing)
     with (
         config_lease(active.config_id),
@@ -43,16 +41,21 @@ def basic(
         graph = RemoteGraph.build(
             definitions, registry, root=remote.name if action == "duplicate" else None
         )
+        affected = (
+            {remote.name, *graph.dependents(remote.name)}
+            if action == "rename"
+            else set()
+        )
+        if removing is None:
+            service.service.guards.require_remote_write(binding.config_id, affected)
         if action == "duplicate":
             graph.lineage(remote.name)
-        if action == "rename":
-            affected = {remote.name, *graph.dependents(remote.name)}
-            if any(
-                service.service.remote_recovering(r.config_id, r.remote_id)
-                for r in remotes
-                if r.name in affected
-            ):
-                raise OperationError(Issue.MOUNT_IDENTITY)
+        if affected and any(
+            service.service.remote_recovering(r.config_id, r.remote_id)
+            for r in remotes
+            if r.name in affected
+        ):
+            raise OperationError(Issue.MOUNT_IDENTITY)
         if action == "delete" and graph.dependents(remote.name):
             raise OperationError(Issue.REMOTE_DEPENDENCY)
         if action != "delete":
@@ -84,6 +87,7 @@ def basic(
                 replace(candidate, observation=observe(Path(pending.candidate))),
                 expected,
                 tuple(updates),
+                affected=affected,
                 removing=removing,
             )
         except Exception:

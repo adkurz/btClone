@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.config_commit import ConfigCommit
-from btclone.application.config_serialization import serialized
+from btclone.application.config_serialization import quiescent, serialized
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
@@ -86,7 +86,7 @@ class ConfigTransactions:
             raise
         return backup
 
-    @serialized
+    @quiescent
     def change_protection(
         self, mode: ConfigProtectionMode, password: str | None = None
     ) -> ConfigView:
@@ -97,7 +97,7 @@ class ConfigTransactions:
         )
         return self.commit.commit(pending, definitions)
 
-    @serialized
+    @quiescent
     def save(self) -> ConfigView:
         """Explicit rclone save from a fresh candidate, preserving every field."""
         binding = self.service.verified_active()
@@ -129,7 +129,7 @@ class ConfigTransactions:
         self.repository.update(pending)
         return self.commit.commit(pending, definitions)
 
-    @serialized
+    @quiescent
     def import_copy(
         self,
         source: ConfigBinding,
@@ -152,7 +152,7 @@ class ConfigTransactions:
         )
         return self.commit.commit(pending, definitions)
 
-    @serialized
+    @quiescent
     def create(
         self,
         destination: Path | None,
@@ -218,7 +218,7 @@ class ConfigTransactions:
         )
         return self.commit.commit(pending, definitions)
 
-    @serialized
+    @quiescent
     def restore(
         self,
         source: ConfigBinding,
@@ -285,8 +285,7 @@ class ConfigTransactions:
     def delete_backup(self, backup: ConfigBackup) -> None:
         self.service.require_idle()
         self.backup_source(backup)
-        dispose_leaf(Path(backup.path), expected_sha256=backup.sha256)
-        self.repository.forget_backup(backup)
+        self.repository.delete_backup(backup)
 
     @serialized
     def retire_reference(self, reference: CredentialReference) -> None:
@@ -326,6 +325,17 @@ class ConfigTransactions:
             # It is proven that this attempt did not enter live-write intent.
             self.repository.abandon()
             return self.service.reload()
+        # Remote transactions already checked mount dependencies before entering
+        # intent. Finish their metadata without changing the approved source.
+        scoped_remote_write = (
+            pending.action == "replace"
+            and pending.remote_updates is not None
+            and pending.before is not None
+            and replace(pending.after, observation=pending.before.observation)
+            == pending.before
+        )
+        if pending.action != "export" and not scoped_remote_write:
+            self.service.require_quiescent()
         path = Path(pending.after.path)
         try:
             current = observe(path)
@@ -342,6 +352,8 @@ class ConfigTransactions:
         if current.sha256 == pending.candidate_hash:
             binding = replace(pending.after, observation=current)
             definitions = self.service.definitions(binding)
+            if observe(path) != current:
+                raise OperationError(Issue.CONFIG_CONFLICT)
             if pending.action == "export":
                 self.repository.abandon()
                 return self.service.reload()
@@ -358,7 +370,7 @@ class ConfigTransactions:
             return self.service.reload()
         raise OperationError(Issue.CONFIG_RECOVERY)
 
-    @serialized
+    @quiescent
     def recover_backup(
         self,
         backup: ConfigBackup,

@@ -3,16 +3,19 @@
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from test_crypt_remotes_integration import ready
 from test_scheduling import NOW
 from test_transfers_integration import wait
 
+from btclone.application.mounts import MountService
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import MountProfile, MountState
 from btclone.domain.scheduling import (
     OccurrenceState,
     Schedule,
@@ -190,6 +193,44 @@ def test_without_automation_no_files_change(configs, monkeypatch, kind):
     assert (dst / "extra.txt").exists()
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
     assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode):
+    scheduler, service, schedule, _, dst, config = configured(
+        configs, monkeypatch, ConfigSourceMode.EXPLICIT_PATH, mode
+    )
+    scheduler.save(replace(schedule, automatic_run=False), NOW)
+    backend = dst.parent / "mount-content"
+    backend.mkdir()
+    result = service.remotes.begin("mounted", "local", {})
+    remote = next(row for row in result.remotes if row.name == "mounted")
+    profile = MountProfile(
+        str(uuid4()), remote.config_id, remote.remote_id, "Separate", str(backend)
+    )
+    mounts = MountService(config)
+    mounts.save(profile)
+    try:
+        assert mounts.start(profile.profile_id).ready
+        assert scheduler.tick(NOW + timedelta(hours=2)).preview
+        preview = wait(service)
+        assert preview.state == TransferState.REVIEW
+        scheduler.advance(preview)
+        assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
+        assert not list(dst.iterdir())
+        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+            service.execute(preview.run_id, confirmed=True, mounts_confirmed=True)
+        assert (
+            mounts.stop(profile.profile_id, writers_closed=True).state
+            == MountState.STOPPED
+        )
+    finally:
+        if service.active():
+            service.cancel.set()
+            wait(service)
+        if mounts.active():
+            mounts.stop(profile.profile_id, force=True)
 
 
 @pytest.mark.integration

@@ -177,7 +177,7 @@ def test_invalid_candidate_and_changed_journal_preserve_original(configs, fault)
             ),
         )
         with pytest.raises(OperationError) as error:
-            remotes.publish(setup.pending, candidate, {}, ())
+            remotes.publish(setup.pending, candidate, {}, (), affected=())
         assert error.value.issue == Issue.CONFIG_INVALID
         remotes.abort()
     assert original.read_bytes() == before

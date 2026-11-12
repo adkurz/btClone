@@ -340,14 +340,19 @@ def test_copied_receipt_cannot_bypass_an_active_owner(work):
         config_work.release(service.repository.directory, path)
 
 
-def test_failed_deletion_preserves_receipt_and_workload_guard(work, monkeypatch):
+def test_unused_work_file_can_be_removed_with_other_workloads(work):
     service, manager = work
     path = artifact(service)
     (item,) = inventory(manager)
     service.workloads = lambda: True
-    with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
-        manager.remove(item)
-    service.workloads = lambda: False
+    manager.remove(item)
+    assert not path.exists() and not Path(item.receipt).exists()
+
+
+def test_failed_deletion_preserves_receipt(work, monkeypatch):
+    service, manager = work
+    path = artifact(service)
+    (item,) = inventory(manager)
 
     def fail(*args, **kwargs):
         raise OperationError(Issue.CLEANUP)
