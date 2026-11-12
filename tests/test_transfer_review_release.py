@@ -102,6 +102,7 @@ def controller():
             submit=lambda *a, **k: pending.append((a, k)),
         ),
         service=service,
+        scheduling=SimpleNamespace(paused=False),
         view=SimpleNamespace(
             table=MagicMock(),
             translation=SimpleNamespace(language="en"),

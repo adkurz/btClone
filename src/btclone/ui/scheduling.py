@@ -1,6 +1,9 @@
 """Native schedule workflow and bounded idle dispatch through the existing worker."""
 
 import time
+from collections.abc import Generator
+from contextlib import contextmanager
+from threading import Lock
 from typing import TYPE_CHECKING
 
 import wx
@@ -20,12 +23,37 @@ class SchedulingController:
         self.parent, self.service = parent, scheduler
         self.next_poll = 0.0
         self.opened = False
+        self.paused = False
+        self._dispatching = False
+        self._dispatch_lock = Lock()
+
+    def pause(self) -> bool:
+        """Suspend new dispatch and report worker work already allowed to launch."""
+        with self._dispatch_lock:
+            self.paused = True
+            return self._dispatching
+
+    def resume(self) -> None:
+        with self._dispatch_lock:
+            self.paused = False
+
+    @contextmanager
+    def dispatch(self, allowed: bool = True) -> Generator[bool]:
+        """Reserve launch permission without holding a lock during worker I/O."""
+        with self._dispatch_lock:
+            dispatch = self._dispatching = allowed and not self.paused
+        try:
+            yield dispatch
+        finally:
+            with self._dispatch_lock:
+                self._dispatching = False
 
     def poll(self) -> bool:
         parent, service = self.parent, self.service
         if (
             service is None
             or self.opened
+            or self.paused
             or not parent.loaded
             or parent.preparing
             or parent.preview_dialog
@@ -38,8 +66,13 @@ class SchedulingController:
         ):
             return False
         self.next_poll = time.monotonic() + 5
+
+        def work() -> TransferRun | None:
+            with self.dispatch() as allowed:
+                return service.tick() if allowed else None
+
         parent.owner.submit(
-            service.tick,
+            work,
             self.started,
             "transfer",
             background=True,

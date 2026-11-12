@@ -3,6 +3,8 @@
 import ctypes
 import threading
 from ctypes import wintypes
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -10,13 +12,24 @@ import pytest
 import win32con
 import win32gui
 import wx
+from test_crypt_remotes_integration import ready
 from test_mount_recovery_integration import fixture, idle
 from test_native import app as app
 from test_native import pump
+from test_scheduling_integration import configured
+from test_transfers_integration import wait
 
+from btclone.application.mounts import MountService
 from btclone.application.services import PreferencesService
+from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, Language
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferProfile,
+    TransferState,
+)
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -25,7 +38,9 @@ from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 
 
-def controller(workspace, mounts, *, configuration=None):
+def controller(
+    workspace, mounts, *, configuration=None, transfers=None, scheduler=None
+):
     cancel = threading.Event()
     preferences = PreferencesService(
         SqliteSettings(workspace), WindowsDependencies(cancel)
@@ -39,6 +54,8 @@ def controller(workspace, mounts, *, configuration=None):
         (),
         mounts=mounts,
         configurations=configuration,
+        transfers=transfers,
+        scheduler=scheduler,
     )
     return owner
 
@@ -105,7 +122,8 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
     try:
         assert not owner.frame.IsShown()
         transfer = owner.transfers = Mock()
-        transfer.request_exit.return_value = False
+        transfer.blocks_exit.return_value = True
+        transfer.scheduling.pause.return_value = False
         assert not query(owner.frame)
         assert shutdown_reason(owner.frame)
         service.stop_for_session.assert_not_called()
@@ -166,6 +184,127 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
         assert not shutdown_reason(owner.frame) and not owner.closing
     finally:
         release.set()
+        dispose(app, owner)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
+    scheduler, service, schedule, _, destination, config = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
+    now = datetime.now(UTC)
+    scheduler.save(schedule, now - timedelta(hours=20))
+    assert scheduler.tick(now)
+    preview = wait(service)
+    assert preview.state == TransferState.REVIEW
+    assert scheduler.advance(preview, allow_launch=False) is None
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+        scheduler=scheduler,
+    )
+    dialog = wx.Dialog(owner.frame)
+    hwnd = dialog.GetHandle()
+    try:
+        # Any top-level window can receive the query, including an owned dialog.
+        assert win32gui.SendMessage(hwnd, win32con.WM_QUERYENDSESSION, 0, 0x80000000)
+        pump(app, lambda: owner.transfers.loaded and not owner.busy)
+        assert scheduler.pending_preview == preview and not service.active()
+        assert not tuple(destination.iterdir())
+        assert owner.transfers.scheduling.paused
+
+        win32gui.SendMessage(hwnd, win32con.WM_ENDSESSION, 0, 0x80000000)
+        pump(app, lambda: (destination / "new.txt").is_file() and not service.active())
+        assert not owner.transfers.scheduling.paused
+        assert service.history()[0].state == TransferState.SUCCEEDED
+    finally:
+        win32gui.SendMessage(hwnd, win32con.WM_ENDSESSION, 0, 0x80000000)
+        dialog.Destroy()
+        dispose(app, owner)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+def test_running_sync_vetoes_until_completion_with_native_dialog(
+    app, configs, monkeypatch
+):
+    config, _, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    service = TransferService(config)
+    source = root / "source"
+    destination = root / "destination"
+    source.mkdir()
+    payload = source / "payload.bin"
+    payload.write_bytes(b"a" * (2 * 1024 * 1024))
+    profile = replace(
+        TransferProfile.new(
+            config.verified_active().config_id,
+            "Shutdown sync",
+            Endpoint(str(source)),
+            Endpoint(str(destination)),
+        ),
+        kind=TransferKind.SYNC,
+        bandwidth=256 * 1024,
+    )
+    service.save(profile)
+    service.preview(profile.profile_id)
+    preview = wait(service)
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+    )
+    observed = []
+    try:
+        assert service.execute(preview.run_id, confirmed=True).state.active
+        assert service.process.process.poll() is None
+        assert not owner.frame.IsShown() and not query(owner.frame)
+        assert shutdown_reason(owner.frame)
+
+        def dismiss():
+            for window in wx.GetTopLevelWindows():
+                if isinstance(window, wx.Dialog) and window.IsModal():
+                    details = next(
+                        (
+                            child
+                            for child in window.GetChildren()
+                            if isinstance(child, wx.TextCtrl)
+                        ),
+                        None,
+                    )
+                    selectable = details is not None and not details.IsEditable()
+                    observed.append((selectable, not query(owner.frame)))
+                    window.EndModal(wx.ID_OK)
+                    return
+            if owner.desktop.shutdown.transfer_reviewing:
+                wx.CallLater(10, dismiss)
+
+        wx.CallLater(50, dismiss)
+        pump(
+            app,
+            lambda: bool(observed) and not owner.desktop.shutdown.transfer_reviewing,
+        )
+        assert observed == [(True, True)]
+        assert not service.cancel.is_set()
+        pump(
+            app,
+            lambda: not service.active() and not shutdown_reason(owner.frame),
+            timeout=30,
+        )
+        assert (destination / payload.name).read_bytes() == payload.read_bytes()
+        assert query(owner.frame)
+    finally:
         dispose(app, owner)
 
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 22:07+0100\n"
+"POT-Creation-Date: 2026-11-12 23:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4184,30 +4184,41 @@ msgid ""
 "time, or select a preceding profile."
 msgstr ""
 
-#: ui/session_shutdown.py:54
+#: ui/session_shutdown.py:61
 msgid "Cancel shutdown to let btClone finish its active transfer."
 msgstr ""
 
-#: ui/session_shutdown.py:74
+#: ui/session_shutdown.py:64
+msgid "Cancel shutdown to let btClone finish checking transfers."
+msgstr ""
+
+#: ui/session_shutdown.py:85
 msgid "Cancel shutdown to let btClone safely unmount its drives."
 msgstr ""
 
-#: ui/session_shutdown.py:145
-msgid "Mounts are safely unmounted. Start Windows shutdown again."
-msgstr ""
-
-#: ui/session_shutdown.py:170
+#: ui/session_shutdown.py:165 ui/session_shutdown.py:231
 msgid "Windows shutdown paused"
 msgstr ""
 
-#: ui/session_shutdown.py:174
+#: ui/session_shutdown.py:167
+msgid ""
+"btClone is still running a transfer. Wait for it to finish or use "
+"Transfer > Cancel transfer and wait for cancellation to finish. Then "
+"start Windows shutdown again."
+msgstr ""
+
+#: ui/session_shutdown.py:213
+msgid "Mounts are safely unmounted. Start Windows shutdown again."
+msgstr ""
+
+#: ui/session_shutdown.py:235
 msgid ""
 "Save your changes, close all files and programs using the mounts, and let"
 " uploads finish. Then retry safe unmount or use the Mounts tab. Start "
 "Windows shutdown again after the mounts are safely unmounted."
 msgstr ""
 
-#: ui/session_shutdown.py:176
+#: ui/session_shutdown.py:237
 msgid "Retry safe unmount"
 msgstr ""
 
@@ -4224,23 +4235,23 @@ msgid ""
 "preview."
 msgstr ""
 
-#: ui/transfer_controller.py:361
+#: ui/transfer_controller.py:362
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:363
+#: ui/transfer_controller.py:364
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:464
+#: ui/transfer_controller.py:468
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:531
+#: ui/transfer_controller.py:537
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."

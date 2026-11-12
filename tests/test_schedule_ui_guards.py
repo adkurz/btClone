@@ -14,6 +14,28 @@ from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 
 
+def test_shutdown_pause_detects_admitted_dispatch_and_defers_queued_work(monkeypatch):
+    parent = SimpleNamespace(
+        owner=MagicMock(),
+        loaded=True,
+        preparing=False,
+        preview_dialog=None,
+        service=SimpleNamespace(active=lambda: False),
+        failed=MagicMock(),
+    )
+    scheduler = MagicMock()
+    controller = SchedulingController(parent, scheduler)
+    monkeypatch.setattr(wx, "GetTopLevelWindows", list)
+    assert controller.poll()
+    work = parent.owner.submit.call_args.args[0]
+    with controller.dispatch() as dispatch:
+        assert dispatch and controller.pause()
+    assert work() is None
+    scheduler.tick.assert_not_called()
+    controller.resume()
+    assert work() is scheduler.tick.return_value
+
+
 def test_new_schedule_requires_its_profiles_active_binding():
     transfer = profile()
     owner = MagicMock()

@@ -169,8 +169,10 @@ Activity independently of folder-junction policy; retain folder safety cases.
 Session shutdown is covered by `test_mount_exit_safety.py` and
 `test_session_shutdown_native.py`. The native tests send query and cancellation
 messages to owned windows, leaving the Windows session running. Verify the
-blocker on a hidden frame, the selectable retry dialog, verified unmount after
-queued writes reach the disposable backend, and a subsequent accepted query.
+blocker on a hidden frame, the selectable mount retry and active-transfer
+dialogs, verified unmount after queued writes reach the disposable backend,
+and acceptance after the real sync completes. An accepted sign-out query must
+hold a real scheduled preview until the native cancellation message arrives.
 The real mount cases use default plaintext and explicit encrypted sources.
 
 ## Workflow selections

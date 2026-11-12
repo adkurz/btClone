@@ -886,6 +886,8 @@ class Controller:
     def _dispose(self) -> None:
         self.after_background.clear()
         self.timer.Stop()
+        if self.desktop.shutdown:
+            self.desktop.shutdown.close()
         self.desktop.tray.dispose()
         self.executor.shutdown(wait=False, cancel_futures=True)
         self.operation_activity.close()

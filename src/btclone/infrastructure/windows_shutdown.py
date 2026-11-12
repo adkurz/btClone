@@ -1,7 +1,10 @@
 """Windows shutdown ordering and the native reason displayed for a veto."""
 
 import ctypes
+from collections.abc import Callable
 from ctypes import wintypes
+
+import win32con
 
 from btclone.domain.models import Issue
 
@@ -15,6 +18,63 @@ _user32.ShutdownBlockReasonCreate.argtypes = (wintypes.HWND, wintypes.LPCWSTR)
 _user32.ShutdownBlockReasonCreate.restype = wintypes.BOOL
 _user32.ShutdownBlockReasonDestroy.argtypes = (wintypes.HWND,)
 _user32.ShutdownBlockReasonDestroy.restype = wintypes.BOOL
+_kernel32.GetCurrentThreadId.argtypes = ()
+_kernel32.GetCurrentThreadId.restype = wintypes.DWORD
+_HookProc = ctypes.WINFUNCTYPE(
+    wintypes.LPARAM, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM
+)
+_user32.SetWindowsHookExW.argtypes = (
+    ctypes.c_int,
+    _HookProc,
+    wintypes.HINSTANCE,
+    wintypes.DWORD,
+)
+_user32.SetWindowsHookExW.restype = wintypes.HHOOK
+_user32.UnhookWindowsHookEx.argtypes = (wintypes.HHOOK,)
+_user32.UnhookWindowsHookEx.restype = wintypes.BOOL
+_user32.CallNextHookEx.argtypes = (
+    wintypes.HHOOK,
+    ctypes.c_int,
+    wintypes.WPARAM,
+    wintypes.LPARAM,
+)
+_user32.CallNextHookEx.restype = wintypes.LPARAM
+
+
+class _WindowMessage(ctypes.Structure):
+    _fields_ = [
+        ("lparam", wintypes.LPARAM),
+        ("wparam", wintypes.WPARAM),
+        ("message", wintypes.UINT),
+        ("window", wintypes.HWND),
+    ]
+
+
+class SessionCancellation:
+    """Observe cancelled session end messages on the owning GUI thread."""
+
+    def __init__(self, cancelled: Callable[[], None]) -> None:
+        # wx emits one app-wide query and drops WM_ENDSESSION with wParam false.
+        # The queried window can be a dialog, so watch the GUI thread's windows.
+        def receive(code: int, wparam: int, lparam: int) -> int:
+            result = _user32.CallNextHookEx(None, code, wparam, lparam)
+            if code == win32con.HC_ACTION:
+                message = _WindowMessage.from_address(lparam)
+                if message.message == win32con.WM_ENDSESSION and not message.wparam:
+                    cancelled()
+            return int(result)
+
+        self.callback = _HookProc(receive)
+        self.handle = _user32.SetWindowsHookExW(
+            win32con.WH_CALLWNDPROC, self.callback, None, _kernel32.GetCurrentThreadId()
+        )
+        if not self.handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+    def close(self) -> None:
+        """Detach the hook before releasing the Python callback."""
+        if self.handle and _user32.UnhookWindowsHookEx(self.handle):
+            self.handle = None
 
 
 def configure_shutdown_order() -> Issue:

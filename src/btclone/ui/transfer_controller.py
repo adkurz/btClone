@@ -163,10 +163,11 @@ class TransferController:
             "create": idle and ready,
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
-            "start": idle and ready and correct,
+            "start": idle and ready and correct and not self.scheduling.paused,
             "resync": idle
             and ready
             and correct
+            and not self.scheduling.paused
             and selected is not None
             and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
@@ -211,13 +212,13 @@ class TransferController:
 
         def work():
             run = self.service.poll()
-            if self.scheduling.service:
-                run = self.scheduling.service.advance(run, allow_launch=allow_schedule)
+            if scheduler := self.scheduling.service:
+                with self.scheduling.dispatch(allow_schedule) as dispatch:
+                    run = scheduler.advance(run, allow_launch=dispatch)
                 if run and not run.state.active:
-                    started = self.scheduling.service.tick(
-                        event=run, dispatch=allow_schedule
-                    )
-                    run = started or run
+                    with self.scheduling.dispatch(allow_schedule) as dispatch:
+                        started = scheduler.tick(event=run, dispatch=dispatch)
+                        run = started or run
             try:
                 return (
                     run,
@@ -399,6 +400,7 @@ class TransferController:
             profile is None
             or self.owner.busy
             or self.owner.closing
+            or self.scheduling.paused
             or self.preparing
             or self.preview_dialog is not None
             or self.service.active()
@@ -445,6 +447,8 @@ class TransferController:
             ):
                 abandoned = run
                 return
+            # Keep the exit guard across native focus changes before review.
+            self.preparing = True
         finally:
             self.preview_dialog = None
             self.review_id = ""
@@ -521,7 +525,9 @@ class TransferController:
 
     def blocks_exit(self) -> bool:
         """Keep in-progress transfer preparation and execution under supervision."""
-        return self.service.active() or self.preparing
+        return (
+            self.service.active() or self.preparing or self.preview_dialog is not None
+        )
 
     def request_exit(self) -> bool:
         if not self.blocks_exit():

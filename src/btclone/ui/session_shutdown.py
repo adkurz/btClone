@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.domain.models import Issue
-from btclone.infrastructure.windows_shutdown import ShutdownReason
+from btclone.infrastructure.windows_shutdown import SessionCancellation, ShutdownReason
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 
@@ -27,9 +27,12 @@ class SessionShutdown:
         self.owner, self.mounts, self._ = owner, mounts, owner._
         self.app = wx.GetApp()
         self.reason = ShutdownReason(owner.frame.GetHandle())
+        self.awaiting_end = False
+        self.transfer_blocked = self.transfer_reviewing = False
         self.waiting: bool | None = None
         self.result: Future[Issue] | None = None
         self.blocked = self.reviewing = self.disposed = False
+        self.cancellation = SessionCancellation(self.cancelled)
         self.app.Bind(wx.EVT_QUERY_END_SESSION, self.query)
         self.app.Bind(wx.EVT_END_SESSION, self.end)
         owner.frame.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
@@ -45,13 +48,21 @@ class SessionShutdown:
 
     def query(self, event: wx.CloseEvent) -> None:
         """Veto until the worker verifies clean stops, including in the tray."""
+        self.awaiting_end = True
+        transfers = self.owner.transfers
+        dispatching = transfers.scheduling.pause() if transfers else False
         if not event.CanVeto():
             return
-        transfers = self.owner.transfers
-        if transfers and not transfers.request_exit():
+        active_transfer = bool(transfers and transfers.blocks_exit())
+        self.transfer_blocked = dispatching or active_transfer
+        if self.transfer_blocked:
             self._veto(
                 event,
-                self._("Cancel shutdown to let btClone finish its active transfer."),
+                self._("Cancel shutdown to let btClone finish its active transfer.")
+                if active_transfer
+                else self._(
+                    "Cancel shutdown to let btClone finish checking transfers."
+                ),
             )
             return
         if self.result is None and not self.reviewing:
@@ -94,13 +105,70 @@ class SessionShutdown:
 
     def poll(self) -> bool:
         """Start before idle supervision or login can launch more mounts."""
-        if self.waiting is not None and not self.owner.busy and not self.owner.closing:
+        transfers = self.owner.transfers
+        if (
+            self.transfer_blocked
+            and not self.owner.busy
+            and (transfers is None or not transfers.blocks_exit())
+        ):
+            self.transfer_blocked = False
+            self.reason.clear()
+        if (
+            self.waiting is not None
+            and not self.owner.busy
+            and not self.owner.closing
+            and not self.transfer_blocked
+        ):
             writers_closed, self.waiting = self.waiting, None
             self._begin(writers_closed)
-        if self.result is not None or self.waiting is not None or self.reviewing:
+        if (
+            self.awaiting_end
+            or self.transfer_blocked
+            or self.result is not None
+            or self.waiting is not None
+            or self.reviewing
+        ):
             return True
+        if transfers and transfers.scheduling.paused:
+            transfers.scheduling.resume()
+            transfers.enable()
         self._clear_if_idle()
         return False
+
+    def cancelled(self) -> None:
+        """Resume after Windows cancels the session end and explain a transfer veto."""
+        if not self.awaiting_end:
+            return
+        self.awaiting_end = False
+        if self.transfer_blocked and not self.transfer_reviewing:
+            self.transfer_reviewing = True
+            wx.CallAfter(self._review_transfer)
+
+    def _review_transfer(self) -> None:
+        try:
+            transfers = self.owner.transfers
+            if (
+                self.disposed
+                or self.owner.closing
+                or self.awaiting_end
+                or not transfers
+            ):
+                return
+            if not transfers.blocks_exit():
+                return
+            frame = self.owner.frame
+            parent = self._modal_parent()
+            if parent is None and frame.IsShown() and not frame.IsIconized():
+                parent = frame
+            show_details(
+                parent,
+                self._("Windows shutdown paused"),
+                self._(
+                    "btClone is still running a transfer. Wait for it to finish or use Transfer > Cancel transfer and wait for cancellation to finish. Then start Windows shutdown again."
+                ),
+            )
+        finally:
+            self.transfer_reviewing = False
 
     def _clear_if_idle(self) -> None:
         transfers = self.owner.transfers
@@ -153,14 +221,7 @@ class SessionShutdown:
     def _review(self, issue: Issue) -> None:
         if self.disposed or self.owner.closing:
             return
-        parent = next(
-            (
-                window
-                for window in wx.GetTopLevelWindows()
-                if isinstance(window, wx.Dialog) and window.IsModal()
-            ),
-            None,
-        )
+        parent = self._modal_parent()
         if parent is None:
             self.owner.desktop.show_page(self.mounts.view)
             parent = self.owner.frame
@@ -182,17 +243,35 @@ class SessionShutdown:
             self.waiting = True
             self.poll()
 
+    @staticmethod
+    def _modal_parent() -> wx.Dialog | None:
+        return next(
+            (
+                window
+                for window in wx.GetTopLevelWindows()
+                if isinstance(window, wx.Dialog) and window.IsModal()
+            ),
+            None,
+        )
+
     def end(self, event: wx.CloseEvent) -> None:
         """Windows committed session end. Avoid starting any further stop work."""
         self.owner.cancel.set()
         if self.mounts.stop_cancel is not None:
             self.mounts.stop_cancel.set()
+        self.close()
         event.Skip()  # wxWidgets performs its committed-session exit.
 
-    def _destroyed(self, event: wx.WindowDestroyEvent) -> None:
-        if event.GetEventObject() is self.owner.frame:
+    def close(self) -> None:
+        """Release native callbacks before the frame or wx application is destroyed."""
+        if not self.disposed:
             self.disposed = True
+            self.cancellation.close()
             self.reason.clear()
             self.app.Unbind(wx.EVT_QUERY_END_SESSION, handler=self.query)
             self.app.Unbind(wx.EVT_END_SESSION, handler=self.end)
+
+    def _destroyed(self, event: wx.WindowDestroyEvent) -> None:
+        if event.GetEventObject() is self.owner.frame:
+            self.close()
         event.Skip()

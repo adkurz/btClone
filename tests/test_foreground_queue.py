@@ -163,7 +163,9 @@ def test_shutdown_never_runs_waiting_actions_and_releases_their_references(polli
     assert polling.calls == ["mount"] and not polling.pending
     owner.timer = MagicMock()
     owner.desktop.tray = MagicMock()
+    owner.desktop.shutdown = MagicMock()
     owner.executor = MagicMock()
     Controller._dispose(owner)
     assert not owner.after_background
+    owner.desktop.shutdown.close.assert_called_once_with()
     owner.executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)

@@ -80,7 +80,7 @@ def review_and_start(
             controller,
         )
     finally:
-        controller.preparing = False
+        controller.preparing = result is True
         controller.review_id = ""
         restore_profile_focus(controller)
         controller.enable()

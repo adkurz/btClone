@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 22:07+0100\n"
+"POT-Creation-Date: 2026-11-12 23:15+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -5139,29 +5139,46 @@ msgstr ""
 "gültiges Intervall oder eine gültige Uhrzeit ein oder wählen Sie ein "
 "vorheriges Profil."
 
-#: ui/session_shutdown.py:54
+#: ui/session_shutdown.py:61
 msgid "Cancel shutdown to let btClone finish its active transfer."
 msgstr ""
 "Brechen Sie das Herunterfahren ab, damit btClone die laufende Übertragung"
 " abschließen kann."
 
-#: ui/session_shutdown.py:74
+#: ui/session_shutdown.py:64
+msgid "Cancel shutdown to let btClone finish checking transfers."
+msgstr ""
+"Brechen Sie das Herunterfahren ab, damit btClone die Prüfung der "
+"Übertragungen abschließen kann."
+
+#: ui/session_shutdown.py:85
 msgid "Cancel shutdown to let btClone safely unmount its drives."
 msgstr ""
 "Brechen Sie das Herunterfahren ab, damit btClone die Einbindungen sicher "
 "aushängen kann."
 
-#: ui/session_shutdown.py:145
+#: ui/session_shutdown.py:165 ui/session_shutdown.py:231
+msgid "Windows shutdown paused"
+msgstr "Herunterfahren angehalten"
+
+#: ui/session_shutdown.py:167
+msgid ""
+"btClone is still running a transfer. Wait for it to finish or use "
+"Transfer > Cancel transfer and wait for cancellation to finish. Then "
+"start Windows shutdown again."
+msgstr ""
+"In btClone läuft noch eine Übertragung. Warten Sie auf ihr Ende oder "
+"wählen Sie Übertragung > Übertragung abbrechen und warten Sie, bis der "
+"Abbruch abgeschlossen ist. Starten Sie das Herunterfahren anschließend "
+"erneut."
+
+#: ui/session_shutdown.py:213
 msgid "Mounts are safely unmounted. Start Windows shutdown again."
 msgstr ""
 "Die Einbindungen wurden sicher ausgehängt. Starten Sie das Herunterfahren"
 " erneut."
 
-#: ui/session_shutdown.py:170
-msgid "Windows shutdown paused"
-msgstr "Herunterfahren angehalten"
-
-#: ui/session_shutdown.py:174
+#: ui/session_shutdown.py:235
 msgid ""
 "Save your changes, close all files and programs using the mounts, and let"
 " uploads finish. Then retry safe unmount or use the Mounts tab. Start "
@@ -5173,7 +5190,7 @@ msgstr ""
 "Registerkarte Einbindungen. Starten Sie das Herunterfahren erneut, sobald"
 " die Einbindungen sicher ausgehängt sind."
 
-#: ui/session_shutdown.py:176
+#: ui/session_shutdown.py:237
 msgid "Retry safe unmount"
 msgstr "Erneut sicher aushängen"
 
@@ -5195,11 +5212,11 @@ msgstr ""
 "Fügen Sie zunächst ein Übertragungsprofil hinzu. „Prüfen und starten“ "
 "erstellt zuerst eine Vorschau."
 
-#: ui/transfer_controller.py:361
+#: ui/transfer_controller.py:362
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:363
+#: ui/transfer_controller.py:364
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5207,7 +5224,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:464
+#: ui/transfer_controller.py:468
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5215,7 +5232,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:531
+#: ui/transfer_controller.py:537
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
