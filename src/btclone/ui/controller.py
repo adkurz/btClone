@@ -109,7 +109,6 @@ class Controller:
         self.view.rclone_list.Bind(wx.EVT_CONTEXT_MENU, self._context)
         self.view.Bind(wx.EVT_CHAR_HOOK, self._selector_key)
         frame.summary_details.Bind(wx.EVT_BUTTON, self.details)
-        frame.Bind(wx.EVT_MENU, self.details, id=frame.actions["details"])
         frame.Bind(
             wx.EVT_MENU,
             lambda event: self._page(frame.activity),

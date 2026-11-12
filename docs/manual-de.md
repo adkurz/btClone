@@ -380,7 +380,7 @@ btClone erneut.
 
 ## Infobereich und Programmende
 
-Mit **Ansicht > In den Infobereich ausblenden** verbergen Sie das Hauptfenster.
+Mit **Datei > In den Infobereich ausblenden** verbergen Sie das Hauptfenster.
 Wenn Sie die entsprechende Einstellung aktiviert haben, funktioniert auch das
 Schließen des Fensters so. Laufende Einbindungen und Zeitpläne bleiben dabei
 aktiv. Über das btClone-Symbol im Windows-Infobereich oder das globale Kürzel

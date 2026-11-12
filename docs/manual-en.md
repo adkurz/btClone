@@ -326,7 +326,7 @@ the dialog. To apply a new language or appearance, exit and reopen btClone.
 
 ## Notification area and exit
 
-Choose **View > Hide to notification area** to hide the main window. If you have
+Choose **File > Hide to notification area** to hide the main window. If you have
 enabled **Close window to notification area** in **Preferences**,
 closing the window also hides it. Active mounts and schedules continue to run.
 Use the btClone icon in the Windows notification area or the global shortcut to

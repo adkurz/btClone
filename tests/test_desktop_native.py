@@ -49,6 +49,16 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert "diagnostics" not in frame.actions
         assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
+        assert menu_bar.FindMenu("View") == wx.NOT_FOUND
+        file_index = menu_bar.FindMenu(frame.translation.gettext("&File"))
+        assert file_index != wx.NOT_FOUND
+        file_menu = menu_bar.GetMenu(file_index)
+        hide_id = frame.actions["hide"]
+        assert [item.GetId() for item in file_menu.GetMenuItems()] == [
+            hide_id,
+            frame.actions["exit"],
+        ]
+        assert file_menu.FindItemById(hide_id).IsEnabled()
         help_menu = menu_bar.GetMenu(menu_bar.GetMenuCount() - 1)
         assert [item.GetId() for item in help_menu.GetMenuItems()] == [
             frame.actions[key] for key in ("rclone_help", "winfsp_help", "help")
@@ -72,6 +82,12 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert frame.GetMenuBar().FindItemById(
             frame.actions["exit"]
         ).GetItemLabel() == ("E&xit application\tCtrl+Q")
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        frame.summary_details.SetFocus()
+        with keyboard_modifiers((win32con.VK_CONTROL,)):
+            post_key(frame.summary_details, ord("L"))
+            pump(app, lambda: frame.notebook.GetCurrentPage() == frame.activity)
+        assert wx.Window.FindFocus() == frame.activity_text
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
 
@@ -110,7 +126,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             wx.adv.wxEVT_TASKBAR_LEFT_UP,
             wx.adv.wxEVT_TASKBAR_LEFT_DCLICK,
         ):
-            assert owner.desktop.hide()
+            assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, hide_id))
             assert not frame.IsShown()
             assert tray.ProcessEvent(wx.adv.TaskBarIconEvent(event_type, tray))
             app.Yield()

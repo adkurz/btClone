@@ -69,9 +69,15 @@ System. Upgrades from v1–v5 retain a protected original database backup and al
 existing values. No rclone configuration, credential or dependency changes are
 involved. See [Testing](TESTING.md) for native and package verification.
 
+## Main-window navigation
+
+The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
+Overview and Activity. Ctrl+L opens Activity. The Overview tab has an
+Installation details button. File offers Hide to notification area and Exit
+application (Ctrl+Q).
+
 ## Preferences dialog
 
-The main notebook contains Remotes, Mounts, Transfers, Overview and Activity.
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
 resizable native dialog. General contains interface language, size display unit,
 close to notification area and transfer notifications. Mounts contains the

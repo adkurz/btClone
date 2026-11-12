@@ -165,11 +165,12 @@ including before a PID exists. One failed profile does not start a retry storm o
 prevent independent clean profiles from being considered. Cancellation is checked
 between profiles and remains set through launch. No scheduling feature is added.
 
-Hide leaves the same GUI, serialized worker and mount supervisor alive. A real
-native wx notification icon exposes Show, Activity, Preferences and per-profile
-Mount/Unmount/Remount/Details, plus explicit Exit. MountController supplies one
-availability function to the main/context/tray menus. Tray dispatch rechecks the
-profile by UUID and its permissions after popup presentation. Mount actions
+File > Hide to notification area leaves the same GUI, serialized worker and
+mount supervisor alive. The native wx notification icon exposes Show, Activity,
+Preferences, per-profile Mount/Unmount/Remount/Details and explicit Exit.
+MountController supplies one availability function to the main/context/tray
+menus. Tray dispatch rechecks the profile by UUID and its permissions after
+popup presentation. Mount actions
 leave the main window and its selection alone, including when minimized or
 hidden. Required confirmations and requested details appear in their own native
 dialog when the main window is minimized or hidden. Restore occurs only

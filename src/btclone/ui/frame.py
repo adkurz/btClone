@@ -44,12 +44,13 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(2, self.transfers, _("Transfer profiles"))
         self.transfer_history = TransferHistoryPanel(self.notebook, translation)
         self.notebook.InsertPage(3, self.transfer_history, _("Transfer history"))
-        self.actions: dict[str, int] = {}
+        # Keep the ID reserved for the shortcut, which has no menu item.
+        self._activity_id = wx.NewIdRef()
+        self.actions: dict[str, int] = {"activity": int(self._activity_id)}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
         help_menu = wx.Menu()
         tools_menu = wx.Menu()
-        view_menu = wx.Menu()
         remote_menu = wx.Menu()
         mount_menu = self.mount_menu = wx.Menu()
         transfer_menu = wx.Menu()
@@ -110,14 +111,12 @@ class MainFrame(wx.Frame):
         for key, caption in self.remote_captions.items():
             self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
         for menu, key, caption in (
+            (file_menu, "hide", _("Hide to notification a&rea")),
             (file_menu, "exit", _("E&xit application\tCtrl+Q")),
-            (view_menu, "hide", _("Hide to notification a&rea")),
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("Con&figuration...")),
             (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
-            (view_menu, "activity", _("&Activity\tCtrl+L")),
-            (view_menu, "details", _("Installation &details...")),
         ):
             item = menu.Append(wx.ID_ANY, caption)
             self.actions[key] = item.GetId()
@@ -144,7 +143,6 @@ class MainFrame(wx.Frame):
         menu_bar.Append(remote_menu, _("&Remote"))
         menu_bar.Append(mount_menu, _("&Mount"))
         menu_bar.Append(transfer_menu, _("Tra&nsfer"))
-        menu_bar.Append(view_menu, _("&View"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
         self.SetMenuBar(menu_bar)
