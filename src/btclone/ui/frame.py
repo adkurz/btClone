@@ -29,7 +29,7 @@ class MainFrame(wx.Frame):
         self.activity = wx.Panel(self.notebook)
         for panel, caption in (
             (self.overview, _("Overview")),
-            (self.activity, _("Activity")),
+            (self.activity, _("Activity (Ctrl+L)")),
         ):
             self.notebook.AddPage(panel, caption)
         self._overview(_)

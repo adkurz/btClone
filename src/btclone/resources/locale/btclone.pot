@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 21:14+0100\n"
+"POT-Creation-Date: 2026-11-12 21:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1249,7 +1249,7 @@ msgid "Overview"
 msgstr ""
 
 #: ui/frame.py:32
-msgid "Activity"
+msgid "Activity (Ctrl+L)"
 msgstr ""
 
 #: ui/frame.py:40 ui/remote_controller.py:248

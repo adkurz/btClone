@@ -353,7 +353,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
 | `Enter` | Open details / default action, never silently delete or unmount |
 | `Shift+F10` / Menu key | Selection context menu |
-| `Ctrl+L` | Open sanitized logs/activity |
+| `Ctrl+L` | Open sanitized logs/activity. The Activity tab label shows the shortcut. |
 | `Ctrl+,` | Preferences |
 | `F1` | Context-sensitive Help |
 | `Ctrl+Q` | Exit application through the safe-stop workflow |

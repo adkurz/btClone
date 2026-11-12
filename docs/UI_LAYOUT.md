@@ -72,9 +72,9 @@ involved. See [Testing](TESTING.md) for native and package verification.
 ## Main-window navigation
 
 The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
-Overview and Activity. Ctrl+L opens Activity. The Overview tab has an
-Installation details button. File offers Hide to notification area and Exit
-application (Ctrl+Q).
+Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
+has an Installation details button. File offers Hide to notification area and
+Exit application (Ctrl+Q).
 
 ## Preferences dialog
 
