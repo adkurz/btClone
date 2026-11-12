@@ -6,15 +6,30 @@ from contextlib import closing
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
+from uuid import uuid4
 
 import pytest
+import wx
 from test_transfers import run
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Language, NotificationMode, OperationError, Settings
+from btclone.domain.models import (
+    Issue,
+    Language,
+    NotificationMode,
+    OperationError,
+    Settings,
+)
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
+from btclone.ui.mount_notifications import MountNotifications
 from btclone.ui.transfer_history import TransferHistory
 
 
@@ -105,3 +120,112 @@ def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
     owner.desktop.tray.ShowBalloon.assert_called_once()
     history.notify(run(state=TransferState.SUCCEEDED, preview=False))
     assert owner.desktop.tray.ShowBalloon.call_count == 2
+
+
+@pytest.fixture
+def mount_notifier(monkeypatch):
+    profile = MountProfile(*(str(uuid4()) for _ in range(3)), "Fixture mount")
+    owner = MagicMock()
+    owner._ = lambda message: message
+    owner.desktop.tray.installed = True
+    clock = [100.0]
+    monkeypatch.setattr("btclone.ui.mount_notifications.monotonic", lambda: clock[0])
+    return MountNotifications(owner), owner, profile, clock
+
+
+@pytest.mark.parametrize("mode", list(NotificationMode))
+def test_mount_notification_modes_and_measured_transitions(mount_notifier, mode):
+    notifications, owner, profile, clock = mount_notifier
+    owner.service.settings = Settings(notifications=mode)
+    balloon = owner.desktop.tray.ShowBalloon
+    stopped = MountObservation(profile.profile_id)
+    pending = replace(stopped, state=MountState.STARTING, pid=42)
+    mounted = replace(pending, state=MountState.MOUNTED, ready=True)
+    degraded = replace(pending, state=MountState.DEGRADED)
+    blocked = replace(mounted, state=MountState.BLOCKED, issue=Issue.MOUNT_WRITES)
+
+    for result in (stopped, pending, replace(mounted, ready=False)):
+        notifications.observe((profile,), (result,))
+    balloon.assert_not_called()
+    notifications.report(mounted, profile.name)
+    notifications.report(degraded, profile.name)
+    clock[0] += 31
+    notifications.report(degraded, profile.name)
+    notifications.report(mounted, profile.name)
+    notifications.report(blocked, profile.name)
+    notifications.report(stopped, profile.name)
+    notifications.observe((profile,), (stopped,))
+
+    flags = [call.kwargs["flags"] for call in balloon.call_args_list]
+    warnings = [wx.ICON_WARNING, wx.ICON_WARNING]
+    expected = {
+        NotificationMode.QUIET: [],
+        NotificationMode.ERRORS: warnings,
+        NotificationMode.ALL: [wx.ICON_INFORMATION, *warnings, wx.ICON_INFORMATION],
+    }
+    assert flags == expected[mode]
+    if mode == NotificationMode.ALL:
+        assert balloon.call_args_list[0].args[0] != balloon.call_args_list[-1].args[0]
+
+
+def test_mount_notifications_skip_cancellation_and_throttle_bursts(mount_notifier):
+    notifications, owner, profile, clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    balloon = owner.desktop.tray.ShowBalloon
+    stopped = MountObservation(profile.profile_id)
+    notifications.report(replace(stopped, issue=Issue.CANCELLED), profile.name)
+    notifications.problem(Issue.CANCELLED)
+    balloon.assert_not_called()
+
+    mounted = replace(stopped, state=MountState.MOUNTED, pid=42, ready=True)
+    notifications.report(mounted, profile.name)
+    notifications.report(replace(mounted, writes=WriteStatus(failed=1)), profile.name)
+    assert balloon.call_count == 2
+    forced = replace(stopped, issue=Issue.MOUNT_RECOVERY, retained=True)
+    notifications.report(forced, profile.name)
+    assert balloon.call_count == 2
+    clock[0] += 31
+    notifications.report(forced, profile.name)
+    assert balloon.call_count == 2
+    notifications.report(replace(mounted, pid=43), profile.name)
+    assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
+    assert balloon.call_count == 3
+
+
+def test_mount_notification_requires_tray_and_does_not_replay(mount_notifier):
+    notifications, owner, profile, _clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    owner.desktop.tray.installed = False
+    problem = MountObservation(profile.profile_id, issue=Issue.MOUNT_RECOVERY)
+    notifications.observe((profile,), (problem,))
+    owner.desktop.tray.installed = True
+    notifications.observe((profile,), (problem,))
+    owner.desktop.tray.ShowBalloon.assert_not_called()
+
+
+def test_mount_status_read_failure_notifies_once_until_observation_resumes(
+    mount_notifier,
+):
+    notifications, owner, profile, clock = mount_notifier
+    owner.service.settings = Settings()
+    balloon = owner.desktop.tray.ShowBalloon
+    notifications.inspection_failed(Issue.STATE_STORAGE)
+    clock[0] += 31
+    notifications.inspection_failed(Issue.STATE_STORAGE)
+    balloon.assert_called_once()
+    notifications.observe((profile,), (MountObservation(profile.profile_id),))
+    notifications.inspection_failed(Issue.STATE_STORAGE)
+    assert balloon.call_count == 2
+
+
+def test_mount_notification_preserves_unicode_at_windows_buffer_boundary(
+    mount_notifier,
+):
+    notifications, owner, profile, _clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    profile = replace(profile, name="🚀" * 128)
+    mounted = MountObservation(
+        profile.profile_id, MountState.MOUNTED, pid=42, ready=True
+    )
+    notifications.report(mounted, profile.name)
+    assert owner.desktop.tray.ShowBalloon.call_args.args[1] == "🚀" * 127

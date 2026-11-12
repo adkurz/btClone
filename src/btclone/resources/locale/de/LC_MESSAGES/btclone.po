@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 21:18+0100\n"
+"POT-Creation-Date: 2026-11-12 22:07+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1216,7 +1216,7 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
 #: ui/controller.py:618 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:477 ui/mounts_panel.py:96
+#: ui/dependency_text.py:46 ui/mount_controller.py:504 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:171 ui/transfer_text.py:309
 #: ui/transfers_panel.py:117 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -2786,11 +2786,11 @@ msgstr ""
 msgid "Mount profile and its cache files were removed."
 msgstr "Das Einbindungsprofil und seine Cache-Dateien wurden entfernt."
 
-#: ui/mount_controller.py:277
+#: ui/mount_controller.py:288
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:279
+#: ui/mount_controller.py:290
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2798,21 +2798,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:321
+#: ui/mount_controller.py:332
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:323
+#: ui/mount_controller.py:334
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:361
+#: ui/mount_controller.py:372
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:363
+#: ui/mount_controller.py:374
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2835,23 +2835,23 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:395 ui/mounts_panel.py:109
+#: ui/mount_controller.py:406 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:397 ui/mounts_panel.py:111
+#: ui/mount_controller.py:408 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:422
+#: ui/mount_controller.py:435
 msgid "Resume interrupted mount"
 msgstr "Unterbrochene Einhängung fortsetzen"
 
-#: ui/mount_controller.py:424
+#: ui/mount_controller.py:437
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2870,7 +2870,7 @@ msgstr ""
 "Der bisherige Einhängepunkt und Cache müssen frei sein. Weder Cache noch "
 "Startnachweis werden verworfen."
 
-#: ui/mount_controller.py:445
+#: ui/mount_controller.py:459
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2878,7 +2878,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:475
+#: ui/mount_controller.py:502
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2887,11 +2887,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:501
+#: ui/mount_controller.py:528
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:503
+#: ui/mount_controller.py:530
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2904,7 +2904,7 @@ msgstr ""
 "Einbindung jetzt trennen? Solange Änderungen noch nicht hochgeladen "
 "wurden oder ihr Status unklar ist, bleibt die Einbindung aktiv."
 
-#: ui/mount_controller.py:546
+#: ui/mount_controller.py:574
 msgid ""
 "Checking cached files for safe unmount. To cancel, choose Mount > Cancel "
 "unmount."
@@ -2912,11 +2912,11 @@ msgstr ""
 "Cache-Dateien werden für das sichere Aushängen geprüft. Zum Abbrechen "
 "wählen Sie Einhängen > Aushängen abbrechen."
 
-#: ui/mount_controller.py:564
+#: ui/mount_controller.py:592
 msgid "Unmount cancelled. Review the current mount states."
 msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
 
-#: ui/mount_controller.py:604
+#: ui/mount_controller.py:632
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2926,23 +2926,23 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:608
+#: ui/mount_controller.py:636
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:616
+#: ui/mount_controller.py:644
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:664
+#: ui/mount_controller.py:693
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:669
+#: ui/mount_controller.py:698
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:684
+#: ui/mount_controller.py:713
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2950,11 +2950,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:690
+#: ui/mount_controller.py:719
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:692
+#: ui/mount_controller.py:721
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2968,7 +2968,7 @@ msgstr ""
 "nicht hochgeladen wurden oder ihr Status unklar ist, bleibt btClone "
 "geöffnet."
 
-#: ui/mount_controller.py:708
+#: ui/mount_controller.py:742
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3222,11 +3222,11 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:324 ui/preferences_dialog.py:204
+#: ui/mount_form.py:324 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr "Vorhandenen übergeordneten Ordner auswählen"
 
-#: ui/mount_form.py:342 ui/preferences_dialog.py:219
+#: ui/mount_form.py:342 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr "Geben Sie den absoluten Pfad zum übergeordneten Ordner ein."
 
@@ -3529,6 +3529,18 @@ msgstr ""
 "Zugriffsproblemen andere Editoren und prüfen Sie die Windows-"
 "Dateiberechtigungen. Hängen Sie aktive Mounts sicher aus, bevor Sie eine "
 "Datei ersetzen oder wiederherstellen."
+
+#: ui/mount_notifications.py:63
+msgid "Mount ready"
+msgstr "Einbindung bereit"
+
+#: ui/mount_notifications.py:71
+msgid "Mount safely unmounted"
+msgstr "Einbindung sicher ausgehängt"
+
+#: ui/mount_notifications.py:87
+msgid "Mount problem"
+msgstr "Problem mit einer Einbindung"
 
 #: ui/mounts_panel.py:23
 msgid "Stopped"
@@ -3920,45 +3932,45 @@ msgstr "Bytes"
 msgid "Close window to &notification area"
 msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
-#: ui/preferences_dialog.py:140
-msgid "&Transfer notifications"
-msgstr "Übertragungsbe&nachrichtigungen"
+#: ui/preferences_dialog.py:141
+msgid "&Notifications for mounts and transfers"
+msgstr "&Benachrichtigungen für Einbindungen und Übertragungen"
 
-#: ui/preferences_dialog.py:148
+#: ui/preferences_dialog.py:150
 msgid "Errors only"
 msgstr "Nur Fehler"
 
-#: ui/preferences_dialog.py:149
+#: ui/preferences_dialog.py:151
 msgid "Completion and errors"
 msgstr "Abschluss und Fehler"
 
-#: ui/preferences_dialog.py:150
+#: ui/preferences_dialog.py:152
 msgid "Quiet — status and history only"
 msgstr "Ruhemodus — nur Status und Verlauf"
 
-#: ui/preferences_dialog.py:165
+#: ui/preferences_dialog.py:167
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:166 ui/remote_form.py:148 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:168 ui/remote_form.py:148 ui/transfer_preview.py:37
 #: ui/transfer_review_dialog.py:114
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/preferences_dialog.py:167
+#: ui/preferences_dialog.py:169
 msgid "&Apply"
 msgstr "Ü&bernehmen"
 
-#: ui/preferences_dialog.py:233
+#: ui/preferences_dialog.py:235
 msgid "System default"
 msgstr "Systemstandard"
 
-#: ui/preferences_dialog.py:237
+#: ui/preferences_dialog.py:239
 #, python-format
 msgid "%(language)s (rclone only)"
 msgstr "%(language)s (nur rclone)"
 
-#: ui/preferences_dialog.py:241
+#: ui/preferences_dialog.py:243
 #, python-format
 msgid "Unavailable language (%(code)s)"
 msgstr "Nicht verfügbare Sprache (%(code)s)"

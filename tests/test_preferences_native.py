@@ -16,7 +16,7 @@ from test_native import pump
 
 from btclone.application.services import PreferencesService
 from btclone.domain.hotkeys import Hotkey
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language, NotificationMode, OperationError
 from btclone.domain.remotes import Option
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.activity import history as activity_history
@@ -34,7 +34,9 @@ pytestmark = pytest.mark.native
 @pytest.fixture
 def owner(app, workspace, language):
     cancel = threading.Event()
-    service = PreferencesService(SqliteSettings(workspace), WindowsDependencies(cancel))
+    store = SqliteSettings(workspace)
+    store.save(replace(store.load(), toggle_window_hotkey="CTRL+SHIFT+ALT+F23"))
+    service = PreferencesService(store, WindowsDependencies(cancel))
     frame = MainFrame(Translation(language), language)
     logger = activity_logger(workspace)
     controller = Controller(frame, service, logger, cancel, ())
@@ -427,7 +429,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
-    assert owner.frame.notebook.GetPageCount() == 5
+    assert owner.frame.notebook.GetPageCount() == 6
     assert owner.frame.notebook.FindPage(view) == wx.NOT_FOUND
     menu_bar = owner.frame.GetMenuBar()
     tools = next(
@@ -443,12 +445,18 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
         original_shortcut_display = view.hotkey.text.GetValue()
         children = list(view.panel.GetChildren())
         assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
+        notification_label = children[children.index(view.notifications) - 1]
+        assert (
+            isinstance(notification_label, wx.StaticText)
+            and notification_label.GetLabel()
+        )
         assert view.language.GetSelection() == view.language_codes.index(
             initial.language
         )
         assert not view.apply.IsEnabled()
         change(view.language, view.language_codes.index(Language.GERMAN))
         change(view.close_to_tray, True)
+        change(view.notifications, list(NotificationMode).index(NotificationMode.ALL))
         assert view.apply.IsEnabled()
         click(view.apply)
         assert view.pending and not view.cancel.IsEnabled()
@@ -471,11 +479,16 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     saved = persisted(owner, app)
     assert saved == owner.service.settings
     assert saved.language == Language.GERMAN and saved.close_to_tray
+    assert saved.notifications == NotificationMode.ALL
 
     def reopen():
         view = owner.frame.preferences_window
         assert view.language.GetSelection() == view.language_codes.index(saved.language)
         assert view.close_to_tray.GetValue()
+        assert (
+            list(NotificationMode)[view.notifications.GetSelection()]
+            == saved.notifications
+        )
         change(view.close_to_tray, False)
         click(view.ok)
         yield lambda: not view.pending

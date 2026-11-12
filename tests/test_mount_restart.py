@@ -327,7 +327,7 @@ def test_deferred_resume_does_not_open_a_dialog_after_exit(monkeypatch):
     controller = MountController.__new__(MountController)
     controller.owner = SimpleNamespace(
         closing=False,
-        submit=lambda work, complete, code: complete(None),
+        submit=lambda work, complete, code, **kwargs: complete(None),
     )
     controller.service = SimpleNamespace(
         configurations=SimpleNamespace(reload=lambda: None)

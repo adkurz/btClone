@@ -1,6 +1,7 @@
 """Real owned-process failure, durable background delivery and native focus."""
 
 import threading
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -50,9 +51,9 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         "auto",
     )
     mounts.save(profile)
-    preferences = PreferencesService(
-        SqliteSettings(root / "state"), WindowsDependencies(config.cancel)
-    )
+    store = SqliteSettings(root / "state")
+    store.save(replace(store.load(), toggle_window_hotkey="CTRL+SHIFT+ALT+F23"))
+    preferences = PreferencesService(store, WindowsDependencies(config.cancel))
     preferences.select(config.executable.path)
     logger = activity_logger(root / "state")
     app = wx.App(False)
@@ -74,12 +75,20 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
     frame.Show()
     app.Yield()
     worker_ids = []
+    tray = owner.desktop.tray
+    assert tray.installed
+    balloon = MagicMock()
+    monkeypatch.setattr(tray, "ShowBalloon", balloon)
     real_info = logger.info
     entered, release = threading.Event(), threading.Event()
     clock = [0.0]
     monkeypatch.setattr(
         "btclone.infrastructure.operation_activity.time",
         SimpleNamespace(monotonic=lambda: clock[0]),
+    )
+    notification_clock = [0.0]
+    monkeypatch.setattr(
+        "btclone.ui.mount_notifications.monotonic", lambda: notification_clock[0]
     )
 
     def logged(*args):
@@ -135,6 +144,9 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
             frame.mounts.observations[profile.profile_id].state == MountState.DEGRADED
         )
         assert [item.issue for item in activities()] == [Issue.RC]
+        balloon.assert_called_once()
+        assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
+        assert profile.name in balloon.call_args.args[1]
         text = frame.activity_text.GetValue()
         assert issue_text(Issue.RC, owner._) in text
         assert activity_text("mount_attention", owner._) in text
@@ -156,6 +168,7 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         pump(app, lambda: tuple(owner.events) == history(root / "state"))
         previous = mounts.store.previous(profile.profile_id)
         assert previous and process.cache.is_dir()
+        notification_clock[0] += 31
         process.process.kill()
         process.process.wait(timeout=3)
         if logging_state == "failure":
@@ -184,6 +197,8 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         assert process.cache.is_dir()
         # Observation delivery is immediate, even before the log is durable.
         assert len(activities()) == 3 and not ui.activity.pending
+        assert balloon.call_count == 2
+        assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
         if logging_state == "failure":
             pump(app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
             assert (
@@ -215,6 +230,7 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         ui.loaded = False
         poll()
         assert len(activities()) == 3
+        assert balloon.call_count == 2
         assert (
             frame.mounts.observations[profile.profile_id].state
             == MountState.NEEDS_ACTION

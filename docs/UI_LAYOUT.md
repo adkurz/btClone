@@ -80,7 +80,7 @@ Exit application (Ctrl+Q).
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
 resizable native dialog. General contains interface language, size display unit,
-close to notification area and transfer notifications. Mounts contains the
+close to notification area and notifications for mounts and transfers. Mounts contains the
 optional default parent folder and its native picker. New folder mount profiles
 use the saved parent as an editable suggestion. The Keyboard shortcuts tab
 (Tastenkürzel in German) contains the global shortcut field, Record shortcut,

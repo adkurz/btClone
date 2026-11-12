@@ -101,7 +101,7 @@ A failed write or interruption before that transaction commits retains unfinishe
 intent, which restart marks interrupted and pauses instead of starting another
 unattended run. The original transfer result remains in transfer history.
 
-**Preferences > Transfer notifications** offers errors (default), completion and
+**Preferences > Notifications for mounts and transfers** offers errors (default), completion and
 errors, or quiet. Quiet keeps status/history without automated failure dialogs
 or completion balloons. User-requested errors and confirmations stay actionable.
 Completion balloons are limited to one per 30 seconds; results remain in history.

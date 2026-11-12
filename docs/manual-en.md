@@ -308,9 +308,12 @@ and save the schedule again.
 
 Open **Tools > Preferences** with `Ctrl+,`.
 
-- Under **General**, set the interface language, size display unit, close
-  behavior, and transfer notifications. With **Quiet — status and history only**,
-  you can still read results in run history.
+- Under **General**, set the interface language, size display unit, and close
+  behavior. Use **Notifications for mounts and transfers** to choose when btClone
+  notifies you. **Errors only** also shows Windows notifications for mount
+  problems. **Completion and errors** adds notifications when mounts are ready
+  or safely unmounted. In quiet mode, review mount status and Activity or open
+  transfer history.
 - Under **Design**, choose light or dark appearance, or follow the Windows
   setting.
 - Under **Mounts**, enter the absolute path of an existing folder in

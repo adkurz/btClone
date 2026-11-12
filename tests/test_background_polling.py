@@ -52,6 +52,7 @@ def polling(monkeypatch):
             take_configuration_view=lambda: None,
         ),
         activity=SimpleNamespace(pending=False),
+        notifications=SimpleNamespace(inspection_failed=MagicMock()),
         observe=observe,
         observed=delivered.append,
     )
@@ -121,6 +122,13 @@ def test_failed_mount_poll_still_yields_to_transfer_supervision(polling):
     assert polling.calls == ["failed mount", "transfer"] * 2
     assert polling.delivered == ["transfer"] * 2
     assert polling.owner.frame.mounts.status.set_text.call_count == 2
+    assert [
+        call.args
+        for call in polling.mount.notifications.inspection_failed.call_args_list
+    ] == [
+        (Issue.RC,),
+        (Issue.RC,),
+    ]
 
 
 def test_due_schedules_are_dispatched_despite_continuous_mount_work(

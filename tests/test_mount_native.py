@@ -1,9 +1,11 @@
 """Real source/protection matrix for worker delivery, live refresh and safe Exit."""
 
+from dataclasses import replace
 from itertools import product
 from pathlib import Path
 from pprint import pformat
 from types import SimpleNamespace
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -15,7 +17,7 @@ from test_live_configuration import token as oauth_token
 from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language, NotificationMode, OperationError
 from btclone.domain.mounts import MountProfile, MountState
 from btclone.infrastructure.config_runtime import command
 from btclone.ui.mount_actions import MountActions
@@ -121,6 +123,13 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app, config, remotes = native_mount.app, native_mount.config, native_mount.remotes
     owner, mounts = native_mount.owner, native_mount.mounts
     frame, ui = owner.frame, owner.mounts
+    owner.service.settings = replace(
+        owner.service.settings, notifications=NotificationMode.ALL
+    )
+    tray = owner.desktop.tray
+    assert tray.installed
+    balloon = Mock()
+    monkeypatch.setattr(tray, "ShowBalloon", balloon)
     backend = native_mount.backend
     errors, details, confirmed = (
         native_mount.errors,
@@ -171,6 +180,9 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     )
     assert not errors
     assert frame.mounts.observations[item.profile_id].automatic
+    balloon.assert_called_once()
+    assert balloon.call_args.args[1] == item.name
+    assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
     process = mounts.processes[item.profile_id]
     original_context, pid = process.context, process.process.pid
     read_on_worker(
@@ -229,11 +241,12 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         "open",
         "details",
         "force",
-        "retry",
         "disable",
     }
-    if frame.mounts.observations[item.profile_id].rc:
-        expected.add("refresh")
+    if current_observation.rc:
+        expected.update(("refresh", "vfs"))
+        if current_observation.writes.clear:
+            expected.add("forget")
     assert set(context_items) == {frame.actions["mount_" + key] for key in expected}
     assert context_items[0] == frame.actions["mount_stop"]
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
@@ -268,6 +281,10 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         app,
         lambda: not owner.busy and not mounts.active(),
     )
+    assert balloon.call_count == 2
+    assert balloon.call_args.args[1] == item.name
+    assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
+    assert balloon.call_args.args[0] != balloon.call_args_list[0].args[0]
     current = frame.remotes.selected()
     assert current.remote_id == previous.remote_id
     assert current.revision != previous.revision

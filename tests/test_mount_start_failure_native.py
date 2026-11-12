@@ -1,6 +1,8 @@
 """Exceptional real starts refresh native recovery rows without losing ownership."""
 
 import threading
+from dataclasses import replace
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -48,9 +50,9 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         "auto",
     )
     mounts.save(profile)
-    preferences = PreferencesService(
-        SqliteSettings(root / "state"), WindowsDependencies(config.cancel)
-    )
+    store = SqliteSettings(root / "state")
+    store.save(replace(store.load(), toggle_window_hotkey="CTRL+SHIFT+ALT+F23"))
+    preferences = PreferencesService(store, WindowsDependencies(config.cancel))
     preferences.select(config.executable.path)
     logger = activity_logger(root / "state")
     app = wx.App(False)
@@ -67,6 +69,10 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
     )
     ui = owner.mounts
     ui.next_poll = float("inf")
+    tray = owner.desktop.tray
+    assert tray.installed
+    balloon = Mock()
+    monkeypatch.setattr(tray, "ShowBalloon", balloon)
     errors, children, inspections = [], [], []
     real_start, real_inspect = MountProcess.start, mounts.supervisor.inspect_all
     expected_issue = (
@@ -124,6 +130,8 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         pump(app, lambda: bool(errors) and ui.loaded and not owner.busy, timeout=20)
         # No F5/manual reload: even a dead last process gets an idle readback.
         assert errors == [expected_issue] and not ui.starting
+        balloon.assert_called_once()
+        assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
         assert inspections and gui_thread not in inspections
         assert ui.view.selected() == profile
         assert wx.Window.FindFocus() == table, focus_state(table)
@@ -159,7 +167,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
             event.code == "error" and event.issue == expected_issue
             for event in owner.events
         )
-        assert tuple(owner.events) == history(root / "state")
+        pump(app, lambda: tuple(owner.events) == history(root / "state"))
         assert "private-start-error-canary" not in frame.activity_text.GetValue()
         # A later unrelated worker operation must not expose Cancel start.
         ui.next_poll = float("inf")

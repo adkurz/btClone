@@ -182,3 +182,12 @@ class MountObservation:
     retry_at: float = 0
     retained: bool = False
     automatic: bool = False
+
+    @property
+    def attention_issue(self) -> Issue:
+        """Classify a fault from measured state, including failed VFS writes."""
+        if self.issue != Issue.NONE:
+            return self.issue
+        if self.state in {MountState.DEGRADED, MountState.FAILED}:
+            return Issue.MOUNT_START
+        return Issue.MOUNT_WRITES if self.writes.failed else Issue.NONE

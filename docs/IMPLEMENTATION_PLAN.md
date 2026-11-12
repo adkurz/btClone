@@ -684,6 +684,7 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 - Display truthfully whether a job is queued, running, uploaded, waiting for write-back, completed or failed.
 - If user requests an action Rclone/backend cannot guarantee safely (e.g. atomic replace for all WebDAV servers), describe the limitation and refuse unsafe claims.
 - Rate-limit toast notifications and accessibility announcements. Every failure remains available in a persistent Activity pane.
+- Use the saved notification preference for transfers and mounts. Mounts can show native Windows notifications for verified readiness, safe unmount and new problems.
 - Avoid auto-opening dialogs during keyboard editing. Present nonurgent messages unobtrusively.
 
 ## 12. Workflow requirements

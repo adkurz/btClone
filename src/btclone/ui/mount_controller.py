@@ -21,6 +21,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
+from btclone.ui.mount_notifications import MountNotifications
 from btclone.ui.mounts_panel import (
     detail_text,
     help_text,
@@ -48,6 +49,7 @@ class MountController:
         self.starting = False
         self.stop_cancel: Event | None = None
         self.activity = MountActivity(owner.operation_activity)
+        self.notifications = MountNotifications(owner)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -212,7 +214,13 @@ class MountController:
             or self.activity.pending
         ):
             self.next_poll = time.monotonic() + 2
-            self.owner.submit(self.observe, self.observed, "mount", background=True)
+            self.owner.submit(
+                self.observe,
+                self.observed,
+                "mount",
+                background=True,
+                failed=self.notifications.inspection_failed,
+            )
 
     def observe(self) -> tuple[MountRows, MountActivityResult]:
         """Queue sanitized transitions; a blocked log write cannot delay observations."""
@@ -223,6 +231,7 @@ class MountController:
         rows, activity = result
         self.owner.events.extend(activity.events)
         self.render(rows)
+        self.notifications.observe(*rows)
 
     def render(self, result: MountRows) -> None:
         profiles, observations = result
@@ -241,6 +250,7 @@ class MountController:
     def reload(self, event: wx.Event | None = None, *, select: str = "") -> None:
         def loaded(result: MountRows) -> None:
             self.render(result)
+            self.notifications.observe(*result)
             if select:
                 self.owner.frame.notebook.SetSelection(
                     self.owner.frame.notebook.FindPage(self.view)
@@ -256,6 +266,7 @@ class MountController:
             lambda: (self.service.profiles(), self.service.supervisor.inspect_all()),
             loaded,
             "mount",
+            failed=self.notifications.inspection_failed,
         )
 
     def form(self, profile: MountProfile | None = None) -> None:
@@ -412,9 +423,11 @@ class MountController:
                 None,
             )
             if view.state != ConfigState.READY or view.binding is None:
+                self.notifications.problem(Issue.CONFIG_CONFLICT, profile.name)
                 self.owner.error(Issue.CONFIG_CONFLICT)
                 return
             if view.binding.config_id != profile.config_id or remote is None:
+                self.notifications.problem(Issue.REMOTE_STALE, profile.name)
                 self.owner.error(Issue.REMOTE_STALE)
                 return
             if confirmation(
@@ -435,6 +448,7 @@ class MountController:
             self.service.configurations.reload,
             lambda view: wx.CallAfter(reviewed, view),
             "configuration",
+            failed=lambda issue: self.notifications.problem(issue, profile.name),
         )
 
     def launch(self, profile: MountProfile, *, recover: bool = False) -> None:
@@ -451,15 +465,23 @@ class MountController:
             ),
             self.completed,
             "mount",
-            failed=self.start_failed,
+            failed=lambda issue: self.start_failed(issue, profile=profile),
         )
 
-    def start_failed(self, issue: Issue) -> None:
+    def start_failed(
+        self, issue: Issue, *, profile: MountProfile | None = None
+    ) -> None:
         """Release start-only actions and force an idle worker readback after errors."""
         self.starting = False
-        self.operation_failed(issue)
+        self._reconcile_after_failure(issue)
+        if profile is not None:
+            self.notifications.problem(issue, profile.name)
 
     def operation_failed(self, issue: Issue) -> None:
+        self._reconcile_after_failure(issue)
+        self.notifications.problem(issue)
+
+    def _reconcile_after_failure(self, issue: Issue) -> None:
         """Reconcile retained launches and partially saved settings after failure."""
         # A failed launch can retain recovery data without any active process.
         # A preference can also be saved before a subsequent policy write fails.
@@ -469,8 +491,13 @@ class MountController:
         self.view.status.set_text(issue_text(issue, self._))
         self.enable()
 
+    def _notify(self, observation: MountObservation) -> None:
+        if profile := self._profile(observation.profile_id):
+            self.notifications.report(observation, profile.name)
+
     def completed(self, observation: MountObservation, *, refresh: bool = True) -> None:
         self.starting = False
+        self._notify(observation)
         self.view.status.set_text(
             self._("Last mount operation at %(time)s: %(state)s\n%(writes)s")
             % {
@@ -511,6 +538,7 @@ class MountController:
                 and result.state == MountState.STOPPED
                 and result.issue == Issue.NONE
             ):
+                self._notify(result)
                 self.launch(profile)
             elif result.pid and result.state == MountState.BLOCKED:
                 self.completed(result, refresh=False)
@@ -629,6 +657,7 @@ class MountController:
                 lambda: self.service.refresh(profile.profile_id),
                 self.completed,
                 "mount",
+                failed=self.notifications.problem,
             )
 
     def open(self, event: wx.Event | None = None) -> None:
@@ -694,12 +723,17 @@ class MountController:
         ):
             return False
 
-        def work(cancel: Event) -> bool:
-            for identity in tuple(self.service.processes):
+        def work(cancel: Event) -> tuple[bool, tuple[MountObservation, ...]]:
+            results = tuple(
                 self.service.stop(identity, writers_closed=True, cancel=cancel)
-            return not self.service.active()
+                for identity in tuple(self.service.processes)
+            )
+            return not self.service.active(), results
 
-        def complete(stopped: bool) -> None:
+        def complete(result: tuple[bool, tuple[MountObservation, ...]]) -> None:
+            stopped, observations = result
+            for observation in observations:
+                self._notify(observation)
             if stopped:
                 self.owner.desktop.exit()
             else:

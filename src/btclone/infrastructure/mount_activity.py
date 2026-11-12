@@ -43,12 +43,7 @@ class MountActivity:
         self._overflow = False
         events: list[Activity] = []
         for item in observations:
-            current = item.issue
-            if current == Issue.NONE:
-                if item.state in {MountState.DEGRADED, MountState.FAILED}:
-                    current = Issue.MOUNT_START
-                elif item.writes.failed:
-                    current = Issue.MOUNT_WRITES
+            current = item.attention_issue
             previous = self._issues.get(item.profile_id, Issue.NONE)
             if current == previous:
                 continue

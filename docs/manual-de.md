@@ -357,10 +357,13 @@ aktivieren und speichern Sie den Zeitplan erneut.
 
 Öffnen Sie **Extras > Einstellungen** mit `Strg+,`.
 
-- Unter **Allgemein** stellen Sie Oberflächensprache, Größendarstellung,
-  Verhalten beim Schließen und Übertragungsbenachrichtigungen ein. Im
-  Ruhemodus können Sie Ergebnisse
-  weiterhin im Verlauf nachlesen.
+- Unter **Allgemein** stellen Sie Oberflächensprache, Größendarstellung und das
+  Verhalten beim Schließen ein. Unter **Benachrichtigungen für Einbindungen und
+  Übertragungen** wählen Sie, wann btClone Sie benachrichtigt. **Nur Fehler**
+  zeigt auch Windows-Benachrichtigungen bei Einbindungsproblemen. **Abschluss
+  und Fehler** meldet zusätzlich, wenn eine Einbindung bereit ist oder sicher
+  ausgehängt wurde. Im Ruhemodus finden Sie Informationen unter **Einbindungen**,
+  **Aktivität** und im Übertragungsverlauf.
 - Unter **Design** wählen Sie eine helle oder dunkle Darstellung oder
   übernehmen die Windows-Einstellung.
 - Unter **Einbindungen** geben Sie als **Standardordner für Einbindungen** den

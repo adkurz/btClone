@@ -3,6 +3,7 @@
 import time
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import win32gui
@@ -18,7 +19,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import Language
+from btclone.domain.models import Language, NotificationMode
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -78,7 +79,13 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     store = SqliteSettings(config.repository.directory)
     preferences = PreferencesService(store, WindowsDependencies(config.cancel))
     preferences.select(config.executable.path)
-    preferences.settings = store.save(replace(preferences.settings, close_to_tray=True))
+    preferences.settings = store.save(
+        replace(
+            preferences.settings,
+            close_to_tray=True,
+            notifications=NotificationMode.ALL,
+        )
+    )
     logger = activity_logger(config.repository.directory)
     frame = MainFrame(Translation(language), language)
     owner = Controller(
@@ -93,6 +100,10 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     )
     errors = []
     owner.error = errors.append
+    tray = owner.desktop.tray
+    assert tray.installed
+    balloon = Mock()
+    monkeypatch.setattr(tray, "ShowBalloon", balloon)
     owner.start()
     try:
         pump(app, lambda: owner.busy and owner.mounts.starting, timeout=20)
@@ -103,10 +114,14 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
                 owner.desktop.login_mounts.attempted
                 and not owner.busy
                 and mounts.active()
+                and balloon.called
             ),
             timeout=35,
         )
         assert not errors and not frame.IsShown()
+        balloon.assert_called_once()
+        assert balloon.call_args.args[1] == profile.name
+        assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
         handle = frame.GetHandle()
         focus = win32gui.GetFocus()
         assert win32gui.GetActiveWindow() != handle

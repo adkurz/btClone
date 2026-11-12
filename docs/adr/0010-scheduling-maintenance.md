@@ -184,11 +184,18 @@ API contract reference: [official rclone RC documentation](https://rclone.org/rc
 Native Transfer menu and row context menu expose Schedule, with persistent labels,
 validation, pending-save exclusion, cancellation without writes and selectable
 history. The table exposes schedule state without modals. Mount menus expose VFS
-diagnosis/forget; Tools exposes dependency detection and existing-rclone selection. Notification preferences are
-errors (default), completion and errors, or quiet (status/history only). Quiet
-suppresses automated transfer modals, never explicit validation/consent. Completion
-uses status and the native tray balloon where available, limited by a monotonic
-30-second deadline without a notification queue. All results stay in history.
+diagnosis/forget; Tools exposes dependency detection and existing-rclone selection.
+Mounts and transfers share the saved notification preference. Choose errors
+(default), completion and errors, or quiet (status/history only). Quiet suppresses
+automated transfer modals and mount balloons. Explicit validation and consent
+still use the existing dialogs. Transfer completion uses status and a native tray balloon.
+Mount balloons cover verified readiness, safe unmount and new observed or
+operation-reported problems. They leave keyboard focus in place. A blocked
+unmount, unexpected process exit or retained recovery state is a problem;
+cancellation is skipped. Mounts and Activity retain the measured status and safe
+diagnostics. Where the notification icon is installed, each mount message type
+uses the same monotonic 30-second cooldown as transfer completion. Repeated
+observations and notifications skipped during the cooldown are never queued.
 English and German texts ship together.
 
 ## Maintenance and portable upgrades
