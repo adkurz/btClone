@@ -20,13 +20,14 @@ from btclone.domain.configuration import (
     PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import observe_backup
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_retention import (
     protected_paths,
     prune_backups,
     prune_history,
 )
-from btclone.infrastructure.owned_files import dispose_leaf
+from btclone.infrastructure.owned_files import dispose_leaf, held_directory, owned_entry
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -328,7 +329,7 @@ class ConfigRepository:
             )
 
     def delete_backup(self, backup: ConfigBackup) -> None:
-        """Remove a verified backup while excluding configuration adoption."""
+        """Remove a verified backup or finish removing its metadata after a retry."""
         path = Path(backup.path)
         try:
             expected = (
@@ -353,7 +354,12 @@ class ConfigRepository:
                 != 1
             ):
                 raise OperationError(Issue.CONFIG_CONFLICT)
-            dispose_leaf(path, expected_sha256=backup.sha256)
+            # A previous deletion can remove the file before SQLite commits.
+            # Check absence without following links, inside the protected transaction.
+            with held_directory(path.parent):
+                if owned_entry(path) is not None:
+                    observe_backup(backup)
+                    dispose_leaf(path, expected_sha256=backup.sha256)
 
     def rebind_backup(
         self, backup: ConfigBackup, reference: CredentialReference

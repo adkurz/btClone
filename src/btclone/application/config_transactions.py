@@ -24,6 +24,7 @@ from btclone.infrastructure.config_environment import location_context
 from btclone.infrastructure.config_files import (
     digest,
     observe,
+    observe_backup,
     read,
     write_private,
 )
@@ -271,20 +272,13 @@ class ConfigTransactions:
         )
         if path != expected:
             raise OperationError(Issue.CONFIG_INVALID)
-        observation = observe(path)
-        if (
-            Path(observation.target) != expected
-            or observation.sha256 != backup.sha256
-            or not observation.private
-            or observation.protection != backup.binding.observation.protection
-        ):
-            raise OperationError(Issue.CONFIG_CONFLICT)
-        return replace(backup.binding, path=str(path), observation=observation)
+        return replace(
+            backup.binding, path=str(path), observation=observe_backup(backup)
+        )
 
     @serialized
     def delete_backup(self, backup: ConfigBackup) -> None:
         self.service.require_idle()
-        self.backup_source(backup)
         self.repository.delete_backup(backup)
 
     @serialized

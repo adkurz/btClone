@@ -241,6 +241,11 @@ remains explicit; do not proceed with unverified deletion or lose pending intent
 Inactive identities remain bounded to 100 and credential references to 1,000;
 their retirement policy is unchanged. Backup deletion and unused-generation
 retirement also remain available as explicit native actions.
+Explicit deletion can be retried if the backup file was removed before SQLite
+committed. It verifies the selected metadata and protected paths in the write
+transaction, then checks the owned directory for the exact file without following
+links. An absent file allows the metadata deletion to finish. An existing file
+still requires the recorded hash, private permissions and matching protection.
 
 Post-commit cleanup revision (2026-11-08): after target readback and the durable
 binding/identity/journal commit, failures deleting the owned candidate, empty

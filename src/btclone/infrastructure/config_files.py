@@ -11,7 +11,7 @@ import win32con
 import win32file
 import win32security
 
-from btclone.domain.configuration import ConfigProtectionMode, Observation
+from btclone.domain.configuration import ConfigBackup, ConfigProtectionMode, Observation
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.dependencies import local_absolute
@@ -176,6 +176,20 @@ def observe(path: Path) -> Observation:
         writable,
         restricted(target),
     )
+
+
+def observe_backup(backup: ConfigBackup) -> Observation:
+    """Verify the exact file, bytes, privacy and protection of a registered backup."""
+    path = Path(backup.path)
+    observation = observe(path)
+    if (
+        Path(observation.target) != path
+        or observation.sha256 != backup.sha256
+        or not observation.private
+        or observation.protection != backup.binding.observation.protection
+    ):
+        raise OperationError(Issue.CONFIG_CONFLICT)
+    return observation
 
 
 def write_private(path: Path, data: bytes) -> None:

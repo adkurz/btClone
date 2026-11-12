@@ -1,17 +1,20 @@
 """Bounded oldest-first retention with real isolated SQLite and Windows files."""
 
+import sqlite3
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 import test_config_storage
+from transfer_link_helpers import junction
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_retention
-from btclone.infrastructure.config_files import digest, write_private
+from btclone.infrastructure.config_files import digest, observe, write_private
 from btclone.infrastructure.config_repository import ConfigRepository, encode
 from btclone.infrastructure.paths import prepare_private_directory
 
@@ -218,6 +221,73 @@ def test_backup_rotation_removes_files_oldest_first_and_keeps_newest(
     )
 
 
+def test_backup_deletion_can_resume_after_file_removal_and_sql_rollback(
+    storage, unit_configs, monkeypatch
+):
+    service, _ = unit_configs
+    repository, binding, _ = storage
+    transactions = ConfigTransactions(service)
+    backup = transactions.backup(binding)
+    path = Path(backup.path)
+
+    def deny_commit(action, argument, *_):
+        if action == sqlite3.SQLITE_TRANSACTION and argument == "COMMIT":
+            assert not path.exists()
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    @contextmanager
+    def failed_commit():
+        with repository.connect() as connection:
+            connection.set_authorizer(deny_commit)
+            yield connection
+
+    with monkeypatch.context() as fault:
+        fault.setattr(service.repository, "connect", failed_commit)
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            transactions.delete_backup(backup)
+    assert not path.exists() and repository.backups() == (backup,)
+
+    service.repository = ConfigRepository(repository.directory)
+    transactions = ConfigTransactions(service)
+    with pytest.raises(OperationError, match=Issue.CONFIG_MISSING):
+        transactions.backup_source(backup)
+    transactions.delete_backup(backup)
+    assert not path.exists() and repository.backups() == ()
+    assert repository.active() == binding
+
+
+def test_missing_backup_remains_protected_as_an_active_source(storage, unit_configs):
+    service, _ = unit_configs
+    repository, binding, _ = storage
+    transactions = ConfigTransactions(service)
+    backup = transactions.backup(binding)
+    path = Path(backup.path)
+    active = replace(binding, path=str(path), observation=observe(path))
+    repository.save(active, binding)
+    path.unlink()
+
+    with pytest.raises(OperationError, match=Issue.BACKUP_IN_USE):
+        transactions.delete_backup(backup)
+    assert repository.backups() == (backup,) and repository.active() == active
+
+
+def test_backup_deletion_preserves_dangling_junction(storage, unit_configs):
+    service, root = unit_configs
+    repository, binding, _ = storage
+    transactions = ConfigTransactions(service)
+    backup = transactions.backup(binding)
+    path = Path(backup.path)
+    path.unlink()
+    target = root / "target-directory"
+    target.mkdir()
+    with junction(path, target):
+        target.rmdir()
+        with pytest.raises(OperationError, match=Issue.CLEANUP):
+            transactions.delete_backup(backup)
+        assert path.is_junction() and repository.backups() == (backup,)
+
+
 @pytest.mark.parametrize("fault", ["changed", "missing", "sql", "pending", "active"])
 def test_backup_rotation_failures_and_protected_sources(
     storage, unit_configs, monkeypatch, fault
@@ -240,8 +310,6 @@ def test_backup_rotation_failures_and_protected_sources(
     elif fault == "pending":
         service.repository.begin(pending)
     elif fault == "active":
-        from btclone.infrastructure.config_files import observe
-
         bound_backup = replace(binding, path=str(path), observation=observe(path))
         service.repository.save(bound_backup, binding)
         service.workloads = lambda: True
