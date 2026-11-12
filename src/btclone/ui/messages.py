@@ -97,6 +97,15 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.REMOTE_CREATE_TRANSFER: _(
             "A transfer is active. Wait for it to finish before adding a remote."
         ),
+        Issue.REMOTE_DELETE_TRANSFER: _(
+            "A transfer is active. Wait for it to finish before removing the remote."
+        ),
+        Issue.REMOTE_DELETE_MOUNT: _(
+            "A running mount uses this remote, or btClone could not verify which remotes it uses. Stop the affected mount before removing the remote."
+        ),
+        Issue.REMOTE_DELETE_PROFILE: _(
+            "A saved mount or transfer profile uses this remote. Edit or remove the referencing profile before removing the remote."
+        ),
         Issue.REMOTE_METADATA: _(
             "The selected rclone returned unsupported provider metadata. Reload or select a compatible executable; no provider list was invented."
         ),

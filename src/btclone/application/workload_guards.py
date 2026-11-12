@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import Remote
 
 
 class TransferWorkloads(Protocol):
@@ -18,6 +19,8 @@ class MountWorkloads(TransferWorkloads, Protocol):
     """Mount checks also distinguish live processes from retained recovery."""
 
     def running(self) -> bool: ...
+
+    def blocks_remote_removal(self, config: str, name: str) -> bool: ...
 
     def remote_recovering(self, config: str, remote: str) -> bool: ...
 
@@ -64,6 +67,17 @@ class WorkloadGuards:
                 and self.transfers.remote_referenced(config, remote)
             )
         )
+
+    def require_remote_removal(self, remote: Remote) -> None:
+        """Protect running mount dependencies and durable profile references."""
+        if self.transfers_active():
+            raise OperationError(Issue.REMOTE_DELETE_TRANSFER)
+        if self.mounts is not None and self.mounts.blocks_remote_removal(
+            remote.config_id, remote.name
+        ):
+            raise OperationError(Issue.REMOTE_DELETE_MOUNT)
+        if self.remote_referenced(remote.config_id, remote.remote_id):
+            raise OperationError(Issue.REMOTE_DELETE_PROFILE)
 
     def remote_recovering(self, config: str, remote: str) -> bool:
         return self.mounts is not None and self.mounts.remote_recovering(config, remote)

@@ -388,6 +388,7 @@ class RemoteService:
         *,
         cancellable: bool = False,
         creating: bool = False,
+        removing: Remote | None = None,
     ) -> RemoteResult:
         if (
             candidate.observation.protection != pending.after.observation.protection
@@ -407,7 +408,10 @@ class RemoteService:
             ),
             remote_updates=identities,
         )
-        self.service.require_remote_write_idle(creating=creating)
+        if removing is None:
+            self.service.require_remote_write_idle(creating=creating)
+        else:
+            self.service.guards.require_remote_removal(removing)
         binding = self.service.verified_active()
         if binding != pending.before:
             raise OperationError(Issue.CONFIG_CONFLICT)

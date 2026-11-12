@@ -22,11 +22,11 @@ def basic(
     service: RemoteService, action: str, remote: Remote, name: str = ""
 ) -> RemoteResult:
     active = service.service.verified_active()
-    service.service.require_quiescent()
-    if action == "delete" and service.service.remote_referenced(
-        remote.config_id, remote.remote_id
-    ):
-        raise OperationError(Issue.MOUNT_BUSY)
+    removing = remote if action == "delete" else None
+    if removing is None:
+        service.service.require_quiescent()
+    else:
+        service.service.guards.require_remote_removal(removing)
     with (
         config_lease(active.config_id),
         source_snapshot(service.service, active) as source,
@@ -84,6 +84,7 @@ def basic(
                 replace(candidate, observation=observe(Path(pending.candidate))),
                 expected,
                 tuple(updates),
+                removing=removing,
             )
         except Exception:
             service.transactions.commit.discard_remote(pending)

@@ -92,6 +92,16 @@ class MountService:
             for p in self.store.profiles()
         )
 
+    def blocks_remote_removal(self, config: str, name: str) -> bool:
+        """Check launch dependencies, which can differ from the current file."""
+        for process in self.processes.values():
+            if process.profile.config_id != config:
+                continue
+            live = process.live_configuration
+            if live is None or name in live.names:
+                return True
+        return False
+
     def remote_recovering(self, config: str, remote: str) -> bool:
         """Retained runs keep remote-rename protection until explicit recovery."""
         return any(

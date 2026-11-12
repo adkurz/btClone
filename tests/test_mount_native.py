@@ -1,8 +1,10 @@
 """Real source/protection matrix for worker delivery, live refresh and safe Exit."""
 
 from itertools import product
+from pathlib import Path
 from pprint import pformat
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 import wx
@@ -14,6 +16,7 @@ from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.mounts import MountProfile, MountState
 from btclone.infrastructure.config_runtime import command
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
@@ -29,6 +32,79 @@ def test_native_mount_matrix_preserves_source_protection_pairs_in_english():
     assert {language for _, _, language in MOUNT_CASES} == {Language.ENGLISH}
     assert set(UI_CASES) < set(MOUNT_CASES)
     assert {mode for _, mode, _ in UI_CASES} == set(ConfigProtectionMode)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+def test_remove_crypt_while_its_base_is_mounted(native_mount, monkeypatch, mode):
+    state = native_mount
+    owner, mounts, remotes = state.owner, state.mounts, state.remotes
+    frame, panel = owner.frame, owner.frame.remotes
+
+    def setup():
+        (state.backend / "payload.txt").write_bytes(b"base mount remains readable")
+        result = remotes.begin(
+            "vault",
+            "crypt",
+            {"remote": f"disk:{state.root / 'crypt-content'}", "password": "Fixture!"},
+            acknowledge_crypt=True,
+        )
+        disk = next(r for r in result.remotes if r.name == "disk")
+        profile = MountProfile(
+            str(uuid4()), disk.config_id, disk.remote_id, "Base", str(state.backend)
+        )
+        mounts.save(profile)
+        assert mounts.start(profile.profile_id).ready
+        binding = state.config.verified_active()
+        return (
+            profile,
+            mounts.processes[profile.profile_id],
+            state.config.definitions(binding),
+            Path(binding.path).read_bytes(),
+        )
+
+    profile, process, definitions, before = state.read_on_worker(setup, timeout=40)
+    owner.configuration.reload()
+    pump(
+        state.app, lambda: not owner.busy and any(r.name == "vault" for r in panel.rows)
+    )
+    frame.notebook.SetSelection(frame.notebook.FindPage(panel))
+    selected = panel.table.GetFirstSelected()
+    if selected >= 0:
+        panel.table.Select(selected, False)
+    row = next(i for i, remote in enumerate(panel.rows) if remote.name == "vault")
+    panel.table.Select(row)
+    panel.table.Focus(row)
+    panel.table.SetFocus()
+    monkeypatch.setattr("btclone.ui.remote_workflows.confirmation", lambda *args: True)
+    frame.GetEventHandler().ProcessEvent(
+        wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_delete"])
+    )
+    pump(
+        state.app, lambda: not owner.busy and all(r.name != "vault" for r in panel.rows)
+    )
+
+    def verify():
+        binding = state.config.verified_active()
+        assert binding.observation.protection == mode
+        assert state.config.definitions(binding) == {
+            name: fields for name, fields in definitions.items() if name != "vault"
+        }
+        assert any(
+            Path(backup.path).read_bytes() == before
+            for backup in state.config.repository.backups()
+        )
+        assert mounts.processes[profile.profile_id] is process and process.alive()
+        assert (Path(process.target + "\\") / "payload.txt").read_bytes() == (
+            b"base mount remains readable"
+        )
+
+    state.read_on_worker(verify)
+    stopped = state.read_on_worker(
+        lambda: mounts.stop(profile.profile_id, writers_closed=True), timeout=25
+    )
+    assert stopped.state == MountState.STOPPED
 
 
 @pytest.mark.native

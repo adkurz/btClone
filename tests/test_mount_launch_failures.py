@@ -11,6 +11,7 @@ from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigSourceMode
 from btclone.domain.models import Assessment, Issue, OperationError, State
 from btclone.domain.mounts import MountState, VfsSettings
+from btclone.domain.remotes import Remote
 from btclone.infrastructure.config_files import write_private
 
 
@@ -187,11 +188,17 @@ def test_config_writes_require_quiescence_and_profile_reference_blocks_delete(
         service.configurations.require_quiescent()
     service.processes.clear()
     monkeypatch.setattr(service.configurations, "verified_active", lambda: binding)
-    with pytest.raises(OperationError, match="mount_busy"):
+    with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_PROFILE):
         basic(
             service.remotes,
             "delete",
-            SimpleNamespace(config_id=item.config_id, remote_id=item.remote_id),
+            Remote(
+                item.config_id,
+                item.remote_id,
+                binding.observation.sha256,
+                "disk",
+                "local",
+            ),
         )
 
 

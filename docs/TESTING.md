@@ -36,6 +36,12 @@ source and protection modes. `test_remote_drafts.py` exercises create and edit
 with independent rclone writes and rejects name collisions and changes to the
 selected remote or its dependencies.
 
+`test_remove_crypt_while_its_base_is_mounted` removes a Crypt remote through the
+native menu with its base drive still mounted across all source and protection
+modes. It verifies the retained backup, exact remaining definitions and continued
+access to the same mounted drive. `test_remote_removal_protects_mount_launch_chain_after_external_edit`
+protects a dependency that a running mount still uses after an external retarget.
+
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths
 without changing persistent Windows environment settings. Retain missing/invalid

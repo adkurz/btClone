@@ -143,8 +143,10 @@ Schema 2 adds only nonsecret config-scoped identities in a transaction over
 schema 1, after a private, verified SQLite recovery backup with a deadline and
 explicit retention bound. Failed backups are preserved and prevent migration.
 At Save, recheck the binding and revision and retain a same-mode backup. New
-remote creation can proceed with active mounts. It checks for active transfers
-at preparation and Save. Other remote writes still require workload quiescence.
+remote creation can proceed with active mounts. Removal can proceed when the
+current graph, saved profiles and owned mounts' launch dependencies permit it.
+Both operations check for active transfers before preparation and publication.
+Editing, renaming and duplicating require workload quiescence.
 For reviewed assistant drafts, a changed revision triggers a fresh read of the
 approved file. Preserve changes outside the selected definition and the settings
 of the remotes it depends on. For creation, the selected name must still be

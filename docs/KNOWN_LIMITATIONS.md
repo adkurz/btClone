@@ -94,6 +94,10 @@ artifact-specific evidence.
   another write during final publication can still require a fresh attempt.
   Applying a reviewed draft to a newer revision also depends on rclone
   accepting the approved settings through its noninteractive RC API.
+- An unused remote can be removed with independent mounts running. Active
+  transfers, saved profile references, current incoming dependencies, and
+  uncertain or affected mount launch chains can block removal. An observed
+  configuration change during removal requires a fresh read and retry.
 - Connection tests use same-mode isolated snapshots and discard their token
   updates. A successful listing proves neither mount readiness nor write authority.
 - Configuration > Work files offers confirmed batch removal of unused runtime

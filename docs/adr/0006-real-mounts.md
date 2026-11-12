@@ -192,13 +192,16 @@ cleanup the worker removes the run, recovery policy, profile and its cache
 inventory in a single transaction. The operation uses local metadata and
 leaves the Windows target and cloud data untouched.
 
-Creating a remote can proceed while mounts exist. Setup uses a private draft.
-Save checks the live revision, takes a same-mode backup and compares the file
+Creating a remote and removing an unused remote can proceed with independent
+mounts active. Both use a private candidate. Removal checks the dependency
+chains captured at launch as well as current references. Publication checks the
+live revision, takes a same-mode backup and compares the file
 under a write handle before changing it. Observed concurrent updates abort the
 write. Rclone may refresh tokens in the original configuration and its saves do
 not share the manager's lock. The comparison cannot coordinate every interleaving
-with a writer that has already loaded an older revision. Source, protection and
-existing-remote mutations still require workload quiescence. Read-only operations
+with a writer that has already loaded an older revision. Source changes,
+protection changes, remote editing, renaming and duplication require workload
+quiescence. Read-only operations
 and additional independent mounts remain available. Coordinate independent
 writers during mutation.
 

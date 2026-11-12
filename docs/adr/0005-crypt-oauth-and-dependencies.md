@@ -50,6 +50,10 @@ regex backtracking; excessive complexity blocks mutation. Test coverage includes
 
 Renames show dependent names for confirmation and update every direct reference
 on the same-mode candidate. Deleting a referenced definition is prohibited.
+Deleting a Crypt wrapper can proceed with its underlying remote mounted when
+the mount's launch chain and saved profiles are independent of that wrapper.
+Check owned mount launch chains as well as the current graph, since an external
+edit can change the graph while a process is still using its original chain.
 Clones preserve keys and references but receive a new manager UUID; the UI warns
 that a Crypt clone is the same encrypted store. A rename retains its UUID.
 Profile references use these immutable config-scoped UUIDs. Never create a parallel name-based identity store.

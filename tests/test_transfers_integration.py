@@ -128,7 +128,7 @@ def test_real_transfer_matrix(configs, monkeypatch, source, mode):
     assert result.metrics.bytes == len(payload)
     assert result.metrics.errors == 0
     assert result.metrics.transfers == 1
-    with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
+    with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_PROFILE):
         remotes.basic("delete", upload)
     remote_copy = replace(
         profile,

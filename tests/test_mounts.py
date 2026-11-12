@@ -9,11 +9,11 @@ import pytest
 import win32api
 import win32file
 from remote_workflow_servers import writable_webdav
-from test_crypt_remotes_integration import ready
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import (
     CacheMode,
     MountMode,
@@ -238,7 +238,7 @@ def test_independent_mounts_pending_stop_and_force_recovery(
         for profile in profiles:
             assert mounts.start(profile.profile_id).ready
         assert len({p.cache for p in mounts.processes.values()}) == 2
-        with pytest.raises(OperationError, match="mount_busy"):
+        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_MOUNT):
             remotes.basic("delete", remote)
         (
             Path(mounts.processes[profiles[0].profile_id].target + "\\") / "pending.txt"
@@ -297,6 +297,56 @@ def test_independent_mounts_pending_stop_and_force_recovery(
     finally:
         for identity in tuple(mounts.processes):
             mounts.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_remote_removal_protects_mount_launch_chain_after_external_edit(
+    configs, monkeypatch, mode
+):
+    config, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    remotes.begin("original", "local", {})
+    remotes.begin("replacement", "local", {})
+    remotes.begin("wrapper", "alias", {"remote": "original:"})
+    wrapper = selected(remotes, "wrapper")
+    backend = root / "backend"
+    backend.mkdir()
+    (backend / "payload.txt").write_bytes(b"mount launch evidence")
+    profile = MountProfile(
+        str(uuid4()), wrapper.config_id, wrapper.remote_id, "Wrapper", str(backend)
+    )
+    mounts = MountService(config)
+    mounts.save(profile)
+    try:
+        assert mounts.start(profile.profile_id).ready
+        process = mounts.processes[profile.profile_id]
+        before = external_remote_change(
+            remotes, "update", "wrapper", {"remote": "replacement:"}
+        )
+        config.reload()
+        original = selected(remotes, "original")
+        assert not remotes.dependents(original)
+        assert not mounts.remote_referenced(original.config_id, original.remote_id)
+        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_MOUNT):
+            remotes.basic("delete", original)
+        assert Path(config.verified_active().path).read_bytes() == before
+        assert not config.repository.pending()
+        assert process.alive()
+        assert (
+            mounts.stop(profile.profile_id, writers_closed=True).state
+            == MountState.STOPPED
+        )
+        remotes.basic("delete", original)
+        assert {r.name for r in remotes.list()} == {
+            "replacement",
+            "unrelated",
+            "wrapper",
+        }
+    finally:
+        if mounts.active():
+            mounts.stop(profile.profile_id, force=True)
 
 
 @pytest.mark.integration
