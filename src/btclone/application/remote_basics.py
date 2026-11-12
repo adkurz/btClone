@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from btclone.application.config_source_snapshot import source_snapshot
+from btclone.application.remote_operations import apply_definition
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import Remote, RemoteResult, remote_name
@@ -39,8 +40,11 @@ def basic(
         if action not in {"duplicate", "rename", "delete"}:
             raise OperationError(Issue.REMOTE_INPUT)
         registry = service.registry(binding)
-        graph = RemoteGraph.build(definitions, registry)
-        graph.require_safe()
+        graph = RemoteGraph.build(
+            definitions, registry, root=remote.name if action == "duplicate" else None
+        )
+        if action == "duplicate":
+            graph.lineage(remote.name)
         if action == "rename":
             affected = {remote.name, *graph.dependents(remote.name)}
             if any(
@@ -97,24 +101,7 @@ def _mutate_candidate(
     """Apply CRUD only to the private candidate; compare every field before publish."""
     expected = dict(before)
     if action != "delete":
-        fields = dict(before[remote.name])
-        fields.pop("type")
-        parameters = dict(fields)
-        if fields.get("token"):
-            # Rclone's ephemeral choice preserves the stored token;
-            # cloning/renaming does not authorize a new browser login.
-            parameters["config_refresh_token"] = "false"
-        result = rc.call(
-            "config/create",
-            {
-                "name": name,
-                "type": remote.backend,
-                "parameters": parameters,
-                "opt": {"nonInteractive": True, "noObscure": True},
-            },
-        )
-        if result.get("State") or result.get("Error"):
-            raise OperationError(Issue.REMOTE_UNSUPPORTED)
+        apply_definition(rc, name, None, before[remote.name])
         expected[name] = before[remote.name]
     if action == "rename":
         expected = graph.renamed(before, remote.name, name)

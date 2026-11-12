@@ -52,7 +52,7 @@ def source(monkeypatch, tmp_path):
     service.cancel = threading.Event()
     service.repository = SimpleNamespace(active=Mock(return_value=binding))
     service.secrets = Mock()
-    service.verified_active.return_value = binding
+    service.observe_binding.return_value = binding
     service.context.return_value = context
     service.definitions.return_value = {
         "existing": {"type": "local", "unknown": "private-fixture-value"}
@@ -106,7 +106,7 @@ def test_capture_rejects_authority_changes_and_clears_on_error(source, fault):
     service, binding, _, environment, observed = source
     definitions = service.definitions.return_value
     if fault == "expected":
-        service.verified_active.return_value = replace(
+        service.repository.active.return_value = replace(
             binding, cwd=str(Path(binding.cwd) / "other")
         )
     else:
@@ -182,7 +182,7 @@ def test_live_selection_and_credential_loss_are_not_cached(source):
         ),
         credential=reference,
     )
-    service.verified_active.return_value = encrypted
+    service.observe_binding.return_value = encrypted
     service.repository.active.return_value = encrypted
     service.context.return_value = replace(
         service.context.return_value, binding=encrypted
@@ -207,7 +207,7 @@ def test_location_input_change_is_not_hidden_by_frozen_launch_environment(
 ):
     service, binding, _, _, _ = source
     bound = replace(binding, location_context=(("HOME", "C:/Approved"),))
-    service.verified_active.return_value = bound
+    service.observe_binding.return_value = bound
     service.repository.active.return_value = bound
     service.context.return_value = replace(service.context.return_value, binding=bound)
     current = Mock(return_value=bound.location_context)
@@ -228,7 +228,7 @@ def test_encrypted_snapshot_without_a_credential_cannot_authorize_reuse(source):
             binding.observation, protection=ConfigProtectionMode.ENCRYPTED
         ),
     )
-    service.verified_active.return_value = encrypted
+    service.observe_binding.return_value = encrypted
     service.repository.active.return_value = encrypted
     service.context.return_value = replace(
         service.context.return_value, binding=encrypted

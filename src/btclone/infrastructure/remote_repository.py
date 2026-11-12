@@ -39,7 +39,12 @@ class RemoteRepository:
         self.configurations = configurations
 
     def refresh(
-        self, config_id: str, revision: str, definitions: dict[str, dict[str, str]]
+        self,
+        config_id: str,
+        revision: str,
+        definitions: dict[str, dict[str, str]],
+        *,
+        persist: bool = True,
     ) -> tuple[Remote, ...]:
         return self.refresh_metadata(
             config_id,
@@ -48,14 +53,21 @@ class RemoteRepository:
                 RemoteMetadata(name, safe_backend(fields.get("type", "")))
                 for name, fields in definitions.items()
             ),
+            persist=persist,
         )
 
     def refresh_metadata(
-        self, config_id: str, revision: str, metadata: tuple[RemoteMetadata, ...]
+        self,
+        config_id: str,
+        revision: str,
+        metadata: tuple[RemoteMetadata, ...],
+        *,
+        persist: bool = True,
     ) -> tuple[Remote, ...]:
-        """Reconcile identities from one fresh public view, without a second dump."""
+        """Resolve identities from fresh metadata. Drafts defer persistence to commit."""
         with self.configurations.connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            if persist:
+                connection.execute("BEGIN IMMEDIATE")
             rows = connection.execute(
                 "SELECT remote_id,name,backend FROM remotes WHERE config_id=?",
                 (config_id,),
@@ -76,11 +88,12 @@ class RemoteRepository:
                 )
                 for name, backend in sorted(definitions.items())
             )
-            write_identities(
-                connection,
-                config_id,
-                tuple((r.remote_id, r.name, r.backend) for r in result),
-            )
+            if persist:
+                write_identities(
+                    connection,
+                    config_id,
+                    tuple((r.remote_id, r.name, r.backend) for r in result),
+                )
             return result
 
     def contains(self, remote: Remote) -> bool:

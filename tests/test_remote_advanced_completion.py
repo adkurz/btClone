@@ -20,6 +20,7 @@ def draft(options, parameters=None):
         dict(parameters or {}),
         (),
         (),
+        SimpleNamespace(),
         ask_all=True,
     )
 

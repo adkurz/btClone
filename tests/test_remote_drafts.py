@@ -5,8 +5,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_crypt_remotes_integration import ready
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 
+from btclone.application import config_commit
+from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_oauth import request_cancel
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import (
@@ -15,6 +17,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import digest
 from btclone.infrastructure.config_work import release
 
 
@@ -56,7 +59,7 @@ def test_real_draft_needs_explicit_save(configs, monkeypatch, mode, source):
             "cancel",
             "expiry",
             "candidate",
-            "external_write",
+            "name_collision",
             "missing_credential",
             "restart",
             "transfer",
@@ -84,9 +87,14 @@ def test_draft_save_refuses_stale_or_unavailable_authority(
         candidate.write_bytes(
             candidate.read_bytes() + b"\n# draft altered after review\n"
         )
-    elif fault == "external_write":
-        before += b"\n# original changed after authorization\n"
-        path.write_bytes(before)
+    elif fault == "name_collision":
+        before = external_remote_change(
+            remotes,
+            "create",
+            "draft-local",
+            {"description": "created elsewhere"},
+            type="local",
+        )
     elif fault == "missing_credential":
         service.secrets.delete(service.repository.active().credential)
     elif fault == "restart":
@@ -109,13 +117,186 @@ def test_draft_save_refuses_stale_or_unavailable_authority(
         "cancel": Issue.CANCELLED,
         "expiry": Issue.TIMEOUT,
         "candidate": Issue.CONFIG_CONFLICT,
-        "external_write": Issue.CONFIG_CONFLICT,
+        "name_collision": Issue.CONFIG_CONFLICT,
         "missing_credential": Issue.CONFIG_LOCKED,
         "transfer": Issue.REMOTE_CREATE_TRANSFER,
     }
     assert error.value.issue == expected[fault]
     assert path.read_bytes() == before and remotes.setup is None
     assert service.repository.pending() is None and not draft.parent.exists()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("editing", [False, True])
+def test_draft_preserves_unrelated_rclone_writes(
+    configs, monkeypatch, mode, source, editing
+):
+    service, remotes, _ = ready(configs, mode, source, monkeypatch)
+    unrelated = remotes.begin("elsewhere", "local", {}).remotes
+    unrelated_id = next(row.remote_id for row in unrelated if row.name == "elsewhere")
+    remote = None
+    if editing:
+        remotes.begin("draft", "local", {"nounc": "false"})
+        remote = selected(remotes, "draft")
+    result = remotes.begin("draft", "local", {"nounc": "true"}, remote, defer_save=True)
+    assert result.ready_to_save
+    original_draft = Path(remotes.setup.pending.candidate)
+    external_remote_change(remotes, "update", "elsewhere", {"token": "new-token"})
+    latest = external_remote_change(
+        remotes, "create", "added-outside", {}, type="local"
+    )
+    if editing:
+        assert service.reload().state == ConfigState.READY
+    result = remotes.save_setup()
+    rows = {row.name: row for row in result.remotes}
+    definitions = service.definitions(service.verified_active())
+    assert definitions["elsewhere"]["token"] == "new-token"
+    assert rows["elsewhere"].remote_id == unrelated_id
+    assert definitions["added-outside"] == {"type": "local"}
+    assert definitions["draft"] == {"type": "local", "nounc": "true"}
+    if remote is not None:
+        assert rows["draft"].remote_id == remote.remote_id
+    backup = next(
+        b for b in service.repository.backups() if Path(b.path).read_bytes() == latest
+    )
+    assert backup.binding.observation.protection == mode
+    assert not original_draft.parent.exists()
+    assert not service.repository.pending() and remotes.setup is None
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("changed", ["base", "draft"])
+def test_draft_rejects_changed_remote_or_dependency(
+    configs, monkeypatch, mode, changed
+):
+    service, remotes, _ = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    remotes.begin("base", "local", {})
+    remotes.begin("draft", "alias", {"remote": "base:old"})
+    remote = selected(remotes, "draft")
+    assert remotes.begin(
+        "draft", "alias", {"remote": "base:new"}, remote, defer_save=True
+    ).ready_to_save
+    latest = external_remote_change(
+        remotes, "update", changed, {"description": "external"}
+    )
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        remotes.save_setup()
+    assert Path(service.repository.active().path).read_bytes() == latest
+    assert not service.repository.pending() and remotes.setup is None
+
+
+@pytest.mark.integration
+def test_rebased_draft_keeps_a_later_writer_and_recovery_candidate(
+    configs, monkeypatch
+):
+    service, remotes, _ = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    assert remotes.begin("draft", "local", {}, defer_save=True).ready_to_save
+    draft = Path(remotes.setup.pending.candidate)
+    first = external_remote_change(remotes, "create", "first", {}, type="local")
+    write = config_commit.commit_bytes
+    latest = b""
+
+    def late_writer(path, expected, data):
+        nonlocal latest
+        assert expected == digest(first)
+        latest = external_remote_change(remotes, "create", "second", {}, type="local")
+        return write(path, expected, data)
+
+    monkeypatch.setattr(config_commit, "commit_bytes", late_writer)
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        remotes.save_setup()
+    pending = service.repository.pending()
+    assert (
+        pending.phase == "commit_intent"
+        and pending.before.observation.sha256 == digest(first)
+    )
+    assert Path(pending.candidate).is_file() and not draft.parent.exists()
+    assert Path(service.repository.active().path).read_bytes() == latest
+
+
+@pytest.mark.integration
+def test_catalog_can_open_from_fresh_source(configs, monkeypatch):
+    service, remotes, _ = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    original = service.repository.active()
+    unrelated = selected(remotes, "unrelated")
+    external_remote_change(remotes, "delete", "unrelated", {})
+    latest = external_remote_change(remotes, "create", "elsewhere", {}, type="local")
+    catalog = remotes.catalog()
+    assert service.repository.active() == original
+    assert {row.name for row in catalog.remotes} == {"elsewhere"}
+    assert remotes.begin(
+        "draft",
+        "local",
+        {},
+        expected_scope=(catalog.config_id, catalog.revision),
+        defer_save=True,
+    ).ready_to_save
+    candidate = Path(remotes.setup.pending.candidate)
+    assert remotes.identities.contains(unrelated)
+    assert Path(original.path).read_bytes() == latest
+    result = remotes.save_setup()
+    assert {row.name for row in result.remotes} == {"draft", "elsewhere"}
+    assert not remotes.identities.contains(unrelated)
+    assert not candidate.parent.exists()
+
+
+@pytest.mark.integration
+def test_draft_does_not_follow_new_config_protection(configs, monkeypatch):
+    with monkeypatch.context() as plaintext:
+        service, remotes, _ = ready(
+            configs,
+            ConfigProtectionMode.PLAINTEXT,
+            ConfigSourceMode.EXPLICIT_PATH,
+            plaintext,
+        )
+        assert remotes.begin("draft", "local", {}, defer_save=True).ready_to_save
+    converted = ConfigTransactions(service).change_protection(
+        ConfigProtectionMode.ENCRYPTED, "Disposable-config-unlock!"
+    )
+    path = Path(converted.binding.path)
+    before = path.read_bytes()
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        remotes.save_setup()
+    assert path.read_bytes() == before
+    assert service.repository.active() == converted.binding
+    assert not service.repository.pending() and remotes.setup is None
+
+
+@pytest.mark.integration
+def test_independent_setup_and_duplicate_with_unknown_backend(configs, monkeypatch):
+    service, remotes, _ = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    path = Path(service.repository.active().path)
+    with path.open("ab") as config:
+        config.write(b"\n[future]\ntype = future_backend\n")
+    assert service.reload().state == ConfigState.READY
+    remotes.begin("alias", "alias", {"remote": "unrelated:"})
+    result = remotes.basic("duplicate", selected(remotes, "alias"), "copy")
+    assert {"future", "alias", "copy"} <= {row.name for row in result.remotes}
+    definitions = service.definitions(service.verified_active())
+    assert definitions["future"] == {"type": "future_backend"}
+    assert definitions["alias"] == definitions["copy"]
+    with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
+        remotes.basic("delete", selected(remotes, "unrelated"))
 
 
 @pytest.mark.integration

@@ -30,8 +30,11 @@ remain serial. See [runner isolation and evidence](TEST_PERFORMANCE.md).
 
 `test_create_oauth_remote_with_active_mounts` runs browser authorization against
 a loopback fixture while two WinFsp drives are mounted. It checks explicit Save,
-the same-mode backup, and continued access to both drives in all configuration
-source and protection modes.
+preservation of a newer token in an independent remote, the same-mode backup
+of the latest revision, and continued access to both drives in all configuration
+source and protection modes. `test_remote_drafts.py` exercises create and edit
+with independent rclone writes and rejects name collisions and changes to the
+selected remote or its dependencies.
 
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths

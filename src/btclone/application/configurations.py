@@ -291,21 +291,23 @@ class ConfigBindingService:
                     or self.repository.pending() != pending
                 ):
                     return False
-                self._verify_binding(binding)
+                self.observe_binding(binding)
                 self.repository.abandon()
         except OperationError:
             return False
         return True
 
-    def verified_active(self) -> ConfigBinding:
+    def verified_active(self, *, fresh_revision: bool = False) -> ConfigBinding:
         self.require_idle()
         binding = self.repository.active()
         if binding is None:
             raise OperationError(Issue.CONFIG_MISSING)
-        self._verify_binding(binding)
-        return binding
+        return self.observe_binding(binding, fresh_revision=fresh_revision)
 
-    def _verify_binding(self, binding: ConfigBinding) -> None:
+    def observe_binding(
+        self, binding: ConfigBinding, *, fresh_revision: bool = False
+    ) -> ConfigBinding:
+        """Verify the approved source and optionally observe a normal rclone save."""
         if binding.location_context and binding.location_context != location_context(
             binding.source
         ):
@@ -316,7 +318,15 @@ class ConfigBindingService:
             != binding.path.casefold()
         ):
             raise OperationError(Issue.CONFIG_CONFLICT)
-        if observe(Path(binding.path)) != binding.observation:
+        current = observe(Path(binding.path))
+        compared = current
+        if fresh_revision:
+            compared = replace(
+                current,
+                sha256=binding.observation.sha256,
+                identity=binding.observation.identity,
+            )
+        if compared != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
         with verified_executable(self.context(binding), self.cancel):
-            pass
+            return replace(binding, observation=current)

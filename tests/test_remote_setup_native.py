@@ -14,6 +14,7 @@ from native_setup_helpers import click as click
 from native_setup_helpers import fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
 from remote_workflow_servers import oauth_endpoint
+from test_crypt_remotes_integration import external_remote_change
 from test_native import app as app
 from test_native import pump
 
@@ -235,8 +236,12 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
                 assert not closed and setup.busy and not setup.cancel.IsEnabled()
             elif fault in {"denied", "external_write", "cancel_after_login"}:
                 if fault == "external_write":
-                    before += b"\n# independent change during inline sign-in\n"
-                    fixture_io(app, lambda: original.write_bytes(before))
+                    before = fixture_io(
+                        app,
+                        lambda: external_remote_change(
+                            remotes, "create", "inline-account", {}, type="local"
+                        ),
+                    )
                 url = launches[0]
                 if fault == "denied":
                     url = (

@@ -32,6 +32,7 @@ class SourceSnapshot:
 
     context: LaunchContext = field(repr=False)
     _service: ConfigBindingService = field(repr=False)
+    _stored: ConfigBinding = field(repr=False)
     _definitions: dict[str, dict[str, str]] = field(repr=False)
     _environment: tuple[tuple[str, str], ...] = field(repr=False)
     _owner: threading.Thread = field(
@@ -56,7 +57,7 @@ class SourceSnapshot:
             service is not self._service
             or binding != self.context.binding
             or service.context(binding) != self.context
-            or service.repository.active() != binding
+            or service.repository.active() != self._stored
             or (
                 binding.location_context
                 and binding.location_context != location_context(binding.source)
@@ -70,6 +71,12 @@ class SourceSnapshot:
         self, service: ConfigBindingService, binding: ConfigBinding
     ) -> dict[str, dict[str, str]]:
         """Recheck live authority without a second rclone source dump."""
+        self._verify_current(service, binding)
+        return self.definitions()
+
+    def _verify_current(
+        self, service: ConfigBindingService, binding: ConfigBinding
+    ) -> None:
         self.validate(service, binding)
         service.require_idle()
         # Default discovery already ran inside this same config lease. The
@@ -83,7 +90,6 @@ class SourceSnapshot:
                     raise OperationError(Issue.CONFIG_LOCKED)
                 # Prior unlock cannot prove the credential still exists.
                 service.secrets.retrieve(binding.credential)
-            return self.definitions()
 
     def verify_copy(
         self, service: ConfigBindingService, binding: ConfigBinding, data: bytes
@@ -96,6 +102,13 @@ class SourceSnapshot:
         ):
             raise OperationError(Issue.CONFIG_CONFLICT)
 
+    def adopt_revision(self) -> None:
+        """Record a freshly read revision after the caller validates its scope."""
+        binding = self.context.binding
+        if binding != self._stored:
+            self._verify_current(self._service, binding)
+            self._service.repository.save(binding, self._stored)
+
     def close(self) -> None:
         """Expire all copies and release this scope's secret-bearing readback."""
         self._expired.set()
@@ -106,17 +119,22 @@ class SourceSnapshot:
 
 @contextmanager
 def source_snapshot(
-    service: ConfigBindingService, expected: ConfigBinding
+    service: ConfigBindingService,
+    expected: ConfigBinding,
+    *,
+    fresh_revision: bool = False,
 ) -> Generator[SourceSnapshot]:
     """Read once inside the config lease; dispose on return, failure or cancel."""
-    binding = service.verified_active()
-    if binding != expected:
+    service.require_idle()
+    if service.repository.active() != expected:
         raise OperationError(Issue.CONFIG_CONFLICT)
+    binding = service.observe_binding(expected, fresh_revision=fresh_revision)
     context = service.context(binding)
     environment = tuple(sorted(operation_environment(binding.location_context).items()))
     snapshot = SourceSnapshot(
         context,
         service,
+        expected,
         service.definitions(binding),
         environment,
     )

@@ -14,6 +14,7 @@ from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.credentials import backend as credential_backend
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 def ready(configs, mode, source, monkeypatch):
@@ -29,7 +30,11 @@ def ready(configs, mode, source, monkeypatch):
             else None,
         )
     else:
-        path = root / "external ü.conf"
+        directory = root / "config-source"
+        # Rclone creates a replacement file in this directory. Inherit the
+        # fixture's private permissions across independent rclone saves.
+        prepare_private_directory(directory)
+        path = directory / "external ü.conf"
         write_private(
             path,
             b"[unrelated]\ntype = local\nunknown_field = preserve\ntoken = freshest-unrelated-token\n",
@@ -49,6 +54,18 @@ def ready(configs, mode, source, monkeypatch):
 
 def selected(remotes, name):
     return next(r for r in remotes.list() if r.name == name)
+
+
+def external_remote_change(remotes, route, name, parameters, **options):
+    """Use an independent rclone writer on the active disposable configuration."""
+    binding = remotes.service.repository.active()
+    with remotes.controller(binding).running() as rc:
+        result = rc.call(
+            "config/" + route,
+            {"name": name, "parameters": parameters, **options},
+        )
+    assert not result.get("State") and not result.get("Error")
+    return Path(binding.path).read_bytes()
 
 
 @pytest.mark.integration

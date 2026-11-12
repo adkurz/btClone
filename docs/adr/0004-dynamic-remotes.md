@@ -145,6 +145,16 @@ explicit retention bound. Failed backups are preserved and prevent migration.
 At Save, recheck the binding and revision and retain a same-mode backup. New
 remote creation can proceed with active mounts. It checks for active transfers
 at preparation and Save. Other remote writes still require workload quiescence.
+For reviewed assistant drafts, a changed revision triggers a fresh read of the
+approved file. Preserve changes outside the selected definition and the settings
+of the remotes it depends on. For creation, the selected name must still be
+available. Reapply the approved definition to a private same-mode copy through
+authenticated RC and verify the whole result against the fresh source and the
+approved entry. Keep the newest source bytes in the backup and use that same
+revision for the held-target write. A change after the fresh read can still
+block publication. The creation catalog can read a newer revision of the same
+file. Its preview and the draft keep remote identity changes provisional until
+publication.
 The first durable journal entry records live-write intent and
 the intended identity set together. Final
 binding, UUIDs and journal retirement commit in the same SQLite transaction.

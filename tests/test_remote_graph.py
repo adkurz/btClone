@@ -79,7 +79,7 @@ def test_uncertain_and_cyclic_graphs_block(definitions):
         {"other": {"type": "alias", "remote": "other:"}},
     ],
 )
-def test_connection_lineage_ignores_unrelated_uncertainty_but_mutations_do_not(
+def test_lineage_ignores_unrelated_uncertainty_but_incoming_references_need_it(
     unrelated,
 ):
     graph = RemoteGraph.build(
@@ -95,6 +95,18 @@ def test_connection_lineage_ignores_unrelated_uncertainty_but_mutations_do_not(
         graph.require_safe()
     with pytest.raises(OperationError):
         graph.lineage("other")
+
+
+def test_scoped_graph_only_scans_reachable_fields():
+    definitions = {
+        "base": {"type": "local"},
+        "selected": {"type": "alias", "remote": "base:"},
+        "other": {"type": "local", "opaque": ":" * 5000},
+    }
+    scoped = RemoteGraph.build(definitions, PROVIDERS, root="selected")
+    assert scoped.lineage("selected") == ("selected", "base")
+    with pytest.raises(OperationError):
+        RemoteGraph.build(definitions, PROVIDERS)
 
 
 def test_connection_lineage_rejects_unknown_edge_and_unverified_provider():

@@ -49,4 +49,4 @@ def validate_crypt(
     ):
         raise OperationError(Issue.REMOTE_DEPENDENCY)
     expected = {**definitions, name: {**effective, "type": "crypt"}}
-    RemoteGraph.build(expected, providers).require_safe()
+    RemoteGraph.build(expected, providers, root=name).lineage(name)

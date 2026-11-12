@@ -3,7 +3,7 @@
 import time
 from dataclasses import dataclass, field, replace
 
-from btclone.domain.configuration import PendingConfig
+from btclone.domain.configuration import LaunchContext, PendingConfig
 from btclone.domain.remotes import Provider, Question
 from btclone.infrastructure.provider_metadata import option
 
@@ -17,6 +17,7 @@ class Setup:
     parameters: dict[str, str] = field(repr=False)
     removed: tuple[str, ...]
     identities: tuple[tuple[str, str, str], ...]
+    launch: LaunchContext = field(repr=False)
     ask_all: bool = False
     question: Question | None = None
     state: str = field(default="", repr=False)

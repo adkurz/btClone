@@ -12,6 +12,7 @@ import wx
 from native_focus_helpers import focus_state
 from native_setup_helpers import fixture_io, read_on_worker
 from remote_workflow_servers import oauth_endpoint
+from test_crypt_remotes_integration import external_remote_change
 from test_native import app as app
 from test_native import pump
 from test_remote_setup_native import click
@@ -142,9 +143,17 @@ def test_reauthorization_shared_source_protection_flow(
         assert fixture_io(app, path.read_bytes) == before and len(exchanges) == 1
         assert wx.Window.FindFocus() == form.review, focus_state(form.review)
         assert "fixture-access-token" not in form.review.GetValue()
+        fixture_io(
+            app,
+            lambda: external_remote_change(
+                remotes, "create", "added-outside", {}, type="local"
+            ),
+        )
+        definitions["added-outside"] = {"type": "local"}
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert closed == [wx.ID_OK] and not consents and remotes.setup is None
+        assert len(exchanges) == 1
         after = read_on_worker(
             app, setup, lambda: service.definitions(service.verified_active())
         )
@@ -195,8 +204,19 @@ def test_reauthorization_preserves_original_before_save(
                 draft = Path(remotes.setup.pending.candidate)
                 write = MagicMock(wraps=config_commit.commit_bytes)
                 monkeypatch.setattr(config_commit, "commit_bytes", write)
-                before += b"\n# independent update must survive\n"
-                fixture_io(app, lambda: path.write_bytes(before))
+                before = fixture_io(
+                    app,
+                    lambda: external_remote_change(
+                        remotes,
+                        "update",
+                        "inline-account",
+                        {
+                            "description": "updated outside",
+                            "config_refresh_token": "false",
+                        },
+                        opt={"nonInteractive": True},
+                    ),
+                )
                 click(form.next)
             elif fault == "back":
                 click(form.back)

@@ -10,7 +10,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from remote_workflow_servers import oauth_endpoint
-from test_crypt_remotes_integration import ready, selected
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 
 from btclone.application.mounts import MountService
 from btclone.application.remote_oauth import reauthorize, request_cancel
@@ -76,6 +76,7 @@ def wait_url(remotes, future):
 def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, source):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})
+    remotes.begin("elsewhere", "local", {})
     disk = selected(remotes, "disk")
     mounts = MountService(service)
     live = Path(service.verified_active().path)
@@ -101,7 +102,12 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             assert live.read_bytes() == before
             assert service.repository.pending() is None
             assert len(exchanges) == 1
+            latest = external_remote_change(
+                remotes, "update", "elsewhere", {"token": "fresh-token"}
+            )
+            definitions["elsewhere"]["token"] = "fresh-token"
             result = remotes.save_setup()
+            assert len(exchanges) == 1
 
         assert any(row.name == "account" for row in result.remotes)
         assert result.config_view.binding.observation.protection == mode
@@ -112,7 +118,7 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
         assert updated == definitions
         assert service.repository.pending() is None
         assert any(
-            Path(backup.path).read_bytes() == before
+            Path(backup.path).read_bytes() == latest
             for backup in service.repository.backups()
         )
         for profile in mounts.profiles():
@@ -197,8 +203,9 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
                 remotes.auth_cancel.set()
             elif fault in {"external_write", "denied"}:
                 if fault == "external_write":
-                    before += b"\n# latest independent token update must survive\n"
-                    original.write_bytes(before)
+                    before = external_remote_change(
+                        remotes, "create", "account", {}, type="local"
+                    )
                 with httpx.Client(
                     trust_env=False, follow_redirects=True, timeout=5
                 ) as browser:

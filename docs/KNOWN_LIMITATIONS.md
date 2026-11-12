@@ -88,10 +88,12 @@ artifact-specific evidence.
   config-transactions/remote-drafts. It does not block reading the active
   configuration.
   Preserve any candidate still referenced by the write journal.
-- New remotes can be created with active mounts. If a mount refreshes a token
-  and the configuration revision changes during setup, Save can reject the
-  draft. Reload the configuration and retry. Rclone and btClone do not share a
-  write lock for the entire transaction.
+- New remotes can be created with active mounts. Save preserves changes to
+  independent remotes, including refreshed tokens. A name collision, a change
+  to the edited remote or its dependencies, changed file permissions, or
+  another write during final publication can still require a fresh attempt.
+  Applying a reviewed draft to a newer revision also depends on rclone
+  accepting the approved settings through its noninteractive RC API.
 - Connection tests use same-mode isolated snapshots and discard their token
   updates. A successful listing proves neither mount readiness nor write authority.
 - Configuration > Work files offers confirmed batch removal of unused runtime

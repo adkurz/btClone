@@ -60,17 +60,56 @@ def target(value: str, names: set[str]) -> str | None:
     return name
 
 
+def _dependency(
+    fields: dict[str, str],
+    registry: dict[str, Provider],
+    names: set[str],
+    budget: ReferenceBudget,
+) -> tuple[str | None, bool]:
+    backend = fields.get("type", "")
+    provider = registry.get(backend)
+    if provider is None:
+        return None, False
+    relationships = {
+        key
+        for key in fields
+        if key in RELATIONSHIPS or key.endswith(("_remote", "_remotes"))
+    }
+    edge = None
+    if backend in SINGLE_TARGET:
+        if relationships != {"remote"}:
+            return None, False
+        try:
+            edge = target(fields["remote"], names)
+        except OperationError:
+            return None, False
+    elif provider.virtual is not False or relationships:
+        return None, False
+    # Unrecognized fields containing remote expressions may be dependencies.
+    safe = not any(
+        mentions_remote(value, names, budget)
+        for key, value in fields.items()
+        if not (backend in SINGLE_TARGET and key == "remote")
+    )
+    return edge, safe
+
+
 @dataclass(frozen=True)
 class RemoteGraph:
-    """Graph contains no backend credentials; uncertain graphs cannot mutate."""
+    """Reference evidence without backend credentials."""
 
     edges: dict[str, str | None]
     uncertain: frozenset[str]
 
     @classmethod
     def build(
-        cls, definitions: dict[str, dict[str, str]], providers: tuple[Provider, ...]
+        cls,
+        definitions: dict[str, dict[str, str]],
+        providers: tuple[Provider, ...],
+        *,
+        root: str | None = None,
     ) -> RemoteGraph:
+        """Read the complete graph for incoming references, or one outgoing chain."""
         if len(definitions) > 4096:
             raise OperationError(Issue.REMOTE_DEPENDENCY)
         registry = {p.name: p for p in providers}
@@ -78,36 +117,23 @@ class RemoteGraph:
         budget = ReferenceBudget()
         edges: dict[str, str | None] = {}
         uncertain: set[str] = set()
-        for name, fields in definitions.items():
-            backend = fields.get("type", "")
-            provider = registry.get(backend)
-            relationships = {
-                k
-                for k in fields
-                if k in RELATIONSHIPS or k.endswith(("_remote", "_remotes"))
-            }
-            edges[name] = None
-            if provider is None:
+
+        def inspect(name: str) -> None:
+            edge, safe = _dependency(definitions[name], registry, names, budget)
+            edges[name] = edge
+            if not safe:
                 uncertain.add(name)
-                continue
-            if backend in SINGLE_TARGET:
-                if relationships != {"remote"}:
-                    uncertain.add(name)
-                    continue
-                try:
-                    edges[name] = target(fields["remote"], names)
-                except OperationError:
-                    uncertain.add(name)
-            elif provider.virtual is not False or relationships:
-                uncertain.add(name)
-            # Unrecognized fields containing remote expressions can represent
-            # a future dependency. Do not rewrite or ignore them by guessing.
-            if any(
-                mentions_remote(value, names, budget)
-                for key, value in fields.items()
-                if not (backend in SINGLE_TARGET and key == "remote")
-            ):
-                uncertain.add(name)
+
+        if root is None:
+            for name in definitions:
+                inspect(name)
+        else:
+            current: str | None = root
+            while current is not None and current in names and current not in edges:
+                inspect(current)
+                if current in uncertain:
+                    break
+                current = edges[current]
         return cls(edges, frozenset(uncertain))
 
     def require_safe(self) -> None:
@@ -148,12 +174,7 @@ class RemoteGraph:
         return expected
 
     def lineage(self, name: str) -> tuple[str, ...]:
-        """Verify only the contacted path; unrelated uncertainty cannot be reached.
-
-        Mutations still require the complete graph to be safe. Connection tests
-        may inspect an independent known backend without opening unknown wrappers
-        elsewhere, but every visited node must have proven dependency semantics.
-        """
+        """Verify the selected dependency chain without unrelated uncertainty."""
         result: list[str] = []
         visited: set[str] = set()
         node: str | None = name

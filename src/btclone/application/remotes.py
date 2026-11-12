@@ -104,14 +104,17 @@ class RemoteService:
 
     @verified_operation
     def snapshot(
-        self,
+        self, *, fresh_revision: bool = False
     ) -> tuple[ConfigBinding, dict[str, dict[str, str]], tuple[Remote, ...]]:
-        binding = self.service.verified_active()
+        binding = self.service.verified_active(fresh_revision=fresh_revision)
         definitions = self.service.definitions(binding)
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
         remotes = self.identities.refresh(
-            binding.config_id, binding.observation.sha256, definitions
+            binding.config_id,
+            binding.observation.sha256,
+            definitions,
+            persist=not fresh_revision,
         )
         return binding, definitions, remotes
 
@@ -120,7 +123,7 @@ class RemoteService:
 
     @verified_operation
     def catalog(self) -> ProviderCatalog:
-        binding, _, remotes = self.snapshot()
+        binding, _, remotes = self.snapshot(fresh_revision=True)
         registry = self.registry(binding)
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -168,15 +171,23 @@ class RemoteService:
     ) -> RemoteResult:
         if self.setup is not None:
             raise OperationError(Issue.REMOTE_SETUP)
-        active = self.service.verified_active()
+        active = self.repository.active()
+        if active is None:
+            self.service.require_idle()
+            raise OperationError(Issue.CONFIG_MISSING)
         with (
             config_lease(active.config_id),
-            source_snapshot(self.service, active) as source,
+            source_snapshot(
+                self.service, active, fresh_revision=remote is None
+            ) as source,
         ):
             binding = source.context.binding
             definitions = source.definitions()
             remotes = self.identities.refresh(
-                binding.config_id, binding.observation.sha256, definitions
+                binding.config_id,
+                binding.observation.sha256,
+                definitions,
+                persist=binding == active,
             )
             if expected_scope is not None and expected_scope != (
                 binding.config_id,
@@ -211,7 +222,8 @@ class RemoteService:
                 RemoteGraph.build(
                     {**definitions, name: {**effective, "type": backend}},
                     self.registry(binding),
-                ).require_safe()
+                    root=name,
+                ).lineage(name)
             self.service.require_remote_write_idle(creating=remote is None)
             pending, before = self.transactions.commit.prepare_remote(source)
             identities = tuple((r.remote_id, r.name, r.backend) for r in remotes)
@@ -225,6 +237,7 @@ class RemoteService:
                 dict(parameters),
                 removed,
                 identities,
+                source.context,
                 ask_all and remote is None,
                 defer_save=defer_save,
                 acknowledge_crypt=acknowledge_crypt,
@@ -301,7 +314,9 @@ class RemoteService:
                     creating=setup.name not in setup.before,
                 )
             if setup.provider.name in SINGLE_TARGET:
-                RemoteGraph.build(definitions, self.registry(candidate)).require_safe()
+                RemoteGraph.build(
+                    definitions, self.registry(candidate), root=setup.name
+                ).lineage(setup.name)
                 submitted_target = setup.parameters.get("remote")
                 if (
                     submitted_target is not None
@@ -333,16 +348,9 @@ class RemoteService:
             setup.question, setup.state = None, ""
             setup.validated_hash = candidate.observation.sha256
             return RemoteResult(ready_to_save=True)
-        result = self.publish(
-            setup.pending,
-            candidate,
-            definitions,
-            setup.identities,
-            # All native setup steps may be cancelled, including a provider
-            # question after OAuth. Share the existing publication gate.
-            cancellable=True,
-            creating=setup.name not in setup.before,
-        )
+        from btclone.application.remote_draft_publication import publish_setup
+
+        result = publish_setup(self, setup, candidate, definitions)
         self.setup = None
         return result
 

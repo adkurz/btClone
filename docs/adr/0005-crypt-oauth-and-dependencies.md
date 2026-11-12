@@ -39,8 +39,9 @@ before contact; SFTP host-key decisions belong to rclone (ADR 0004).
 Every selected backend, including an unknown wrapper, must first pass dependency
 resolution. Unknown semantics, cycles and missing targets on the selected path
 block testing before a listing controller or snapshot is created. An unrelated
-uncertain definition does not block an independent verified connection test;
-mutations still require the entire graph to be safe.
+uncertain definition allows independent connection tests, duplication and
+assistant setup with a verified dependency chain. Deletion and rename still
+check incoming references across the configuration.
 Reference scanning uses literal colon positions and at most 256 preceding
 characters, with a shared limit of 1,048,576 marker/suffix checks per graph.
 This permits ordinary token-bearing configurations without repeated-prefix
@@ -81,8 +82,11 @@ Authorization completion returns a validated draft, not a committed remote. Its
 hash and continuation remain transient alongside the private candidate. Review
 and Save appear afterward. Explicit Save authorizes publication
 to the selected configuration without another path confirmation. It rechecks
-candidate bytes/protection/credentials and uses the unchanged shared-file
-comparison and publication gate. Draft lifetime
+candidate bytes, protection and credentials. If the live file changed, the
+approved definition is applied to a copy of the latest compatible revision as
+described in ADR 0004. Rclone receives the stored token with refresh declined
+during this step. A later change at the held write still blocks publication.
+Draft lifetime
 is bounded to ten minutes. Back/Cancel abandons the candidate; Back retains user
 input and reruns setup on the next attempt. No authorization result is replayed
 after restart. While the draft is open, Reload can still read the active
