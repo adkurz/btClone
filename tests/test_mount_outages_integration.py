@@ -2,6 +2,7 @@
 
 import time
 from pathlib import Path
+from threading import Event
 from uuid import uuid4
 
 import pytest
@@ -13,6 +14,53 @@ from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue
 from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
+
+
+@pytest.mark.integration
+def test_delete_during_webdav_upload_keeps_mount_healthy(configs, monkeypatch):
+    config, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    backend = root / "webdav"
+    backend.mkdir()
+    put_started = Event()
+    with writable_webdav(backend, put_started=put_started) as options:
+        remotes.begin("dav", "webdav", options)
+        remote = next(r for r in remotes.list() if r.name == "dav")
+        service = MountService(config)
+        profile = MountProfile(
+            str(uuid4()),
+            remote.config_id,
+            remote.remote_id,
+            "Cancellation fixture",
+            vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=2),
+        )
+        service.save(profile)
+        identity = profile.profile_id
+        try:
+            assert service.start(identity).ready
+            process = service.processes[identity]
+            process.client.post(
+                process.url + "/core/bwlimit", json={"rate": "64k"}
+            ).raise_for_status()
+            target = Path(process.target + "\\") / "delete-during-upload.bin"
+            target.write_bytes(b"x" * (1024 * 1024))
+            assert put_started.wait(20)
+            target.unlink()
+            assert not target.exists()
+            assert not list(backend.iterdir())
+            assert process.call("vfs/queue")["queue"] == []
+            result = service.supervisor.inspect(identity)
+            assert result.state == MountState.MOUNTED and result.writes.clear
+            assert (
+                service.stop(identity, writers_closed=True).state == MountState.STOPPED
+            )
+        finally:
+            if service.active():
+                service.stop(identity, force=True)
 
 
 @pytest.mark.integration

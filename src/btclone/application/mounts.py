@@ -34,7 +34,7 @@ from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
-from btclone.infrastructure.mount_process import MountProcess, write_status
+from btclone.infrastructure.mount_process import MountProcess
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.mount_targets import (
     ready,
@@ -504,7 +504,7 @@ class MountService:
             paths = cache_paths(stats, process.cache)
             self.store.verify_cache_paths(process.profile.profile_id, paths)
             metadata = Path(paths[1])
-        return write_status(stats, process.call("core/stats"), cached), metadata
+        return process.write_status(stats), metadata
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())

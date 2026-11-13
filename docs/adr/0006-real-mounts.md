@@ -129,8 +129,18 @@ Normal stop requires explicit confirmation that applications/files are closed an
 current `vfs/stats` and `core/stats` counters. The upload status uses the aggregate
 counts from rclone's write-back queue, so the size of its per-file RC response
 does not hide pending work. Missing, malformed, pending or failed counters block
-stop. Rclone exposes neither an atomic external-writer freeze nor an open-writer
-count through these APIs. VFS `inUse`
+stop. In asynchronous `writes` and `full` modes, cancelling a VFS upload (for
+example by deleting the file) can increment the cumulative `core/stats.errors`
+counter. When rclone reports cancellation, btClone checks the completed-transfer
+records from `core/transferred` and rereads the error counter. Only a stable
+total fully accounted for by completed cancellations is cleared in btClone's
+observation. That total is remembered for the owned process when rclone prunes
+its history. If later errors can no longer be fully accounted for from the
+available records, the normal error handling applies. Other errors, VFS cache
+errors and pending work still block stop. The RC history stays private to the
+mount process adapter, and rclone's counters are left intact. Rclone exposes
+neither an atomic external-writer freeze nor an open-writer count through these
+APIs. VFS `inUse`
 is a VFS reference count, not a count of open files. The unelevated WinFsp experiment
 returned unsupported for `FSCTL_LOCK_VOLUME`; it is not used as a false guarantee.
 The confirmation makes the user's writer coordination explicit. Independent

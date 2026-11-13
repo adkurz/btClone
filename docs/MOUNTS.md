@@ -155,6 +155,9 @@ status will be checked when mounting**. This does not mark retained writes as
 complete or permit an unsafe stop. Neither message is evidence of an upload
 failure. Review the separate failed-upload counter and Details. Do not force-stop
 or delete a cache merely to dismiss a temporary waiting status.
+Deleting a file during a buffered upload can cancel its write-back. When rclone
+confirms the cancellation and the normal checks show no remaining writes, the
+mount can be unmounted normally.
 After an apparently clear native probe, btClone rereads the upload counters so
 an upload enqueued during handle release cannot be hidden by earlier zero counts.
 For cached mounts, an explicitly empty queue must confirm the new zero counts

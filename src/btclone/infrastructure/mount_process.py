@@ -21,7 +21,7 @@ import win32pipe
 from btclone.domain.configuration import LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountProfile, WriteStatus
+from btclone.domain.mounts import CacheMode, MountProfile, WriteStatus
 from btclone.domain.vfs_diagnostics import count
 from btclone.infrastructure.config_environment import (
     config_arguments,
@@ -33,6 +33,13 @@ from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.mount_targets import MountVolume, ready
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.process_tree import ProcessTree
+
+# Go's HTTP client wraps cancellation with the request method and URL. WebDAV
+# adds an outer message. Match the complete forms so provider text containing
+# "context canceled" does not turn an unrelated failure into a cancellation.
+_CANCELLED_HTTP_UPLOAD = re.compile(
+    r'(?:unchunked simple update failed: )?(?:Put|Post|Patch) "https?://[^"\r\n]+": context canceled'
+)
 
 
 def write_status(
@@ -56,6 +63,31 @@ def write_status(
     if errors is None or not isinstance(transfers, list):
         return WriteStatus()
     return WriteStatus(queued, uploading, max(failed, errors), len(transfers))
+
+
+def _is_upload_cancellation(error: Any) -> bool:
+    return isinstance(error, str) and (
+        error == "context canceled"
+        or _CANCELLED_HTTP_UPLOAD.fullmatch(error) is not None
+    )
+
+
+def _cancelled_uploads(history: dict[str, Any]) -> int:
+    """Count only completed transfers explicitly marked cancelled by rclone."""
+    entries = history.get("transferred")
+    if not isinstance(entries, list):
+        return 0
+    cancellations = 0
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return 0
+        transfer = cast(dict[str, Any], entry)
+        error = transfer.get("error")
+        if not isinstance(error, str) or type(transfer.get("checked")) is not bool:
+            return 0
+        if not transfer["checked"] and _is_upload_cancellation(error):
+            cancellations += 1
+    return cancellations
 
 
 class MountProcess:
@@ -95,6 +127,7 @@ class MountProcess:
         self.drainer: threading.Thread | None = None
         self.rc_verified = False
         self.live_configuration: LiveConfiguration | None = None
+        self._cancelled_error_total = 0
 
     def start(self, cancel: threading.Event) -> None:
         hashed = base64.b64encode(
@@ -211,6 +244,52 @@ class MountProcess:
     def filesystem_ready(self) -> bool:
         return self.alive() and ready(self.target, self.volume)
 
+    def write_status(self, stats: dict[str, Any]) -> WriteStatus:
+        """Reconcile a cached upload's cancellation with cumulative RC errors."""
+        core = self.call("core/stats")
+        vfs = self.profile.vfs
+        errors = count(core.get("errors"))
+        if (
+            errors
+            and vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
+            and vfs.write_back_s > 0
+        ):
+            core = self._account_for_cancellations(core, errors)
+        elif errors == 0:
+            self._cancelled_error_total = 0
+        return write_status(stats, core, vfs.cache_mode != CacheMode.OFF)
+
+    def _account_for_cancellations(
+        self, core: dict[str, Any], errors: int
+    ) -> dict[str, Any]:
+        if (
+            not _is_upload_cancellation(core.get("lastError"))
+            or core.get("fatalError") is not False
+        ):
+            return core
+        if errors == self._cancelled_error_total:
+            return {**core, "errors": 0}
+        try:
+            history = self.call("core/transferred")
+            # A new error between the two snapshots could make a later
+            # cancellation look like evidence for an earlier real failure.
+            current = self.call("core/stats")
+        except OperationError:
+            return core
+        if (
+            count(current.get("errors")) != errors
+            or current.get("lastError") != core.get("lastError")
+            or current.get("fatalError") is not False
+        ):
+            return current
+        # A single lastError is insufficient when several errors occurred.
+        # Require a completed cancellation for each counted error. Remember
+        # the corroborated total after rclone prunes its transfer history.
+        if _cancelled_uploads(history) == errors:
+            self._cancelled_error_total = errors
+            return {**current, "errors": 0}
+        return current
+
     def call(self, route: str, values: dict[str, Any] | None = None) -> dict[str, Any]:
         """Read the full config with the same byte budget as a fresh controller."""
         if (
@@ -218,6 +297,7 @@ class MountProcess:
             not in {
                 "core/version",
                 "core/stats",
+                "core/transferred",
                 "core/quit",
                 "vfs/stats",
                 "vfs/queue",

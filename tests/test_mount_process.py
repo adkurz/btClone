@@ -3,6 +3,7 @@
 import io
 import threading
 from contextlib import contextmanager
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -14,6 +15,7 @@ import win32file
 from test_mount_boundaries import profile
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import CacheMode
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_process import MountProcess
@@ -95,6 +97,72 @@ def process(workspace):
     result = MountProcess(SimpleNamespace(), profile(), "Z:", workspace, workspace)
     result.url = "http://127.0.0.1:12345"
     return result
+
+
+@pytest.mark.parametrize(
+    "cache_mode,delay,errors,cache_errors,history,readback_errors,expected",
+    [
+        (CacheMode.FULL, 5, 1, 0, ["context canceled"], 1, 0),
+        (CacheMode.WRITES, 5, 2, 0, ["context canceled"] * 2, 2, 0),
+        (CacheMode.WRITES, 5, 2, 0, ["unavailable", "context canceled"], 2, 2),
+        (
+            CacheMode.WRITES,
+            5,
+            1,
+            0,
+            ["HTTP 503 error: context canceled"],
+            1,
+            1,
+        ),
+        (CacheMode.WRITES, 5, 1, 1, ["context canceled"], 1, 1),
+        (CacheMode.WRITES, 5, 1, 0, [None], 1, 1),
+        (CacheMode.WRITES, 5, 1, 0, None, 1, 1),
+        (CacheMode.WRITES, 5, 1, 0, ["context canceled"], 2, 2),
+        (CacheMode.WRITES, 0, 1, 0, ["context canceled"], 1, 1),
+        (CacheMode.MINIMAL, 5, 1, 0, ["context canceled"], 1, 1),
+        (CacheMode.OFF, 5, 1, 0, ["context canceled"], 1, 1),
+    ],
+)
+def test_only_corroborated_buffered_cancellations_are_excluded(
+    workspace,
+    cache_mode,
+    delay,
+    errors,
+    cache_errors,
+    history,
+    readback_errors,
+    expected,
+):
+    item = process(workspace)
+    item.profile = replace(
+        item.profile,
+        vfs=replace(item.profile.vfs, cache_mode=cache_mode, write_back_s=delay),
+    )
+    disk = {"uploadsQueued": 0, "uploadsInProgress": 0, "erroredFiles": cache_errors}
+    stats = {"errors": errors, "lastError": "context canceled", "fatalError": False}
+    snapshot = (
+        None
+        if history is None
+        else [{"checked": False, "error": error} for error in history]
+    )
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            MagicMock(
+                side_effect=[
+                    httpx.Response(200, json=stats),
+                    httpx.Response(
+                        503 if snapshot is None else 200, json={"transferred": snapshot}
+                    ),
+                    httpx.Response(200, json={**stats, "errors": readback_errors}),
+                    # rclone may prune the corroborating entry later in this run.
+                    httpx.Response(200, json=stats),
+                ]
+            )
+        )
+    ) as item.client:
+        assert item.write_status({"diskCache": disk}).failed == expected
+        if cache_mode == CacheMode.FULL:
+            assert item.write_status({"diskCache": disk}).failed == 0
 
 
 @pytest.mark.parametrize(

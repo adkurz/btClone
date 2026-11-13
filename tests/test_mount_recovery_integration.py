@@ -25,6 +25,46 @@ from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_targets import target_free
 
 
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_delete_during_upload_keeps_mount_healthy(configs, monkeypatch, mode):
+    _, service, profile, backend = fixture(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=2
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        service.supervisor.enable(identity)
+        # Throttle only this disposable rclone so the upload is still running
+        # when Windows deletes the file. Production never changes this setting.
+        process.client.post(
+            process.url + "/core/bwlimit", json={"rate": "64k"}
+        ).raise_for_status()
+        target = Path(process.target + "\\") / "delete-during-upload.bin"
+        target.write_bytes(b"x" * (2 * 1024 * 1024))
+        deadline = time.monotonic() + 20
+        while not (
+            process.call("vfs/stats")["diskCache"]["uploadsInProgress"] == 1
+            and process.call("core/stats")["bytes"] > 0
+        ):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        target.unlink()
+        assert not target.exists()
+        assert not list(backend.iterdir())
+        assert process.call("vfs/queue")["queue"] == []
+
+        result = service.supervisor.inspect(identity)
+        assert result.state == MountState.MOUNTED and result.issue == Issue.NONE
+        assert result.automatic and result.writes.clear
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert not service.active() and service.store.previous(identity) is None
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
+
+
 def fixture(configs, monkeypatch, mode, source, *, delay=0, folder=False):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {})

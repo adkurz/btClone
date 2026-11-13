@@ -371,6 +371,9 @@ def mount_service(configs):
         }.get(route, {})
 
     process.call.side_effect = call
+    process.write_status.side_effect = lambda stats: write_status(
+        stats, process.call("core/stats"), item.vfs.cache_mode != CacheMode.OFF
+    )
     service.processes[item.profile_id] = process
     service.reservations[item.profile_id] = ExitStack()
     service.store.launch(item.profile_id, "Z:", str(process.cache))

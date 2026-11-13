@@ -28,7 +28,9 @@ def server(handler):
 
 
 @contextlib.contextmanager
-def writable_webdav(root: Path, *, response_status=None, response_body=b""):
+def writable_webdav(
+    root: Path, *, response_status=None, response_body=b"", put_started=None
+):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -65,8 +67,13 @@ def writable_webdav(root: Path, *, response_status=None, response_body=b""):
             if (path := self.local_path()) is not None:
                 size = int(self.headers.get("Content-Length", "0"))
                 assert size <= 1024 * 1024
+                if put_started is not None:
+                    put_started.set()
+                data = self.rfile.read(size)
+                if len(data) != size:
+                    return
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(self.rfile.read(size))
+                path.write_bytes(data)
                 self.reply(201)
 
         def do_GET(self):
