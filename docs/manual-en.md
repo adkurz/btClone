@@ -92,6 +92,9 @@ context menu. **Tools** contains **Installations**, **Configuration**, and
 manual in your browser, even without an internet connection. `F1` opens help for
 the current area.
 
+The **Mount** menu and the context menu on the **Mounts** tab show the same
+commands in the same order. Commands that are currently unavailable are disabled.
+
 ## Manage remotes
 
 A *remote* is rclone's term for a named connection to a storage location. A

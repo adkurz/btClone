@@ -112,13 +112,16 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
-The context menu shows runtime actions only when they are available: **Mount**
-for a stopped profile, **Cancel start** during startup, and stop/remount actions
-for an active owned process. Explorer and directory refresh also require their
-existing readiness/control checks. **Edit**, **Remove** and **Details** remain
-visible. Editing and ordinary removal require a stopped profile without a
-retained run. The main and context menus both offer **Resolve problem** for
-profiles with a measured issue.
+The **Mount** menu and the context menu list the same commands in the same
+order. Unavailable commands are disabled. **Mount** is available for a stopped
+profile when the launch or resume prerequisites are met. **Cancel start** is
+available during startup. **Unmount** and **Mount again** require an active
+owned process. Explorer and directory refresh require mount readiness, and
+directory refresh also requires RC access. Editing and ordinary removal require
+a stopped profile without a retained run. **Resolve problem** is enabled when a
+measured issue can be reviewed for the selected profile. Without a selection,
+**Add mount** and any applicable cancellation command remain available when
+their prerequisites are met.
 
 Before **Unmount**, close all applications and files using the mount. Keep them
 closed while stopping. Rclone's APIs cannot atomically freeze external writers;

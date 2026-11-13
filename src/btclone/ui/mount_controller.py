@@ -86,30 +86,8 @@ class MountController:
 
     def enable(self) -> None:
         frame = self.owner.frame
-        profile = self.view.selected()
-        problem = self.has_problem(profile)
-        identity = frame.actions["mount_resolve"]
-        item = frame.mount_menu.FindItemById(identity)
-        if problem and item is None:
-            frame.mount_menu.Insert(
-                list(frame.mount_captions).index("resolve"),
-                frame.mount_problem_item,
-            )
-        elif not problem and item is not None:
-            frame.mount_menu.Remove(identity)
-        for key, enabled in self.availability(profile).items():
-            if key == "resolve" and not problem:
-                continue
-            self.owner.frame.GetMenuBar().Enable(
-                self.owner.frame.actions["mount_" + key], enabled
-            )
-
-    def has_problem(self, profile: MountProfile | None) -> bool:
-        """Use the same measured issue evidence as the selected-row warning."""
-        observation = (
-            self.view.observations.get(profile.profile_id) if profile else None
-        )
-        return bool(observation and observation.issue != Issue.NONE)
+        for key, enabled in self.availability(self.view.selected()).items():
+            frame.GetMenuBar().Enable(frame.actions["mount_" + key], enabled)
 
     def availability(self, profile: MountProfile | None) -> dict[str, bool]:
         """One permission snapshot for native main, context and tray menus."""
@@ -135,7 +113,7 @@ class MountController:
                 )
             ),
             "disable": bool(profile and profile.automatic_recovery),
-            "resolve": self.has_problem(profile),
+            "resolve": bool(observation and observation.issue != Issue.NONE),
         }
         result: dict[str, bool] = {}
         for key in self.handlers:
@@ -779,33 +757,11 @@ class MountController:
         menu = wx.Menu()
         try:
             self.enable()
-            captions = self.owner.frame.mount_captions
-            for key in (
-                "start",
-                "stop",
-                *(key for key in captions if key not in {"start", "stop"}),
-            ):
-                if self.view.selected() is None and key not in {
-                    "create",
-                    "cancel_stop",
-                }:
-                    continue
-                caption = captions[key]
-                identity = self.owner.frame.actions["mount_" + key]
-                if key == "resolve" and not self.has_problem(self.view.selected()):
-                    continue
-                enabled = self.owner.frame.GetMenuBar().IsEnabled(identity)
-                # Keep profile actions discoverable, but omit inapplicable runtime actions.
-                if not enabled and key not in {
-                    "create",
-                    "edit",
-                    "delete",
-                    "details",
-                    "resolve",
-                }:
-                    continue
+            frame = self.owner.frame
+            for key, caption in frame.mount_captions.items():
+                identity = frame.actions["mount_" + key]
                 menu.Append(identity, caption)
-                menu.Enable(identity, enabled)
+                menu.Enable(identity, frame.GetMenuBar().IsEnabled(identity))
                 menu.Bind(wx.EVT_MENU, self.handlers[key], id=identity)
             table.PopupMenu(menu)
         finally:

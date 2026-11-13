@@ -104,12 +104,9 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     problem_ui, monkeypatch, action, surface
 ):
     app, ui, owner, profile, observation = problem_ui
-    # Recreating the optional menu item must retain its original frame binding.
+    # The same menu command must dispatch after becoming available again.
     ui.render(((profile,), (replace(observation, issue=Issue.NONE),)))
-    assert (
-        owner.frame.mount_menu.FindItemById(owner.frame.actions["mount_resolve"])
-        is None
-    )
+    assert not owner.frame.mount_menu.IsEnabled(owner.frame.actions["mount_resolve"])
     ui.render(((profile,), (observation,)))
     if action == "edit":
         observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
@@ -398,7 +395,4 @@ def test_problem_dialog_rejects_missing_or_cleared_issue(problem_ui, monkeypatch
     )
     assert not dialogs
     assert not ui.availability(ui.view.selected())["resolve"]
-    assert (
-        owner.frame.mount_menu.FindItemById(owner.frame.actions["mount_resolve"])
-        is None
-    )
+    assert not owner.frame.mount_menu.IsEnabled(owner.frame.actions["mount_resolve"])

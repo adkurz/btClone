@@ -337,8 +337,11 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back queue/summary if available, Autostart.
 - List actions use native main/context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details through the menus or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
 - Standard **File**, **Remote**, **Mount**, **Transfer**, **Tools**, and **Help** menus. File offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
-- Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space show only actions that make sense; do not accidentally use the previously selected row.
+- Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
+- The **Mount** menu and the mount list context menu show the same commands in
+  the same order, including when no profile is selected. Each menu disables
+  commands that are unavailable for the current selection or operation.
 
 ### Required shortcuts (do not override standard editing keys)
 

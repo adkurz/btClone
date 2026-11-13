@@ -226,16 +226,16 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     )
     assert skipped and not confirmed and mounts.active()
     context_items = []
-    monkeypatch.setattr(
-        frame.mounts.table,
-        "PopupMenu",
-        lambda menu: context_items.extend(item.GetId() for item in menu.GetMenuItems()),
-    )
+
+    def capture(menu):
+        context_items.extend(
+            (item.GetId(), item.IsEnabled()) for item in menu.GetMenuItems()
+        )
+
+    monkeypatch.setattr(frame.mounts.table, "PopupMenu", capture)
     ui.context(wx.ContextMenuEvent())
     expected = {
         "create",
-        "edit",
-        "delete",
         "stop",
         "remount",
         "open",
@@ -247,8 +247,13 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         expected.update(("refresh", "vfs"))
         if current_observation.writes.clear:
             expected.add("forget")
-    assert set(context_items) == {frame.actions["mount_" + key] for key in expected}
-    assert context_items[0] == frame.actions["mount_stop"]
+    assert context_items == [
+        (menu_item.GetId(), menu_item.IsEnabled())
+        for menu_item in frame.mount_menu.GetMenuItems()
+    ]
+    assert {identity for identity, enabled in context_items if enabled} == {
+        frame.actions["mount_" + key] for key in expected
+    }
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
     )

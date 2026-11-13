@@ -102,6 +102,10 @@ Konfiguration und Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
 Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
+Das Menü **Einhängen** und das Kontextmenü unter **Einbindungen** zeigen
+dieselben Befehle in derselben Reihenfolge. Derzeit nicht verfügbare Befehle
+sind deaktiviert.
+
 ## Verbindungen verwalten
 
 Eine **Verbindung** ist ein benannter Zugang zu einem Speicherort. rclone nennt
