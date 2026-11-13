@@ -138,7 +138,7 @@ class PreferencesDialog(wx.Dialog):
         content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
         content.Add(
             wx.StaticText(
-                self.panel, label=_("&Notifications for mounts and transfers")
+                self.panel, label=_("Notifications for &mounts and transfers")
             ),
             0,
             wx.ALL,

@@ -226,7 +226,7 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
         assert setup.ready
     else:
         assert setup.question.option.name == "password2"
-    click(form.FindWindowById(wx.ID_CANCEL))
+    click(form.cancel)
     pump(app, lambda: not setup.busy, timeout=45)
     assert closed == [wx.ID_CANCEL]
     assert fixture_io(app, original.read_bytes) == before

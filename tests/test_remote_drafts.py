@@ -10,6 +10,7 @@ from test_crypt_remotes_integration import external_remote_change, ready, select
 from btclone.application import config_commit
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_oauth import request_cancel
+from btclone.application.remote_operations import apply_definition
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import (
     ConfigProtectionMode,
@@ -20,6 +21,17 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.config_files import digest
 from btclone.infrastructure.config_work import release
+
+
+def test_reapplying_reviewed_definition_handles_removal_and_provider_refusal():
+    from unittest.mock import Mock
+
+    rc = Mock()
+    apply_definition(rc, "disk", {"type": "local", "nounc": "true"}, {"type": "local"})
+    rc.call.assert_called_once_with("config/unset", {"name": "disk", "keys": ["nounc"]})
+    rc.call.return_value = {"State": "new question"}
+    with pytest.raises(OperationError, match=Issue.REMOTE_UNSUPPORTED):
+        apply_definition(rc, "disk", None, {"type": "local"})
 
 
 @pytest.mark.integration
@@ -371,9 +383,7 @@ def test_startup_retires_only_unchanged_legacy_pre_intent_edits(
 
 
 @pytest.mark.integration
-def test_other_remote_write_keeps_draft_but_invalidates_its_revision(
-    configs, monkeypatch
-):
+def test_other_remote_write_keeps_draft_and_is_preserved_on_save(configs, monkeypatch):
     service, remotes, _ = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -386,7 +396,30 @@ def test_other_remote_write_keeps_draft_but_invalidates_its_revision(
     remotes.basic("duplicate", original, "another-remote")
     assert remotes.setup is not None and draft.is_file()
 
-    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
-        remotes.save_setup()
+    remotes.save_setup()
     assert service.repository.pending() is None and not draft.parent.exists()
-    assert {row.name for row in remotes.list()} == {original.name, "another-remote"}
+    rows = {row.name: row for row in remotes.list()}
+    assert rows.keys() == {original.name, "another-remote", "draft-local"}
+    assert rows[original.name].remote_id == original.remote_id
+
+
+@pytest.mark.integration
+def test_rebased_save_reports_failed_cleanup_of_original_draft(configs, monkeypatch):
+    service, remotes, _ = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    assert remotes.begin("reviewed", "local", {}, defer_save=True).ready_to_save
+    draft = Path(remotes.setup.pending.candidate)
+    unrelated = draft.with_name("unknown.txt")
+    unrelated.write_bytes(b"retain this file")
+    external_remote_change(remotes, "create", "elsewhere", {}, type="local")
+
+    result = remotes.save_setup()
+
+    assert result.config_view.cleanup_failed
+    assert {row.name for row in result.remotes} >= {"reviewed", "elsewhere"}
+    assert not draft.exists() and unrelated.read_bytes() == b"retain this file"
+    assert not service.repository.pending()

@@ -35,6 +35,27 @@ def test_cache_handles_do_not_confuse_attributes_with_sharing(workspace):
     assert cache_open_files(workspace) is False
 
 
+def test_live_cache_probe_allows_readers_and_leaves_metadata_available(workspace):
+    prepare_directory(workspace)
+    metadata = workspace / "vfsMeta"
+    metadata.mkdir()
+    stamp = metadata / "cached"
+    write_private(stamp, b"rclone metadata")
+    data = workspace / "cached"
+    write_private(data, b"cached data")
+    reader = win32file.CreateFile(str(data), win32con.GENERIC_READ, 7, None, 3, 0, None)
+    writer = win32file.CreateFile(
+        str(stamp), win32con.GENERIC_WRITE, 0, None, 3, 0, None
+    )
+    try:
+        assert cache_open_files(workspace, metadata=metadata, entry_budget=10) is False
+        assert cache_open_files(workspace, metadata=metadata) is True
+        assert cache_open_files(workspace) is True
+    finally:
+        writer.Close()
+        reader.Close()
+
+
 def test_cache_unreadable_and_reparse_are_unknown(workspace, monkeypatch):
     prepare_directory(workspace)
     monkeypatch.setattr("win32api.GetFileAttributes", lambda path: 0x400)

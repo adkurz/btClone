@@ -207,15 +207,17 @@ def test_record_shortcut_and_cancel_recording(app, owner):
     modal(owner, edit())
 
 
-def test_localized_input_apply_registration_and_reopen(app, owner, language):
+def test_localized_input_apply_registration_and_reopen(app, owner):
     candidate = "CTRL+SHIFT+ALT+PAGEDOWN"
     displayed = "Ctrl+Shift+Alt+Page Down"
     default = "Ctrl+Shift+Alt+C"
+    labels = HotkeyText(owner.frame.translation.gettext)
+    saved = labels.format(Hotkey.parse(owner.service.settings.toggle_window_hotkey))
 
     def edit():
         view = owner.frame.preferences_window
         view.show_shortcuts()
-        assert view.hotkey.text.GetValue() == default
+        assert view.hotkey.text.GetValue() == saved
         assert not view.apply.IsEnabled()
         view.hotkey.text.SetValue(displayed.lower())
         _, _, _, hotkey, appearance, _ = view.values()

@@ -413,7 +413,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         ).format(Hotkey.parse(saved_hotkey))
         assert view.close_to_tray.GetValue()
         # Apply must keep the selected page and make save status visible there.
-        click(view.hotkey.default)
+        view.hotkey.text.SetValue(initial.toggle_window_hotkey)
         click(view.apply)
         yield lambda: not view.pending
         assert view.notebook.GetCurrentPage() == view.shortcuts
@@ -525,8 +525,11 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
             yield lambda: not view.IsModal()
 
     def shortcut():
+        activity = owner.frame.activity_text
+        activity.SetFocus()
+        pump(app, lambda: wx.Window.FindFocus() == activity)
         with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(owner.frame.activity_text, 0xBC)
+            post_key(activity, 0xBC)
             pump(app, lambda: opened and not view.IsShown())
 
     modal(owner, edit(), shortcut)

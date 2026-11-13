@@ -267,8 +267,12 @@ paths, network and unclassified failures are separate outcomes. Raw entries and
 errors are discarded. Reviewable results carry UUID, revision and timestamp;
 edits make them stale. Activity records failed results as failed checks.
 
-Completed snapshot tests remove only their held owned file and empty directory.
-Unknown children are preserved. There is no recursive cleanup or automatic pruning.
+Completed snapshot tests remove the owned file and its empty directory by handle.
+When rclone cannot rename the snapshot during a configuration save, it can leave
+empty `test.conf.old` placeholders with a decimal suffix. Cleanup verifies their
+private permissions and empty contents before deleting them by handle. Nonempty
+backups and other children are preserved. There is no recursive cleanup or
+automatic pruning.
 Configuration > Work files now supplies that explicit review for new artifacts
 with private provenance receipts. Live editor/test owners and pending recovery
 stay protected. Recognized private legacy files need explicit confirmation. See

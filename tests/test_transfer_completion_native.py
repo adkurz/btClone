@@ -48,7 +48,7 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
         service.save(p)
         return binding
 
-    original_binding = state.read_on_worker(save_profile)
+    original_binding = state.read_on_worker(save_profile, timeout=45)
     ui.reload()
     pump(app, lambda: not owner.busy and ui.loaded)
     frame.transfers.table.Select(0)

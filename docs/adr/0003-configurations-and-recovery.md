@@ -250,9 +250,14 @@ still requires the recorded hash, private permissions and matching protection.
 Post-commit cleanup revision (2026-11-08): after target readback and the durable
 binding/identity/journal commit, failures deleting the owned candidate, empty
 operation directory or provenance receipt are a separate `ConfigView` warning.
-They do not turn the saved operation into a write failure or request recovery.
-Creation seed cleanup follows the same rule once creation succeeds; exports
-return their verified view without adopting it as the active configuration.
+The saved operation keeps its successful result and requires no recovery.
+Before removing a private staging directory, cleanup also checks for empty
+rclone backup placeholders left by a failed rename. It verifies each file's
+permissions and contents before removing it by handle.
+Creation seed cleanup follows the same rule once creation succeeds. The seed's
+empty rclone backup placeholders are removed by exact name and byte count on
+both success and failure. Exports return their verified view without adopting
+it as the active configuration.
 The native status and selectable details explain the saved outcome and direct
 the user to Work files without stealing focus. Export details include the same
 warning. All hash/link/ownership checks remain; expected cleanup errors retain

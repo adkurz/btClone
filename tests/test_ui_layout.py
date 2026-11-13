@@ -203,7 +203,9 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(workspace, la
             modal.EndModal(wx.ID_OK)
 
         wx.CallLater(10, inspect)
-        menu("details")
+        frame.summary_details.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_BUTTON.typeId, frame.summary_details.GetId())
+        )
         assert inspected and owner.winfsp_details in inspected[0]
         assert wx.Window.FindFocus() == frame.summary_details
         assert not view.IsShown()

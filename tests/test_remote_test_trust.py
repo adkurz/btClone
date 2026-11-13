@@ -4,6 +4,8 @@ import threading
 from pathlib import Path
 
 import pytest
+import win32con
+import win32file
 from remote_servers import sftp
 from test_crypt_remotes_integration import ready, selected
 
@@ -11,6 +13,7 @@ from btclone.application.remote_testing import test_connection as connection
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import ConnectionState
+from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_rc import ConfigController
 
 
@@ -97,6 +100,69 @@ def test_sftp_rclone_policy_and_unknown_wrapper_boundaries(
         assert original.read_bytes() == before
         assert service.repository.active().observation.protection == mode
         assert not service.repository.pending()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("keep_foreign_files", [False, True])
+def test_sftp_snapshot_cleans_empty_rclone_backups(
+    configs, monkeypatch, mode, keep_foreign_files
+):
+    service, remotes, root = ready(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    live = Path(service.repository.active().path)
+    real_call = ConfigController.call
+    leftovers = {"test.conf.old123": b"retain nonempty backup", "unrelated": b""}
+    placeholder_count = 0
+
+    def call(rc, route, values):
+        if route != "operations/list":
+            return real_call(rc, route, values)
+        nonlocal placeholder_count
+        candidate = Path(rc.context.binding.path)
+        # SFTP's first connection saves its detected shell type. Denying DELETE
+        # access lets rclone read the snapshot but forces its backup rename to fail.
+        reader = win32file.CreateFile(
+            str(candidate),
+            win32con.GENERIC_READ,
+            win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+            None,
+            win32con.OPEN_EXISTING,
+            0,
+            None,
+        )
+        try:
+            result = real_call(rc, route, values)
+        finally:
+            reader.Close()
+        placeholder_count = sum(
+            entry.stat().st_size == 0
+            for entry in candidate.parent.glob("test.conf.old*")
+        )
+        if keep_foreign_files:
+            for name, data in leftovers.items():
+                write_private(candidate.with_name(name), data)
+        return result
+
+    with sftp(root) as (fields, _known):
+        remote = remotes.begin("sshbase", "sftp", fields).remotes[0]
+        before = live.read_bytes()
+        monkeypatch.setattr(ConfigController, "call", call)
+        if keep_foreign_files:
+            with pytest.raises(OperationError) as failure:
+                connection(remotes, remote)
+            assert failure.value.issue == Issue.CLEANUP
+        else:
+            assert connection(remotes, remote).state == ConnectionState.SUCCESS
+    assert placeholder_count > 0
+    assert live.read_bytes() == before
+    snapshots = service.repository.directory / "remote-tests"
+    assert {file.name: file.read_bytes() for file in snapshots.glob("*/*")} == (
+        leftovers if keep_foreign_files else {}
+    )
+    if not keep_foreign_files:
+        assert not list(snapshots.iterdir())
 
 
 @pytest.mark.integration

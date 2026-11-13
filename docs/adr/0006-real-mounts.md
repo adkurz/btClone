@@ -138,10 +138,13 @@ applications must remain closed through stop; counters do not prove cloud upload
 completion or atomic exclusion of new external writes.
 
 A real negative test showed that Windows may retain an open cache file after the
-application closed it, before it enters the upload queue. Zero-sharing native
-data-access probes detect these handles without reading cache content. An attribute
-handle is insufficient because Windows does not enforce that sharing check for
-attribute-only access. Periodic observations still limit their work to 8,192
+application closed it, before it enters the upload queue. Native sharing probes
+detect these handles without reading cache content. Periodic scans permit concurrent
+read and delete access so rclone can read cache data during upload. Live scans skip
+the verified metadata directory so rclone can update internal state. Safe unmount
+uses exclusive probes on cache data. Retained-run resume checks the entire cache
+with exclusive probes before rclone starts.
+Periodic observations still limit their work to 8,192
 cache entries. Unmount and retained-run resume stream the tree on the mount
 worker, keeping only the current directory branch open. They can be cancelled
 between entries and close all enumerators on every outcome. Unreadable entries,

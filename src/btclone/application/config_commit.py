@@ -30,7 +30,11 @@ from btclone.infrastructure.config_files import (
 )
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
-from btclone.infrastructure.config_work import register, release
+from btclone.infrastructure.config_work import (
+    dispose_empty_rclone_backups,
+    register,
+    release,
+)
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 
@@ -238,6 +242,7 @@ class ConfigCommit:
             path.parent.lstat()
         except FileNotFoundError:
             return
+        dispose_empty_rclone_backups(path)
         try:
             path.lstat()
         except FileNotFoundError:

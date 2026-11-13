@@ -281,7 +281,7 @@ def test_mount_advanced_settings_preserve_draft_and_reveal_invalid_field(
         app.Yield()
         form.advanced.SetFocus()
         form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
-        assert wx.Window.FindFocus() == form.FindWindowById(wx.ID_OK)
+        assert wx.Window.FindFocus() == form.FindWindow(wx.ID_OK)
 
         form.preset.SetSelection(len(PRESETS))
         form.choose_preset(wx.CommandEvent())

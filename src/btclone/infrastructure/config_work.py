@@ -9,6 +9,7 @@ releases native handles without making a journal's candidate disposable.
 
 import json
 import os
+import stat
 from collections.abc import Generator
 from contextlib import contextmanager
 from itertools import chain, islice
@@ -32,13 +33,30 @@ from btclone.infrastructure.config_files import (
     write_private,
 )
 from btclone.infrastructure.config_lock import config_lease
-from btclone.infrastructure.owned_files import dispose_leaf, held_directory
+from btclone.infrastructure.owned_files import dispose_leaf, held_directory, owned_entry
 from btclone.infrastructure.paths import prepare_private_directory
 
 if TYPE_CHECKING:
     from btclone.infrastructure.config_repository import ConfigRepository
 
 _owners: dict[Path, tuple[Path, pywintypes.HANDLE, bytes]] = {}
+
+
+def dispose_empty_rclone_backups(candidate: Path) -> None:
+    """Discard only empty rclone backup placeholders in an owned staging directory."""
+    with held_directory(candidate.parent):
+        for entry in candidate.parent.iterdir():
+            suffix = entry.name.removeprefix(candidate.name + ".old")
+            if suffix == entry.name or not (suffix.isascii() and suffix.isdecimal()):
+                continue
+            info = owned_entry(entry)
+            if (
+                info is not None
+                and stat.S_ISREG(info.st_mode)
+                and info.st_size == 0
+                and restricted(entry)
+            ):
+                dispose_leaf(entry, expected_sha256=digest(b""))
 
 
 class WorkFileScan:

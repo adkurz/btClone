@@ -101,11 +101,11 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     errors = []
     owner.error = errors.append
     tray = owner.desktop.tray
-    assert tray.installed
     balloon = Mock()
     monkeypatch.setattr(tray, "ShowBalloon", balloon)
-    owner.start()
     try:
+        assert tray.installed
+        owner.start()
         pump(app, lambda: owner.busy and owner.mounts.starting, timeout=20)
         assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
         pump(
@@ -165,7 +165,8 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
 
         received = []
         owner.submit(pending, received.append, "mount")
-        pump(app, lambda: not owner.busy)
+        pump(app, lambda: bool(received) or bool(errors), timeout=20)
+        assert not errors
         assert received == [True]
         monkeypatch.setattr(
             "btclone.ui.mount_controller.confirmation", lambda *args: True
@@ -189,11 +190,16 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         pump(app, lambda: owner.closing, timeout=20)
         assert not mounts.active()
     finally:
-        if mounts.active():
-            mounts.stop(profile.profile_id, force=True)
-        if not owner.closing:
-            owner.desktop.exit()
-            pump(app, lambda: owner.closing, timeout=15)
-        app.Yield()
-        for handler in logger.handlers:
-            handler.close()
+        try:
+            if not owner.closing:
+                config.cancel.set()
+                owner.closing = True
+                owner._dispose()
+            owner.executor.shutdown(wait=True)
+            if mounts.active():
+                mounts.stop(profile.profile_id, force=True)
+        finally:
+            app.Yield()
+            owner.operation_activity.close(timeout=5)
+            for handler in logger.handlers:
+                handler.close()

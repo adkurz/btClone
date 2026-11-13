@@ -163,7 +163,10 @@ def test_actual_collection_or_worker_failure_never_runs_remaining_group_or_repor
         assert (root / name).read_text() == "previous evidence"
 
 
-def test_actual_worker_crash_stops_without_restarting_or_publishing(miniature):
+@pytest.mark.parametrize("keep_going", [False, True])
+def test_actual_worker_crash_stops_without_restarting_or_publishing(
+    miniature, keep_going
+):
     runner, root = miniature
     (root / "tests/test_remotes.py").write_text(
         PARALLEL.replace(
@@ -172,7 +175,10 @@ def test_actual_worker_crash_stops_without_restarting_or_publishing(miniature):
         encoding="utf-8",
     )
     report = root / "crash-evidence"
-    assert runner.main(["--coverage", "--report-dir", str(report)]) != 0
+    args = ["--coverage", "--report-dir", str(report)]
+    if keep_going:
+        args.append("--keep-going")
+    assert runner.main(args) != 0
     assert not (root / "serial-completed").exists()
     assert not (report / "coverage.json").exists()
     assert not (report / "complete.json").exists()
@@ -195,6 +201,22 @@ def test_actual_fail_fast_and_explicit_diagnostic_mode(miniature, keep_going):
         args.append("--keep-going")
     assert runner.main(args) != 0
     assert (root / "continued-after-failure").exists() == keep_going
+    assert not (report / "complete.json").exists()
+    assert not (report / "coverage.json").exists()
+    for name in (".coverage", "coverage.xml", "target/coverage.json"):
+        assert (root / name).read_text() == "previous evidence"
+
+
+def test_actual_diagnostic_mode_runs_serial_after_parallel_failure(miniature):
+    runner, root = miniature
+    marker = '    Path("done-" + value).touch()'
+    (root / "tests/test_remotes.py").write_text(
+        PARALLEL.replace(marker, marker + '\n    assert value != "plain"'),
+        encoding="utf-8",
+    )
+    report = root / "failed-evidence"
+    assert runner.main(["--coverage", "--keep-going", "--report-dir", str(report)]) == 1
+    assert (root / "serial-completed").exists()
     assert not (report / "complete.json").exists()
     assert not (report / "coverage.json").exists()
     for name in (".coverage", "coverage.xml", "target/coverage.json"):

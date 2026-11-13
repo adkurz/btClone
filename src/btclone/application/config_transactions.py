@@ -31,7 +31,11 @@ from btclone.infrastructure.config_files import (
 from btclone.infrastructure.config_lock import config_lease
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
-from btclone.infrastructure.config_work import register, release
+from btclone.infrastructure.config_work import (
+    dispose_empty_rclone_backups,
+    register,
+    release,
+)
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 
@@ -202,11 +206,14 @@ class ConfigTransactions:
         finally:
             if view is None:
                 try:
+                    dispose_empty_rclone_backups(seed)
                     dispose_leaf(seed)
                 finally:
                     release(self.repository.directory, seed)
             else:
-                cleanup_failed = cleanup_committed(self.repository.directory, seed)
+                cleanup_failed = cleanup_committed(
+                    self.repository.directory, seed, rclone_seed=True
+                )
         return replace(view, cleanup_failed=view.cleanup_failed or cleanup_failed)
 
     @serialized

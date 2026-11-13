@@ -18,7 +18,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import digest, observe
+from btclone.infrastructure.config_files import digest, observe, write_private
 from btclone.infrastructure.config_work import release
 
 
@@ -82,6 +82,7 @@ def test_cleanup_warning_preserves_checks_and_releases_owner(
 def test_successful_cleanup_has_no_warning(workspace):
     service = config_service(workspace)
     path = artifact(service, WorkKind.TRANSACTION, active=True)
+    write_private(path.with_name(path.name + ".old123"), b"")
     assert not cleanup_committed(
         service.repository.directory,
         path,
@@ -90,6 +91,18 @@ def test_successful_cleanup_has_no_warning(workspace):
     )
     assert not path.parent.exists()
     assert inventory(ConfigurationWorkFiles(service)) == ()
+
+
+def test_creation_seed_cleanup_preserves_other_runtime_files(workspace):
+    service = config_service(workspace)
+    path = artifact(service, WorkKind.SEED, active=True)
+    placeholder = path.with_name(path.name + ".old123")
+    unrelated = path.with_name("other.conf.old123")
+    write_private(placeholder, b"")
+    write_private(unrelated, b"")
+    assert not cleanup_committed(service.repository.directory, path, rclone_seed=True)
+    assert not path.exists() and not placeholder.exists()
+    assert unrelated.is_file()
 
 
 @pytest.mark.parametrize("release_fails", [False, True])

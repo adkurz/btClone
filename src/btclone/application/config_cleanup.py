@@ -6,7 +6,7 @@ from pathlib import Path
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import RemoteDraftCleanupError
-from btclone.infrastructure.config_work import release
+from btclone.infrastructure.config_work import dispose_empty_rclone_backups, release
 from btclone.infrastructure.owned_files import dispose_leaf
 
 
@@ -34,6 +34,7 @@ def cleanup_committed(
     *,
     expected_sha256: str | None = None,
     remove_directory: bool = False,
+    rclone_seed: bool = False,
 ) -> bool:
     """Return failure without changing an already committed operation's outcome.
 
@@ -44,6 +45,8 @@ def cleanup_committed(
     """
     failed = False
     try:
+        if remove_directory or rclone_seed:
+            dispose_empty_rclone_backups(path)
         dispose_leaf(path, expected_sha256=expected_sha256)
         if remove_directory:
             dispose_leaf(path.parent, directory=True)

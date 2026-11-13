@@ -3933,7 +3933,7 @@ msgid "Close window to &notification area"
 msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
 #: ui/preferences_dialog.py:141
-msgid "&Notifications for mounts and transfers"
+msgid "Notifications for &mounts and transfers"
 msgstr "&Benachrichtigungen für Einbindungen und Übertragungen"
 
 #: ui/preferences_dialog.py:150

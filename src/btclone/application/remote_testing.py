@@ -17,7 +17,11 @@ from btclone.infrastructure.config_files import (
     observe,
     read,
 )
-from btclone.infrastructure.config_work import register, release
+from btclone.infrastructure.config_work import (
+    dispose_empty_rclone_backups,
+    register,
+    release,
+)
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.remote_connection import ConnectionFailure
@@ -84,6 +88,8 @@ def test_connection(
         state = ConnectionState.NETWORK
     finally:
         try:
+            if directory.exists():
+                dispose_empty_rclone_backups(candidate)
             if candidate.exists():
                 dispose_leaf(candidate)
             if directory.exists():

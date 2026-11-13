@@ -448,11 +448,14 @@ class MountService:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
             cached = process.profile.vfs.cache_mode != CacheMode.OFF
-            writes = self._write_counters(process)
+            writes, metadata = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
-                    process.cache, entry_budget=cache_budget, cancel=cancel
+                    process.cache,
+                    entry_budget=cache_budget,
+                    cancel=cancel,
+                    metadata=metadata,
                 )
                 if cached
                 else False,
@@ -461,7 +464,8 @@ class MountService:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                writes = replace(self._write_counters(process), cache_open=False)
+                writes, _ = self._write_counters(process)
+                writes = replace(writes, cache_open=False)
                 # Only a candidate for safe unmount needs the per-file queue.
                 if (
                     cached
@@ -492,14 +496,15 @@ class MountService:
                 raise
             return self._update(identity, MountState.DEGRADED, exc.issue)
 
-    def _write_counters(self, process: MountProcess) -> WriteStatus:
+    def _write_counters(self, process: MountProcess) -> tuple[WriteStatus, Path | None]:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
         stats = process.call("vfs/stats")
+        metadata = None
         if cached:
-            self.store.verify_cache_paths(
-                process.profile.profile_id, cache_paths(stats, process.cache)
-            )
-        return write_status(stats, process.call("core/stats"), cached)
+            paths = cache_paths(stats, process.cache)
+            self.store.verify_cache_paths(process.profile.profile_id, paths)
+            metadata = Path(paths[1])
+        return write_status(stats, process.call("core/stats"), cached), metadata
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())

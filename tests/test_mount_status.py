@@ -246,6 +246,10 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         assert text in detail_text(item, inactive, str(workspace), translation.gettext)
         assert view.selected() == item
         assert wx.Window.FindFocus() == view.table
+        view.table.DeleteAllItems()
+        view.render((item,), (inactive,), {})
+        assert view.table.GetItemCount() == 1
+        assert view.table.GetItemText(0, 5) == text
     finally:
         if handle is not None:
             handle.Close()

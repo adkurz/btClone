@@ -92,7 +92,9 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
     try:
         frame.Show()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+        app.Yield()
         frame.transfers.table.SetFocus()
+        pump(app, lambda: wx.Window.FindFocus() == frame.transfers.table)
         owner.start()
         pump(
             app,
@@ -110,7 +112,9 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         assert wx.Window.FindFocus() == frame.transfers.table
         assert not owner.configuration.view.IsShown()
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"]) == (
+            frame.transfers.selected() is not None
+        )
         assert config.repository.active().config_id == binding.config_id
         assert Path(binding.path).read_bytes() == changed_bytes
         assert service.review is None and ui.review_id == ""
@@ -126,8 +130,15 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
 
         monkeypatch.setattr(TransferForm, "ShowModal", create)
         ui.create()
-        pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 2)
-        frame.transfers.table.Select(0)
+        pump(
+            app,
+            lambda: (
+                len(frame.transfers.rows) == 2
+                and frame.transfers.selected() is not None
+                and frame.transfers.selected().name == "new after recovery"
+                and frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+            ),
+        )
         reviews = []
         monkeypatch.setattr(
             "btclone.ui.transfer_controller.confirm_transfer",

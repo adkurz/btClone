@@ -64,7 +64,7 @@ def test_real_views_preferences_background_discovery(
     frame.Show()
     app.Yield()
     try:
-        assert frame.notebook.GetPageCount() == 5
+        assert frame.notebook.GetPageCount() == 6
         # Inputs have a native StaticText immediately before them in child order.
         for panel, control in (
             (frame.installation_window, frame.installation_window.rclone_list),

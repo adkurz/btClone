@@ -100,7 +100,7 @@ def test_completed_real_configuration_operations_leave_no_work_files(
             lambda: pytest.fail("Plaintext work tracking accessed credentials"),
         )
     transactions = ConfigTransactions(service)
-    transactions.create(
+    created = transactions.create(
         destination,
         source,
         mode,
@@ -108,8 +108,17 @@ def test_completed_real_configuration_operations_leave_no_work_files(
         if mode == ConfigProtectionMode.ENCRYPTED
         else None,
     )
-    transactions.save()
-    assert inventory(ConfigurationWorkFiles(service)) == ()
+    saved = transactions.save()
+    remaining = inventory(ConfigurationWorkFiles(service))
+    assert not remaining, [
+        (
+            Path(item.path).relative_to(service.repository.directory),
+            item.kind,
+            item.state,
+        )
+        for item in remaining
+    ]
+    assert not created.cleanup_failed and not saved.cleanup_failed
 
 
 @pytest.mark.integration

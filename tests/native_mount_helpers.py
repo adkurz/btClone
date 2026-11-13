@@ -141,11 +141,14 @@ def native_mount(configs, monkeypatch, language, mode, source):
         yield state
     finally:
         try:
+            if not owner.closing:
+                owner.closing = True
+                owner._dispose()
+            owner.executor.shutdown(wait=True)
             if mounts.active():
                 mounts.stop(next(iter(mounts.processes)), force=True)
         finally:
-            if not owner.closing:
-                owner._dispose()
+            owner.operation_activity.close(timeout=5)
             app.Yield()
             app.Destroy()
             for handler in logger.handlers:

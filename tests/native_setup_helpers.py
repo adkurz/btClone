@@ -157,7 +157,7 @@ def native_setup(app, configs, monkeypatch):
         setup = RemoteSetup(form, workflow, authorize_again=endpoint is not None)
         closed = []
         monkeypatch.setattr(form, "EndModal", closed.append)
-        resources.append((configs_service, owner, frame, form, setup))
+        resources.append((configs_service, owner, form, setup))
         form.Show()
         app.Yield()
         expected_focus = form.advanced if endpoint is not None else form.name
@@ -165,16 +165,19 @@ def native_setup(app, configs, monkeypatch):
         return configs_service, remotes, form, setup, closed
 
     yield create
-    for service, owner, frame, form, setup in resources:
-        if owner.busy:
-            service.cancel.set()
-            pump(app, lambda owner=owner: not owner.busy, timeout=45)
-        if setup.service.setup:
-            read_on_worker(app, setup, setup.service.abort)
-        setup.dispose()
-        form.dispose()
-        app.Yield()
-        frame.Close()
-        app.Yield()
-        for handler in owner.logger.handlers:
-            handler.close()
+    for service, owner, form, setup in resources:
+        try:
+            if owner.busy:
+                service.cancel.set()
+                pump(app, lambda owner=owner: not owner.busy, timeout=45)
+            if setup.service.setup:
+                read_on_worker(app, setup, setup.service.abort)
+        finally:
+            setup.dispose()
+            form.dispose()
+            owner.closing = True
+            owner._dispose()
+            app.Yield()
+            owner.operation_activity.close(timeout=5)
+            for handler in owner.logger.handlers:
+                handler.close()

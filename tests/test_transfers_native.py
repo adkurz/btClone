@@ -220,7 +220,10 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
     history.table.Select(1)
     history.table.SetFocus()
-    assert wx.Window.FindFocus() == history.table, pformat(focus_state(history.table))
+    try:
+        pump(app, lambda: wx.Window.FindFocus() == history.table)
+    except AssertionError as exc:
+        raise AssertionError(pformat(focus_state(history.table))) from exc
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_details"])
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])

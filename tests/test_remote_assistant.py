@@ -227,7 +227,7 @@ def test_advanced_invalid_value_and_cancel(app):
         form.collect()
         assert form.parameters["port"] == "8443"
         form.inputs["pass", ""].control.ChangeValue("cancelled-secret")
-        wx.CallAfter(click, form.FindWindowById(wx.ID_CANCEL))
+        wx.CallAfter(click, form.cancel)
         assert form.ShowModal() == wx.ID_CANCEL
         form.inputs["pass", ""].clear()
         assert form.inputs["pass", ""].value() == ""

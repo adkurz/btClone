@@ -303,7 +303,7 @@ def password_dialog(
     layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
     dialog.SetSizerAndFit(layout)
     dialog.SetMinSize(dialog.FromDIP((560, -1)))
-    password.SetFocus()
+    _focus_password_on_show(dialog, password)
 
     def accept(event: wx.CommandEvent) -> None:
         # Validate before EndModal: reopening an ended native dialog can retain
@@ -357,10 +357,29 @@ def _show_generated_password(
     dialog.SetSizerAndFit(layout)
     dialog.SetMinSize(dialog.FromDIP((560, -1)))
     dialog.CentreOnParent()
-    text.SetFocus()
-    text.SelectAll()
+    _focus_password_on_show(dialog, text, select=True)
     try:
         dialog.ShowModal()
     finally:
         text.ChangeValue("")
         dialog.Destroy()
+
+
+def _focus_password_on_show(
+    dialog: wx.Dialog, text: wx.TextCtrl, *, select: bool = False
+) -> None:
+    """Set the preferred field and reapply it after the modal window opens."""
+
+    text.SetFocus()
+
+    def focus() -> None:
+        if dialog and dialog.IsModal() and dialog.IsActive():
+            text.SetFocus()
+            if select:
+                text.SelectAll()
+
+    def initialize(event: wx.InitDialogEvent) -> None:
+        event.Skip()
+        wx.CallAfter(focus)
+
+    dialog.Bind(wx.EVT_INIT_DIALOG, initialize)

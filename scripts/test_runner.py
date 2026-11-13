@@ -142,6 +142,7 @@ def run_tests(
         flush=True,
     )
     completed_all = {}
+    failed_code = 0
     for name, nodes, processes in groups:
         if not nodes:
             continue
@@ -175,13 +176,18 @@ def run_tests(
                 f"@{arguments_file}",
             ]
         )
-        if code:
+        if code and (not keep_going or code != 1):
             return code
+        # Only completed test failures are safe to continue diagnosing.
         completed = json.loads(results.read_text(encoding="utf-8"))
         validate_completed(nodes, completed)
+        if code:
+            failed_code = code
         if completed_all.keys() & completed.keys():
             raise ValueError("Test groups overlap")
         completed_all.update(completed)
+    if failed_code:
+        return failed_code
     validate_completed(all_tests, completed_all)
     (directory / "complete.json").write_text(
         json.dumps(

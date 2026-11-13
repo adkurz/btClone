@@ -12,7 +12,7 @@ import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
 
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language, NotificationMode, OperationError
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.operation_activity import OperationActivity
@@ -42,6 +42,9 @@ def problem_ui(request):
             background=False,
             closing=False,
             winfsp_ready=True,
+            service=SimpleNamespace(
+                settings=SimpleNamespace(notifications=NotificationMode.QUIET)
+            ),
             remotes=SimpleNamespace(
                 ready=True, config_id=profile.config_id, enable=MagicMock()
             ),

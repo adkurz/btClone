@@ -114,7 +114,7 @@ def test_appearance_keyboard_apply_cancel_and_reopen(app, owner, monkeypatch, se
         click(view.cancel)
 
     modal(owner, edit())
-    assert persisted(owner, app)[0].appearance == Appearance.DARK
+    assert persisted(owner, app).appearance == Appearance.DARK
 
     def reopen():
         view = owner.frame.preferences_window
@@ -126,7 +126,7 @@ def test_appearance_keyboard_apply_cancel_and_reopen(app, owner, monkeypatch, se
         yield lambda: not view.pending
 
     modal(owner, reopen())
-    assert persisted(owner, app)[0].appearance == Appearance.LIGHT
+    assert persisted(owner, app).appearance == Appearance.LIGHT
     theme.assert_not_called()
 
 
@@ -160,7 +160,7 @@ def test_failed_appearance_save_retains_draft_for_retry(app, owner, monkeypatch)
         yield lambda: not view.pending
 
     modal(owner, edit())
-    assert persisted(owner, app)[0].appearance == Appearance.DARK
+    assert persisted(owner, app).appearance == Appearance.DARK
 
 
 @pytest.mark.parametrize("language", ["en"])

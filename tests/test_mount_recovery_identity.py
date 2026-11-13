@@ -1,5 +1,6 @@
 """Real retained writes survive manager and external namespace/backend changes."""
 
+import os
 import shutil
 import time
 from pathlib import Path
@@ -228,7 +229,19 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
                 )
         # Replace only our disposable executable, at the exact same path.
         assert executable.parent == root / "selected-rclone"
-        shutil.copyfile(current.path, executable)
+        replacement = executable.with_name("replacement.exe")
+        shutil.copyfile(current.path, replacement)
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                os.replace(replacement, executable)
+                break
+            except PermissionError as exc:
+                # Windows can retain the previous executable's image mapping
+                # briefly after its process has exited.
+                if exc.winerror not in {5, 32} or time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
         updated = WindowsDependencies(config.cancel).rclone(str(executable))
         assert updated.state == State.READY and updated.sha256 == current.sha256
         assert updated.path == old.path and updated.version == current.version

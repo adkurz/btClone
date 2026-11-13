@@ -211,7 +211,7 @@ class MountsPanel(wx.Panel):
     ) -> None:
         previous = self.selected()
         # Update cells in place on polls: never steal focus or rebuild the list.
-        same = profiles == self.rows
+        same = profiles == self.rows and self.table.GetItemCount() == len(profiles)
         self.rows = profiles
         self.observations = {o.profile_id: o for o in observations}
         if not same:
@@ -237,7 +237,7 @@ class MountsPanel(wx.Panel):
                 ),
                 1,
             ):
-                if self.table.GetItemText(i, column) != value:
+                if not same or self.table.GetItemText(i, column) != value:
                     self.table.SetItem(i, column, value)
             if not same and previous and previous.profile_id == profile.profile_id:
                 self.table.Select(i)

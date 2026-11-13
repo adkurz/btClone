@@ -33,7 +33,8 @@ def cache_paths(stats: dict[str, Any], cache: Path) -> tuple[str, str]:
         ):
             raise OperationError(Issue.MOUNT_IDENTITY)
         paths.append(str(path))
-    if Path(paths[0]) == Path(paths[1]):
+    data, metadata = map(Path, paths)
+    if data.is_relative_to(metadata) or metadata.is_relative_to(data):
         raise OperationError(Issue.MOUNT_IDENTITY)
     return paths[0], paths[1]
 

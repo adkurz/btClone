@@ -20,8 +20,10 @@ process workflows cause resource pressure.
 Both test groups now stop after the first failure, allowing in-flight workers
 to finish their owned cleanup. Failed builds no longer continue through hours
 of remaining tests. `--keep-going` on `check.py` or `test_runner.py` explicitly
-collects further failures for diagnosis. It cannot accept a failed run. A green
-gate still requires every freshly collected test to complete exactly once.
+collects further failures for diagnosis and runs the serial group after a
+completed parallel group with test failures. Incomplete groups still stop the
+run. A green gate requires every freshly collected test to complete exactly
+once and all groups to succeed.
 
 Focused development keeps the documented selection:
 

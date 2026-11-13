@@ -2,6 +2,7 @@
 
 import ctypes
 import threading
+import time
 from ctypes import wintypes
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -12,6 +13,7 @@ import pytest
 import win32con
 import win32gui
 import wx
+from test_config_native import click
 from test_crypt_remotes_integration import ready
 from test_mount_recovery_integration import fixture, idle
 from test_native import app as app
@@ -133,8 +135,11 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
         assert bool(shutdown_reason(owner.frame)) is (scenario != "fast")
         release.set()
         controls = []
+        review_deadline = time.monotonic() + 7
+        review_timer = None
 
         def retry():
+            nonlocal review_timer
             for window in wx.GetTopLevelWindows():
                 if not isinstance(window, wx.Dialog) or not window.IsModal():
                     continue
@@ -164,14 +169,18 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
                         else None
                     ),
                 )
-                win32gui.SendMessage(button.GetHandle(), win32con.BM_CLICK, 0, 0)
+                click(button)
                 return
-            if owner.busy or owner.desktop.shutdown.reviewing:
-                wx.CallLater(10, retry)
+            if time.monotonic() < review_deadline:
+                review_timer = wx.CallLater(10, retry)
 
         if scenario == "blocked":
             wx.CallAfter(retry)
-        pump(app, lambda: not owner.busy and not service.active())
+        try:
+            pump(app, lambda: not owner.busy and not service.active(), timeout=20)
+        finally:
+            if review_timer is not None:
+                review_timer.Stop()
         assert [confirmed for confirmed, _ in attempts] == (
             [False, True] if scenario == "blocked" else [False]
         )

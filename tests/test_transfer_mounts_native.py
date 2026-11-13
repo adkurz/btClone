@@ -68,7 +68,7 @@ def test_live_mount_requires_yes_each_time_and_stopped_mount_needs_no_warning(
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
     ui.view.table.SetFocus()
-    app.Yield()
+    pump(app, lambda: wx.Window.FindFocus() == ui.view.table)
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *a: True
     )

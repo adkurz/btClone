@@ -3176,7 +3176,7 @@ msgid "Close window to &notification area"
 msgstr ""
 
 #: ui/preferences_dialog.py:141
-msgid "&Notifications for mounts and transfers"
+msgid "Notifications for &mounts and transfers"
 msgstr ""
 
 #: ui/preferences_dialog.py:150

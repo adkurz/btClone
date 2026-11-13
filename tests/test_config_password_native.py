@@ -4,6 +4,7 @@ import pytest
 import win32con
 import win32gui
 import wx
+from native_focus_helpers import focus_state
 from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_native import app as app
 
@@ -18,6 +19,8 @@ def run_password_dialog(
     """Drive real native controls; bound failures instead of reopening forever."""
     parent = wx.Frame(None)
     parent.Show()
+    app.Yield()
+    parent.Raise()
     app.Yield()
     original = wx.Dialog.ShowModal
     failures, errors, cleared = [], [], []
@@ -114,7 +117,7 @@ def test_invalid_new_password_can_be_corrected_or_cancelled(
             assert field.GetWindowStyle() & wx.TE_PASSWORD
             label = children[children.index(field) - 1]
             assert isinstance(label, wx.StaticText) and label.GetLabel()
-        assert wx.Window.FindFocus() == password
+        assert wx.Window.FindFocus() == password, repr(focus_state(password))
         password.ChangeValue("fixture-secret" if invalid == "mismatch" else "")
         repeated.ChangeValue("different-secret" if invalid == "mismatch" else "")
         # Two separate attempts must each report once and leave an editable form.
@@ -191,9 +194,9 @@ def test_generated_password_is_shown_once_then_masked(
         label = children[children.index(field) - 1]
         assert isinstance(label, wx.StaticText)
         assert label.GetLabel() == _("&Generated password")
-        assert wx.Window.FindFocus() == field
+        assert wx.Window.FindFocus() == field, repr(focus_state(field))
         assert len(field.GetValue()) >= 32
-        assert field.GetStringSelection() == field.GetValue()
+        assert field.GetSelection() == (0, field.GetLastPosition())
         generated.append(field.GetValue())
         if cancel:
             post_key(field, win32con.VK_ESCAPE)
