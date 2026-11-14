@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from btclone.application.config_cleanup import discard_draft_on_error
 from btclone.application.config_source_snapshot import source_snapshot
 from btclone.application.remote_operations import apply_definition
 from btclone.domain.models import Issue, OperationError
@@ -63,7 +64,9 @@ def basic(
             if name in {r.name for r in remotes}:
                 raise OperationError(Issue.REMOTE_INPUT)
         pending, before = service.transactions.commit.prepare_remote(source)
-        try:
+        with discard_draft_on_error(
+            lambda: service.transactions.commit.discard_remote(pending)
+        ):
             candidate = replace(
                 pending.after,
                 path=pending.candidate,
@@ -90,9 +93,6 @@ def basic(
                 affected=affected,
                 removing=removing,
             )
-        except Exception:
-            service.transactions.commit.discard_remote(pending)
-            raise
 
 
 def _mutate_candidate(

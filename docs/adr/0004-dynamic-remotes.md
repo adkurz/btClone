@@ -181,9 +181,10 @@ does not replay it, and 100 retained entries block further draft creation for
 cleanup review. After write intent, uncertainty retains the journal and its
 candidate for explicit reconciliation.
 When an operation fails and its draft cleanup also fails, keep the original
-issue for Activity and show it first in the selectable setup status, followed
-by the cleanup warning. Keep retained work files and pending recovery subject
-to their existing ownership checks.
+issue for Activity and show it first, followed by the cleanup warning. The
+assistant shows both in its selectable status. Duplicate, rename and removal
+show both in the shared error dialog. Keep retained work files and pending
+recovery subject to their existing ownership checks.
 
 The native setup handler binds to the Cancel button created by its own form.
 Other dialogs can use the same standard wx ID. Cancellation and its disabled

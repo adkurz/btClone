@@ -158,6 +158,58 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_upload_completed_during_idle_stats_is_excluded_from_next_period(
+    configs, monkeypatch, mode
+):
+    _, service, profile, backend = fixture(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=600
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        mounted = Path(process.target + "\\")
+        call = process.call
+        core_reads = 0
+
+        def finish_during_idle_read(route, values=None):
+            nonlocal core_reads
+            if route == "core/stats":
+                core_reads += 1
+                if core_reads == 2:
+                    payload = b"upload completed during the idle read"
+                    (mounted / "finished.bin").write_bytes(payload)
+                    deadline = time.monotonic() + 10
+                    while not (queue := call("vfs/queue")["queue"]):
+                        assert time.monotonic() < deadline
+                        time.sleep(0.05)
+                    process.client.post(
+                        process.url + "/vfs/queue-set-expiry",
+                        json={"id": queue[0]["id"], "expiry": -1},
+                    ).raise_for_status()
+                    while call("vfs/queue")["queue"]:
+                        assert time.monotonic() < deadline
+                        time.sleep(0.05)
+                    assert (backend / "finished.bin").read_bytes() == payload
+            return call(route, values)
+
+        with monkeypatch.context() as sample:
+            sample.setattr(process, "call", finish_during_idle_read)
+            assert service.inspect(identity).writes.progress is None
+        assert core_reads == 2
+        assert call("core/stats")["transfers"] == 1
+
+        (mounted / "next.bin").write_bytes(b"pending upload")
+        progress = service.inspect(identity).writes.progress
+        assert progress is not None
+        assert (progress.files, progress.percent) == (1, 0)
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_delete_cache_allows_fresh_mount_after_queued_writes(
     configs, monkeypatch, mode, source

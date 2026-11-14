@@ -4,13 +4,14 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from test_crypt_remotes_integration import ready as ready_config
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import ConnectionState
+from btclone.domain.remotes import ConnectionState, RemoteDraftCleanupError
 from btclone.infrastructure.config_rc import ConfigController
 
 
@@ -117,6 +118,51 @@ def test_basic_candidate_failure_keeps_configuration_available(
     monkeypatch.setattr(ConfigController, "call", call)
     with pytest.raises(OperationError):
         remotes.basic("duplicate", remote, "duplicate")
+    assert original.read_bytes() == before
+    assert service.repository.pending() is None
+    assert remotes.list() == (remote,)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize(
+    "action,route",
+    [
+        ("duplicate", "config/create"),
+        ("rename", "config/create"),
+        ("delete", "config/delete"),
+    ],
+)
+def test_basic_candidate_cleanup_failure_preserves_original_error(
+    configs, monkeypatch, mode, action, route
+):
+    service, remotes, _ = ready_config(
+        configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+    )
+    original = Path(service.verified_active().path)
+    before = original.read_bytes()
+    (remote,) = remotes.list()
+    original_call = ConfigController.call
+    blocker = None
+
+    def call(rc, requested_route, values):
+        nonlocal blocker
+        if requested_route == route:
+            candidate = Path(rc.context.binding.path)
+            assert candidate != original
+            blocker = candidate.with_name("unrecognized.txt")
+            blocker.write_bytes(b"preserve this file")
+            raise OperationError(Issue.RC)
+        return original_call(rc, requested_route, values)
+
+    monkeypatch.setattr(ConfigController, "call", call)
+    with pytest.raises(RemoteDraftCleanupError) as error:
+        remotes.basic(action, remote, "" if action == "delete" else "new-name")
+
+    assert error.value.issue == Issue.RC
+    assert isinstance(error.value.__cause__, OperationError)
+    assert error.value.__cause__.issue == Issue.CLEANUP
+    assert blocker is not None and blocker.read_bytes() == b"preserve this file"
     assert original.read_bytes() == before
     assert service.repository.pending() is None
     assert remotes.list() == (remote,)

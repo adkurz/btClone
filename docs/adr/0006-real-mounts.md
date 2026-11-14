@@ -159,6 +159,9 @@ The live upload display combines the per-mount VFS queue, active transfers and
 successful transfer history. It keeps only aggregate completions in memory
 and resets them after a verified idle observation, which the UI shows as
 **None**. Downloads and failed attempts do not contribute to progress.
+The idle sample records the start and end of the accounting request. The next
+history read uses the change in the success counter to reconcile completions
+that overlap the request. Ambiguous completions leave the percentage unknown.
 Incomplete history or unavailable RC details leave the percentage **Unknown**,
 including when rclone prunes history between polls. The displayed rate sums
 `core/stats` per-transfer `speedAvg` (rclone's smoothed current rate in bytes per

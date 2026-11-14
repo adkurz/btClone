@@ -181,14 +181,43 @@ def _completion_time(value: object) -> datetime | None:
     return None
 
 
+def _completed_since(
+    history: dict[str, Any], cutoff: datetime
+) -> list[tuple[datetime, dict[str, Any]]] | None:
+    entries = history.get("transferred")
+    if not isinstance(entries, list):
+        return None
+    recent = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return None
+        if entry.get("checked") is True or (
+            isinstance(entry.get("error"), str) and entry["error"]
+        ):
+            continue
+        stamp = _completion_time(entry.get("completed_at"))
+        if (
+            stamp is None
+            or entry.get("checked") is not False
+            or entry.get("error") != ""
+        ):
+            return None
+        if stamp > cutoff:
+            recent.append((stamp, entry))
+    return recent
+
+
 class MountUploads:
-    """Keep only aggregate completions and a time boundary for one process."""
+    """Keep aggregate completions and their time boundary for one process."""
 
     def __init__(self) -> None:
-        self._reset(0, datetime.now(UTC))
+        now = datetime.now(UTC)
+        self._reset(0, (now, now))
 
-    def _reset(self, successful: int | None, cutoff: datetime) -> None:
-        self.cutoff = cutoff
+    def _reset(
+        self, successful: int | None, stats_window: tuple[datetime, datetime]
+    ) -> None:
+        self.cutoff, self.idle_sample_end = stats_window
         self.successful = successful
         self.files = 0
         self.bytes = 0
@@ -200,7 +229,7 @@ class MountUploads:
         queue: dict[str, Any],
         read_history: Callable[[], dict[str, Any]],
         *,
-        sampled_at: datetime | None = None,
+        stats_window: tuple[datetime, datetime] | None = None,
     ) -> UploadProgress | None:
         """Report a byte-weighted snapshot, retaining successful uploads until idle."""
         transfers = count(core.get("transfers"))
@@ -210,7 +239,8 @@ class MountUploads:
             and active == {}
             and queue.get("queue") == []
         ):
-            self._reset(transfers, sampled_at or datetime.now(UTC))
+            now = datetime.now(UTC)
+            self._reset(transfers, stats_window or (now, now))
             return None
 
         rate = _upload_rate(active, writes)
@@ -242,39 +272,24 @@ class MountUploads:
         successful: int | None,
         pending: dict[str, _File],
     ) -> bool:
-        entries = history.get("transferred")
-        if not isinstance(entries, list):
-            return False
-        recent = []
-        for entry in entries:
-            if not isinstance(entry, dict):
-                return False
-            if entry.get("checked") is True or (
-                isinstance(entry.get("error"), str) and entry["error"]
-            ):
-                continue
-            stamp = _completion_time(entry.get("completed_at"))
-            if (
-                stamp is None
-                or entry.get("checked") is not False
-                or entry.get("error") != ""
-            ):
-                return False
-            if stamp > self.cutoff:
-                recent.append((stamp, entry))
-
-        # The process-wide success counter detects a gap if rclone pruned
-        # completions before they could be read. It includes downloads as well.
-        if (
-            successful is None
-            or self.successful is None
-            or successful - self.successful != len(recent)
-        ):
-            return False
-        files, transferred_bytes = 0, 0
         cutoff = self.cutoff
-        accepted = 0
-        for stamp, entry in sorted(recent, key=lambda item: item[0]):
+        recent = _completed_since(history, cutoff)
+        if recent is None or successful is None or self.successful is None:
+            return False
+        expected = successful - self.successful
+        # core/stats can already count a transfer completed during the idle
+        # request. Discard the whole overlap only when the later history
+        # accounts for every new success without it.
+        if len(recent) > expected:
+            cutoff = max(cutoff, self.idle_sample_end)
+            recent = [(stamp, entry) for stamp, entry in recent if stamp > cutoff]
+        # The counter includes downloads and can expose pruned or ambiguous
+        # history. Publish a total only when the records agree with it.
+        if len(recent) != expected:
+            return False
+
+        files, transferred_bytes = 0, 0
+        for stamp, entry in recent:
             direction = _upload_direction(entry)
             if direction is None:
                 return False
@@ -292,12 +307,11 @@ class MountUploads:
                     return False
                 files += 1
                 transferred_bytes += size
-            cutoff = stamp
-            accepted += 1
+            cutoff = max(cutoff, stamp)
         self.files += files
         self.bytes += transferred_bytes
         self.cutoff = cutoff
-        self.successful += accepted
+        self.successful = successful
         return True
 
     def _unavailable(

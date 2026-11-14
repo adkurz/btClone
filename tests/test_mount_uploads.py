@@ -212,6 +212,68 @@ def test_initial_unavailable_queue_is_distinct_from_verified_idle():
     assert uploads.observe(WriteStatus(0, 0), core(0), {"queue": []}, history) is None
 
 
+@pytest.mark.parametrize("counted_at_idle", [False, True])
+def test_idle_stats_window_reconciles_completions_on_either_side_of_the_counter(
+    counted_at_idle,
+):
+    uploads = MountUploads()
+    request = datetime.now(UTC)
+    response = request + timedelta(milliseconds=3)
+    completed = [completion("boundary", 100, request + timedelta(milliseconds=1))]
+
+    def history():
+        return {"transferred": completed}
+
+    assert (
+        uploads.observe(
+            WriteStatus(0, 0),
+            core(int(counted_at_idle)),
+            {"queue": []},
+            history,
+            stats_window=(request, response),
+        )
+        is None
+    )
+
+    # Another upload completes in the new period before the next poll.
+    completed.append(completion("next", 50, response + timedelta(milliseconds=1)))
+    pending = {"queue": [queued("pending", 150)]}
+    expected = (
+        UploadProgress(2, 50, 200, bytes_per_second=0)
+        if counted_at_idle
+        else UploadProgress(3, 150, 300, bytes_per_second=0)
+    )
+    for _ in range(2):
+        assert uploads.observe(WriteStatus(1, 0), core(2), pending, history) == expected
+
+
+def test_ambiguous_idle_stats_window_does_not_guess_which_upload_finished():
+    uploads = MountUploads()
+    request = datetime.now(UTC)
+    response = request + timedelta(milliseconds=3)
+    completed = [
+        completion("first", 100, request + timedelta(milliseconds=1)),
+        completion("second", 50, request + timedelta(milliseconds=2)),
+    ]
+
+    def history():
+        return {"transferred": completed}
+
+    assert (
+        uploads.observe(
+            WriteStatus(0, 0),
+            core(1),
+            {"queue": []},
+            history,
+            stats_window=(request, response),
+        )
+        is None
+    )
+    assert uploads.observe(
+        WriteStatus(1, 0), core(2), {"queue": [queued("pending", 150)]}, history
+    ) == UploadProgress(None, 0, pending_files=1, bytes_per_second=0)
+
+
 def test_uncertain_status_does_not_reset_completed_uploads():
     uploads = MountUploads()
     complete = completion("first", 100, datetime.now(UTC) + timedelta(milliseconds=1))

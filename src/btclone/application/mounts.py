@@ -467,7 +467,7 @@ class MountService:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
             cached = process.profile.vfs.cache_mode != CacheMode.OFF
-            writes, metadata, stats, core, sampled_at = self._write_counters(process)
+            writes, metadata, stats, core, stats_window = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
@@ -483,7 +483,7 @@ class MountService:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                current_writes, _, stats, core, sampled_at = self._write_counters(
+                current_writes, _, stats, core, stats_window = self._write_counters(
                     process
                 )
                 writes = replace(current_writes, cache_open=False)
@@ -504,7 +504,7 @@ class MountService:
                     core,
                     queue,
                     lambda: process.call("core/transferred"),
-                    sampled_at=sampled_at,
+                    stats_window=stats_window,
                 ),
             )
             try:
@@ -532,7 +532,13 @@ class MountService:
 
     def _write_counters(
         self, process: MountProcess
-    ) -> tuple[WriteStatus, Path | None, dict[str, Any], dict[str, Any], datetime]:
+    ) -> tuple[
+        WriteStatus,
+        Path | None,
+        dict[str, Any],
+        dict[str, Any],
+        tuple[datetime, datetime],
+    ]:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
         stats = process.call("vfs/stats")
         metadata = None
@@ -540,9 +546,16 @@ class MountService:
             paths = cache_paths(stats, process.cache)
             self.store.verify_cache_paths(process.profile.profile_id, paths)
             metadata = Path(paths[1])
-        sampled_at = datetime.now(UTC)
+        started = datetime.now(UTC)
         core = process.call("core/stats")
-        return process.write_status(stats, core=core), metadata, stats, core, sampled_at
+        stats_window = (started, datetime.now(UTC))
+        return (
+            process.write_status(stats, core=core),
+            metadata,
+            stats,
+            core,
+            stats_window,
+        )
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
