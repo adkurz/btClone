@@ -178,9 +178,11 @@ class MountSupervisor:
             )
 
     def _inspect(self, identity: str) -> MountObservation:
+        process = self.service.processes.get(identity)
+        if process is not None and process.force_requested and not process.alive():
+            return self.service.inspect(identity)
         policy = self.store.read(identity)
         context = self.authorized.get(identity)
-        process = self.service.processes.get(identity)
         if (
             process is not None
             and process.alive()
@@ -208,6 +210,10 @@ class MountSupervisor:
                     retry_at=policy.due,
                 )
         result = self.service.inspect(identity)
+        if process is not None and process.force_requested and not process.alive():
+            # The force stop can interrupt an in-flight RC check. Reconcile
+            # the exit before starting another live check or considering replay.
+            return self.service.inspect(identity) if result.pid else result
         if result.pid:
             return self._inspect_live(identity, policy, context, result)
         return self._recover_exited(identity, policy, context, result)

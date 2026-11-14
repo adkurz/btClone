@@ -113,18 +113,24 @@ class DesktopIntegration:
     def poll(self) -> None:
         if self.shutdown and self.shutdown.poll():
             return
+        mounts, login = self.owner.mounts, self.login_mounts
         if (
             self.login_ready
             and not self.owner.busy
             and not self.owner.closing
-            and self.login_mounts
+            and login is not None
+            and mounts is not None
             and not session_is_ending()
         ):
             self.login_ready = False
-            if self.owner.mounts:
-                self.owner.mounts.starting = True
+            mounts.starting = True
             self.owner.submit(
-                lambda: self.login_mounts.run(self.login_config_id),
+                lambda: login.run(
+                    self.login_config_id,
+                    profiles_ready=lambda profiles: wx.CallAfter(
+                        mounts.render_login_profiles, profiles
+                    ),
+                ),
                 self.login_completed,
                 "login",
             )

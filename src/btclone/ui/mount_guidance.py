@@ -7,6 +7,15 @@ from btclone.domain.mounts import MountObservation
 from btclone.ui.messages import issue_text
 
 
+def mount_issue_text(issue: Issue, _: Callable[[str], str]) -> str:
+    """Describe the local control failure separately from backend upload errors."""
+    if issue == Issue.RC:
+        return _(
+            "The mount's local rclone control interface did not return a usable response. Uploads may still be running."
+        )
+    return issue_text(issue, _)
+
+
 def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
     """Explain concrete menu paths, preserving live ownership and retained writes."""
     configuration = _configuration_action(o, _)

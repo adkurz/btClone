@@ -15,8 +15,7 @@ from btclone.domain.mounts import (
     WriteStatus,
 )
 from btclone.infrastructure.localization import Translation
-from btclone.ui.messages import issue_text
-from btclone.ui.mount_guidance import action_text
+from btclone.ui.mount_guidance import action_text, mount_issue_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
 
@@ -153,7 +152,7 @@ def detail_text(
         else _("Mount automatically when btClone starts with Windows: disabled.")
     )
     if o.issue != Issue.NONE:
-        message += "\n" + issue_text(o.issue, _)
+        message += "\n" + mount_issue_text(o.issue, _)
     return (
         message
         + "\n"
@@ -226,7 +225,7 @@ class MountsPanel(wx.Panel):
         profile = self.selected()
         observation = self.observations.get(profile.profile_id) if profile else None
         message = (
-            issue_text(observation.issue, self._)
+            mount_issue_text(observation.issue, self._)
             + "\n"
             + self._(
                 "Use Mount > Resolve problem for instructions and recovery actions."

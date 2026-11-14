@@ -138,7 +138,14 @@ btClone checks rclone for running uploads. Wait for them to finish, then retry.
 Pending or failed uploads and unknown status appear in the mount details.
 When pending or uncertain writes remain, btClone can unmount and retain the
 cache and recovery record. **Mount again** opens the recovery review in this case.
-**Force stop** remains available with a separate data-loss confirmation.
+**Force stop** is available for every mount process owned by btClone, including
+during status checks, startup and unmount. Use the **Mount** menu, the row menu
+or the notification area. After separate data-loss confirmation, btClone stops
+that launch through Windows without waiting for the local rclone interface or
+the application worker. Profiles appear before the login automount batch starts
+its processes. The cache and recovery record are kept for a forced running
+mount. **Details** and **Resolve problem** can show the last observation while a
+check is in progress.
 
 After the last clean unmount, btClone validates rclone's final configuration
 and updates the visible remote list before another action continues. This

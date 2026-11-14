@@ -3,12 +3,13 @@
 import time
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 from unittest.mock import Mock
 
 import pytest
 import win32gui
 import wx
-from test_mount_recovery_integration import fixture, idle
+from test_mount_recovery_integration import fixture
 from test_native import app as app
 from test_native import pump
 
@@ -73,7 +74,7 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     app, configs, monkeypatch, mode, language
 ):
     config, mounts, profile, backend = fixture(
-        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=8
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=30
     )
     mounts.save(replace(profile, automount=True))
     store = SqliteSettings(config.repository.directory)
@@ -103,11 +104,26 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     tray = owner.desktop.tray
     balloon = Mock()
     monkeypatch.setattr(tray, "ShowBalloon", balloon)
+    entered, release = Event(), Event()
+    await_start = mounts._await_start
+
+    def held_start(identity, process):
+        entered.set()
+        assert release.wait(12)
+        return await_start(identity, process)
+
+    monkeypatch.setattr(mounts, "_await_start", held_start)
     try:
         assert tray.installed
         owner.start()
-        pump(app, lambda: owner.busy and owner.mounts.starting, timeout=20)
+        pump(app, lambda: entered.is_set() and bool(frame.mounts.rows), timeout=25)
+        assert owner.busy and owner.mounts.starting
+        assert frame.mounts.rows[0].profile_id == profile.profile_id
+        frame.mounts.table.Select(0)
+        frame.ProcessEvent(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=frame.mount_menu))
+        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_force"])
         assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
+        release.set()
         pump(
             app,
             lambda: (
@@ -151,6 +167,7 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         owner.desktop.restore()
         app.Yield()
         assert frame.IsShown()
+        owner.mounts.next_poll = float("inf")
         profile_id = profile.profile_id
         payload = b"Native login pending shutdown - exact payload"
 
@@ -159,37 +176,31 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
             deadline = time.monotonic() + 4
             while time.monotonic() < deadline:
                 if mounts.inspect(profile_id).writes.queued:
-                    return True
+                    stats = process.call("vfs/stats")
+                    cached = Path(stats["diskCache"]["path"]) / "shutdown.bin"
+                    return cached, mounts.store.previous(profile_id)
                 time.sleep(0.05)
-            return False
+            return None
 
         received = []
         owner.submit(pending, received.append, "mount")
         pump(app, lambda: bool(received) or bool(errors), timeout=20)
         assert not errors
-        assert received == [True]
+        (queued,) = received
+        assert queued is not None
+        cached, retained = queued
+        assert retained is not None
         monkeypatch.setattr(
             "btclone.ui.mount_controller.confirmation", lambda *args: True
         )
         owner.desktop.exit()
-        pump(app, lambda: not owner.busy)
-        assert not owner.closing and mounts.active() and frame.IsShown()
-        received.clear()
-
-        def drained_payload():
-            retained = mounts.store.previous(profile_id)
-            observation = idle(mounts, profile_id)
-            return retained, observation, (backend / "shutdown.bin").read_bytes()
-
-        owner.submit(drained_payload, received.append, "mount")
-        pump(app, lambda: not owner.busy, timeout=20)
-        retained, observation, actual = received[0]
-        assert retained is not None and observation.writes.clear
-        assert actual == payload
-        owner.desktop.exit()
         pump(app, lambda: owner.closing, timeout=20)
         assert not mounts.active()
+        assert mounts.store.previous(profile_id) == retained
+        assert cached.read_bytes() == payload
+        assert not (backend / "shutdown.bin").exists()
     finally:
+        release.set()
         try:
             if not owner.closing:
                 config.cancel.set()

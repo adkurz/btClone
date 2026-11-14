@@ -245,7 +245,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Maintain a unique per-mount cache hierarchy; never run two overlapping writable mounts with the same VFS cache path.
 - Start at user login, selectively auto-mount profiles, and recover from process failures/network interruptions with capped exponential backoff and no restart storm.
 - Detect readiness and distinguish `Starting`, `Mounted`, `Degraded`, `Recovering`, `Stopping`, `Stopped`, `Failed`, and `Needs user action`; a running PID alone is not proof of a healthy mount.
-- Stop gracefully. Report blocked unmounts and cache write-back status; warn before a forced stop that could risk in-flight writes.
+- Stop gracefully. Report blocked unmounts and cache write-back status. Keep forced stop available for every btClone-owned mount process during status checks and other operations. Confirm the risk to in-flight writes before stopping that launch through its Windows process handles, and retain its cache for recovery.
 - Offer per-mount `Open in Explorer`, `Refresh directory cache`, `Show details`, `View log`, and `Unmount` actions as appropriate.
 - Explicitly show **limitations of remote change detection**: polling works only on supported backends; otherwise updates may remain hidden until cache expiry or a manual VFS refresh.
 

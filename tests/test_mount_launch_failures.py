@@ -118,7 +118,7 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
 ):
     service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.set_automatic_recovery(item.profile_id, automatic)
-    child = MagicMock()
+    child = MagicMock(force_requested=False)
     child.process = (
         None
         if failure in {"launch_error", "changed_before_launch"}
@@ -233,7 +233,7 @@ def test_polling_capability_comes_from_selected_backend(unit_configs, monkeypatc
         "Features": {"ChangeNotify": True}
     }
     monkeypatch.setattr(service.remotes, "controller", lambda binding: rc)
-    child = MagicMock()
+    child = MagicMock(force_requested=False)
     child.process = None
     child.alive.return_value = False
     child.filesystem_ready.return_value = False

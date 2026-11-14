@@ -215,6 +215,8 @@ class MountService:
         state: MountState,
         issue: Issue = Issue.NONE,
         writes: WriteStatus | None = None,
+        *,
+        filesystem_ready: bool | None = None,
     ) -> MountObservation:
         process = self.processes.get(identity)
         result = MountObservation(
@@ -222,7 +224,9 @@ class MountService:
             state,
             process.target if process else "",
             process.process.pid if process and process.process else None,
-            process.filesystem_ready() if process else False,
+            bool(process and process.filesystem_ready())
+            if filesystem_ready is None and issue != Issue.RC
+            else bool(filesystem_ready),
             bool(process and process.rc_verified),
             self.polling.get(identity),
             writes or WriteStatus(),
@@ -524,6 +528,7 @@ class MountService:
                 state,
                 Issue.NONE if state == MountState.MOUNTED else Issue.MOUNT_START,
                 writes,
+                filesystem_ready=state == MountState.MOUNTED,
             )
         except OperationError as exc:
             if exc.issue == Issue.CANCELLED:
@@ -705,7 +710,7 @@ class MountService:
         if process.alive():
             return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT, writes)
         # Never equate process exit with upload completion. We retain every cache.
-        if ready(process.target, process.volume):
+        if not process.force_requested and ready(process.target, process.volume):
             return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY, writes)
         if process.process is not None and process.process.poll() != 0:
             clean = False
@@ -777,6 +782,16 @@ class MountService:
     ) -> MountObservation:
         process = self.processes[identity]
         process.dispose()
+        if process.force_requested:
+            # The emergency worker only terminates the owned Job. The serial
+            # worker still owns reservations, durable recovery and observations.
+            clean, graceful = clean and process.process is None, False
+            state = MountState.STOPPED
+            issue = Issue.NONE if clean else Issue.MOUNT_RECOVERY
+            try:
+                self.supervisor.pause(identity, stopped=True)
+            except OperationError as exc:
+                issue = exc.issue
         previous = self.observations.get(identity, MountObservation(identity))
         del self.processes[identity]
         with self.reservations.pop(identity):

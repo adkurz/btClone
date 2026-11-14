@@ -74,7 +74,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
             )
             label = profile.name.replace("&", "&&") + " — " + state_text(observation, _)
             menu.AppendSubMenu(submenu, label)
-            for action in ("start", "stop", "remount", "details"):
+            for action in ("start", "stop", "remount", "details", "force"):
                 item = submenu.Append(
                     wx.ID_ANY, owner.frame.mount_captions[action].split("\t")[0]
                 )

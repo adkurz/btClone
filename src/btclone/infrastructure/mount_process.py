@@ -132,6 +132,8 @@ class MountProcess:
         self.url = ""
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
+        self._process_lock = threading.Lock()
+        self._force_requested = threading.Event()
         self.client: httpx.Client | None = None
         self.buffer = bytearray()
         self.suppressed = 0
@@ -186,22 +188,7 @@ class MountProcess:
                 "--vfs-handle-caching",
                 "0s",
             ]
-            self.process = subprocess.Popen(  # noqa: S603 -- validated executable and typed options
-                arguments,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.PIPE,
-                shell=False,
-                cwd=self.context.binding.cwd,
-                env=operation_environment(self.context.binding.location_context),
-                creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
-            )
-            try:
-                self.tree = ProcessTree(self.process.pid)
-            except Exception:
-                self.process.kill()
-                self.process.wait(timeout=3)
-                raise
+            self._launch(arguments)
         self.client = httpx.Client(
             trust_env=False,
             timeout=httpx.Timeout(3, connect=1),
@@ -213,6 +200,49 @@ class MountProcess:
             target=self._drain_background, name="mount-output", daemon=True
         )
         self.drainer.start()
+
+    def _launch(self, arguments: list[str]) -> None:
+        environment = operation_environment(self.context.binding.location_context)
+        # Publish the launched process and its Job together to the emergency
+        # stop thread. No WinFsp, RC or cache work runs under this lock.
+        with self._process_lock:
+            if self.force_requested:
+                raise OperationError(Issue.CANCELLED)
+            process = self.process = subprocess.Popen(  # noqa: S603 -- validated executable and typed options
+                arguments,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                shell=False,
+                cwd=self.context.binding.cwd,
+                env=environment,
+                creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,
+            )
+            try:
+                self.tree = ProcessTree(process.pid)
+            except Exception:
+                process.kill()
+                process.wait(timeout=3)
+                raise
+
+    @property
+    def force_requested(self) -> bool:
+        return self._force_requested.is_set()
+
+    def request_force_stop(self) -> None:
+        """Stop this launch from outside the status worker. Leave cleanup to it."""
+        with self._process_lock:
+            if self.process is not None and not self.alive():
+                return
+            self._force_requested.set()
+            self._close_job()
+            if self.process is not None and self.alive():
+                self.process.kill()
+
+    def _close_job(self) -> None:
+        if self.tree:
+            self.tree.close()
+            self.tree = None
 
     def _drain_background(self) -> None:
         while not self.drain_stop.is_set():
@@ -363,14 +393,13 @@ class MountProcess:
             self.client.cookies.clear()
 
     def dispose(self, *, force: bool = False) -> None:
-        if self.alive() and not force:
-            raise OperationError(Issue.MOUNT_BUSY)
-        if self.tree:
-            self.tree.close()
-            self.tree = None
-        if self.process:
-            if force and self.alive():
+        with self._process_lock:
+            if self.alive() and not force:
+                raise OperationError(Issue.MOUNT_BUSY)
+            self._close_job()
+            if self.process and force and self.alive():
                 self.process.kill()
+        if self.process:
             self.process.wait(timeout=3)
             self.drain_stop.set()
             if self.drainer:

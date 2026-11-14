@@ -3,7 +3,7 @@
 import time
 from collections.abc import Callable
 from pathlib import Path
-from threading import Event
+from threading import Event, Thread
 from typing import TYPE_CHECKING, Literal
 
 import wx
@@ -18,9 +18,9 @@ from btclone.infrastructure.mount_activity import MountActivity, MountActivityRe
 from btclone.ui import vfs_diagnostics
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
-from btclone.ui.messages import issue_text
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
+from btclone.ui.mount_guidance import mount_issue_text
 from btclone.ui.mount_notifications import MountNotifications
 from btclone.ui.mounts_panel import (
     detail_text,
@@ -48,6 +48,7 @@ class MountController:
         self.next_poll = 0.0
         self.starting = False
         self.stop_cancel: Event | None = None
+        self._forcing: set[str] = set()
         self.activity = MountActivity(owner.operation_activity)
         self.notifications = MountNotifications(owner)
         actions = MountActions(self)
@@ -75,6 +76,7 @@ class MountController:
             owner.frame.Bind(
                 wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
             )
+        owner.frame.Bind(wx.EVT_MENU_OPEN, self.menu_opened)
         self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
@@ -91,6 +93,19 @@ class MountController:
         for key, enabled in self.availability(self.view.selected()).items():
             frame.GetMenuBar().Enable(frame.actions["mount_" + key], enabled)
 
+    def _has_owned_process(self, profile: MountProfile | None) -> bool:
+        return profile is not None and profile.profile_id in self.service.processes
+
+    def menu_opened(self, event: wx.MenuEvent) -> None:
+        """A launch may publish ownership before its first status result."""
+        frame = self.owner.frame
+        if event.GetMenu() == frame.mount_menu:
+            frame.GetMenuBar().Enable(
+                frame.actions["mount_force"],
+                self._has_owned_process(self.view.selected()),
+            )
+        event.Skip()
+
     def availability(self, profile: MountProfile | None) -> dict[str, bool]:
         """One permission snapshot for native main, context and tray menus."""
         observation = (
@@ -104,6 +119,7 @@ class MountController:
             and (observation.retained or observation.issue == Issue.MOUNT_RECOVERY)
         )
         removing = bool(observation and observation.issue == Issue.MOUNT_CACHE_REMOVAL)
+        can_read = profile is not None and not self.owner.closing
         # These actions add only a saved-preference/issue requirement. Process,
         # source and busy guards still apply uniformly before this final filter.
         requirements = {
@@ -115,15 +131,24 @@ class MountController:
                 )
             ),
             "disable": bool(profile and profile.automatic_recovery),
-            "resolve": bool(observation and observation.issue != Issue.NONE),
             "clear_cache": not active
             and not (
                 observation
                 and observation.state in {MountState.STARTING, MountState.STOPPING}
             ),
         }
-        result: dict[str, bool] = {}
+        result = {
+            "details": can_read,
+            "resolve": can_read
+            and bool(observation and observation.issue != Issue.NONE),
+            "force": self._has_owned_process(profile),
+            "stop": active
+            and can_read
+            and (available or (self.owner.busy and self.owner.background)),
+        }
         for key in self.handlers:
+            if key in result:
+                continue
             enabled = available and (ready if key == "create" else bool(profile))
             if key == "edit" and self.owner.busy and self.owner.background:
                 # submit() queues the editor read behind status work. Saving still
@@ -144,7 +169,7 @@ class MountController:
                         and profile.config_id == self.owner.remotes.config_id
                     )
                 )
-            if key in {"stop", "remount", "force", "refresh", "open", "vfs", "forget"}:
+            if key in {"remount", "refresh", "open", "vfs", "forget"}:
                 enabled = enabled and active
             if key in {"open", "refresh"}:
                 enabled = enabled and bool(observation and observation.ready)
@@ -179,6 +204,8 @@ class MountController:
             self.start(profile=profile)
         elif action == "details":
             self.details(profile=profile)
+        elif action == "force":
+            self.force(profile_id=profile.profile_id, from_tray=True)
         elif action in {"stop", "remount"}:
             self.stop(profile=profile, remount=action == "remount")
 
@@ -231,6 +258,11 @@ class MountController:
             self.render((self.view.rows, tuple(self.view.observations.values())))
         else:
             self.enable()
+
+    def render_login_profiles(self, profiles: tuple[MountProfile, ...]) -> None:
+        """Expose the profiles before login mounts can block on their first check."""
+        if self.starting and not self.owner.closing:
+            self.render((profiles, tuple(self.view.observations.values())))
 
     def reload(self, event: wx.Event | None = None, *, select: str = "") -> None:
         def loaded(result: MountRows) -> None:
@@ -473,7 +505,7 @@ class MountController:
         # Invalidate the list so idle polling observes the actual durable state.
         self.loaded = False
         self.next_poll = 0.0
-        self.view.status.set_text(issue_text(issue, self._))
+        self.view.status.set_text(mount_issue_text(issue, self._))
         self.enable()
 
     def _notify(self, observation: MountObservation) -> None:
@@ -493,7 +525,7 @@ class MountController:
             + "\n"
             + recovery_text(observation, self._)
             + (
-                "\n" + issue_text(observation.issue, self._)
+                "\n" + mount_issue_text(observation.issue, self._)
                 if observation.issue != Issue.NONE
                 else ""
             )
@@ -513,7 +545,10 @@ class MountController:
     ) -> None:
         from_tray = profile is not None
         profile = profile or self.view.selected()
-        if not profile:
+        if (
+            not profile
+            or not self.availability(profile)["remount" if remount else "stop"]
+        ):
             return
         observation = self.view.observations.get(profile.profile_id)
         status = "\n\n" + write_text(observation, self._) if observation else ""
@@ -621,11 +656,11 @@ class MountController:
         from_tray: bool = False,
     ) -> None:
         profile = self._profile(profile_id) if from_tray else self.view.selected()
-        if (
-            profile is None
-            or (profile_id and profile.profile_id != profile_id)
-            or not self.availability(profile)["force"]
-        ):
+        if profile is None or (profile_id and profile.profile_id != profile_id):
+            return
+        identity = profile.profile_id
+        process = self.service.processes.get(identity)
+        if process is None or identity in self._forcing:
             return
         warning = self._(
             'Force stop "%(profile)s"? Changes that have not been uploaded may be lost. Locally cached files are kept for recovery.'
@@ -634,21 +669,45 @@ class MountController:
             warning = (
                 self._("Safe unmount could not complete.")
                 + "\n"
-                + issue_text(blocked, self._)
+                + mount_issue_text(blocked, self._)
                 + "\n\n"
                 + warning
             )
-        if confirmation(
+        if not confirmation(
             self._dialog_parent(),
             self._("Force stop — risk of data loss"),
             warning,
         ):
-            self.owner.submit(
-                lambda: self.service.stop(profile.profile_id, force=True),
-                self.completed,
-                "mount",
-                failed=self.operation_failed,
-            )
+            return
+        if (
+            self.service.processes.get(identity) is not process
+            or identity in self._forcing
+        ):
+            return
+        self._forcing.add(identity)
+
+        def finished(*, failed: bool) -> None:
+            self._forcing.discard(identity)
+            self.next_poll = 0.0
+            if failed and not self.owner.closing:
+                self.view.status.set_text(
+                    self._(
+                        "Could not terminate the owned mount process. Try Force stop again."
+                    )
+                )
+
+        def terminate() -> None:
+            try:
+                process.request_force_stop()
+            except Exception:
+                wx.CallAfter(finished, failed=True)
+            else:
+                wx.CallAfter(finished, failed=False)
+
+        try:
+            Thread(target=terminate, name="mount-force-stop", daemon=True).start()
+        except RuntimeError:
+            finished(failed=True)
 
     def refresh(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():

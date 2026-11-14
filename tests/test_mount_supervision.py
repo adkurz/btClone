@@ -31,6 +31,7 @@ def supervised(workspace, monkeypatch):
         binding=SimpleNamespace(path=str(workspace / "config"), observation="same")
     )
     process = MagicMock()
+    process.force_requested = False
     process.live_configuration = None
     process.process = SimpleNamespace(pid=123)
     process.context = context

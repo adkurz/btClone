@@ -181,8 +181,14 @@ After the check, authenticated `core/quit` requests rclone's exit hooks. A bound
 wait observes process exit and disappearance of the identified filesystem. Timeout
 keeps ownership and the application open; it never escalates automatically to a
 kill. A running upload leaves the mount active so the user can wait and retry.
-Force stop remains separately available with explicit data-loss consent. It
-terminates only the owned process and its Job.
+Force stop remains available for the owned launch during status checks and
+foreground work. With explicit data-loss consent, a separate worker terminates
+the captured process and its Job. Confirmation is scoped to that launch.
+Login automount publishes the batch's profiles to the menus before starting
+the processes, so their actions are reachable during readiness checks.
+The normal worker reconciles the actual exit, retains the run and cache, and
+disarms automatic recovery. A dead or unavailable local RC endpoint therefore
+cannot prevent the emergency stop.
 Every cache remains. Launch intent is durable before starting. Uncertain,
 crashed, failed-after-launch or forced runs block ordinary reuse, edits and
 removal pending recovery review.

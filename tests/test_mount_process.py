@@ -331,6 +331,19 @@ def test_launch_owns_before_resume_and_retains_live_on_dispose(
     assert arguments[arguments.index("--contimeout") + 1] == "5s"
 
 
+def test_force_stop_before_spawn_cancels_only_that_launch(workspace, monkeypatch):
+    item = process(workspace)
+    item.context = SimpleNamespace(binding=SimpleNamespace(location_context=()))
+    launch = MagicMock()
+    monkeypatch.setattr("btclone.infrastructure.mount_process.subprocess.Popen", launch)
+    item.request_force_stop()
+
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        item._launch(["verified.exe"])
+    launch.assert_not_called()
+    assert item.process is None and item.force_requested
+
+
 def test_pipe_errors_are_bounded_and_sanitized(workspace, monkeypatch):
     item = process(workspace)
     assert item.drain() is None

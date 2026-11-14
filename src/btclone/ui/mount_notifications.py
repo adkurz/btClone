@@ -7,7 +7,7 @@ import wx
 
 from btclone.domain.models import Issue, NotificationMode
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
-from btclone.ui.messages import issue_text
+from btclone.ui.mount_guidance import mount_issue_text
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -81,7 +81,7 @@ class MountNotifications:
             return
         if self.owner.service.settings.notifications == NotificationMode.QUIET:
             return
-        message = issue_text(issue, self._)
+        message = mount_issue_text(issue, self._)
         if name:
             message = f"{name}\n{message}"
         self._balloon(self._("Mount problem"), message, flags=wx.ICON_WARNING)

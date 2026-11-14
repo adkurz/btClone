@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
+from test_native import pump
 
 from btclone.domain.models import Issue, Language, NotificationMode, OperationError
 from btclone.domain.mounts import (
@@ -60,6 +61,7 @@ def problem_ui(request):
             SimpleNamespace(
                 cancel=Event(),
                 store=SimpleNamespace(path=Path("C:/fixture/mounts.sqlite3")),
+                processes={profile.profile_id: MagicMock()},
             ),
         )
         observation = MountObservation(
@@ -241,6 +243,7 @@ def test_blocked_safe_unmount_requires_separate_force_stop_consent(
         )
     )
     ui.service.stop = stop
+    process = ui.service.processes[profile.profile_id]
     owner.submit = lambda work, complete, code, **kwargs: complete(work())
     ui.reload = lambda: None
     prompts = []
@@ -262,9 +265,31 @@ def test_blocked_safe_unmount_requires_separate_force_stop_consent(
     assert len(prompts) == 1
     app.Yield()
     assert len(prompts) == 2
-    assert stop.call_count == 1 + accepted
     if accepted:
-        stop.assert_called_with(profile.profile_id, force=True)
+        pump(app, lambda: process.request_force_stop.called)
+        process.request_force_stop.assert_called_once_with()
+    else:
+        process.request_force_stop.assert_not_called()
+    stop.assert_called_once_with(profile.profile_id, writers_closed=True, cancel=ANY)
+
+
+def test_force_stop_confirmation_does_not_retarget_a_restarted_mount(
+    problem_ui, monkeypatch
+):
+    _, ui, owner, profile, _ = problem_ui
+    owner.busy = True
+    identity = profile.profile_id
+    original = ui.service.processes[identity]
+    replacement = MagicMock()
+
+    def confirm(dialog):
+        ui.service.processes[identity] = replacement
+        return wx.ID_YES
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", confirm)
+    ui.force()
+    original.request_force_stop.assert_not_called()
+    replacement.request_force_stop.assert_not_called()
 
 
 @pytest.mark.parametrize("retained", [False, True])
@@ -419,14 +444,19 @@ def test_background_attention_is_visible_and_clears_without_focus_theft(problem_
     assert ui.view.selected() == profile
 
 
-def test_problem_actions_revalidate_menu_and_busy_state(problem_ui):
+def test_problem_details_remain_available_while_mutations_are_busy(
+    problem_ui, monkeypatch
+):
     _, ui, owner, _, _ = problem_ui
     calls = []
+    shown = []
     ui.handlers["stop"] = lambda event: calls.append(event)
+    monkeypatch.setattr(wx.Dialog, "ShowModal", lambda dialog: shown.append(dialog))
     owner.busy = True
     ui.enable()
     MountActions(ui).run("stop")
     ui.handlers["resolve"](None)
+    assert len(shown) == 1
     assert not calls
     assert not owner.configuration.open.called
 

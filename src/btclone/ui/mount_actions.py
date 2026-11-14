@@ -27,6 +27,7 @@ class MountActions:
         observation = parent.view.observations.get(
             profile.profile_id, MountObservation(profile.profile_id)
         )
+        available = parent.availability(profile)
         _ = parent._
         focus = wx.Window.FindFocus()
         dialog = wx.Dialog(
@@ -67,8 +68,9 @@ class MountActions:
             if observation.pid:
                 actions.append(("retry_live", _("Recheck and reset &attempts")))
                 actions.append(("stop", _("&Unmount safely...")))
+            if available["force"]:
                 actions.append(("force", _("Force s&top...")))
-            else:
+            if not observation.pid:
                 if observation.retained:
                     actions.append(("force_remove", _("Force remo&ve profile...")))
                 if parent.owner.frame.GetMenuBar().IsEnabled(
@@ -85,6 +87,11 @@ class MountActions:
             buttons = wx.WrapSizer(wx.HORIZONTAL)
             for key, label in actions:
                 button = wx.Button(dialog, label=label)
+                if key != "force":
+                    button.Enable(
+                        available.get(key, True)
+                        and (not parent.owner.busy or parent.owner.background)
+                    )
 
                 def choose(event: wx.Event, key: str = key) -> None:
                     nonlocal chosen
@@ -115,16 +122,17 @@ class MountActions:
     def run(self, action: str, *, profile_id: str = "") -> None:
         """Recheck current availability before invoking an existing workflow."""
         parent = self.parent
-        if parent.owner.busy or parent.owner.closing:
-            return
         current = parent.view.selected()
         if profile_id and (current is None or current.profile_id != profile_id):
             return
         parent.enable()
         if action in {"stop", "force", "edit"}:
-            identity = parent.owner.frame.actions["mount_" + action]
-            if parent.owner.frame.GetMenuBar().IsEnabled(identity):
+            if parent.availability(current)[action]:
                 parent.handlers[action](None)
+        elif parent.owner.closing or (
+            parent.owner.busy and not parent.owner.background
+        ):
+            return
         elif action == "retry_live":
             parent.retry_live(current)
         elif action == "force_remove":

@@ -344,6 +344,7 @@ def mount_service(configs):
     item = profile()
     service.store.save(item)
     process = MagicMock()
+    process.force_requested = False
     process.live_configuration = None
     process.profile = item
     process.target, process.suppressed = "Z:", 0
@@ -397,6 +398,36 @@ def test_unmount_requires_closed_writers_and_a_working_quit(unit_configs):
     assert result.state == MountState.BLOCKED and service.active()
     process.dispose.assert_not_called()
     assert service.store.uncertain() == (item.profile_id,)
+
+
+def test_failed_rc_status_reports_owned_mount_without_probing_its_volume(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    process.call.side_effect = OperationError(Issue.RC)
+    result = service.inspect(item.profile_id)
+    assert result.state == MountState.DEGRADED and result.issue == Issue.RC
+    assert result.pid == process.process.pid and not result.ready
+    process.filesystem_ready.assert_not_called()
+
+
+def test_reported_force_stop_retains_recovery_when_policy_cannot_be_read(
+    unit_configs, monkeypatch
+):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    service.supervisor.authorized[identity] = object()
+    process.force_requested = True
+    process.alive.return_value = False
+    monkeypatch.setattr(
+        service.supervisor.store,
+        "read",
+        MagicMock(side_effect=OperationError(Issue.STATE_STORAGE)),
+    )
+
+    result = service.supervisor.inspect(identity)
+    assert result.state == MountState.STOPPED and result.retained
+    assert result.issue == Issue.STATE_STORAGE and result.pid is None
+    assert service.store.previous(identity) is not None
+    assert not service.active() and not service.supervisor.pending()
 
 
 def test_refresh_failure_does_not_invent_success(unit_configs):

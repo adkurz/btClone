@@ -19,10 +19,86 @@ from test_transfers import profile as transfer_profile
 from test_transfers_integration import wait
 
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Language, NotificationMode
-from btclone.domain.mounts import MountProfile
+from btclone.domain.models import Issue, Language, NotificationMode, OperationError
+from btclone.domain.mounts import MountProfile, MountState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_force_stop_terminates_owned_mount_while_status_worker_is_blocked(
+    native_mount, monkeypatch
+):
+    state = native_mount
+    owner, ui = state.owner, state.owner.mounts
+    remote = next(r for r in state.remotes.list() if r.name == "disk")
+    profile = MountProfile(
+        str(uuid4()),
+        remote.config_id,
+        remote.remote_id,
+        "blocked status",
+        str(state.backend),
+        "auto",
+        automatic_recovery=True,
+    )
+    identity = profile.profile_id
+
+    def start():
+        state.mounts.save(profile)
+        assert state.mounts.start(identity).ready
+        process = state.mounts.processes[identity]
+        cached = process.cache / "retained.txt"
+        cached.write_bytes(b"retain me")
+        return process, cached, state.mounts.store.previous(identity)
+
+    process, cached, retained = state.read_on_worker(start, timeout=30)
+    assert retained and process.process is not None
+    ui.reload()
+    pump(state.app, lambda: not owner.busy and ui.view.rows == (profile,))
+    ui.view.table.Select(0)
+    ui.view.table.Focus(0)
+    entered, release = threading.Event(), threading.Event()
+
+    def blocked(*args, **kwargs):
+        entered.set()
+        assert release.wait(12)
+        raise OperationError(Issue.RC)
+
+    monkeypatch.setattr(process, "call", blocked)
+    ui.next_poll = 0
+    try:
+        pump(state.app, entered.is_set)
+        assert owner.busy and owner.background
+        actions = owner.frame.actions
+        menu = owner.frame.GetMenuBar()
+        for action in ("force", "details", "stop"):
+            assert menu.IsEnabled(actions["mount_" + action])
+        owner.frame.ProcessEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, actions["mount_force"])
+        )
+        pump(state.app, lambda: not process.alive(), timeout=4)
+        assert owner.busy and not release.is_set()
+        assert state.mounts.active()  # Only the serial worker reconciles ownership.
+    finally:
+        release.set()
+    pump(
+        state.app,
+        lambda: ui.view.observations[identity].state == MountState.STOPPED,
+        timeout=10,
+    )
+
+    def verify():
+        observation = ui.view.observations[identity]
+        assert observation.pid is None and observation.retained
+        assert not state.mounts.active() and not state.mounts.supervisor.pending()
+        assert not state.mounts.supervisor.store.read(identity).desired
+        assert state.mounts.store.previous(identity) == retained
+        assert cached.read_bytes() == b"retain me"
+
+    state.read_on_worker(verify)
+    assert not state.errors
 
 
 @pytest.mark.native

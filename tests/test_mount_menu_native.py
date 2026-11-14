@@ -68,7 +68,7 @@ def menu_ui(app, request, monkeypatch):
         winfsp_ready=True,
         remotes=SimpleNamespace(ready=True, config_id=profile.config_id),
     )
-    controller = MountController(owner, SimpleNamespace(cancel=Event()))
+    controller = MountController(owner, SimpleNamespace(cancel=Event(), processes={}))
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
     controller.render(((profile,), ()))
     frame.mounts.table.Select(0)
@@ -198,8 +198,12 @@ def test_mount_menus_match_and_follow_runtime_availability(
     ui, owner, profile, captured = menu_ui
     enabled = set(enabled)
     enabled.discard("resolve")
-    if issue != Issue.NONE and not busy:
+    enabled.add("details")
+    if issue != Issue.NONE:
         enabled.add("resolve")
+    if pid:
+        ui.service.processes[profile.profile_id] = object()
+        enabled.add("force")
     if not busy and issue != Issue.MOUNT_CACHE_REMOVAL:
         enabled.add("automatic")
     if state is not None:
@@ -493,6 +497,25 @@ def test_unselected_focused_mount_disables_row_actions(menu_ui, busy):
     assert ui.view.selected() is None
 
 
+def test_force_uses_owned_launch_even_without_an_observed_pid(menu_ui):
+    ui, owner, profile, captured = menu_ui
+    owner.busy = True
+    ui.loaded = False
+    ui.service.processes[profile.profile_id] = object()
+    action = owner.frame.actions["mount_force"]
+    ui.menu_opened(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu))
+    assert owner.frame.GetMenuBar().IsEnabled(action)
+    ui.context(wx.ContextMenuEvent())
+    assert any(identity == action and enabled for identity, enabled, _ in captured)
+
+    ui.service.processes.clear()
+    ui.view.observations[profile.profile_id] = MountObservation(
+        profile.profile_id, MountState.DEGRADED, pid=123, issue=Issue.RC
+    )
+    ui.menu_opened(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu))
+    assert not owner.frame.GetMenuBar().IsEnabled(action)
+
+
 @pytest.mark.parametrize("state", ["ready", "busy", "closing", "loading"])
 def test_problem_action_availability_tracks_measured_issue(menu_ui, state):
     ui, owner, profile, captured = menu_ui
@@ -520,7 +543,7 @@ def test_problem_action_availability_tracks_measured_issue(menu_ui, state):
         problem = issue is not None and issue != Issue.NONE
         assert captured == menu_items(owner.frame.mount_menu)
         availability = {key: enabled for key, enabled, _ in captured}
-        assert availability[identity] == (problem and state == "ready")
+        assert availability[identity] == (problem and state != "closing")
         assert ui.view.selected() == profile
         assert wx.Window.FindFocus() == ui.view.table
 

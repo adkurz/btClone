@@ -3,7 +3,7 @@
 import threading
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import ANY, Mock, call
+from unittest.mock import ANY, Mock
 from uuid import uuid4
 
 import pytest
@@ -206,8 +206,11 @@ def test_tray_mount_commands_keep_main_window_state(
     owner.timer.Stop()
     other = MountProfile(*(str(uuid4()) for _ in range(3)), "other profile")
     target = MountProfile(str(uuid4()), other.config_id, other.remote_id, "tray target")
+    process = Mock()
     backend = SimpleNamespace(
-        cancel=cancel, store=SimpleNamespace(path=workspace / "mounts")
+        cancel=cancel,
+        store=SimpleNamespace(path=workspace / "mounts"),
+        processes={target.profile_id: process},
     )
     owner.remotes = SimpleNamespace(ready=True, config_id=target.config_id)
     owner.winfsp_ready = True
@@ -248,8 +251,9 @@ def test_tray_mount_commands_keep_main_window_state(
             submenu = [
                 item.GetSubMenu() for item in menu.GetMenuItems() if item.GetSubMenu()
             ][1]
-            start, stop, remount, details = submenu.GetMenuItems()
+            start, stop, remount, details, force = submenu.GetMenuItems()
             assert not start.IsEnabled() and stop.IsEnabled() and remount.IsEnabled()
+            assert force.IsEnabled()
 
             def invoke(item):
                 assert submenu.ProcessEvent(
@@ -263,11 +267,13 @@ def test_tray_mount_commands_keep_main_window_state(
             # A menu item can become unavailable after its popup was built.
             owner.busy = True
             invoke(stop)
-            owner.busy = False
             assert not prompts
+            invoke(force)
+            process.request_force_stop.assert_not_called()
+            owner.busy = False
             invoke(stop)
             invoke(remount)
-            assert len(prompts) == 2
+            assert len(prompts) == 3
             owner.submit.assert_not_called()
 
             seen = []
@@ -289,26 +295,24 @@ def test_tray_mount_commands_keep_main_window_state(
 
             accepted = True
             backend.stop = Mock(
-                side_effect=(
-                    replace(
-                        mounted, state=MountState.BLOCKED, issue=Issue.MOUNT_WRITES
-                    ),
-                    replace(mounted, state=MountState.STOPPED, pid=None, retained=True),
-                )
+                return_value=replace(
+                    mounted, state=MountState.BLOCKED, issue=Issue.MOUNT_WRITES
+                ),
             )
             owner.submit.side_effect = lambda work, complete, code, **kwargs: complete(
                 work()
             )
             ui.reload = Mock()
             invoke(stop)
-            assert len(prompts) == 4
-            assert backend.stop.call_args_list == [
-                call(target.profile_id, writers_closed=True, cancel=ANY),
-                call(target.profile_id, force=True),
-            ]
+            assert len(prompts) == 5
+            pump(app, lambda: process.request_force_stop.called)
+            process.request_force_stop.assert_called_once_with()
+            backend.stop.assert_called_once_with(
+                target.profile_id, writers_closed=True, cancel=ANY
+            )
             ui.render(((other,), ()))
             invoke(stop)
-            assert len(prompts) == 4
+            assert len(prompts) == 5
         finally:
             menu.Destroy()
     finally:
