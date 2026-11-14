@@ -117,7 +117,7 @@ def test_config_is_rechecked_after_the_local_scan(monkeypatch):
 
     monkeypatch.setattr(transfer_process, "verified_executable", executable)
     monkeypatch.setattr(
-        transfer_process, "validate_trees", lambda *args: changed.append(True)
+        transfer_process, "validate_trees", lambda *args, **kwargs: changed.append(True)
     )
     monkeypatch.setattr(
         transfer_process, "observe", lambda path: "new" if changed else "old"

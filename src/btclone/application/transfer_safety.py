@@ -34,6 +34,7 @@ class PreparedTransfer:
     )
     source_backup: str = ""
     bisync_roots: tuple[str, ...] = ()
+    protected_config_dirs: tuple[Path, ...] = ()
 
 
 def local_path(value: str, protected: tuple[str, ...]) -> str:
@@ -185,19 +186,31 @@ def prepare(
         raise OperationError(Issue.TRANSFER_INPUT)
     if observe(Path(binding.path)) != binding.observation:
         raise OperationError(Issue.CONFIG_CONFLICT)
+    state = remotes.repository.directory
+    protected_config_dirs = (
+        remotes.service.private_directory,
+        state / "config-backups",
+        state / "config-transactions",
+        state / "config-runtime",
+        state / "config-work",
+        state / "remote-tests",
+    )
+    local_roots = tuple(dict.fromkeys(resolver.local_roots))
     validate_trees(
-        tuple(resolver.local_roots),
+        local_roots,
         cancel if cancel is not None else remotes.service.cancel,
+        protected_config_dirs=protected_config_dirs,
     )
     return PreparedTransfer(
         remotes.service.context(binding),
         source[0],
         destination[0],
         backup[0] if backup else "",
-        tuple(dict.fromkeys(resolver.local_roots)),
+        local_roots,
         LiveConfiguration.capture(binding, definitions, tuple(sorted(resolver.names))),
         source_backup[0] if source_backup else "",
         bisync_roots,
+        protected_config_dirs,
     )
 
 

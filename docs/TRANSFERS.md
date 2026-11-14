@@ -18,6 +18,8 @@ cannot redirect them.
 
 Local source, destination and backup trees must contain no junctions or other
 reparse points, including dangling links and links inside excluded subdirectories.
+btClone also blocks hardlinks to its own configuration files, backups and work
+files. Hardlinks between ordinary transfer files are supported.
 Local backends reached through a named remote or wrapper must have `copy_links`
 and `links` disabled. The application refuses unsafe settings rather than changing
 your configuration. Correct the directory/settings and prepare a fresh preview.

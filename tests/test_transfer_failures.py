@@ -234,7 +234,7 @@ def test_launch_error_survives_cleanup_or_storage_failure(
     if not storage_failure:
         catalog.close.side_effect = OperationError(Issue.CLEANUP)
 
-    def process(context, original, roots):
+    def process(context, original, roots, *, protected_config_dirs):
         worker = SimpleNamespace(process=None, catalog=catalog, run=original)
 
         def start(*args):
@@ -257,6 +257,7 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         destination="destination",
         backup="",
         local_roots=(),
+        protected_config_dirs=(),
     )
     with pytest.raises(
         OperationError, match=Issue.STATE_STORAGE if storage_failure else Issue.CLEANUP

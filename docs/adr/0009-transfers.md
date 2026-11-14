@@ -367,6 +367,12 @@ by transfer filters. Contacted local backends must leave both `copy_links` and
 `links` disabled; true or unrecognized Boolean values are refused, including
 through alias/Crypt/chunker chains. Other backend settings remain unchanged.
 
+Local tree inspection also checks hardlinks to the application's managed
+configuration, backup and work directories. For files with multiple links, the
+Windows link names are matched against those directories on the same volume.
+This covers a link with a different name outside protected storage at preflight
+and at the final process check. Ordinary hardlinks remain usable.
+
 One scan shares a 250,000-entry budget, at most 4,096 pending directories, 256
 directory levels and a 30-second deadline across all local roots. Check cancellation
 and time between native metadata operations; an individual OS call is not made

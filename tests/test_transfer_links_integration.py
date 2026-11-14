@@ -1,4 +1,4 @@
-"""Real rclone must never reach local descendant junction targets."""
+"""Validate local junctions and hardlinks to btClone configuration storage."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -9,6 +9,7 @@ from test_crypt_remotes_integration import ready
 from test_transfers_integration import run, wait
 from transfer_link_helpers import junction
 
+from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
@@ -172,3 +173,66 @@ def test_local_backend_link_options_and_final_launch_check(
             popen.assert_not_called()
         assert not service.active() and not tuple(dst.iterdir())
     assert Path(binding.path).read_bytes() == original
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_local_hardlinks_protect_only_owned_configuration(
+    configs, monkeypatch, source, mode
+):
+    config, _, root = ready(configs, mode, source, monkeypatch)
+    binding = config.verified_active()
+    backup = Path(ConfigTransactions(config).backup().path)
+    backup_bytes = backup.read_bytes()
+    src, dst = root / "input", root / "output"
+    src.mkdir()
+    dst.mkdir()
+    # A different name and extension in the transfer tree still identify the backup.
+    alias = src / "payload.bin"
+    alias.hardlink_to(backup)
+    service = TransferService(config)
+    profile = TransferProfile.new(
+        binding.config_id, "Hardlink safety", Endpoint(str(src)), Endpoint(str(dst))
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        service.save(profile)
+    service.store.save(profile)  # Previously saved profiles are checked as well.
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        service.preview(profile.profile_id)
+    assert not tuple(dst.iterdir()) and not service.active()
+    assert alias.samefile(backup)
+    alias.unlink()
+
+    ordinary = root / "ordinary.bin"
+    ordinary.write_bytes(b"ordinary hardlink payload")
+    alias.hardlink_to(ordinary)
+    service.save(profile)
+    service.preview(profile.profile_id)
+    review = wait(service)
+    assert review.state == TransferState.REVIEW
+
+    # Add a destination alias after the review was revalidated. Only the
+    # final process scan can catch it at this point.
+    original_start = transfer_process.TransferProcess.start
+    destination_alias = dst / alias.name
+    popen = MagicMock(side_effect=AssertionError("Unsafe child launch"))
+
+    def changed(process, *args):
+        destination_alias.hardlink_to(backup)
+        with monkeypatch.context() as launch_guard:
+            launch_guard.setattr(transfer_process.subprocess, "Popen", popen)
+            return original_start(process, *args)
+
+    with monkeypatch.context() as guard:
+        guard.setattr(transfer_process.TransferProcess, "start", changed)
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            service.execute(review.run_id, confirmed=True)
+    popen.assert_not_called()
+    assert destination_alias.samefile(backup)
+    destination_alias.unlink()
+
+    assert run(service, profile).state == TransferState.SUCCEEDED
+    assert (dst / alias.name).read_bytes() == ordinary.read_bytes()
+    assert alias.samefile(ordinary)
+    assert backup.read_bytes() == backup_bytes

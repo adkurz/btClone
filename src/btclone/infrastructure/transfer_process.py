@@ -78,9 +78,12 @@ class TransferProcess:
         context: LaunchContext,
         run: TransferRun,
         local_roots: tuple[str, ...] = (),
+        *,
+        protected_config_dirs: tuple[Path, ...] = (),
     ) -> None:
         self.context, self.run = context, run
         self.local_roots = local_roots
+        self.protected_config_dirs = protected_config_dirs
         self.bisync_roots: tuple[str, ...] = ()
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
@@ -103,7 +106,11 @@ class TransferProcess:
         with verified_executable(self.context, cancel) as executable:
             if cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
-            validate_trees(self.local_roots, cancel)
+            validate_trees(
+                self.local_roots,
+                cancel,
+                protected_config_dirs=self.protected_config_dirs,
+            )
             if (
                 observe(Path(self.context.binding.path))
                 != self.context.binding.observation

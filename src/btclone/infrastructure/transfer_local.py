@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pywintypes
+import win32file
 
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_files import validate_components
@@ -49,14 +50,17 @@ def require_local_options(fields: dict[str, str]) -> None:
 
 
 def validate_trees(
-    roots: tuple[str, ...], cancel: threading.Event | None = None
+    roots: tuple[str, ...],
+    cancel: threading.Event | None = None,
+    *,
+    protected_config_dirs: tuple[Path, ...] = (),
 ) -> None:
     """Check all local roots under one work/time budget before a transfer launch.
 
     This rejects existing reparse points, including dangling links and excluded
-    subtrees, without reading file data. Repeat under the executable lease before
-    the final configuration check and Popen. It is an observation, not a namespace lock:
-    independent writers must remain stopped throughout the operation.
+    subtrees, and hardlinks to owned configuration storage without reading file
+    data. Repeat under the executable lease before the final configuration check
+    and Popen. Independent writers must remain stopped throughout the operation.
     """
     deadline, remaining = time.monotonic() + SCAN_SECONDS, MAX_ENTRIES
 
@@ -66,6 +70,7 @@ def validate_trees(
         if time.monotonic() >= deadline:
             raise OperationError(Issue.TRANSFER_INPUT)
 
+    hardlinks = _ConfigHardlinks(protected_config_dirs, check)
     try:
         for value in dict.fromkeys(roots):
             check()
@@ -96,10 +101,61 @@ def validate_trees(
                             if depth >= MAX_DEPTH or len(pending) >= MAX_PENDING:
                                 raise OperationError(Issue.TRANSFER_INPUT)
                             pending.append((Path(entry.path), depth + 1))
+                        else:
+                            hardlinks.check_file(entry.path)
         check()
-    except OSError as exc:
+    except (OSError, pywintypes.error, ValueError) as exc:
         # No child paths or OS exception strings cross the safe-error boundary.
         raise OperationError(Issue.TRANSFER_INPUT) from exc
+
+
+def _config_paths_by_volume(
+    directories: tuple[Path, ...], check: Callable[[], None]
+) -> dict[int, list[Path]]:
+    """Use physical, volume-relative paths to match Windows' hardlink names."""
+    paths: dict[int, list[Path]] = {}
+    for directory in directories:
+        check()
+        try:
+            resolved = directory.resolve(strict=True)
+            info = resolved.stat()
+        except FileNotFoundError:
+            continue
+        mount = Path(win32file.GetVolumePathName(str(resolved)))
+        paths.setdefault(info.st_dev, []).append(resolved.relative_to(mount))
+    return paths
+
+
+class _ConfigHardlinks:
+    """Resolve owned configuration locations only if a hardlink is encountered."""
+
+    def __init__(
+        self, directories: tuple[Path, ...], check: Callable[[], None]
+    ) -> None:
+        self.directories = directories
+        self.check = check
+        self.by_volume: dict[int, list[Path]] | None = None
+
+    def check_file(self, path: str) -> None:
+        if not self.directories:
+            return
+        # Windows DirEntry.stat leaves the link count and volume ID at zero.
+        info = os.lstat(path)
+        if info.st_file_attributes & 0x400:
+            raise OperationError(Issue.TRANSFER_INPUT)
+        if info.st_nlink <= 1:
+            return
+        if self.by_volume is None:
+            self.by_volume = _config_paths_by_volume(self.directories, self.check)
+        directories = self.by_volume.get(info.st_dev)
+        if not directories:
+            return
+        self.check()
+        for name in win32file.FindFileNames(path):
+            self.check()
+            relative = Path(name).relative_to("\\")
+            if any(relative.is_relative_to(directory) for directory in directories):
+                raise OperationError(Issue.TRANSFER_INPUT)
 
 
 def _validate_ancestors(root: Path, check: Callable[[], None]) -> None:
