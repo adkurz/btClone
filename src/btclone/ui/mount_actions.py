@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.mounts_panel import detail_text
@@ -28,6 +29,8 @@ class MountActions:
             profile.profile_id, MountObservation(profile.profile_id)
         )
         available = parent.availability(profile)
+        status_pending = parent.status_check_pending(profile)
+        can_retry_live = bool(observation.pid and observation.issue != Issue.NONE)
         _ = parent._
         focus = wx.Window.FindFocus()
         dialog = wx.Dialog(
@@ -55,8 +58,9 @@ class MountActions:
                 str(root / profile.config_id / profile.profile_id),
                 _,
                 parent.view.language,
+                status_pending=status_pending,
             )
-            if observation.pid:
+            if can_retry_live:
                 details += "\n\n" + _(
                     "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Mount > Enable automatic recovery."
                 )
@@ -65,12 +69,13 @@ class MountActions:
             )
             layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
             actions = [("check", _("Check &status"))]
-            if observation.pid:
+            if can_retry_live:
                 actions.append(("retry_live", _("Recheck and reset &attempts")))
+            if observation.pid:
                 actions.append(("stop", _("&Unmount safely...")))
             if available["force"]:
                 actions.append(("force", _("Force s&top...")))
-            if not observation.pid:
+            if not observation.pid and not status_pending:
                 if observation.retained:
                     actions.append(("force_remove", _("Force remo&ve profile...")))
                 if parent.owner.frame.GetMenuBar().IsEnabled(

@@ -111,10 +111,18 @@ def detail_text(
     cache: str,
     _: Callable[[str], str],
     language: str = "en",
+    *,
+    status_pending: bool = False,
 ) -> str:
     """Format nonsecret observations and the profile's isolated cache location."""
+    summary = action_text(o, _)
+    if status_pending and o.issue != Issue.RC:
+        pending = _(
+            "The mount status check is still in progress. rclone may still be writing data or uploading files. Any status shown below comes from an earlier check."
+        )
+        summary = pending if o.issue == Issue.NONE else pending + "\n\n" + summary
     message = (
-        action_text(o, _)
+        summary
         + "\n\n"
         + _(
             "Profile: %(name)s\nConfiguration UUID: %(config)s\nRemote UUID: %(remote)s\nMountpoint: %(target)s\nState: %(state)s\nObserved: %(time)s\nOwned process: %(pid)s\nAuthenticated control: %(rc)s\nPolling support: %(poll)s\n%(writes)s\nSafe diagnostic code: %(issue)s\nSuppressed diagnostic bytes: %(bytes)s"
@@ -151,7 +159,7 @@ def detail_text(
         if profile.automount
         else _("Mount automatically when btClone starts with Windows: disabled.")
     )
-    if o.issue != Issue.NONE:
+    if o.issue not in {Issue.NONE, Issue.RC}:
         message += "\n" + mount_issue_text(o.issue, _)
     return (
         message

@@ -830,6 +830,10 @@ cache reload.
 **Requirements**
 
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, and authentication/config failures that require user intervention.
+- **Mount > Resolve problem** stays available for an owned mount while a status
+  check is in progress. Describe an incomplete status check or a failed local
+  rclone response at the top of the dialog, including that rclone may still
+  be writing or uploading data.
 - **Mount > Resolve problem > Recheck and reset attempts** is available for a
   running mount with a reported issue. It resets health retry accounting and
   checks the owned process immediately. **Mount > Mount** starts stopped profiles

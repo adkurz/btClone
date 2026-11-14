@@ -48,6 +48,7 @@ class MountController:
         self.next_poll = 0.0
         self.starting = False
         self.stop_cancel: Event | None = None
+        self._checking_status = Event()
         self._forcing: set[str] = set()
         self.activity = MountActivity(owner.operation_activity)
         self.notifications = MountNotifications(owner)
@@ -96,14 +97,13 @@ class MountController:
     def _has_owned_process(self, profile: MountProfile | None) -> bool:
         return profile is not None and profile.profile_id in self.service.processes
 
+    def status_check_pending(self, profile: MountProfile | None) -> bool:
+        return self._checking_status.is_set() and self._has_owned_process(profile)
+
     def menu_opened(self, event: wx.MenuEvent) -> None:
-        """A launch may publish ownership before its first status result."""
-        frame = self.owner.frame
-        if event.GetMenu() == frame.mount_menu:
-            frame.GetMenuBar().Enable(
-                frame.actions["mount_force"],
-                self._has_owned_process(self.view.selected()),
-            )
+        """Refresh ownership and check availability before the menu is shown."""
+        if event.GetMenu() == self.owner.frame.mount_menu:
+            self.enable()
         event.Skip()
 
     def availability(self, profile: MountProfile | None) -> dict[str, bool]:
@@ -140,7 +140,10 @@ class MountController:
         result = {
             "details": can_read,
             "resolve": can_read
-            and bool(observation and observation.issue != Issue.NONE),
+            and (
+                bool(observation and observation.issue != Issue.NONE)
+                or self.status_check_pending(profile)
+            ),
             "force": self._has_owned_process(profile),
             "stop": active
             and can_read
@@ -236,8 +239,25 @@ class MountController:
 
     def observe(self) -> tuple[MountRows, MountActivityResult]:
         """Queue sanitized transitions; a blocked log write cannot delay observations."""
-        rows = (self.service.profiles(), self.service.supervisor.inspect_all())
+        rows = self._read_status()
         return rows, self.activity.observe(rows[1])
+
+    def _read_status(self) -> MountRows:
+        """Mark an active check even if the worker cannot yet publish a result."""
+        self._checking_status.set()
+        try:
+            wx.CallAfter(self._status_check_started)
+            return self.service.profiles(), self.service.supervisor.inspect_all()
+        finally:
+            self._checking_status.clear()
+
+    def _status_check_started(self) -> None:
+        if not self.owner.closing:
+            frame = self.owner.frame
+            frame.GetMenuBar().Enable(
+                frame.actions["mount_resolve"],
+                self.availability(self.view.selected())["resolve"],
+            )
 
     def observed(self, result: tuple[MountRows, MountActivityResult]) -> None:
         rows, activity = result
@@ -280,7 +300,7 @@ class MountController:
                 self.enable()
 
         self.owner.submit(
-            lambda: (self.service.profiles(), self.service.supervisor.inspect_all()),
+            self._read_status,
             loaded,
             "mount",
             failed=self.notifications.inspection_failed,
@@ -374,7 +394,7 @@ class MountController:
         if profile is None or not self.availability(profile)["resolve"]:
             return
         observation = self.view.observations.get(profile.profile_id)
-        if observation and observation.pid:
+        if observation and observation.pid and observation.issue != Issue.NONE:
             self.owner.submit(
                 lambda: self.service.supervisor.retry(
                     profile.profile_id, live_only=True

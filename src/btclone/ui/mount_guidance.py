@@ -11,7 +11,7 @@ def mount_issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     """Describe the local control failure separately from backend upload errors."""
     if issue == Issue.RC:
         return _(
-            "The mount's local rclone control interface did not return a usable response. Uploads may still be running."
+            "The mount's local rclone control interface did not return a usable response. rclone may still be writing data or uploading files."
         )
     return issue_text(issue, _)
 
@@ -22,7 +22,9 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
     if configuration is not None:
         return configuration
     match o.issue:
-        case Issue.MOUNT_UPLOAD_ACTIVE:
+        case (
+            Issue.MOUNT_UPLOAD_ACTIVE | Issue.MOUNT_CACHE_REMOVAL | Issue.MOUNT_SESSION
+        ):
             return issue_text(o.issue, _)
         case Issue.MOUNT_WRITES:
             return _(
@@ -36,14 +38,16 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             return _(
                 "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount > Mount to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
             )
-        case Issue.MOUNT_CACHE_REMOVAL:
-            return issue_text(o.issue, _)
         case Issue.MOUNT_BUSY | Issue.MOUNT_INPUT:
             return _(
                 "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Mount > Edit and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. BtClone does not stop unrelated processes."
             )
-        case Issue.MOUNT_SESSION:
-            return issue_text(o.issue, _)
+        case Issue.RC:
+            return (
+                mount_issue_text(o.issue, _)
+                + "\n\n"
+                + _("Choose Check status to try to read the mount status again.")
+            )
         case (
             Issue.MOUNT_DEPENDENCY
             | Issue.MISSING
@@ -56,7 +60,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             return _(
                 "Open Tools > Installations and review WinFsp and the saved rclone selection. Choose rclone.exe if you already have an executable elsewhere. After installing or repairing a dependency outside btClone, choose Search again. Then retry the mount."
             )
-        case Issue.RC | Issue.TIMEOUT | Issue.MOUNT_START:
+        case Issue.TIMEOUT | Issue.MOUNT_START:
             if o.pid:
                 return _(
                     "Check network access and the mount target in Explorer. Then open Mount > Resolve problem and choose Recheck and reset attempts. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings."

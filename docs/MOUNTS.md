@@ -128,8 +128,10 @@ profile when the launch or resume prerequisites are met. **Cancel start** is
 available during startup. **Unmount** and **Mount again** require an active
 owned process. Explorer and directory refresh require mount readiness, and
 directory refresh also requires RC access. Editing and ordinary removal require
-a stopped profile without a retained run. **Resolve problem** is enabled when a
-measured issue can be reviewed for the selected profile. Without a selection,
+a stopped profile without a retained run. **Resolve problem** is enabled for a
+measured issue and during a status check for an owned mount. For an ongoing
+check or a failed local rclone response, the dialog explains the status and
+that rclone may still be writing or uploading data. Without a selection,
 **Add mount** and any applicable cancellation command remain available when
 their prerequisites are met.
 

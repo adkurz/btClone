@@ -461,6 +461,40 @@ def test_problem_details_remain_available_while_mutations_are_busy(
     assert not owner.configuration.open.called
 
 
+@pytest.mark.parametrize("busy", [False, True])
+@pytest.mark.parametrize("surface", ["main", "context"])
+def test_rc_problem_shows_write_uncertainty_first(
+    problem_ui, monkeypatch, busy, surface
+):
+    _, ui, owner, profile, observation = problem_ui
+    owner.busy = busy
+    ui.render(
+        ((profile,), (replace(observation, state=MountState.DEGRADED, issue=Issue.RC),))
+    )
+    action = owner.frame.actions["mount_resolve"]
+    reviewed = []
+
+    def review(dialog):
+        text = next(w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl))
+        assert not text.IsEditable()
+        reviewed.append(text.GetValue().split("\n\n", 1)[0])
+
+    def context(menu):
+        assert menu.IsEnabled(action)
+        menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", review)
+    assert owner.frame.GetMenuBar().IsEnabled(action)
+    if surface == "main":
+        owner.frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
+    else:
+        monkeypatch.setattr(ui.view.table, "PopupMenu", context)
+        ui.context(wx.ContextMenuEvent())
+    (summary,) = reviewed
+    assert "local rclone control interface" in summary
+    assert "rclone may still be writing data or uploading files" in summary
+
+
 def test_deferred_problem_action_rejects_changed_selection(problem_ui):
     app, ui, owner, profile, _ = problem_ui
     wx.CallAfter(MountActions(ui).run, "configuration", profile_id=profile.profile_id)

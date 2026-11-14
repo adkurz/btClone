@@ -73,8 +73,27 @@ def test_force_stop_terminates_owned_mount_while_status_worker_is_blocked(
         assert owner.busy and owner.background
         actions = owner.frame.actions
         menu = owner.frame.GetMenuBar()
-        for action in ("force", "details", "stop"):
+        owner.frame.ProcessEvent(
+            wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu)
+        )
+        for action in ("force", "details", "stop", "resolve"):
             assert menu.IsEnabled(actions["mount_" + action])
+
+        reviewed = []
+
+        def review(dialog):
+            text = next(w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl))
+            reviewed.append(text.GetValue().split("\n\n", 1)[0])
+
+        with monkeypatch.context() as patch:
+            patch.setattr(wx.Dialog, "ShowModal", review)
+            owner.frame.ProcessEvent(
+                wx.CommandEvent(wx.EVT_MENU.typeId, actions["mount_resolve"])
+            )
+        (summary,) = reviewed
+        assert "status check is still in progress" in summary
+        assert "rclone may still be writing data or uploading files" in summary
+        assert owner.busy and process.alive()
         owner.frame.ProcessEvent(
             wx.CommandEvent(wx.EVT_MENU.typeId, actions["mount_force"])
         )
