@@ -13,7 +13,12 @@ import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
 
 from btclone.domain.models import Issue, Language, NotificationMode, OperationError
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.frame import MainFrame
@@ -96,6 +101,9 @@ def problem_ui(request):
         "retry_live",
         "retry_live_stopped",
         "retry_live_healthy",
+        "acknowledge",
+        "acknowledge_cancelled",
+        "acknowledge_busy_uploads",
         "edit",
     ],
 )
@@ -117,12 +125,22 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
             observation, pid=None, issue=Issue.MOUNT_RECOVERY, retained=True
         )
         ui.render(((profile,), (observation,)))
+    if action.startswith("acknowledge"):
+        observation = replace(
+            observation,
+            issue=Issue.MOUNT_WRITES,
+            writes=WriteStatus(0, 0, 2, 0, False, acknowledgeable_error_total=2),
+        )
+        ui.render(((profile,), (observation,)))
     calls, failures = [], []
     ui.reload = lambda: calls.append("check")
     ui.handlers["stop"] = lambda event: calls.append("stop")
     retry = MagicMock()
     ui.service.supervisor = SimpleNamespace(retry=retry)
-    owner.submit = lambda work, complete, code: work()
+    ui.service.acknowledge_upload_errors = MagicMock()
+    owner.submit = lambda work, complete, code, **kwargs: work()
+    confirm_uploads = MagicMock(return_value=action != "acknowledge_cancelled")
+    monkeypatch.setattr("btclone.ui.mount_actions.confirmation", confirm_uploads)
     ui.handlers["edit"] = lambda event: calls.append("edit")
     ui.handlers["force"] = lambda event: calls.append("force")
     monkeypatch.setattr(
@@ -139,6 +157,7 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         "installations": _("&Installations..."),
         "remotes": _("&Remotes"),
         "retry_live": _("Recheck and reset &attempts"),
+        "acknowledge": _("Acknowledge upload &errors..."),
         "edit": _("&Edit profile..."),
     }
 
@@ -160,7 +179,16 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
             retry.assert_not_called()
             buttons = {w.GetLabel(): w for w in children if isinstance(w, wx.Button)}
             assert (labels["retry_live"] in buttons) == bool(observation.pid)
-            button_action = "retry_live" if action.startswith("retry_live") else action
+            assert (labels["acknowledge"] in buttons) == action.startswith(
+                "acknowledge"
+            )
+            button_action = (
+                "retry_live"
+                if action.startswith("retry_live")
+                else "acknowledge"
+                if action.startswith("acknowledge")
+                else action
+            )
             button = (
                 dialog.FindWindowById(wx.ID_CLOSE)
                 if action == "close"
@@ -176,6 +204,10 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
             elif action == "retry_live_healthy":
                 ui.view.observations[profile.profile_id] = replace(
                     observation, issue=Issue.NONE
+                )
+            elif action == "acknowledge_busy_uploads":
+                ui.view.observations[profile.profile_id] = replace(
+                    observation, writes=WriteStatus(1, 0, 2, 0, False)
                 )
         except Exception as exc:
             failures.append(exc)
@@ -215,6 +247,15 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         retry.assert_called_once_with(profile.profile_id, live_only=True)
     else:
         retry.assert_not_called()
+    assert confirm_uploads.call_count == (
+        action in {"acknowledge", "acknowledge_cancelled"}
+    )
+    if action == "acknowledge":
+        ui.service.acknowledge_upload_errors.assert_called_once_with(
+            profile.profile_id, pid=observation.pid, total=2
+        )
+    else:
+        ui.service.acknowledge_upload_errors.assert_not_called()
     assert owner.configuration.open.call_count == (action == "configuration")
     assert owner.configuration.reload.call_count == (action == "configuration")
     assert owner.open_installations.call_count == (action == "installations")

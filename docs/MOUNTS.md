@@ -161,6 +161,15 @@ or delete a cache merely to dismiss a temporary waiting status.
 Deleting a file during a buffered upload can cancel its write-back. When rclone
 confirms the cancellation and the normal checks show no remaining writes, the
 mount can be unmounted normally.
+
+After rclone successfully retries a buffered upload, its error counter can still
+show the earlier failure. Verify the affected files on the remote and close
+applications using the mount. Choose **Mount > Resolve problem > Acknowledge
+upload errors** when available. btClone checks the entire cache, the upload queue
+and active transfers again before acknowledging the earlier count. The mount
+stays active and can be unmounted normally once the safety checks pass. New errors
+still require attention.
+
 After an apparently clear native probe, btClone rereads the upload counters so
 an upload enqueued during handle release cannot be hidden by earlier zero counts.
 For cached mounts, an explicitly empty queue must confirm the new zero counts

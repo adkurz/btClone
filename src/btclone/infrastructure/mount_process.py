@@ -43,7 +43,12 @@ _CANCELLED_HTTP_UPLOAD = re.compile(
 
 
 def write_status(
-    stats: dict[str, Any], core: dict[str, Any], cached: bool
+    stats: dict[str, Any],
+    core: dict[str, Any],
+    cached: bool,
+    *,
+    buffered: bool = False,
+    acknowledged: int = 0,
 ) -> WriteStatus:
     """Read aggregate counters independently of the per-file VFS queue."""
     if cached:
@@ -62,7 +67,19 @@ def write_status(
     transfers = core.get("transferring", [])
     if errors is None or not isinstance(transfers, list):
         return WriteStatus()
-    return WriteStatus(queued, uploading, max(failed, errors), len(transfers))
+    unacknowledged = errors - acknowledged if errors >= acknowledged else errors
+    can_acknowledge = (
+        buffered
+        and unacknowledged > 0
+        and not (queued or uploading or failed or transfers)
+    )
+    return WriteStatus(
+        queued,
+        uploading,
+        max(failed, unacknowledged),
+        len(transfers),
+        acknowledgeable_error_total=errors if can_acknowledge else 0,
+    )
 
 
 def _is_upload_cancellation(error: Any) -> bool:
@@ -128,6 +145,7 @@ class MountProcess:
         self.rc_verified = False
         self.live_configuration: LiveConfiguration | None = None
         self._cancelled_error_total = 0
+        self._acknowledged_error_total = 0
 
     def start(self, cancel: threading.Event) -> None:
         hashed = base64.b64encode(
@@ -245,19 +263,31 @@ class MountProcess:
         return self.alive() and ready(self.target, self.volume)
 
     def write_status(self, stats: dict[str, Any]) -> WriteStatus:
-        """Reconcile a cached upload's cancellation with cumulative RC errors."""
+        """Report outstanding errors for this process without resetting rclone."""
         core = self.call("core/stats")
         vfs = self.profile.vfs
-        errors = count(core.get("errors"))
-        if (
-            errors
-            and vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
+        buffered = (
+            vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
             and vfs.write_back_s > 0
-        ):
+        )
+        errors = count(core.get("errors"))
+        if errors is not None and errors < self._acknowledged_error_total:
+            self._acknowledged_error_total = 0
+        if buffered and errors and errors > self._acknowledged_error_total:
             core = self._account_for_cancellations(core, errors)
         elif errors == 0:
             self._cancelled_error_total = 0
-        return write_status(stats, core, vfs.cache_mode != CacheMode.OFF)
+        return write_status(
+            stats,
+            core,
+            vfs.cache_mode != CacheMode.OFF,
+            buffered=buffered,
+            acknowledged=self._acknowledged_error_total,
+        )
+
+    def acknowledge_upload_errors(self, total: int) -> None:
+        """Remember the reviewed cumulative count for the lifetime of this mount."""
+        self._acknowledged_error_total = total
 
     def _account_for_cancellations(
         self, core: dict[str, Any], errors: int

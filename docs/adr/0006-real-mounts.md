@@ -136,9 +136,17 @@ records from `core/transferred` and rereads the error counter. Only a stable
 total fully accounted for by completed cancellations is cleared in btClone's
 observation. That total is remembered for the owned process when rclone prunes
 its history. If later errors can no longer be fully accounted for from the
-available records, the normal error handling applies. Other errors, VFS cache
-errors and pending work still block stop. The RC history stays private to the
-mount process adapter, and rclone's counters are left intact. Rclone exposes
+available records, the normal error handling applies. Earlier transfer errors
+can persist even after rclone retries a write successfully. For asynchronous
+`writes` and `full` modes, **Resolve problem** offers acknowledgement when
+current VFS and transfer counters show no work or cache errors. The user verifies
+the affected files on the remote and closes writers. The worker repeats the full
+cache-handle and empty-queue checks and requires the same owned PID and cumulative
+count before recording that count in memory. Later errors still count against
+safe stop. An observed decrease in the cumulative counter invalidates the
+acknowledgement. A normal stop still performs all its own safety checks. The RC
+history stays private to the mount process adapter, and rclone's counters are left
+intact. Rclone exposes
 neither an atomic external-writer freeze nor an open-writer count through these
 APIs. VFS `inUse`
 is a VFS reference count, not a count of open files. The unelevated WinFsp experiment

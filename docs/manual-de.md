@@ -203,6 +203,12 @@ Bei einem großen Cache kann die Prüfung länger dauern. Wählen Sie
 **Einhängen > Aushängen abbrechen** oder den entsprechenden Eintrag im
 Infobereich, solange btClone den Stopp noch nicht angefordert hat.
 
+Prüfen Sie nach der Behebung eines Upload-Problems die betroffenen Dateien am
+Ziel. Meldet rclone weiterhin frühere Fehler, wählen Sie **Einhängen > Problem
+beheben > Upload-Fehler quittieren**, sobald die Aktion verfügbar ist. btClone
+prüft den Cache und die Upload-Warteschlange erneut, bevor Sie die Einbindung
+normal aushängen können.
+
 Wenn das sichere Aushängen scheitert, bietet btClone **Stoppen erzwingen** an.
 Bestätigen Sie nur, wenn Sie den möglichen Verlust noch nicht hochgeladener
 Änderungen in Kauf nehmen. btClone behält den Cache für die Wiederherstellung.

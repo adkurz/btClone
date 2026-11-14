@@ -65,6 +65,8 @@ class MountActions:
             actions = [("check", _("Check &status"))]
             if observation.pid:
                 actions.append(("retry_live", _("Recheck and reset &attempts")))
+                if observation.can_acknowledge_upload_errors:
+                    actions.append(("acknowledge", _("Acknowledge upload &errors...")))
                 actions.append(("stop", _("&Unmount safely...")))
                 actions.append(("force", _("Force s&top...")))
             else:
@@ -126,6 +128,8 @@ class MountActions:
                 parent.handlers[action](None)
         elif action == "retry_live":
             parent.retry_live(current)
+        elif action == "acknowledge":
+            self.acknowledge_upload_errors(current)
         elif action == "force_remove":
             self.force_remove(current)
         elif action == "check":
@@ -136,17 +140,55 @@ class MountActions:
                 parent.owner.configuration.reload()
         elif action == "installations":
             parent.owner.open_installations()
-        elif action == "remotes" and current is not None:
-            frame = parent.owner.frame
-            frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
-            for index, remote in enumerate(frame.remotes.rows):
-                frame.remotes.table.Select(index, False)
-                if remote.remote_id == current.remote_id:
-                    frame.remotes.table.Select(index)
-                    frame.remotes.table.Focus(index)
-            frame.remotes.table.SetFocus()
-            if parent.owner.remotes:
-                parent.owner.remotes.enable()
+        elif action == "remotes":
+            self.show_remote(current)
+
+    def show_remote(self, profile: MountProfile | None) -> None:
+        if profile is None:
+            return
+        owner = self.parent.owner
+        frame = owner.frame
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        for index, remote in enumerate(frame.remotes.rows):
+            frame.remotes.table.Select(index, False)
+            if remote.remote_id == profile.remote_id:
+                frame.remotes.table.Select(index)
+                frame.remotes.table.Focus(index)
+        frame.remotes.table.SetFocus()
+        if owner.remotes:
+            owner.remotes.enable()
+
+    def acknowledge_upload_errors(self, profile: MountProfile | None) -> None:
+        """Review the current owned run and send its observed count to the worker."""
+        parent = self.parent
+        if profile is None:
+            return
+        identity = profile.profile_id
+        observation = parent.view.observations.get(identity)
+        if (
+            observation is None
+            or observation.pid is None
+            or not observation.can_acknowledge_upload_errors
+        ):
+            return
+        pid, total = observation.pid, observation.writes.acknowledgeable_error_total
+        _ = parent._
+        if confirmation(
+            parent.owner.frame,
+            _("Acknowledge upload errors"),
+            _(
+                'Verify that the affected files reached the remote before acknowledging earlier upload errors for "%(profile)s". Save and close files and programs using this mount. btClone will check the cache and upload queue again. Acknowledge these errors?'
+            )
+            % {"profile": profile.name},
+        ):
+            parent.owner.submit(
+                lambda: parent.service.acknowledge_upload_errors(
+                    identity, pid=pid, total=total
+                ),
+                parent.completed,
+                "mount",
+                failed=parent.operation_failed,
+            )
 
     def force_remove(self, profile: MountProfile | None) -> None:
         parent = self.parent

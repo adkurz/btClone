@@ -165,6 +165,32 @@ def test_only_corroborated_buffered_cancellations_are_excluded(
             assert item.write_status({"diskCache": disk}).failed == 0
 
 
+@pytest.mark.parametrize("fatal", [False, True])
+def test_acknowledged_errors_do_not_hide_new_failures(workspace, fatal):
+    item = process(workspace)
+    errors = 4
+    disk = {"uploadsQueued": 0, "uploadsInProgress": 0, "erroredFiles": 0}
+
+    def respond(request):
+        assert request.url.path == "/core/stats"
+        return httpx.Response(200, json={"errors": errors, "fatalError": fatal})
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as item.client:
+        assert item.write_status({"diskCache": disk}).acknowledgeable_error_total == 4
+        item.acknowledge_upload_errors(4)
+        assert item.write_status({"diskCache": disk}).failed == 0
+        disk["erroredFiles"] = 1
+        assert item.write_status({"diskCache": disk}).failed == 1
+        disk["erroredFiles"] = 0
+        errors += 1
+        result = item.write_status({"diskCache": disk})
+        assert result.failed == 1 and result.acknowledgeable_error_total == 5
+        errors = 0
+        assert item.write_status({"diskCache": disk}).failed == 0
+        errors = 4
+        assert item.write_status({"diskCache": disk}).failed == 4
+
+
 @pytest.mark.parametrize(
     "failure", ["status", "json", "list", "oversized", "timeout", "transport"]
 )

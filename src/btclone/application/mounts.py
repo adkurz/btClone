@@ -460,19 +460,26 @@ class MountService:
                 if cached
                 else False,
             )
-            if writes.clear:
+            if writes.clear or (
+                writes.acknowledgeable_error_total and writes.cache_open is not True
+            ):
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                writes, _ = self._write_counters(process)
-                writes = replace(writes, cache_open=False)
-                # Only a candidate for safe unmount needs the per-file queue.
+                cache_open = writes.cache_open
+                current_writes, _ = self._write_counters(process)
+                writes = replace(current_writes, cache_open=cache_open)
                 if (
                     cached
-                    and writes.clear
+                    and (writes.clear or writes.acknowledgeable_error_total)
                     and process.call("vfs/queue").get("queue") != []
                 ):
-                    writes = replace(writes, queued=None, uploading=None)
+                    writes = replace(
+                        writes,
+                        queued=None,
+                        uploading=None,
+                        acknowledgeable_error_total=0,
+                    )
             try:
                 polling = process.call("vfs/poll-interval").get("supported")
                 self.polling[identity] = polling if type(polling) is bool else None
@@ -508,6 +515,24 @@ class MountService:
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
+
+    def acknowledge_upload_errors(
+        self, identity: str, *, pid: int, total: int
+    ) -> MountObservation:
+        """Accept only the reviewed count after a complete live cache check."""
+        result = self._inspect(
+            identity, cache_budget=None, cancel=self.configurations.cancel
+        )
+        if (
+            not total
+            or result.pid != pid
+            or not result.can_acknowledge_upload_errors
+            or result.writes.cache_open is not False
+            or result.writes.acknowledgeable_error_total != total
+        ):
+            raise OperationError(Issue.MOUNT_WRITES)
+        self.processes[identity].acknowledge_upload_errors(total)
+        return self.supervisor.inspect(identity)
 
     def revalidate_executable(self) -> None:
         """Re-probe the selected path before launches; never replace a live context."""

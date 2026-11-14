@@ -16,6 +16,7 @@ from btclone.domain.mounts import MountObservation, MountState, WriteStatus
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.paths import prepare_directory
 from btclone.ui.mounts_panel import MountsPanel, detail_text, write_text
 
@@ -159,6 +160,74 @@ def test_counters_are_rechecked_after_a_clear_handle_probe(
         assert observation.writes.queued == 1
     if late_state == "active":
         assert observation.writes.active_transfers == 1
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "unready",
+        "new_error",
+        "queued",
+        "uploading",
+        "active",
+        "cache_error",
+        "handles",
+        "unknown_handles",
+        "queue",
+        "unknown_queue",
+        "rc",
+        "different_pid",
+    ],
+)
+def test_acknowledgement_revalidates_live_write_evidence(
+    unit_configs, monkeypatch, changed
+):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    original = process.call.side_effect
+    expected_pid = process.process.pid
+
+    def call(route, values=None):
+        if route == "core/stats":
+            if changed == "rc":
+                raise OperationError(Issue.RC)
+            return {
+                "errors": 2 if changed == "new_error" else 1,
+                "transferring": [{}] if changed == "active" else [],
+            }
+        if route == "vfs/queue":
+            if changed == "queue":
+                return {"queue": [{}]}
+            if changed == "unknown_queue":
+                return {}
+        data = original(route, values)
+        if route == "vfs/stats":
+            data["diskCache"].update(
+                uploadsQueued=int(changed == "queued"),
+                uploadsInProgress=int(changed == "uploading"),
+                erroredFiles=int(changed == "cache_error"),
+            )
+        return data
+
+    def probe(_path, *, entry_budget, **_kwargs):
+        assert entry_budget is None
+        if changed == "unknown_handles":
+            return None
+        return changed == "handles"
+
+    monkeypatch.setattr("btclone.application.mounts.cache_open_files", probe)
+    process.call.side_effect = call
+    process.write_status.side_effect = lambda stats: write_status(
+        stats, call("core/stats"), True, buffered=True
+    )
+    process.filesystem_ready.return_value = changed != "unready"
+    if changed == "different_pid":
+        process.process.pid += 1
+    with pytest.raises(OperationError, match=Issue.MOUNT_WRITES):
+        service.acknowledge_upload_errors(identity, pid=expected_pid, total=1)
+    process.acknowledge_upload_errors.assert_not_called()
+    assert service.active() and service.store.previous(identity)
+    process.dispose.assert_not_called()
 
 
 def test_cancelled_scan_keeps_mount_and_retained_cache(unit_configs, monkeypatch):

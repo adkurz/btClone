@@ -171,6 +171,11 @@ uploads are pending or have failed, or it cannot reliably check the state.
 Large caches may take longer to check. Choose **Mount > Cancel unmount** or
 the same action in the tray menu before btClone sends the stop request.
 
+After fixing an upload problem, verify the affected files on the remote. If
+rclone still reports earlier errors, choose **Mount > Resolve problem >
+Acknowledge upload errors** when available. btClone rechecks the cache and upload
+queue before you can unmount normally.
+
 If safe unmount fails, btClone offers **Force stop**. Confirm only if you accept
 that unuploaded changes may be lost. btClone keeps the cache for recovery.
 After a crash or forced stop, select the affected profile and choose **Mount**.

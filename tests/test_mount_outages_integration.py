@@ -8,11 +8,10 @@ from uuid import uuid4
 import pytest
 from remote_workflow_servers import writable_webdav
 from test_crypt_remotes_integration import ready
-from test_mount_recovery_integration import idle
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
 
 
@@ -114,25 +113,39 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             assert not service.supervisor.pending()
             assert service.store.previous(identity) and process.cache.is_dir()
             assert not (backend / "pending.bin").exists()
+            core_errors = process.call("core/stats")["errors"]
+            assert core_errors > 0
+            assert not result.can_acknowledge_upload_errors
+            with pytest.raises(OperationError, match=Issue.MOUNT_WRITES):
+                service.acknowledge_upload_errors(
+                    identity, pid=result.pid, total=core_errors
+                )
             fault[0] = 0
             deadline = time.monotonic() + 45
             while time.monotonic() < deadline:
-                if (backend / "pending.bin").exists():
+                result = service.supervisor.inspect(identity)
+                if result.can_acknowledge_upload_errors:
                     break
                 time.sleep(0.1)
             assert (backend / "pending.bin").read_bytes() == payload
-            # Rclone retains cumulative error counters. Success at the backend
-            # does not authorize inventing an empty error history or clean stop.
-            assert not service.inspect(identity).writes.clear
-            service.stop(identity, force=True)
+            assert result.can_acknowledge_upload_errors, result
+            assert not result.writes.clear
+            blocked = service.stop(identity, writers_closed=True)
+            assert blocked.state == MountState.BLOCKED
+            assert blocked.can_acknowledge_upload_errors
+            core_errors = blocked.writes.acknowledgeable_error_total
+            result = service.acknowledge_upload_errors(
+                identity, pid=blocked.pid, total=core_errors
+            )
+            assert result.state == MountState.MOUNTED and result.writes.clear
+            assert service.processes[identity] is process and process.alive()
+            assert process.call("core/stats")["errors"] == core_errors
             assert service.store.previous(identity)
-            assert service.start(identity, recover=True).ready
-            idle(service, identity)
-            assert (backend / "pending.bin").read_bytes() == payload
             assert (
                 service.stop(identity, writers_closed=True).state == MountState.STOPPED
             )
             assert service.store.previous(identity) is None
+            assert (backend / "pending.bin").read_bytes() == payload
         finally:
             if service.active():
                 service.stop(identity, force=True)

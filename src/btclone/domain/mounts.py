@@ -148,6 +148,8 @@ class WriteStatus:
     failed: int | None = None
     active_transfers: int | None = None
     cache_open: bool | None = None
+    # A review candidate based on RC counters. The worker still checks handles.
+    acknowledgeable_error_total: int = 0
 
     @property
     def clear(self) -> bool:
@@ -182,6 +184,16 @@ class MountObservation:
     retry_at: float = 0
     retained: bool = False
     automatic: bool = False
+
+    @property
+    def can_acknowledge_upload_errors(self) -> bool:
+        """Offer review when the live counters show only historical errors."""
+        return bool(
+            self.pid
+            and self.ready
+            and self.writes.acknowledgeable_error_total
+            and self.writes.cache_open is not True
+        )
 
     @property
     def attention_issue(self) -> Issue:

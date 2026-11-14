@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 23:15+0100\n"
+"POT-Creation-Date: 2026-11-14 00:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:227 ui/controller.py:824 ui/transfer_form.py:385
+#: main.py:227 ui/controller.py:836 ui/transfer_form.py:385
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:232 ui/config_location.py:90 ui/controller.py:827
+#: main.py:232 ui/config_location.py:90 ui/controller.py:839
 #: ui/mount_form.py:395 ui/mount_form.py:411 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -943,7 +943,7 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:826 ui/mount_form.py:393
+#: ui/config_work.py:264 ui/controller.py:838 ui/mount_form.py:393
 #: ui/mount_form.py:409 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1013,31 +1013,31 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:452 ui/controller.py:482 ui/frame.py:167
+#: ui/controller.py:461 ui/controller.py:491 ui/frame.py:165
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:531
+#: ui/controller.py:540
 msgid "Searching for rclone installations..."
 msgstr ""
 
-#: ui/controller.py:555
+#: ui/controller.py:564
 msgid "Could not check for rclone installations."
 msgstr ""
 
-#: ui/controller.py:575
+#: ui/controller.py:584
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
 msgstr ""
 
-#: ui/controller.py:585
+#: ui/controller.py:594
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
-#: ui/controller.py:618 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:504 ui/mounts_panel.py:96
+#: ui/controller.py:627 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/dependency_text.py:46 ui/mount_controller.py:482 ui/mounts_panel.py:96
 #: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_text.py:171 ui/transfer_text.py:309
 #: ui/transfers_panel.py:117 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
@@ -1045,51 +1045,51 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: ui/controller.py:620
+#: ui/controller.py:629
 #, python-format
 msgid "%(version)s (saved)"
 msgstr ""
 
-#: ui/controller.py:635
+#: ui/controller.py:644
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr ""
 
-#: ui/controller.py:647
+#: ui/controller.py:656
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/controller.py:656
+#: ui/controller.py:665
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:696
+#: ui/controller.py:705
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:719
+#: ui/controller.py:728
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:720
+#: ui/controller.py:729
 msgid "Use selection"
 msgstr ""
 
-#: ui/controller.py:734
+#: ui/controller.py:743
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:735
+#: ui/controller.py:744
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:847
+#: ui/controller.py:859
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:849
+#: ui/controller.py:861
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1099,7 +1099,7 @@ msgid ""
 " recent results and errors."
 msgstr ""
 
-#: ui/controller.py:852
+#: ui/controller.py:864
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1109,11 +1109,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:854 ui/preferences_dialog.py:49
+#: ui/controller.py:866 ui/preferences_dialog.py:49
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:881
+#: ui/controller.py:893
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1179,11 +1179,11 @@ msgstr ""
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:108 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:106 ui/remotes_panel.py:45
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:212
+#: ui/dependencies_dialog.py:47 ui/frame.py:210
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1276,7 +1276,7 @@ msgstr ""
 msgid "&Edit..."
 msgstr ""
 
-#: ui/frame.py:60 ui/frame.py:78 ui/frame.py:107
+#: ui/frame.py:60 ui/frame.py:78 ui/frame.py:105
 msgid "&Remove..."
 msgstr ""
 
@@ -1308,7 +1308,7 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:79 ui/frame.py:144
+#: ui/frame.py:79 ui/frame.py:142
 msgid "&Mount"
 msgstr ""
 
@@ -1364,143 +1364,143 @@ msgstr ""
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/frame.py:99
+#: ui/frame.py:97
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:100
+#: ui/frame.py:98
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/frame.py:101
+#: ui/frame.py:99
 msgid "&Test..."
 msgstr ""
 
-#: ui/frame.py:102
+#: ui/frame.py:100
 msgid "Trust SSH &host key..."
 msgstr ""
 
-#: ui/frame.py:103
+#: ui/frame.py:101
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/frame.py:104
+#: ui/frame.py:102
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/frame.py:105
+#: ui/frame.py:103
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/frame.py:106
+#: ui/frame.py:104
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/frame.py:109
+#: ui/frame.py:107
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/frame.py:114
+#: ui/frame.py:112
 msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:115
+#: ui/frame.py:113
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:116 ui/mount_actions.py:81
+#: ui/frame.py:114 ui/mount_actions.py:83
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:117 ui/mount_actions.py:79
+#: ui/frame.py:115 ui/mount_actions.py:81
 msgid "Con&figuration..."
 msgstr ""
 
-#: ui/frame.py:118
+#: ui/frame.py:116
 msgid "Check &again\tF5"
 msgstr ""
 
-#: ui/frame.py:119
+#: ui/frame.py:117
 msgid "&Preferences...\tCtrl+,"
 msgstr ""
 
-#: ui/frame.py:124
+#: ui/frame.py:122
 msgid "Rclone instructions"
 msgstr ""
 
-#: ui/frame.py:125
+#: ui/frame.py:123
 msgid "WinFsp instructions"
 msgstr ""
 
-#: ui/frame.py:129
+#: ui/frame.py:127
 msgid "&Help\tF1"
 msgstr ""
 
-#: ui/frame.py:132
+#: ui/frame.py:130
 msgid "User &manual"
 msgstr ""
 
-#: ui/frame.py:136
+#: ui/frame.py:134
 msgid "View &changelog"
 msgstr ""
 
-#: ui/frame.py:142
+#: ui/frame.py:140
 msgid "&File"
 msgstr ""
 
-#: ui/frame.py:143 ui/mount_form.py:68
+#: ui/frame.py:141 ui/mount_form.py:68
 msgid "&Remote"
 msgstr ""
 
-#: ui/frame.py:145
+#: ui/frame.py:143
 msgid "Tra&nsfer"
 msgstr ""
 
-#: ui/frame.py:146
+#: ui/frame.py:144
 msgid "&Tools"
 msgstr ""
 
-#: ui/frame.py:147
+#: ui/frame.py:145
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:178
+#: ui/frame.py:176
 msgid "User manual"
 msgstr ""
 
-#: ui/frame.py:180
+#: ui/frame.py:178
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:183
+#: ui/frame.py:181
 msgid "Changelog"
 msgstr ""
 
-#: ui/frame.py:185
+#: ui/frame.py:183
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:207
+#: ui/frame.py:205
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:211
+#: ui/frame.py:209
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:215
+#: ui/frame.py:213
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:227
+#: ui/frame.py:225
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:255
+#: ui/frame.py:253
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -2238,64 +2238,81 @@ msgstr ""
 msgid "Recheck and reset &attempts"
 msgstr ""
 
-#: ui/mount_actions.py:68
+#: ui/mount_actions.py:69
+msgid "Acknowledge upload &errors..."
+msgstr ""
+
+#: ui/mount_actions.py:70
 msgid "&Unmount safely..."
 msgstr ""
 
-#: ui/mount_actions.py:69
+#: ui/mount_actions.py:71
 msgid "Force s&top..."
 msgstr ""
 
-#: ui/mount_actions.py:72
+#: ui/mount_actions.py:74
 msgid "Force remo&ve profile..."
 msgstr ""
 
-#: ui/mount_actions.py:76
+#: ui/mount_actions.py:78
 msgid "&Edit profile..."
 msgstr ""
 
-#: ui/mount_actions.py:80
+#: ui/mount_actions.py:82
 msgid "&Remotes"
 msgstr ""
 
-#: ui/mount_actions.py:162
+#: ui/mount_actions.py:178
+msgid "Acknowledge upload errors"
+msgstr ""
+
+#: ui/mount_actions.py:180
+#, python-format
+msgid ""
+"Verify that the affected files reached the remote before acknowledging "
+"earlier upload errors for \"%(profile)s\". Save and close files and "
+"programs using this mount. btClone will check the cache and upload queue "
+"again. Acknowledge these errors?"
+msgstr ""
+
+#: ui/mount_actions.py:204
 msgid "Force remove mount profile — risk of data loss"
 msgstr ""
 
-#: ui/mount_actions.py:164
+#: ui/mount_actions.py:206
 #, python-format
 msgid ""
 "Permanently delete \"%(profile)s\" and all its local cache files? Changes"
 " that have not been uploaded will be lost. Existing cloud data is kept."
 msgstr ""
 
-#: ui/mount_actions.py:172
+#: ui/mount_actions.py:214
 msgid "Mount profile and its cache files were removed."
 msgstr ""
 
-#: ui/mount_controller.py:288
+#: ui/mount_controller.py:266
 msgid "Add mount"
 msgstr ""
 
-#: ui/mount_controller.py:290
+#: ui/mount_controller.py:268
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
 msgstr ""
 
-#: ui/mount_controller.py:332
+#: ui/mount_controller.py:310
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:334
+#: ui/mount_controller.py:312
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:372
+#: ui/mount_controller.py:350
 msgid "Enable automatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:374
+#: ui/mount_controller.py:352
 msgid ""
 "Save automatic recovery for this profile? It applies to the running mount"
 " and future regular mounts or confirmed resumes, with up to five attempts"
@@ -2307,19 +2324,19 @@ msgid ""
 "mount. This resets the running mount's retry budget."
 msgstr ""
 
-#: ui/mount_controller.py:406 ui/mounts_panel.py:109
+#: ui/mount_controller.py:384 ui/mounts_panel.py:109
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:408 ui/mounts_panel.py:111
+#: ui/mount_controller.py:386 ui/mounts_panel.py:111
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:435
+#: ui/mount_controller.py:413
 msgid "Resume interrupted mount"
 msgstr ""
 
-#: ui/mount_controller.py:437
+#: ui/mount_controller.py:415
 #, python-format
 msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
@@ -2330,24 +2347,24 @@ msgid ""
 "launch record is discarded."
 msgstr ""
 
-#: ui/mount_controller.py:459
+#: ui/mount_controller.py:437
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:502
+#: ui/mount_controller.py:480
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:528
+#: ui/mount_controller.py:506
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:530
+#: ui/mount_controller.py:508
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2355,50 +2372,50 @@ msgid ""
 "unclear, the mount stays active."
 msgstr ""
 
-#: ui/mount_controller.py:574
+#: ui/mount_controller.py:552
 msgid ""
 "Checking cached files for safe unmount. To cancel, choose Mount > Cancel "
 "unmount."
 msgstr ""
 
-#: ui/mount_controller.py:592
+#: ui/mount_controller.py:570
 msgid "Unmount cancelled. Review the current mount states."
 msgstr ""
 
-#: ui/mount_controller.py:632
+#: ui/mount_controller.py:610
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:636
+#: ui/mount_controller.py:614
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:644
+#: ui/mount_controller.py:622
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:693
+#: ui/mount_controller.py:671
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:698
+#: ui/mount_controller.py:676
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:713
+#: ui/mount_controller.py:691
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:719
+#: ui/mount_controller.py:697
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:721
+#: ui/mount_controller.py:699
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2406,7 +2423,7 @@ msgid ""
 " status is unclear, btClone stays open."
 msgstr ""
 
-#: ui/mount_controller.py:742
+#: ui/mount_controller.py:720
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2679,17 +2696,26 @@ msgstr ""
 
 #: ui/mount_guidance.py:18
 msgid ""
-"Save and close files and applications using the mount, restore network "
-"access and wait for uploads. Choose Check status to read current "
-"counters. If failed uploads persist, use Remote > Test to investigate. "
-"Authorization changes require stopped mounts. If uploads prevent safe "
-"unmounting and authorization must be repaired, review Mount > Force stop "
-"and its data-loss warning before deciding. Keep the cache shown in "
-"Details, authorize the remote again, then review and resume the "
-"interrupted mount. Never delete the cache."
+"Rclone still reports earlier upload errors. If you have fixed the problem"
+" and verified the affected files on the remote, choose Acknowledge upload"
+" errors in Mount > Resolve problem. Then you can unmount normally once "
+"the safety checks pass."
 msgstr ""
 
 #: ui/mount_guidance.py:22
+msgid ""
+"Save and close files and applications using the mount, restore network "
+"access and wait for uploads. Choose Check status to read current "
+"counters. Once the queue is clear, check whether Acknowledge upload "
+"errors is available. If failed uploads persist, use Remote > Test to "
+"investigate. Authorization changes require stopped mounts. If uploads "
+"prevent safe unmounting and authorization must be repaired, review Mount "
+"> Force stop and its data-loss warning before deciding. Keep the cache "
+"shown in Details, authorize the remote again, then review and resume the "
+"interrupted mount. Never delete the cache."
+msgstr ""
+
+#: ui/mount_guidance.py:26
 msgid ""
 "Details shows the VFS cache directory. Free space on that disk using "
 "Windows storage settings or Explorer, without deleting retained cache "
@@ -2697,7 +2723,7 @@ msgid ""
 " are preserved."
 msgstr ""
 
-#: ui/mount_guidance.py:26
+#: ui/mount_guidance.py:30
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
@@ -2708,7 +2734,7 @@ msgid ""
 " cache. Unuploaded changes will be lost."
 msgstr ""
 
-#: ui/mount_guidance.py:32
+#: ui/mount_guidance.py:36
 msgid ""
 "Close files and safely unmount active profiles before changing their "
 "settings. For an inactive profile without retained writes, choose Mount >"
@@ -2717,7 +2743,7 @@ msgid ""
 "release it in that program. BtClone does not stop unrelated processes."
 msgstr ""
 
-#: ui/mount_guidance.py:46
+#: ui/mount_guidance.py:50
 msgid ""
 "Open Tools > Installations and review WinFsp and the saved rclone "
 "selection. Choose rclone.exe if you already have an executable elsewhere."
@@ -2725,7 +2751,7 @@ msgid ""
 "Search again. Then retry the mount."
 msgstr ""
 
-#: ui/mount_guidance.py:51
+#: ui/mount_guidance.py:55
 msgid ""
 "Check network access and the mount target in Explorer. Then open Mount > "
 "Resolve problem and choose Recheck and reset attempts. If the problem "
@@ -2733,14 +2759,14 @@ msgid ""
 " safely before changing settings."
 msgstr ""
 
-#: ui/mount_guidance.py:54
+#: ui/mount_guidance.py:58
 msgid ""
 "Check network access and whether the mount target is free. Review Tools >"
 " Installations and Tools > Configuration, then choose Mount > Mount. If "
 "there are retained writes, review the remote and confirm the resume."
 msgstr ""
 
-#: ui/mount_guidance.py:58
+#: ui/mount_guidance.py:62
 msgid ""
 "Check free space and Windows permissions for the btClone settings "
 "directory. Preserve the database files, backups and VFS cache; do not "
@@ -2749,7 +2775,7 @@ msgid ""
 "and closing btClone."
 msgstr ""
 
-#: ui/mount_guidance.py:68
+#: ui/mount_guidance.py:72
 msgid ""
 "Unmount safely before changing remote settings. On the Remotes tab select"
 " this profile's remote, then use Remote > Edit, Test or Authorize again "
@@ -2758,11 +2784,11 @@ msgid ""
 " to zero. Retry only after reviewing the current configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:71
+#: ui/mount_guidance.py:75
 msgid "No specific error was reported. Press F5 to refresh the status."
 msgstr ""
 
-#: ui/mount_guidance.py:77
+#: ui/mount_guidance.py:81
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
 "Installations. Preserve retained caches. Stop active mounts safely before"
@@ -2770,7 +2796,7 @@ msgid ""
 " or resume the stopped profile."
 msgstr ""
 
-#: ui/mount_guidance.py:87
+#: ui/mount_guidance.py:91
 msgid ""
 "Automatic configuration refresh could not safely resolve this change. "
 "Normal access token renewal is handled automatically when the "
@@ -2786,7 +2812,7 @@ msgid ""
 "does not apply changed settings to a running mount."
 msgstr ""
 
-#: ui/mount_guidance.py:91
+#: ui/mount_guidance.py:95
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
@@ -2795,7 +2821,7 @@ msgid ""
 "Mount. Retained writes require a separate resume confirmation."
 msgstr ""
 
-#: ui/mount_guidance.py:95
+#: ui/mount_guidance.py:99
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -2804,7 +2830,7 @@ msgid ""
 " repair an unlock failure."
 msgstr ""
 
-#: ui/mount_guidance.py:99
+#: ui/mount_guidance.py:103
 msgid ""
 "Open Tools > Configuration and choose Check interrupted change next to "
 "the status. If the result cannot be verified, open Backups, select a "
@@ -2813,7 +2839,7 @@ msgid ""
 "before changing the configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:103
+#: ui/mount_guidance.py:107
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -3578,7 +3604,7 @@ msgstr ""
 msgid "&Back"
 msgstr ""
 
-#: ui/remote_form.py:147 ui/remote_form.py:242 ui/remote_setup.py:279
+#: ui/remote_form.py:147 ui/remote_form.py:242 ui/remote_setup.py:295
 msgid "&Next"
 msgstr ""
 
@@ -3631,39 +3657,39 @@ msgid ""
 " changes have been saved."
 msgstr ""
 
-#: ui/remote_setup.py:48
+#: ui/remote_setup.py:53
 msgid "Setup status"
 msgstr ""
 
-#: ui/remote_setup.py:55
+#: ui/remote_setup.py:60
 msgid ""
 "Setup expires ten minutes after the first request. Cancelling preserves "
 "the original configuration."
 msgstr ""
 
-#: ui/remote_setup.py:64
+#: ui/remote_setup.py:69
 msgid "Use a token from another computer"
 msgstr ""
 
-#: ui/remote_setup.py:68
+#: ui/remote_setup.py:73
 msgid "&Open authorization in browser"
 msgstr ""
 
-#: ui/remote_setup.py:82
+#: ui/remote_setup.py:87
 msgid "Start browser sign-in automatically when available"
 msgstr ""
 
-#: ui/remote_setup.py:89
+#: ui/remote_setup.py:94
 msgid ""
 "Next prepares the remote and starts browser sign-in when enabled and "
 "supported. You can review and save afterward."
 msgstr ""
 
-#: ui/remote_setup.py:104
+#: ui/remote_setup.py:109
 msgid "Crypt configuration"
 msgstr ""
 
-#: ui/remote_setup.py:106
+#: ui/remote_setup.py:111
 msgid ""
 "Rclone applies the selected Crypt options. no_data_encryption can store "
 "file contents unencrypted; pass_bad_blocks can return damaged data "
@@ -3673,29 +3699,29 @@ msgid ""
 "Continue with these settings?"
 msgstr ""
 
-#: ui/remote_setup.py:164
+#: ui/remote_setup.py:169
 msgid "Complete remote setup"
 msgstr ""
 
-#: ui/remote_setup.py:185
+#: ui/remote_setup.py:190
 msgid ""
 "Checking remote setup. The configuration is saved only after all provider"
 " steps and validation finish."
 msgstr ""
 
-#: ui/remote_setup.py:255
+#: ui/remote_setup.py:267
 msgid ""
 "Setup is complete. Save to apply the remote to the configuration. Back or"
 " Cancel discards the draft; the current configuration is unchanged."
 msgstr ""
 
-#: ui/remote_setup.py:267
+#: ui/remote_setup.py:279
 msgid ""
 "Remote setup timed out. Close this dialog and review the configuration "
 "and any pending recovery before trying again."
 msgstr ""
 
-#: ui/remote_setup.py:287
+#: ui/remote_setup.py:303
 msgid ""
 "Open the provider's sign-in in your browser? Tokens are saved only after "
 "rclone completes authorization and the original configuration is checked "
@@ -3703,30 +3729,30 @@ msgid ""
 " original."
 msgstr ""
 
-#: ui/remote_setup.py:291
+#: ui/remote_setup.py:307
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
 msgstr ""
 
-#: ui/remote_setup.py:295
+#: ui/remote_setup.py:311
 msgid "&Sign in with browser"
 msgstr ""
 
-#: ui/remote_setup.py:305
+#: ui/remote_setup.py:321
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
 msgstr ""
 
-#: ui/remote_setup.py:316
+#: ui/remote_setup.py:332
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
 "authorization on this computer when available."
 msgstr ""
 
-#: ui/remote_setup.py:355
+#: ui/remote_setup.py:371
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -3734,19 +3760,19 @@ msgid ""
 "remains unchanged until validation and save finish."
 msgstr ""
 
-#: ui/remote_setup.py:374
+#: ui/remote_setup.py:390
 msgid ""
 "Cancellation requested. Waiting for the owned authorization process to "
 "stop."
 msgstr ""
 
-#: ui/remote_setup.py:382 ui/remote_setup.py:398
+#: ui/remote_setup.py:398 ui/remote_setup.py:414
 msgid ""
 "Setup validation has finished and saving has started. Waiting for the "
 "verified save outcome; cancellation is no longer available."
 msgstr ""
 
-#: ui/remote_setup.py:411
+#: ui/remote_setup.py:427
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
