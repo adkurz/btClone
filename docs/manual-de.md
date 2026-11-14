@@ -264,8 +264,10 @@ Wiederherstellung pausiert für diese Einbindung. Sie können sie über
 Die Spalte **Uploadfortschritt** steht rechts neben **Schreibvorgänge**. Der
 Prozentwert richtet sich nach der Gesamtgröße der wartenden, laufenden und
 abgeschlossenen Uploads des aktuellen Durchlaufs. Er kann sinken, wenn Dateien
-hinzukommen. Sobald alle Uploads erledigt sind, steht dort **Keine**. Lässt sich
-der Prozentwert nicht ermitteln, zeigt die Spalte **Unbekannt** an.
+hinzukommen. Sobald alle Uploads erledigt sind, steht dort **Keine**. Neben dem
+Prozentwert steht die aktuelle Gesamtgeschwindigkeit der laufenden Uploads,
+soweit sie messbar ist. Sie kann auch erscheinen, wenn der Prozentwert
+**Unbekannt** ist, etwa bei einem Streaming-Upload mit unbekannter Dateigröße.
 
 **Einhängen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
 in der Warteschlange an, sofern die Liste verfügbar ist. Ist sie nicht

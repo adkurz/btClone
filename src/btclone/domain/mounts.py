@@ -149,6 +149,7 @@ class UploadProgress:
     bytes_done: int | None = None
     total_bytes: int | None = None
     pending_files: int | None = None
+    bytes_per_second: float | None = None
 
     @property
     def percent(self) -> int | None:

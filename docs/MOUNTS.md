@@ -109,9 +109,11 @@ time and safe diagnostic codes. **Upload progress**, to the right of
 state. It includes queued, running and successfully completed uploads. Adding
 files can lower the percentage. The field shows **None** for unmounted profiles
 and when rclone reports zero pending and running uploads. A new upload then
-starts a new period. Unknown sizes or incomplete RC data can leave the
-percentage **Unknown**. The write-back counters remain available when a large
-backlog exceeds the per-file queue response limit.
+starts a new period. The percentage is accompanied by the combined current rate
+of active uploads when available. Queued files contribute zero until uploading.
+Unknown sizes or incomplete RC data can leave the percentage **Unknown** while
+the rate is still available. The write-back counters remain available when a
+large backlog exceeds the per-file queue response limit.
 `Mounted` requires filesystem identity and an owned live process.
 An unknown queue is not empty. RC failure leaves the mount owned and degrades the
 status. Details contain no raw backend responses. **Open in Explorer** rechecks

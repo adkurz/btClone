@@ -8,7 +8,7 @@ import pytest
 import win32con
 import win32file
 import wx
-from catalog_helpers import LANGUAGES, CatalogTranslation
+from catalog_helpers import LANGUAGES, CatalogTranslation, localize_expected
 from test_mount_boundaries import mount_service, profile
 
 from btclone.domain.models import Issue, Language, OperationError
@@ -22,7 +22,7 @@ from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.paths import prepare_directory
-from btclone.ui.mounts_panel import MountsPanel, detail_text, write_text
+from btclone.ui.mounts_panel import MountsPanel, detail_text, upload_text, write_text
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -188,6 +188,20 @@ def test_cancelled_status_check_keeps_mount_and_retained_cache(unit_configs):
     process.dispose.assert_not_called()
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_upload_text_formats_rate_even_if_the_percentage_is_unknown(language):
+    _ = CatalogTranslation(language).gettext
+    observation = MountObservation(
+        str(uuid4()),
+        MountState.MOUNTED,
+        pid=123,
+        writes=WriteStatus(progress=UploadProgress(1, 25, bytes_per_second=1_234_567)),
+    )
+    text = upload_text(observation, _, language)
+    assert _("Unknown") in text
+    assert localize_expected("1.23 MB/s", language) in text
+
+
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_native_status_tracks_handles_without_losing_counters_or_focus(
@@ -227,7 +241,9 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
                     0,
                     1,
                     observed,
-                    progress=UploadProgress(5, index * 25, 100),
+                    progress=UploadProgress(
+                        5, index * 25, 100, bytes_per_second=(index + 1) * 1_250_000
+                    ),
                 ),
             )
             view.render((item,), (observation,), {})
@@ -238,10 +254,13 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
             text = view.table.GetItemText(0, 5)
             assert text == write_text(observation, translation.gettext)
             assert all(str(number) in text for number in (2, 3, 0, 1))
-            assert view.table.GetItemText(0, 6) == f"{index * 25} %"
-            assert text in detail_text(
+            upload = view.table.GetItemText(0, 6)
+            assert f"{index * 25} %" in upload
+            assert f"{(index + 1) * 1.25:.2f} MB/s" in upload
+            details = detail_text(
                 item, observation, str(workspace), translation.gettext
             )
+            assert text in details and upload in details
             assert view.selected() == item
             assert wx.Window.FindFocus() == view.table
         inactive = MountObservation(

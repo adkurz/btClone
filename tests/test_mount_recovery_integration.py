@@ -44,10 +44,16 @@ def test_delete_during_upload_keeps_mount_healthy(configs, monkeypatch, mode):
         target = Path(process.target + "\\") / "delete-during-upload.bin"
         target.write_bytes(b"x" * (2 * 1024 * 1024))
         deadline = time.monotonic() + 20
-        while not (
-            process.call("vfs/stats")["diskCache"]["uploadsInProgress"] == 1
-            and process.call("core/stats")["bytes"] > 0
-        ):
+        while True:
+            observation = service.inspect(identity)
+            progress = observation.writes.progress
+            if (
+                observation.writes.uploading == 1
+                and progress is not None
+                and progress.bytes_per_second is not None
+                and progress.bytes_per_second > 0
+            ):
+                break
             assert time.monotonic() < deadline
             time.sleep(0.05)
         target.unlink()
@@ -58,6 +64,7 @@ def test_delete_during_upload_keeps_mount_healthy(configs, monkeypatch, mode):
         result = service.supervisor.inspect(identity)
         assert result.state == MountState.MOUNTED and result.issue == Issue.NONE
         assert result.automatic and result.writes.clear
+        assert result.writes.progress is None
         assert result.attention_issue == Issue.NONE
         assert result.writes.failed == process.call("core/stats")["errors"]
         stopped = service.stop(identity, writers_closed=True)
@@ -117,6 +124,7 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
         progress = service.inspect(identity).writes.progress
         assert progress is not None
         assert (progress.files, progress.percent) == (5, 0)
+        assert progress.bytes_per_second == 0
 
         queue = process.call("vfs/queue")["queue"]
         items = {item["name"]: item["id"] for item in queue}
@@ -136,6 +144,7 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
                 progress = service.inspect(identity).writes.progress
                 assert progress is not None
                 assert (progress.files, progress.percent) == (5, 50)
+                assert progress.bytes_per_second == 0
 
         assert idle(service, identity).writes.progress is None
         (mounted / "next.bin").write_bytes(b"next upload")

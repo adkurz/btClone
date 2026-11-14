@@ -149,8 +149,10 @@ successful transfer history. It keeps only aggregate completions in memory
 and resets them after a verified idle observation, which the UI shows as
 **None**. Downloads and failed attempts do not contribute to progress.
 Incomplete history or unavailable RC details leave the percentage **Unknown**,
-including when rclone prunes history between polls. These reads do not
-participate in unmount decisions.
+including when rclone prunes history between polls. The displayed rate sums
+`core/stats` per-transfer `speedAvg` (rclone's smoothed current rate in bytes per
+second) for active uploads on that mount. Rate and percentage can be available
+independently. The upload display uses the existing status polls.
 
 Periodic status probes detect cache handles without reading file contents and
 report uncertainty for unreadable entries or budget exhaustion. A later

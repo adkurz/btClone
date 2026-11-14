@@ -17,6 +17,7 @@ from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
 from btclone.ui.mount_guidance import action_text
 from btclone.ui.summary import Summary
+from btclone.ui.transfer_metrics import byte_size
 
 
 def state_text(state: MountState, _: Callable[[str], str]) -> str:
@@ -74,7 +75,7 @@ def recovery_text(o: MountObservation, _: Callable[[str], str]) -> str:
 
 
 def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> str:
-    """Present the byte-weighted upload percentage or its observed status."""
+    """Show the byte-weighted upload percentage and the current upload rate."""
     if o.pid is None:
         return _("None")
     writes = o.writes
@@ -87,9 +88,16 @@ def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> 
         ):
             return _("None")
         return _("Unknown")
-    if (percent := progress.percent) is None:
-        return _("Unknown")
-    return format_percent(percent / 100, format="0 %", locale=language)
+    percent = progress.percent
+    text = (
+        _("Unknown")
+        if percent is None
+        else format_percent(percent / 100, format="0 %", locale=language)
+    )
+    if progress.bytes_per_second is None:
+        return text
+    rate = _("%(size)s/s") % {"size": byte_size(progress.bytes_per_second, language)}
+    return _("%(progress)s (%(rate)s)") % {"progress": text, "rate": rate}
 
 
 def detail_text(
@@ -199,7 +207,7 @@ class MountsPanel(wx.Panel):
                 (_("Mode"), 110),
                 (_("Status"), 180),
                 (_("Write-back"), 330),
-                (_("Upload progress"), 155),
+                (_("Upload progress"), self.FromDIP(190)),
                 (_("Autostart"), 100),
             )
         ):

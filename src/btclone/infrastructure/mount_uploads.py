@@ -3,6 +3,7 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from math import isfinite
 from typing import Any, cast
 
 from btclone.domain.models import OperationError
@@ -42,6 +43,17 @@ def active_uploads(core: dict[str, Any]) -> bool | None:
 class _File:
     size: int | None
     done: int | None
+    bytes_per_second: float | None = None
+
+
+def _rate(value: object) -> float | None:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return None
+    try:
+        rate = float(value)
+    except OverflowError:
+        return None
+    return rate if isfinite(rate) and rate >= 0 else None
 
 
 def _active(core: dict[str, Any]) -> dict[str, _File] | None:
@@ -61,9 +73,26 @@ def _active(core: dict[str, Any]) -> dict[str, _File] | None:
             return None
         size, done = count(transfer.get("size")), count(transfer.get("bytes"))
         files[name] = _File(
-            size, min(size, done) if size is not None and done is not None else done
+            size,
+            min(size, done) if size is not None and done is not None else done,
+            _rate(transfer.get("speedAvg")),
         )
     return files
+
+
+def _upload_rate(active: dict[str, _File] | None, writes: WriteStatus) -> float | None:
+    """Sum the measured rates when all observed uploads are accounted for."""
+    uploading = writes.uploading
+    if active is None or (uploading is not None and uploading > len(active)):
+        return None
+    if not active:
+        return 0.0 if uploading == 0 and writes.queued else None
+    total = 0.0
+    for file in active.values():
+        if file.bytes_per_second is None:
+            return None
+        total += file.bytes_per_second
+    return total if isfinite(total) else None
 
 
 def _pending(
@@ -137,9 +166,10 @@ class MountUploads:
             self._reset(transfers, sampled_at or datetime.now(UTC))
             return None
 
+        rate = _upload_rate(active, writes)
         files = _pending(queue, active) if active is not None else None
         if not files:
-            return self._unavailable(writes, active)
+            return self._unavailable(writes, active, rate)
 
         done = _sum_known(file.done for file in files.values())
         try:
@@ -147,13 +177,16 @@ class MountUploads:
         except OperationError:
             history = {}
         if not self._collect(history, transfers, files):
-            return UploadProgress(None, done, pending_files=len(files))
+            return UploadProgress(
+                None, done, pending_files=len(files), bytes_per_second=rate
+            )
 
         total = _sum_known(file.size for file in files.values())
         return UploadProgress(
             self.files + len(files),
             self.bytes + done if done is not None else None,
             self.bytes + total if total is not None else None,
+            bytes_per_second=rate,
         )
 
     def _collect(
@@ -221,7 +254,10 @@ class MountUploads:
         return True
 
     def _unavailable(
-        self, writes: WriteStatus, active: dict[str, _File] | None
+        self,
+        writes: WriteStatus,
+        active: dict[str, _File] | None,
+        rate: float | None,
     ) -> UploadProgress:
         """Keep an incomplete observation distinct from a verified idle queue."""
         done = _sum_known(file.done for file in active.values()) if active else None
@@ -232,7 +268,7 @@ class MountUploads:
             and writes.uploading == len(active)
         ):
             pending = (writes.queued + len(active)) or None
-        return UploadProgress(None, done, pending_files=pending)
+        return UploadProgress(None, done, pending_files=pending, bytes_per_second=rate)
 
 
 def _sum_known(values: Iterable[int | None]) -> int | None:

@@ -62,6 +62,10 @@ def test_byte_sizes_choose_decimal_unit_and_round_half_up(language, value, expec
     assert byte_size(value, language) == expected
 
 
+def test_byte_size_formats_a_large_finite_rc_rate():
+    assert byte_size(1e40, "en") == f"{10**31:,}.00 GB"
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(
     "unit,expected",

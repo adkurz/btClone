@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import UploadProgress, WriteStatus
 from btclone.infrastructure.mount_uploads import MountUploads
@@ -13,6 +15,17 @@ def core(transfers, *active):
 
 def queued(name, size, *, uploading=False):
     return {"name": name, "size": size, "uploading": uploading}
+
+
+def transfer(name, rate, *, download=False, size=100):
+    return {
+        "name": name,
+        "size": size,
+        "bytes": 25,
+        "srcFs" if download else "dstFs": "remote:",
+        "speed": 4000,
+        "speedAvg": rate,
+    }
 
 
 def completion(name, size, stamp, *, download=False, error=""):
@@ -62,26 +75,64 @@ def test_aggregate_retains_only_successful_uploads_in_the_current_period():
             core(3),
             {"queue": [queued("second", 100)]},
             history,
-        ) == UploadProgress(2, 100, 200)
+        ) == UploadProgress(2, 100, 200, bytes_per_second=0)
 
     assert uploads.observe(
         WriteStatus(2, 0),
         core(3),
         {"queue": [queued("second", 100), queued("third", 200)]},
         history,
-    ) == UploadProgress(3, 100, 400)
+    ) == UploadProgress(3, 100, 400, bytes_per_second=0)
 
 
 def test_direct_upload_shows_processed_bytes_for_unknown_size():
     uploads = MountUploads()
     snapshot = uploads.observe(
         WriteStatus(0, 0),
-        core(0, {"name": "stream", "size": -1, "bytes": 25, "dstFs": "remote:"}),
+        core(0, transfer("stream", 8.5, size=-1)),
         {"queue": []},
         lambda: {"transferred": []},
     )
-    assert snapshot == UploadProgress(1, 25)
+    assert snapshot == UploadProgress(1, 25, bytes_per_second=8.5)
     assert snapshot.percent is None
+
+
+def test_rate_sums_only_active_uploads_and_survives_missing_progress_data():
+    uploads = MountUploads()
+    sample = core(
+        0,
+        transfer("one", 800),
+        transfer("two", 400.5),
+        transfer("read", 9000, download=True),
+    )
+    writes = WriteStatus(1, 2)
+    queue = {"queue": [queued("next", 300)]}
+    for available in (queue, {}):
+        progress = uploads.observe(writes, sample, available, lambda: {})
+        assert progress.percent is None
+        assert progress.bytes_per_second == 1200.5
+    assert (
+        uploads.observe(WriteStatus(1, 3), sample, queue, lambda: {}).bytes_per_second
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "rate", [None, True, "300", -1, float("inf"), float("nan"), 10**400]
+)
+def test_invalid_rate_preserves_percentage_without_showing_a_partial_rate(rate):
+    one = transfer("one", 500)
+    two = transfer("two", rate)
+    if rate is None:
+        del two["speedAvg"]
+    progress = MountUploads().observe(
+        WriteStatus(0, 2),
+        core(0, one, two),
+        {"queue": []},
+        lambda: {"transferred": []},
+    )
+    assert progress.percent == 25
+    assert progress.bytes_per_second is None
 
 
 def test_missing_completion_history_preserves_pending_count():
@@ -93,13 +144,13 @@ def test_missing_completion_history_preserves_pending_count():
         raise OperationError(Issue.RC)
 
     assert uploads.observe(stats, core(1), queue, failed_history) == UploadProgress(
-        None, 0, pending_files=1
+        None, 0, pending_files=1, bytes_per_second=0
     )
     assert uploads.observe(
         stats, core(1), queue, lambda: {"transferred": []}
-    ) == UploadProgress(None, 0, pending_files=1)
+    ) == UploadProgress(None, 0, pending_files=1, bytes_per_second=0)
     assert uploads.observe(stats, core(1), {}, failed_history) == UploadProgress(
-        None, pending_files=1
+        None, pending_files=1, bytes_per_second=0
     )
 
 
@@ -122,10 +173,10 @@ def test_uncertain_status_does_not_reset_completed_uploads():
     pending = {"queue": [queued("second", 100)]}
     assert uploads.observe(
         WriteStatus(1, 0), core(1), pending, lambda: history
-    ) == UploadProgress(2, 100, 200)
+    ) == UploadProgress(2, 100, 200, bytes_per_second=0)
     assert uploads.observe(
         WriteStatus(0, 0), core(1), {}, lambda: history
     ) == UploadProgress(None)
     assert uploads.observe(
         WriteStatus(1, 0), core(1), pending, lambda: history
-    ) == UploadProgress(2, 100, 200)
+    ) == UploadProgress(2, 100, 200, bytes_per_second=0)

@@ -221,8 +221,10 @@ process keeps running. Automatic recovery pauses for this mount. Choose
 The **Upload progress** column sits to the right of **Write-back**. Its
 percentage is based on the combined size of queued, running and completed
 uploads in the current period and can drop when you add files. Once all uploads
-finish, the column shows **None**. If the percentage cannot be determined, the
-column shows **Unknown**.
+finish, the column shows **None**. The current combined speed of running uploads
+appears next to the percentage when available. The speed can still be shown
+when the percentage is **Unknown**, for example during a streaming upload whose
+total size is unknown.
 
 **Mount > VFS queue and capabilities** shows individual queued files when the
 queue is available. If the detailed queue is unavailable, check the aggregate
