@@ -36,7 +36,7 @@ Administratorrechte. Der Standardordner ist
 `%LOCALAPPDATA%\Programs\btClone`. Wählen Sie bei einer Neuinstallation einen
 leeren Ordner. Für ein Update wählen Sie in btClone **Datei > Anwendung beenden**
 und warten, bis die Anwendung geschlossen ist. Führen Sie dann die neue
-Installationsdatei aus und verwenden denselben Installationsordner.
+Installationsdatei aus und verwenden Sie denselben Installationsordner.
 
 ## Erster Start
 
@@ -93,13 +93,14 @@ Zugangsdaten und Schlüssel enthalten kann.
 | **Übertragungsprofile** | Profile bearbeiten, Vorschauen erstellen und Übertragungen starten. |
 | **Übertragungsverlauf** | Vorschauen und abgeschlossene Läufe prüfen. |
 | **Übersicht** | Ausgewählte rclone-Installation, WinFsp und Zustand der Konfiguration prüfen. |
-| **Aktivitäten** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
+| **Aktivitäten (Strg+L)** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
 
 Die Menüs **Verbindung**, **Einhängen** und **Übertragung** enthalten die
 Aktionen für den jeweiligen Bereich. Häufige Aktionen finden Sie auch im
 Kontextmenü des ausgewählten Eintrags. **Extras** enthält Installationen,
 Konfiguration und Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
 Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
+**Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
 Das Menü **Einhängen** und das Kontextmenü unter **Einbindungen** zeigen
@@ -140,6 +141,21 @@ Verbindung. Testen Sie die Verbindung anschließend erneut.
 Die Dateien am Speicherort bleiben erhalten. Wenn andere Verbindungen oder
 Profile den Eintrag verwenden, lösen Sie zuerst deren Verweise auf.
 
+Sie können Verbindungen hinzufügen oder duplizieren, während Einbindungen
+laufen. Zum Bearbeiten, erneuten Autorisieren, Umbenennen oder Entfernen hängen
+Sie die Speicherorte aus, die diese Verbindung direkt oder über eine andere
+Verbindung wie Crypt nutzen. Kann btClone die Abhängigkeiten einer laufenden
+Einbindung nicht prüfen, kann es die Änderung ebenfalls sperren. Warten Sie
+vor Änderungen an Verbindungen das Ende laufender Übertragungen ab. Hat sich
+die bearbeitete Verbindung oder eine ihrer Abhängigkeiten zwischenzeitlich
+geändert, laden Sie die Konfiguration neu und prüfen Sie die aktuellen Angaben
+vor einem weiteren Versuch.
+
+Beim Bearbeiten einer WebDAV-Verbindung erscheint das geschützte Feld
+für `headers` leer. Lassen Sie es leer, um gespeicherte HTTP-Header zu behalten.
+Für einen Ersatz geben Sie Namen und Werte durch Kommas getrennt im
+rclone-Format ein.
+
 ### Dateien mit Crypt verschlüsseln
 
 Wählen Sie beim Hinzufügen den Typ **Crypt**, wenn rclone die über diese
@@ -159,8 +175,8 @@ gesondert über Crypt ein.
    **Einhängen > Einbindung hinzufügen** (`Strg+M`). Sie können den Befehl auch
    unter **Einbindungen** aufrufen und die Verbindung im Profil auswählen.
 2. Geben Sie dem Profil einen Namen. Lassen Sie das Feld
-   **Verbindungsverzeichnis** leer, um das Stammverzeichnis der Verbindung
-   einzubinden.
+   **Verbindungsverzeichnis (leer für Stammverzeichnis)** leer, um das
+   Stammverzeichnis der Verbindung einzubinden.
 3. Wählen Sie als **Zieltyp der Einbindung** einen automatischen oder einen
    bestimmten freien Laufwerksbuchstaben. Für eine Ordnereinbindung wählen
    Sie **Ordner (darf noch nicht vorhanden sein)**. Geben Sie unter
@@ -193,29 +209,47 @@ Offline-Zugriff benötigen Sie eine lokale Kopie der Dateien.
 
 ### Aushängen und nach einer Unterbrechung fortsetzen
 
-Speichern und schließen Sie Dateien und Programme, die auf die Einbindung
-zugreifen. Wählen Sie **Aushängen**. Wenn gerade ein Upload läuft, warten Sie
-auf dessen Ende und versuchen Sie es erneut. Mit **Einhängen > Aushängen
-abbrechen** können Sie den Vorgang vor der Stoppanforderung abbrechen.
+1. Speichern Sie Ihre Änderungen und schließen Sie Dateien und Programme, die
+   auf die Einbindung zugreifen. Markieren Sie das Profil, wählen Sie
+   **Einhängen > Aushängen** und bestätigen Sie das Aushängen.
+2. Während eines laufenden Uploads bleibt die Einbindung aktiv. Warten Sie auf
+   das Ende des Uploads und versuchen Sie es erneut. Mit **Einhängen >
+   Aushängen abbrechen** können Sie den Vorgang abbrechen, bevor btClone die
+   Stoppanforderung sendet.
+3. Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
+   Einbindung aushängen und den Cache samt Wiederherstellungseintrag behalten.
+   Die **Einbindungsdetails** zeigen den zuletzt ermittelten Upload-Status
+   einschließlich früherer Fehler. Liegt nur ein früherer Upload-Fehler vor,
+   können Sie die Einbindung aushängen.
 
-Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
-Einbindung aushängen und den Cache zur Wiederherstellung behalten. Frühere
-Upload-Fehler bleiben sichtbar. Zum Fortsetzen wählen Sie das Profil und
-**Einhängen**. Der ursprüngliche Einbindungspunkt muss frei und der
-ursprüngliche Cache verfügbar sein. Prüfen Sie, ob Verbindung und Speicherort
-noch stimmen. Ausstehende Uploads können neuere Dateien überschreiben. Mit
-**Start abbrechen** können Sie die Cache-Prüfung beim Fortsetzen beenden.
+Zum Fortsetzen wählen Sie das Profil und **Einhängen**. Der ursprüngliche
+Einbindungspunkt muss frei sein, auch bei automatisch vergebenen
+Laufwerksbuchstaben. Der ursprüngliche Cache muss verfügbar sein. Bestätigen
+Sie die Wiederherstellung nur, wenn Verbindung und Speicherort noch stimmen.
+Ausstehende Uploads können neuere Dateien überschreiben. Mit **Start abbrechen**
+können Sie die Cache-Prüfung beim Fortsetzen beenden.
 
 **Stoppen erzwingen** ist eine separate Aktion. Bestätigen Sie nur, wenn Sie
 den möglichen Verlust noch nicht hochgeladener Änderungen in Kauf nehmen.
 btClone behält den Cache zur Wiederherstellung.
 
-Wenn die Einbindung beendet ist und sich nicht wiederherstellen lässt, wählen
-Sie **Einhängen > Problem beheben > Profil zwangsweise entfernen**. Mit Ihrer
-Bestätigung werden die lokalen Cache-Dateien des Profils endgültig gelöscht.
-btClone entfernt auch das Profil und seinen Wiederherstellungseintrag.
-Ausstehende Uploads gehen verloren. Cloud-Daten bleiben erhalten. Wird die
-Bereinigung unterbrochen, können Sie das Entfernen des Profils erneut versuchen.
+### Cache eines ausgehängten Profils löschen
+
+Wenn Sie mit einem leeren Cache starten möchten, markieren Sie das ausgehängte
+Profil und wählen Sie **Einhängen > Cache löschen** oder denselben Befehl im
+Kontextmenü. Mit Ihrer Bestätigung werden die bekannten lokalen Cache-Dateien
+des Profils und alle darin enthaltenen, noch nicht hochgeladenen Änderungen
+endgültig gelöscht. Nach erfolgreicher Bereinigung entfernt btClone den
+Wiederherstellungseintrag. Über **Einhängen** starten Sie dasselbe Profil mit
+seinen gespeicherten Einstellungen und einem leeren Cache.
+
+Wenn Sie bei einem ausgehängten Profil mit Wiederherstellungseintrag auch das
+Profil selbst entfernen möchten, wählen Sie **Einhängen > Problem beheben >
+Profil zwangsweise entfernen**. Bei beiden Befehlen bleiben Cloud-Daten
+erhalten. Falls die Bereinigung unterbrochen wird oder eine Cache-Datei gesperrt
+ist, schließen Sie Programme, die den Cache verwenden, und wiederholen Sie
+denselben Befehl. Sobald die Bereinigung begonnen hat, ist die Wiederaufnahme
+mit den ausstehenden Schreibvorgängen gesperrt.
 
 ### Eine laufende Einbindung prüfen
 
@@ -227,13 +261,22 @@ Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
 Wiederherstellung pausiert für diese Einbindung. Sie können sie über
 **Einhängen > Automatische Wiederherstellung aktivieren** wieder einschalten.
 
+**Einhängen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
+in der Warteschlange an, sofern die Liste verfügbar ist. Ist sie nicht
+verfügbar, prüfen Sie die Gesamtzahlen in den **Einbindungsdetails**. Mit
+**Stammverzeichnis aktualisieren** lesen Sie den Inhalt des Stammverzeichnisses
+erneut ein. Mit **Verzeichnis-Metadaten verwerfen** lassen Sie die gespeicherten
+Verzeichnislisten neu einlesen. Schließen Sie vorher alle Programme, die die
+Einbindung verwenden. btClone prüft, ob Schreibvorgänge abgeschlossen sind,
+und behält zwischengespeicherte Dateiinhalte.
+
 ### Automatisch einhängen
 
 Wählen Sie im btClone-Installationsprogramm **btClone bei der Anmeldung
-automatisch starten**. Wenn der Anmeldestart bisher in den Einstellungen
-aktiviert war, wählen Sie die neue Option beim Update erneut aus. Um die
-Verknüpfung später zu entfernen, führen Sie das Installationsprogramm erneut
-aus und wählen Sie die Option ab. Aktivieren Sie im gewünschten Profil
+automatisch starten**. Lassen Sie diese Option bei einem Update ausgewählt,
+wenn der Anmeldestart weiter aktiv sein soll. Um die Verknüpfung später zu
+entfernen, führen Sie das Installationsprogramm erneut aus und wählen Sie die
+Option ab. Aktivieren Sie im gewünschten Profil
 **Automatisch einhängen, wenn btClone mit Windows startet**. Die **Automatische
 Wiederherstellung** ist eine eigene Option je Profil für bestimmte Störungen
 während des Betriebs. Beide Optionen stehen oberhalb von **Erweiterte
@@ -255,9 +298,9 @@ Datei unter `Archiv/Bild.jpg`.
 | Typ | Wirkung |
 | --- | --- |
 | **Kopieren** | Überträgt fehlende und geänderte Dateien. Gleichnamige Dateien am Ziel können überschrieben werden. Zusätzliche Zieldateien bleiben erhalten. |
-| **Verschieben** | Überträgt Dateien und entfernt sie nach erfolgreicher Übertragung aus der Quelle. Auch Quelldateien, die bereits identisch am Ziel liegen, werden entfernt. |
-| **Einseitig synchronisieren** | Gleicht das Ziel an die Quelle an. Dateien, die nur am Ziel vorhanden sind, können gelöscht werden. |
-| **Bisync** | Gleicht Änderungen in beide Richtungen ab. Änderungen und Löschungen können auf die jeweils andere Seite übertragen werden. |
+| **Verschieben (Quelldateien entfernen)** | Überträgt Dateien und entfernt sie nach erfolgreicher Übertragung aus der Quelle. Auch Quelldateien, die bereits identisch am Ziel liegen, werden entfernt. |
+| **Einseitig synchronisieren (nur am Ziel vorhandene Dateien löschen)** | Gleicht das Ziel an die Quelle an. Dateien, die nur am Ziel vorhanden sind, können gelöscht werden. |
+| **Bisync (bidirektionale Synchronisierung)** | Gleicht Änderungen in beide Richtungen ab. Änderungen und Löschungen können auf die jeweils andere Seite übertragen werden. |
 
 Unter **Erweiterte Einstellungen anzeigen** können Sie Dateien über Filter
 ein- oder ausschließen und einen Sicherungsordner für frühere Dateiversionen
@@ -278,9 +321,11 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
 
 1. Speichern und markieren Sie das Profil. Wählen Sie **Prüfen und starten**.
 2. Prüfen Sie unter **Zusammenfassung** die Ordner und die Übertragungsart.
-   Unter **Geplante Änderungen** sehen Sie, auf welcher Seite Dateien
-   angelegt, überschrieben oder entfernt werden sollen. `Strg+F` öffnet dort
-   die Suche nach Name oder Pfad. Bei Bisync lesen Sie den **Testlaufbericht**.
+   Beim Kopieren, Verschieben und einseitigen Synchronisieren zeigt **Geplante
+   Änderungen**, welche Dateien voraussichtlich angelegt, überschrieben oder
+   entfernt werden. `Strg+F` öffnet dort die Suche nach Name oder Pfad. Bei
+   Bisync finden Sie den **Testlaufbericht** in der **Zusammenfassung** und auf
+   einem eigenen Reiter. Prüfen Sie dabei beide Seiten.
 3. Wählen Sie **Diese Übertragung starten**, wenn die Vorschau Ihren
    Erwartungen entspricht. Bei laufenden Einbindungen fragt btClone zusätzlich
    nach, da geöffnete Dateien und ausstehende Uploads mit der Übertragung
@@ -289,8 +334,9 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
    ausgewählten Laufs, um Ergebnis und Meldungen zu prüfen.
 
 btClone behält die neuesten 200 Einträge für Vorschauen und Übertragungen,
-auch fehlgeschlagene. Ältere Einträge werden automatisch entfernt. Das letzte
-Ergebnis jedes gespeicherten Profils bleibt auch dann verfügbar, wenn es älter ist.
+auch fehlgeschlagene. Mit **Ältere Läufe** und **Neueste Läufe** blättern Sie im
+Verlauf. Ältere Einträge werden automatisch entfernt. Der jeweils letzte Eintrag
+eines gespeicherten Profils bleibt erhalten.
 
 Die Vorschau zeigt die erwarteten Änderungen vor der eigentlichen Übertragung.
 Sie gilt bis zu fünf Minuten. Ist sie abgelaufen, wählen Sie **Vorschau
@@ -308,9 +354,10 @@ und im Bericht bezeichnet **Pfad1** die Quelle und **Pfad2** das Ziel. Beim
 Resync führt rclone beide Ordner zusammen und legt den Vergleichsstand an.
 Dabei können Dateien überschrieben und zuvor gelöschte Dateien von der anderen
 Seite zurückgeholt werden. Sichern Sie wichtige Daten beider Seiten vorab und
-lesen Sie den **Testlaufbericht** vor der Bestätigung. Eine im Testlauf
-übersprungene Kopie kann dazu führen, dass rclone eine Löschung meldet,
-die im tatsächlichen Lauf nicht erfolgen würde.
+lesen Sie den **Testlaufbericht** vor der Bestätigung. Im Bisync-Testlauf kann
+rclone Änderungen auslassen oder offenlassen, welche Seite betroffen ist. Eine
+im Testlauf übersprungene Kopie kann außerdem eine scheinbare Löschung im
+Bericht erzeugen. Prüfen Sie die Pfade auf beiden Seiten, bevor Sie starten.
 
 Nach erfolgreicher Initialisierung verwenden Sie **Prüfen und starten** für
 normale Läufe. btClone bewahrt den Vergleichsstand je Profil auf. Geänderte
@@ -337,13 +384,17 @@ Auslöser und speichern Sie mit **OK**.
 | **Windows-Anmeldung** | Wenn btClone bei der Windows-Anmeldung startet. Wählen Sie im Installationsprogramm **btClone bei der Anmeldung automatisch starten**. |
 | **Nach einer erfolgreichen Übertragung** | Wenn ein anderes ausgewähltes Profil eine tatsächliche Übertragung erfolgreich abgeschlossen hat. |
 
-Standardmäßig erstellt btClone bei Fälligkeit eine Vorschau und wartet auf
-Ihre Bestätigung über **Prüfen und starten**. Mit **Übertragungen automatisch
+Standardmäßig erstellt btClone bei Fälligkeit eine Vorschau und pausiert den
+Zeitplan zur Prüfung. Mit **Prüfen und starten** erstellen Sie eine neue
+Vorschau und bestätigen die Übertragung. Aktivieren und speichern Sie den
+Zeitplan erneut für künftige Läufe. Mit **Übertragungen automatisch
 ohne Rückfrage ausführen** prüft btClone die Vorschau im Hintergrund und darf
 das gespeicherte Profil anschließend unbeaufsichtigt ausführen, auch bei
 laufenden Einbindungen. Das schließt die für die jeweilige Übertragungsart
-möglichen Überschreibungen und Löschungen ein. Prüfen Sie vor der Aktivierung
-beide Ordner, die Filter und die Sicherungseinstellungen.
+möglichen Überschreibungen und Löschungen ein. Ein geplanter Bisync-Lauf kann
+Dateien auf beiden Seiten ändern oder löschen. Initialisieren Sie Bisync vor
+dem ersten geplanten Lauf von Hand. Prüfen Sie vor der Aktivierung der
+automatischen Ausführung beide Ordner, die Filter und die Sicherungseinstellungen.
 
 btClone muss für Zeitpläne laufen. Das ausgeblendete Fenster im Infobereich
 reicht dafür aus. Während einer laufenden Übertragung wartet ein fälliger
@@ -364,7 +415,7 @@ aktivieren und speichern Sie den Zeitplan erneut.
   zeigt auch Windows-Benachrichtigungen bei Einbindungsproblemen. **Abschluss
   und Fehler** meldet zusätzlich, wenn eine Einbindung bereit ist oder sicher
   ausgehängt wurde. Im Ruhemodus finden Sie Informationen unter **Einbindungen**,
-  **Aktivität** und im Übertragungsverlauf.
+  **Aktivitäten** und im **Übertragungsverlauf**.
 - Unter **Design** wählen Sie eine helle oder dunkle Darstellung oder
   übernehmen die Windows-Einstellung.
 - Unter **Einbindungen** geben Sie als **Standardordner für Einbindungen** den
@@ -397,9 +448,12 @@ abgeschlossen ist. Bei aktiven Einbindungen fragt btClone vor dem Aushängen
 nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
-Beim Herunterfahren, Neustart oder Abmelden setzt btClone neue Übertragungen
-aus und versucht, aktive Einbindungen automatisch auszuhängen. Wenn Windows
-meldet, dass btClone das Herunterfahren blockiert, wählen Sie **Abbrechen**.
+Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start geplanter
+Übertragungen aus und versucht, aktive Einbindungen automatisch auszuhängen.
+Bei beschreibbaren Einbindungen mit ausgeschaltetem VFS-Cache oder im
+Cachemodus **Minimal** müssen Sie bestätigen, dass Dateien und Programme
+geschlossen sind. Wenn Windows meldet, dass btClone das Herunterfahren
+blockiert, wählen Sie **Abbrechen**.
 Der Dialog **Herunterfahren angehalten** erklärt, was zu tun ist. Warten Sie
 bei einer laufenden Übertragung auf ihr Ende oder wählen Sie **Übertragung >
 Übertragung abbrechen** und warten Sie, bis der Abbruch abgeschlossen ist.
@@ -515,10 +569,13 @@ unerwarteten Ordnerinhalten ist die Aktion gesperrt.
 Prüfen Sie, ob WinFsp verfügbar ist, der Laufwerksbuchstabe frei ist und der
 Verbindungstest gelingt. Starten Sie btClone mit normalen Benutzerrechten,
 damit die Einbindung in derselben Sitzung wie der Explorer liegt. Öffnen Sie
-bei einem blockierten Aushängen die **Einbindungsdetails**, prüfen Sie die
-Uploads und schließen Sie geöffnete Dateien. Bei fehlendem Speicherplatz
-geben Sie Platz außerhalb des betroffenen Caches frei. Bewahren Sie bei
-einer Unterbrechung den Cache für die Wiederherstellung auf.
+bei einem blockierten Aushängen die **Einbindungsdetails** und prüfen Sie, ob
+ein Upload läuft. Speichern und schließen Sie Dateien und Programme, die auf
+die Einbindung zugreifen, bevor Sie es erneut versuchen. Bei fehlendem
+Speicherplatz geben Sie Platz außerhalb des betroffenen Caches frei. Behalten
+Sie den Cache, wenn Sie noch nicht hochgeladene Änderungen wiederherstellen
+möchten. Prüfen Sie nach der Wiederherstellung die betroffenen Dateien am
+Speicherort.
 
 ### Eine Vorschau oder Übertragung schlägt fehl
 
