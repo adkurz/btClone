@@ -244,7 +244,10 @@ def test_independent_mounts_pending_stop_and_retained_removal(
         (
             Path(mounts.processes[profiles[0].profile_id].target + "\\") / "pending.txt"
         ).write_text("retained dirty payload")
-        assert not mounts.inspect(profiles[0].profile_id).writes.clear
+        deadline = time.monotonic() + 5
+        while mounts.inspect(profiles[0].profile_id).writes.queued != 1:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
         assert (
             mounts.stop(profiles[1].profile_id, writers_closed=True).state
             == MountState.STOPPED

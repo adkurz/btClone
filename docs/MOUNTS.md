@@ -166,6 +166,13 @@ locations remain blocked. **Cancel start** can interrupt the check. A cancelled
 or failed check retains the original target, cache and launch record. A verified
 normal stop clears the record.
 
+Select an unmounted profile and choose **Delete cache** from the **Mount** menu
+or the row's context menu. Confirming permanently deletes all known local cache
+files for the profile, including unuploaded changes. After successful deletion,
+choose **Mount** to start the same profile with an empty cache. If a file is
+locked, close the application using it and retry **Delete cache**. Cloud data
+is preserved.
+
 If recovery is impossible, select the inactive profile and choose **Mount >
 Resolve problem > Force remove profile**. The warning names the profile and
 explains that unuploaded changes will be lost. Confirming permanently deletes

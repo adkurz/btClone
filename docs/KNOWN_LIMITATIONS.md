@@ -149,8 +149,8 @@ artifact-specific evidence.
   after btClone finishes. Writable mounts in cache mode `off` or `minimal`
   need confirmation that files and applications are closed.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
-  during emergency profile removal. Any target still occupied in Windows must
-  be released separately. See [Mounts](MOUNTS.md).
+  and require a retry. Any mount target still occupied in Windows must be
+  released separately. See [Mounts](MOUNTS.md).
 - Automatic recovery is a saved per-profile choice with five attempts per run.
   It never adopts unknown processes. Manager restart preserves the preference
   but interrupted writes require reviewed resume. Previously orphaned payloads

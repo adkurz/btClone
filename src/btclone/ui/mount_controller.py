@@ -50,6 +50,7 @@ class MountController:
         self.stop_cancel: Event | None = None
         self.activity = MountActivity(owner.operation_activity)
         self.notifications = MountNotifications(owner)
+        actions = MountActions(self)
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -60,9 +61,10 @@ class MountController:
             "refresh": self.refresh,
             "vfs": lambda event: vfs_diagnostics.show(self, event),
             "forget": lambda event: vfs_diagnostics.forget(self, event),
+            "clear_cache": actions.clear_cache,
             "open": self.open,
             "details": self.details,
-            "resolve": MountActions(self).show,
+            "resolve": actions.show,
             "force": self.force,
             "cancel": lambda event: service.cancel.set(),
             "cancel_stop": self.cancel_unmount,
@@ -114,6 +116,11 @@ class MountController:
             ),
             "disable": bool(profile and profile.automatic_recovery),
             "resolve": bool(observation and observation.issue != Issue.NONE),
+            "clear_cache": not active
+            and not (
+                observation
+                and observation.state in {MountState.STARTING, MountState.STOPPING}
+            ),
         }
         result: dict[str, bool] = {}
         for key in self.handlers:

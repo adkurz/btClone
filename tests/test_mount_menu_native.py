@@ -22,7 +22,7 @@ from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
-PROFILE_ACTIONS = {"edit", "delete", "details"}
+PROFILE_ACTIONS = {"edit", "delete", "details", "clear_cache"}
 ACTIVE_ACTIONS = {
     "create",
     "stop",
@@ -176,7 +176,17 @@ def menu_ui(app, request, monkeypatch):
             Issue.MOUNT_RECOVERY,
             False,
             False,
-            {"create", "start", "details", "resolve"},
+            {"create", "start", "details", "resolve", "clear_cache"},
+        ),
+        (
+            MountState.BLOCKED,
+            None,
+            False,
+            False,
+            Issue.MOUNT_CACHE_REMOVAL,
+            False,
+            False,
+            {"create", "details", "resolve", "clear_cache"},
         ),
         (MountState.STOPPING, 123, True, True, Issue.NONE, True, False, set()),
         (MountState.MOUNTED, 123, True, True, Issue.NONE, True, False, set()),
@@ -190,11 +200,17 @@ def test_mount_menus_match_and_follow_runtime_availability(
     enabled.discard("resolve")
     if issue != Issue.NONE and not busy:
         enabled.add("resolve")
-    if not busy:
+    if not busy and issue != Issue.MOUNT_CACHE_REMOVAL:
         enabled.add("automatic")
     if state is not None:
         ui.view.observations[profile.profile_id] = MountObservation(
-            profile.profile_id, state, pid=pid, ready=ready, rc=rc, issue=issue
+            profile.profile_id,
+            state,
+            pid=pid,
+            ready=ready,
+            rc=rc,
+            issue=issue,
+            retained=issue in {Issue.MOUNT_RECOVERY, Issue.MOUNT_CACHE_REMOVAL},
         )
     owner.busy = busy
     ui.starting = starting
@@ -231,6 +247,7 @@ def test_pending_recovery_can_be_disabled_and_requires_review(
     actual = {identity for identity, available, _ in captured if available}
     assert (owner.frame.actions["mount_disable"] in actual) == automatic
     assert owner.frame.actions["mount_start"] in actual
+    assert owner.frame.actions["mount_clear_cache"] in actual
     assert owner.frame.actions["mount_edit"] not in actual
     assert owner.frame.actions["mount_delete"] not in actual
 

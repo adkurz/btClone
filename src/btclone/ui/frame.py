@@ -82,6 +82,7 @@ class MainFrame(wx.Frame):
             "refresh": _("Refresh root dire&ctory"),
             "vfs": _("VFS &queue and capabilities..."),
             "forget": _("Forget d&irectory metadata..."),
+            "clear_cache": _("De&lete cache..."),
             "open": _("Open in E&xplorer"),
             "details": _("Mount &details..."),
             "resolve": _("Resolve &problem..."),

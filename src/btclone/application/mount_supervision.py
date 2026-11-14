@@ -312,6 +312,9 @@ class MountSupervisor:
         result: MountObservation,
     ) -> MountObservation:
         """Only an exited mount with retained authority may spend a retry attempt."""
+        if result.issue == Issue.MOUNT_CACHE_REMOVAL:
+            self.revoke(identity)
+            return result
         if not policy.desired:
             return result
         if not policy.automatic or context is None or policy.attempts >= MAX_ATTEMPTS:

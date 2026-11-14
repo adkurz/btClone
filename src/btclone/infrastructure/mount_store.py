@@ -170,14 +170,19 @@ class MountStore:
             if updated.rowcount != 1:
                 raise OperationError(Issue.MOUNT_RECOVERY)
 
-    def complete_removal(self, identity: str) -> None:
-        """Commit removal of the profile, run and inventory after cache deletion."""
+    def complete_removal(self, identity: str, *, keep_profile: bool = False) -> None:
+        """Clear cache and launch records after deletion, optionally keeping the profile."""
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             removed = connection.execute(
                 "DELETE FROM runs WHERE id=? AND uncertain=?", (identity, _REMOVING)
             )
-            if removed.rowcount != 1:
+            if removed.rowcount != 1 and (
+                not keep_profile
+                or connection.execute(
+                    "SELECT 1 FROM runs WHERE id=?", (identity,)
+                ).fetchone()
+            ):
                 raise OperationError(Issue.MOUNT_RECOVERY)
             if connection.execute(
                 "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='cache_locations'"
@@ -187,7 +192,12 @@ class MountStore:
                     "DELETE FROM cache_locations WHERE substr(replace(path, '/', char(92)), -?)=?",
                     (len(suffix), suffix),
                 )
-            connection.execute("DELETE FROM profiles WHERE id=?", (identity,))
+            if not keep_profile:
+                connection.execute("DELETE FROM profiles WHERE id=?", (identity,))
+            elif connection.execute(
+                "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='recovery'"
+            ).fetchone():
+                connection.execute("DELETE FROM recovery WHERE id=?", (identity,))
 
     def previous(self, identity: str) -> tuple[str, str] | None:
         """Read retained launch locations without clearing uncertain intent."""

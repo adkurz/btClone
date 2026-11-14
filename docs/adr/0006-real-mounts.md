@@ -178,6 +178,12 @@ cleanup the worker removes the run, recovery policy, profile and its cache
 inventory in a single transaction. The operation uses local metadata and
 leaves the Windows target and cloud data untouched.
 
+**Delete cache** is available in both mount menus for unmounted profiles.
+It uses the same profile reservation, cache inventory and deletion checks.
+If a run is retained, it stays non-resumable from the start of deletion until
+cleanup succeeds. Success clears the run, retry state and historical cache
+inventory while preserving the profile and its saved recovery preference.
+
 Remote changes can proceed with independent mounts active. Additive changes
 leave existing definitions intact. Changes to existing definitions check the
 dependency chains captured at launch. Publication checks the

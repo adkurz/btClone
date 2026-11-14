@@ -1,4 +1,4 @@
-"""Native problem review routes to existing guarded mount/configuration workflows."""
+"""Native mount problem review and destructive actions with explicit consent."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -182,6 +182,33 @@ class MountActions:
         parent.owner.submit(
             lambda: parent.service.force_remove(identity),
             removed,
+            "mount",
+            failed=parent.operation_failed,
+        )
+
+    def clear_cache(self, event: wx.Event | None = None) -> None:
+        parent = self.parent
+        profile = parent.view.selected()
+        if profile is None or not parent.availability(profile)["clear_cache"]:
+            return
+        _ = parent._
+        if not confirmation(
+            parent.owner.frame,
+            _("Delete mount cache — risk of data loss"),
+            _(
+                'Permanently delete all local cache files for "%(profile)s"? Any changes that have not been uploaded will be lost. You can mount this profile again with an empty cache.'
+            )
+            % {"profile": profile.name},
+        ):
+            return
+
+        def deleted(_result: None) -> None:
+            parent.view.status.set_text(_("Mount cache deleted."))
+            parent.reload()
+
+        parent.owner.submit(
+            lambda: parent.service.clear_cache(profile.profile_id),
+            deleted,
             "mount",
             failed=parent.operation_failed,
         )

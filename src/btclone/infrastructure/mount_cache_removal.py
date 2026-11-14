@@ -1,4 +1,4 @@
-"""Permanently discard cache trees for an explicitly abandoned mount profile."""
+"""Permanently discard cache trees after explicit consent."""
 
 from pathlib import Path
 from uuid import UUID
@@ -39,7 +39,9 @@ def _default_locations(root: Path, identity: str) -> set[Path]:
     return caches
 
 
-def discard_profile_caches(store: MountStore, identity: str, target: str) -> None:
+def discard_profile_caches(
+    store: MountStore, identity: str, target: str, *, keep_profile: bool = False
+) -> None:
     """Delete only known private profile leaves while the profile is reserved."""
     state = store.path.parent
     default_root = state / "mount-cache"
@@ -59,12 +61,15 @@ def discard_profile_caches(store: MountStore, identity: str, target: str) -> Non
 
     # The run stays non-resumable after any interruption, including a failure
     # committing the final database deletion after the files have gone.
-    store.begin_removal(identity)
+    if not keep_profile or store.previous(identity) is not None:
+        store.begin_removal(identity)
     try:
         for path in sorted(caches, key=lambda item: (-len(item.parts), item)):
             cache = cache_leaf(str(path))
             # Check ancestors even if the leaf is gone. A replacement junction
             # or inaccessible volume does not prove that the old cache is gone.
+            with held_directory(Path(cache.anchor)):
+                pass
             if not all(
                 owned_entry(parent) is not None for parent in reversed(cache.parents)
             ):
@@ -90,4 +95,4 @@ def discard_profile_caches(store: MountStore, identity: str, target: str) -> Non
         ValueError,
     ) as exc:
         raise OperationError(Issue.MOUNT_CACHE_REMOVAL) from exc
-    store.complete_removal(identity)
+    store.complete_removal(identity, keep_profile=keep_profile)

@@ -192,6 +192,23 @@ class MountService:
         self.observations.pop(identity, None)
         self.polling.pop(identity, None)
 
+    def clear_cache(self, identity: str) -> None:
+        """Discard all known caches of an unmounted profile and reset its run."""
+        if identity in self.processes:
+            raise OperationError(Issue.MOUNT_BUSY)
+        with reserve_profile(identity):
+            profile = self.profile(identity)
+            previous = self.store.previous(identity)
+            self.supervisor.revoke(identity)
+            discard_profile_caches(
+                self.store,
+                identity,
+                previous[0] if previous else profile.target,
+                keep_profile=True,
+            )
+        self.observations.pop(identity, None)
+        self.polling.pop(identity, None)
+
     def _update(
         self,
         identity: str,
@@ -314,38 +331,41 @@ class MountService:
     def _start(
         self, identity: str, *, reset_cancel: bool, recover: bool
     ) -> MountObservation:
-        prepared = self._prepare_start(
-            identity, reset_cancel=reset_cancel, recover=recover
-        )
-        profile, binding, previous = (
-            prepared.profile,
-            prepared.binding,
-            prepared.previous,
-        )
-        root = (
-            Path(profile.cache_root)
-            if profile.cache_root
-            else self.store.path.parent / "mount-cache"
-        )
-        prepare_private_directory(root)
-        config_root = root / profile.config_id
-        prepare_private_directory(config_root)
-        cache = config_root / identity
-        target_profile = profile
-        if previous is not None:
-            # Never redirect retained uploads to a new cache or another target.
-            # An automatic drive resumes its original letter, without fallback.
-            if str(cache) != previous[1] or not cache.is_dir() or previous[0] == "auto":
-                raise OperationError(Issue.MOUNT_RECOVERY)
-            if profile.target != "auto" and profile.target != previous[0]:
-                raise OperationError(Issue.MOUNT_RECOVERY)
-            target_profile = replace(profile, target=previous[0])
-        prepare_private_directory(cache)
-        runtime = self.store.path.parent / "mount-runtime"
-        prepare_private_directory(runtime)
         reservation = ExitStack()
         try:
+            # Keep recovery validation and cache preparation serialized with deletion.
             reservation.enter_context(reserve_profile(identity))
+            prepared = self._prepare_start(
+                identity, reset_cancel=reset_cancel, recover=recover
+            )
+            profile, binding, previous = (
+                prepared.profile,
+                prepared.binding,
+                prepared.previous,
+            )
+            root = (
+                Path(profile.cache_root)
+                if profile.cache_root
+                else self.store.path.parent / "mount-cache"
+            )
+            config_root = root / profile.config_id
+            cache = config_root / identity
+            runtime = self.store.path.parent / "mount-runtime"
+            prepare_private_directory(root)
+            prepare_private_directory(config_root)
+            target_profile = profile
+            if previous is not None:
+                # Resume uses the original cache and target, including automatic letters.
+                if (
+                    str(cache) != previous[1]
+                    or not cache.is_dir()
+                    or previous[0] == "auto"
+                    or profile.target not in ("auto", previous[0])
+                ):
+                    raise OperationError(Issue.MOUNT_RECOVERY)
+                target_profile = replace(profile, target=previous[0])
+            prepare_private_directory(cache)
+            prepare_private_directory(runtime)
             reservation.enter_context(reserve_cache(cache))
             target = reservation.enter_context(reserve(target_profile))
             if (
@@ -378,7 +398,7 @@ class MountService:
             self.supervisor.launched(identity)
             return self._await_start(identity, process)
         except Exception:
-            if identity in self.processes:
+            if self.reservations.get(identity) is reservation:
                 if not self.processes[identity].alive():
                     self._finish(
                         identity,

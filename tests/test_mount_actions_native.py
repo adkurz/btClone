@@ -374,6 +374,38 @@ def test_force_remove_requires_explicit_consent_for_retained_profile(
         ui.service.force_remove.assert_called_once_with(profile.profile_id)
 
 
+@pytest.mark.parametrize("accepted", [False, True])
+def test_delete_cache_requires_consent_for_an_unmounted_profile(
+    problem_ui, monkeypatch, accepted
+):
+    _, ui, owner, profile, observation = problem_ui
+    ui.service.clear_cache = MagicMock()
+    owner.submit = lambda work, complete, code, **kwargs: complete(work())
+    ui.reload = MagicMock()
+
+    def confirm(dialog):
+        assert profile.name in dialog.GetMessage()
+        assert "will be lost" in dialog.GetMessage()
+        assert dialog.GetMessageDialogStyle() & wx.NO_DEFAULT
+        ui.service.clear_cache.assert_not_called()
+        return wx.ID_YES if accepted else wx.ID_NO
+
+    show = MagicMock(side_effect=confirm)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: show(dialog))
+    event = wx.CommandEvent(
+        wx.EVT_MENU.typeId, owner.frame.actions["mount_clear_cache"]
+    )
+    owner.frame.ProcessEvent(event)
+    show.assert_not_called()
+    ui.render(((profile,), (replace(observation, pid=None, ready=False, rc=False),)))
+    owner.frame.ProcessEvent(event)
+    show.assert_called_once()
+    assert ui.service.clear_cache.call_count == accepted
+    assert ui.reload.call_count == accepted
+    if accepted:
+        ui.service.clear_cache.assert_called_once_with(profile.profile_id)
+
+
 def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):
     app, ui, owner, profile, observation = problem_ui
     assert (

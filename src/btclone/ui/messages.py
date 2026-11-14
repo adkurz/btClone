@@ -77,7 +77,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The previous mount has a retained cache that may contain unuploaded writes. Select Mount to review the current configuration and resume. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
         ),
         Issue.MOUNT_CACHE_REMOVAL: _(
-            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Then choose Mount > Resolve problem > Force remove profile to retry."
+            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Choose Delete cache in the Mount menu to retry."
         ),
         Issue.MOUNT_IDENTITY: _(
             "A retained mount still needs its original rclone cache. Complete recovery before renaming its remote. If cache locations are missing, changed or unreadable, review mount details and restore the retained cache before retrying. Cache files and the launch record are preserved."

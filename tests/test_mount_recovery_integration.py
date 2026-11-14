@@ -97,6 +97,49 @@ def idle(service, identity):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_delete_cache_allows_fresh_mount_after_queued_writes(
+    configs, monkeypatch, mode, source
+):
+    config, service, profile, backend = fixture(
+        configs, monkeypatch, mode, source, delay=60
+    )
+    identity = profile.profile_id
+    (backend / "existing.txt").write_bytes(b"keep")
+    try:
+        assert service.start(identity).ready
+        service.supervisor.enable(identity)
+        process = service.processes[identity]
+        (Path(process.target + "\\") / "queued.txt").write_bytes(b"unsent")
+        deadline = time.monotonic() + 5
+        while service.inspect(identity).writes.queued != 1:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
+        assert process.cache.exists()
+
+        service.clear_cache(identity)
+
+        assert not process.cache.exists()
+        assert service.profile(identity).automatic_recovery
+        assert service.store.previous(identity) is None
+        service = MountService(config)
+        assert service.supervisor.inspect(identity).state == MountState.STOPPED
+        assert service.start(identity).ready
+        mounted = Path(service.processes[identity].target + "\\")
+        assert (mounted / "existing.txt").read_bytes() == b"keep"
+        assert not (mounted / "queued.txt").exists()
+        assert not (backend / "queued.txt").exists()
+        assert idle(service, identity).writes.queued == 0
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_graceful_unmount_retains_queued_upload_for_reviewed_resume(
     configs, monkeypatch, mode
 ):

@@ -504,7 +504,8 @@ def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_conf
     assert service.profile(identity) == item
 
 
-def test_force_remove_deletes_historical_profile_caches_only(unit_configs):
+@pytest.mark.parametrize("keep_profile", [False, True])
+def test_discard_deletes_historical_profile_caches_only(unit_configs, keep_profile):
     service, item, process = mount_service(unit_configs)
     identity = item.profile_id
     historical_config = str(uuid4())
@@ -535,7 +536,13 @@ def test_force_remove_deletes_historical_profile_caches_only(unit_configs):
         connection.execute("INSERT INTO cache_locations VALUES (?)", (str(old_custom),))
     service.stop(identity, force=True)
 
-    service.force_remove(identity)
+    if keep_profile:
+        service.clear_cache(identity)
+        assert service.profile(identity) == item
+        assert not service.inspect(identity).retained
+        assert service.supervisor.inspect(identity).state == MountState.STOPPED
+    else:
+        service.force_remove(identity)
 
     assert all(not cache.exists() for cache in (process.cache, old_default, old_custom))
     assert sibling.read_bytes() == b"unrelated"
@@ -546,18 +553,20 @@ def test_force_remove_deletes_historical_profile_caches_only(unit_configs):
         ]
 
 
-def test_force_remove_can_retry_locked_cache_without_resuming(unit_configs):
+@pytest.mark.parametrize("keep_profile", [False, True])
+def test_discard_can_retry_locked_cache_without_resuming(unit_configs, keep_profile):
     service, item, process = mount_service(unit_configs)
     identity = item.profile_id
     payload = process.cache / "pending.txt"
     payload.write_bytes(b"unuploaded")
+    discard = service.clear_cache if keep_profile else service.force_remove
     service.stop(identity, force=True)
     handle = win32file.CreateFile(
         str(payload), win32con.GENERIC_READ, 0, None, win32con.OPEN_EXISTING, 0, None
     )
     try:
         with pytest.raises(OperationError, match="mount_cache_removal"):
-            service.force_remove(identity)
+            discard(identity)
         assert service.profile(identity) == item
         assert MountStore(service.store.path.parent).retained(identity) == (
             "Z:",
@@ -571,8 +580,40 @@ def test_force_remove_can_retry_locked_cache_without_resuming(unit_configs):
         handle.Close()
 
     assert payload.read_bytes() == b"unuploaded"
-    service.force_remove(identity)
-    assert not process.cache.exists() and not service.profiles()
+    discard(identity)
+    assert not process.cache.exists()
+    assert service.profiles() == ((item,) if keep_profile else ())
+    assert service.store.previous(identity) is None
+
+
+def test_clear_cache_requires_an_unmounted_profile(unit_configs):
+    service, active, process = mount_service(unit_configs)
+    payload = process.cache / "cached.txt"
+    payload.write_bytes(b"local cache")
+    with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
+        service.clear_cache(active.profile_id)
+    process.dispose.assert_not_called()
+    assert payload.read_bytes() == b"local cache"
+
+    item = profile(config_id=active.config_id)
+    identity = item.profile_id
+    service.store.save(item)
+    cache = process.cache.parent / identity
+    prepare_private_directory(cache)
+    cached_file = cache / "cached.txt"
+    cached_file.write_bytes(b"stopped profile")
+    with (
+        reserve_profile(identity),
+        pytest.raises(OperationError, match=Issue.MOUNT_BUSY),
+    ):
+        service.clear_cache(identity)
+    assert cached_file.read_bytes() == b"stopped profile"
+    service.clear_cache(identity)
+    service.clear_cache(identity)  # An already empty cache can still be cleared.
+    assert not cache.exists()
+    assert payload.read_bytes() == b"local cache"
+    assert service.profile(identity) == item
+    assert service.store.previous(identity) is None
 
 
 def test_force_remove_refuses_cache_hardlinks_and_foreign_paths(unit_configs):

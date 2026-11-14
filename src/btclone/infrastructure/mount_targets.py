@@ -162,7 +162,7 @@ def reserve(profile: MountProfile) -> Generator[str]:
 
 @contextmanager
 def reserve_profile(identity: str) -> Generator[None]:
-    """Serialize launch and emergency removal across the user's Windows sessions."""
+    """Serialize launch and cache deletion across the user's Windows sessions."""
     attributes = win32security.SECURITY_ATTRIBUTES()
     attributes.SECURITY_DESCRIPTOR = private_descriptor()
     handle = win32event.CreateSemaphore(
