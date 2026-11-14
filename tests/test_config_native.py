@@ -17,7 +17,7 @@ from btclone.domain.configuration import (
     ConfigState,
     ConfigView,
 )
-from btclone.domain.models import Language, State
+from btclone.domain.models import Assessment, Issue, Language, OperationError, State
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -249,7 +249,19 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("setup", ["fresh", "saved_rclone", "ready", "missing"])
+@pytest.mark.parametrize(
+    "setup",
+    [
+        "fresh",
+        "saved_rclone",
+        "ready",
+        "empty",
+        "missing",
+        "reload_error",
+        "rclone_missing",
+        "discovery_error",
+    ],
+)
 def test_startup_opens_configuration_only_without_an_active_binding(
     app, configs, monkeypatch, setup
 ):
@@ -267,23 +279,65 @@ def test_startup_opens_configuration_only_without_an_active_binding(
     )
     if setup != "fresh":
         preferences.select(executable)
-    if setup in {"ready", "missing"}:
+    if setup in {"ready", "empty", "missing", "reload_error"}:
         source = root / "startup.conf"
-        write_private(source, b"[local]\ntype = local\n")
+        write_private(source, b"" if setup == "empty" else b"[local]\ntype = local\n")
         service.accept(service.inspect(source, ConfigSourceMode.EXPLICIT_PATH).binding)
         if setup == "missing":
             source.unlink()
     original = service.repository.active()
+
+    def fail(**kwargs):
+        raise OperationError(Issue.UNEXPECTED)
+
+    if setup == "reload_error":
+        monkeypatch.setattr(service, "reload", fail)
+    if setup == "discovery_error":
+        monkeypatch.setattr(preferences, "discover", fail)
+    if setup == "rclone_missing":
+        monkeypatch.setattr(
+            WindowsDependencies,
+            "rclone",
+            lambda self, path: Assessment(State.MISSING, path=path),
+        )
 
     logger = activity_logger(root / "state")
     language = Language.ENGLISH
     frame = MainFrame(Translation(language), language)
     owner = Controller(frame, preferences, logger, service.cancel, (), service)
     config = owner.configuration
-    frame.Show()
+    errors = []
+    owner.error = errors.append
+    table = frame.remotes.table
+    focused_rows = []
+
+    def record_row_focus(event):
+        focused_rows.append(table.GetItemText(event.GetIndex()))
+        event.Skip()
+
+    def assert_status_row(message):
+        assert table.GetItemCount() == 1
+        assert table.GetItemText(0) == message
+        assert table.GetFirstSelected() == table.GetFocusedItem() == 0
+        assert frame.remotes.selected() is None
+        assert not frame.remotes.buttons["details"].IsEnabled()
+
     try:
+        assert not frame.IsShown()
+        assert_status_row("Loading remotes ...")
+        frame.Show()
+        app.Yield()
+        assert wx.Window.FindFocus() == table, focus_state(table)
+        assert_status_row("Loading remotes ...")
+        table.Bind(wx.EVT_LIST_ITEM_FOCUSED, record_row_focus)
         owner.start()
         pump(app, lambda: not owner.busy)
+        if setup in {"rclone_missing", "discovery_error"}:
+            assert not config.view.IsShown()
+            assert owner.view.IsShown() == (setup == "rclone_missing")
+            assert errors == ([Issue.UNEXPECTED] if setup == "discovery_error" else [])
+            assert_status_row("Could not load remotes.")
+            return
         if setup == "fresh":
             assert owner.view.IsShown() and not config.view.IsShown()
             assert preferences.settings.selected is None
@@ -304,6 +358,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
         assert service.repository.active() == original
         assert config.view.IsShown() is (original is None)
         if original is None:
+            assert_status_row("No active configuration")
             assert wx.Window.FindFocus() == config.view.buttons["source"]
             assert config.view.buttons["source"].IsEnabled()
             config.view.Close()
@@ -312,8 +367,30 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             pump(app, lambda: not owner.busy)
             assert owner.view.IsShown() and not config.view.IsShown()
         else:
-            expected = ConfigState.READY if setup == "ready" else ConfigState.MISSING
+            expected = {
+                "ready": ConfigState.READY,
+                "empty": ConfigState.READY,
+                "missing": ConfigState.MISSING,
+                "reload_error": ConfigState.MISSING,
+            }[setup]
             assert config.current.state == expected
+            assert wx.Window.FindFocus() == table, focus_state(table)
+            if setup == "ready":
+                assert table.GetItemCount() == 1
+                assert table.GetItemText(0) == "local"
+                assert table.GetFocusedItem() == table.GetFirstSelected() == 0
+                assert frame.remotes.selected().name == "local"
+                assert focused_rows[-1] == "local"
+            elif setup == "empty":
+                assert table.GetItemCount() == 0
+            else:
+                assert_status_row("Could not load remotes.")
+                assert focused_rows[-1] == "Could not load remotes."
+                focused_rows.clear()
+                frame.remotes.show_load_error()
+                app.Yield()
+                assert not focused_rows
+        assert errors == ([Issue.UNEXPECTED] if setup == "reload_error" else [])
     finally:
         frame.Close()
         app.Yield()

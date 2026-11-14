@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 16:59+0100\n"
+"POT-Creation-Date: 2026-11-14 19:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:227 ui/controller.py:836 ui/transfer_form.py:385
+#: main.py:227 ui/controller.py:839 ui/transfer_form.py:385
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:232 ui/config_location.py:90 ui/controller.py:839
+#: main.py:232 ui/config_location.py:90 ui/controller.py:842
 #: ui/mount_form.py:395 ui/mount_form.py:411 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -322,37 +322,37 @@ msgid ""
 "password."
 msgstr ""
 
-#: ui/config_controller.py:127 ui/config_controller.py:214
+#: ui/config_controller.py:134 ui/config_controller.py:221
 msgid "Approved location inputs (unset variables are absent):"
 msgstr ""
 
-#: ui/config_controller.py:135 ui/config_controller.py:261
+#: ui/config_controller.py:142 ui/config_controller.py:268
 msgid ""
 "The selected rclone has no verified protection-change commands. Only "
 "unchanged protection is available; select a compatible executable for "
 "conversion."
 msgstr ""
 
-#: ui/config_controller.py:170 ui/config_controller.py:306
+#: ui/config_controller.py:177 ui/config_controller.py:313
 msgid "Create configuration"
 msgstr ""
 
-#: ui/config_controller.py:172
+#: ui/config_controller.py:179
 #, python-format
 msgid ""
 "No file exists at %(path)s. Create a new configuration there? A "
 "previously missing active file must be recovered instead."
 msgstr ""
 
-#: ui/config_controller.py:186
+#: ui/config_controller.py:193
 msgid "Configuration files (*.conf)|*.conf|All files (*.*)|*.*"
 msgstr ""
 
-#: ui/config_controller.py:195
+#: ui/config_controller.py:202
 msgid "Choose existing configuration"
 msgstr ""
 
-#: ui/config_controller.py:205
+#: ui/config_controller.py:212
 #, python-format
 msgid ""
 "Use %(source)s at %(path)s in place? Opening preserves its bytes and "
@@ -361,90 +361,90 @@ msgid ""
 " retains earlier identities, backups and passwords."
 msgstr ""
 
-#: ui/config_controller.py:220
+#: ui/config_controller.py:227
 msgid ""
 "This unencrypted file can expose backend passwords, tokens and crypt "
 "keys. Accept this protection mode explicitly; no unlock credential will "
 "be created."
 msgstr ""
 
-#: ui/config_controller.py:224
+#: ui/config_controller.py:231
 msgid ""
 "Its existing password is preserved. Register it in Windows Credential "
 "Manager only with your consent; keep a recovery password separately."
 msgstr ""
 
-#: ui/config_controller.py:226
+#: ui/config_controller.py:233
 msgid "Use this configuration"
 msgstr ""
 
-#: ui/config_controller.py:259 ui/config_controller.py:269
+#: ui/config_controller.py:266 ui/config_controller.py:276
 msgid "Configuration protection"
 msgstr ""
 
-#: ui/config_controller.py:267
+#: ui/config_controller.py:274
 msgid ""
 "Choose the destination protection. Existing imports and exports keep "
 "their mode by default."
 msgstr ""
 
-#: ui/config_controller.py:271
+#: ui/config_controller.py:278
 msgid "Encrypted (recommended)"
 msgstr ""
 
-#: ui/config_controller.py:273 ui/config_dialog.py:28
+#: ui/config_controller.py:280 ui/config_dialog.py:28
 msgid "Unencrypted"
 msgstr ""
 
-#: ui/config_controller.py:304
+#: ui/config_controller.py:311
 msgid "Choose where to create a new file. Existing files are never overwritten."
 msgstr ""
 
-#: ui/config_controller.py:307 ui/config_dialog.py:22
+#: ui/config_controller.py:314 ui/config_dialog.py:22
 msgid "Private configuration"
 msgstr ""
 
-#: ui/config_controller.py:307 ui/config_dialog.py:21
+#: ui/config_controller.py:314 ui/config_dialog.py:21
 msgid "Selected file"
 msgstr ""
 
-#: ui/config_controller.py:315
+#: ui/config_controller.py:322
 msgid "Create configuration file"
 msgstr ""
 
-#: ui/config_controller.py:345
+#: ui/config_controller.py:352
 msgid "Unencrypted sensitive file"
 msgstr ""
 
-#: ui/config_controller.py:347
+#: ui/config_controller.py:354
 msgid ""
 "The destination will contain backend secrets without configuration "
 "encryption. Restrictive permissions limit access but do not encrypt it. "
 "Earlier plaintext copies and backups remain sensitive. Continue?"
 msgstr ""
 
-#: ui/config_controller.py:352 ui/config_controller.py:367
+#: ui/config_controller.py:359 ui/config_controller.py:374
 msgid "Import a private copy"
 msgstr ""
 
-#: ui/config_controller.py:369
+#: ui/config_controller.py:376
 #, python-format
 msgid ""
 "Copy %(path)s into an independent private configuration? The original "
 "remains unchanged; relative references keep the source working directory."
 msgstr ""
 
-#: ui/config_controller.py:418
+#: ui/config_controller.py:425
 #, python-format
 msgid "Replace the entire contents of %(path)s with the selected configuration?"
 msgstr ""
 
-#: ui/config_controller.py:421
+#: ui/config_controller.py:428
 #, python-format
 msgid "Change %(path)s?"
 msgstr ""
 
-#: ui/config_controller.py:426
+#: ui/config_controller.py:433
 msgid ""
 "Stop all independent editors and rclone token writers until completion. "
 "The manager will preserve the current file if available and reject "
@@ -452,7 +452,7 @@ msgid ""
 "recovery passwords. Confirm a quiet write window."
 msgstr ""
 
-#: ui/config_controller.py:430
+#: ui/config_controller.py:437
 msgid ""
 "Enabling encryption does not encrypt earlier plaintext copies or backups."
 " Deletion cannot guarantee secure erasure."
@@ -521,7 +521,7 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
-#: ui/config_dialog.py:99 ui/config_dialog.py:195
+#: ui/config_dialog.py:99 ui/config_dialog.py:195 ui/remote_controller.py:121
 msgid "No active configuration"
 msgstr ""
 
@@ -943,7 +943,7 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:838 ui/mount_form.py:393
+#: ui/config_work.py:264 ui/controller.py:841 ui/mount_form.py:393
 #: ui/mount_form.py:409 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1009,34 +1009,34 @@ msgstr ""
 msgid "No completed transaction reference"
 msgstr ""
 
-#: ui/controller.py:234 ui/desktop.py:205
+#: ui/controller.py:235 ui/desktop.py:205
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:461 ui/controller.py:491 ui/frame.py:166
+#: ui/controller.py:462 ui/controller.py:492 ui/frame.py:166
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:540
+#: ui/controller.py:541
 msgid "Searching for rclone installations..."
 msgstr ""
 
-#: ui/controller.py:564
+#: ui/controller.py:567
 msgid "Could not check for rclone installations."
 msgstr ""
 
-#: ui/controller.py:584
+#: ui/controller.py:587
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
 msgstr ""
 
-#: ui/controller.py:594
+#: ui/controller.py:597
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
-#: ui/controller.py:627 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/controller.py:630 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:489 ui/mounts_panel.py:60
 #: ui/mounts_panel.py:96 ui/mounts_panel.py:99 ui/mounts_panel.py:129
 #: ui/mounts_panel.py:164 ui/preview_text.py:48 ui/transfer_preview.py:34
@@ -1046,51 +1046,51 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: ui/controller.py:629
+#: ui/controller.py:632
 #, python-format
 msgid "%(version)s (saved)"
 msgstr ""
 
-#: ui/controller.py:644
+#: ui/controller.py:647
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr ""
 
-#: ui/controller.py:656
+#: ui/controller.py:659
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/controller.py:665
+#: ui/controller.py:668
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:705
+#: ui/controller.py:708
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:728
+#: ui/controller.py:731
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:729
+#: ui/controller.py:732
 msgid "Use selection"
 msgstr ""
 
-#: ui/controller.py:743
+#: ui/controller.py:746
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:744
+#: ui/controller.py:747
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:859
+#: ui/controller.py:862
 msgid "Help"
 msgstr ""
 
-#: ui/controller.py:861
+#: ui/controller.py:864
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1100,7 +1100,7 @@ msgid ""
 " recent results and errors."
 msgstr ""
 
-#: ui/controller.py:864
+#: ui/controller.py:867
 msgid ""
 "F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
@@ -1110,11 +1110,11 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:866 ui/preferences_dialog.py:49
+#: ui/controller.py:869 ui/preferences_dialog.py:49
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/controller.py:893
+#: ui/controller.py:896
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1180,7 +1180,7 @@ msgstr ""
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40 ui/frame.py:107 ui/remotes_panel.py:45
+#: ui/dependencies_dialog.py:40 ui/frame.py:107 ui/remotes_panel.py:48
 msgid "&Details..."
 msgstr ""
 
@@ -1253,7 +1253,7 @@ msgstr ""
 msgid "Activity (Ctrl+L)"
 msgstr ""
 
-#: ui/frame.py:40 ui/remote_controller.py:248
+#: ui/frame.py:40 ui/remote_controller.py:261
 msgid "Remotes"
 msgstr ""
 
@@ -3044,7 +3044,7 @@ msgid "Mount &profiles"
 msgstr ""
 
 #: ui/mounts_panel.py:210 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:224 ui/remotes_panel.py:33
+#: ui/remote_form.py:224 ui/remotes_panel.py:34
 msgid "Name"
 msgstr ""
 
@@ -3507,7 +3507,7 @@ msgid ""
 "and encryption keys are preserved. Continue?"
 msgstr ""
 
-#: ui/remote_controller.py:121
+#: ui/remote_controller.py:128
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -3515,49 +3515,49 @@ msgid ""
 "Configuration protection: %(protection)s"
 msgstr ""
 
-#: ui/remote_controller.py:129
+#: ui/remote_controller.py:136
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
 msgstr ""
 
-#: ui/remote_controller.py:169
+#: ui/remote_controller.py:182
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
 msgstr ""
 
-#: ui/remote_controller.py:171
+#: ui/remote_controller.py:184
 msgid "Read-only remote test"
 msgstr ""
 
-#: ui/remote_controller.py:181
+#: ui/remote_controller.py:194
 msgid "FTP transport"
 msgstr ""
 
-#: ui/remote_controller.py:183
+#: ui/remote_controller.py:196
 msgid ""
 "FTP can transmit backend credentials without encryption unless its TLS "
 "options are configured. Continue with this remote's explicitly chosen "
 "transport?"
 msgstr ""
 
-#: ui/remote_controller.py:199
+#: ui/remote_controller.py:212
 msgid "Remote test result"
 msgstr ""
 
-#: ui/remote_controller.py:200
+#: ui/remote_controller.py:213
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:207
+#: ui/remote_controller.py:220
 msgid "Review SSH host key..."
 msgstr ""
 
-#: ui/remote_controller.py:250
+#: ui/remote_controller.py:263
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -4030,39 +4030,47 @@ msgstr ""
 msgid "Remote details"
 msgstr ""
 
-#: ui/remotes_panel.py:19
+#: ui/remotes_panel.py:20
 msgid "Configuration has not been checked yet."
 msgstr ""
 
-#: ui/remotes_panel.py:25
+#: ui/remotes_panel.py:26
 msgid "Remotes in the active &configuration"
 msgstr ""
 
-#: ui/remotes_panel.py:34
+#: ui/remotes_panel.py:35
 msgid "Backend"
 msgstr ""
 
-#: ui/remotes_panel.py:35
+#: ui/remotes_panel.py:36
 msgid "Validation"
 msgstr ""
 
-#: ui/remotes_panel.py:36
+#: ui/remotes_panel.py:37
 msgid "Content encryption"
 msgstr ""
 
-#: ui/remotes_panel.py:44
+#: ui/remotes_panel.py:42
+msgid "Loading remotes ..."
+msgstr ""
+
+#: ui/remotes_panel.py:47
 msgid "&Add remote..."
 msgstr ""
 
-#: ui/remotes_panel.py:75
+#: ui/remotes_panel.py:86
+msgid "Could not load remotes."
+msgstr ""
+
+#: ui/remotes_panel.py:106
 msgid "Not tested for this configuration revision"
 msgstr ""
 
-#: ui/remotes_panel.py:80
+#: ui/remotes_panel.py:111
 msgid "Crypt (see settings)"
 msgstr ""
 
-#: ui/remotes_panel.py:82
+#: ui/remotes_panel.py:113
 msgid "None / upstream unknown"
 msgstr ""
 

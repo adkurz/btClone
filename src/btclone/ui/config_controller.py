@@ -81,7 +81,14 @@ class ConfigurationController:
                 lambda: self.service.reload(startup=True),
                 self._dependency_reloaded,
                 "configuration",
+                failed=lambda issue: self._initial_load_failed(),
             )
+        else:
+            self._initial_load_failed()
+
+    def _initial_load_failed(self) -> None:
+        if self.owner.remotes and not self.owner.remotes.ready:
+            self.owner.frame.remotes.show_load_error()
 
     def _dependency_reloaded(self, view: ConfigView) -> None:
         self.render(view)

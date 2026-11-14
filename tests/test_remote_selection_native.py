@@ -27,7 +27,7 @@ pytestmark = pytest.mark.native
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("transition", ["recover", "switch", "removed", "unknown"])
-def test_same_source_selection_recovery_never_retargets_or_steals_focus(
+def test_remote_selection_recovery_restores_only_a_matching_identity(
     workspace, language, transition
 ):
     app = wx.App(False)
@@ -52,10 +52,12 @@ def test_same_source_selection_recovery_never_retargets_or_steals_focus(
         ),
     )
     remote = Remote(binding.config_id, str(uuid4()), "0" * 64, "fixture", "local")
+    first = replace(remote, remote_id=str(uuid4()), name="first")
     controller.configuration_changed(
-        ConfigView(binding, ConfigState.READY, remote_rows=(remote,))
+        ConfigView(binding, ConfigState.READY, remote_rows=(first, remote))
     )
-    frame.remotes.table.Select(0)
+    frame.remotes.table.Select(1)
+    frame.remotes.table.Focus(1)
     frame.Show()
     app.Yield()
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
@@ -77,15 +79,20 @@ def test_same_source_selection_recovery_never_retargets_or_steals_focus(
         if transition == "switch":
             binding = replace(binding, config_id=str(uuid4()))
             remote = replace(remote, config_id=binding.config_id)
+            first = replace(first, config_id=binding.config_id)
         elif transition == "removed":
             remote = replace(remote, remote_id=str(uuid4()))
         refreshed = replace(remote, revision="1" * 64)
+        first = replace(first, revision=refreshed.revision)
         controller.configuration_changed(
-            ConfigView(binding, ConfigState.READY, remote_rows=(refreshed,))
+            ConfigView(binding, ConfigState.READY, remote_rows=(first, refreshed))
         )
         app.Yield()
         assert frame.remotes.selected() == (
             refreshed if transition == "recover" else None
+        )
+        assert frame.remotes.table.GetFocusedItem() == (
+            1 if transition == "recover" else 0
         )
         assert controller.unavailable_selection is None
         assert wx.Window.FindFocus() == frame.mounts.table

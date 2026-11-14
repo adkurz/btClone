@@ -119,6 +119,12 @@ No configuration, credential, remote or mount-cache policy changes are involved.
 ## Remotes list and actions
 
 The native list shows name, backend, validation and content encryption.
+At startup it contains a focused loading row before the main window appears.
+The initial read replaces it with the remote rows, a message that no
+configuration is active, or a load error. Status rows have no remote actions.
+A changed message receives row focus. When the list fills, focus goes to the
+first remote or returns to the previous selection after same-source recovery.
+These updates leave keyboard focus on its current control.
 The Remotes tab provides Add and Details buttons. Reload is available through
 the Remote menu, the native context menu and F5 or Ctrl+R. Right-click,
 Shift+F10 and the Menu key open the same context menu. Reload entry points

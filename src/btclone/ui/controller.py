@@ -146,6 +146,7 @@ class Controller:
             else None
         )
         if not self.remotes:
+            frame.remotes.show_load_error()
             for key in frame.remote_captions:
                 frame.GetMenuBar().Enable(frame.actions[key], False)
         self.mounts = MountController(self, mounts) if mounts else None
@@ -560,6 +561,8 @@ class Controller:
 
         def failed(issue: Issue) -> None:
             self.discovering = False
+            if self.startup_discovery and self.remotes:
+                self.frame.remotes.show_load_error()
             self.view.search_status.set_text(
                 self._("Could not check for rclone installations.")
             )

@@ -113,7 +113,14 @@ class RemoteController:
                 # Hide stale rows while retaining only their nonsecret identity.
                 # A fresh same-source read may restore it without stealing focus.
                 self.unavailable_selection = (identity, previous.remote_id)
-            self.view.render(())
+            if self.ready:
+                self.view.render(())
+            elif view.is_preview or (
+                binding is None and view.state == ConfigState.MISSING
+            ):
+                self.view.show_message(self._("No active configuration"))
+            else:
+                self.view.show_load_error()
         self.config_id = identity
         message = configuration_status(view, self._)
         if binding:
@@ -137,6 +144,7 @@ class RemoteController:
             self.owner.mounts.render_current()
 
     def listed(self, remotes: tuple[Remote, ...]) -> None:
+        was_empty = not self.view.rows
         self.view.render(remotes)
         if self.unavailable_selection is not None:
             config_id, remote_id = self.unavailable_selection
@@ -147,6 +155,11 @@ class RemoteController:
                         self.view.table.Select(index)
                         self.view.table.Focus(index)
                         break
+        if was_empty and remotes and self.view.selected() is None:
+            table = self.view.table
+            if wx.Window.FindFocus() == table:
+                table.Select(0)
+            table.Focus(0)
         self.enable()
         if self.owner.mounts:
             self.owner.mounts.render_current()

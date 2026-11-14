@@ -15,6 +15,7 @@ class RemotesPanel(wx.Panel):
         _ = translation.gettext
         self.rows: tuple[Remote, ...] = ()
         self.tests: dict[str, ConnectionResult] = {}
+        self._name_width: int | None = None
         layout = wx.BoxSizer(wx.VERTICAL)
         self.status = Summary(self, _("Configuration has not been checked yet."))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 12)
@@ -37,6 +38,8 @@ class RemotesPanel(wx.Panel):
             )
         ):
             self.table.InsertColumn(i, label, width=width)
+        # Populate and focus the native item before the frame can show the list.
+        self.show_message(_("Loading remotes ..."))
         layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 12)
         self.buttons: dict[str, wx.Button] = {}
         actions = wx.BoxSizer(wx.HORIZONTAL)
@@ -57,11 +60,39 @@ class RemotesPanel(wx.Panel):
         identity = self.table.GetItemData(row)
         return self.rows[identity] if 0 <= identity < len(self.rows) else None
 
+    def show_message(self, message: str) -> None:
+        """Put a keyboard-readable status in the list without a remote identity."""
+        if (
+            not self.rows
+            and self.table.GetItemCount()
+            and self.table.GetItemText(0) == message
+        ):
+            return
+        self.rows = ()
+        self.table.DeleteAllItems()
+        index = self.table.InsertItem(0, message)
+        if self._name_width is None:
+            self._name_width = self.table.GetColumnWidth(0)
+        text_width = self.table.GetTextExtent(message).width
+        self.table.SetColumnWidth(
+            0, max(self._name_width, text_width + self.FromDIP(24))
+        )
+        # A new native item can receive a focus event even when the old text
+        # occupied the same row and already had focus.
+        self.table.Select(index)
+        self.table.Focus(index)
+
+    def show_load_error(self) -> None:
+        self.show_message(self.translation.gettext("Could not load remotes."))
+
     def render(self, rows: tuple[Remote, ...]) -> None:
         _ = self.translation.gettext
         previous = self.selected()
         self.rows = rows
         self.table.DeleteAllItems()
+        if self._name_width is not None:
+            self.table.SetColumnWidth(0, self._name_width)
+            self._name_width = None
         for i, remote in enumerate(rows):
             self.table.InsertItem(i, remote.name)
             self.table.SetItemData(i, i)
