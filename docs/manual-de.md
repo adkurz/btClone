@@ -218,9 +218,9 @@ Offline-Zugriff benötigen Sie eine lokale Kopie der Dateien.
    Stoppanforderung sendet.
 3. Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
    Einbindung aushängen und den Cache samt Wiederherstellungseintrag behalten.
-   Die **Einbindungsdetails** zeigen den zuletzt ermittelten Upload-Status
-   einschließlich früherer Fehler. Liegt nur ein früherer Upload-Fehler vor,
-   können Sie die Einbindung aushängen.
+   Die **Einbindungsdetails** zeigen den zuletzt ermittelten Upload-Status.
+   Frühere Fehler, etwa beim Löschen einer Datei während ihres Uploads, stehen
+   unter **Fehlgeschlagen** und erfordern keine Benutzeraktion.
 
 Zum Fortsetzen wählen Sie das Profil und **Einhängen**. Der ursprüngliche
 Einbindungspunkt muss frei sein, auch bei automatisch vergebenen

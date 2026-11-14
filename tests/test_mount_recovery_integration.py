@@ -58,7 +58,11 @@ def test_delete_during_upload_keeps_mount_healthy(configs, monkeypatch, mode):
         result = service.supervisor.inspect(identity)
         assert result.state == MountState.MOUNTED and result.issue == Issue.NONE
         assert result.automatic and result.writes.clear
-        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+        assert result.attention_issue == Issue.NONE
+        assert result.writes.failed == process.call("core/stats")["errors"]
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED
+        assert stopped.writes.failed == result.writes.failed
         assert not service.active() and service.store.previous(identity) is None
     finally:
         if service.active():

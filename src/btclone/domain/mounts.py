@@ -148,19 +148,18 @@ class WriteStatus:
     failed: int | None = None
     active_transfers: int | None = None
     cache_open: bool | None = None
+    historical_errors_only: bool = False
+
+    @property
+    def has_current_failure(self) -> bool:
+        return bool(self.failed) and not self.historical_errors_only
 
     @property
     def clear(self) -> bool:
-        return self.cache_open is False and (
-            self.queued,
-            self.uploading,
-            self.failed,
-            self.active_transfers,
-        ) == (
-            0,
-            0,
-            0,
-            0,
+        return (
+            self.cache_open is False
+            and (self.queued, self.uploading, self.active_transfers) == (0, 0, 0)
+            and (self.failed == 0 or self.historical_errors_only)
         )
 
 
@@ -190,4 +189,6 @@ class MountObservation:
             return self.issue
         if self.state in {MountState.DEGRADED, MountState.FAILED}:
             return Issue.MOUNT_START
-        return Issue.MOUNT_WRITES if self.pid and self.writes.failed else Issue.NONE
+        if self.pid and self.writes.has_current_failure:
+            return Issue.MOUNT_WRITES
+        return Issue.NONE

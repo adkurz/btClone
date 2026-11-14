@@ -146,8 +146,9 @@ the per-file queue. Choose **Cancel unmount** before btClone sends the stop
 request. For a batch stop, mounts already stopped stay stopped.
 
 Mount details show the last measured counters after a stop. A successful stop
-can leave writes waiting for recovery. A historical error count may remain
-after a successful retry even when no writes are pending. Metadata forgetting
+can leave writes waiting for recovery. Errors from earlier attempts can remain
+in the failed count after a retry succeeds or a file is deleted during upload.
+The count alone requires no user action. Metadata forgetting
 still requires a verified clear write-back status. Reviewed resume checks the
 entire retained cache before restarting rclone.
 

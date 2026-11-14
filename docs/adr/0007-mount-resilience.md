@@ -114,9 +114,9 @@ manager session silently replenishes or authorizes recovery. Real-mount tests
 inject only the readiness probe fault while preserving the owned process, real
 RC/VFS counters, retained launch and exact backend payload.
 Unknown backend failures cannot be reliably classified as authentication versus
-network errors from the safe RC counters. Failed writes therefore require user
-action instead of a speculative restart. Local cache free space is measured;
-insufficient space requires action and retains the live process and all files.
+network errors from the safe RC counters. Current write failures require user
+action. Historical errors appear in the failed count. Local cache free space is
+measured. Insufficient space requires action and retains the live process and all files.
 An external configuration edit likewise retains the original running context.
 No automated cache deletion, key change or remote retargeting is performed.
 

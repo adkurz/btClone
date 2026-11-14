@@ -179,6 +179,11 @@ def test_mount_notifications_skip_cancellation_and_throttle_bursts(mount_notifie
 
     mounted = replace(stopped, state=MountState.MOUNTED, pid=42, ready=True)
     notifications.report(mounted, profile.name)
+    notifications.report(
+        replace(mounted, writes=WriteStatus(failed=1, historical_errors_only=True)),
+        profile.name,
+    )
+    assert balloon.call_count == 1
     notifications.report(replace(mounted, writes=WriteStatus(failed=1)), profile.name)
     assert balloon.call_count == 2
     forced = replace(stopped, issue=Issue.MOUNT_RECOVERY, retained=True)

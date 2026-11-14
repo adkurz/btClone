@@ -43,7 +43,11 @@ _CANCELLED_HTTP_UPLOAD = re.compile(
 
 
 def write_status(
-    stats: dict[str, Any], core: dict[str, Any], cached: bool
+    stats: dict[str, Any],
+    core: dict[str, Any],
+    cached: bool,
+    *,
+    cancelled: bool = False,
 ) -> WriteStatus:
     """Read independent aggregate counters, preserving partial evidence."""
     raw_disk = stats.get("diskCache")
@@ -54,11 +58,18 @@ def write_status(
     errors = count(core.get("errors"))
     transfers = core.get("transferring", [])
     known_errors = max(cache_errors or 0, errors or 0)
+    historical_errors_only = (
+        bool(errors)
+        and cache_errors == 0
+        and core.get("fatalError") is False
+        and (cancelled or (queued == uploading == 0 and active_uploads(core) is False))
+    )
     return WriteStatus(
         queued,
         uploading,
         known_errors if known_errors or (cache_errors == errors == 0) else None,
         len(transfers) if core and isinstance(transfers, list) else None,
+        historical_errors_only=historical_errors_only,
     )
 
 
@@ -269,51 +280,54 @@ class MountProcess:
     def write_status(
         self, stats: dict[str, Any], *, core: dict[str, Any] | None = None
     ) -> WriteStatus:
-        """Report outstanding errors for this process without resetting rclone."""
+        """Keep cumulative errors visible and identify failures that need attention."""
         if core is None:
             core = self.call("core/stats")
         vfs = self.profile.vfs
+        cached = vfs.cache_mode != CacheMode.OFF
+        writes = write_status(stats, core, cached)
         buffered = (
             vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
             and vfs.write_back_s > 0
         )
         errors = count(core.get("errors"))
-        if buffered and errors:
-            core = self._account_for_cancellations(core, errors)
-        elif errors == 0:
+        if errors == 0:
             self._cancelled_error_total = 0
-        return write_status(stats, core, vfs.cache_mode != CacheMode.OFF)
+        if buffered and errors and writes.has_current_failure:
+            core, cancelled = self._account_for_cancellations(core, errors)
+            return write_status(stats, core, cached, cancelled=cancelled)
+        return writes
 
     def _account_for_cancellations(
         self, core: dict[str, Any], errors: int
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], bool]:
         if (
             not _is_upload_cancellation(core.get("lastError"))
             or core.get("fatalError") is not False
         ):
-            return core
+            return core, False
         if errors == self._cancelled_error_total:
-            return {**core, "errors": 0}
+            return core, True
         try:
             history = self.call("core/transferred")
             # A new error between the two snapshots could make a later
             # cancellation look like evidence for an earlier real failure.
             current = self.call("core/stats")
         except OperationError:
-            return core
+            return core, False
         if (
             count(current.get("errors")) != errors
             or current.get("lastError") != core.get("lastError")
             or current.get("fatalError") is not False
         ):
-            return current
+            return current, False
         # A single lastError is insufficient when several errors occurred.
         # Require a completed cancellation for each counted error. Remember
         # the corroborated total after rclone prunes its transfer history.
         if _cancelled_uploads(history) == errors:
             self._cancelled_error_total = errors
-            return {**current, "errors": 0}
-        return current
+            return current, True
+        return current, False
 
     def call(self, route: str, values: dict[str, Any] | None = None) -> dict[str, Any]:
         """Read the full config with the same byte budget as a fresh controller."""

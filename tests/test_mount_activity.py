@@ -56,7 +56,10 @@ def test_faults_recovery_and_health_are_logged_once_per_transition(activity):
     assert tracker.observe((failed,)).events[0].issue == Issue.MOUNT_RECOVERY
     assert not tracker.observe((replace(failed, state=MountState.BLOCKED),)).events
     assert not tracker.observe((replace(good, writes=WriteStatus()),)).events
-    restored = tracker.observe((good,)).events
+    historical = replace(
+        good, writes=replace(good.writes, failed=2, historical_errors_only=True)
+    )
+    restored = tracker.observe((historical,)).events
     assert len(restored) == 1 and restored[0].code == "mount_restored"
     assert not tracker.observe((good,)).events
     assert tracker.observe((fault,)).events[0].issue == Issue.RC

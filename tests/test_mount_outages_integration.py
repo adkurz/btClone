@@ -57,6 +57,8 @@ def test_delete_during_webdav_upload_keeps_mount_healthy(configs, monkeypatch):
             assert process.call("vfs/queue")["queue"] == []
             result = service.supervisor.inspect(identity)
             assert result.state == MountState.MOUNTED and result.writes.clear
+            assert result.attention_issue == Issue.NONE
+            assert result.writes.failed == process.call("core/stats")["errors"] > 0
             assert (
                 service.stop(identity, writers_closed=True).state == MountState.STOPPED
             )
@@ -173,6 +175,8 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
                 time.sleep(0.1)
             assert (backend / "pending.bin").read_bytes() == payload
             assert result.writes.failed
+            assert result.state == MountState.MOUNTED
+            assert result.attention_issue == Issue.NONE
             stopped = service.stop(identity, writers_closed=True)
             assert stopped.state == MountState.STOPPED and not stopped.retained
             assert stopped.writes.failed and not process.alive()

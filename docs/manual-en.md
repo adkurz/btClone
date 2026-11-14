@@ -183,8 +183,8 @@ reliable offline access, keep a local copy of your files.
    btClone sends the stop request.
 3. If writes are queued or their status is uncertain, btClone can unmount and
    keep the cache and recovery record. **Mount details** shows the last observed
-   upload status, including earlier errors. You can unmount if the only issue
-   is a past upload error.
+   upload status. Earlier errors, including errors from a file deleted during
+   upload, appear under **Failed** and require no user action.
 
 To resume retained writes, select the profile and choose **Mount**. The original
 mount point must be free, even for an automatically assigned drive letter, and

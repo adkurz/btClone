@@ -137,11 +137,12 @@ observed open cache handles. A Windows session stop without closed-writer
 confirmation also retains the run for writable cached mounts. Writable
 streaming modes still require closed-writer confirmation on session shutdown.
 
-Cumulative rclone transfer errors remain visible. They do not prove a current
-cache problem once the queue and VFS cache errors have cleared. In asynchronous
-`writes` and `full` modes, confirmed upload cancellations are still filtered
-from status using a stable counter corroborated by completed transfer records.
-Rclone's counters remain intact.
+Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
+count is historical once no uploads remain and the VFS cache reports zero
+errors. Asynchronous `writes` and `full` modes can also corroborate upload
+cancellations with completed transfer records while writes are still pending.
+Historical errors alone do not require user action. Rclone's counters remain
+intact.
 
 Periodic status probes detect cache handles without reading file contents and
 report uncertainty for unreadable entries or budget exhaustion. A later

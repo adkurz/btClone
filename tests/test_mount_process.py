@@ -18,7 +18,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.mount_cache import cache_open_files
-from btclone.infrastructure.mount_process import MountProcess
+from btclone.infrastructure.mount_process import MountProcess, write_status
 from btclone.infrastructure.paths import prepare_directory
 
 
@@ -123,7 +123,7 @@ def process(workspace):
         (CacheMode.OFF, 5, 1, 0, ["context canceled"], 1, 1),
     ],
 )
-def test_only_corroborated_buffered_cancellations_are_excluded(
+def test_only_corroborated_buffered_cancellations_are_historical_with_pending_writes(
     workspace,
     cache_mode,
     delay,
@@ -138,8 +138,10 @@ def test_only_corroborated_buffered_cancellations_are_excluded(
         item.profile,
         vfs=replace(item.profile.vfs, cache_mode=cache_mode, write_back_s=delay),
     )
-    disk = {"uploadsQueued": 0, "uploadsInProgress": 0, "erroredFiles": cache_errors}
+    disk = {"uploadsQueued": 1, "uploadsInProgress": 0, "erroredFiles": cache_errors}
     stats = {"errors": errors, "lastError": "context canceled", "fatalError": False}
+    if cache_mode == CacheMode.OFF:
+        stats["transferring"] = [{"dstFs": "test:"}]
     snapshot = (
         None
         if history is None
@@ -160,9 +162,42 @@ def test_only_corroborated_buffered_cancellations_are_excluded(
             )
         )
     ) as item.client:
-        assert item.write_status({"diskCache": disk}).failed == expected
+        writes = item.write_status({"diskCache": disk})
+        assert writes.failed == max(errors, cache_errors, expected)
+        assert writes.has_current_failure == bool(expected)
         if cache_mode == CacheMode.FULL:
-            assert item.write_status({"diskCache": disk}).failed == 0
+            writes = item.write_status({"diskCache": disk})
+            assert writes.failed == errors and not writes.has_current_failure
+
+
+@pytest.mark.parametrize(
+    "queued,uploading,cache_errors,transfers,fatal,historical",
+    [
+        (0, 0, 0, [], False, True),
+        (0, 0, 0, [{"srcFs": "test:"}], False, True),
+        (1, 0, 0, [], False, False),
+        (0, 1, 0, [], False, False),
+        (0, 0, 0, [{"dstFs": "test:"}], False, False),
+        (0, 0, 0, [{}], False, False),
+        (0, 0, 1, [], False, False),
+        (0, 0, None, [], False, False),
+        (0, 0, 0, [], True, False),
+    ],
+)
+def test_cumulative_errors_remain_visible_when_classifying_a_mount_failure(
+    queued, uploading, cache_errors, transfers, fatal, historical
+):
+    stats = {
+        "diskCache": {
+            "uploadsQueued": queued,
+            "uploadsInProgress": uploading,
+            "erroredFiles": cache_errors,
+        }
+    }
+    core = {"errors": 2, "fatalError": fatal, "transferring": transfers}
+    writes = write_status(stats, core, True)
+    assert writes.failed == 2
+    assert writes.has_current_failure is not historical
 
 
 @pytest.mark.parametrize(

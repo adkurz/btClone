@@ -254,7 +254,7 @@ class MountSupervisor:
             self.monotonic_due.pop(identity, None)
             self.store.write(identity, replace(policy, due=0, issue=Issue.UNEXPECTED))
             raise
-        if result.writes.failed:
+        if result.writes.has_current_failure:
             # RC cannot reliably distinguish authentication from provider or
             # storage errors. Never retry by killing/recreating a live mount.
             issue = Issue.MOUNT_WRITES

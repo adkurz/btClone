@@ -247,6 +247,16 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         view.render((item,), (inactive,), {})
         assert view.table.GetItemCount() == 1
         assert view.table.GetItemText(0, 5) == text
+        historical = replace(
+            observation,
+            writes=WriteStatus(0, 0, 2, 0, False, historical_errors_only=True),
+        )
+        view.render((item,), (historical,), {})
+        assert view.table.GetItemText(0, 4) == translation.gettext("Mounted")
+        assert view.table.GetItemText(0, 5) == write_text(
+            historical, translation.gettext
+        )
+        assert not view.attention.text
     finally:
         if handle is not None:
             handle.Close()

@@ -50,7 +50,7 @@ class MountActivity:
             if current == Issue.NONE and not (
                 item.state == MountState.MOUNTED
                 and item.ready
-                and item.writes.failed == 0
+                and (item.writes.failed == 0 or item.writes.historical_errors_only)
             ):
                 # Stopping or unknown counters do not prove a fault recovered.
                 continue
