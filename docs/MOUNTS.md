@@ -104,13 +104,13 @@ and **Refresh root directory** when polling is unavailable. This refresh is shal
 VFS caching does not provide an offline synchronization engine.
 
 The list and Details show measured state, aggregate upload counters, observation
-time and safe diagnostic codes. **Files to upload** shows the file count and
-byte-weighted progress since the last observed idle state. It includes queued,
-running and successfully completed uploads. Adding files can lower the
-percentage. The field clears when rclone reports zero pending and running
-uploads, and completed files from that period drop out of the next one.
-With unknown sizes or incomplete RC data, btClone shows the available count
-and processed bytes. The write-back counters remain available when a large
+time and safe diagnostic codes. **Upload progress**, to the right of
+**Write-back**, shows a byte-weighted percentage since the last observed idle
+state. It includes queued, running and successfully completed uploads. Adding
+files can lower the percentage. The field shows **None** for unmounted profiles
+and when rclone reports zero pending and running uploads. A new upload then
+starts a new period. Unknown sizes or incomplete RC data can leave the
+percentage **Unknown**. The write-back counters remain available when a large
 backlog exceeds the per-file queue response limit.
 `Mounted` requires filesystem identity and an owned live process.
 An unknown queue is not empty. RC failure leaves the mount owned and degrades the

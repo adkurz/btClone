@@ -235,10 +235,10 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
                 view.table.Select(0)
                 view.table.SetFocus()
             app.Yield()
-            text = view.table.GetItemText(0, 6)
+            text = view.table.GetItemText(0, 5)
             assert text == write_text(observation, translation.gettext)
             assert all(str(number) in text for number in (2, 3, 0, 1))
-            assert str(index * 25) in view.table.GetItemText(0, 5)
+            assert view.table.GetItemText(0, 6) == f"{index * 25} %"
             assert text in detail_text(
                 item, observation, str(workspace), translation.gettext
             )
@@ -249,8 +249,8 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         )
         view.render((item,), (inactive,), {})
         app.Yield()
-        text = view.table.GetItemText(0, 6)
-        assert view.table.GetItemText(0, 5) == ""
+        text = view.table.GetItemText(0, 5)
+        assert view.table.GetItemText(0, 6) == translation.gettext("None")
         assert text == translation.gettext(
             "Upload status will be checked when mounting."
         )
@@ -260,17 +260,32 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         view.table.DeleteAllItems()
         view.render((item,), (inactive,), {})
         assert view.table.GetItemCount() == 1
-        assert view.table.GetItemText(0, 6) == text
+        assert view.table.GetItemText(0, 5) == text
         historical = replace(
             observation,
             writes=WriteStatus(0, 0, 2, 0, False, historical_errors_only=True),
         )
         view.render((item,), (historical,), {})
         assert view.table.GetItemText(0, 4) == translation.gettext("Mounted")
-        assert view.table.GetItemText(0, 6) == write_text(
+        assert view.table.GetItemText(0, 5) == write_text(
             historical, translation.gettext
         )
+        assert view.table.GetItemText(0, 6) == translation.gettext("None")
         assert not view.attention.text
+        for writes in (
+            WriteStatus(0, 1, 0, 1, False, progress=UploadProgress(1, 25)),
+            WriteStatus(),
+        ):
+            view.render((item,), (replace(observation, writes=writes),), {})
+            assert view.table.GetItemText(0, 6) == translation.gettext("Unknown")
+        blocked = replace(
+            observation,
+            state=MountState.BLOCKED,
+            issue=Issue.MOUNT_UPLOAD_ACTIVE,
+            writes=WriteStatus(0, 0, 0, 1),
+        )
+        view.render((item,), (blocked,), {})
+        assert view.table.GetItemText(0, 6) == translation.gettext("Unknown")
     finally:
         if handle is not None:
             handle.Close()

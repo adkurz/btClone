@@ -146,10 +146,11 @@ intact.
 
 The live upload display combines the per-mount VFS queue, active transfers and
 successful transfer history. It keeps only aggregate completions in memory
-and clears after a verified idle observation. Downloads and failed attempts
-do not contribute to progress. Incomplete history or unavailable RC details
-leave the percentage unknown, including when rclone prunes history between
-polls. These reads do not participate in unmount decisions.
+and resets them after a verified idle observation, which the UI shows as
+**None**. Downloads and failed attempts do not contribute to progress.
+Incomplete history or unavailable RC details leave the percentage **Unknown**,
+including when rclone prunes history between polls. These reads do not
+participate in unmount decisions.
 
 Periodic status probes detect cache handles without reading file contents and
 report uncertainty for unreadable entries or budget exhaustion. A later

@@ -103,6 +103,18 @@ def test_missing_completion_history_preserves_pending_count():
     )
 
 
+def test_initial_unavailable_queue_is_distinct_from_verified_idle():
+    uploads = MountUploads()
+
+    def history():
+        return {"transferred": []}
+
+    assert uploads.observe(WriteStatus(0, 0), core(0), {}, history) == UploadProgress(
+        None
+    )
+    assert uploads.observe(WriteStatus(0, 0), core(0), {"queue": []}, history) is None
+
+
 def test_uncertain_status_does_not_reset_completed_uploads():
     uploads = MountUploads()
     complete = completion("first", 100, datetime.now(UTC) + timedelta(milliseconds=1))

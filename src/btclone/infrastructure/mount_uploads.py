@@ -116,7 +116,6 @@ class MountUploads:
         self.successful = successful
         self.files = 0
         self.bytes = 0
-        self.in_progress = False
 
     def observe(
         self,
@@ -140,9 +139,8 @@ class MountUploads:
 
         files = _pending(queue, active) if active is not None else None
         if not files:
-            return self._unavailable(writes, core, active)
+            return self._unavailable(writes, active)
 
-        self.in_progress = True
         done = _sum_known(file.done for file in files.values())
         try:
             history = read_history()
@@ -223,12 +221,9 @@ class MountUploads:
         return True
 
     def _unavailable(
-        self, writes: WriteStatus, core: dict[str, Any], active: dict[str, _File] | None
-    ) -> UploadProgress | None:
-        if writes.queued or writes.uploading or active_uploads(core):
-            self.in_progress = True
-        if not self.in_progress:
-            return None
+        self, writes: WriteStatus, active: dict[str, _File] | None
+    ) -> UploadProgress:
+        """Keep an incomplete observation distinct from a verified idle queue."""
         done = _sum_known(file.done for file in active.values()) if active else None
         pending = None
         if (

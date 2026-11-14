@@ -218,10 +218,11 @@ process immediately, even after all automatic attempts have been used. The
 process keeps running. Automatic recovery pauses for this mount. Choose
 **Mount > Enable automatic recovery** to reactivate it.
 
-The **Files to upload** column shows the number of queued, running and
-successfully uploaded files in the current period. The percentage is based on
-the combined file size and can drop when you add files. When the mount has no
-uploads left, the field clears. The next upload starts a new period at zero.
+The **Upload progress** column sits to the right of **Write-back**. Its
+percentage is based on the combined size of queued, running and completed
+uploads in the current period and can drop when you add files. Once all uploads
+finish, the column shows **None**. If the percentage cannot be determined, the
+column shows **Unknown**.
 
 **Mount > VFS queue and capabilities** shows individual queued files when the
 queue is available. If the detailed queue is unavailable, check the aggregate
