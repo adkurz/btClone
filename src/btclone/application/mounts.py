@@ -46,7 +46,7 @@ from btclone.infrastructure.mount_targets import (
     reserve_profile,
     unelevated,
 )
-from btclone.infrastructure.mount_uploads import active_uploads
+from btclone.infrastructure.mount_uploads import active_uploads, upload_retry
 from btclone.infrastructure.paths import prepare_private_directory
 
 # Status observations share a worker with interactive operations. Retained-run
@@ -467,7 +467,7 @@ class MountService:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
             cached = process.profile.vfs.cache_mode != CacheMode.OFF
-            writes, metadata, core, sampled_at = self._write_counters(process)
+            writes, metadata, stats, core, sampled_at = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
@@ -483,7 +483,9 @@ class MountService:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                current_writes, _, core, sampled_at = self._write_counters(process)
+                current_writes, _, stats, core, sampled_at = self._write_counters(
+                    process
+                )
                 writes = replace(current_writes, cache_open=False)
                 if cached and writes.clear:
                     queue = process.call("vfs/queue")
@@ -496,6 +498,7 @@ class MountService:
                     queue = process.call("vfs/queue")
             writes = replace(
                 writes,
+                retry=upload_retry(writes, stats, core, queue),
                 progress=process.uploads.observe(
                     writes,
                     core,
@@ -529,7 +532,7 @@ class MountService:
 
     def _write_counters(
         self, process: MountProcess
-    ) -> tuple[WriteStatus, Path | None, dict[str, Any], datetime]:
+    ) -> tuple[WriteStatus, Path | None, dict[str, Any], dict[str, Any], datetime]:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
         stats = process.call("vfs/stats")
         metadata = None
@@ -539,7 +542,7 @@ class MountService:
             metadata = Path(paths[1])
         sampled_at = datetime.now(UTC)
         core = process.call("core/stats")
-        return process.write_status(stats, core=core), metadata, core, sampled_at
+        return process.write_status(stats, core=core), metadata, stats, core, sampled_at
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())

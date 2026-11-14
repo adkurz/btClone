@@ -33,6 +33,11 @@ class MountState(StrEnum):
     NEEDS_ACTION = "needs_action"
 
 
+class UploadRetry(StrEnum):
+    WAITING = "waiting"
+    UPLOADING = "uploading"
+
+
 @dataclass(frozen=True)
 class VfsSettings:
     cache_mode: CacheMode = CacheMode.WRITES
@@ -167,6 +172,7 @@ class WriteStatus:
     cache_open: bool | None = None
     historical_errors_only: bool = False
     progress: UploadProgress | None = None
+    retry: UploadRetry | None = None
 
     @property
     def has_current_failure(self) -> bool:
@@ -207,6 +213,6 @@ class MountObservation:
             return self.issue
         if self.state in {MountState.DEGRADED, MountState.FAILED}:
             return Issue.MOUNT_START
-        if self.pid and self.writes.has_current_failure:
+        if self.pid and self.writes.has_current_failure and self.writes.retry is None:
             return Issue.MOUNT_WRITES
         return Issue.NONE

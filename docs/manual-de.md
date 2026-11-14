@@ -261,6 +261,10 @@ Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
 Wiederherstellung pausiert für diese Einbindung. Sie können sie über
 **Einhängen > Automatische Wiederherstellung aktivieren** wieder einschalten.
 
+Bei einer von rclone bestätigten Wiederholung zeigt die Spalte **Status**
+**Wartet auf erneuten Upload** oder **Erneuter Upload läuft**. Die bisherigen
+Fehler bleiben unter **Schreibvorgänge** sichtbar.
+
 Die Spalte **Uploadfortschritt** steht rechts neben **Schreibvorgänge**. Der
 Prozentwert richtet sich nach der Gesamtgröße der wartenden, laufenden und
 abgeschlossenen Uploads des aktuellen Durchlaufs. Er kann sinken, wenn Dateien

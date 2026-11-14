@@ -218,6 +218,9 @@ process immediately, even after all automatic attempts have been used. The
 process keeps running. Automatic recovery pauses for this mount. Choose
 **Mount > Enable automatic recovery** to reactivate it.
 
+When rclone confirms a retry, the **Status** column shows **Waiting to retry
+upload** or **Retrying upload**. The failed count remains visible in **Write-back**.
+
 The **Upload progress** column sits to the right of **Write-back**. Its
 percentage is based on the combined size of queued, running and completed
 uploads in the current period and can drop when you add files. Once all uploads

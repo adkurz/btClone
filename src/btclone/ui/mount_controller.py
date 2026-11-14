@@ -487,7 +487,7 @@ class MountController:
             self._("Last mount operation at %(time)s: %(state)s\n%(writes)s")
             % {
                 "time": observation.checked_at or self._("Unknown"),
-                "state": state_text(observation.state, self._),
+                "state": state_text(observation, self._),
                 "writes": write_text(observation, self._),
             }
             + "\n"

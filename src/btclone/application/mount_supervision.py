@@ -254,19 +254,35 @@ class MountSupervisor:
             self.monotonic_due.pop(identity, None)
             self.store.write(identity, replace(policy, due=0, issue=Issue.UNEXPECTED))
             raise
-        if result.writes.has_current_failure:
+        write_failure = result.writes.has_current_failure
+        if issue == Issue.NONE and write_failure:
             # RC cannot reliably distinguish authentication from provider or
             # storage errors. Never retry by killing/recreating a live mount.
             issue = Issue.MOUNT_WRITES
-        if configuration_failed or issue in {
-            Issue.CONFIG_CONFLICT,
-            Issue.CONFIG_ACCESS,
-            Issue.MOUNT_SPACE,
-            Issue.MOUNT_WRITES,
-        }:
-            self.authorized.pop(identity, None)
-            self.monotonic_due.pop(identity, None)
+        if (
+            configuration_failed
+            or write_failure
+            or issue
+            in {
+                Issue.CONFIG_CONFLICT,
+                Issue.CONFIG_ACCESS,
+                Issue.MOUNT_SPACE,
+                Issue.MOUNT_WRITES,
+            }
+        ):
+            self.revoke(identity)
             self.store.write(identity, replace(policy, due=0, issue=issue))
+            if (
+                issue == Issue.MOUNT_WRITES
+                and result.state == MountState.MOUNTED
+                and result.issue == Issue.NONE
+                and result.writes.retry is not None
+            ):
+                # Rclone handles VFS retries. A write failure still revokes
+                # btClone's authority to relaunch an exited mount.
+                return replace(
+                    result, desired=policy.desired, retry_attempts=policy.attempts
+                )
             return replace(
                 result,
                 state=MountState.NEEDS_ACTION,

@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import UploadProgress, WriteStatus
-from btclone.infrastructure.mount_uploads import MountUploads
+from btclone.domain.mounts import UploadProgress, UploadRetry, WriteStatus
+from btclone.infrastructure.mount_uploads import MountUploads, upload_retry
 
 
 def core(transfers, *active):
@@ -38,6 +38,52 @@ def completion(name, size, stamp, *, download=False, error=""):
         "error": error,
         "srcFs" if download else "dstFs": "remote:",
     }
+
+
+@pytest.mark.parametrize(
+    "tries,uploading,expected",
+    [
+        (0, False, None),
+        (1, True, None),
+        (1, False, UploadRetry.WAITING),
+        (2, True, UploadRetry.UPLOADING),
+        (True, False, None),
+        (None, False, None),
+    ],
+)
+def test_vfs_retry_requires_an_earlier_attempt(tries, uploading, expected):
+    entry = dict(queued("file", 100, uploading=uploading), tries=tries)
+    writes = WriteStatus(int(not uploading), int(uploading), failed=1)
+    stats = {"diskCache": {"erroredFiles": 0, "outOfSpace": False}}
+    assert (
+        upload_retry(writes, stats, {"fatalError": False}, {"queue": [entry]})
+        is expected
+    )
+
+
+@pytest.mark.parametrize(
+    "queue,queued_count,failed,historical,fatal,cache_errors,out_of_space",
+    [
+        (None, 1, 1, False, False, 0, False),
+        ([], 1, 1, False, False, 0, False),
+        ("retry", 2, 1, False, False, 0, False),
+        ("retry", 1, 0, False, False, 0, False),
+        ("retry", 1, 1, True, False, 0, False),
+        ("retry", 1, 1, False, True, 0, False),
+        ("retry", 1, 1, False, None, 0, False),
+        ("retry", 1, 1, False, False, 1, False),
+        ("retry", 1, 1, False, False, None, False),
+        ("retry", 1, 1, False, False, 0, True),
+    ],
+)
+def test_retry_does_not_hide_faults_or_assume_missing_queue_evidence(
+    queue, queued_count, failed, historical, fatal, cache_errors, out_of_space
+):
+    writes = WriteStatus(queued_count, 0, failed, historical_errors_only=historical)
+    stats = {"diskCache": {"erroredFiles": cache_errors, "outOfSpace": out_of_space}}
+    if queue == "retry":
+        queue = [dict(queued("file", 100), tries=1)]
+    assert upload_retry(writes, stats, {"fatalError": fatal}, {"queue": queue}) is None
 
 
 def test_aggregate_retains_only_successful_uploads_in_the_current_period():

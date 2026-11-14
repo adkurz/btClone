@@ -145,8 +145,12 @@ Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
 count is historical once no uploads remain and the VFS cache reports zero
 errors. Asynchronous `writes` and `full` modes can also corroborate upload
 cancellations with completed transfer records while writes are still pending.
-Historical errors alone do not require user action. Rclone's counters remain
-intact.
+Historical errors alone do not require user action. During a live failure,
+matching aggregate counters and VFS queue entries with previous attempts
+identify a waiting or running retry. With a healthy filesystem, no independent
+mount fault, no fatal rclone error and a healthy cache, the status column
+reports that retry. Rclone's failed count remains visible, and btClone still
+revokes authority to relaunch the mount if its process exits.
 
 The live upload display combines the per-mount VFS queue, active transfers and
 successful transfer history. It keeps only aggregate completions in memory

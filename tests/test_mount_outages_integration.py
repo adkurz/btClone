@@ -12,7 +12,13 @@ from test_crypt_remotes_integration import ready
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue
-from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
+from btclone.domain.mounts import (
+    CacheMode,
+    MountProfile,
+    MountState,
+    UploadRetry,
+    VfsSettings,
+)
 
 
 @pytest.mark.integration
@@ -153,13 +159,15 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 result = service.supervisor.inspect(identity)
-                if result.issue == Issue.MOUNT_WRITES:
+                if result.writes.retry == UploadRetry.WAITING:
                     break
                 time.sleep(0.1)
             assert (
-                result.state == MountState.NEEDS_ACTION
-                and result.issue == Issue.MOUNT_WRITES
+                result.state == MountState.MOUNTED
+                and result.writes.retry == UploadRetry.WAITING
+                and result.attention_issue == Issue.NONE
             )
+            assert result.writes.queued == 1 and result.writes.failed
             assert service.processes[identity] is process and process.alive()
             assert not service.supervisor.pending()
             assert service.store.previous(identity) and process.cache.is_dir()
@@ -175,6 +183,7 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
                 time.sleep(0.1)
             assert (backend / "pending.bin").read_bytes() == payload
             assert result.writes.failed
+            assert result.writes.retry is None
             assert result.state == MountState.MOUNTED
             assert result.attention_issue == Issue.NONE
             stopped = service.stop(identity, writers_closed=True)

@@ -7,7 +7,7 @@ from math import isfinite
 from typing import Any, cast
 
 from btclone.domain.models import OperationError
-from btclone.domain.mounts import UploadProgress, WriteStatus
+from btclone.domain.mounts import UploadProgress, UploadRetry, WriteStatus
 from btclone.domain.vfs_diagnostics import count
 
 
@@ -37,6 +37,53 @@ def active_uploads(core: dict[str, Any]) -> bool | None:
         if direction is None:
             unknown = True
     return None if unknown else False
+
+
+def upload_retry(
+    writes: WriteStatus,
+    stats: dict[str, Any],
+    core: dict[str, Any],
+    queue: dict[str, Any],
+) -> UploadRetry | None:
+    """Report a VFS retry from attempted queue entries and matching counters."""
+    disk = stats.get("diskCache")
+    entries = queue.get("queue")
+    if (
+        not writes.has_current_failure
+        or core.get("fatalError") is not False
+        or not isinstance(disk, dict)
+        or count(disk.get("erroredFiles")) != 0
+        or disk.get("outOfSpace") is not False
+        or not isinstance(entries, list)
+    ):
+        return None
+    names: set[str] = set()
+    active = 0
+    waiting_retry = active_retry = False
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return None
+        name, uploading = entry.get("name"), entry.get("uploading")
+        tries = count(entry.get("tries"))
+        if (
+            not isinstance(name, str)
+            or not name
+            or name in names
+            or type(uploading) is not bool
+            or tries is None
+        ):
+            return None
+        names.add(name)
+        if uploading:
+            active += 1
+            active_retry |= tries > 1
+        else:
+            waiting_retry |= tries > 0
+    if (writes.queued, writes.uploading) != (len(entries) - active, active):
+        return None
+    if waiting_retry:
+        return UploadRetry.WAITING
+    return UploadRetry.UPLOADING if active_retry else None
 
 
 @dataclass(frozen=True)

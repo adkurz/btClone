@@ -16,6 +16,7 @@ from btclone.domain.mounts import (
     MountObservation,
     MountState,
     UploadProgress,
+    UploadRetry,
     WriteStatus,
 )
 from btclone.infrastructure.config_files import write_private
@@ -291,6 +292,24 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         )
         assert view.table.GetItemText(0, 6) == translation.gettext("None")
         assert not view.attention.text
+        view.table.Select(0)
+        view.table.SetFocus()
+        app.Yield()
+        for retry, caption in (
+            (UploadRetry.WAITING, "Waiting to retry upload"),
+            (UploadRetry.UPLOADING, "Retrying upload"),
+        ):
+            retrying = replace(
+                observation,
+                writes=replace(observation.writes, failed=1, retry=retry),
+            )
+            view.render((item,), (retrying,), {})
+            assert view.table.GetItemText(0, 4) == translation.gettext(caption)
+            assert view.table.GetItemText(0, 5) == write_text(
+                retrying, translation.gettext
+            )
+            assert not view.attention.text
+            assert view.selected() == item and wx.Window.FindFocus() == view.table
         for writes in (
             WriteStatus(0, 1, 0, 1, False, progress=UploadProgress(1, 25)),
             WriteStatus(),

@@ -11,6 +11,7 @@ from btclone.domain.mounts import (
     MountObservation,
     MountProfile,
     MountState,
+    UploadRetry,
     WriteStatus,
 )
 from btclone.infrastructure.localization import Translation
@@ -20,18 +21,23 @@ from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
 
 
-def state_text(state: MountState, _: Callable[[str], str]) -> str:
+def state_text(o: MountObservation, _: Callable[[str], str]) -> str:
+    if o.state == MountState.MOUNTED and o.issue == Issue.NONE:
+        if o.writes.retry == UploadRetry.WAITING:
+            return _("Waiting to retry upload")
+        if o.writes.retry == UploadRetry.UPLOADING:
+            return _("Retrying upload")
     return {
         MountState.STOPPED: _("Stopped"),
         MountState.STARTING: _("Starting"),
         MountState.MOUNTED: _("Mounted"),
-        MountState.DEGRADED: _("Degraded / unverified"),
+        MountState.DEGRADED: _("Degraded"),
         MountState.STOPPING: _("Stopping"),
-        MountState.BLOCKED: _("Stop blocked / action required"),
+        MountState.BLOCKED: _("Stop blocked"),
         MountState.FAILED: _("Failed"),
-        MountState.RECOVERING: _("Recovering / retry scheduled"),
+        MountState.RECOVERING: _("Recovering"),
         MountState.NEEDS_ACTION: _("Needs user action"),
-    }[state]
+    }[o.state]
 
 
 def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
@@ -119,7 +125,7 @@ def detail_text(
             "config": profile.config_id,
             "remote": profile.remote_id,
             "target": o.target or profile.target,
-            "state": state_text(o.state, _),
+            "state": state_text(o, _),
             "time": o.checked_at or _("Unknown"),
             "pid": o.pid or _("None"),
             "rc": _("Available") if o.rc else _("Unavailable"),
@@ -263,7 +269,7 @@ class MountsPanel(wx.Panel):
                     self._("Fixed disk")
                     if profile.mode.value == "fixed"
                     else self._("Network drive"),
-                    state_text(observation.state, self._),
+                    state_text(observation, self._),
                     write_text(observation, self._),
                     upload_text(observation, self._, self.language),
                     self._("On") if profile.automount else self._("Off"),

@@ -72,11 +72,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
             observation = owner.frame.mounts.observations.get(
                 profile.profile_id, MountObservation(profile.profile_id)
             )
-            label = (
-                profile.name.replace("&", "&&")
-                + " — "
-                + state_text(observation.state, _)
-            )
+            label = profile.name.replace("&", "&&") + " — " + state_text(observation, _)
             menu.AppendSubMenu(submenu, label)
             for action in ("start", "stop", "remount", "details"):
                 item = submenu.Append(
