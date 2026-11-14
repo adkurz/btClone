@@ -68,10 +68,13 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The mount could not be verified. Review mount details and the selected executable, configuration and target. A live process remains owned for safe stopping; caches are preserved."
         ),
         Issue.MOUNT_WRITES: _(
-            "Unmount is blocked by pending, failed or unknown write-back. Close files and applications, wait for uploads and check again. Force stop is a separate action with a data-loss warning."
+            "Check the write-back status and close files and applications using the mount. This action requires closed files and may require confirmed write-back completion."
+        ),
+        Issue.MOUNT_UPLOAD_ACTIVE: _(
+            "An upload is running. Wait for it to finish, then choose Unmount again."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "The previous mount was interrupted or forced to stop. Select Mount to review the current configuration and resume retained writes. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
+            "The previous mount has a retained cache that may contain unuploaded writes. Select Mount to review the current configuration and resume. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
         ),
         Issue.MOUNT_CACHE_REMOVAL: _(
             "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Then choose Mount > Resolve problem > Force remove profile to retry."

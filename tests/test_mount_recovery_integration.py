@@ -96,7 +96,51 @@ def idle(service, identity):
 
 
 @pytest.mark.integration
-def test_large_vfs_upload_queue_keeps_status_and_blocks_unmount(configs, monkeypatch):
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_graceful_unmount_retains_queued_upload_for_reviewed_resume(
+    configs, monkeypatch, mode
+):
+    config, service, profile, backend = fixture(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=8
+    )
+    identity = profile.profile_id
+    rebuilt = None
+    payload = b"Retained after normal unmount\x00\xff"
+    destination = backend / "pending.bin"
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        (Path(process.target + "\\") / destination.name).write_bytes(payload)
+        deadline = time.monotonic() + 5
+        while service.inspect(identity).writes.queued != 1:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        retained = service.store.previous(identity)
+        assert retained is not None
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
+        assert stopped.writes.queued == 1 and not destination.exists()
+        assert not service.active()
+
+        rebuilt = MountService(config)
+        assert rebuilt.inspect(identity).retained
+        assert rebuilt.store.previous(identity) == retained
+        with pytest.raises(OperationError, match=Issue.MOUNT_RECOVERY):
+            rebuilt.start(identity)
+        assert rebuilt.start(identity, recover=True).ready
+        idle(rebuilt, identity)
+        assert destination.read_bytes() == payload
+        assert not rebuilt.stop(identity, writers_closed=True).retained
+        assert rebuilt.store.previous(identity) is None
+    finally:
+        if rebuilt is not None and rebuilt.active():
+            rebuilt.stop(identity, force=True)
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+def test_large_vfs_upload_queue_keeps_status_and_retains_run(configs, monkeypatch):
     _, service, profile, backend = fixture(
         configs,
         monkeypatch,
@@ -125,11 +169,10 @@ def test_large_vfs_upload_queue_keeps_status_and_blocks_unmount(configs, monkeyp
             process.call("vfs/queue")
         assert error.value.issue == Issue.OUTPUT_LIMIT
 
-        blocked = service.stop(identity, writers_closed=True)
-        assert (
-            blocked.state == MountState.BLOCKED and blocked.issue == Issue.MOUNT_WRITES
-        )
-        assert blocked.writes.queued == queued and process.alive()
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
+        assert stopped.writes.queued == queued and not process.alive()
+        assert service.store.previous(identity)
         assert not any(backend.iterdir())
     finally:
         if service.active():
@@ -163,11 +206,7 @@ def test_large_cache_supports_safe_unmount_and_reviewed_resume(configs, monkeypa
             str(sentinel), win32con.GENERIC_READ, 3, None, 3, 0, None
         )
         try:
-            blocked = service.stop(identity, writers_closed=True)
-            assert blocked.state == MountState.BLOCKED
-            assert blocked.writes.cache_open is True
-            assert process.alive()
-            service.stop(identity, force=True)
+            assert service.stop(identity, force=True).state == MountState.STOPPED
             deadline = time.monotonic() + 10
             while True:
                 try:
@@ -199,8 +238,14 @@ def test_large_cache_supports_safe_unmount_and_reviewed_resume(configs, monkeypa
         resumed = service.supervisor.retry(identity, recover=True)
         assert resumed.ready
         assert service.store.previous(identity) == retained
-        stopped = service.stop(identity, writers_closed=True)
-        assert stopped.state == MountState.STOPPED and not stopped.retained
+        # Unmount must not repeat the full scan that reviewed resume needed.
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                "btclone.application.mounts.cache_open_files",
+                lambda *args, **kwargs: pytest.fail("Unmount scanned the cache"),
+            )
+            stopped = service.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and not stopped.retained, stopped
         assert service.store.previous(identity) is None
         assert sentinel.read_bytes() == b"preserved cache contents"
     finally:

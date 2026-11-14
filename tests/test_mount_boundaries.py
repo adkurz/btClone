@@ -23,7 +23,6 @@ from btclone.domain.mounts import (
     MountProfile,
     MountState,
     VfsSettings,
-    WriteStatus,
 )
 from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.mount_store import MountStore, decode
@@ -331,7 +330,13 @@ def test_network_readiness_needs_exact_unc_mapping(monkeypatch):
     ],
 )
 def test_malformed_write_counters_are_unknown(stats, core, cached):
-    assert write_status(stats, core, cached) == WriteStatus()
+    writes = write_status(stats, core, cached)
+    assert None in (
+        writes.queued,
+        writes.uploading,
+        writes.failed,
+        writes.active_transfers,
+    )
 
 
 def mount_service(configs):
@@ -348,6 +353,7 @@ def mount_service(configs):
     for directory in (root, process.cache.parent, process.cache):
         prepare_private_directory(directory)
     process.process.pid = 123
+    process.process.poll.return_value = 0
     process.rc_verified = True
     process.drain_issue = Issue.NONE
     process.alive.return_value = True
@@ -371,8 +377,10 @@ def mount_service(configs):
         }.get(route, {})
 
     process.call.side_effect = call
-    process.write_status.side_effect = lambda stats: write_status(
-        stats, process.call("core/stats"), item.vfs.cache_mode != CacheMode.OFF
+    process.write_status.side_effect = lambda stats, *, core=None: write_status(
+        stats,
+        process.call("core/stats") if core is None else core,
+        item.vfs.cache_mode != CacheMode.OFF,
     )
     service.processes[item.profile_id] = process
     service.reservations[item.profile_id] = ExitStack()
@@ -380,7 +388,7 @@ def mount_service(configs):
     return service, item, process
 
 
-def test_unknown_pending_and_failed_writes_retain_owned_process(unit_configs):
+def test_unmount_requires_closed_writers_and_a_working_quit(unit_configs):
     service, item, process = mount_service(unit_configs)
     with pytest.raises(OperationError, match="mount_writes"):
         service.stop(item.profile_id)
@@ -388,9 +396,6 @@ def test_unknown_pending_and_failed_writes_retain_owned_process(unit_configs):
     result = service.stop(item.profile_id, writers_closed=True)
     assert result.state == MountState.BLOCKED and service.active()
     process.dispose.assert_not_called()
-    process.call.side_effect = lambda route, values=None: {"queue": [{}]}
-    result = service.stop(item.profile_id, writers_closed=True)
-    assert not result.writes.clear and service.active()
     assert service.store.uncertain() == (item.profile_id,)
 
 

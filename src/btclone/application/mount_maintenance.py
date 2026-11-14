@@ -83,7 +83,11 @@ def _change_configuration(
         service.supervisor.pause(identity)
     for identity in identities:
         result = service.stop(identity, writers_closed=True)
-        if result.state != MountState.STOPPED or result.issue != Issue.NONE:
+        if (
+            result.state != MountState.STOPPED
+            or result.issue != Issue.NONE
+            or result.retained
+        ):
             raise OperationError(Issue.MOUNT_WRITES)
     service.configurations.require_quiescent()
     view = change()

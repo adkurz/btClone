@@ -208,7 +208,7 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
 @pytest.mark.parametrize("mount_mode", list(MountMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_independent_mounts_pending_stop_and_force_recovery(
+def test_independent_mounts_pending_stop_and_retained_removal(
     configs, monkeypatch, mount_mode, mode, source
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -246,10 +246,6 @@ def test_independent_mounts_pending_stop_and_force_recovery(
         ).write_text("retained dirty payload")
         assert not mounts.inspect(profiles[0].profile_id).writes.clear
         assert (
-            mounts.stop(profiles[0].profile_id, writers_closed=True).state
-            == MountState.BLOCKED
-        )
-        assert (
             mounts.stop(profiles[1].profile_id, writers_closed=True).state
             == MountState.STOPPED
         )
@@ -260,7 +256,8 @@ def test_independent_mounts_pending_stop_and_force_recovery(
         cache_paths = mounts.store.recorded_cache_paths(identity)
         assert cache_paths is not None
         payload = Path(cache_paths[0]) / "pending.txt"
-        assert mounts.stop(identity, force=True).state == MountState.STOPPED
+        stopped = mounts.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
         assert payload.read_text() == "retained dirty payload"
         with pytest.raises(OperationError, match="mount_recovery"):
             mounts.start(identity)

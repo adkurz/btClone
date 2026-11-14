@@ -116,24 +116,37 @@ def test_session_stop_requires_confirmation_for_writable_streams(
         stop.assert_not_called()
     else:
         assert result.issue == Issue.NONE
-        stop.assert_called_once_with("fixture", process, cancel)
+        stop.assert_called_once_with(
+            "fixture", process, cancel, writers_closed=writers_closed
+        )
 
 
 def test_session_stop_checks_all_owned_mounts_and_pending_recovery(monkeypatch):
     service = MountService.__new__(MountService)
-    service.processes = {"blocked": object(), "clear": object()}
+    service.processes = {"retained": object(), "blocked": object(), "clear": object()}
     service.supervisor = SimpleNamespace(authorized={"clear": None, "recovering": None})
     attempted = []
 
     def stop(identity, **kwargs):
         attempted.append((identity, kwargs))
-        issue = Issue.MOUNT_WRITES if identity == "blocked" else Issue.NONE
+        issue = {
+            "retained": Issue.MOUNT_RECOVERY,
+            "blocked": Issue.MOUNT_UPLOAD_ACTIVE,
+        }.get(identity, Issue.NONE)
         return MountObservation(identity, issue=issue)
 
     monkeypatch.setattr(service, "stop", stop)
     cancel = Event()
-    assert service.stop_for_session(cancel, writers_closed=False) == Issue.MOUNT_WRITES
-    assert [identity for identity, _ in attempted] == ["blocked", "clear", "recovering"]
+    assert (
+        service.stop_for_session(cancel, writers_closed=False)
+        == Issue.MOUNT_UPLOAD_ACTIVE
+    )
+    assert [identity for identity, _ in attempted] == [
+        "retained",
+        "blocked",
+        "clear",
+        "recovering",
+    ]
     assert all(
         flags == {"writers_closed": False, "cancel": cancel, "session_ending": True}
         for _, flags in attempted

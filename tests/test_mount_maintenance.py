@@ -75,7 +75,16 @@ def test_executable_validation_reprobes_without_retargeting(monkeypatch, failure
 
 @pytest.mark.parametrize(
     "failure",
-    ["blocked", "error", "change", "restart", "no_restart", "not_ready", "success"],
+    [
+        "blocked",
+        "error",
+        "retained",
+        "change",
+        "restart",
+        "no_restart",
+        "not_ready",
+        "success",
+    ],
 )
 def test_quiescence_precedes_change_and_fresh_restart(failure):
     service = MagicMock()
@@ -89,7 +98,9 @@ def test_quiescence_precedes_change_and_fresh_restart(failure):
         events.append(("stop", identity))
         state = MountState.BLOCKED if failure == "blocked" else MountState.STOPPED
         issue = Issue.MOUNT_RECOVERY if failure == "error" else Issue.NONE
-        return MountObservation(identity, state, issue=issue)
+        return MountObservation(
+            identity, state, issue=issue, retained=failure == "retained"
+        )
 
     service.stop.side_effect = stop
     view = ConfigView(
@@ -109,7 +120,7 @@ def test_quiescence_precedes_change_and_fresh_restart(failure):
         return MountObservation(identity, MountState.MOUNTED)
 
     service.start.side_effect = start
-    if failure in {"blocked", "error", "change"}:
+    if failure in {"blocked", "error", "retained", "change"}:
         with pytest.raises(OperationError):
             change_configuration(service, change, restart=True, quiesce=True)
         service.start.assert_not_called()

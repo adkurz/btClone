@@ -253,7 +253,7 @@ class ConfigurationOperations:
                 self.view,
                 self._("Stop mounts for configuration change"),
                 self._(
-                    "Save your changes and close every file and application using the mounts. Stop all mounts safely before changing protection or the password? Pending, failed or unknown writes block the change. Automatic recovery will be paused. If only some mounts stop, they remain stopped for manual review."
+                    "Save your changes and close every file and application using the mounts. Stop all mounts before changing protection or the password? If a mount still needs write-back recovery after stopping, the configuration change is deferred. Automatic recovery will be paused. If only some mounts stop, they remain stopped for manual review."
                 ),
             ):
                 return

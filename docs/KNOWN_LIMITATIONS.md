@@ -138,11 +138,11 @@ artifact-specific evidence.
   its original target. See [Mounts](MOUNTS.md).
 - Free drive letters are a refreshed session snapshot, not reservations.
   Another process can occupy a listed letter before mount preflight.
-- Close writers before safe unmount. Open handles, unreadable cache entries
-  and uncertain write-back block stopping. Periodic status checks may leave
-  handle status unknown on large caches; unmount and resume scan the full cache
-  and can take longer. There is no atomic freeze of external writers. Caches
-  are preserved. VFS caching is not a complete offline synchronization engine.
+- Save and close writers before unmounting. Running uploads block the normal
+  stop. A waiting upload may resume from the original cache after remounting.
+  An open file may have incomplete changes in the cache. Periodic status checks
+  can report unknown handles on large caches. Resume scans the full cache.
+  VFS caching is not a complete offline synchronization engine.
 - Windows can force session end and interrupt a transfer or mount. After a
   transfer veto, start shutdown again once the transfer has ended. If safe
   unmount takes longer than the Windows query permits, cancel shutdown and start it again

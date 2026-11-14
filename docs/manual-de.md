@@ -194,30 +194,21 @@ Offline-Zugriff benötigen Sie eine lokale Kopie der Dateien.
 ### Aushängen und nach einer Unterbrechung fortsetzen
 
 Speichern und schließen Sie Dateien und Programme, die auf die Einbindung
-zugreifen. Prüfen Sie bei Bedarf **Einhängen > VFS-Warteschlange und
-Fähigkeiten** und warten Sie auf ausstehende Uploads. Wählen Sie dann
-**Aushängen**. btClone blockiert das normale Aushängen, solange noch offene
-Dateien, ausstehende oder fehlgeschlagene Uploads vorliegen oder sich der
-Zustand nicht zuverlässig prüfen lässt.
-Bei einem großen Cache kann die Prüfung länger dauern. Wählen Sie
-**Einhängen > Aushängen abbrechen** oder den entsprechenden Eintrag im
-Infobereich, solange btClone den Stopp noch nicht angefordert hat.
+zugreifen. Wählen Sie **Aushängen**. Wenn gerade ein Upload läuft, warten Sie
+auf dessen Ende und versuchen Sie es erneut. Mit **Einhängen > Aushängen
+abbrechen** können Sie den Vorgang vor der Stoppanforderung abbrechen.
 
-Prüfen Sie nach der Behebung eines Upload-Problems die betroffenen Dateien am
-Ziel. Meldet rclone weiterhin frühere Fehler, wählen Sie **Einhängen > Problem
-beheben > Upload-Fehler quittieren**, sobald die Aktion verfügbar ist. btClone
-prüft den Cache und die Upload-Warteschlange erneut, bevor Sie die Einbindung
-normal aushängen können.
+Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
+Einbindung aushängen und den Cache zur Wiederherstellung behalten. Frühere
+Upload-Fehler bleiben sichtbar. Zum Fortsetzen wählen Sie das Profil und
+**Einhängen**. Der ursprüngliche Einbindungspunkt muss frei und der
+ursprüngliche Cache verfügbar sein. Prüfen Sie, ob Verbindung und Speicherort
+noch stimmen. Ausstehende Uploads können neuere Dateien überschreiben. Mit
+**Start abbrechen** können Sie die Cache-Prüfung beim Fortsetzen beenden.
 
-Wenn das sichere Aushängen scheitert, bietet btClone **Stoppen erzwingen** an.
-Bestätigen Sie nur, wenn Sie den möglichen Verlust noch nicht hochgeladener
-Änderungen in Kauf nehmen. btClone behält den Cache für die Wiederherstellung.
-Wählen Sie nach einem Absturz oder erzwungenen Stopp das betroffene Profil und
-rufen Sie **Einhängen** auf. Für das Fortsetzen müssen der ursprüngliche
-Einbindungspunkt frei und der ursprüngliche Cache verfügbar sein. Bestätigen
-Sie im Wiederherstellungsdialog nur, wenn Verbindung und Speicherort noch
-stimmen. Ausstehende Uploads aus dem Cache können neuere Dateien überschreiben.
-Mit **Start abbrechen** können Sie die Cache-Prüfung beim Fortsetzen beenden.
+**Stoppen erzwingen** ist eine separate Aktion. Bestätigen Sie nur, wenn Sie
+den möglichen Verlust noch nicht hochgeladener Änderungen in Kauf nehmen.
+btClone behält den Cache zur Wiederherstellung.
 
 Wenn die Einbindung beendet ist und sich nicht wiederherstellen lässt, wählen
 Sie **Einhängen > Problem beheben > Profil zwangsweise entfernen**. Mit Ihrer

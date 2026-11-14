@@ -148,8 +148,6 @@ class WriteStatus:
     failed: int | None = None
     active_transfers: int | None = None
     cache_open: bool | None = None
-    # A review candidate based on RC counters. The worker still checks handles.
-    acknowledgeable_error_total: int = 0
 
     @property
     def clear(self) -> bool:
@@ -186,20 +184,10 @@ class MountObservation:
     automatic: bool = False
 
     @property
-    def can_acknowledge_upload_errors(self) -> bool:
-        """Offer review when the live counters show only historical errors."""
-        return bool(
-            self.pid
-            and self.ready
-            and self.writes.acknowledgeable_error_total
-            and self.writes.cache_open is not True
-        )
-
-    @property
     def attention_issue(self) -> Issue:
         """Classify a fault from measured state, including failed VFS writes."""
         if self.issue != Issue.NONE:
             return self.issue
         if self.state in {MountState.DEGRADED, MountState.FAILED}:
             return Issue.MOUNT_START
-        return Issue.MOUNT_WRITES if self.writes.failed else Issue.NONE
+        return Issue.MOUNT_WRITES if self.pid and self.writes.failed else Issue.NONE

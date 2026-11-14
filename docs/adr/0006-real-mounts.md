@@ -125,74 +125,39 @@ drain thread per process discards raw stderr continuously, retaining only a byte
 counter and the private endpoint needed by the worker. Upstream filenames, tokens
 and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
 
-Normal stop requires explicit confirmation that applications/files are closed and
-current `vfs/stats` and `core/stats` counters. The upload status uses the aggregate
-counts from rclone's write-back queue, so the size of its per-file RC response
-does not hide pending work. Missing, malformed, pending or failed counters block
-stop. In asynchronous `writes` and `full` modes, cancelling a VFS upload (for
-example by deleting the file) can increment the cumulative `core/stats.errors`
-counter. When rclone reports cancellation, btClone checks the completed-transfer
-records from `core/transferred` and rereads the error counter. Only a stable
-total fully accounted for by completed cancellations is cleared in btClone's
-observation. That total is remembered for the owned process when rclone prunes
-its history. If later errors can no longer be fully accounted for from the
-available records, the normal error handling applies. Earlier transfer errors
-can persist even after rclone retries a write successfully. For asynchronous
-`writes` and `full` modes, **Resolve problem** offers acknowledgement when
-current VFS and transfer counters show no work or cache errors. The user verifies
-the affected files on the remote and closes writers. The worker repeats the full
-cache-handle and empty-queue checks and requires the same owned PID and cumulative
-count before recording that count in memory. Later errors still count against
-safe stop. An observed decrease in the cumulative counter invalidates the
-acknowledgement. A normal stop still performs all its own safety checks. The RC
-history stays private to the mount process adapter, and rclone's counters are left
-intact. Rclone exposes
-neither an atomic external-writer freeze nor an open-writer count through these
-APIs. VFS `inUse`
-is a VFS reference count, not a count of open files. The unelevated WinFsp experiment
-returned unsupported for `FSCTL_LOCK_VOLUME`; it is not used as a false guarantee.
-The confirmation makes the user's writer coordination explicit. Independent
-applications must remain closed through stop; counters do not prove cloud upload
-completion or atomic exclusion of new external writes.
+Normal interactive unmount requires confirmation that files and applications are
+closed. It checks the owned rclone's aggregate `vfs/stats` upload count and
+`core/stats` for live uploads, including direct writes. The destination field
+distinguishes uploads from download-only transfers. Missing direction or
+unavailable counters leave uncertainty. Queued writes and unknown status can
+remain when rclone exits. The stop path does not walk the cache or request the
+per-file queue. Cached recovery is kept if there are pending writes, current
+VFS cache errors, unknown counters, a cache identity mismatch or previously
+observed open cache handles. A Windows session stop without closed-writer
+confirmation also retains the run for writable cached mounts. Writable
+streaming modes still require closed-writer confirmation on session shutdown.
 
-A real negative test showed that Windows may retain an open cache file after the
-application closed it, before it enters the upload queue. Native sharing probes
-detect these handles without reading cache content. Periodic scans permit concurrent
-read and delete access so rclone can read cache data during upload. Live scans skip
-the verified metadata directory so rclone can update internal state. Safe unmount
-uses exclusive probes on cache data. Retained-run resume checks the entire cache
-with exclusive probes before rclone starts.
-Periodic observations still limit their work to 8,192
-cache entries. Unmount and retained-run resume stream the tree on the mount
-worker, keeping only the current directory branch open. They can be cancelled
-between entries and close all enumerators on every outcome. Unreadable entries,
-reparse paths and open handles block normal stop even with an empty queue.
-Cancellation before the graceful stop request or relaunch preserves cache files
-and launch intent. VFS handle caching is explicitly disabled to avoid retaining
-handles merely for reuse. This complements the required user coordination; it is not an atomic
-kernel freeze. No cache is cleared to obtain a clean result.
+Cumulative rclone transfer errors remain visible. They do not prove a current
+cache problem once the queue and VFS cache errors have cleared. In asynchronous
+`writes` and `full` modes, confirmed upload cancellations are still filtered
+from status using a stable counter corroborated by completed transfer records.
+Rclone's counters remain intact.
 
-Presentation keeps native handle observations separate from measured RC counters:
-open handles append a waiting status, while an unavailable probe appends an
-explicit unknown-check restriction. Neither replaces upload/error counters or
-attributes a handle to a user application. A subsequent successful scan clears the
-waiting status automatically; the stop predicate still requires clear counters
-and a negative native handle probe. An apparently clear observation rereads RC
-counters after the native probe: releasing the last cache handle can enqueue an
-upload after the earlier counters were sampled. A newly queued/active, malformed
-or failed readback blocks stop. When the new counts are all zero on a cached
-mount, require an explicit empty `vfs/queue` response before allowing safe stop
-or metadata forgetting. A missing, unreadable or nonempty list blocks both.
-Detailed queue diagnostics retain the bounded per-file RC response.
-These checks detect uploads queued during the probe. External writers can still
-start afterward. No arbitrary delay,
-ignored handle or speculative release timeout is used.
+Periodic status probes detect cache handles without reading file contents and
+report uncertainty for unreadable entries or budget exhaustion. A later
+observation clears the handle status when the handles close. Metadata forgetting
+still requires clear counters, a clear handle probe and a confirmed empty queue
+on cached mounts. Retained-run resume streams the full cache with exclusive
+probes and can be cancelled between entries. Rclone and Windows may still have
+work to do after an application closes a file. Save and close applications
+before unmounting. An unfinished write may be incomplete when replayed.
 
 After the check, authenticated `core/quit` requests rclone's exit hooks. A bounded
 wait observes process exit and disappearance of the identified filesystem. Timeout
 keeps ownership and the application open; it never escalates automatically to a
-kill. A blocked user-requested unmount offers force stop with separate explicit
-data-loss consent. Force stop terminates only the owned process and its Job.
+kill. A running upload leaves the mount active so the user can wait and retry.
+Force stop remains separately available with explicit data-loss consent. It
+terminates only the owned process and its Job.
 Every cache remains. Launch intent is durable before starting. Uncertain,
 crashed, failed-after-launch or forced runs block ordinary reuse, edits and
 removal pending recovery review.
@@ -285,7 +250,8 @@ supplies `diskCache.path` and `pathMeta`; do not reproduce its platform encoding
 or provider namespace rules. Persist the first observed paths and refuse a later
 different/malformed pair before reporting clear write-back. A crash before the
 first stats observation or an old record can establish its first paths.
-Missing/unknown counters or genuinely different namespaces block clean stop.
+Missing/unknown counters or genuinely different namespaces keep the recovery
+record after stop.
 Affected manager renames include transitive wrapper dependents and are refused
 while any referenced run remains. Rclone may start with externally edited
 definitions; a different empty namespace cannot falsely complete older writes.
@@ -312,7 +278,8 @@ rows without hiding the error or changing the verified stopped observation.
 No second configuration read, timer delay, automatic retry or relaxed revision
 check is needed. The standard renderer preserves same-UUID selection and focus,
 invalidates revision-bound test results and clears rows for nonready views.
-Only the final clean stop reloads; blocked, forced and nonfinal stops retain their
+The final graceful stop reloads even when the launch record is retained. Blocked,
+forced and nonfinal stops retain their
 existing safety behavior. Secrets never enter the queued public view.
 
 ## VFS preset recognition — 2026-10-17

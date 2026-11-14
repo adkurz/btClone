@@ -410,9 +410,9 @@ class MountController:
                 return
             if confirmation(
                 self._dialog_parent(),
-                self._("Resume interrupted mount"),
+                self._("Resume mount with retained writes"),
                 self._(
-                    "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes; interrupted writes may be incomplete. The original target and cache must be free. No cache or launch record is discarded."
+                    "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes. Writes that were still open may be incomplete. The original target and cache must be free."
                 )
                 % {
                     "profile": profile.name,
@@ -485,6 +485,11 @@ class MountController:
             }
             + "\n"
             + recovery_text(observation, self._)
+            + (
+                "\n" + issue_text(observation.issue, self._)
+                if observation.issue != Issue.NONE
+                else ""
+            )
         )
         if refresh:
             self.reload()
@@ -501,17 +506,25 @@ class MountController:
     ) -> None:
         from_tray = profile is not None
         profile = profile or self.view.selected()
-        if not profile or not confirmation(
+        if not profile:
+            return
+        observation = self.view.observations.get(profile.profile_id)
+        status = "\n\n" + write_text(observation, self._) if observation else ""
+        if not confirmation(
             self._dialog_parent(),
             self._("Unmount safely"),
             self._(
-                "Save your changes and close all files and programs using this mount.\n\nUnmount now? If changes have not finished uploading or their status is unclear, the mount stays active."
-            ),
+                "Save your changes and close all files and programs using this mount.\n\nRunning uploads keep the mount active. If writes are pending, failed or their status is unknown, btClone keeps the cache and offers recovery when you mount again. Unmount now?"
+            )
+            + status,
         ):
             return
 
         def complete(result: MountObservation) -> None:
-            if (
+            if remount and result.state == MountState.STOPPED and result.retained:
+                self.completed(result, refresh=False)
+                wx.CallAfter(self.resume, profile)
+            elif (
                 remount
                 and result.state == MountState.STOPPED
                 and result.issue == Issue.NONE
@@ -520,12 +533,13 @@ class MountController:
                 self.launch(profile)
             elif result.pid and result.state == MountState.BLOCKED:
                 self.completed(result, refresh=False)
-                wx.CallAfter(
-                    self.force,
-                    profile_id=profile.profile_id,
-                    blocked=result.issue,
-                    from_tray=from_tray,
-                )
+                if result.issue != Issue.MOUNT_UPLOAD_ACTIVE:
+                    wx.CallAfter(
+                        self.force,
+                        profile_id=profile.profile_id,
+                        blocked=result.issue,
+                        from_tray=from_tray,
+                    )
             else:
                 self.completed(result)
 
@@ -549,7 +563,7 @@ class MountController:
         cancel = self.stop_cancel = Event()
         self.view.status.set_text(
             self._(
-                "Checking cached files for safe unmount. To cancel, choose Mount > Cancel unmount."
+                "Checking for running uploads. To cancel before the stop request, choose Mount > Cancel unmount."
             )
         )
 
@@ -696,7 +710,7 @@ class MountController:
             self.owner.frame,
             self._("Stop mounts and exit"),
             self._(
-                "Save your changes and close all files and programs using the mounts.\n\nStop all mounts and exit? If changes have not finished uploading or their status is unclear, btClone stays open."
+                "Save your changes and close all files and programs using the mounts.\n\nRunning uploads keep btClone open. Caches with pending, failed or unknown writes are kept for recovery. Stop all mounts and exit?"
             ),
         ):
             return False

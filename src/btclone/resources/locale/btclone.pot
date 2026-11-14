@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 00:59+0100\n"
+"POT-Creation-Date: 2026-11-14 01:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -799,10 +799,10 @@ msgstr ""
 #: ui/config_operations.py:256
 msgid ""
 "Save your changes and close every file and application using the mounts. "
-"Stop all mounts safely before changing protection or the password? "
-"Pending, failed or unknown writes block the change. Automatic recovery "
-"will be paused. If only some mounts stop, they remain stopped for manual "
-"review."
+"Stop all mounts before changing protection or the password? If a mount "
+"still needs write-back recovery after stopping, the configuration change "
+"is deferred. Automatic recovery will be paused. If only some mounts stop,"
+" they remain stopped for manual review."
 msgstr ""
 
 #: ui/config_operations.py:263
@@ -1037,11 +1037,11 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
 #: ui/controller.py:627 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:482 ui/mounts_panel.py:96
-#: ui/mounts_panel.py:128 ui/preview_text.py:48 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_text.py:171 ui/transfer_text.py:309
-#: ui/transfers_panel.py:117 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
-#: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+#: ui/dependency_text.py:46 ui/mount_controller.py:482 ui/mounts_panel.py:52
+#: ui/mounts_panel.py:91 ui/mounts_panel.py:123 ui/preview_text.py:48
+#: ui/transfer_preview.py:34 ui/transfer_preview.py:74 ui/transfer_text.py:171
+#: ui/transfer_text.py:309 ui/transfers_panel.py:117 ui/vfs_diagnostics.py:20
+#: ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr ""
 
@@ -1232,7 +1232,7 @@ msgid ""
 "mounts safely or lets you cancel."
 msgstr ""
 
-#: ui/desktop.py:143 ui/messages.py:263
+#: ui/desktop.py:143 ui/messages.py:266
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -1408,11 +1408,11 @@ msgstr ""
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:114 ui/mount_actions.py:83
+#: ui/frame.py:114 ui/mount_actions.py:81
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:115 ui/mount_actions.py:81
+#: ui/frame.py:115 ui/mount_actions.py:79
 msgid "Con&figuration..."
 msgstr ""
 
@@ -1757,28 +1757,32 @@ msgstr ""
 
 #: ui/messages.py:71
 msgid ""
-"Unmount is blocked by pending, failed or unknown write-back. Close files "
-"and applications, wait for uploads and check again. Force stop is a "
-"separate action with a data-loss warning."
+"Check the write-back status and close files and applications using the "
+"mount. This action requires closed files and may require confirmed write-"
+"back completion."
 msgstr ""
 
 #: ui/messages.py:74
-msgid ""
-"The previous mount was interrupted or forced to stop. Select Mount to "
-"review the current configuration and resume retained writes. The original"
-" target and cache must be free. If recovery is impossible, choose Mount >"
-" Resolve problem to force removal of the profile and permanently delete "
-"its cache. Unuploaded changes will be lost."
+msgid "An upload is running. Wait for it to finish, then choose Unmount again."
 msgstr ""
 
 #: ui/messages.py:77
+msgid ""
+"The previous mount has a retained cache that may contain unuploaded "
+"writes. Select Mount to review the current configuration and resume. The "
+"original target and cache must be free. If recovery is impossible, choose"
+" Mount > Resolve problem to force removal of the profile and permanently "
+"delete its cache. Unuploaded changes will be lost."
+msgstr ""
+
+#: ui/messages.py:80
 msgid ""
 "Cache removal could not be completed safely. Close applications using the"
 " cache and check its location and permissions. Then choose Mount > "
 "Resolve problem > Force remove profile to retry."
 msgstr ""
 
-#: ui/messages.py:80
+#: ui/messages.py:83
 msgid ""
 "A retained mount still needs its original rclone cache. Complete recovery"
 " before renaming its remote. If cache locations are missing, changed or "
@@ -1786,14 +1790,14 @@ msgid ""
 "retrying. Cache files and the launch record are preserved."
 msgstr ""
 
-#: ui/messages.py:83
+#: ui/messages.py:86
 msgid ""
 "Mounting requires an unelevated Windows session. Close this elevated "
 "application and reopen it normally so drives are visible to your usual "
 "Explorer session."
 msgstr ""
 
-#: ui/messages.py:86
+#: ui/messages.py:89
 msgid ""
 "Windows RedirectionGuard blocks this folder mount. For a new mount, "
 "choose Automatic or a free drive letter. An interrupted mount needs "
@@ -1801,66 +1805,66 @@ msgid ""
 "compatible Windows session."
 msgstr ""
 
-#: ui/messages.py:89
+#: ui/messages.py:92
 msgid ""
 "The isolated remote test would change RCLONE_CONFIG_DIR semantics. Review"
 " relative configuration references before testing. The original "
 "configuration was preserved."
 msgstr ""
 
-#: ui/messages.py:92
+#: ui/messages.py:95
 msgid ""
 "The read-only remote test failed. Review its result, timestamp and "
 "configuration revision in Remotes. Provider errors and credentials are "
 "excluded from diagnostics."
 msgstr ""
 
-#: ui/messages.py:95
+#: ui/messages.py:98
 msgid ""
 "A remote name or option is invalid. Review required values, secure "
 "transport, choices and ports. No unsafe fallback was used."
 msgstr ""
 
-#: ui/messages.py:98
+#: ui/messages.py:101
 msgid "A transfer is active. Wait for it to finish before adding a remote."
 msgstr ""
 
-#: ui/messages.py:101
+#: ui/messages.py:104
 msgid ""
 "A transfer is active. Wait for it to finish before changing remote "
 "settings."
 msgstr ""
 
-#: ui/messages.py:104
+#: ui/messages.py:107
 msgid ""
 "A running mount uses a remote that would change, or btClone could not "
 "verify which remotes it uses. Stop the affected mount before applying "
 "this change."
 msgstr ""
 
-#: ui/messages.py:107
+#: ui/messages.py:110
 msgid "A transfer is active. Wait for it to finish before removing the remote."
 msgstr ""
 
-#: ui/messages.py:110
+#: ui/messages.py:113
 msgid ""
 "A running mount uses this remote, or btClone could not verify which "
 "remotes it uses. Stop the affected mount before removing the remote."
 msgstr ""
 
-#: ui/messages.py:113
+#: ui/messages.py:116
 msgid ""
 "A saved mount or transfer profile uses this remote. Edit or remove the "
 "referencing profile before removing the remote."
 msgstr ""
 
-#: ui/messages.py:116
+#: ui/messages.py:119
 msgid ""
 "The selected rclone returned unsupported provider metadata. Reload or "
 "select a compatible executable; no provider list was invented."
 msgstr ""
 
-#: ui/messages.py:119
+#: ui/messages.py:122
 msgid ""
 "This operation is blocked by dependent remotes, a cycle, a missing target"
 " or unknown wrapper semantics. Remote tests require verified underlying "
@@ -1868,81 +1872,81 @@ msgid ""
 "references together."
 msgstr ""
 
-#: ui/messages.py:122
+#: ui/messages.py:125
 msgid ""
 "Crypt creation or changes to keys, paths, filename settings or "
 "content/integrity protection require confirmation. Review the Crypt "
 "configuration warning before continuing."
 msgstr ""
 
-#: ui/messages.py:125
+#: ui/messages.py:128
 msgid ""
 "The selected backend or rclone API does not support this operation "
 "safely. External-command setup and unknown dependency semantics remain "
 "unavailable. The original configuration was preserved."
 msgstr ""
 
-#: ui/messages.py:128
+#: ui/messages.py:131
 msgid ""
 "Backend setup could not be validated. The original configuration is "
 "preserved; reconcile any retained transaction before retrying."
 msgstr ""
 
-#: ui/messages.py:131
+#: ui/messages.py:134
 msgid ""
 "The selected remote belongs to another configuration or an earlier file "
 "revision. Reload remotes and review the current selection before changing"
 " it."
 msgstr ""
 
-#: ui/messages.py:134
+#: ui/messages.py:137
 msgid ""
 "This private copy would change configuration-directory references. Use "
 "the original in place, or review and explicitly adjust those references "
 "in rclone before importing. The source was preserved."
 msgstr ""
 
-#: ui/messages.py:137
+#: ui/messages.py:140
 msgid ""
 "The configuration file is missing. Preserve its binding and backups; "
 "choose another existing file or restore a verified backup. No empty "
 "replacement was created."
 msgstr ""
 
-#: ui/messages.py:140
+#: ui/messages.py:143
 msgid ""
 "The configuration format or rclone validation failed. A failed unlock "
 "does not prove plaintext. Preserve the file, check the existing password "
 "and selected rclone, or restore a verified backup."
 msgstr ""
 
-#: ui/messages.py:143
+#: ui/messages.py:146
 msgid ""
 "The encrypted configuration could not be unlocked. Recover or register "
 "its existing password; the file and protection have been preserved."
 msgstr ""
 
-#: ui/messages.py:146
+#: ui/messages.py:149
 msgid ""
 "The configuration, source path or transaction candidate changed. Reload "
 "and review it before retrying. Newer bytes have not been rolled back."
 msgstr ""
 
-#: ui/messages.py:149
+#: ui/messages.py:152
 msgid ""
 "Configuration access failed or its path is unsafe. Check local file and "
 "directory permissions, close independent writers, or choose an optional "
 "private copy. Existing permissions were not rewritten."
 msgstr ""
 
-#: ui/messages.py:152
+#: ui/messages.py:155
 msgid ""
 "Rclone reported a memory-only or unsupported configuration location. "
 "Choose a persistent existing local file explicitly; shell profiles are "
 "never executed for discovery."
 msgstr ""
 
-#: ui/messages.py:155
+#: ui/messages.py:158
 msgid ""
 "Configuration recovery is required. Preserve configurations.sqlite3, "
 "config-backups and config-transactions. Reconcile the transaction or "
@@ -1950,7 +1954,7 @@ msgid ""
 "repeated."
 msgstr ""
 
-#: ui/messages.py:158
+#: ui/messages.py:161
 msgid ""
 "Windows Credential Manager could not complete the requested operation. "
 "Repair same-user access and retry or register the existing password. No "
@@ -1958,64 +1962,64 @@ msgid ""
 "available."
 msgstr ""
 
-#: ui/messages.py:161
+#: ui/messages.py:164
 msgid ""
 "The authenticated local rclone controller failed. Check the selected "
 "compatible executable and configuration, then retry. No unauthenticated "
 "fallback was started."
 msgstr ""
 
-#: ui/messages.py:163
+#: ui/messages.py:166
 msgid "No error."
 msgstr ""
 
-#: ui/messages.py:165
+#: ui/messages.py:168
 msgid ""
 "The dependency is missing. Browse for rclone or open the official "
 "instructions, then check again."
 msgstr ""
 
-#: ui/messages.py:168
+#: ui/messages.py:171
 msgid ""
 "Choose an absolute local path to an existing executable. Network paths "
 "are not supported."
 msgstr ""
 
-#: ui/messages.py:171
+#: ui/messages.py:174
 msgid "The file is not a Windows x64 executable. Choose the Windows x64 release."
 msgstr ""
 
-#: ui/messages.py:174
+#: ui/messages.py:177
 msgid ""
 "The program did not report a valid Windows x64 rclone version. Choose "
 "another executable."
 msgstr ""
 
-#: ui/messages.py:177
+#: ui/messages.py:180
 msgid "The dependency check timed out. Check the executable and try again."
 msgstr ""
 
-#: ui/messages.py:180
+#: ui/messages.py:183
 msgid ""
 "The operation was cancelled. Existing installations and preferences were "
 "preserved."
 msgstr ""
 
-#: ui/messages.py:183
+#: ui/messages.py:186
 msgid "The program produced too much output. Choose a valid rclone executable."
 msgstr ""
 
-#: ui/messages.py:186
+#: ui/messages.py:189
 msgid "The executable changed during verification. Check again before using it."
 msgstr ""
 
-#: ui/messages.py:189
+#: ui/messages.py:192
 msgid ""
 "The dependency could not be checked. Verify file access and installation,"
 " then try again."
 msgstr ""
 
-#: ui/messages.py:192
+#: ui/messages.py:195
 msgid ""
 "Sensitive application files require a filesystem that supports Windows "
 "file permissions. Use a suitable local application data or cache "
@@ -2023,193 +2027,193 @@ msgid ""
 "locations."
 msgstr ""
 
-#: ui/messages.py:195
+#: ui/messages.py:198
 msgid ""
 "Settings could not be read or saved safely. Preserve the settings "
 "directory and backups; check permissions or restore a known-good copy "
 "while the application is closed."
 msgstr ""
 
-#: ui/messages.py:198
+#: ui/messages.py:201
 msgid "The operation failed unexpectedly. Review Activity and try again."
 msgstr ""
 
-#: ui/messages.py:201
+#: ui/messages.py:204
 msgid ""
 "The running application could not be activated. Check its window or wait "
 "for it to finish starting, then try again. A second instance has not been"
 " opened."
 msgstr ""
 
-#: ui/messages.py:204
+#: ui/messages.py:207
 msgid ""
 "The verified download could not complete. Check your connection or use an"
 " existing installation. No installer was started; retry when ready."
 msgstr ""
 
-#: ui/messages.py:207
+#: ui/messages.py:210
 msgid ""
 "The artifact or source manifest failed verification. No installer was "
 "started. Preserve the safe error code and obtain a reviewed application "
 "update; do not bypass verification."
 msgstr ""
 
-#: ui/messages.py:210
+#: ui/messages.py:213
 msgid ""
 "The archive contains an invalid or unsafe layout. No executable was "
 "installed. Use an existing verified installation or a reviewed "
 "application update."
 msgstr ""
 
-#: ui/messages.py:213
+#: ui/messages.py:216
 msgid ""
 "The installer signature or publisher failed verification. The installer "
 "was not started. Use only the reviewed official release."
 msgstr ""
 
-#: ui/messages.py:216
+#: ui/messages.py:219
 msgid ""
 "Windows could not establish installer trust or revocation status. The "
 "installer was not started. Check network access and Windows certificate "
 "services, then retry."
 msgstr ""
 
-#: ui/messages.py:219
+#: ui/messages.py:222
 msgid ""
 "The destination could not be used safely. It was not overwritten. Check "
 "the path and directory permissions."
 msgstr ""
 
-#: ui/messages.py:222
+#: ui/messages.py:225
 msgid ""
 "An existing installation or uncertain dependency state prevents assisted "
 "installation. Select the existing executable or use its original "
 "installer or package manager for repair."
 msgstr ""
 
-#: ui/messages.py:225
+#: ui/messages.py:228
 msgid ""
 "Windows elevation was declined. The installer was not started. Try again "
 "only when you want to authorize the official installer."
 msgstr ""
 
-#: ui/messages.py:228
+#: ui/messages.py:231
 msgid ""
 "Windows Installer did not complete successfully. Review its own message "
 "and check dependencies again. Existing installations and preferences were"
 " not overwritten by the manager."
 msgstr ""
 
-#: ui/messages.py:231
+#: ui/messages.py:234
 msgid ""
 "The operation outcome is unknown. Evidence was retained. Review its "
 "details and resolve the interrupted operation before retrying."
 msgstr ""
 
-#: ui/messages.py:234
+#: ui/messages.py:237
 msgid ""
 "Temporary operation files could not be cleaned safely. They were "
 "retained. Close other programs using them and review the operation "
 "details; do not delete unrelated files."
 msgstr ""
 
-#: ui/messages.py:237
+#: ui/messages.py:240
 msgid ""
 "This backup is referenced by a configuration source or a pending "
 "transaction. Choose a different backup to delete."
 msgstr ""
 
-#: ui/messages.py:240
+#: ui/messages.py:243
 msgid ""
 "An earlier operation reached the former limit for configuration work "
 "files."
 msgstr ""
 
-#: ui/messages.py:248
+#: ui/messages.py:251
 msgid "Not checked"
 msgstr ""
 
-#: ui/messages.py:249
+#: ui/messages.py:252
 msgid "Missing"
 msgstr ""
 
-#: ui/messages.py:250
+#: ui/messages.py:253
 msgid "Verified for dependency discovery"
 msgstr ""
 
-#: ui/messages.py:251
+#: ui/messages.py:254
 msgid "Invalid"
 msgstr ""
 
-#: ui/messages.py:252
+#: ui/messages.py:255
 msgid "Check failed"
 msgstr ""
 
-#: ui/messages.py:258
+#: ui/messages.py:261
 msgid "Application started."
 msgstr ""
 
-#: ui/messages.py:260
+#: ui/messages.py:263
 msgid ""
 "A transfer operation was recorded. Review Transfers for its measured "
 "progress, result and history."
 msgstr ""
 
-#: ui/messages.py:266
+#: ui/messages.py:269
 msgid "Desktop integration needs attention. Review Preferences and Activity."
 msgstr ""
 
-#: ui/messages.py:269
+#: ui/messages.py:272
 msgid ""
 "A mount operation completed. Review Mounts for measured state and write-"
 "back status."
 msgstr ""
 
-#: ui/messages.py:272
+#: ui/messages.py:275
 msgid ""
 "A mount needs attention. Review Mounts and mount details for its measured"
 " state and recovery options."
 msgstr ""
 
-#: ui/messages.py:275
+#: ui/messages.py:278
 msgid ""
 "A mount's status checks succeeded again. Review Mounts for current write-"
 "back status."
 msgstr ""
 
-#: ui/messages.py:277
+#: ui/messages.py:280
 msgid "Dependency check completed."
 msgstr ""
 
-#: ui/messages.py:278
+#: ui/messages.py:281
 msgid "The verified rclone selection was saved."
 msgstr ""
 
-#: ui/messages.py:279
+#: ui/messages.py:282
 msgid "The dependency installation offer was reviewed."
 msgstr ""
 
-#: ui/messages.py:280
+#: ui/messages.py:283
 msgid "Dependency installation completed and was verified."
 msgstr ""
 
-#: ui/messages.py:282
+#: ui/messages.py:285
 msgid ""
 "Preferences saved. Language changes apply after you exit and restart the "
 "application."
 msgstr ""
 
-#: ui/messages.py:284
+#: ui/messages.py:287
 msgid "An operation failed."
 msgstr ""
 
-#: ui/messages.py:286
+#: ui/messages.py:289
 msgid ""
 "A language catalog is missing or damaged. Fallback text is being used. "
 "Repair the application resources."
 msgstr ""
 
-#: ui/messages.py:289
+#: ui/messages.py:292
 msgid ""
 "A configuration operation completed. Review Configuration for its current"
 " source, protection and recovery status."
@@ -2238,55 +2242,38 @@ msgstr ""
 msgid "Recheck and reset &attempts"
 msgstr ""
 
-#: ui/mount_actions.py:69
-msgid "Acknowledge upload &errors..."
-msgstr ""
-
-#: ui/mount_actions.py:70
+#: ui/mount_actions.py:68
 msgid "&Unmount safely..."
 msgstr ""
 
-#: ui/mount_actions.py:71
+#: ui/mount_actions.py:69
 msgid "Force s&top..."
 msgstr ""
 
-#: ui/mount_actions.py:74
+#: ui/mount_actions.py:72
 msgid "Force remo&ve profile..."
 msgstr ""
 
-#: ui/mount_actions.py:78
+#: ui/mount_actions.py:76
 msgid "&Edit profile..."
 msgstr ""
 
-#: ui/mount_actions.py:82
+#: ui/mount_actions.py:80
 msgid "&Remotes"
 msgstr ""
 
-#: ui/mount_actions.py:178
-msgid "Acknowledge upload errors"
-msgstr ""
-
-#: ui/mount_actions.py:180
-#, python-format
-msgid ""
-"Verify that the affected files reached the remote before acknowledging "
-"earlier upload errors for \"%(profile)s\". Save and close files and "
-"programs using this mount. btClone will check the cache and upload queue "
-"again. Acknowledge these errors?"
-msgstr ""
-
-#: ui/mount_actions.py:204
+#: ui/mount_actions.py:168
 msgid "Force remove mount profile — risk of data loss"
 msgstr ""
 
-#: ui/mount_actions.py:206
+#: ui/mount_actions.py:170
 #, python-format
 msgid ""
 "Permanently delete \"%(profile)s\" and all its local cache files? Changes"
 " that have not been uploaded will be lost. Existing cloud data is kept."
 msgstr ""
 
-#: ui/mount_actions.py:214
+#: ui/mount_actions.py:178
 msgid "Mount profile and its cache files were removed."
 msgstr ""
 
@@ -2324,16 +2311,16 @@ msgid ""
 "mount. This resets the running mount's retry budget."
 msgstr ""
 
-#: ui/mount_controller.py:384 ui/mounts_panel.py:109
+#: ui/mount_controller.py:384 ui/mounts_panel.py:104
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:386 ui/mounts_panel.py:111
+#: ui/mount_controller.py:386 ui/mounts_panel.py:106
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
 #: ui/mount_controller.py:413
-msgid "Resume interrupted mount"
+msgid "Resume mount with retained writes"
 msgstr ""
 
 #: ui/mount_controller.py:415
@@ -2342,9 +2329,8 @@ msgid ""
 "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all"
 " applications using the previous mount. Review that this is still the "
 "intended remote and cloud location. Retained cached writes may be "
-"uploaded again and overwrite cloud changes; interrupted writes may be "
-"incomplete. The original target and cache must be free. No cache or "
-"launch record is discarded."
+"uploaded again and overwrite cloud changes. Writes that were still open "
+"may be incomplete. The original target and cache must be free."
 msgstr ""
 
 #: ui/mount_controller.py:437
@@ -2360,70 +2346,71 @@ msgid ""
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:506
+#: ui/mount_controller.py:510
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:508
+#: ui/mount_controller.py:512
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
-"Unmount now? If changes have not finished uploading or their status is "
-"unclear, the mount stays active."
+"Running uploads keep the mount active. If writes are pending, failed or "
+"their status is unknown, btClone keeps the cache and offers recovery when"
+" you mount again. Unmount now?"
 msgstr ""
 
-#: ui/mount_controller.py:552
+#: ui/mount_controller.py:563
 msgid ""
-"Checking cached files for safe unmount. To cancel, choose Mount > Cancel "
-"unmount."
+"Checking for running uploads. To cancel before the stop request, choose "
+"Mount > Cancel unmount."
 msgstr ""
 
-#: ui/mount_controller.py:570
+#: ui/mount_controller.py:581
 msgid "Unmount cancelled. Review the current mount states."
 msgstr ""
 
-#: ui/mount_controller.py:610
+#: ui/mount_controller.py:621
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:614
+#: ui/mount_controller.py:625
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:622
+#: ui/mount_controller.py:633
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:671
+#: ui/mount_controller.py:682
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:676
+#: ui/mount_controller.py:687
 msgid "Mount help"
 msgstr ""
 
-#: ui/mount_controller.py:691
+#: ui/mount_controller.py:702
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:697
+#: ui/mount_controller.py:708
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:699
+#: ui/mount_controller.py:710
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
-"Stop all mounts and exit? If changes have not finished uploading or their"
-" status is unclear, btClone stays open."
+"Running uploads keep btClone open. Caches with pending, failed or unknown"
+" writes are kept for recovery. Stop all mounts and exit?"
 msgstr ""
 
-#: ui/mount_controller.py:720
+#: ui/mount_controller.py:731
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2523,11 +2510,11 @@ msgstr ""
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:172 ui/mounts_panel.py:231
+#: ui/mount_form.py:172 ui/mounts_panel.py:226
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:172 ui/mounts_panel.py:233
+#: ui/mount_form.py:172 ui/mounts_panel.py:228
 msgid "Network drive"
 msgstr ""
 
@@ -2582,7 +2569,7 @@ msgstr ""
 msgid "VFS cac&he mode"
 msgstr ""
 
-#: ui/mount_form.py:226 ui/mounts_panel.py:236
+#: ui/mount_form.py:226 ui/mounts_panel.py:231
 msgid "Off"
 msgstr ""
 
@@ -2694,28 +2681,15 @@ msgid ""
 "disk mode."
 msgstr ""
 
-#: ui/mount_guidance.py:18
+#: ui/mount_guidance.py:20
 msgid ""
-"Rclone still reports earlier upload errors. If you have fixed the problem"
-" and verified the affected files on the remote, choose Acknowledge upload"
-" errors in Mount > Resolve problem. Then you can unmount normally once "
-"the safety checks pass."
+"Choose Check status to read the current upload counters. If upload errors"
+" persist, use Remote > Test to investigate. To repair authorization, save"
+" and close files, wait for running uploads and unmount. Then authorize "
+"the remote again and mount to resume any retained uploads."
 msgstr ""
 
-#: ui/mount_guidance.py:22
-msgid ""
-"Save and close files and applications using the mount, restore network "
-"access and wait for uploads. Choose Check status to read current "
-"counters. Once the queue is clear, check whether Acknowledge upload "
-"errors is available. If failed uploads persist, use Remote > Test to "
-"investigate. Authorization changes require stopped mounts. If uploads "
-"prevent safe unmounting and authorization must be repaired, review Mount "
-"> Force stop and its data-loss warning before deciding. Keep the cache "
-"shown in Details, authorize the remote again, then review and resume the "
-"interrupted mount. Never delete the cache."
-msgstr ""
-
-#: ui/mount_guidance.py:26
+#: ui/mount_guidance.py:24
 msgid ""
 "Details shows the VFS cache directory. Free space on that disk using "
 "Windows storage settings or Explorer, without deleting retained cache "
@@ -2723,7 +2697,7 @@ msgid ""
 " are preserved."
 msgstr ""
 
-#: ui/mount_guidance.py:30
+#: ui/mount_guidance.py:28
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
@@ -2734,7 +2708,7 @@ msgid ""
 " cache. Unuploaded changes will be lost."
 msgstr ""
 
-#: ui/mount_guidance.py:36
+#: ui/mount_guidance.py:34
 msgid ""
 "Close files and safely unmount active profiles before changing their "
 "settings. For an inactive profile without retained writes, choose Mount >"
@@ -2743,7 +2717,7 @@ msgid ""
 "release it in that program. BtClone does not stop unrelated processes."
 msgstr ""
 
-#: ui/mount_guidance.py:50
+#: ui/mount_guidance.py:48
 msgid ""
 "Open Tools > Installations and review WinFsp and the saved rclone "
 "selection. Choose rclone.exe if you already have an executable elsewhere."
@@ -2751,7 +2725,7 @@ msgid ""
 "Search again. Then retry the mount."
 msgstr ""
 
-#: ui/mount_guidance.py:55
+#: ui/mount_guidance.py:53
 msgid ""
 "Check network access and the mount target in Explorer. Then open Mount > "
 "Resolve problem and choose Recheck and reset attempts. If the problem "
@@ -2759,14 +2733,14 @@ msgid ""
 " safely before changing settings."
 msgstr ""
 
-#: ui/mount_guidance.py:58
+#: ui/mount_guidance.py:56
 msgid ""
 "Check network access and whether the mount target is free. Review Tools >"
 " Installations and Tools > Configuration, then choose Mount > Mount. If "
 "there are retained writes, review the remote and confirm the resume."
 msgstr ""
 
-#: ui/mount_guidance.py:62
+#: ui/mount_guidance.py:60
 msgid ""
 "Check free space and Windows permissions for the btClone settings "
 "directory. Preserve the database files, backups and VFS cache; do not "
@@ -2775,7 +2749,7 @@ msgid ""
 "and closing btClone."
 msgstr ""
 
-#: ui/mount_guidance.py:72
+#: ui/mount_guidance.py:70
 msgid ""
 "Unmount safely before changing remote settings. On the Remotes tab select"
 " this profile's remote, then use Remote > Edit, Test or Authorize again "
@@ -2784,11 +2758,11 @@ msgid ""
 " to zero. Retry only after reviewing the current configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:75
+#: ui/mount_guidance.py:73
 msgid "No specific error was reported. Press F5 to refresh the status."
 msgstr ""
 
-#: ui/mount_guidance.py:81
+#: ui/mount_guidance.py:79
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
 "Installations. Preserve retained caches. Stop active mounts safely before"
@@ -2796,7 +2770,7 @@ msgid ""
 " or resume the stopped profile."
 msgstr ""
 
-#: ui/mount_guidance.py:91
+#: ui/mount_guidance.py:89
 msgid ""
 "Automatic configuration refresh could not safely resolve this change. "
 "Normal access token renewal is handled automatically when the "
@@ -2812,7 +2786,7 @@ msgid ""
 "does not apply changed settings to a running mount."
 msgstr ""
 
-#: ui/mount_guidance.py:95
+#: ui/mount_guidance.py:93
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
@@ -2821,7 +2795,7 @@ msgid ""
 "Mount. Retained writes require a separate resume confirmation."
 msgstr ""
 
-#: ui/mount_guidance.py:99
+#: ui/mount_guidance.py:97
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -2830,7 +2804,7 @@ msgid ""
 " repair an unlock failure."
 msgstr ""
 
-#: ui/mount_guidance.py:103
+#: ui/mount_guidance.py:101
 msgid ""
 "Open Tools > Configuration and choose Check interrupted change next to "
 "the status. If the result cannot be verified, open Backups, select a "
@@ -2839,7 +2813,7 @@ msgid ""
 "before changing the configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:107
+#: ui/mount_guidance.py:105
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -2901,34 +2875,39 @@ msgstr ""
 msgid "Upload status will be checked when mounting."
 msgstr ""
 
-#: ui/mounts_panel.py:54
+#: ui/mounts_panel.py:47
 msgid "Write-back status unknown"
 msgstr ""
 
-#: ui/mounts_panel.py:57
+#: ui/mounts_panel.py:50
 #, python-format
 msgid ""
 "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active "
 "transfers: %(active)s"
 msgstr ""
 
-#: ui/mounts_panel.py:65
+#: ui/mounts_panel.py:58
+#, python-format
+msgid "Last measured before unmount: %(status)s"
+msgstr ""
+
+#: ui/mounts_panel.py:60
 msgid "Cache still in use; waiting for handles to close."
 msgstr ""
 
-#: ui/mounts_panel.py:67
-msgid "Safe unmount cannot be confirmed yet."
+#: ui/mounts_panel.py:62
+msgid "Cache handles could not be checked."
 msgstr ""
 
-#: ui/mounts_panel.py:74
+#: ui/mounts_panel.py:69
 msgid "Automatic recovery is active for this mount."
 msgstr ""
 
-#: ui/mounts_panel.py:76
+#: ui/mounts_panel.py:71
 msgid "Automatic recovery is inactive for this mount."
 msgstr ""
 
-#: ui/mounts_panel.py:88
+#: ui/mounts_panel.py:83
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -2945,119 +2924,118 @@ msgid ""
 "Suppressed diagnostic bytes: %(bytes)s"
 msgstr ""
 
-#: ui/mounts_panel.py:97 ui/mounts_panel.py:138 ui/remote_form.py:343
+#: ui/mounts_panel.py:92 ui/mounts_panel.py:133 ui/remote_form.py:343
 msgid "None"
 msgstr ""
 
-#: ui/mounts_panel.py:98
+#: ui/mounts_panel.py:93
 msgid "Available"
 msgstr ""
 
-#: ui/mounts_panel.py:98
+#: ui/mounts_panel.py:93
 msgid "Unavailable"
 msgstr ""
 
-#: ui/mounts_panel.py:99
+#: ui/mounts_panel.py:94
 msgid "Supported"
 msgstr ""
 
-#: ui/mounts_panel.py:101
+#: ui/mounts_panel.py:96
 msgid "Unsupported or unknown"
 msgstr ""
 
-#: ui/mounts_panel.py:107
+#: ui/mounts_panel.py:102
 #, python-format
 msgid "VFS cache directory: %(path)s"
 msgstr ""
 
-#: ui/mounts_panel.py:115
+#: ui/mounts_panel.py:110
 msgid "Mount automatically when btClone starts with Windows: enabled."
 msgstr ""
 
-#: ui/mounts_panel.py:117
+#: ui/mounts_panel.py:112
 msgid "Mount automatically when btClone starts with Windows: disabled."
 msgstr ""
 
-#: ui/mounts_panel.py:125
+#: ui/mounts_panel.py:120
 #, python-format
 msgid ""
 "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; "
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:130 ui/option_input.py:226 ui/transfer_text.py:116
+#: ui/mounts_panel.py:125 ui/option_input.py:226 ui/transfer_text.py:116
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:132 ui/option_input.py:228 ui/transfer_text.py:116
+#: ui/mounts_panel.py:127 ui/option_input.py:228 ui/transfer_text.py:116
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr ""
 
-#: ui/mounts_panel.py:146
+#: ui/mounts_panel.py:141
 msgid ""
 "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent"
 " folder; folders require fixed disk mode. VFS presets fill the actual "
-"settings. Close applications and files before unmounting; pending, "
-"failed, open or unknown cache state blocks normal stop. Rclone or Windows"
-" may still use cache files after an application closes a file. Status "
-"updates automatically after these handles close; upload counters remain "
-"visible. Force stop preserves caches and requires separate data-loss "
-"consent. Details shows the cache path and measured status. F5 / Ctrl+R "
-"refreshes status, Enter opens details, and Shift+F10 / Menu key opens row"
-" actions. Switching the active configuration or changing its protection "
-"requires stopped mounts. Exit asks before stopping active mounts."
+"settings. Save and close files and applications before unmounting. "
+"Running uploads block unmounting. If write-back is pending, failed or "
+"unknown, btClone keeps the cache and offers recovery when you mount "
+"again. Force stop requires separate data-loss consent. Details shows the "
+"cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens"
+" details, and Shift+F10 / Menu key opens row actions. Switching the "
+"active configuration or changing its protection requires stopped mounts. "
+"Exit asks before stopping active mounts."
 msgstr ""
 
-#: ui/mounts_panel.py:161
+#: ui/mounts_panel.py:156
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
 msgstr ""
 
-#: ui/mounts_panel.py:168
+#: ui/mounts_panel.py:163
 msgid "Mount &profiles"
 msgstr ""
 
-#: ui/mounts_panel.py:173 ui/preview_browser.py:70 ui/preview_table.py:24
+#: ui/mounts_panel.py:168 ui/preview_browser.py:70 ui/preview_table.py:24
 #: ui/remote_form.py:224 ui/remotes_panel.py:33
 msgid "Name"
 msgstr ""
 
-#: ui/mounts_panel.py:174
+#: ui/mounts_panel.py:169
 msgid "Remote"
 msgstr ""
 
-#: ui/mounts_panel.py:175
+#: ui/mounts_panel.py:170
 msgid "Mountpoint"
 msgstr ""
 
-#: ui/mounts_panel.py:176
+#: ui/mounts_panel.py:171
 msgid "Mode"
 msgstr ""
 
-#: ui/mounts_panel.py:177
+#: ui/mounts_panel.py:172
 msgid "Status"
 msgstr ""
 
-#: ui/mounts_panel.py:178
+#: ui/mounts_panel.py:173
 msgid "Write-back"
 msgstr ""
 
-#: ui/mounts_panel.py:179
+#: ui/mounts_panel.py:174
 msgid "Autostart"
 msgstr ""
 
-#: ui/mounts_panel.py:194
+#: ui/mounts_panel.py:189
 msgid "Use Mount > Resolve problem for instructions and recovery actions."
 msgstr ""
 
-#: ui/mounts_panel.py:228
+#: ui/mounts_panel.py:223
 msgid "Unavailable in active configuration"
 msgstr ""
 
-#: ui/mounts_panel.py:236
+#: ui/mounts_panel.py:231
 msgid "On"
 msgstr ""
 

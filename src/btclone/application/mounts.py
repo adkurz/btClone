@@ -3,7 +3,7 @@
 import threading
 import time
 from collections.abc import Collection, Generator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,7 +34,11 @@ from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
-from btclone.infrastructure.mount_process import MountProcess
+from btclone.infrastructure.mount_process import (
+    MountProcess,
+    active_uploads,
+    vfs_cache_errors,
+)
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.mount_targets import (
     ready,
@@ -45,8 +49,8 @@ from btclone.infrastructure.mount_targets import (
 )
 from btclone.infrastructure.paths import prepare_private_directory
 
-# Periodic observations share a worker with interactive operations. Explicit
-# stop and resume instead check the entire cache with cooperative cancellation.
+# Status observations share a worker with interactive operations. Retained-run
+# resume checks the entire cache with cooperative cancellation.
 _CACHE_OBSERVATION_BUDGET = 8192
 
 
@@ -66,8 +70,8 @@ class MountService:
     """At most eight owned processes; explicit resume never discards cached writes.
 
     Interactive stop requires confirmation that applications have closed files.
-    Session shutdown can use the cache-handle check for fully cached writes.
-    Unknown or busy write-back evidence never authorizes a graceful stop.
+    Confirmed active uploads block graceful stop. Uncertain cached writes keep
+    their launch record for review even after the process exits normally.
     """
 
     def __init__(self, configurations: ConfigBindingService) -> None:
@@ -407,15 +411,6 @@ class MountService:
         )
 
     def inspect(self, identity: str) -> MountObservation:
-        return self._inspect(identity, cache_budget=_CACHE_OBSERVATION_BUDGET)
-
-    def _inspect(
-        self,
-        identity: str,
-        *,
-        cache_budget: int | None,
-        cancel: threading.Event | None = None,
-    ) -> MountObservation:
         process = self.processes.get(identity)
         if process is None:
             result = self.observations.get(identity, MountObservation(identity))
@@ -426,12 +421,16 @@ class MountService:
             # when the last in-memory observation reported a launch failure.
             return replace(
                 result,
-                state=MountState.BLOCKED,
+                state=result.state
+                if result.retained and result.state == MountState.STOPPED
+                else MountState.BLOCKED,
                 target=previous[0],
                 pid=None,
                 ready=False,
                 rc=False,
-                writes=WriteStatus(),
+                writes=result.writes
+                if result.state == MountState.STOPPED
+                else WriteStatus(),
                 issue=Issue.MOUNT_CACHE_REMOVAL
                 if previous[2]
                 else Issue.MOUNT_RECOVERY,
@@ -453,33 +452,24 @@ class MountService:
                 writes,
                 cache_open=cache_open_files(
                     process.cache,
-                    entry_budget=cache_budget,
-                    cancel=cancel,
+                    entry_budget=_CACHE_OBSERVATION_BUDGET,
                     metadata=metadata,
                 )
                 if cached
                 else False,
             )
-            if writes.clear or (
-                writes.acknowledgeable_error_total and writes.cache_open is not True
-            ):
+            if writes.clear:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                cache_open = writes.cache_open
                 current_writes, _ = self._write_counters(process)
-                writes = replace(current_writes, cache_open=cache_open)
+                writes = replace(current_writes, cache_open=False)
                 if (
                     cached
-                    and (writes.clear or writes.acknowledgeable_error_total)
+                    and writes.clear
                     and process.call("vfs/queue").get("queue") != []
                 ):
-                    writes = replace(
-                        writes,
-                        queued=None,
-                        uploading=None,
-                        acknowledgeable_error_total=0,
-                    )
+                    writes = replace(writes, queued=None, uploading=None)
             try:
                 polling = process.call("vfs/poll-interval").get("supported")
                 self.polling[identity] = polling if type(polling) is bool else None
@@ -515,24 +505,6 @@ class MountService:
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
-
-    def acknowledge_upload_errors(
-        self, identity: str, *, pid: int, total: int
-    ) -> MountObservation:
-        """Accept only the reviewed count after a complete live cache check."""
-        result = self._inspect(
-            identity, cache_budget=None, cancel=self.configurations.cancel
-        )
-        if (
-            not total
-            or result.pid != pid
-            or not result.can_acknowledge_upload_errors
-            or result.writes.cache_open is not False
-            or result.writes.acknowledgeable_error_total != total
-        ):
-            raise OperationError(Issue.MOUNT_WRITES)
-        self.processes[identity].acknowledge_upload_errors(total)
-        return self.supervisor.inspect(identity)
 
     def revalidate_executable(self) -> None:
         """Re-probe the selected path before launches; never replace a live context."""
@@ -571,7 +543,9 @@ class MountService:
                     return exc.issue
                 issue = issue if issue != Issue.NONE else exc.issue
             else:
-                if issue == Issue.NONE:
+                if issue == Issue.NONE and (
+                    result.issue != Issue.MOUNT_RECOVERY or result.pid is not None
+                ):
                     issue = result.issue
         if issue == Issue.NONE and (self.active() or self.supervisor.pending()):
             return Issue.MOUNT_BUSY
@@ -622,34 +596,101 @@ class MountService:
                 # Streaming writers can be outside the cache. They still need
                 # the same explicit assurance used for interactive unmounts.
                 return self._update(identity, MountState.BLOCKED, Issue.MOUNT_WRITES)
-        return self._graceful_stop(identity, process, cancel)
+        return self._graceful_stop(
+            identity, process, cancel, writers_closed=writers_closed
+        )
 
     def _graceful_stop(
-        self, identity: str, process: MountProcess, cancel: threading.Event | None
+        self,
+        identity: str,
+        process: MountProcess,
+        cancel: threading.Event | None,
+        *,
+        writers_closed: bool,
     ) -> MountObservation:
-        status = self._inspect(identity, cache_budget=None, cancel=cancel)
+        if not process.alive():
+            return self.inspect(identity)
+        writes, uploading, verified_cache = self._unmount_status(process)
         if cancel is not None and cancel.is_set():
             raise OperationError(Issue.CANCELLED)
-        if identity not in self.processes:
-            return status
-        if not status.writes.clear:
+        if uploading:
             return self._update(
-                identity, MountState.BLOCKED, Issue.MOUNT_WRITES, status.writes
+                identity, MountState.BLOCKED, Issue.MOUNT_UPLOAD_ACTIVE, writes
             )
-        self.observations[identity] = replace(status, state=MountState.STOPPING)
+        clean = (
+            process.drain_issue == Issue.NONE
+            and (writers_closed or process.profile.vfs.read_only)
+            and verified_cache
+            and (writes.queued, uploading) == (0, False)
+            and writes.failed is not None
+        )
+        if (
+            not process.profile.vfs.read_only
+            and process.profile.vfs.cache_mode != CacheMode.OFF
+        ):
+            # A status probe may already have seen a cache handle still
+            # waiting for WinFsp to close it. Preserve that recovery context.
+            previous = self.observations.get(identity)
+            clean = clean and (
+                previous is None or previous.writes.cache_open is not True
+            )
+        self.observations[identity] = replace(
+            self.observations.get(identity, MountObservation(identity)),
+            state=MountState.STOPPING,
+            target=process.target,
+            suppressed_bytes=process.suppressed,
+            writes=writes,
+        )
         try:
             process.call("core/quit")
         except OperationError as exc:
-            return self._update(identity, MountState.BLOCKED, exc.issue)
+            return self._update(identity, MountState.BLOCKED, exc.issue, writes)
         deadline = time.monotonic() + 10
         while process.alive() and time.monotonic() < deadline:
             time.sleep(0.05)
         if process.alive():
-            return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT)
+            return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT, writes)
         # Never equate process exit with upload completion. We retain every cache.
         if ready(process.target, process.volume):
-            return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY)
-        return self._finish(identity, clean=True, state=MountState.STOPPED)
+            return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY, writes)
+        if process.process is not None and process.process.poll() != 0:
+            clean = False
+        return self._finish(
+            identity,
+            clean=clean,
+            state=MountState.STOPPED,
+            issue=Issue.NONE if clean else Issue.MOUNT_RECOVERY,
+            graceful=True,
+        )
+
+    def _unmount_status(
+        self, process: MountProcess
+    ) -> tuple[WriteStatus, bool | None, bool]:
+        """Measure uploads independently of cache identity and cumulative errors."""
+        cached = process.profile.vfs.cache_mode != CacheMode.OFF
+        stats: dict[str, Any] = {}
+        core: dict[str, Any] = {}
+        verified_cache = not cached
+        if cached:
+            try:
+                stats = process.call("vfs/stats")
+                paths = cache_paths(stats, process.cache)
+                self.store.verify_cache_paths(process.profile.profile_id, paths)
+                verified_cache = vfs_cache_errors(stats) == 0
+            except OperationError:
+                # Namespace or stats failure still allows stopping and keeps the run.
+                pass
+        with suppress(OperationError):
+            core = process.call("core/stats")
+        writes = process.write_status(stats, core=core)
+        direct_uploads = active_uploads(core)
+        if writes.uploading or direct_uploads:
+            return writes, True, verified_cache
+        return (
+            writes,
+            False if writes.uploading == 0 and direct_uploads is False else None,
+            verified_cache,
+        )
 
     def _finish(
         self,
@@ -658,6 +699,7 @@ class MountService:
         clean: bool,
         state: MountState,
         issue: Issue = Issue.NONE,
+        graceful: bool = False,
     ) -> MountObservation:
         process = self.processes[identity]
         process.dispose()
@@ -673,12 +715,12 @@ class MountService:
             ready=False,
             rc=False,
             issue=issue,
-            writes=previous.writes if clean else WriteStatus(),
+            writes=previous.writes if clean or graceful else WriteStatus(),
             checked_at=datetime.now(UTC).isoformat(),
             retained=not clean,
         )
         self.observations[identity] = result
-        if clean and not self.processes:
+        if (clean or graceful) and not self.processes:
             # Publish the verified stop even if subsequent configuration access
             # fails. Rclone may have saved tokens: validate its final file view.
             # Unexpected read failures must also revoke the previous GUI view.

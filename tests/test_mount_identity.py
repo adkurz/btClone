@@ -52,7 +52,9 @@ def test_missing_paths_never_authorize_clear_writes(stats, workspace):
         cache_paths(stats, workspace)
 
 
-def test_namespace_change_with_zero_counters_blocks_stop_and_retains_data(unit_configs):
+def test_namespace_change_with_zero_counters_retains_data_after_stop(
+    unit_configs, monkeypatch
+):
     service, item, process = mount_service(unit_configs)
     marker = process.cache / "retained"
     marker.write_bytes(b"pending")
@@ -60,17 +62,23 @@ def test_namespace_change_with_zero_counters_blocks_stop_and_retains_data(unit_c
     original = process.call.side_effect
 
     def call(route, values=None):
+        if route == "core/quit":
+            process.alive.return_value = False
+            return {}
         value = original(route, values)
         if route == "vfs/stats":
             value["diskCache"]["path"] = str(process.cache / "different")
         return value
 
     process.call.side_effect = call
+    monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)
+    monkeypatch.setattr(service.configurations, "reload", lambda: None)
     observed = service.inspect(item.profile_id)
     assert observed.issue == Issue.MOUNT_IDENTITY and not observed.writes.clear
-    assert not service.stop(item.profile_id, writers_closed=True).writes.clear
-    assert service.active() and service.store.previous(item.profile_id)
-    process.dispose.assert_not_called()
+    stopped = service.stop(item.profile_id, writers_closed=True)
+    assert stopped.retained and not stopped.writes.clear
+    assert not service.active() and service.store.previous(item.profile_id)
+    process.dispose.assert_called_once_with()
     assert marker.read_bytes() == b"pending"
 
 

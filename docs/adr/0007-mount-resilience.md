@@ -134,8 +134,9 @@ There is no automatic dependency update or PATH fallback.
 
 Protection conversion/password rotation now offer explicit writer-close/stop
 consent and optional restart consent. Pause every automatic policy before the
-first stop. All owned mounts must pass normal stop; pending/failed/unknown writes
-defer the change. Partial quiescence leaves already stopped profiles stopped.
+first stop. All owned mounts must stop without leaving a run requiring write-back
+recovery before this combined change and optional restart proceeds. Partial
+quiescence leaves already stopped profiles stopped.
 Only after complete quiescence may the existing transaction execute, retaining
 its independent-writer conflict checks, same-mode backups and credential
 generations. Failed/interrupted transactions never restart workloads. Successful

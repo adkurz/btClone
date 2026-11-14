@@ -123,12 +123,12 @@ measured issue can be reviewed for the selected profile. Without a selection,
 **Add mount** and any applicable cancellation command remain available when
 their prerequisites are met.
 
-Before **Unmount**, close all applications and files using the mount. Keep them
-closed while stopping. Rclone's APIs cannot atomically freeze external writers;
-confirming that they are closed is part of this operation. Pending, failed or
-unknown write-back blocks normal stop. Wait for uploads, close files, review Details
-and refresh status, then retry. If safe unmount is blocked, the dialog explains
-the reason and offers **Force stop** with a separate data-loss confirmation.
+Before **Unmount**, save and close files and applications using the mount.
+btClone checks rclone for running uploads. Wait for them to finish, then retry.
+Pending or failed uploads and unknown status appear in the mount details.
+When pending or uncertain writes remain, btClone can unmount and retain the
+cache and recovery record. **Mount again** opens the recovery review in this case.
+**Force stop** remains available with a separate data-loss confirmation.
 
 After the last clean unmount, btClone validates rclone's final configuration
 and updates the visible remote list before another action continues. This
@@ -138,42 +138,18 @@ missing credentials or an unreadable configuration, remote actions remain
 unavailable until configuration recovery/reload succeeds. Previously opened
 editors still require their original revision and cannot overwrite newer changes.
 
-Open native cache handles also block normal stop, including delayed Windows close
-processing before an upload becomes visible. The background scan checks handles
-without reading file contents. Unreadable or reparse-point entries yield unknown
-status. Periodic status checks have a limited scan budget; a requested unmount or
-resume checks the entire cache, even if periodic status could not verify it.
-Choose **Cancel unmount** in the Mount or tray menu to interrupt the check before
-btClone sends the stop request to rclone. For a batch stop, mounts already stopped
-stay stopped.
+Rclone or Windows can hold cache files after an application closes them.
+**Cache still in use** reports an open handle. **Cache handles could not be
+checked** reports an uncertain probe. Status checks have a scan budget.
+Unmount reads aggregate rclone counters without walking the cache or fetching
+the per-file queue. Choose **Cancel unmount** before btClone sends the stop
+request. For a batch stop, mounts already stopped stay stopped.
 
-Upload counters remain visible while handles are in use. **Cache still in use**
-means a sharing probe detected an open handle, which can belong to rclone or
-Windows after the application closed its file; it does not establish that the
-user still has a document open. The status automatically clears when subsequent
-checks observe released handles. **Safe unmount cannot be confirmed yet** means
-the scan could not determine the state. Inactive profiles without live counters,
-including retained profiles after restarting btClone, instead show **Upload
-status will be checked when mounting**. This does not mark retained writes as
-complete or permit an unsafe stop. Neither message is evidence of an upload
-failure. Review the separate failed-upload counter and Details. Do not force-stop
-or delete a cache merely to dismiss a temporary waiting status.
-Deleting a file during a buffered upload can cancel its write-back. When rclone
-confirms the cancellation and the normal checks show no remaining writes, the
-mount can be unmounted normally.
-
-After rclone successfully retries a buffered upload, its error counter can still
-show the earlier failure. Verify the affected files on the remote and close
-applications using the mount. Choose **Mount > Resolve problem > Acknowledge
-upload errors** when available. btClone checks the entire cache, the upload queue
-and active transfers again before acknowledging the earlier count. The mount
-stays active and can be unmounted normally once the safety checks pass. New errors
-still require attention.
-
-After an apparently clear native probe, btClone rereads the upload counters so
-an upload enqueued during handle release cannot be hidden by earlier zero counts.
-For cached mounts, an explicitly empty queue must confirm the new zero counts
-before btClone allows safe unmount or metadata forgetting.
+Mount details show the last measured counters after a stop. A successful stop
+can leave writes waiting for recovery. A historical error count may remain
+after a successful retry even when no writes are pending. Metadata forgetting
+still requires a verified clear write-back status. Reviewed resume checks the
+entire retained cache before restarting rclone.
 
 **Force stop** terminates the owned mount process and can lose open or unuploaded
 writes. It preserves all cache files and marks the launch uncertain. The profile
@@ -223,9 +199,9 @@ Preserve `mounts.sqlite3`, the original configuration and the cache. Do not dele
 the database or cache as a repair. Automatic recovery uses the bounded, explicitly
 enabled policy described above; unknown processes are never adopted.
 
-Exit asks before stopping active mounts. Cancelling keeps them running; blocked
-write-back keeps btClone open. Configuration changes require stopping mounts first,
-since they may update tokens. After the last clean stop, btClone reloads and
+Exit asks before stopping active mounts. Cancelling keeps them running. A running
+upload keeps btClone open. Configuration changes require stopping mounts first,
+since they may update tokens. After the last graceful stop, btClone reloads and
 validates the final configuration, preserving refreshed tokens and stable UUIDs
 for the next startup. Source/protection changes and missing credentials retain
 their existing recovery requirements. See [desktop integration](adr/0008-desktop-integration.md)

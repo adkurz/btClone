@@ -42,29 +42,24 @@ def write_text(observation: MountObservation, _: Callable[[str], str]) -> str:
         and writes == WriteStatus()
     ):
         return _("Upload status will be checked when mounting.")
-    if any(
-        v is None
-        for v in (
-            writes.queued,
-            writes.uploading,
-            writes.failed,
-            writes.active_transfers,
-        )
-    ):
+    counters = (writes.queued, writes.uploading, writes.failed, writes.active_transfers)
+    if all(value is None for value in counters):
         status = _("Write-back status unknown")
     else:
         status = _(
             "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active transfers: %(active)s"
         ) % {
-            "queued": writes.queued,
-            "uploading": writes.uploading,
-            "failed": writes.failed,
-            "active": writes.active_transfers,
+            name: value if value is not None else _("Unknown")
+            for name, value in zip(
+                ("queued", "uploading", "failed", "active"), counters, strict=True
+            )
         }
+    if observation.pid is None:
+        return _("Last measured before unmount: %(status)s") % {"status": status}
     if writes.cache_open is True:
         return status + " — " + _("Cache still in use; waiting for handles to close.")
     if writes.cache_open is None:
-        return status + " — " + _("Safe unmount cannot be confirmed yet.")
+        return status + " — " + _("Cache handles could not be checked.")
     return status
 
 
@@ -143,7 +138,7 @@ def detail_text(
 def help_text(_: Callable[[str], str]) -> str:
     """Explain the implemented keyboard and cooperative stop contract."""
     return _(
-        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Close applications and files before unmounting; pending, failed, open or unknown cache state blocks normal stop. Rclone or Windows may still use cache files after an application closes a file. Status updates automatically after these handles close; upload counters remain visible. Force stop preserves caches and requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Switching the active configuration or changing its protection requires stopped mounts. Exit asks before stopping active mounts."
+        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Save and close files and applications before unmounting. Running uploads block unmounting. If write-back is pending, failed or unknown, btClone keeps the cache and offers recovery when you mount again. Force stop requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Switching the active configuration or changing its protection requires stopped mounts. Exit asks before stopping active mounts."
     )
 
 

@@ -96,8 +96,8 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         # Rclone may start with edited definitions. A genuinely different cache
         # namespace must not authorize a false clean stop of the retained run.
         assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
-        assert not mounts.stop(identity, writers_closed=True).writes.clear
-        mounts.stop(identity, force=True)
+        stopped = mounts.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
         assert mounts.store.previous(identity) == retained
         assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
         assert not (backend / "pending.txt").exists()
@@ -113,8 +113,8 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         )
         assert config.reload().state == ConfigState.READY
         assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
-        assert not mounts.stop(identity, writers_closed=True).writes.clear
-        mounts.stop(identity, force=True)
+        stopped = mounts.stop(identity, writers_closed=True)
+        assert stopped.state == MountState.STOPPED and stopped.retained
         assert not mounts.active() and mounts.store.previous(identity) == retained
         assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
         assert (

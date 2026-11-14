@@ -800,14 +800,8 @@ Report unsupported setup flows without fabricating a remote or authorization res
 - Validated VFS `off`/`minimal`/`writes`/`full` settings, unique cache hierarchy, limits and presets, and remote-specific polling capability checks. Implement settings together with their real command/API effect, not as unused form fields.
 - Secure per-mount RC where supported/needed, actual manual directory refresh, actionable sanitized logs/details, `Open in Explorer`, and authenticated status/queue inspection needed for safe stopping. If secure RC is unavailable, disable only those diagnostics/actions and show uncertainty; do not start no-auth RC.
 - Start/stop/remount, bounded graceful stop, pending/failed/unknown write-back handling, safe cancellation, and explicit warned force-stop. Never equate process termination with successful cloud upload or clear caches during stop.
-- Use aggregate rclone counters for upload status regardless of queue length. For a cached mount with clear counters and handles, confirm an empty per-file queue before allowing safe stop or metadata forgetting.
-- In asynchronous `writes` and `full` modes, offer acknowledgement of earlier
-  rclone errors in **Resolve problem** once the current VFS queue, cache error
-  count and active transfers are clear. Ask the user to verify the affected files
-  on the remote. Recheck the owned process, the reviewed error total, the full
-  cache and the empty queue before acknowledging. Subsequent errors still block
-  safe stop. Preserve rclone's statistics and the retained run until normal stop.
-- For safe stop and retained-run resume, stream the entire native cache-handle check on the worker with cancellation between entries. Periodic observations may limit their scan and report uncertainty. After a clear live scan, recheck rclone's upload counters before requesting exit.
+- Normal unmount uses fresh rclone evidence of active uploads and the user's confirmation that files and applications are closed. Confirmed active uploads keep the mount running. Display queued writes, reported errors and unknown status. Preserve the cache and retain the launch for reviewed resume if writes are pending or uncertain, including cache errors or a namespace mismatch. Historical transfer errors remain visible without requiring acknowledgement.
+- Normal unmount uses aggregate counters without enumerating the queue or scanning the cache. Status observations and metadata forgetting retain their cache/queue checks. Retained-run resume streams the entire native cache-handle check with cancellation between entries.
 - If a requested safe unmount is blocked, offer force stop with a separate confirmation that warns about unuploaded changes. An inactive profile with an unrecoverable retained run can be forcibly removed via problem review, with its own confirmation that all local profile caches and unuploaded changes will be lost. Durably block resume before deleting verified default and custom profile caches, including known previous locations. Remove the profile, recovery metadata and custom-cache inventory transactionally after cleanup succeeds. Failed cleanup can be retried. Preserve cloud data, unrelated files and other profiles' caches.
 - Safe exit: ask before stopping active mounts, retain the application if stop is blocked/cancelled, and preserve caches.
 

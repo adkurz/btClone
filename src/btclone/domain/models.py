@@ -129,6 +129,7 @@ class Issue(StrEnum):
     MOUNT_DEPENDENCY = "mount_dependency"
     MOUNT_START = "mount_start"
     MOUNT_WRITES = "mount_writes"
+    MOUNT_UPLOAD_ACTIVE = "mount_upload_active"
     MOUNT_RECOVERY = "mount_recovery"
     MOUNT_CACHE_REMOVAL = "mount_cache_removal"
     MOUNT_IDENTITY = "mount_identity"

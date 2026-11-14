@@ -29,7 +29,7 @@ def cache_open_files(
     observations supply an entry budget. Live checks skip the verified rclone
     metadata directory to avoid denying rclone's own metadata writes. Periodic
     checks of a live mount detect writers and permit concurrent reads/deletion.
-    Unmount and resume retain an exclusive probe for the files they inspect.
+    Retained-run resume checks the cache with exclusive probes.
     """
     directories = []
     try:

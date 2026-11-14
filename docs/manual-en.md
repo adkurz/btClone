@@ -164,25 +164,19 @@ reliable offline access, keep a local copy of your files.
 
 ### Unmount and resume after an interruption
 
-Save your work and close files and applications using the mount. If needed,
-check **Mount > VFS queue and capabilities** and wait for pending uploads.
-Then choose **Unmount**. btClone blocks normal unmounting while files are open,
-uploads are pending or have failed, or it cannot reliably check the state.
-Large caches may take longer to check. Choose **Mount > Cancel unmount** or
-the same action in the tray menu before btClone sends the stop request.
+Save your work and close files and applications using the mount. Choose
+**Unmount**. If an upload is running, wait for it to finish and try again.
+Use **Mount > Cancel unmount** to cancel before the stop request.
 
-After fixing an upload problem, verify the affected files on the remote. If
-rclone still reports earlier errors, choose **Mount > Resolve problem >
-Acknowledge upload errors** when available. btClone rechecks the cache and upload
-queue before you can unmount normally.
+When writes are pending or their status is uncertain, btClone can unmount and
+retain the cache for recovery. Earlier upload errors stay visible. To resume
+retained writes, select the profile and choose **Mount**. The original mount
+point must be free and the original cache available. Review that the remote
+and storage location still match. Pending uploads can overwrite newer files.
+**Cancel start** interrupts the cache check when resuming.
 
-If safe unmount fails, btClone offers **Force stop**. Confirm only if you accept
-that unuploaded changes may be lost. btClone keeps the cache for recovery.
-After a crash or forced stop, select the affected profile and choose **Mount**.
-The original mount point must be free and the original cache available to resume.
-Confirm recovery only if the remote and storage location still match. Pending
-uploads from the cache can overwrite newer files. **Cancel start** can interrupt
-the cache check when resuming.
+**Force stop** is available separately. Confirm only if you accept that
+unuploaded changes may be lost. btClone keeps the cache for recovery.
 
 If the mount has stopped and recovery is impossible, choose **Mount > Resolve
 problem > Force remove profile**. Confirming permanently deletes the profile's

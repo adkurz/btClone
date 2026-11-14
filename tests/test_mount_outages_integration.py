@@ -11,7 +11,7 @@ from test_crypt_remotes_integration import ready
 
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue
 from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
 
 
@@ -48,12 +48,61 @@ def test_delete_during_webdav_upload_keeps_mount_healthy(configs, monkeypatch):
             target = Path(process.target + "\\") / "delete-during-upload.bin"
             target.write_bytes(b"x" * (1024 * 1024))
             assert put_started.wait(20)
+            blocked = service.stop(identity, writers_closed=True)
+            assert blocked.state == MountState.BLOCKED
+            assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE and process.alive()
             target.unlink()
             assert not target.exists()
             assert not list(backend.iterdir())
             assert process.call("vfs/queue")["queue"] == []
             result = service.supervisor.inspect(identity)
             assert result.state == MountState.MOUNTED and result.writes.clear
+            assert (
+                service.stop(identity, writers_closed=True).state == MountState.STOPPED
+            )
+        finally:
+            if service.active():
+                service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+def test_streaming_upload_blocks_unmount(configs, monkeypatch):
+    config, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    backend = root / "webdav"
+    backend.mkdir()
+    with writable_webdav(backend) as options:
+        remotes.begin("dav", "webdav", options)
+        remote = next(r for r in remotes.list() if r.name == "dav")
+        service = MountService(config)
+        profile = MountProfile(
+            str(uuid4()),
+            remote.config_id,
+            remote.remote_id,
+            "Streaming fixture",
+            vfs=VfsSettings(cache_mode=CacheMode.OFF),
+        )
+        service.save(profile)
+        identity = profile.profile_id
+        try:
+            assert service.start(identity).ready
+            process = service.processes[identity]
+            path = Path(process.target + "\\") / "stream.bin"
+            with path.open("wb", buffering=0) as stream:
+                stream.write(b"upload before closing")
+                blocked = service.stop(identity, writers_closed=True)
+                assert blocked.state == MountState.BLOCKED
+                assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE
+                assert process.alive()
+            deadline = time.monotonic() + 10
+            while service.inspect(identity).writes.active_transfers != 0:
+                assert time.monotonic() < deadline
+                time.sleep(0.05)
+            assert (backend / path.name).read_bytes() == b"upload before closing"
             assert (
                 service.stop(identity, writers_closed=True).state == MountState.STOPPED
             )
@@ -115,35 +164,18 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             assert not (backend / "pending.bin").exists()
             core_errors = process.call("core/stats")["errors"]
             assert core_errors > 0
-            assert not result.can_acknowledge_upload_errors
-            with pytest.raises(OperationError, match=Issue.MOUNT_WRITES):
-                service.acknowledge_upload_errors(
-                    identity, pid=result.pid, total=core_errors
-                )
             fault[0] = 0
             deadline = time.monotonic() + 45
             while time.monotonic() < deadline:
                 result = service.supervisor.inspect(identity)
-                if result.can_acknowledge_upload_errors:
+                if result.writes.queued == result.writes.uploading == 0:
                     break
                 time.sleep(0.1)
             assert (backend / "pending.bin").read_bytes() == payload
-            assert result.can_acknowledge_upload_errors, result
-            assert not result.writes.clear
-            blocked = service.stop(identity, writers_closed=True)
-            assert blocked.state == MountState.BLOCKED
-            assert blocked.can_acknowledge_upload_errors
-            core_errors = blocked.writes.acknowledgeable_error_total
-            result = service.acknowledge_upload_errors(
-                identity, pid=blocked.pid, total=core_errors
-            )
-            assert result.state == MountState.MOUNTED and result.writes.clear
-            assert service.processes[identity] is process and process.alive()
-            assert process.call("core/stats")["errors"] == core_errors
-            assert service.store.previous(identity)
-            assert (
-                service.stop(identity, writers_closed=True).state == MountState.STOPPED
-            )
+            assert result.writes.failed
+            stopped = service.stop(identity, writers_closed=True)
+            assert stopped.state == MountState.STOPPED and not stopped.retained
+            assert stopped.writes.failed and not process.alive()
             assert service.store.previous(identity) is None
             assert (backend / "pending.bin").read_bytes() == payload
         finally:

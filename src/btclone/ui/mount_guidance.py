@@ -13,13 +13,11 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
     if configuration is not None:
         return configuration
     match o.issue:
-        case Issue.MOUNT_WRITES if o.can_acknowledge_upload_errors:
-            return _(
-                "Rclone still reports earlier upload errors. If you have fixed the problem and verified the affected files on the remote, choose Acknowledge upload errors in Mount > Resolve problem. Then you can unmount normally once the safety checks pass."
-            )
+        case Issue.MOUNT_UPLOAD_ACTIVE:
+            return issue_text(o.issue, _)
         case Issue.MOUNT_WRITES:
             return _(
-                "Save and close files and applications using the mount, restore network access and wait for uploads. Choose Check status to read current counters. Once the queue is clear, check whether Acknowledge upload errors is available. If failed uploads persist, use Remote > Test to investigate. Authorization changes require stopped mounts. If uploads prevent safe unmounting and authorization must be repaired, review Mount > Force stop and its data-loss warning before deciding. Keep the cache shown in Details, authorize the remote again, then review and resume the interrupted mount. Never delete the cache."
+                "Choose Check status to read the current upload counters. If upload errors persist, use Remote > Test to investigate. To repair authorization, save and close files, wait for running uploads and unmount. Then authorize the remote again and mount to resume any retained uploads."
             )
         case Issue.MOUNT_SPACE:
             return _(

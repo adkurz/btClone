@@ -47,7 +47,7 @@ class SessionShutdown:
         )
 
     def query(self, event: wx.CloseEvent) -> None:
-        """Veto until the worker verifies clean stops, including in the tray."""
+        """Veto until the worker verifies the mounts stopped, including in the tray."""
         self.awaiting_end = True
         transfers = self.owner.transfers
         dispatching = transfers.scheduling.pause() if transfers else False

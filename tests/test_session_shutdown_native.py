@@ -110,14 +110,16 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
     attempts = []
     gui_thread = threading.get_ident()
     release = threading.Event()
+    worker_finished = threading.Event()
 
     def stop(cancel, *, writers_closed):
         attempts.append((writers_closed, threading.get_ident()))
         if scenario == "blocked" and not writers_closed:
             return Issue.MOUNT_WRITES
-        if scenario == "slow" and not release.wait(10):
-            return Issue.TIMEOUT
+        if scenario == "slow":
+            assert release.wait(10), "Test did not release the mount worker"
         service.active.return_value = False
+        worker_finished.set()
         return Issue.NONE
 
     service.stop_for_session.side_effect = stop
@@ -177,7 +179,26 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
         if scenario == "blocked":
             wx.CallAfter(retry)
         try:
-            pump(app, lambda: not owner.busy and not service.active(), timeout=20)
+            if scenario == "slow":
+                # The query reply is independent of GUI delivery. Drive the
+                # same result drain as the controller timer while testing it.
+                assert worker_finished.wait(5), (
+                    owner.busy,
+                    owner.desktop.shutdown.waiting,
+                    attempts,
+                )
+                deadline = time.monotonic() + 20
+                while owner.busy or service.active():
+                    assert time.monotonic() < deadline, (
+                        owner.busy,
+                        service.active(),
+                        owner.results.qsize(),
+                        attempts,
+                    )
+                    owner._drain(None)
+                    time.sleep(0.01)
+            else:
+                pump(app, lambda: not owner.busy and not service.active(), timeout=20)
         finally:
             if review_timer is not None:
                 review_timer.Stop()
@@ -325,14 +346,13 @@ def test_running_sync_vetoes_until_completion_with_native_dialog(
         (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
     ],
 )
-def test_windows_query_uses_real_mount_writeback_checks(
+def test_windows_query_preserves_queued_writes_for_resume(
     app, configs, monkeypatch, source, mode
 ):
     config, mounts, profile, backend = fixture(
         configs, monkeypatch, mode, source, delay=6
     )
     owner = controller(config.repository.directory, mounts, configuration=config)
-    shutdown = owner.desktop.shutdown
     reviews = []
     monkeypatch.setattr(
         "btclone.ui.session_shutdown.show_details",
@@ -342,18 +362,18 @@ def test_windows_query_uses_real_mount_writeback_checks(
     try:
         assert mounts.start(identity).ready
         target = mounts.processes[identity].target
-        payload = b"shutdown must wait for this payload"
+        payload = b"queued writes survive Windows session stop"
         (Path(target + "\\") / "pending.bin").write_bytes(payload)
         assert mounts.inspect(identity).writes.queued
-        assert not query(owner.frame)
-        pump(app, lambda: bool(reviews) and not shutdown.reviewing)
-        assert reviews[0] and mounts.active() and mounts.store.retained(identity)
-        assert idle(mounts, identity).writes.clear
-        assert (backend / "pending.bin").read_bytes() == payload
         query(owner.frame)
         pump(app, lambda: not mounts.active() and not owner.busy)
-        assert not mounts.store.retained(identity)
+        assert not reviews and mounts.store.retained(identity)
+        assert not (backend / "pending.bin").exists()
         assert query(owner.frame) and not shutdown_reason(owner.frame)
+        assert mounts.start(identity, recover=True).ready
+        assert idle(mounts, identity).writes.clear
+        assert (backend / "pending.bin").read_bytes() == payload
+        assert not mounts.stop(identity, writers_closed=True).retained
     finally:
         if mounts.active():
             mounts.stop(identity, force=True)
