@@ -174,7 +174,7 @@ class MountProcess:
                 "--contimeout",
                 "5s",
                 "--timeout",
-                "15s",
+                "3m",
                 "--retries",
                 "1",
                 "--low-level-retries",

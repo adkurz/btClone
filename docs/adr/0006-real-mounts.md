@@ -125,6 +125,10 @@ drain thread per process discards raw stderr continuously, retaining only a byte
 counter and the private endpoint needed by the worker. Upstream filenames, tokens
 and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
 
+New mounts pass `--timeout 3m` to rclone to allow slow backend responses, such
+as the server-side assembly of large Nextcloud uploads. The backend connection
+timeout is five seconds. Local RC requests use separate deadlines.
+
 Normal interactive unmount requires confirmation that files and applications are
 closed. It checks the owned rclone's aggregate `vfs/stats` upload count and
 `core/stats` for live uploads, including direct writes. The destination field

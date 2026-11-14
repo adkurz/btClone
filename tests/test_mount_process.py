@@ -302,10 +302,8 @@ def test_launch_owns_before_resume_and_retains_live_on_dispose(
     child = MagicMock()
     child.stderr = None
     child.poll.return_value = None
-    monkeypatch.setattr(
-        "btclone.infrastructure.mount_process.subprocess.Popen",
-        lambda *args, **kwargs: child,
-    )
+    launch = MagicMock(return_value=child)
+    monkeypatch.setattr("btclone.infrastructure.mount_process.subprocess.Popen", launch)
     tree = MagicMock()
 
     def owned(pid):
@@ -327,6 +325,10 @@ def test_launch_owns_before_resume_and_retains_live_on_dispose(
         item.dispose(force=True)
         tree.close.assert_called_once()
         child.kill.assert_called_once()
+    launch.assert_called_once()
+    (arguments,) = launch.call_args.args
+    assert arguments[arguments.index("--timeout") + 1] == "3m"
+    assert arguments[arguments.index("--contimeout") + 1] == "5s"
 
 
 def test_pipe_errors_are_bounded_and_sanitized(workspace, monkeypatch):
