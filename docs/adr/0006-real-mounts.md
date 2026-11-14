@@ -132,7 +132,10 @@ timeout is five seconds. Local RC requests use separate deadlines.
 Normal interactive unmount requires confirmation that files and applications are
 closed. It checks the owned rclone's aggregate `vfs/stats` upload count and
 `core/stats` for live uploads, including direct writes. The destination field
-distinguishes uploads from download-only transfers. Missing direction or
+distinguishes uploads from download-only transfers. On a cached mount that
+appears idle, a second `vfs/stats` after `core/stats` checks for writes queued
+by a delayed WinFsp close. A failed recheck or a change in the reported cache
+paths preserves the recovery record. Missing direction or
 unavailable counters leave uncertainty. Queued writes and unknown status can
 remain when rclone exits. The stop path does not walk the cache or request the
 per-file queue. Cached recovery is kept if there are pending writes, current

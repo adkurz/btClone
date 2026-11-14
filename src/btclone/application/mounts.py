@@ -711,6 +711,7 @@ class MountService:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
         stats: dict[str, Any] = {}
         core: dict[str, Any] = {}
+        paths: tuple[str, str] | None = None
         verified_cache = not cached
         if cached:
             try:
@@ -725,6 +726,25 @@ class MountService:
             core = process.call("core/stats")
         writes = process.write_status(stats, core=core)
         direct_uploads = active_uploads(core)
+        if (
+            cached
+            and (writes.queued, writes.uploading) == (0, 0)
+            and not direct_uploads
+        ):
+            # WinFsp can deliver a close after the first sample. A newly queued
+            # write has no active transfer in core/stats until its upload starts.
+            stats = {}
+            with suppress(OperationError):
+                stats = process.call("vfs/stats")
+            try:
+                verified_cache = (
+                    verified_cache
+                    and vfs_cache_errors(stats) == 0
+                    and cache_paths(stats, process.cache) == paths
+                )
+            except OperationError:
+                verified_cache = False
+            writes = process.write_status(stats, core=core)
         if writes.uploading or direct_uploads:
             return writes, True, verified_cache
         return (

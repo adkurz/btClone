@@ -92,6 +92,9 @@ def test_inactive_profile_explains_when_upload_status_will_be_checked(
         "stream",
         "download",
         "cache_error",
+        "late_upload",
+        "late_stats_failure",
+        "late_namespace_change",
         "open_cache",
         "unknown_cache",
         "nonzero_exit",
@@ -102,6 +105,7 @@ def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample
     identity = item.profile_id
     original = process.call.side_effect
     retained = service.store.previous(identity)
+    sampled_core = False
     if sample in {"open_cache", "unknown_cache"}:
         service.observations[identity] = MountObservation(
             identity,
@@ -109,12 +113,14 @@ def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample
         )
 
     def call(route, values=None):
+        nonlocal sampled_core
         if route == "core/quit":
             process.alive.return_value = False
             return {}
         if route == "vfs/queue":
             pytest.fail("Unmount does not read the per-file queue")
         if route == "core/stats":
+            sampled_core = True
             if sample == "core_failure":
                 raise OperationError(Issue.RC)
             core = {"errors": 2 if sample == "error" else 0}
@@ -127,12 +133,18 @@ def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample
             return core
         data = original(route, values)
         if route == "vfs/stats":
-            if sample == "vfs_failure":
+            if sample == "vfs_failure" or (
+                sampled_core and sample == "late_stats_failure"
+            ):
                 raise OperationError(Issue.RC)
             disk = data["diskCache"]
             disk["uploadsQueued"] = int(sample == "queued")
-            disk["uploadsInProgress"] = int(sample == "upload")
+            disk["uploadsInProgress"] = int(
+                sample == "upload" or (sample == "late_upload" and sampled_core)
+            )
             disk["erroredFiles"] = int(sample == "cache_error")
+            if sampled_core and sample == "late_namespace_change":
+                disk["path"] = str(process.cache / "other-data")
         return data
 
     monkeypatch.setattr(
@@ -145,11 +157,12 @@ def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample
     if sample == "nonzero_exit":
         process.process.poll.return_value = 1
     result = service.stop(identity, writers_closed=True)
-    if sample in {"upload", "stream"}:
+    if sample in {"upload", "late_upload", "stream"}:
         assert result.state == MountState.BLOCKED
         assert result.issue == Issue.MOUNT_UPLOAD_ACTIVE
         assert service.active()
         process.dispose.assert_not_called()
+        assert "core/quit" not in [call.args[0] for call in process.call.call_args_list]
     else:
         assert result.state == MountState.STOPPED and not service.active()
         process.dispose.assert_called_once_with()
@@ -163,6 +176,13 @@ def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample
         assert result.attention_issue == Issue.NONE
     if sample == "queued":
         assert result.writes.queued == 1
+    if sample == "late_stats_failure":
+        assert result.writes.queued is None and result.writes.uploading is None
+    if sample == "late_namespace_change":
+        assert service.store.recorded_cache_paths(identity) == (
+            str(process.cache / "data"),
+            str(process.cache / "metadata"),
+        )
 
 
 def test_cancelled_status_check_keeps_mount_and_retained_cache(unit_configs):
