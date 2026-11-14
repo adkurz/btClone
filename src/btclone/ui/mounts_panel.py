@@ -16,6 +16,7 @@ from btclone.domain.mounts import (
 )
 from btclone.infrastructure.localization import Translation
 from btclone.ui.mount_guidance import action_text, mount_issue_text
+from btclone.ui.name_order import name_order
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
 
@@ -255,6 +256,7 @@ class MountsPanel(wx.Panel):
         names: dict[str, str],
     ) -> None:
         previous = self.selected()
+        profiles = tuple(sorted(profiles, key=lambda profile: name_order(profile.name)))
         # Update cells in place on polls: never steal focus or rebuild the list.
         same = profiles == self.rows and self.table.GetItemCount() == len(profiles)
         self.rows = profiles

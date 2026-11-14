@@ -10,6 +10,7 @@ from btclone.domain.models import SizeUnit
 from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
+from btclone.ui.name_order import name_order
 from btclone.ui.schedule_dialog import state_text as schedule_state_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
@@ -81,11 +82,14 @@ class TransferProfilesPanel(wx.Panel):
         latest: tuple[TransferRun, ...],
         schedules: tuple[Schedule, ...] | None = None,
     ) -> None:
-        previous, self.rows = self.rows, rows
+        previous = self.rows
+        self.rows = tuple(sorted(rows, key=lambda profile: name_order(profile.name)))
         self.latest_runs = latest
         if schedules is not None:
             self.schedules = schedules
-        _render_rows(self.table, previous, rows, lambda p: p.profile_id, self._cells)
+        _render_rows(
+            self.table, previous, self.rows, lambda p: p.profile_id, self._cells
+        )
 
     def _cells(self, item: TransferProfile) -> tuple[str, ...]:
         run = next(

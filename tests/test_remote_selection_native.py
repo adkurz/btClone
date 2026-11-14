@@ -54,7 +54,7 @@ def test_remote_selection_recovery_restores_only_a_matching_identity(
     remote = Remote(binding.config_id, str(uuid4()), "0" * 64, "fixture", "local")
     first = replace(remote, remote_id=str(uuid4()), name="first")
     controller.configuration_changed(
-        ConfigView(binding, ConfigState.READY, remote_rows=(first, remote))
+        ConfigView(binding, ConfigState.READY, remote_rows=(remote, first))
     )
     frame.remotes.table.Select(1)
     frame.remotes.table.Focus(1)
@@ -85,7 +85,7 @@ def test_remote_selection_recovery_restores_only_a_matching_identity(
         refreshed = replace(remote, revision="1" * 64)
         first = replace(first, revision=refreshed.revision)
         controller.configuration_changed(
-            ConfigView(binding, ConfigState.READY, remote_rows=(first, refreshed))
+            ConfigView(binding, ConfigState.READY, remote_rows=(refreshed, first))
         )
         app.Yield()
         assert frame.remotes.selected() == (

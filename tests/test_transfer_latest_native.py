@@ -131,14 +131,14 @@ def test_old_profile_status_and_details_survive_paging(
         view.render(profiles, latest)
         history_view.render(newest)
         for r in records:
-            row = profiles.index(r.profile)
+            row = view.rows.index(r.profile)
             assert view.table.GetItemText(row, 2) == run_state_text(r, view._)
             assert view.table.GetItemText(row, 3) != view._("Unknown")
-        assert view.table.GetItemText(profiles.index(never), 2) == view._(
+        assert view.table.GetItemText(view.rows.index(never), 2) == view._(
             "No recorded run"
         )
         failed = records[1]
-        row = profiles.index(failed.profile)
+        row = view.rows.index(failed.profile)
         view.table.Select(row)
         view.table.Focus(row)
         view.table.SetFocus()

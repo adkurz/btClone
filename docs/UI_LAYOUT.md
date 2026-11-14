@@ -76,6 +76,10 @@ Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
 has an Installation details button. File offers Hide to notification area and
 Exit application (Ctrl+Q).
 
+Remotes, Mounts and Transfer profiles are listed by name from A to Z. Case
+differences do not affect the alphabetical grouping, and accented letters sort
+with their base letters. Selection follows the entry when its position changes.
+
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate

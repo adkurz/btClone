@@ -150,7 +150,7 @@ class RemoteController:
             config_id, remote_id = self.unavailable_selection
             self.unavailable_selection = None
             if config_id == self.config_id and self.view.selected() is None:
-                for index, remote in enumerate(remotes):
+                for index, remote in enumerate(self.view.rows):
                     if remote.remote_id == remote_id:
                         self.view.table.Select(index)
                         self.view.table.Focus(index)

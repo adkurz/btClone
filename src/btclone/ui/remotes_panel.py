@@ -4,6 +4,7 @@ import wx
 
 from btclone.domain.remotes import ConnectionResult, Remote
 from btclone.infrastructure.localization import Translation
+from btclone.ui.name_order import name_order
 from btclone.ui.remote_text import connection_status
 from btclone.ui.summary import Summary
 
@@ -88,12 +89,12 @@ class RemotesPanel(wx.Panel):
     def render(self, rows: tuple[Remote, ...]) -> None:
         _ = self.translation.gettext
         previous = self.selected()
-        self.rows = rows
+        self.rows = tuple(sorted(rows, key=lambda remote: name_order(remote.name)))
         self.table.DeleteAllItems()
         if self._name_width is not None:
             self.table.SetColumnWidth(0, self._name_width)
             self._name_width = None
-        for i, remote in enumerate(rows):
+        for i, remote in enumerate(self.rows):
             self.table.InsertItem(i, remote.name)
             self.table.SetItemData(i, i)
             self.table.SetItem(i, 1, remote.backend)
