@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 import wx
+from babel.numbers import format_decimal, format_percent
 
 from btclone.domain.models import Issue
 from btclone.domain.mounts import (
@@ -16,6 +17,7 @@ from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
 from btclone.ui.mount_guidance import action_text
 from btclone.ui.summary import Summary
+from btclone.ui.transfer_metrics import byte_size
 
 
 def state_text(state: MountState, _: Callable[[str], str]) -> str:
@@ -72,8 +74,39 @@ def recovery_text(o: MountObservation, _: Callable[[str], str]) -> str:
     )
 
 
+def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> str:
+    """Present the combined upload size and count in native status text."""
+    progress = o.writes.progress
+    if o.pid is None or progress is None:
+        return ""
+    if progress.files is not None:
+        files = format_decimal(progress.files, locale=language)
+        if (percent := progress.percent) is not None:
+            return _("%(files)s (%(percent)s)") % {
+                "files": files,
+                "percent": format_percent(percent / 100, format="0 %", locale=language),
+            }
+        text = files
+    elif progress.pending_files is not None:
+        text = _("%(files)s pending") % {
+            "files": format_decimal(progress.pending_files, locale=language),
+        }
+    else:
+        text = _("Unknown")
+    if progress.bytes_done is not None:
+        return _("%(files)s (%(bytes)s processed)") % {
+            "files": text,
+            "bytes": byte_size(progress.bytes_done, language),
+        }
+    return text
+
+
 def detail_text(
-    profile: MountProfile, o: MountObservation, cache: str, _: Callable[[str], str]
+    profile: MountProfile,
+    o: MountObservation,
+    cache: str,
+    _: Callable[[str], str],
+    language: str = "en",
 ) -> str:
     """Format nonsecret observations and the profile's isolated cache location."""
     message = (
@@ -99,6 +132,8 @@ def detail_text(
             "bytes": o.suppressed_bytes,
         }
     )
+    if progress := upload_text(o, _, language):
+        message += "\n" + _("Files to upload: %(progress)s") % {"progress": progress}
     message += "\n" + _("VFS cache directory: %(path)s") % {"path": cache}
     message += "\n" + (
         _("Automatic recovery is saved as enabled for this profile.")
@@ -146,6 +181,7 @@ class MountsPanel(wx.Panel):
     def __init__(self, parent: wx.Window, translation: Translation) -> None:
         super().__init__(parent)
         self._ = translation.gettext
+        self.language = translation.language
         _ = self._
         self.rows: tuple[MountProfile, ...] = ()
         self.observations: dict[str, MountObservation] = {}
@@ -170,6 +206,7 @@ class MountsPanel(wx.Panel):
                 (_("Mountpoint"), 180),
                 (_("Mode"), 110),
                 (_("Status"), 180),
+                (_("Files to upload"), 220),
                 (_("Write-back"), 330),
                 (_("Autostart"), 100),
             )
@@ -227,6 +264,7 @@ class MountsPanel(wx.Panel):
                     if profile.mode.value == "fixed"
                     else self._("Network drive"),
                     state_text(observation.state, self._),
+                    upload_text(observation, self._, self.language),
                     write_text(observation, self._),
                     self._("On") if profile.automount else self._("Off"),
                 ),

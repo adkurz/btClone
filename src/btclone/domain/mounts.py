@@ -142,6 +142,22 @@ class MountProfile:
 
 
 @dataclass(frozen=True)
+class UploadProgress:
+    """Display data for the current upload period on one mount."""
+
+    files: int | None
+    bytes_done: int | None = None
+    total_bytes: int | None = None
+    pending_files: int | None = None
+
+    @property
+    def percent(self) -> int | None:
+        if self.bytes_done is None or self.total_bytes is None:
+            return None
+        return 100 * self.bytes_done // self.total_bytes if self.total_bytes else 0
+
+
+@dataclass(frozen=True)
 class WriteStatus:
     queued: int | None = None
     uploading: int | None = None
@@ -149,6 +165,7 @@ class WriteStatus:
     active_transfers: int | None = None
     cache_open: bool | None = None
     historical_errors_only: bool = False
+    progress: UploadProgress | None = None
 
     @property
     def has_current_failure(self) -> bool:

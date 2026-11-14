@@ -31,6 +31,7 @@ from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.mount_targets import MountVolume, ready
+from btclone.infrastructure.mount_uploads import MountUploads, active_uploads
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.process_tree import ProcessTree
 
@@ -76,26 +77,6 @@ def write_status(
 def vfs_cache_errors(stats: dict[str, Any]) -> int | None:
     disk = stats.get("diskCache")
     return count(disk.get("erroredFiles")) if isinstance(disk, dict) else None
-
-
-def active_uploads(core: dict[str, Any]) -> bool | None:
-    """Identify uploads by rclone's destination field, including streaming writes."""
-    transfers = core.get("transferring", [])
-    if not core or not isinstance(transfers, list):
-        return None
-    unknown = False
-    for entry in transfers:
-        if isinstance(entry, dict):
-            if isinstance(entry.get("dstFs"), str) and entry["dstFs"]:
-                return True
-            if (
-                "dstFs" not in entry
-                and isinstance(entry.get("srcFs"), str)
-                and entry["srcFs"]
-            ):
-                continue
-        unknown = True
-    return None if unknown else False
 
 
 def _is_upload_cancellation(error: Any) -> bool:
@@ -160,6 +141,7 @@ class MountProcess:
         self.drainer: threading.Thread | None = None
         self.rc_verified = False
         self.live_configuration: LiveConfiguration | None = None
+        self.uploads = MountUploads()
         self._cancelled_error_total = 0
 
     def start(self, cancel: threading.Event) -> None:

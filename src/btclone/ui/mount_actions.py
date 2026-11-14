@@ -53,6 +53,7 @@ class MountActions:
                 observation,
                 str(root / profile.config_id / profile.profile_id),
                 _,
+                parent.view.language,
             )
             if observation.pid:
                 details += "\n\n" + _(

@@ -101,6 +101,54 @@ def idle(service, identity):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, mode):
+    _, service, profile, backend = fixture(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=600
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        mounted = Path(process.target + "\\")
+        sizes = (4000, 1000, 1000, 1000, 1000)
+        for index, size in enumerate(sizes):
+            (mounted / f"{index}.bin").write_bytes(b"x" * size)
+
+        progress = service.inspect(identity).writes.progress
+        assert progress is not None
+        assert (progress.files, progress.percent) == (5, 0)
+
+        queue = process.call("vfs/queue")["queue"]
+        items = {item["name"]: item["id"] for item in queue}
+        for name in ("0.bin", "1.bin", "2.bin", "3.bin", "4.bin"):
+            process.client.post(
+                process.url + "/vfs/queue-set-expiry",
+                json={"id": items[name], "expiry": -1},
+            ).raise_for_status()
+            deadline = time.monotonic() + 10
+            while any(
+                entry["name"] == name for entry in process.call("vfs/queue")["queue"]
+            ):
+                assert time.monotonic() < deadline
+                time.sleep(0.05)
+            assert (backend / name).stat().st_size == sizes[int(name[0])]
+            if name == "0.bin":
+                progress = service.inspect(identity).writes.progress
+                assert progress is not None
+                assert (progress.files, progress.percent) == (5, 50)
+
+        assert idle(service, identity).writes.progress is None
+        (mounted / "next.bin").write_bytes(b"next upload")
+        progress = service.inspect(identity).writes.progress
+        assert progress is not None
+        assert (progress.files, progress.percent) == (1, 0)
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 def test_delete_cache_allows_fresh_mount_after_queued_writes(
     configs, monkeypatch, mode, source

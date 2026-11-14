@@ -12,7 +12,12 @@ from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_mount_boundaries import mount_service, profile
 
 from btclone.domain.models import Issue, Language, OperationError
-from btclone.domain.mounts import MountObservation, MountState, WriteStatus
+from btclone.domain.mounts import (
+    MountObservation,
+    MountState,
+    UploadProgress,
+    WriteStatus,
+)
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_cache import cache_open_files
@@ -216,16 +221,24 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
                 item.profile_id,
                 MountState.MOUNTED,
                 pid=123,
-                writes=WriteStatus(2, 3, 0, 1, observed),
+                writes=WriteStatus(
+                    2,
+                    3,
+                    0,
+                    1,
+                    observed,
+                    progress=UploadProgress(5, index * 25, 100),
+                ),
             )
             view.render((item,), (observation,), {})
             if index == 0:
                 view.table.Select(0)
                 view.table.SetFocus()
             app.Yield()
-            text = view.table.GetItemText(0, 5)
+            text = view.table.GetItemText(0, 6)
             assert text == write_text(observation, translation.gettext)
             assert all(str(number) in text for number in (2, 3, 0, 1))
+            assert str(index * 25) in view.table.GetItemText(0, 5)
             assert text in detail_text(
                 item, observation, str(workspace), translation.gettext
             )
@@ -236,7 +249,8 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         )
         view.render((item,), (inactive,), {})
         app.Yield()
-        text = view.table.GetItemText(0, 5)
+        text = view.table.GetItemText(0, 6)
+        assert view.table.GetItemText(0, 5) == ""
         assert text == translation.gettext(
             "Upload status will be checked when mounting."
         )
@@ -246,14 +260,14 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         view.table.DeleteAllItems()
         view.render((item,), (inactive,), {})
         assert view.table.GetItemCount() == 1
-        assert view.table.GetItemText(0, 5) == text
+        assert view.table.GetItemText(0, 6) == text
         historical = replace(
             observation,
             writes=WriteStatus(0, 0, 2, 0, False, historical_errors_only=True),
         )
         view.render((item,), (historical,), {})
         assert view.table.GetItemText(0, 4) == translation.gettext("Mounted")
-        assert view.table.GetItemText(0, 5) == write_text(
+        assert view.table.GetItemText(0, 6) == write_text(
             historical, translation.gettext
         )
         assert not view.attention.text

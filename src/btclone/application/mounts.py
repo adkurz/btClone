@@ -36,7 +36,6 @@ from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
 from btclone.infrastructure.mount_process import (
     MountProcess,
-    active_uploads,
     vfs_cache_errors,
 )
 from btclone.infrastructure.mount_store import MountStore
@@ -47,6 +46,7 @@ from btclone.infrastructure.mount_targets import (
     reserve_profile,
     unelevated,
 )
+from btclone.infrastructure.mount_uploads import active_uploads
 from btclone.infrastructure.paths import prepare_private_directory
 
 # Status observations share a worker with interactive operations. Retained-run
@@ -467,7 +467,7 @@ class MountService:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
             cached = process.profile.vfs.cache_mode != CacheMode.OFF
-            writes, metadata = self._write_counters(process)
+            writes, metadata, core, sampled_at = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
@@ -478,18 +478,32 @@ class MountService:
                 if cached
                 else False,
             )
+            queue: dict[str, Any] = {"queue": []} if not cached else {}
             if writes.clear:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                current_writes, _ = self._write_counters(process)
+                current_writes, _, core, sampled_at = self._write_counters(process)
                 writes = replace(current_writes, cache_open=False)
-                if (
-                    cached
-                    and writes.clear
-                    and process.call("vfs/queue").get("queue") != []
-                ):
-                    writes = replace(writes, queued=None, uploading=None)
+                if cached and writes.clear:
+                    queue = process.call("vfs/queue")
+                    if queue.get("queue") != []:
+                        writes = replace(writes, queued=None, uploading=None)
+            if cached and not queue:
+                # Per-file details are optional. A large response may exceed
+                # the RC byte budget while the aggregate counters remain valid.
+                with suppress(OperationError):
+                    queue = process.call("vfs/queue")
+            writes = replace(
+                writes,
+                progress=process.uploads.observe(
+                    writes,
+                    core,
+                    queue,
+                    lambda: process.call("core/transferred"),
+                    sampled_at=sampled_at,
+                ),
+            )
             try:
                 polling = process.call("vfs/poll-interval").get("supported")
                 self.polling[identity] = polling if type(polling) is bool else None
@@ -513,7 +527,9 @@ class MountService:
                 raise
             return self._update(identity, MountState.DEGRADED, exc.issue)
 
-    def _write_counters(self, process: MountProcess) -> tuple[WriteStatus, Path | None]:
+    def _write_counters(
+        self, process: MountProcess
+    ) -> tuple[WriteStatus, Path | None, dict[str, Any], datetime]:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
         stats = process.call("vfs/stats")
         metadata = None
@@ -521,7 +537,9 @@ class MountService:
             paths = cache_paths(stats, process.cache)
             self.store.verify_cache_paths(process.profile.profile_id, paths)
             metadata = Path(paths[1])
-        return process.write_status(stats), metadata
+        sampled_at = datetime.now(UTC)
+        core = process.call("core/stats")
+        return process.write_status(stats, core=core), metadata, core, sampled_at
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
@@ -735,7 +753,9 @@ class MountService:
             ready=False,
             rc=False,
             issue=issue,
-            writes=previous.writes if clean or graceful else WriteStatus(),
+            writes=replace(previous.writes, progress=None)
+            if clean or graceful
+            else WriteStatus(),
             checked_at=datetime.now(UTC).isoformat(),
             retained=not clean,
         )

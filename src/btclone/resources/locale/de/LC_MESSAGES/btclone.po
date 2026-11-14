@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 12:39+0100\n"
+"POT-Creation-Date: 2026-11-14 13:50+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1216,11 +1216,12 @@ msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
 #: ui/controller.py:627 ui/dependency_text.py:30 ui/dependency_text.py:38
-#: ui/dependency_text.py:46 ui/mount_controller.py:489 ui/mounts_panel.py:52
-#: ui/mounts_panel.py:91 ui/mounts_panel.py:123 ui/preview_text.py:48
-#: ui/transfer_preview.py:34 ui/transfer_preview.py:74 ui/transfer_text.py:171
-#: ui/transfer_text.py:309 ui/transfers_panel.py:117 ui/vfs_diagnostics.py:20
-#: ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+#: ui/dependency_text.py:46 ui/mount_controller.py:489 ui/mounts_panel.py:54
+#: ui/mounts_panel.py:95 ui/mounts_panel.py:124 ui/mounts_panel.py:158
+#: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
+#: ui/transfer_text.py:171 ui/transfer_text.py:309 ui/transfers_panel.py:117
+#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
+#: ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -1631,11 +1632,11 @@ msgstr "In den &Infobereich ausblenden"
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:115 ui/mount_actions.py:81
+#: ui/frame.py:115 ui/mount_actions.py:82
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:116 ui/mount_actions.py:79
+#: ui/frame.py:116 ui/mount_actions.py:80
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
@@ -2738,7 +2739,7 @@ msgstr "Problem beim Einhängen beheben"
 msgid "Problem and required actions"
 msgstr "Problem und erforderliche Schritte"
 
-#: ui/mount_actions.py:59
+#: ui/mount_actions.py:60
 msgid ""
 "Recheck and reset attempts checks the running process immediately and "
 "resets the attempt counter. It pauses automatic recovery for this mount. "
@@ -2749,39 +2750,39 @@ msgstr ""
 "automatische Wiederherstellung für diese Einbindung. Sie können sie über "
 "Einhängen > Automatische Wiederherstellung aktivieren wieder einschalten."
 
-#: ui/mount_actions.py:65
+#: ui/mount_actions.py:66
 msgid "Check &status"
 msgstr "Status &prüfen"
 
-#: ui/mount_actions.py:67
+#: ui/mount_actions.py:68
 msgid "Recheck and reset &attempts"
 msgstr "&Erneut prüfen und Versuche zurücksetzen"
 
-#: ui/mount_actions.py:68
+#: ui/mount_actions.py:69
 msgid "&Unmount safely..."
 msgstr "Sicher &aushängen..."
 
-#: ui/mount_actions.py:69
+#: ui/mount_actions.py:70
 msgid "Force s&top..."
 msgstr "Stoppen er&zwingen..."
 
-#: ui/mount_actions.py:72
+#: ui/mount_actions.py:73
 msgid "Force remo&ve profile..."
 msgstr "Profi&l zwangsweise entfernen..."
 
-#: ui/mount_actions.py:76
+#: ui/mount_actions.py:77
 msgid "&Edit profile..."
 msgstr "Profil b&earbeiten..."
 
-#: ui/mount_actions.py:80
+#: ui/mount_actions.py:81
 msgid "&Remotes"
 msgstr "&Verbindungen"
 
-#: ui/mount_actions.py:168
+#: ui/mount_actions.py:169
 msgid "Force remove mount profile — risk of data loss"
 msgstr "Profil zwangsweise entfernen — Gefahr von Datenverlust"
 
-#: ui/mount_actions.py:170
+#: ui/mount_actions.py:171
 #, python-format
 msgid ""
 "Permanently delete \"%(profile)s\" and all its local cache files? Changes"
@@ -2791,15 +2792,15 @@ msgstr ""
 "löschen? Noch nicht hochgeladene Änderungen gehen verloren. Vorhandene "
 "Cloud-Daten bleiben erhalten."
 
-#: ui/mount_actions.py:178
+#: ui/mount_actions.py:179
 msgid "Mount profile and its cache files were removed."
 msgstr "Das Einbindungsprofil und seine Cache-Dateien wurden entfernt."
 
-#: ui/mount_actions.py:197
+#: ui/mount_actions.py:198
 msgid "Delete mount cache — risk of data loss"
 msgstr "Einbindungs-Cache löschen – Gefahr von Datenverlust"
 
-#: ui/mount_actions.py:199
+#: ui/mount_actions.py:200
 #, python-format
 msgid ""
 "Permanently delete all local cache files for \"%(profile)s\"? Any changes"
@@ -2810,7 +2811,7 @@ msgstr ""
 "nicht hochgeladene Änderungen gehen verloren. Sie können dieses Profil "
 "mit leerem Cache erneut einhängen."
 
-#: ui/mount_actions.py:206
+#: ui/mount_actions.py:207
 msgid "Mount cache deleted."
 msgstr "Einbindungs-Cache wurde gelöscht."
 
@@ -2863,13 +2864,13 @@ msgstr ""
 " Aktivieren dieser Einstellung startet keine beendete Einbindung. Das "
 "Wiederholungsbudget der laufenden Einbindung wird zurückgesetzt."
 
-#: ui/mount_controller.py:391 ui/mounts_panel.py:104
+#: ui/mount_controller.py:391 ui/mounts_panel.py:139
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:393 ui/mounts_panel.py:106
+#: ui/mount_controller.py:393 ui/mounts_panel.py:141
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
@@ -2963,15 +2964,15 @@ msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:692
+#: ui/mount_controller.py:696
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:697
+#: ui/mount_controller.py:701
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:712
+#: ui/mount_controller.py:716
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2979,11 +2980,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:718
+#: ui/mount_controller.py:722
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:720
+#: ui/mount_controller.py:724
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2998,7 +2999,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:741
+#: ui/mount_controller.py:745
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3112,11 +3113,11 @@ msgstr "Name des neuen &Ordners"
 msgid "Mount &mode"
 msgstr "Einbindungs&modus"
 
-#: ui/mount_form.py:172 ui/mounts_panel.py:226
+#: ui/mount_form.py:172 ui/mounts_panel.py:263
 msgid "Fixed disk"
 msgstr "Festplatte"
 
-#: ui/mount_form.py:172 ui/mounts_panel.py:228
+#: ui/mount_form.py:172 ui/mounts_panel.py:265
 msgid "Network drive"
 msgstr "Netzlaufwerk"
 
@@ -3181,7 +3182,7 @@ msgstr "Erweiterte Einstell&ungen anzeigen"
 msgid "VFS cac&he mode"
 msgstr "VFS-&Cachemodus"
 
-#: ui/mount_form.py:226 ui/mounts_panel.py:231
+#: ui/mount_form.py:226 ui/mounts_panel.py:269
 msgid "Off"
 msgstr "Aus"
 
@@ -3563,51 +3564,51 @@ msgstr "Einbindung sicher ausgehängt"
 msgid "Mount problem"
 msgstr "Problem mit einer Einbindung"
 
-#: ui/mounts_panel.py:23
+#: ui/mounts_panel.py:25
 msgid "Stopped"
 msgstr "Gestoppt"
 
-#: ui/mounts_panel.py:24
+#: ui/mounts_panel.py:26
 msgid "Starting"
 msgstr "Wird gestartet"
 
-#: ui/mounts_panel.py:25
+#: ui/mounts_panel.py:27
 msgid "Mounted"
 msgstr "Eingebunden"
 
-#: ui/mounts_panel.py:26
+#: ui/mounts_panel.py:28
 msgid "Degraded / unverified"
 msgstr "Beeinträchtigt / unbestätigt"
 
-#: ui/mounts_panel.py:27
+#: ui/mounts_panel.py:29
 msgid "Stopping"
 msgstr "Wird gestoppt"
 
-#: ui/mounts_panel.py:28
+#: ui/mounts_panel.py:30
 msgid "Stop blocked / action required"
 msgstr "Stoppen gesperrt / Aktion erforderlich"
 
-#: ui/mounts_panel.py:29 ui/remote_text.py:37
+#: ui/mounts_panel.py:31 ui/remote_text.py:37
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: ui/mounts_panel.py:30
+#: ui/mounts_panel.py:32
 msgid "Recovering / retry scheduled"
 msgstr "Wiederherstellung / Wiederholung geplant"
 
-#: ui/mounts_panel.py:31
+#: ui/mounts_panel.py:33
 msgid "Needs user action"
 msgstr "Benutzeraktion erforderlich"
 
-#: ui/mounts_panel.py:44
+#: ui/mounts_panel.py:46
 msgid "Upload status will be checked when mounting."
 msgstr "Der Upload-Status wird beim Einhängen geprüft."
 
-#: ui/mounts_panel.py:47
+#: ui/mounts_panel.py:49
 msgid "Write-back status unknown"
 msgstr "Schreibstatus unbekannt"
 
-#: ui/mounts_panel.py:50
+#: ui/mounts_panel.py:52
 #, python-format
 msgid ""
 "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active "
@@ -3616,28 +3617,43 @@ msgstr ""
 "Ausstehend: %(queued)s; wird hochgeladen: %(uploading)s; fehlgeschlagen: "
 "%(failed)s; aktive Übertragungen: %(active)s"
 
-#: ui/mounts_panel.py:58
+#: ui/mounts_panel.py:60
 #, python-format
 msgid "Last measured before unmount: %(status)s"
 msgstr "Zuletzt vor dem Aushängen gemessen: %(status)s"
 
-#: ui/mounts_panel.py:60
+#: ui/mounts_panel.py:62
 msgid "Cache still in use; waiting for handles to close."
 msgstr "Cache noch in Benutzung; warte auf die Freigabe der Handles."
 
-#: ui/mounts_panel.py:62
+#: ui/mounts_panel.py:64
 msgid "Cache handles could not be checked."
 msgstr "Offene Cache-Dateien konnten nicht geprüft werden."
 
-#: ui/mounts_panel.py:69
+#: ui/mounts_panel.py:71
 msgid "Automatic recovery is active for this mount."
 msgstr "Die automatische Wiederherstellung ist für diese Einbindung aktiv."
 
-#: ui/mounts_panel.py:71
+#: ui/mounts_panel.py:73
 msgid "Automatic recovery is inactive for this mount."
 msgstr "Die automatische Wiederherstellung ist für diese Einbindung inaktiv."
 
-#: ui/mounts_panel.py:83
+#: ui/mounts_panel.py:85
+#, python-format
+msgid "%(files)s (%(percent)s)"
+msgstr "%(files)s (%(percent)s)"
+
+#: ui/mounts_panel.py:91
+#, python-format
+msgid "%(files)s pending"
+msgstr "%(files)s ausstehend"
+
+#: ui/mounts_panel.py:97
+#, python-format
+msgid "%(files)s (%(bytes)s processed)"
+msgstr "%(files)s (%(bytes)s verarbeitet)"
+
+#: ui/mounts_panel.py:116
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -3666,40 +3682,45 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:92 ui/mounts_panel.py:133 ui/remote_form.py:343
+#: ui/mounts_panel.py:125 ui/mounts_panel.py:168 ui/remote_form.py:343
 msgid "None"
 msgstr "Keine"
 
-#: ui/mounts_panel.py:93
+#: ui/mounts_panel.py:126
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:93
+#: ui/mounts_panel.py:126
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
-#: ui/mounts_panel.py:94
+#: ui/mounts_panel.py:127
 msgid "Supported"
 msgstr "Unterstützt"
 
-#: ui/mounts_panel.py:96
+#: ui/mounts_panel.py:129
 msgid "Unsupported or unknown"
 msgstr "Nicht unterstützt oder unbekannt"
 
-#: ui/mounts_panel.py:102
+#: ui/mounts_panel.py:136
+#, python-format
+msgid "Files to upload: %(progress)s"
+msgstr "Hochzuladende Dateien: %(progress)s"
+
+#: ui/mounts_panel.py:137
 #, python-format
 msgid "VFS cache directory: %(path)s"
 msgstr "VFS-Cacheverzeichnis: %(path)s"
 
-#: ui/mounts_panel.py:110
+#: ui/mounts_panel.py:145
 msgid "Mount automatically when btClone starts with Windows: enabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: aktiviert."
 
-#: ui/mounts_panel.py:112
+#: ui/mounts_panel.py:147
 msgid "Mount automatically when btClone starts with Windows: disabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: deaktiviert."
 
-#: ui/mounts_panel.py:120
+#: ui/mounts_panel.py:155
 #, python-format
 msgid ""
 "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; "
@@ -3709,17 +3730,17 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:125 ui/option_input.py:226 ui/transfer_text.py:116
+#: ui/mounts_panel.py:160 ui/option_input.py:226 ui/transfer_text.py:116
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:127 ui/option_input.py:228 ui/transfer_text.py:116
+#: ui/mounts_panel.py:162 ui/option_input.py:228 ui/transfer_text.py:116
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
-#: ui/mounts_panel.py:141
+#: ui/mounts_panel.py:176
 msgid ""
 "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent"
 " folder; folders require fixed disk mode. VFS presets fill the actual "
@@ -3747,7 +3768,7 @@ msgstr ""
 "Schutzes müssen die Einbindungen beendet sein. Beim Beenden fragt btClone"
 " vor dem Aushängen nach."
 
-#: ui/mounts_panel.py:156
+#: ui/mounts_panel.py:192
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
@@ -3756,50 +3777,54 @@ msgstr ""
 "WinFsp wird nur zum Einhängen benötigt. Stoppen Sie aktive Einbindungen "
 "vor Konfigurationswechseln."
 
-#: ui/mounts_panel.py:163
+#: ui/mounts_panel.py:199
 msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:168 ui/preview_browser.py:70 ui/preview_table.py:24
+#: ui/mounts_panel.py:204 ui/preview_browser.py:70 ui/preview_table.py:24
 #: ui/remote_form.py:224 ui/remotes_panel.py:33
 msgid "Name"
 msgstr "Name"
 
-#: ui/mounts_panel.py:169
+#: ui/mounts_panel.py:205
 msgid "Remote"
 msgstr "Verbindung"
 
-#: ui/mounts_panel.py:170
+#: ui/mounts_panel.py:206
 msgid "Mountpoint"
 msgstr "Einbindungspunkt"
 
-#: ui/mounts_panel.py:171
+#: ui/mounts_panel.py:207
 msgid "Mode"
 msgstr "Modus"
 
-#: ui/mounts_panel.py:172
+#: ui/mounts_panel.py:208
 msgid "Status"
 msgstr "Status"
 
-#: ui/mounts_panel.py:173
+#: ui/mounts_panel.py:209
+msgid "Files to upload"
+msgstr "Hochzuladende Dateien"
+
+#: ui/mounts_panel.py:210
 msgid "Write-back"
 msgstr "Schreibvorgänge"
 
-#: ui/mounts_panel.py:174
+#: ui/mounts_panel.py:211
 msgid "Autostart"
 msgstr "Autostart"
 
-#: ui/mounts_panel.py:189
+#: ui/mounts_panel.py:226
 msgid "Use Mount > Resolve problem for instructions and recovery actions."
 msgstr ""
 "Unter Einhängen > Problem beheben finden Sie Anleitungen und "
 "Wiederherstellungsaktionen."
 
-#: ui/mounts_panel.py:223
+#: ui/mounts_panel.py:260
 msgid "Unavailable in active configuration"
 msgstr "In aktiver Konfiguration nicht verfügbar"
 
-#: ui/mounts_panel.py:231
+#: ui/mounts_panel.py:269
 msgid "On"
 msgstr "Ein"
 

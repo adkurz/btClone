@@ -687,7 +687,11 @@ class MountController:
                 else self.service.store.path.parent / "mount-cache"
             )
             message = detail_text(
-                profile, o, str(root / profile.config_id / profile.profile_id), self._
+                profile,
+                o,
+                str(root / profile.config_id / profile.profile_id),
+                self._,
+                self.view.language,
             )
             show_details(self._dialog_parent(), self._("Mount details"), message)
 

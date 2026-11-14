@@ -144,6 +144,13 @@ cancellations with completed transfer records while writes are still pending.
 Historical errors alone do not require user action. Rclone's counters remain
 intact.
 
+The live upload display combines the per-mount VFS queue, active transfers and
+successful transfer history. It keeps only aggregate completions in memory
+and clears after a verified idle observation. Downloads and failed attempts
+do not contribute to progress. Incomplete history or unavailable RC details
+leave the percentage unknown, including when rclone prunes history between
+polls. These reads do not participate in unmount decisions.
+
 Periodic status probes detect cache handles without reading file contents and
 report uncertainty for unreadable entries or budget exhaustion. A later
 observation clears the handle status when the handles close. Metadata forgetting

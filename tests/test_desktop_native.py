@@ -161,7 +161,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             ),
             {},
         )
-        assert frame.mounts.table.GetItemText(0, 6) == frame.translation.gettext("On")
+        assert frame.mounts.table.GetItemText(0, 7) == frame.translation.gettext("On")
         remote = Remote(profile.config_id, profile.remote_id, "a" * 64, "disk", "local")
         form = MountForm(frame, frame.translation, (remote,), profile)
         try:

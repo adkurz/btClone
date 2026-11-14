@@ -218,7 +218,7 @@ def verify(package: Path) -> Path:
                     win32gui.PostMessage(
                         frame,
                         win32con.WM_COMMAND,
-                        win32gui.GetMenuItemID(file_menu, 0),
+                        menu_command(file_menu, _("E&xit application\tCtrl+Q")),
                         0,
                     )
                     if process.wait(timeout=20):

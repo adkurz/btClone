@@ -228,7 +228,7 @@ def verify(package: Path) -> Path:
             )
             wait_for(lambda frame=frame: win32gui.IsWindowVisible(frame))
             menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 0)
-            exit_id = win32gui.GetMenuItemID(menu, 0)
+            exit_id = menu_command(menu, "Exit application")
             win32gui.PostMessage(frame, win32con.WM_COMMAND, exit_id, 0)
             dialog = wait_for(
                 lambda process=process: next(

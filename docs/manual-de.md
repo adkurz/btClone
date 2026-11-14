@@ -261,6 +261,12 @@ Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
 Wiederherstellung pausiert für diese Einbindung. Sie können sie über
 **Einhängen > Automatische Wiederherstellung aktivieren** wieder einschalten.
 
+Die Spalte **Hochzuladende Dateien** zählt wartende, laufende und erfolgreich
+hochgeladene Dateien des aktuellen Durchlaufs. Der Prozentwert richtet sich
+nach der gesamten Dateigröße und kann sinken, wenn Dateien hinzukommen.
+Sobald keine Uploads mehr anstehen, leert sich das Feld. Der nächste Upload
+beginnt einen neuen Durchlauf bei null.
+
 **Einhängen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
 in der Warteschlange an, sofern die Liste verfügbar ist. Ist sie nicht
 verfügbar, prüfen Sie die Gesamtzahlen in den **Einbindungsdetails**. Mit

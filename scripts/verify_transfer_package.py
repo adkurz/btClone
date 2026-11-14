@@ -259,7 +259,10 @@ def verify(package: Path) -> Path:
                         raise ValueError("Packaged sync/version backup failed")
                 file_menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 0)
                 win32gui.PostMessage(
-                    frame, win32con.WM_COMMAND, win32gui.GetMenuItemID(file_menu, 0), 0
+                    frame,
+                    win32con.WM_COMMAND,
+                    menu_command(file_menu, _("E&xit application\tCtrl+Q")),
+                    0,
                 )
                 if process.wait(timeout=20):
                     raise ValueError("Packaged transfer Exit failed")
