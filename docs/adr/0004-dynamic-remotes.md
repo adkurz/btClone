@@ -139,6 +139,11 @@ Keep raw responses, echoed options and credentials out of the dialog and
 Activity. Reload the live file even after a failed step so any definitions
 already written stay visible.
 
+Synchronous RC requests that can save the configuration allow extra time for
+rclone's own save retries. This includes connection tests that can refresh
+credentials or backend settings. Rclone reports an exhausted save attempt on
+stderr, where btClone recognizes it as a configuration write failure.
+
 Rclone 1.76.0 offers Copy and Rename through `config edit`. Invoke those
 commands with bounded stdin/stdout and verify the selected legacy menu prompts
 before supplying a name. Rclone copies stored values and writes in its usual

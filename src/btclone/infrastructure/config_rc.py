@@ -36,6 +36,20 @@ from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.remote_setup_errors import setup_response_error
 
+_CONFIG_WRITE_ROUTES = frozenset(
+    {
+        "config/create",
+        "config/update",
+        "config/password",
+        "config/delete",
+        "config/unset",
+    }
+)
+_RC_TIMEOUT = httpx.Timeout(10, connect=2)
+# SaveConfig reports failures after its own retries, which can outlast a normal
+# RC request on Windows. Leave time for the diagnostic before closing the child.
+_CONFIG_SAVE_TIMEOUT = httpx.Timeout(10, connect=2, read=20)
+
 
 class ConfigController:
     """One owned process, random auth, OS-assigned port, no public/debug endpoint."""
@@ -102,7 +116,7 @@ class ConfigController:
                 self.tree = ProcessTree(self.process.pid)
                 with httpx.Client(
                     trust_env=False,
-                    timeout=httpx.Timeout(10, connect=2),
+                    timeout=_RC_TIMEOUT,
                     auth=("manager", self.password),
                     follow_redirects=False,
                     limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
@@ -189,11 +203,7 @@ class ConfigController:
             "config/listremotes",
             "config/providers",
             "options/info",
-            "config/create",
-            "config/update",
-            "config/password",
-            "config/delete",
-            "config/unset",
+            *_CONFIG_WRITE_ROUTES,
             "operations/list",
             "operations/fsinfo",
             "job/status",
@@ -208,6 +218,10 @@ class ConfigController:
         client = self._client
         if client is None or not self.url:
             raise OperationError(Issue.RC)
+        # A connection test can also save refreshed credentials or backend state.
+        check_save = not values.get("_async") and (
+            route in _CONFIG_WRITE_ROUTES or route == "operations/list"
+        )
         try:
             payload = json.dumps(values, allow_nan=False).encode("utf-8")
             if len(payload) > LIMIT:
@@ -230,6 +244,7 @@ class ConfigController:
                 self.url + "/" + route,
                 content=payload,
                 headers={"Content-Type": "application/json"},
+                timeout=_CONFIG_SAVE_TIMEOUT if check_save else _RC_TIMEOUT,
             ) as response:
                 buffer = bytearray()
                 deadline = time.monotonic() + 15
@@ -240,19 +255,7 @@ class ConfigController:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 self._check_response(route, response.status_code, buffer)
-                if (
-                    self.process is not None
-                    and not values.get("_async")
-                    and route
-                    in {
-                        "config/create",
-                        "config/update",
-                        "config/password",
-                        "config/delete",
-                        "config/unset",
-                        "operations/list",
-                    }
-                ):
+                if check_save and self.process is not None:
                     drain_diagnostics(self, 0)
                 result = json.loads(buffer)
                 if not isinstance(result, dict):
@@ -279,14 +282,7 @@ class ConfigController:
                 and status == 404
             ):
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)
-            if route in {
-                "config/create",
-                "config/update",
-                "config/password",
-                "config/delete",
-                "config/unset",
-                "core/obscure",
-            }:
+            if route in _CONFIG_WRITE_ROUTES or route == "core/obscure":
                 raise setup_response_error(buffer)
             raise OperationError(
                 Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC

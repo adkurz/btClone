@@ -18,6 +18,7 @@ from btclone.application.scheduling import Scheduler
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile, MountState
+from btclone.domain.remotes import RemoteSetupError, SetupFailureReason
 from btclone.domain.scheduling import OccurrenceState, ScheduleState
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.owned_files import held_file
@@ -183,19 +184,24 @@ def test_bisync_runs_directly_with_retained_listings(configs, monkeypatch, mode)
 
 
 @pytest.mark.integration
-def test_edit_surfaces_rclone_save_failure(configs, monkeypatch):
-    service, remotes, _ = ready(
-        configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.MANAGED_PRIVATE,
-        monkeypatch,
-    )
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_edit_surfaces_rclone_save_failure(configs, monkeypatch, mode, source):
+    service, remotes, _ = ready(configs, mode, source, monkeypatch)
     remotes.begin("disk", "local", {"nounc": "false"})
     row = selected(remotes, "disk")
     live = Path(service.verified_active().path)
-    with held_file(live), pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+    before = live.read_bytes()
+    with held_file(live), pytest.raises(RemoteSetupError) as failure:
         remotes.begin("disk", "local", {"nounc": "true"}, row)
+    assert failure.value.issue == Issue.CONFIG_ACCESS
+    assert failure.value.reason == SetupFailureReason.CONFIG_SAVE
+    assert live.read_bytes() == before
     assert service.definitions(service.verified_active())["disk"]["nounc"] == "false"
+    assert remotes.setup is None
+
+    remotes.begin("disk", "local", {"nounc": "true"}, row)
+    assert service.definitions(service.verified_active())["disk"]["nounc"] == "true"
 
 
 @pytest.mark.integration
