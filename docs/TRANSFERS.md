@@ -32,21 +32,17 @@ before launching rclone. Stop independent writers throughout the operation: thes
 checks do not lock out another program that creates links during a running job.
 
 Move previews include source removals for files already identical at the
-destination. Previewing preserves those files; only an explicitly confirmed
-Move removes the sources. Failed or ambiguous comparison/deletion reports still
-block approval or a successful result. Metadata updates to the filesystem root
-have no relative-path row; reported child-directory updates remain visible.
+destination. The source files are removed during the actual Move. A failed or
+incomplete preview cannot authorize a start from the review. Metadata updates
+to the filesystem root have no relative-path row. Reported child-directory
+updates remain visible.
 
-WinFsp is not required for transfers. Existing mounts may keep running while
-profiles are saved and previews are prepared. After you confirm the transfer
-review, a running mount triggers an additional **Yes/No** warning, with **No**
-as the default. **Yes** permits only this start; **No**, Escape or closing the
-warning starts no transfer. Stopped/retained profiles do not trigger the warning.
-Parallel access can conflict with open files or pending mount uploads;
-overwrites, moves and deletions can lose data, and mount listings may update
-with a delay. Avoid changing the same files through the mount during a transfer.
-The mount and its cache remain untouched. Configuration/source/protection changes
-remain guarded, and a second transfer or new mount cannot start during a transfer.
+WinFsp is not required for transfers. Transfers, previews and profile edits
+can run alongside mounts. Parallel access can conflict with open files or
+pending uploads, and changes may appear in the mount with a delay. Avoid changing
+the same files through the mount during a transfer. btClone runs one transfer at
+a time and coordinates changes to the selected config source and its protection
+with active workloads.
 
 If configuration-dependent actions are disabled, btClone automatically checks
 the configuration when either transfer tab is active, even without a selected
@@ -58,7 +54,7 @@ restores Add/Edit/Review and start as applicable. Automatic recovery tries once
 per blocked episode. If the source remains unavailable, open **Configuration**
 next to the status to reload or resolve the problem. If rclone is unavailable,
 use **Installations** next to the status. Saved profiles and history are retained.
-Review and explicitly accept any source or protection change.
+Review and confirm any change to the resolved configuration source.
 
 **OK** closes the editor only after validation and saving succeed. If an error
 appears, dismiss its separate selectable dialog to return to the same editor

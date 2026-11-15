@@ -1,6 +1,7 @@
 """Actual wx labels, worker delivery and focus in English; no NVDA claim."""
 
 import threading
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -21,7 +22,7 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Assessment, Issue, Language, OperationError, State
 from btclone.infrastructure.activity import activity_logger
-from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -370,7 +371,14 @@ def test_startup_opens_configuration_only_without_an_active_binding(
 
         assert owner.selected.state == State.READY
         assert not owner.view.IsShown()
-        assert service.repository.active() == original
+        active = service.repository.active()
+        if changed:
+            assert replace(active, observation=original.observation) == original
+            assert active.observation.sha256 == digest(changed_bytes)
+            assert active.observation.target == original.observation.target
+            assert active.observation.protection == original.observation.protection
+        else:
+            assert active == original
         assert config.view.IsShown() is (original is None)
         if original is None:
             assert_status_row("No active configuration")
@@ -417,9 +425,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             elif setup == "empty":
                 assert table.GetItemCount() == 0
             elif changed:
-                assert config.current.binding.config_id == original.config_id
-                assert config.current.binding.observation.protection == mode
-                assert config.current.binding.credential == original.credential
+                assert config.current.binding == active
                 assert {remote.name for remote in frame.remotes.rows} == {
                     "unrelated",
                     "new-local",
@@ -470,9 +476,7 @@ def test_native_configuration_worker_labels_focus_and_localization(
             children[children.index(config.view.active_path) - 1], wx.StaticText
         )
         source = root / "native config ü.conf"
-        write_private(
-            source, b"[local]\ntype = local\nsecret = never-show-option-values\n"
-        )
+        write_private(source, b"[local]\ntype=local\nsecret=never-show-option-values\n")
         config.view.active_path.SetFocus()
         assert wx.Window.FindFocus() == config.view.active_path
         focus = config.view.active_path
@@ -503,14 +507,20 @@ def test_native_configuration_worker_labels_focus_and_localization(
             lambda caption: confirmations.append(caption) or False,
         )
         binding = service.repository.active()
+        backups = service.repository.backups()
         definitions = service.definitions(service.verified_active())
         config.operations.save()
         pump(app, lambda: not controller.busy)
         assert not confirmations and errors == []
-        assert service.repository.active().config_id == binding.config_id
-        assert service.repository.active().path == str(source)
+        rewritten = service.repository.active()
+        assert replace(rewritten, observation=binding.observation) == binding
+        assert rewritten.observation.sha256 != binding.observation.sha256
+        assert rewritten.observation.sha256 == digest(source.read_bytes())
+        assert rewritten.observation.protection == binding.observation.protection
+        assert config.current.binding == rewritten
         assert service.definitions(service.verified_active()) == definitions
-        assert service.repository.backups() and not service.repository.pending()
+        assert service.repository.backups() == backups
+        assert service.repository.pending() is None
         assert wx.Window.FindFocus() == focus
 
         def inspect_details(dialog):

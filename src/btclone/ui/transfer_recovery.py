@@ -116,7 +116,32 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active. If the problem remains, use the Configuration or Installations button next to the status. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
+                "Add or edit a profile from the Transfer menu. Run now starts rclone "
+                "with the saved profile and the current configuration. Review and start "
+                "runs a cancellable dry-run and opens the review. Choose Start this transfer "
+                "in the review. Previews expire after five minutes. Cancelling the preview "
+                "or review never starts a transfer. Copy can overwrite files, move removes "
+                "source files, and one-way sync can delete files that exist only at the "
+                "destination. For one-way sync, a deletion limit of 0 blocks deletions "
+                "and -1 allows unlimited deletions. Changes completed before cancellation "
+                "remain.\n\n"
+                "If a configuration check leaves the transfer unavailable, use the "
+                "Configuration or Installations button next to the status. Enter opens "
+                "details. Delete removes the selected profile after confirmation. "
+                "Shift+F10 or the Menu key opens row actions."
+            )
+            + "\n\n"
+            + ui._(
+                "Open Transfer > Schedule to run a profile at an interval, daily, at "
+                "Windows sign-in or after a successful transfer. Run transfers "
+                "automatically without confirmation starts the scheduled transfer directly "
+                "with the current configuration. Profile filters, backups and deletion "
+                "limits apply. With that option off, the schedule runs a dry-run. Inspect "
+                "its report in Transfer history. btClone must stay running, including in "
+                "the notification area. Failed or interrupted runs can pause the schedule. "
+                "Review the result before enabling it again. Transfers can run alongside "
+                "mounts. Parallel access can conflict with open files or pending uploads, "
+                "and changes may appear in the mount with a delay."
             )
             + "\n\n"
             + ui._(

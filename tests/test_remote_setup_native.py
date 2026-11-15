@@ -4,6 +4,7 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -140,10 +141,16 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         )
         setup.authorize_again = False
         cancel = form.FindWindow(wx.ID_CANCEL)
-        original = Path(read_on_worker(app, setup, service.repository.active).path)
-        before = fixture_io(app, original.read_bytes)
         rows = setup.owner.remotes.view.rows
         assert len(rows) == 2
+
+        def definitions():
+            return service.definitions(service.verified_active())
+
+        expected = read_on_worker(app, setup, definitions)
+        url = "http://127.0.0.1:1/changed-authorization"
+        form.inputs["auth_url", ""].set_value(url)
+        expected["inline-account"]["auth_url"] = url
 
         click(form.next)
         cancel_blocked = not cancel.IsEnabled() and other_cancel.IsEnabled()
@@ -152,15 +159,18 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         assert setup.question.option.name == "config_refresh_token"
         assert read_on_worker(app, setup, service.repository.pending) is None
         reloaded = read_on_worker(app, setup, service.reload)
-        assert reloaded.remote_rows == rows
+        revision = reloaded.binding.observation.sha256
+        assert reloaded.remote_rows == tuple(
+            replace(row, revision=revision) for row in rows
+        )
+        assert read_on_worker(app, setup, definitions) == expected
 
         click(cancel)
         pump(app, lambda: bool(closed), timeout=45)
         assert closed == [wx.ID_CANCEL] and remotes.setup is None
         assert read_on_worker(app, setup, service.repository.pending) is None
-        assert fixture_io(app, original.read_bytes) != before
-        reloaded = read_on_worker(app, setup, lambda: service.reload(startup=True))
-        assert reloaded.remote_rows == rows
+        assert setup.owner.remotes.view.rows == reloaded.remote_rows
+        assert read_on_worker(app, setup, definitions) == expected
     finally:
         other.Destroy()
         app.Yield()
