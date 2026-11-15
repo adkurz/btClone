@@ -170,8 +170,10 @@ Session shutdown is covered by `test_mount_exit_safety.py` and
 `test_session_shutdown_native.py`. The native tests send query and cancellation
 messages to owned windows, leaving the Windows session running. Verify the
 blocker on a hidden frame, the selectable mount retry after cancellation and the
-active-transfer dialog. Verify that idle and queued-cache mounts unmount before
-configuration readback. A single idle mount completes within the normal query,
+active-transfer dialog. A slow stop can complete during the 30-second normal
+query and has a native reason registered before the wait. Verify that idle and
+queued-cache mounts unmount before configuration readback. A single idle mount
+completes within the normal query,
 and the shorter critical query can complete in the background after its reply.
 The next query accepts the verified stop. Queued writes reach the disposable
 backend after reviewed resume. An accepted sign-out query must hold a real

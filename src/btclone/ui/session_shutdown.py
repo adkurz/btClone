@@ -15,9 +15,7 @@ if TYPE_CHECKING:
     from btclone.ui.controller import Controller
     from btclone.ui.mount_controller import MountController
 
-# rclone core/quit waits 1.5 seconds before running its exit hooks. Leave a
-# margin before Windows shows its five-second shutdown UI on a normal query.
-_NORMAL_QUERY_WAIT = 4.0
+_NORMAL_QUERY_WAIT = 30.0
 # A forced session end has a one-second native response deadline.
 _CRITICAL_QUERY_WAIT = 0.5
 
@@ -80,6 +78,10 @@ class SessionShutdown:
         wait = (
             _CRITICAL_QUERY_WAIT if self.messages.critical_query else _NORMAL_QUERY_WAIT
         )
+        if self.result is not None and not self.messages.critical_query:
+            # Windows may show its shutdown UI after five seconds and can
+            # terminate hidden applications without a registered reason.
+            self._show_reason(self._("btClone is unmounting its drives."))
         if self._verified_stop(wait):
             self.reason.clear()
             return
@@ -89,11 +91,12 @@ class SessionShutdown:
         )
 
     def _veto(self, event: wx.CloseEvent, reason: str) -> None:
-        if not self.reason.show(reason):
-            # Windows can disregard a veto from an application without a
-            # visible window if it could not register its native reason.
-            self.owner.frame.ShowWithoutActivating()
+        self._show_reason(reason)
         event.Veto()
+
+    def _show_reason(self, reason: str) -> None:
+        if not self.reason.show(reason):
+            self.owner.frame.ShowWithoutActivating()
 
     def _verified_stop(self, wait: float) -> bool:
         if self.result is None:

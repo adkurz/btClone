@@ -464,8 +464,9 @@ Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start geplanter
 Übertragungen aus und versucht, aktive Einbindungen automatisch auszuhängen.
 Bei beschreibbaren Einbindungen mit ausgeschaltetem VFS-Cache oder im
 Cachemodus **Minimal** müssen Sie bestätigen, dass Dateien und Programme
-geschlossen sind. Wenn Windows meldet, dass btClone das Herunterfahren
-blockiert, wählen Sie **Abbrechen**.
+geschlossen sind. Wenn Windows meldet, dass btClone seine Laufwerke aushängt,
+warten Sie bis zu 30 Sekunden. Wenn btClone Sie zum Abbrechen des Herunterfahrens
+auffordert, wählen Sie **Abbrechen**.
 Der Dialog **Herunterfahren angehalten** erklärt, was zu tun ist. Warten Sie
 bei einer laufenden Übertragung auf ihr Ende oder wählen Sie **Übertragung >
 Übertragung abbrechen** und warten Sie, bis der Abbruch abgeschlossen ist.

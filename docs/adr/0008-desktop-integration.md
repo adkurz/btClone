@@ -202,10 +202,12 @@ dispatch when Windows has cancelled the query and the blocker has cleared.
 Observe cancellation messages on the GUI thread because wx emits an app-wide
 query but only emits an end event for committed session end. Keep graceful
 mount stop checks on the serialized worker. A normal Windows query allows up
-to four seconds for a verified stop, including rclone's 1.5-second delay before
-running its exit hooks. A critical query retains the half-second wait. If the
-stop takes longer, btClone vetoes with a localized native reason, including
-when hidden, and finishes the attempt in the background.
+to 30 seconds for a verified stop, including rclone's 1.5-second delay before
+running its exit hooks. btClone registers a localized native reason before
+waiting, including when hidden, so Windows can display what btClone is doing.
+A critical query retains the half-second wait. If the stop takes longer,
+btClone vetoes with a localized native reason and finishes the attempt in the
+background.
 [rclone 1.76.0 core/quit](https://github.com/rclone/rclone/blob/v1.76.0/fs/rc/internal.go#L288-L305) ·
 [Windows shutdown timeouts](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mpc/application-shutdown-changes-in-windows-vista#default-timeouts-change-in-windows-vista)
 A verified mount stop completes the shutdown check. Reopening the configuration

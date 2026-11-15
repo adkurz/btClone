@@ -100,8 +100,8 @@ def dispose(app, owner):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("scenario", ["fast", "blocked", "slow"])
-def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
+@pytest.mark.parametrize("scenario", ["fast", "blocked", "slow", "slow_success"])
+def test_hidden_windows_query_and_safe_retry(app, workspace, monkeypatch, scenario):
     service = Mock()
     service.active.return_value = True
     service.launch_pending.return_value = False
@@ -121,6 +121,8 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
             return Issue.MOUNT_WRITES
         if scenario == "slow":
             assert release.wait(10), "Test did not release the mount worker"
+        if scenario == "slow_success":
+            assert not release.wait(4.25), "The mount must outlast the old query wait"
         service.active.return_value = False
         worker_finished.set()
         return Issue.NONE
@@ -135,9 +137,28 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
         assert shutdown_reason(owner.frame)
         service.stop_for_session.assert_not_called()
         owner.transfers = None
-        assert query(owner.frame, cancel=scenario != "blocked") is (scenario == "fast")
+        verified_checks = []
+        if scenario == "slow_success":
+            shutdown = owner.desktop.shutdown
+            shutdown.reason.clear()
+            verified_stop = shutdown._verified_stop
+
+            def verify_with_reason(wait):
+                verified_checks.append((wait, bool(shutdown_reason(owner.frame))))
+                return verified_stop(wait)
+
+            monkeypatch.setattr(shutdown, "_verified_stop", verify_with_reason)
+        accepted = scenario in {"fast", "slow_success"}
+        assert (
+            query(
+                owner.frame, cancel=scenario != "blocked", critical=scenario == "slow"
+            )
+            is accepted
+        )
         assert not owner.frame.IsShown()
-        assert bool(shutdown_reason(owner.frame)) is (scenario != "fast")
+        assert bool(shutdown_reason(owner.frame)) is not accepted
+        if scenario == "slow_success":
+            assert verified_checks == [(30.0, True)]
         release.set()
         controls = []
         review_deadline = time.monotonic() + 7
@@ -180,8 +201,8 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
                 review_timer = wx.CallLater(10, retry)
 
         if scenario == "blocked":
-            pump(app, lambda: not owner.busy)
             shutdown = owner.desktop.shutdown
+            pump(app, lambda: shutdown.result is None)
             assert shutdown.awaiting_end and not shutdown.reviewing
             assert not owner.frame.IsShown()
             win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
@@ -206,7 +227,14 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
                     owner._drain(None)
                     time.sleep(0.01)
             else:
-                pump(app, lambda: not owner.busy and not service.active(), timeout=20)
+                pump(
+                    app,
+                    lambda: (
+                        worker_finished.is_set()
+                        and owner.desktop.shutdown.result is None
+                    ),
+                    timeout=20,
+                )
         finally:
             if review_timer is not None:
                 review_timer.Stop()
@@ -214,6 +242,7 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
             [False, True] if scenario == "blocked" else [False]
         )
         assert all(thread != gui_thread for _, thread in attempts)
+        assert not service.active()
         if scenario == "blocked":
             assert len(controls) == 1
             editable, details, enabled = controls[0]

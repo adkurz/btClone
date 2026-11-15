@@ -4266,41 +4266,45 @@ msgid ""
 "time, or select a preceding profile."
 msgstr ""
 
-#: ui/session_shutdown.py:61
+#: ui/session_shutdown.py:63
 msgid "Cancel shutdown to let btClone finish its active transfer."
 msgstr ""
 
-#: ui/session_shutdown.py:64
+#: ui/session_shutdown.py:66
 msgid "Cancel shutdown to let btClone finish checking transfers."
 msgstr ""
 
-#: ui/session_shutdown.py:85
+#: ui/session_shutdown.py:84
+msgid "btClone is unmounting its drives."
+msgstr ""
+
+#: ui/session_shutdown.py:90
 msgid "Cancel shutdown to let btClone safely unmount its drives."
 msgstr ""
 
-#: ui/session_shutdown.py:165 ui/session_shutdown.py:231
+#: ui/session_shutdown.py:172 ui/session_shutdown.py:252
 msgid "Windows shutdown paused"
 msgstr ""
 
-#: ui/session_shutdown.py:167
+#: ui/session_shutdown.py:174
 msgid ""
 "btClone is still running a transfer. Wait for it to finish or use "
 "Transfer > Cancel transfer and wait for cancellation to finish. Then "
 "start Windows shutdown again."
 msgstr ""
 
-#: ui/session_shutdown.py:213
+#: ui/session_shutdown.py:232
 msgid "Mounts are safely unmounted. Start Windows shutdown again."
 msgstr ""
 
-#: ui/session_shutdown.py:235
+#: ui/session_shutdown.py:256
 msgid ""
 "Save your changes, close all files and programs using the mounts, and let"
 " uploads finish. Then retry safe unmount or use the Mounts tab. Start "
 "Windows shutdown again after the mounts are safely unmounted."
 msgstr ""
 
-#: ui/session_shutdown.py:237
+#: ui/session_shutdown.py:258
 msgid "Retry safe unmount"
 msgstr ""
 
