@@ -25,7 +25,7 @@ from btclone.ui.remote_setup import RemoteSetup
 def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=False):
     parent = wx.Frame(None)
     translation = Translation(Language.ENGLISH).gettext
-    form = RemoteForm(parent, remote_editor, translation)
+    form = RemoteForm(parent, remote_editor, translation, initial_name="new-account")
     # Construct the actual browser preference without starting any provider work.
     setup = RemoteSetup(form, SimpleNamespace(service=None, owner=None, _=translation))
     failures = []
@@ -33,12 +33,6 @@ def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=Fal
     pending: wx.CallLater | None = None
 
     def steps() -> Iterator[None]:
-        editing = remote_editor.remote is not None
-        if not editing:
-            form.name.ChangeValue("new-account")
-            assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
-            assert form.name.Navigate(wx.NavigationKeyEvent.IsForward)
-            yield
         assert form.step == 0 and not form.back.IsEnabled()
         assert [page.IsShownOnScreen() for page in form.pages] == [True, False, False]
         assert form.advanced.IsShownOnScreen() and setup.browser.IsShownOnScreen()
@@ -74,11 +68,6 @@ def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=Fal
                 assert field.control.Navigate(wx.NavigationKeyEvent.IsBackward)
                 yield
                 assert wx.Window.FindFocus() == first, pformat(focus_state(first))
-        if not editing:
-            first = wx.Window.FindFocus()
-            assert first.Navigate(wx.NavigationKeyEvent.IsBackward)
-            yield
-            assert wx.Window.FindFocus() == form.name, pformat(focus_state(form.name))
         assert form.parameters == {} and form.removed == ()
         assert not setup.started
 

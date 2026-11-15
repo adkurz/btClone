@@ -30,6 +30,7 @@ class RemoteForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.editor, self._, self.step = editor, _, 0
+        self.name = editor.remote.name if editor.remote else initial_name
         self.metadata = metadata or RemoteMetadataText(editor.provider.name)
         self.parameters: dict[str, str] = {}
         self.removed: tuple[str, ...] = ()
@@ -50,7 +51,7 @@ class RemoteForm(wx.Dialog):
         for page in self.pages:
             layout.Add(page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         settings = wx.BoxSizer(wx.VERTICAL)
-        self.add_identity(settings_page, settings, initial_name, on_change_type)
+        self.add_identity(settings_page, settings, on_change_type)
         notice = wx.StaticText(
             settings_page,
             label=_(
@@ -141,28 +142,14 @@ class RemoteForm(wx.Dialog):
         self,
         settings_page: wx.ScrolledWindow,
         settings: wx.BoxSizer,
-        initial_name: str,
         on_change_type: Callable[[RemoteForm], None] | None,
     ) -> None:
         editor, _ = self.editor, self._
-        if editor.remote is None:
-            settings.Add(
-                wx.StaticText(settings_page, label=_("&Remote name")), 0, wx.ALL, 8
-            )
-        self.name = wx.TextCtrl(
-            settings_page, value=editor.remote.name if editor.remote else initial_name
-        )
-        self.name.SetEditable(editor.remote is None)
         provider = self.metadata.description(editor.provider) or editor.provider.name
-        if editor.remote is None:
-            settings.Add(self.name, 0, wx.EXPAND | wx.ALL, 8)
-            context_label = _("Storage provider: %(provider)s") % {"provider": provider}
-        else:
-            self.name.Hide()
-            context_label = _("Remote: %(name)s\nStorage provider: %(provider)s") % {
-                "name": editor.remote.name,
-                "provider": provider,
-            }
+        context_label = _("Remote: %(name)s\nStorage provider: %(provider)s") % {
+            "name": self.name,
+            "provider": provider,
+        }
         context = wx.StaticText(settings_page, label=context_label)
         context.Wrap(self.FromDIP(500))
         settings.Add(context, 0, wx.EXPAND | wx.ALL, 8)
@@ -249,9 +236,7 @@ class RemoteForm(wx.Dialog):
         self.next.SetLabel(self._("&Save remote") if step == 1 else self._("&Next"))
         self.next.SetDefault()
         self.Layout()
-        if step == 0 and self.editor.remote is None:
-            self.name.SetFocus()
-        elif step == 0:
+        if step == 0:
             if self.crypt_target:
                 self.crypt_target.remote.SetFocus()
                 return
@@ -330,12 +315,12 @@ class RemoteForm(wx.Dialog):
             return
         try:
             self.invalid_input = None
-            remote_name(self.name.GetValue())
+            remote_name(self.name)
             self.collect()
             self.prepare_review()
         except OperationError:
             message = self._(
-                "Review the remote name and required fields, choices or numeric ranges. No changes have been saved."
+                "Review the required fields, choices or numeric ranges. No changes have been saved."
             )
             if self.invalid_input:
                 message = self.invalid_input.caption + "\n" + message
@@ -355,7 +340,7 @@ class RemoteForm(wx.Dialog):
             if name in self.parameters and input_.option.applies_to(self.variant())
         ]
         text = self._("Remote: %(name)s\nStorage provider: %(provider)s") % {
-            "name": self.name.GetValue(),
+            "name": self.name,
             "provider": self.editor.provider.name,
         }
         text += "\n\n" + self._("Changed fields: %(fields)s") % {

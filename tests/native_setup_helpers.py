@@ -91,7 +91,13 @@ def native_setup(app, configs, monkeypatch):
     resources = []
 
     def create(
-        mode, source, language=Language.ENGLISH, *, backend="dropbox", endpoint=None
+        mode,
+        source,
+        language=Language.ENGLISH,
+        *,
+        backend="dropbox",
+        endpoint=None,
+        name="inline-account",
     ):
         configs_service, remotes, root = ready(configs, mode, source, monkeypatch)
         if source == ConfigSourceMode.MANAGED_PRIVATE:
@@ -153,14 +159,27 @@ def native_setup(app, configs, monkeypatch):
         frame.Show()
         owner.configuration.render(current)
         pump(app, lambda: not owner.busy, timeout=45)
-        form = RemoteForm(frame.remotes, editor, frame.translation.gettext)
+        form = RemoteForm(
+            frame.remotes, editor, frame.translation.gettext, initial_name=name
+        )
         setup = RemoteSetup(form, workflow, authorize_again=endpoint is not None)
         closed = []
         monkeypatch.setattr(form, "EndModal", closed.append)
         resources.append((configs_service, owner, form, setup))
         form.Show()
         app.Yield()
-        expected_focus = form.advanced if endpoint is not None else form.name
+        expected_focus = (
+            form.crypt_target.remote
+            if form.crypt_target
+            else next(
+                (
+                    field.suggestions or field.control
+                    for key, field in form.inputs.items()
+                    if form.holders[key].IsShownOnScreen()
+                ),
+                form.advanced,
+            )
+        )
         assert wx.Window.FindFocus() == expected_focus, focus_state(expected_focus)
         return configs_service, remotes, form, setup, closed
 

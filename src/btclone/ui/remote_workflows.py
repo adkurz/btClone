@@ -13,6 +13,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_setup import RemoteSetup
 
 if TYPE_CHECKING:
@@ -35,17 +36,32 @@ class RemoteWorkflows:
             return
         self.owner.submit(
             self.service.catalog,
-            self.choose_provider,
+            self.choose_name,
             "configuration",
         )
 
-    def choose_provider(self, catalog: ProviderCatalog) -> None:
+    def choose_name(self, catalog: ProviderCatalog) -> None:
+        focus = wx.Window.FindFocus()
+        dialog = RemoteNameDialog(
+            wx.GetTopLevelParent(self.view),
+            {remote.name for remote in catalog.remotes},
+            self._,
+        )
+        try:
+            name = dialog.name if dialog.ShowModal() == wx.ID_OK else ""
+        finally:
+            dialog.Destroy()
+            self._restore_focus(focus)
+        if name:
+            self.choose_provider(catalog, name)
+
+    def choose_provider(self, catalog: ProviderCatalog, name: str) -> None:
         if provider := self.pick_provider(wx.GetTopLevelParent(self.view), catalog):
             # Let the result timer return before the assistant needs worker results.
-            wx.CallAfter(self.create_form, catalog, provider)
+            wx.CallAfter(self.create_form, catalog, provider, name)
 
     def create_form(
-        self, catalog: ProviderCatalog, provider: Provider, name: str = ""
+        self, catalog: ProviderCatalog, provider: Provider, name: str
     ) -> None:
         self.form(
             RemoteEditor(
@@ -78,15 +94,18 @@ class RemoteWorkflows:
             return dialog.selected if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
-            # Global Ctrl+N can originate on any notebook page. Never focus
-            # the hidden Remotes list or change the user's selected page.
-            if (
-                focus
-                and not focus.IsBeingDeleted()
-                and focus.IsShownOnScreen()
-                and focus.IsEnabled()
-            ):
-                focus.SetFocus()
+            self._restore_focus(focus)
+
+    @staticmethod
+    def _restore_focus(focus: wx.Window | None) -> None:
+        # Ctrl+N can originate on any notebook page.
+        if (
+            focus
+            and not focus.IsBeingDeleted()
+            and focus.IsShownOnScreen()
+            and focus.IsEnabled()
+        ):
+            focus.SetFocus()
 
     def edit(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_edit"):
@@ -114,7 +133,7 @@ class RemoteWorkflows:
             nonlocal replacement
             provider = self.pick_provider(form, catalog, editor.provider)
             if provider is not None and provider != editor.provider:
-                replacement = provider, form.name.GetValue()
+                replacement = provider, form.name
                 form.EndModal(wx.ID_CANCEL)
 
         form = RemoteForm(
@@ -133,17 +152,11 @@ class RemoteWorkflows:
         try:
             response = form.ShowModal()
             result = setup.result
-            name = form.name.GetValue()
+            name = form.name
         finally:
             setup.dispose()
             form.dispose()
-            if (
-                focus
-                and not focus.IsBeingDeleted()
-                and focus.IsShownOnScreen()
-                and focus.IsEnabled()
-            ):
-                focus.SetFocus()
+            self._restore_focus(focus)
         if replacement is not None and catalog is not None:
             wx.CallAfter(self.create_form, catalog, *replacement)
         elif response == wx.ID_OK and result is not None:

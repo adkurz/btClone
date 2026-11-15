@@ -110,6 +110,7 @@ class Issue(StrEnum):
     RC = "rc"
     CONFIG_CONTEXT = "config_context"
     REMOTE_INPUT = "remote_input"
+    REMOTE_NAME_EXISTS = "remote_name_exists"
     REMOTE_CREATE_TRANSFER = "remote_create_transfer"
     REMOTE_CHANGE_TRANSFER = "remote_change_transfer"
     REMOTE_CHANGE_MOUNT = "remote_change_mount"

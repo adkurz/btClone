@@ -105,11 +105,10 @@ A *remote* is rclone's term for a named connection to a storage location. A
 remote might connect to a cloud account, an SFTP server, or an encrypted folder.
 
 1. Open **Remotes** and choose **Add remote** (`Ctrl+N`).
-2. Search for the provider's name or abbreviation. Available types and settings
-   depend on the rclone version you selected.
-3. Enter the name and fill in the fields in the settings dialog. Use **Change
-   type** to pick another storage provider while keeping the name. Enable
-   advanced settings to see more options.
+2. Enter a name and choose **Next**. If the name is already used, correct it
+   in the same dialog. Then search for the provider's name or abbreviation.
+3. Fill in the settings. Use **Change type** to pick another storage provider
+   while keeping the name. Enable advanced settings to see more options.
 4. Choose **Next** to start setup directly in the selected file. Answer any
    provider questions and check which account you use if asked to sign in in
    your browser. **Remote added** confirms success. If setup fails,

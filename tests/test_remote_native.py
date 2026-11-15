@@ -28,6 +28,7 @@ from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_text import connection_status, connection_text
 
 
@@ -103,6 +104,18 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     monkeypatch.setattr(ProviderPicker, "ShowModal", choose_local)
 
+    show_name = RemoteNameDialog.ShowModal
+
+    def enter_new_name(dialog):
+        name = "native-created"
+        if name in dialog.existing:
+            name = "native-cancelled"
+        dialog.entry.SetValue(name)
+        wx.CallAfter(dialog.accept, wx.CommandEvent())
+        return show_name(dialog)
+
+    monkeypatch.setattr(RemoteNameDialog, "ShowModal", enter_new_name)
+
     def enter_name(dialog):
         if dialog.GetTitle() == frame.translation.gettext("Rename remote"):
             assert dialog.GetValue() == panel.selected().name
@@ -136,8 +149,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     def change_boolean(form):
         assert threading.get_ident() == gui_thread
-        if not form.editor.remote:
-            form.name.ChangeValue("native-created")
+        assert form.name == "native-created"
         assert form.step == 0
         option = form.inputs["nounc", ""]
         assert isinstance(option.control, wx.CheckBox)
@@ -279,6 +291,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             for child in panel.GetChildren()
             if isinstance(child, wx.Button) and child.IsShown()
         } == set(panel.buttons.values())
+        reload_events.clear()
         menu("remote_create")
         assert panel.selected().name == "native-created"
         assert len(reload_events) == 1
@@ -318,6 +331,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 )
                 == before
             )
+        reload_events.clear()
         menu("remote_edit")
         assert panel.selected().remote_id == initial
         assert owner.configuration.current.remote_rows == panel.rows

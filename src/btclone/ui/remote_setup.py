@@ -117,7 +117,7 @@ class RemoteSetup:
                 break
         editor = self.form.editor
         name, parameters, removed, ask_all = (
-            self.form.name.GetValue(),
+            self.form.name,
             dict(self.form.parameters),
             self.form.removed,
             self.form.ask_all.GetValue(),

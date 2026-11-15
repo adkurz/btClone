@@ -75,7 +75,6 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
             assert isinstance(
                 children[children.index(form.crypt_target.path) - 1], wx.StaticText
             )
-            form.name.SetValue("native-vault")
             form.crypt_target.remote.SetSelection(
                 form.crypt_target.names.index("base") + 1
             )
@@ -95,7 +94,8 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
                 {},
                 scope=(catalog.config_id, catalog.revision),
                 targets=catalog.remotes,
-            )
+            ),
+            initial_name="native-vault",
         )
         pump(app, lambda: not owner.busy, timeout=45)
         assert not errors and any(r.name == "native-vault" for r in frame.remotes.rows)

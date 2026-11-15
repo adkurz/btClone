@@ -121,13 +121,12 @@ SFTP-Server oder einem verschlüsselten Ordner führen.
 
 1. Öffnen Sie **Verbindungen** und wählen Sie **Verbindung hinzufügen**
    (`Strg+N`).
-2. Suchen Sie nach dem Namen oder Kürzel des Anbieters. Welche Typen und
-   Einstellungen zur Verfügung stehen, hängt von der gewählten rclone-Version
-   ab.
-3. Geben Sie im Einstellungsdialog den Namen ein und füllen Sie die Felder aus.
-   Mit **Typ ändern** wählen Sie bei Bedarf einen anderen Anbieter. Der Name
-   bleibt dabei erhalten. Weitere Optionen finden Sie unter **Erweiterte
-   Einstellungen anzeigen**.
+2. Geben Sie einen Namen ein und wählen Sie **Weiter**. Einen bereits
+   vergebenen Namen können Sie im selben Dialog korrigieren. Suchen Sie
+   anschließend nach dem Namen oder Kürzel des Anbieters.
+3. Füllen Sie die Felder im Einstellungsdialog aus. Mit **Typ ändern** wählen
+   Sie bei Bedarf einen anderen Anbieter und behalten den Namen bei. Weitere
+   Optionen finden Sie unter **Erweiterte Einstellungen anzeigen**.
 4. Wählen Sie **Weiter**, um die Einrichtung direkt in der ausgewählten Datei
    zu starten. Beantworten Sie etwaige Fragen des Anbieters und prüfen Sie bei
    einer Browseranmeldung, welches Konto Sie verwenden. Bei Erfolg erscheint

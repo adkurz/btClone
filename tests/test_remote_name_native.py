@@ -1,14 +1,14 @@
-"""Real Windows focus and keyboard navigation for the new-remote name."""
+"""Native name entry keeps validation errors correctable before provider selection."""
 
 import pytest
 import win32con
 import win32gui
 import wx
-from test_remote_assistant import click, editor
+from test_remote_assistant import click
 
 from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
-from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 
 
 @pytest.fixture(scope="module")
@@ -20,60 +20,57 @@ def app():
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_new_remote_name_focus_and_tab_order(app, language):
+def test_new_remote_name_focus_and_validation(app, monkeypatch):
     parent = wx.Frame(None)
-    translation = Translation(language).gettext
-    changes = []
-    form = RemoteForm(parent, editor(), translation, on_change_type=changes.append)
+    translation = Translation(Language.ENGLISH).gettext
+    dialog = RemoteNameDialog(parent, {"existing-remote"}, translation)
     failures = []
+    errors = []
+    ok = dialog.FindWindowById(wx.ID_OK)
+    monkeypatch.setattr(
+        "btclone.ui.remote_name_dialog.show_details",
+        lambda parent, title, message: errors.append(message),
+    )
 
     def inspect():
         try:
-            assert wx.Window.FindFocus() == form.name
-            assert form.name.AcceptsFocusFromKeyboard()
-            assert form.name.IsEnabled()
-            assert form.name.IsEditable()
-            handle = form.name.GetHandle()
+            assert wx.Window.FindFocus() == dialog.entry
+            assert dialog.entry.AcceptsFocusFromKeyboard()
+            assert dialog.entry.IsEnabled()
+            assert dialog.entry.IsEditable()
+            handle = dialog.entry.GetHandle()
             assert win32gui.GetClassName(handle) == "Edit"
             style = win32gui.GetWindowLong(handle, win32con.GWL_STYLE)
             assert style & win32con.WS_TABSTOP
             assert not style & win32con.ES_READONLY
-            children = list(form.pages[0].GetChildren())
-            label = children[children.index(form.name) - 1]
+            children = list(dialog.GetChildren())
+            label = children[children.index(dialog.entry) - 1]
             assert isinstance(label, wx.StaticText)
             assert label.GetLabel() == translation("&Remote name")
-            # Tab reaches the type action and then the first setting.
-            assert form.name.Navigate(wx.NavigationKeyEvent.IsForward)
-            change_type = wx.Window.FindFocus()
-            assert isinstance(change_type, wx.Button)
-            click(change_type)
-            assert changes == [form]
-            assert change_type.Navigate(wx.NavigationKeyEvent.IsForward)
-            url = form.inputs["url", ""].control
-            assert wx.Window.FindFocus() == url and url.IsShownOnScreen()
-            assert url.Navigate(wx.NavigationKeyEvent.IsBackward)
-            assert wx.Window.FindFocus() == change_type
-            assert change_type.Navigate(wx.NavigationKeyEvent.IsBackward)
-            assert wx.Window.FindFocus() == form.name
-            form.name.ChangeValue("new-remote")
-            url.ChangeValue("https://example.invalid")
-            click(form.next)
-            assert form.step == 1
-            click(form.back)
-            assert form.step == 0
-            assert wx.Window.FindFocus() == form.name
+            assert dialog.entry.Navigate(wx.NavigationKeyEvent.IsForward)
+            assert wx.Window.FindFocus() == ok
+            click(ok)
+            assert dialog.IsModal() and not dialog.name and len(errors) == 1
+            dialog.entry.ChangeValue("existing-remote")
+            click(ok)
+            assert dialog.IsModal() and not dialog.name and len(errors) == 2
+            assert errors[0] != errors[1]
+            assert wx.Window.FindFocus() == dialog.entry
+            assert dialog.entry.GetValue() == "existing-remote"
+            assert dialog.entry.GetSelection() == (0, len("existing-remote"))
+            dialog.entry.ChangeValue("new-remote")
+            click(ok)
         except BaseException as error:
             failures.append(error)
-        finally:
-            form.EndModal(wx.ID_CANCEL)
+            dialog.EndModal(wx.ID_CANCEL)
 
     try:
         wx.CallAfter(inspect)
-        assert form.ShowModal() == wx.ID_CANCEL
+        response = dialog.ShowModal()
         if failures:
             raise failures[0]
+        assert response == wx.ID_OK and dialog.name == "new-remote"
     finally:
-        form.dispose()
+        dialog.Destroy()
         parent.Destroy()
         app.Yield()

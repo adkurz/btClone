@@ -23,13 +23,16 @@ def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
     app, native_setup, monkeypatch, language, mode
 ):
     service, remotes, form, setup, closed = native_setup(
-        mode, ConfigSourceMode.EXPLICIT_PATH, language, backend="crypt"
+        mode,
+        ConfigSourceMode.EXPLICIT_PATH,
+        language,
+        backend="crypt",
+        name="native-vault",
     )
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
     target = original.parent / "native-content"
     fixture_io(app, target.mkdir)
-    form.name.ChangeValue("native-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.crypt_target.path.ChangeValue(str(target))
     form.inputs["password", ""].set_value("Disposable-native-consent-key!")

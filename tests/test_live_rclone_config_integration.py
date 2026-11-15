@@ -41,6 +41,33 @@ def test_startup_and_mutations_use_the_live_file(configs, monkeypatch, mode, sou
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_create_rejects_remote_added_after_catalog_read(
+    configs, monkeypatch, mode, source
+):
+    service, remotes, _ = ready(configs, mode, source, monkeypatch)
+    catalog = remotes.catalog()
+    name = "existing-remote"
+    assert name not in {row.name for row in catalog.remotes}
+    before = external_remote_change(
+        remotes, "create", name, {"nounc": "true"}, type="local"
+    )
+    original = selected(remotes, name)
+
+    with pytest.raises(OperationError, match=Issue.REMOTE_NAME_EXISTS):
+        remotes.begin(
+            name,
+            "memory",
+            {},
+            expected_scope=(catalog.config_id, catalog.revision),
+        )
+
+    assert Path(service.verified_active().path).read_bytes() == before
+    assert selected(remotes, name) == original
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("cancel", [False, True])
 def test_oauth_configuration_is_visible_before_browser_completion(
     configs, monkeypatch, mode, cancel

@@ -17,6 +17,7 @@ from btclone.domain.remotes import (
     Remote,
     RemoteEditor,
     RemoteResult,
+    new_remote_name,
     remote_name,
 )
 from btclone.infrastructure.config_environment import operation_environment
@@ -145,12 +146,15 @@ class RemoteService:
             binding, definitions, _ = self.snapshot()
             if expected_scope is not None and expected_scope[0] != binding.config_id:
                 raise OperationError(Issue.REMOTE_STALE)
-            name = remote_name(name)
             if remote:
+                name = remote_name(name)
                 self.selected(remote, binding)
                 if name != remote.name or ask_all:
                     raise OperationError(Issue.REMOTE_INPUT)
                 backend = definitions[name]["type"]
+            else:
+                # config/create replaces an existing section with the same name.
+                name = new_remote_name(name, definitions)
             provider = self.provider(binding, backend)
             existing = dict(definitions[name]) if remote else {}
             for key in removed:

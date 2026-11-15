@@ -207,6 +207,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 **Remote management**
 
 - Discover and edit existing remotes, and create, test, rename, duplicate, and delete remotes.
+- Start remote creation with a name prompt before provider selection. Keep the prompt open for correction if the name is invalid or already used. Check for a name collision in the live file again before calling rclone to create the remote.
 - Present all backend types exposed by the selected compatible rclone version, not a hard-coded service list. Support dynamically defined field types, defaults, allowed values, secrets, validations, help text, and advanced options.
 - Drive backend setup from `rclone config providers` and rclone's documented **noninteractive** config create/update continuation protocol, implemented primarily via **authenticated local RC JSON calls** so that plaintext backend credentials never appear in process arguments. Support OAuth browser-based authorization and reauthorization without displaying tokens.
 - Provide a backend connection test (a safe, read-only operation, such as `lsd`/`about` where supported); clearly distinguish authentication failure from an unsupported capability or an empty remote.

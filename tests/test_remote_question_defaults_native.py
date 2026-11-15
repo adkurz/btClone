@@ -120,7 +120,7 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
 ):
     language = Language.ENGLISH
     service, remotes, form, setup, closed = native_setup(
-        mode, source, language, backend="crypt"
+        mode, source, language, backend="crypt", name="question-vault"
     )
     binding = read_on_worker(app, setup, service.repository.active)
     original = Path(binding.path)
@@ -129,7 +129,6 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
         app, setup, lambda: service.definitions(service.verified_active())
     )
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
-    form.name.ChangeValue("question-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.inputs["password", ""].set_value("Disposable-question-key!")
     form.advanced.SetValue(True)
@@ -193,11 +192,11 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
         ConfigSourceMode.EXPLICIT_PATH,
         Language.ENGLISH,
         backend="crypt",
+        name="discard-vault",
     )
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
-    form.name.ChangeValue("discard-vault")
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.inputs["password", ""].set_value("Disposable-cancel-key!")
     if back:
@@ -236,7 +235,7 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
     app, native_setup, monkeypatch, mode
 ):
     service, remotes, form, setup, closed = native_setup(
-        mode, ConfigSourceMode.EXPLICIT_PATH
+        mode, ConfigSourceMode.EXPLICIT_PATH, name="question-oauth"
     )
     path = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, path.read_bytes)
@@ -245,7 +244,6 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
     )
     form.ask_all.SetValue(True)
-    form.name.ChangeValue("question-oauth")
     setup.browser.SetValue(False)
     with oauth_endpoint() as (endpoint, exchanges):
         for name, value in {

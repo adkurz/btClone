@@ -53,7 +53,7 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
 
     def inspect(dialog):
         if isinstance(dialog, RemoteForm):
-            dialog.name.ChangeValue(name)
+            assert dialog.name == name
             wx.CallAfter(click, dialog.next)
             deadline = wx.CallLater(45000, dialog.EndModal, wx.ID_CANCEL)
             try:
@@ -82,7 +82,7 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
     with held_file(path) if locked else nullcontext():
-        setup.workflow.form(fixture_form.editor)
+        setup.workflow.form(fixture_form.editor, initial_name=name)
     pump(app, lambda: not setup.owner.busy)
     assert len(reports) == 1 and frame.IsShown() and not setup.owner.closing
     shown, parent, message, selectable = reports[0]
@@ -98,7 +98,7 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
 
 
 def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
-    form.name.ChangeValue("inline-account")
+    assert form.name == "inline-account"
     values = {
         "auth_url": endpoint + "/authorize",
         "token_url": endpoint + "/token",

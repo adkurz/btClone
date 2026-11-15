@@ -5,10 +5,11 @@ OAuth and dependency graphs.
 
 ## Decision
 
-The global Ctrl+N picker and the subsequent assistant use the main window as
-their native dialog owner. Closing either dialog restores its previously focused
-control only while that control remains alive, visible and enabled. They do not
-focus a hidden Remotes list or change the selected notebook page.
+The global Ctrl+N name prompt, provider picker and subsequent assistant use the
+main window as their native dialog owner. Closing each dialog restores its
+previously focused control only while that control remains alive, visible and
+enabled. They do not focus a hidden Remotes list or change the selected notebook
+page.
 
 Extend the existing authenticated loopback RC controller. Provider names/options
 come from the selected, held/hash-validated executable's `config/providers`.
@@ -23,14 +24,17 @@ live English text, which is also available alongside translated help. The
 translated choice label maps to the original rclone value. Application guidance,
 errors and keyboard actions have complete German translations.
 
-Native controls have persistent labels. The picker filters the dynamic
-catalog by rclone abbreviation or displayed provider name. Creation puts the
-name and provider fields on the settings page, followed by the value-redacted
-review. Change type opens the same picker with the current type selected.
+Native controls have persistent labels. Creation asks for the name first.
+Invalid or already-used names produce a selectable validation error and return
+focus to the name field for correction. The worker checks for a name collision
+again against the selected live configuration before calling `config/create`.
+The picker filters the dynamic catalog by rclone abbreviation or displayed
+provider name. The settings page shows the chosen name and provider fields.
+Change type opens the same picker with the current type selected.
 Cancelling or confirming the current type returns focus to the button and
 keeps the form. Choosing another type keeps the name and opens fresh provider
-fields with focus on the name. Editing and reauthorization start at settings
-and proceed to the same review. English application text uses
+fields with focus on the first available setting. Editing and reauthorization
+start at settings and proceed to the same review. English application text uses
 Remote/Remotes; German uses Verbindung/Verbindungen. Advanced settings start
 collapsed. Direct field edits produce only changed parameters; reverting to the
 initial value omits the field. Clearing an optional visible nonsecret stored

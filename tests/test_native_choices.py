@@ -201,9 +201,13 @@ def test_actual_rclone_suggestions_allow_inline_custom_values(
     providers = RemoteService(service).registry(service.verified_active())
     provider = next(item for item in providers if item.name == backend)
     parent = wx.Frame(None)
-    form = RemoteForm(parent, RemoteEditor(None, provider, {}), lambda text: text)
+    form = RemoteForm(
+        parent,
+        RemoteEditor(None, provider, {}),
+        lambda text: text,
+        initial_name="new-remote",
+    )
     try:
-        form.name.ChangeValue("new-remote")
         form.validate(wx.CommandEvent())
         assert form.step == 0 and form.invalid_input is form.inputs["url", ""]
         field = form.inputs[key, ""]

@@ -2,6 +2,7 @@
 
 import math
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING
@@ -62,6 +63,14 @@ def remote_name(value: str) -> str:
     ):
         raise OperationError(Issue.REMOTE_INPUT)
     return value
+
+
+def new_remote_name(value: str, existing: Collection[str]) -> str:
+    """Validate a new name against rclone's case-sensitive section names."""
+    name = remote_name(value)
+    if name in existing:
+        raise OperationError(Issue.REMOTE_NAME_EXISTS)
+    return name
 
 
 def parse_rclone_boolean(value: str) -> bool:

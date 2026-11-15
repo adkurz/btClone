@@ -29,11 +29,11 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
         mode,
         ConfigSourceMode.EXPLICIT_PATH,
         backend="dropbox" if has_setup else "local",
+        name="rejected-native-step",
     )
     owner = setup.owner
     path = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, path.read_bytes)
-    form.name.ChangeValue("rejected-native-step")
     if has_setup:
         setup.browser.SetValue(False)
         click(form.next)
