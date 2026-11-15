@@ -1,12 +1,13 @@
 """Native setup and continuation dialogs around the serialized remote service."""
 
 from datetime import datetime
+from functools import partial
 from typing import TYPE_CHECKING
 
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.remotes import ProviderCatalog, RemoteEditor, RemoteResult
+from btclone.domain.remotes import Provider, ProviderCatalog, RemoteEditor, RemoteResult
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.provider_picker import ProviderPicker
@@ -39,28 +40,42 @@ class RemoteWorkflows:
         )
 
     def choose_provider(self, catalog: ProviderCatalog) -> None:
+        if provider := self.pick_provider(wx.GetTopLevelParent(self.view), catalog):
+            # Let the result timer return before the assistant needs worker results.
+            wx.CallAfter(self.create_form, catalog, provider)
+
+    def create_form(
+        self, catalog: ProviderCatalog, provider: Provider, name: str = ""
+    ) -> None:
+        self.form(
+            RemoteEditor(
+                None,
+                provider,
+                {},
+                scope=(catalog.config_id, catalog.revision),
+                targets=catalog.remotes,
+            ),
+            catalog=catalog,
+            initial_name=name,
+        )
+
+    def pick_provider(
+        self,
+        parent: wx.Window,
+        catalog: ProviderCatalog,
+        selected: Provider | None = None,
+    ) -> Provider | None:
         focus = wx.Window.FindFocus()
         metadata = self.view.translation.remote_metadata
         dialog = ProviderPicker(
-            wx.GetTopLevelParent(self.view),
+            parent,
             catalog.providers,
             lambda provider: metadata(provider.name).description(provider),
             self._,
+            selected=selected,
         )
         try:
-            if dialog.ShowModal() == wx.ID_OK and (provider := dialog.selected):
-                # Leave the owner's result-timer callback before entering the
-                # modal setup loop: that timer must deliver every worker step.
-                wx.CallAfter(
-                    self.form,
-                    RemoteEditor(
-                        None,
-                        provider,
-                        {},
-                        scope=(catalog.config_id, catalog.revision),
-                        targets=catalog.remotes,
-                    ),
-                )
+            return dialog.selected if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
             # Global Ctrl+N can originate on any notebook page. Never focus
@@ -84,13 +99,33 @@ class RemoteWorkflows:
                 "configuration",
             )
 
-    def form(self, editor: RemoteEditor, *, authorize_again: bool = False) -> None:
+    def form(
+        self,
+        editor: RemoteEditor,
+        *,
+        authorize_again: bool = False,
+        catalog: ProviderCatalog | None = None,
+        initial_name: str = "",
+    ) -> None:
         focus = wx.Window.FindFocus()
+        replacement: tuple[Provider, str] | None = None
+
+        def change_type(catalog: ProviderCatalog, form: RemoteForm) -> None:
+            nonlocal replacement
+            provider = self.pick_provider(form, catalog, editor.provider)
+            if provider is not None and provider != editor.provider:
+                replacement = provider, form.name.GetValue()
+                form.EndModal(wx.ID_CANCEL)
+
         form = RemoteForm(
             wx.GetTopLevelParent(self.view),
             editor,
             self._,
             metadata=self.view.translation.remote_metadata(editor.provider.name),
+            initial_name=initial_name,
+            on_change_type=(
+                partial(change_type, catalog) if catalog is not None else None
+            ),
         )
         if authorize_again:
             form.SetTitle(self._("Authorize remote again"))
@@ -108,7 +143,9 @@ class RemoteWorkflows:
                 and focus.IsEnabled()
             ):
                 focus.SetFocus()
-        if response == wx.ID_OK and result is not None:
+        if replacement is not None and catalog is not None:
+            wx.CallAfter(self.create_form, catalog, *replacement)
+        elif response == wx.ID_OK and result is not None:
             self.completed(result)
         elif setup.started:
             self.controller.refresh()

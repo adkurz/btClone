@@ -3824,7 +3824,7 @@ msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
 #: ui/mounts_panel.py:217 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:224 ui/remotes_panel.py:34
+#: ui/remotes_panel.py:34
 msgid "Name"
 msgstr "Name"
 
@@ -4436,10 +4436,14 @@ msgstr "Verbindung hinzufügen"
 msgid "&Remote name"
 msgstr "&Name der Verbindung"
 
-#: ui/remote_form.py:60
+#: ui/remote_form.py:159
 #, python-format
-msgid "Choose a name you will recognize. Storage provider: %(provider)s."
-msgstr "Wählen Sie einen gut erkennbaren Namen. Verbindungstyp: %(provider)s."
+msgid "Storage provider: %(provider)s"
+msgstr "Verbindungstyp: %(provider)s"
+
+#: ui/remote_form.py:170
+msgid "Change &type..."
+msgstr "&Typ ändern..."
 
 #: ui/remote_form.py:73 ui/remote_form.py:334
 #, python-format

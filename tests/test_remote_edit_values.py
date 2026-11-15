@@ -227,7 +227,7 @@ def test_real_native_editor_values_and_changed_only_save(
                 )
                 try:
                     form.Show()
-                    form.show_step(1)
+                    form.show_step(0)
                     app.Yield()
                     if backend == "sftp":
                         prompt = form.inputs["ask_password", ""]

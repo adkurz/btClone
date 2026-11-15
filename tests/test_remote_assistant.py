@@ -91,7 +91,9 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
         (Provider("local", "Local Disk", ()), Provider("fixture", "Cloud Storage", ())),
     )
     opened = []
-    monkeypatch.setattr(workflow, "form", opened.append)
+    monkeypatch.setattr(
+        workflow, "form", lambda editor, **kwargs: opened.append(editor)
+    )
 
     def choose(dialog):
         assert dialog.GetTitle()
@@ -129,6 +131,94 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
 
 
 @pytest.mark.native
+def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatch):
+    parent = wx.Frame(None)
+    origin = wx.Button(parent, label="New remote")
+    translation = Translation(Language.ENGLISH)
+    parent.translation = translation
+    workflow = RemoteWorkflows(
+        SimpleNamespace(owner=None, service=None, view=parent, _=translation.gettext)
+    )
+    first = editor().provider
+    second = Provider("sftp", "SFTP", (Option("pass", "Password", password=True),))
+    catalog = ProviderCatalog("fixture-config", "a" * 64, (second, first))
+    choices = iter((wx.ID_CANCEL, wx.ID_OK, wx.ID_OK))
+    opened, ended, failures = [], [], []
+    show = RemoteForm.ShowModal
+
+    def choose(dialog):
+        assert dialog.GetParent() == opened[0]
+        assert dialog.selected == first
+        result = next(choices)
+        if result == wx.ID_CANCEL or len(chosen) == 2:
+            dialog.search.ChangeValue("sftp")
+            dialog.filter()
+            assert dialog.selected == second
+        chosen.append(result)
+        return result
+
+    chosen = []
+
+    def inspect(form):
+        opened.append(form)
+
+        def interact():
+            try:
+                assert wx.Window.FindFocus() == form.name
+                password = form.inputs["pass", ""]
+                assert password.control.IsShownOnScreen()
+                assert form.editor.scope == (catalog.config_id, catalog.revision)
+                if form.editor.provider == first:
+                    form.name.ChangeValue("my-storage")
+                    password.control.ChangeValue("test-secret")
+                    change_type = next(
+                        child
+                        for child in form.pages[0].GetChildren()
+                        if isinstance(child, wx.Button)
+                    )
+                    change_type.SetFocus()
+                    for _ in range(2):  # Cancel, then confirm the current type.
+                        click(change_type)
+                        assert form.IsModal()
+                        assert wx.Window.FindFocus() == change_type
+                        assert password.value() == "test-secret"
+                    click(change_type)
+                else:
+                    assert form.editor.provider == second
+                    assert form.name.GetValue() == "my-storage"
+                    assert password.value() == ""
+                    click(form.cancel)
+            except BaseException as exc:
+                failures.append(exc)
+                if form.IsModal():
+                    form.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(interact)
+        deadline = wx.CallLater(5000, form.EndModal, wx.ID_CANCEL)
+        try:
+            return show(form)
+        finally:
+            deadline.Stop()
+            ended.append(form)
+
+    monkeypatch.setattr(ProviderPicker, "ShowModal", choose)
+    monkeypatch.setattr(RemoteForm, "ShowModal", inspect)
+    try:
+        parent.Show()
+        origin.SetFocus()
+        workflow.create_form(catalog, first)
+        app.Yield()
+        if failures:
+            raise failures[0]
+        assert len(ended) == 2 and ended == opened
+        assert len(chosen) == 3
+        assert wx.Window.FindFocus() == origin
+    finally:
+        parent.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
     parent = wx.Frame(None)
@@ -142,23 +232,21 @@ def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
         click(form.next)
         assert form.step == 0 and form.error.IsShown()
         form.name.ChangeValue("my-storage")
-        click(form.next)
-        assert form.step == 1
         assert not form.advanced.GetValue()
         assert not form.inputs["port", ""].control.IsShownOnScreen()
         assert all(input_.control.IsEnabled() for input_ in form.inputs.values())
         click(form.next)
-        assert form.step == 1 and form.error.IsShown()
+        assert form.step == 0 and form.error.IsShown()
         assert form.inputs["url", ""].caption in form.error.GetValue()
         form.inputs["url", ""].control.ChangeValue("https://example.invalid/private")
         form.inputs["pass", ""].control.ChangeValue("test-secret-do-not-display")
         click(form.next)
-        assert form.step == 2 and not form.error.IsShown()
+        assert form.step == 1 and not form.error.IsShown()
         assert form.next.GetLabel() == ("&Save remote")
         assert "test-secret" not in form.review.GetValue()
         assert "https://" not in form.review.GetValue()
         click(form.back)
-        assert form.step == 1
+        assert form.step == 0
         assert form.inputs["pass", ""].value() == "test-secret-do-not-display"
         form.inputs["pass", ""].control.ChangeValue("")
         click(form.next)
@@ -217,10 +305,10 @@ def test_advanced_invalid_value_and_cancel(app):
     try:
         form.name.ChangeValue("new-storage")
         form.inputs["url", ""].control.ChangeValue("https://example.invalid")
-        form.show_step(1)
+        form.show_step(0)
         form.inputs["port", ""].control.ChangeValue("70000")
         click(form.next)
-        assert form.step == 1 and form.error.IsShown()
+        assert form.step == 0 and form.error.IsShown()
         assert form.advanced.GetValue() and form.advanced_panel.IsShown()
         assert form.inputs["port", ""].caption in form.error.GetValue()
         form.inputs["port", ""].control.ChangeValue("8443")
@@ -247,7 +335,7 @@ def test_native_advanced_checkbox_visibility_and_retained_input(app, language, e
         if not editing:
             form.name.ChangeValue("new-storage")
         form.Show()
-        form.show_step(1)
+        form.show_step(0)
         app.Yield()
         checkbox = form.advanced
         assert isinstance(checkbox, wx.CheckBox)
@@ -277,15 +365,11 @@ def test_native_advanced_checkbox_visibility_and_retained_input(app, language, e
                 form.ask_all.SetValue(True)
             assert field.GetValue() == "8443"
             assert form.ask_all.GetValue()
-        if editing:
-            assert not form.back.IsEnabled()
-            click(form.next)
-            assert form.step == 2
-            click(form.back)
-        else:
-            click(form.back)
-            click(form.next)
-        assert form.step == 1 and checkbox.GetValue()
+        assert not form.back.IsEnabled()
+        click(form.next)
+        assert form.step == 1
+        click(form.back)
+        assert form.step == 0 and checkbox.GetValue()
         assert field.GetValue() == "8443" and field.IsShownOnScreen()
     finally:
         form.dispose()
@@ -375,7 +459,7 @@ def test_boolean_checkbox_uses_default_or_saved_value(app, editing, default):
     )
     try:
         form.Show()
-        form.show_step(1)
+        form.show_step(0)
         field = form.inputs["tls", ""]
         checkbox = field.control
         assert isinstance(checkbox, wx.CheckBox)
@@ -391,6 +475,10 @@ def test_boolean_checkbox_uses_default_or_saved_value(app, editing, default):
         assert win32gui.SendMessage(handle, win32con.BM_GETCHECK, 0, 0) == (
             win32con.BST_CHECKED if initial else win32con.BST_UNCHECKED
         )
+        if not editing:
+            assert wx.Window.FindFocus() == form.name
+            assert form.name.Navigate(wx.NavigationKeyEvent.IsForward)
+            app.Yield()
         assert wx.Window.FindFocus() == checkbox
         form.collect()
         assert not form.parameters and not form.removed

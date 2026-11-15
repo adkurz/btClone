@@ -32,7 +32,6 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
     path = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, path.read_bytes)
     form.name.ChangeValue("rejected-native-step")
-    click(form.next)
     if has_draft:
         click(form.next)
         pump(app, lambda: setup.ready and not owner.busy, timeout=45)

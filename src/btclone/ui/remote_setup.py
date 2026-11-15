@@ -74,7 +74,10 @@ class RemoteSetup:
         self.open.Bind(wx.EVT_BUTTON, lambda event: wx.LaunchDefaultBrowser(self.url))
         layout.Add(self.open, 0, wx.ALL, 8)
         self.page.SetSizer(layout)
-        form.GetSizer().Insert(4, self.page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        # Insert directly after the assistant's own pages and before validation.
+        form.GetSizer().Insert(
+            1 + len(form.pages), self.page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12
+        )
         form.pages.append(self.page)
         self.page.Hide()
         self.manual.Hide()
@@ -83,19 +86,20 @@ class RemoteSetup:
         self.cancel.Bind(wx.EVT_BUTTON, self.close)
         form.Bind(wx.EVT_CLOSE, self.close)
         self.browser = wx.CheckBox(
-            form.pages[1],
+            form.pages[0],
             label=self._("Start browser sign-in automatically when available"),
         )
         self.browser.SetValue(True)
-        form.pages[1].GetSizer().Add(self.browser, 0, wx.ALL, 8)
+        form.pages[0].GetSizer().Add(self.browser, 0, wx.ALL, 8)
         notice = wx.StaticText(
-            form.pages[1],
+            form.pages[0],
             label=self._(
                 "Next prepares the remote and starts browser sign-in when enabled and supported. You can review and save afterward."
             ),
         )
         notice.Wrap(form.FromDIP(560))
-        form.pages[1].GetSizer().Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        form.pages[0].GetSizer().Add(notice, 0, wx.EXPAND | wx.ALL, 8)
+        form.pages[0].FitInside()
         form.on_prepare, form.on_submit = self.start, self.save
         form.on_continue, form.on_back = self.continue_setup, self.back
         self.timer = wx.Timer(form)
@@ -165,7 +169,7 @@ class RemoteSetup:
             self.run(self.service.abort, cancellable=False)
 
     def display(self, message: str) -> None:
-        self.form.step = 3
+        self.form.step = 2
         self.form.heading.SetLabel(self._("Complete remote setup"))
         for page in self.form.pages:
             page.Show(page is self.page)
@@ -232,7 +236,7 @@ class RemoteSetup:
                 self.started = False
                 self.question = None
                 self.form.next.Enable()
-                self.form.show_step(1)
+                self.form.show_step(0)
                 return
         if self.cancelled:
             if self.service.setup is not None:
@@ -268,7 +272,7 @@ class RemoteSetup:
                 )
             )
             self.form.next.Enable()
-            self.form.show_step(2)
+            self.form.show_step(1)
         elif result is not None:
             self.result = result
             self.form.EndModal(wx.ID_OK)

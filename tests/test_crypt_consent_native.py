@@ -44,10 +44,9 @@ def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
         return False
 
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", decline)
-    click(form.next)
     form.next.SetFocus()
     click(form.next)
-    assert form.step == 1 and not setup.started and not setup.busy
+    assert form.step == 0 and not setup.started and not setup.busy
     assert wx.Window.FindFocus() == form.next
     assert fixture_io(app, original.read_bytes) == before and not read_on_worker(
         app, setup, service.repository.pending
@@ -59,7 +58,7 @@ def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
     monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     click(form.next)
     pump(app, lambda: not setup.busy, timeout=60)
-    assert setup.ready and form.step == 2, setup.status.GetValue()
+    assert setup.ready and form.step == 1, setup.status.GetValue()
     assert (
         fixture_io(app, original.read_bytes) == before
     )  # Confirmation prepares, Save publishes.

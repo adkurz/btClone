@@ -30,7 +30,7 @@ def save_when_ready(form, show_modal):
     pending = [None]
 
     def finish():
-        if form.step == 2 and form.next.IsEnabled():
+        if form.step == 1 and form.next.IsEnabled():
             form.validate(wx.CommandEvent())
         elif time.monotonic() >= deadline:
             session = form.on_prepare.__self__

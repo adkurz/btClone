@@ -24,7 +24,8 @@ def app():
 def test_new_remote_name_focus_and_tab_order(app, language):
     parent = wx.Frame(None)
     translation = Translation(language).gettext
-    form = RemoteForm(parent, editor(), translation)
+    changes = []
+    form = RemoteForm(parent, editor(), translation, on_change_type=changes.append)
     failures = []
 
     def inspect():
@@ -42,12 +43,21 @@ def test_new_remote_name_focus_and_tab_order(app, language):
             label = children[children.index(form.name) - 1]
             assert isinstance(label, wx.StaticText)
             assert label.GetLabel() == translation("&Remote name")
-            # Tab out and Shift+Tab back must reach the edit, never its panel.
+            # Tab reaches the type action and then the first setting.
             assert form.name.Navigate(wx.NavigationKeyEvent.IsForward)
-            assert wx.Window.FindFocus() != form.pages[0]
-            assert wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsBackward)
+            change_type = wx.Window.FindFocus()
+            assert isinstance(change_type, wx.Button)
+            click(change_type)
+            assert changes == [form]
+            assert change_type.Navigate(wx.NavigationKeyEvent.IsForward)
+            url = form.inputs["url", ""].control
+            assert wx.Window.FindFocus() == url and url.IsShownOnScreen()
+            assert url.Navigate(wx.NavigationKeyEvent.IsBackward)
+            assert wx.Window.FindFocus() == change_type
+            assert change_type.Navigate(wx.NavigationKeyEvent.IsBackward)
             assert wx.Window.FindFocus() == form.name
             form.name.ChangeValue("new-remote")
+            url.ChangeValue("https://example.invalid")
             click(form.next)
             assert form.step == 1
             click(form.back)

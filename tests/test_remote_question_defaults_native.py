@@ -150,7 +150,6 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
             field.set_value(value)
         expected.update(overrides)
     click(form.next)
-    click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
     # Only the missing private basic field remains. Completed advanced fields
     # must require neither an editing round nor a Yes/No confirmation.
@@ -205,13 +204,12 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
         form.inputs["password2", ""].set_value("Disposable-cancel-salt!")
     form.ask_all.SetValue(True)
     click(form.next)
-    click(form.next)
     pump(app, lambda: not setup.busy, timeout=45)
     if back:
         assert setup.ready
         click(form.back)
         pump(app, lambda: not setup.busy, timeout=45)
-        assert form.step == 1 and not read_on_worker(
+        assert form.step == 0 and not read_on_worker(
             app, setup, service.repository.pending
         )
         assert remotes.setup is None and not closed
@@ -257,7 +255,6 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
             "token_url": endpoint + "/token",
         }.items():
             form.inputs[name, ""].set_value(value)
-        click(form.next)
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_fs_advanced"

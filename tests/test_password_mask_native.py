@@ -52,7 +52,7 @@ def test_password_is_in_its_native_field_with_normal_editing(
     form = RemoteForm(parent, model, _)
     try:
         form.Show()
-        form.show_step(1)
+        form.show_step(0)
         app.Yield()
         input_ = form.inputs[field.name, ""]
         control = input_.control
@@ -97,8 +97,8 @@ def test_password_is_in_its_native_field_with_normal_editing(
         control.ChangeValue(replacement)
         form.collect()
         assert form.parameters == {field.name: replacement}
-        form.show_step(2)
         form.show_step(1)
+        form.show_step(0)
         assert input_.value() == replacement
         control.ChangeValue(saved or "")
         form.collect()

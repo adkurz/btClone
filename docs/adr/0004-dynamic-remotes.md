@@ -24,9 +24,13 @@ translated choice label maps to the original rclone value. Application guidance,
 errors and keyboard actions have complete German translations.
 
 Native controls have persistent labels. The picker filters the dynamic
-catalog by rclone abbreviation or displayed provider name. Creation uses the
-name, settings and value-redacted review pages. Editing and reauthorization
-start at settings and proceed to the same review. English application text uses
+catalog by rclone abbreviation or displayed provider name. Creation puts the
+name and provider fields on the settings page, followed by the value-redacted
+review. Change type opens the same picker with the current type selected.
+Cancelling or confirming the current type returns focus to the button and
+keeps the form. Choosing another type keeps the name and opens fresh provider
+fields with focus on the name. Editing and reauthorization start at settings
+and proceed to the same review. English application text uses
 Remote/Remotes; German uses Verbindung/Verbindungen. Advanced settings start
 collapsed. Direct field edits produce only changed parameters; reverting to the
 initial value omits the field. Clearing an optional visible nonsecret stored

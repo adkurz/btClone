@@ -205,9 +205,7 @@ def test_actual_rclone_suggestions_allow_inline_custom_values(
     try:
         form.name.ChangeValue("new-remote")
         form.validate(wx.CommandEvent())
-        assert form.step == 1
-        form.validate(wx.CommandEvent())
-        assert form.step == 1 and form.invalid_input is form.inputs["url", ""]
+        assert form.step == 0 and form.invalid_input is form.inputs["url", ""]
         field = form.inputs[key, ""]
         assert isinstance(field.control, wx.TextCtrl) and field.control.IsEditable()
         assert field.suggestions is not None
@@ -222,7 +220,7 @@ def test_actual_rclone_suggestions_allow_inline_custom_values(
             field.control.SetValue("custom-vendor")
             expected["vendor"] = "custom-vendor"
         form.validate(wx.CommandEvent())
-        assert form.step == 2 and form.parameters == expected
+        assert form.step == 1 and form.parameters == expected
         assert all(value not in form.review.GetValue() for value in expected.values())
     finally:
         form.dispose()

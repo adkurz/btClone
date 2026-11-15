@@ -69,7 +69,7 @@ def test_native_window_and_menu_mnemonics(app, language):
             _=translation.gettext,
             mounts=SimpleNamespace(
                 availability=lambda profile: dict.fromkeys(
-                    ("start", "stop", "remount", "details"), True
+                    ("start", "stop", "remount", "details", "force"), True
                 )
             ),
         )
@@ -92,9 +92,11 @@ def test_native_window_and_menu_mnemonics(app, language):
 def test_native_remote_assistant_mnemonics(app, language, backend):
     translation = Translation(language)
     editor = RemoteEditor(None, Provider(backend, backend, ()), {})
-    form = RemoteForm(None, editor, translation.gettext)
+    form = RemoteForm(
+        None, editor, translation.gettext, on_change_type=lambda form: None
+    )
     try:
-        for step in range(3):
+        for step in range(len(form.pages)):
             form.show_step(step)
             assert_unique_mnemonics(control_labels(form))
     finally:

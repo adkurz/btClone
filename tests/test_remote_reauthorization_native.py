@@ -74,7 +74,7 @@ def test_menu_opens_shared_assistant_without_configuration_consent(
 
 
 def start(app, form, setup):
-    assert form.step == 1 and not form.name.IsEditable()
+    assert form.step == 0 and not form.name.IsEditable()
     click(form.next)
     pump(app, lambda: bool(setup.url) or not setup.busy, timeout=45)
     assert setup.question.option.name == "config_is_local"
@@ -140,7 +140,7 @@ def test_reauthorization_shared_source_protection_flow(
         )
         complete_browser(app, launches[0])
         pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.ready and form.step == 2 and not closed
+        assert setup.ready and form.step == 1 and not closed
         assert fixture_io(app, path.read_bytes) == before and len(exchanges) == 1
         assert wx.Window.FindFocus() == form.review, focus_state(form.review)
         assert "fixture-access-token" not in form.review.GetValue()
@@ -255,7 +255,7 @@ def test_reauthorization_preserves_original_before_save(
             else:
                 assert setup.status.GetValue() == conflict
         elif fault == "back":
-            assert form.step == 1 and not setup.started and not closed
+            assert form.step == 0 and not setup.started and not closed
             click(form.next)
             pump(app, lambda: bool(setup.url) or not setup.busy, timeout=45)
             assert setup.question.option.name == "config_is_local" and setup.busy

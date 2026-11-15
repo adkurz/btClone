@@ -138,14 +138,13 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert threading.get_ident() == gui_thread
         if not form.editor.remote:
             form.name.ChangeValue("native-created")
-            form.validate(wx.CommandEvent())
-        assert form.step == 1
+        assert form.step == 0
         option = form.inputs["nounc", ""]
         assert isinstance(option.control, wx.CheckBox)
         assert option.control.GetValue() == (form.editor.remote is not None)
         option.control.SetValue(form.editor.remote is None)
         form.validate(wx.CommandEvent())
-        assert form.step == 3
+        assert form.step == 2
         assert form.parameters == {"nounc": "false" if form.editor.remote else "true"}
         for input_ in form.inputs.values():
             control = input_.control
@@ -163,9 +162,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     completed_forms = 0
     workflow_form = remote_controller.workflows.form
 
-    def finished_form(editor: RemoteEditor) -> None:
+    def finished_form(editor: RemoteEditor, **kwargs) -> None:
         nonlocal completed_forms
-        workflow_form(editor)
+        workflow_form(editor, **kwargs)
         completed_forms += 1
 
     monkeypatch.setattr(remote_controller.workflows, "form", finished_form)
@@ -506,7 +505,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             choices.setattr(
                 remote_controller.workflows,
                 "form",
-                offered.append,
+                lambda editor, **kwargs: offered.append(editor),
             )
             remote_controller.workflows.create()
             pump(app, lambda: not owner.busy and bool(offered), timeout=45)

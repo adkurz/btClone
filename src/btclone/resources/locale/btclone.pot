@@ -3074,7 +3074,7 @@ msgid "Mount &profiles"
 msgstr ""
 
 #: ui/mounts_panel.py:217 ui/preview_browser.py:70 ui/preview_table.py:24
-#: ui/remote_form.py:224 ui/remotes_panel.py:34
+#: ui/remotes_panel.py:34
 msgid "Name"
 msgstr ""
 
@@ -3615,9 +3615,13 @@ msgstr ""
 msgid "&Remote name"
 msgstr ""
 
-#: ui/remote_form.py:60
+#: ui/remote_form.py:159
 #, python-format
-msgid "Choose a name you will recognize. Storage provider: %(provider)s."
+msgid "Storage provider: %(provider)s"
+msgstr ""
+
+#: ui/remote_form.py:170
+msgid "Change &type..."
 msgstr ""
 
 #: ui/remote_form.py:73 ui/remote_form.py:334

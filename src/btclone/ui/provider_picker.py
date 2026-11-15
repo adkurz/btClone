@@ -14,6 +14,8 @@ class ProviderPicker(wx.Dialog):
         providers: tuple[Provider, ...],
         description: Callable[[Provider], str],
         _: Callable[[str], str],
+        *,
+        selected: Provider | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -54,6 +56,8 @@ class ProviderPicker(wx.Dialog):
         self.providers.Bind(wx.EVT_LISTBOX_DCLICK, self.accept)
         self.Bind(wx.EVT_BUTTON, self.accept, id=wx.ID_OK)
         self.filter()
+        if selected is not None and selected in self.matches:
+            self.providers.SetSelection(self.matches.index(selected))
         self.search.SetFocus()
 
     @property

@@ -21,6 +21,8 @@ class RemoteForm(wx.Dialog):
         _: Callable[[str], str],
         *,
         metadata: RemoteMetadataText | None = None,
+        initial_name: str = "",
+        on_change_type: Callable[[RemoteForm], None] | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -28,7 +30,6 @@ class RemoteForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.editor, self._, self.step = editor, _, 0
-        self.first_step = 1 if editor.remote else 0
         self.metadata = metadata or RemoteMetadataText(editor.provider.name)
         self.parameters: dict[str, str] = {}
         self.removed: tuple[str, ...] = ()
@@ -42,45 +43,16 @@ class RemoteForm(wx.Dialog):
         layout = wx.BoxSizer(wx.VERTICAL)
         self.heading = wx.StaticText(self)
         layout.Add(self.heading, 0, wx.EXPAND | wx.ALL, 12)
-        self.pages = [wx.Panel(self), wx.ScrolledWindow(self), wx.Panel(self)]
-        self.pages[1].SetScrollRate(0, 12)
+        settings_page = wx.ScrolledWindow(self)
+        review_page = wx.Panel(self)
+        self.pages = [settings_page, review_page]
+        settings_page.SetScrollRate(0, 12)
         for page in self.pages:
             layout.Add(page, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        identity = wx.BoxSizer(wx.VERTICAL)
-        identity.Add(
-            wx.StaticText(self.pages[0], label=_("&Remote name")), 0, wx.ALL, 8
-        )
-        self.name = wx.TextCtrl(
-            self.pages[0], value=editor.remote.name if editor.remote else ""
-        )
-        self.name.SetEditable(editor.remote is None)
-        identity.Add(self.name, 0, wx.EXPAND | wx.ALL, 8)
-        notice = wx.StaticText(
-            self.pages[0],
-            label=_("Choose a name you will recognize. Storage provider: %(provider)s.")
-            % {
-                "provider": self.metadata.description(editor.provider)
-                or editor.provider.name
-            },
-        )
-        notice.Wrap(self.FromDIP(590))
-        identity.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
-        self.pages[0].SetSizer(identity)
         settings = wx.BoxSizer(wx.VERTICAL)
-        if editor.remote:
-            context = wx.StaticText(
-                self.pages[1],
-                label=_("Remote: %(name)s\nStorage provider: %(provider)s")
-                % {
-                    "name": editor.remote.name,
-                    "provider": self.metadata.description(editor.provider)
-                    or editor.provider.name,
-                },
-            )
-            context.Wrap(self.FromDIP(500))
-            settings.Add(context, 0, wx.EXPAND | wx.ALL, 8)
+        self.add_identity(settings_page, settings, initial_name, on_change_type)
         notice = wx.StaticText(
-            self.pages[1],
+            settings_page,
             label=_(
                 "Enter your remote details. Unchanged settings and saved passwords are kept. Open advanced settings only when needed."
             ),
@@ -88,7 +60,7 @@ class RemoteForm(wx.Dialog):
         notice.Wrap(self.FromDIP(590))
         settings.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         self.crypt_target = (
-            CryptTarget(self.pages[1], editor, _)
+            CryptTarget(settings_page, editor, _)
             if editor.provider.name == "crypt"
             else None
         )
@@ -101,10 +73,10 @@ class RemoteForm(wx.Dialog):
             if self.crypt_target and field.name == "remote":
                 continue
             if not self.is_advanced(field) and not field.hidden:
-                self.add_field(self.pages[1], settings, field)
-        self.advanced = wx.CheckBox(self.pages[1], label=_("Schow advanced settings"))
+                self.add_field(settings_page, settings, field)
+        self.advanced = wx.CheckBox(settings_page, label=_("Schow advanced settings"))
         settings.Add(self.advanced, 0, wx.ALL, 8)
-        self.advanced_panel = wx.Panel(self.pages[1])
+        self.advanced_panel = wx.Panel(settings_page)
         advanced_layout = wx.BoxSizer(wx.VERTICAL)
         for field in editor.provider.options:
             if self.crypt_target and field.name == "remote":
@@ -119,17 +91,17 @@ class RemoteForm(wx.Dialog):
         self.advanced_panel.SetSizer(advanced_layout)
         settings.Add(self.advanced_panel, 0, wx.EXPAND | wx.ALL, 8)
         self.advanced.Bind(wx.EVT_CHECKBOX, self.variants)
-        self.pages[1].SetSizer(settings)
+        settings_page.SetSizer(settings)
         review_layout = wx.BoxSizer(wx.VERTICAL)
         review_layout.Add(
-            wx.StaticText(self.pages[2], label=_("Review your remote")),
+            wx.StaticText(review_page, label=_("Review your remote")),
             0,
             wx.ALL,
             8,
         )
-        self.review = wx.TextCtrl(self.pages[2], style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.review = wx.TextCtrl(review_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
         review_layout.Add(self.review, 1, wx.EXPAND | wx.ALL, 8)
-        self.pages[2].SetSizer(review_layout)
+        review_page.SetSizer(review_layout)
         self.error_label = wx.StaticText(self, label=_("Validation details"))
         layout.Add(self.error_label, 0, wx.LEFT | wx.RIGHT, 12)
         self.error = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
@@ -163,7 +135,41 @@ class RemoteForm(wx.Dialog):
             control.Bind(event_type, self.variants)
             provider_input.on_change = self.variants
         self.variants()
-        self.show_step(self.first_step)
+        self.show_step(0)
+
+    def add_identity(
+        self,
+        settings_page: wx.ScrolledWindow,
+        settings: wx.BoxSizer,
+        initial_name: str,
+        on_change_type: Callable[[RemoteForm], None] | None,
+    ) -> None:
+        editor, _ = self.editor, self._
+        if editor.remote is None:
+            settings.Add(
+                wx.StaticText(settings_page, label=_("&Remote name")), 0, wx.ALL, 8
+            )
+        self.name = wx.TextCtrl(
+            settings_page, value=editor.remote.name if editor.remote else initial_name
+        )
+        self.name.SetEditable(editor.remote is None)
+        provider = self.metadata.description(editor.provider) or editor.provider.name
+        if editor.remote is None:
+            settings.Add(self.name, 0, wx.EXPAND | wx.ALL, 8)
+            context_label = _("Storage provider: %(provider)s") % {"provider": provider}
+        else:
+            self.name.Hide()
+            context_label = _("Remote: %(name)s\nStorage provider: %(provider)s") % {
+                "name": editor.remote.name,
+                "provider": provider,
+            }
+        context = wx.StaticText(settings_page, label=context_label)
+        context.Wrap(self.FromDIP(500))
+        settings.Add(context, 0, wx.EXPAND | wx.ALL, 8)
+        if editor.remote is None and on_change_type is not None:
+            change_type = wx.Button(settings_page, label=_("Change &type..."))
+            change_type.Bind(wx.EVT_BUTTON, lambda event: on_change_type(self))
+            settings.Add(change_type, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     def add_field(self, parent: wx.Window, layout: wx.BoxSizer, field: Option) -> None:
         holder = wx.Panel(parent)
@@ -214,8 +220,8 @@ class RemoteForm(wx.Dialog):
             input_.control.Enable(not input_.remove_saved)
         self.advanced_panel.Show(self.advanced.GetValue())
         self.advanced_panel.Layout()
-        self.pages[1].Layout()
-        self.pages[1].FitInside()
+        self.pages[0].Layout()
+        self.pages[0].FitInside()
         self.Layout()
         if event is not None:
             event.Skip()
@@ -223,15 +229,14 @@ class RemoteForm(wx.Dialog):
     def show_step(self, step: int) -> None:
         self.step = step
         titles = [
-            self._("Name"),
             self._("Remote settings"),
             self._("Review and save"),
         ]
         self.heading.SetLabel(
             self._("Step %(number)s of %(total)s: %(title)s")
             % {
-                "number": step + 1 - self.first_step,
-                "total": 3 - self.first_step,
+                "number": step + 1,
+                "total": len(titles),
                 "title": titles[step],
             }
         )
@@ -240,13 +245,13 @@ class RemoteForm(wx.Dialog):
         self.error.ChangeValue("")
         self.error.Hide()
         self.error_label.Hide()
-        self.back.Enable(step > self.first_step)
-        self.next.SetLabel(self._("&Save remote") if step == 2 else self._("&Next"))
+        self.back.Enable(step == 1)
+        self.next.SetLabel(self._("&Save remote") if step == 1 else self._("&Next"))
         self.next.SetDefault()
         self.Layout()
-        if step == 0:
+        if step == 0 and self.editor.remote is None:
             self.name.SetFocus()
-        elif step == 1:
+        elif step == 0:
             if self.crypt_target:
                 self.crypt_target.remote.SetFocus()
                 return
@@ -313,54 +318,21 @@ class RemoteForm(wx.Dialog):
         self.invalid_input = None
 
     def validate(self, event: wx.Event) -> None:
-        if self.step == 3 and self.on_continue:
-            self.on_continue()
+        if self.step == 2:
+            if self.on_continue:
+                self.on_continue()
             return
-        if self.step == 2 and self.on_submit:
-            self.on_submit()
+        if self.step == 1:
+            if self.on_submit:
+                self.on_submit()
+            else:
+                self.EndModal(wx.ID_OK)
             return
         try:
             self.invalid_input = None
             remote_name(self.name.GetValue())
-            if self.step == 0:
-                self.show_step(1)
-                return
             self.collect()
-            if self.step == 1:
-                labels = [
-                    input_.caption
-                    for (name, _variant), input_ in self.inputs.items()
-                    if name in self.parameters
-                    and input_.option.applies_to(self.variant())
-                ]
-                text = self._("Remote: %(name)s\nStorage provider: %(provider)s") % {
-                    "name": self.name.GetValue(),
-                    "provider": self.editor.provider.name,
-                }
-                text += "\n\n" + self._("Changed fields: %(fields)s") % {
-                    "fields": ", ".join(labels)
-                    or self._("None; existing values or defaults are kept"),
-                }
-                text += "\n" + self._("Removed saved fields: %(fields)s") % {
-                    "fields": ", ".join(self.removed) or self._("None"),
-                }
-                if self.ask_all.GetValue():
-                    text += "\n" + self._(
-                        "Additional provider questions are completed here before the remote is saved."
-                    )
-                text += "\n\n" + self._(
-                    "Values and passwords are hidden in this summary. Saving keeps a backup; cloud files are not changed."
-                )
-                self.review.ChangeValue(text)
-                if self.on_prepare:
-                    self.on_prepare()
-                else:
-                    self.show_step(2)
-            else:
-                if self.on_submit:
-                    self.on_submit()
-                else:
-                    self.EndModal(wx.ID_OK)
+            self.prepare_review()
         except OperationError:
             message = self._(
                 "Review the remote name and required fields, choices or numeric ranges. No changes have been saved."
@@ -376,11 +348,43 @@ class RemoteForm(wx.Dialog):
             self.Layout()
             self.error.SetFocus()
 
+    def prepare_review(self) -> None:
+        labels = [
+            input_.caption
+            for (name, _variant), input_ in self.inputs.items()
+            if name in self.parameters and input_.option.applies_to(self.variant())
+        ]
+        text = self._("Remote: %(name)s\nStorage provider: %(provider)s") % {
+            "name": self.name.GetValue(),
+            "provider": self.editor.provider.name,
+        }
+        text += "\n\n" + self._("Changed fields: %(fields)s") % {
+            "fields": ", ".join(labels)
+            or self._("None; existing values or defaults are kept"),
+        }
+        text += "\n" + self._("Removed saved fields: %(fields)s") % {
+            "fields": ", ".join(self.removed) or self._("None"),
+        }
+        if self.ask_all.GetValue():
+            text += "\n" + self._(
+                "Additional provider questions are completed here before the remote is saved."
+            )
+        text += "\n\n" + self._(
+            "Values and passwords are hidden in this summary. Saving keeps a backup; cloud files are not changed."
+        )
+        self.review.ChangeValue(text)
+        if self.on_prepare:
+            self.on_prepare()
+        else:
+            self.show_step(1)
+
     def previous(self, event: wx.Event) -> None:
-        if self.step == 2 and self.on_back:
+        if self.step != 1:
+            return
+        if self.on_back:
             self.on_back()
-        elif self.step > self.first_step:
-            self.show_step(self.step - 1)
+        else:
+            self.show_step(0)
 
     def dispose(self) -> None:
         for input_ in self.inputs.values():
