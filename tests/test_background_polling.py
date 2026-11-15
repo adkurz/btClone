@@ -32,7 +32,7 @@ def polling(monkeypatch):
     owner.results = queue.Queue(maxsize=4)
     pending, calls, delivered = [], [], []
     owner.executor = SimpleNamespace(submit=pending.append)
-    owner.desktop = SimpleNamespace(poll=MagicMock())
+    owner.desktop = SimpleNamespace(poll=MagicMock(return_value=False))
     owner._enable = MagicMock()
     owner.render_activity = MagicMock()
     owner.activity_status = MagicMock()
@@ -108,6 +108,19 @@ def test_slow_batches_alternate_without_overlapping_workers(polling):
         polling.finish()
     assert polling.calls == ["mount", "transfer"] * 4
     assert polling.delivered == polling.calls
+
+
+def test_session_end_defers_mount_readback_but_keeps_transfer_supervision(polling):
+    owner = polling.owner
+    owner.desktop.poll.return_value = True
+    owner._drain(None)
+    polling.finish()
+    assert polling.calls == ["transfer"]
+
+    owner.desktop.poll.return_value = False
+    owner._drain(None)
+    polling.finish()
+    assert polling.calls == ["transfer", "mount"]
 
 
 def test_failed_mount_poll_still_yields_to_transfer_supervision(polling):

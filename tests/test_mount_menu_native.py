@@ -279,6 +279,19 @@ def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
         assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
 
 
+def test_owned_mount_can_stop_during_configuration_readback_failure(menu_ui):
+    ui, owner, profile, captured = menu_ui
+    owner.remotes.ready = False
+    ui.loaded = False
+    ui.view.observations.clear()
+    ui.service.processes[profile.profile_id] = object()
+    ui.context(wx.ContextMenuEvent())
+
+    assert captured == menu_items(owner.frame.mount_menu)
+    assert owner.frame.GetMenuBar().IsEnabled(owner.frame.actions["mount_stop"])
+    assert not owner.frame.GetMenuBar().IsEnabled(owner.frame.actions["mount_start"])
+
+
 @pytest.mark.parametrize("background", [False, True])
 @pytest.mark.parametrize("closing", [False, True])
 def test_edit_stopped_profile_during_other_mount_observation(

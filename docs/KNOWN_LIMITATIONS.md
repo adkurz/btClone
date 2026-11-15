@@ -147,7 +147,9 @@ artifact-specific evidence.
   transfer veto, start shutdown again once the transfer has ended. If safe
   unmount takes longer than the Windows query permits, cancel shutdown and start it again
   after btClone finishes. Writable mounts in cache mode `off` or `minimal`
-  need confirmation that files and applications are closed.
+  need confirmation that files and applications are closed. An automatic unmount
+  without that confirmation keeps the recovery record for writable cached mounts,
+  even when the last measurement shows no upload.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
   and require a retry. Any mount target still occupied in Windows must be
   released separately. See [Mounts](MOUNTS.md).

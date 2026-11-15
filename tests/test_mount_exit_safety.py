@@ -117,7 +117,11 @@ def test_session_stop_requires_confirmation_for_writable_streams(
     else:
         assert result.issue == Issue.NONE
         stop.assert_called_once_with(
-            "fixture", process, cancel, writers_closed=writers_closed
+            "fixture",
+            process,
+            cancel,
+            writers_closed=writers_closed,
+            session_ending=True,
         )
 
 

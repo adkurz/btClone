@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.domain.models import Issue
-from btclone.infrastructure.windows_shutdown import SessionCancellation, ShutdownReason
+from btclone.infrastructure.windows_shutdown import SessionMessages, ShutdownReason
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 
@@ -15,9 +15,11 @@ if TYPE_CHECKING:
     from btclone.ui.controller import Controller
     from btclone.ui.mount_controller import MountController
 
-# Keep the native reply below even the one-second forced-shutdown timeout.
-# Slow work continues on the application worker after Windows receives a veto.
-_QUERY_WAIT = 0.5
+# rclone core/quit waits 1.5 seconds before running its exit hooks. Leave a
+# margin before Windows shows its five-second shutdown UI on a normal query.
+_NORMAL_QUERY_WAIT = 4.0
+# A forced session end has a one-second native response deadline.
+_CRITICAL_QUERY_WAIT = 0.5
 
 
 class SessionShutdown:
@@ -32,7 +34,9 @@ class SessionShutdown:
         self.waiting: bool | None = None
         self.result: Future[Issue] | None = None
         self.blocked = self.reviewing = self.disposed = False
-        self.cancellation = SessionCancellation(self.cancelled)
+        self.review_issue = Issue.NONE
+        self.stopped_after_veto = False
+        self.messages = SessionMessages(self.cancelled)
         self.app.Bind(wx.EVT_QUERY_END_SESSION, self.query)
         self.app.Bind(wx.EVT_END_SESSION, self.end)
         owner.frame.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
@@ -65,19 +69,18 @@ class SessionShutdown:
                 ),
             )
             return
-        if self.result is None and not self.reviewing:
-            if not self._needs_stop():
-                self.waiting = None
-                self.reason.clear()
-                return
-            if not self.owner.closing:
-                if self.waiting is None:
-                    self.waiting = False
-                self.poll()
-                if self._verified_stop(_QUERY_WAIT):
-                    self.reason.clear()
-                    return
-        elif self._verified_stop(0):
+        if self.result is None and not self._needs_stop():
+            self.waiting = None
+            self.reason.clear()
+            return
+        if self.result is None and not self.reviewing and not self.owner.closing:
+            if self.waiting is None:
+                self.waiting = False
+            self.poll()
+        wait = (
+            _CRITICAL_QUERY_WAIT if self.messages.critical_query else _NORMAL_QUERY_WAIT
+        )
+        if self._verified_stop(wait):
             self.reason.clear()
             return
         self.blocked = True
@@ -143,6 +146,7 @@ class SessionShutdown:
         if self.transfer_blocked and not self.transfer_reviewing:
             self.transfer_reviewing = True
             wx.CallAfter(self._review_transfer)
+        self._present_result()
 
     def _review_transfer(self) -> None:
         try:
@@ -180,6 +184,7 @@ class SessionShutdown:
             self.reason.clear()
 
     def _begin(self, writers_closed: bool) -> None:
+        self.review_issue = Issue.NONE
         result = self.result = Future()
         cancel = self.mounts.stop_cancel = Event()
 
@@ -208,24 +213,37 @@ class SessionShutdown:
         blocked, self.blocked = self.blocked, False
         self._clear_if_idle()
         if issue == Issue.NONE:
-            if blocked:
-                self.mounts.view.status.set_text(
-                    self._("Mounts are safely unmounted. Start Windows shutdown again.")
-                )
+            self.stopped_after_veto = blocked
         else:
             self.mounts.operation_failed(issue)
             if review:
-                self.reviewing = True
-                wx.CallAfter(self._review, issue)
+                self.review_issue = issue
+        self._present_result()
 
-    def _review(self, issue: Issue) -> None:
-        if self.disposed or self.owner.closing:
+    def _present_result(self) -> None:
+        if self.awaiting_end or self.disposed or self.owner.closing:
             return
-        parent = self._modal_parent()
-        if parent is None:
-            self.owner.desktop.show_page(self.mounts.view)
-            parent = self.owner.frame
+        if self.stopped_after_veto:
+            self.stopped_after_veto = False
+            message = self._(
+                "Mounts are safely unmounted. Start Windows shutdown again."
+            )
+            self.mounts.view.status.set_text(message)
+            self.owner.frame.SetStatusText(message)
+            self.mounts.notifications.session_stopped(message)
+        if self.review_issue != Issue.NONE and not self.reviewing:
+            self.reviewing = True
+            wx.CallAfter(self._review)
+
+    def _review(self) -> None:
         try:
+            if self.awaiting_end or self.disposed or self.owner.closing:
+                return
+            issue, self.review_issue = self.review_issue, Issue.NONE
+            parent = self._modal_parent()
+            if parent is None:
+                self.owner.desktop.show_page(self.mounts.view)
+                parent = self.owner.frame
             retry = show_details(
                 parent,
                 self._("Windows shutdown paused"),
@@ -266,7 +284,7 @@ class SessionShutdown:
         """Release native callbacks before the frame or wx application is destroyed."""
         if not self.disposed:
             self.disposed = True
-            self.cancellation.close()
+            self.messages.close()
             self.reason.clear()
             self.app.Unbind(wx.EVT_QUERY_END_SESSION, handler=self.query)
             self.app.Unbind(wx.EVT_END_SESSION, handler=self.end)

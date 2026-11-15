@@ -8,6 +8,8 @@ import win32con
 
 from btclone.domain.models import Issue
 
+ENDSESSION_CRITICAL = 0x40000000  # WinUser.h
+
 _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 _kernel32.SetProcessShutdownParameters.argtypes = (wintypes.DWORD, wintypes.DWORD)
 _kernel32.SetProcessShutdownParameters.restype = wintypes.BOOL
@@ -50,17 +52,21 @@ class _WindowMessage(ctypes.Structure):
     ]
 
 
-class SessionCancellation:
-    """Observe cancelled session end messages on the owning GUI thread."""
+class SessionMessages:
+    """Observe native session flags and cancellation on the owning GUI thread."""
 
     def __init__(self, cancelled: Callable[[], None]) -> None:
+        self.critical_query = False
+
         # wx emits one app-wide query and drops WM_ENDSESSION with wParam false.
         # The queried window can be a dialog, so watch the GUI thread's windows.
         def receive(code: int, wparam: int, lparam: int) -> int:
             result = _user32.CallNextHookEx(None, code, wparam, lparam)
             if code == win32con.HC_ACTION:
                 message = _WindowMessage.from_address(lparam)
-                if message.message == win32con.WM_ENDSESSION and not message.wparam:
+                if message.message == win32con.WM_QUERYENDSESSION:
+                    self.critical_query = bool(message.lparam & ENDSESSION_CRITICAL)
+                elif message.message == win32con.WM_ENDSESSION and not message.wparam:
                     cancelled()
             return int(result)
 

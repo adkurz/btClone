@@ -1,6 +1,7 @@
 """Final mount readbacks reach the GUI before success and failure continuations."""
 
 import queue
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -124,3 +125,45 @@ def test_nonfinal_or_unclean_stop_does_not_reload_configuration(
     reload.assert_not_called()
     assert service.take_configuration_view() is None
     assert process.cache.is_dir()
+
+
+@pytest.mark.parametrize("readback_fails", [False, True])
+def test_session_stop_verifies_unmount_before_final_configuration_readback(
+    unit_configs, monkeypatch, readback_fails
+):
+    service, item, process = mount_service(unit_configs)
+    original_call = process.call.side_effect
+
+    def call(route, values=None):
+        if route == "core/quit":
+            process.alive.return_value = False
+            return {}
+        return original_call(route, values)
+
+    process.call.side_effect = call
+    monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)
+    view = ConfigView(None, ConfigState.READY)
+    reload = MagicMock(
+        return_value=view,
+        side_effect=OperationError(Issue.STATE_STORAGE) if readback_fails else None,
+    )
+    monkeypatch.setattr(service.configurations, "reload", reload)
+
+    assert service.stop_for_session(Event(), writers_closed=False) == Issue.NONE
+    reload.assert_not_called()
+    assert not service.active() and service.take_configuration_view() is None
+    observation = service.inspect(item.profile_id)
+    assert observation.state == MountState.STOPPED and observation.retained
+
+    if readback_fails:
+        with pytest.raises(OperationError, match="state_storage"):
+            service.reload_after_session_stop()
+        assert service.take_configuration_view() == ConfigView(
+            None, ConfigState.UNAVAILABLE
+        )
+    else:
+        service.reload_after_session_stop()
+        assert service.take_configuration_view() == view
+    assert service.inspect(item.profile_id) == observation
+    service.reload_after_session_stop()
+    reload.assert_called_once_with()

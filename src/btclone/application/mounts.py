@@ -85,6 +85,7 @@ class MountService:
         self.observations: dict[str, MountObservation] = {}
         self.polling: dict[str, bool | None] = {}
         self._configuration_view: ConfigView | None = None
+        self._session_reload_pending = False
         self._launches = 0
         self.supervisor = MountSupervisor(self)
         configurations.guards.mounts = self
@@ -154,6 +155,17 @@ class MountService:
     def publish_configuration(self, view: ConfigView) -> None:
         """Queue an exact worker result for configuration-before-operation delivery."""
         self._configuration_view = view
+
+    def reload_after_session_stop(self) -> None:
+        """Read back the final configuration once Windows returns to the session."""
+        if self._session_reload_pending:
+            self._reload_stopped_configuration()
+
+    def _reload_stopped_configuration(self) -> None:
+        self._session_reload_pending = False
+        # Revoke stale readiness if even the configuration read itself fails.
+        self.publish_configuration(ConfigView(None, ConfigState.UNAVAILABLE))
+        self.publish_configuration(self.configurations.reload())
 
     def failed_operation(self, identity: str, issue: Issue) -> MountObservation:
         """Keep an actionable, sanitized failure after a compound operation."""
@@ -656,7 +668,11 @@ class MountService:
                 # the same explicit assurance used for interactive unmounts.
                 return self._update(identity, MountState.BLOCKED, Issue.MOUNT_WRITES)
         return self._graceful_stop(
-            identity, process, cancel, writers_closed=writers_closed
+            identity,
+            process,
+            cancel,
+            writers_closed=writers_closed,
+            session_ending=session_ending,
         )
 
     def _graceful_stop(
@@ -666,6 +682,7 @@ class MountService:
         cancel: threading.Event | None,
         *,
         writers_closed: bool,
+        session_ending: bool,
     ) -> MountObservation:
         if not process.alive():
             return self.inspect(identity)
@@ -720,6 +737,7 @@ class MountService:
             state=MountState.STOPPED,
             issue=Issue.NONE if clean else Issue.MOUNT_RECOVERY,
             graceful=True,
+            session_ending=session_ending,
         )
 
     def _unmount_status(
@@ -779,6 +797,7 @@ class MountService:
         state: MountState,
         issue: Issue = Issue.NONE,
         graceful: bool = False,
+        session_ending: bool = False,
     ) -> MountObservation:
         process = self.processes[identity]
         process.dispose()
@@ -812,9 +831,11 @@ class MountService:
         )
         self.observations[identity] = result
         if (clean or graceful) and not self.processes:
-            # Publish the verified stop even if subsequent configuration access
-            # fails. Rclone may have saved tokens: validate its final file view.
-            # Unexpected read failures must also revoke the previous GUI view.
-            self._configuration_view = ConfigView(None, ConfigState.UNAVAILABLE)
-            self._configuration_view = self.configurations.reload()
+            # Rclone may have saved tokens. A session stop can finish before a
+            # new rclone process can read the configuration, especially while
+            # Windows is ending the session.
+            if session_ending:
+                self._session_reload_pending = True
+            else:
+                self._reload_stopped_configuration()
         return result

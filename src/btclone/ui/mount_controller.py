@@ -145,9 +145,9 @@ class MountController:
                 or self.status_check_pending(profile)
             ),
             "force": self._has_owned_process(profile),
-            "stop": active
-            and can_read
-            and (available or (self.owner.busy and self.owner.background)),
+            "stop": can_read
+            and (active or self._has_owned_process(profile))
+            and (not self.owner.busy or self.owner.background),
         }
         for key in self.handlers:
             if key in result:
@@ -247,6 +247,7 @@ class MountController:
         self._checking_status.set()
         try:
             wx.CallAfter(self._status_check_started)
+            self.service.reload_after_session_stop()
             return self.service.profiles(), self.service.supervisor.inspect_all()
         finally:
             self._checking_status.clear()

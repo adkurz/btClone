@@ -399,11 +399,12 @@ programs are closed. If Windows reports that btClone is blocking shutdown,
 choose **Cancel**. The **Windows shutdown paused** dialog explains what needs
 attention. For an active transfer, wait for it to finish or choose **Transfer >
 Cancel transfer** and wait for cancellation to finish. For a blocked mount, save
-your changes, close files
-and programs using the mount, and wait for uploads. Choose **Retry safe
-unmount** or use the **Mounts** tab. Start Windows shutdown again after the
-transfer has finished and the mounts are safely unmounted. Forcing shutdown can
-interrupt transfers and uploads.
+your changes, close files and programs using the mount, and wait for uploads.
+Choose **Retry safe unmount** or use the **Mounts** tab. If btClone finishes
+unmounting in the background, the status tells you when to start Windows shutdown
+again. An automatic stop without confirmation that files are closed keeps the
+cache recovery record for writable cached mounts. Forcing shutdown can interrupt
+transfers and uploads.
 
 ## Data, backups, and uninstalling
 

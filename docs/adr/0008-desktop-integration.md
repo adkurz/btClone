@@ -191,8 +191,9 @@ windows or reinterpret close-to-tray as application Exit when a child is open.
 Alt+F4 uses the saved close preference. File > Exit application, its Ctrl+Q
 accelerator and tray Exit always use the existing confirmation and measured
 safe-stop workflow. Declining Exit does not change the next ordinary close.
-Pending, failed, open or unknown writes block normal Exit. On Windows session
-end, btClone receives the query ahead of its rclone children. The query pauses
+Running uploads block normal Exit. Pending, failed or uncertain writes keep a
+recovery record. On Windows session end, btClone receives the query ahead of
+its rclone children. The query pauses
 new transfer dispatch and vetoes while a transfer or an admitted scheduler
 dispatch is in progress. The native blocker explains why. After Windows cancels
 the session end, a selectable dialog explains how to finish or cancel a transfer
@@ -200,11 +201,17 @@ that is still active. The application continues polling its result. Resume
 dispatch when Windows has cancelled the query and the blocker has cleared.
 Observe cancellation messages on the GUI thread because wx emits an app-wide
 query but only emits an end event for committed session end. Keep graceful
-mount stop checks on the serialized worker. The Windows query waits briefly
-for verified completion. Otherwise, btClone vetoes with a localized native
-reason, including when hidden, and finishes the attempt in the background.
-A blocked mount opens a selectable explanation with a safe retry after the
-user closes files and waits for uploads. Writable mounts in cache mode
+mount stop checks on the serialized worker. A normal Windows query allows up
+to four seconds for a verified stop, including rclone's 1.5-second delay before
+running its exit hooks. A critical query retains the half-second wait. If the
+stop takes longer, btClone vetoes with a localized native reason, including
+when hidden, and finishes the attempt in the background.
+[rclone 1.76.0 core/quit](https://github.com/rclone/rclone/blob/v1.76.0/fs/rc/internal.go#L288-L305) ·
+[Windows shutdown timeouts](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mpc/application-shutdown-changes-in-windows-vista#default-timeouts-change-in-windows-vista)
+A verified mount stop completes the shutdown check. Reopening the configuration
+through rclone is deferred until Windows cancels session end. A blocked mount
+opens a selectable explanation after cancellation, with a safe retry after
+the user closes files and waits for uploads. Writable mounts in cache mode
 `off` or `minimal` need this confirmation because writes can bypass the
 cache. After a veto, the user starts Windows shutdown again. Forced session
 end and crashes can still interrupt writes and leave recovery records.

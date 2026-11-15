@@ -110,9 +110,10 @@ class DesktopIntegration:
         self.login_config_id = view.binding.config_id if view.binding else ""
         self.login_ready = self.login_mounts is not None
 
-    def poll(self) -> None:
+    def poll(self) -> bool:
+        """Return whether the Windows session end owns the mount worker's idle time."""
         if self.shutdown and self.shutdown.poll():
-            return
+            return self.shutdown.awaiting_end or self.shutdown.waiting is not None
         mounts, login = self.owner.mounts, self.login_mounts
         if (
             self.login_ready
@@ -135,6 +136,7 @@ class DesktopIntegration:
                 "login",
             )
         self.tray.update()
+        return False
 
     def login_completed(self, result: LoginResult) -> None:
         # Controller.submit already delivers the latest worker configuration

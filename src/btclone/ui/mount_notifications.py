@@ -76,6 +76,11 @@ class MountNotifications:
             self._inspection_issue = issue
             self.problem(issue)
 
+    def session_stopped(self, message: str) -> None:
+        """Announce completed automatic unmounts when shutdown needs a retry."""
+        if self.owner.service.settings.notifications == NotificationMode.ALL:
+            self._balloon(self._("Mount safely unmounted"), message)
+
     def problem(self, issue: Issue, name: str = "") -> None:
         if issue in {Issue.NONE, Issue.CANCELLED}:
             return

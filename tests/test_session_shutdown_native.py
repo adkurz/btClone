@@ -36,6 +36,7 @@ from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.windows_shutdown import ENDSESSION_CRITICAL
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 
@@ -62,10 +63,12 @@ def controller(
     return owner
 
 
-def query(frame):
+def query(frame, *, cancel=True, critical=False):
     handle = frame.GetHandle()
-    reply = win32gui.SendMessage(handle, win32con.WM_QUERYENDSESSION, 0, 0)
-    win32gui.SendMessage(handle, win32con.WM_ENDSESSION, 0, 0)
+    flags = ENDSESSION_CRITICAL if critical else 0
+    reply = win32gui.SendMessage(handle, win32con.WM_QUERYENDSESSION, 0, flags)
+    if cancel:
+        win32gui.SendMessage(handle, win32con.WM_ENDSESSION, 0, flags)
     return bool(reply)
 
 
@@ -132,7 +135,7 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
         assert shutdown_reason(owner.frame)
         service.stop_for_session.assert_not_called()
         owner.transfers = None
-        assert query(owner.frame) is (scenario == "fast")
+        assert query(owner.frame, cancel=scenario != "blocked") is (scenario == "fast")
         assert not owner.frame.IsShown()
         assert bool(shutdown_reason(owner.frame)) is (scenario != "fast")
         release.set()
@@ -177,6 +180,11 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, scenario):
                 review_timer = wx.CallLater(10, retry)
 
         if scenario == "blocked":
+            pump(app, lambda: not owner.busy)
+            shutdown = owner.desktop.shutdown
+            assert shutdown.awaiting_end and not shutdown.reviewing
+            assert not owner.frame.IsShown()
+            win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
             wx.CallAfter(retry)
         try:
             if scenario == "slow":
@@ -339,6 +347,7 @@ def test_running_sync_vetoes_until_completion_with_native_dialog(
 
 
 @pytest.mark.native
+@pytest.mark.parametrize("pending", [False, True], ids=["idle", "queued"])
 @pytest.mark.parametrize(
     "source,mode",
     [
@@ -346,14 +355,15 @@ def test_running_sync_vetoes_until_completion_with_native_dialog(
         (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
     ],
 )
-def test_windows_query_preserves_queued_writes_for_resume(
-    app, configs, monkeypatch, source, mode
+def test_windows_query_unmounts_and_retains_cache_for_review(
+    app, configs, monkeypatch, source, mode, pending
 ):
     config, mounts, profile, backend = fixture(
         configs, monkeypatch, mode, source, delay=6
     )
     owner = controller(config.repository.directory, mounts, configuration=config)
     reviews = []
+    readbacks = []
     monkeypatch.setattr(
         "btclone.ui.session_shutdown.show_details",
         lambda *args, **kwargs: reviews.append(kwargs["action"]) or False,
@@ -363,16 +373,33 @@ def test_windows_query_preserves_queued_writes_for_resume(
         assert mounts.start(identity).ready
         target = mounts.processes[identity].target
         payload = b"queued writes survive Windows session stop"
-        (Path(target + "\\") / "pending.bin").write_bytes(payload)
-        assert mounts.inspect(identity).writes.queued
-        query(owner.frame)
+        if pending:
+            (Path(target + "\\") / "pending.bin").write_bytes(payload)
+            assert mounts.inspect(identity).writes.queued
+        else:
+            assert idle(mounts, identity).writes.clear
+        reload = config.reload
+
+        def readback():
+            readbacks.append(owner.desktop.shutdown.awaiting_end)
+            return reload()
+
+        monkeypatch.setattr(config, "reload", readback)
+        # The ordinary query has time for rclone's cooperative exit. The
+        # critical flag exercises the shorter deadline without signing out.
+        assert query(owner.frame, cancel=False, critical=pending) is not pending
         pump(app, lambda: not mounts.active() and not owner.busy)
-        assert not reviews and mounts.store.retained(identity)
-        assert not (backend / "pending.bin").exists()
+        assert not readbacks and not reviews and mounts.store.retained(identity)
+        win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
         assert query(owner.frame) and not shutdown_reason(owner.frame)
+        pump(app, lambda: bool(readbacks) and not owner.busy and owner.mounts.loaded)
+        assert readbacks == [False]
+        assert owner.remotes.ready
+        assert not (backend / "pending.bin").exists()
         assert mounts.start(identity, recover=True).ready
         assert idle(mounts, identity).writes.clear
-        assert (backend / "pending.bin").read_bytes() == payload
+        if pending:
+            assert (backend / "pending.bin").read_bytes() == payload
         assert not mounts.stop(identity, writers_closed=True).retained
     finally:
         if mounts.active():

@@ -424,18 +424,21 @@ class Controller:
     def _poll(self) -> None:
         """Offer idle time only after already queued results have been delivered."""
         self._continue_foreground()
-        if not self.closing:
-            self.operation_activity.flush_async()
-            self.activity_status(self.operation_activity.issue)
-        if not self.closing:
-            self.desktop.poll()
+        if self.closing:
+            return
+        self.operation_activity.flush_async()
+        self.activity_status(self.operation_activity.issue)
+        if self.closing:
+            return
+        session_ending = self.desktop.poll()
         if not self.closing and not self.busy:
             # Rotate only after a supervisor actually takes the worker. A slow
             # batch can already be due again on completion; fixed priority would
             # then starve the other supervisor, including transfer cancellation.
-            pollers = (self.mounts, self.transfers)
+            mounts = None if session_ending else self.mounts
+            pollers = (mounts, self.transfers)
             if self._poll_transfers_first:
-                pollers = (self.transfers, self.mounts)
+                pollers = (self.transfers, mounts)
             for supervisor in pollers:
                 if supervisor is not None:
                     supervisor.poll()

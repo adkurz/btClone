@@ -472,8 +472,11 @@ bei einer laufenden Übertragung auf ihr Ende oder wählen Sie **Übertragung >
 Speichern Sie bei einer blockierten Einbindung Ihre Änderungen, schließen Sie
 die Dateien und Programme, die die Einbindung verwenden, und warten Sie auf
 das Ende der Uploads. Wählen Sie **Erneut sicher aushängen** oder verwenden Sie
-die Registerkarte **Einbindungen**. Starten Sie das Herunterfahren erneut, sobald
-die Übertragung beendet ist und die Einbindungen sicher ausgehängt sind.
+die Registerkarte **Einbindungen**. Wenn btClone die Einbindungen im Hintergrund
+aushängt, zeigt der Status an, wann Sie das Herunterfahren erneut starten können.
+Bei beschreibbaren Einbindungen mit VFS-Cache bleibt nach dem automatischen
+Aushängen der Wiederherstellungseintrag erhalten, wenn Sie das Schließen der
+Dateien nicht bestätigt haben.
 Erzwungenes Herunterfahren kann Übertragungen und Uploads unterbrechen.
 
 ## Daten, Sicherungen und Deinstallation
