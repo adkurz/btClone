@@ -22,8 +22,13 @@ from btclone.ui.transfer_metrics import byte_size
 
 
 def state_text(o: MountObservation, _: Callable[[str], str]) -> str:
-    if o.state == MountState.BLOCKED and o.pid is None and o.retained:
-        return _("Needs user action")
+    if (
+        o.pid is None
+        and o.retained
+        and o.issue == Issue.MOUNT_RECOVERY
+        and o.state != MountState.RECOVERING
+    ):
+        return _("Unmounted (resume)")
     if o.state == MountState.MOUNTED and o.issue == Issue.NONE:
         if o.writes.retry == UploadRetry.WAITING:
             return _("Waiting to retry upload")

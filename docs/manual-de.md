@@ -222,12 +222,14 @@ Offline-Zugriff benötigen Sie eine lokale Kopie der Dateien.
    Frühere Fehler, etwa beim Löschen einer Datei während ihres Uploads, stehen
    unter **Fehlgeschlagen** und erfordern keine Benutzeraktion.
 
-Zum Fortsetzen wählen Sie das Profil und **Einhängen**. Der ursprüngliche
-Einbindungspunkt muss frei sein, auch bei automatisch vergebenen
-Laufwerksbuchstaben. Der ursprüngliche Cache muss verfügbar sein. Bestätigen
-Sie die Wiederherstellung nur, wenn Verbindung und Speicherort noch stimmen.
-Ausstehende Uploads können neuere Dateien überschreiben. Mit **Start abbrechen**
-können Sie die Cache-Prüfung beim Fortsetzen beenden.
+**Ausgehängt (Fortsetzen)** zeigt an, dass btClone die letzte Einbindung zur
+Wiederherstellung vorgemerkt hat. Zum Fortsetzen wählen Sie das Profil und
+**Einhängen**. Der ursprüngliche Einbindungspunkt muss frei sein, auch bei
+automatisch vergebenen Laufwerksbuchstaben. Der ursprüngliche Cache muss
+verfügbar sein. Bestätigen Sie die Wiederherstellung nur, wenn Verbindung und
+Speicherort noch stimmen. Ausstehende Uploads können neuere Dateien
+überschreiben. Mit **Start abbrechen** können Sie die Cache-Prüfung beim
+Fortsetzen beenden.
 
 **Stoppen erzwingen** ist eine separate Aktion. Bestätigen Sie nur, wenn Sie
 den möglichen Verlust noch nicht hochgeladener Änderungen in Kauf nehmen.

@@ -248,7 +248,7 @@ def dead(supervised):
     process.alive.return_value = False
     service.processes.clear()
     service.inspect.return_value = MountObservation(
-        item.profile_id, MountState.BLOCKED, issue=Issue.MOUNT_RECOVERY, retained=True
+        item.profile_id, MountState.STOPPED, issue=Issue.MOUNT_RECOVERY, retained=True
     )
     return supervisor, service, item
 

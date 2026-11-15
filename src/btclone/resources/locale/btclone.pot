@@ -2870,47 +2870,51 @@ msgstr ""
 msgid "Mount problem"
 msgstr ""
 
-#: ui/mounts_panel.py:26
-msgid "Waiting to retry upload"
-msgstr ""
-
-#: ui/mounts_panel.py:28
-msgid "Retrying upload"
-msgstr ""
-
-#: ui/mounts_panel.py:30
-msgid "Stopped"
-msgstr ""
-
 #: ui/mounts_panel.py:31
-msgid "Starting"
-msgstr ""
-
-#: ui/mounts_panel.py:32
-msgid "Mounted"
-msgstr ""
-
-#: ui/mounts_panel.py:33
-msgid "Degraded"
+msgid "Unmounted (resume)"
 msgstr ""
 
 #: ui/mounts_panel.py:34
-msgid "Stopping"
+msgid "Waiting to retry upload"
 msgstr ""
 
-#: ui/mounts_panel.py:35
-msgid "Stop blocked"
-msgstr ""
-
-#: ui/mounts_panel.py:36 ui/remote_text.py:37
-msgid "Failed"
-msgstr ""
-
-#: ui/mounts_panel.py:37
-msgid "Recovering"
+#: ui/mounts_panel.py:36
+msgid "Retrying upload"
 msgstr ""
 
 #: ui/mounts_panel.py:38
+msgid "Stopped"
+msgstr ""
+
+#: ui/mounts_panel.py:39
+msgid "Starting"
+msgstr ""
+
+#: ui/mounts_panel.py:40
+msgid "Mounted"
+msgstr ""
+
+#: ui/mounts_panel.py:41
+msgid "Degraded"
+msgstr ""
+
+#: ui/mounts_panel.py:42
+msgid "Stopping"
+msgstr ""
+
+#: ui/mounts_panel.py:43
+msgid "Stop blocked"
+msgstr ""
+
+#: ui/mounts_panel.py:44 ui/remote_text.py:37
+msgid "Failed"
+msgstr ""
+
+#: ui/mounts_panel.py:45
+msgid "Recovering"
+msgstr ""
+
+#: ui/mounts_panel.py:46
 msgid "Needs user action"
 msgstr ""
 

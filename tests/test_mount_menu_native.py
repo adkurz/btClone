@@ -169,7 +169,7 @@ def menu_ui(app, request, monkeypatch):
             {"create", "start", *PROFILE_ACTIONS},
         ),
         (
-            MountState.BLOCKED,
+            MountState.STOPPED,
             None,
             False,
             False,
@@ -179,7 +179,7 @@ def menu_ui(app, request, monkeypatch):
             {"create", "start", "details", "resolve", "clear_cache"},
         ),
         (
-            MountState.BLOCKED,
+            MountState.NEEDS_ACTION,
             None,
             False,
             False,

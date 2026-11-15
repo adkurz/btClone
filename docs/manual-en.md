@@ -186,11 +186,12 @@ reliable offline access, keep a local copy of your files.
    upload status. Earlier errors, including errors from a file deleted during
    upload, appear under **Failed** and require no user action.
 
-To resume retained writes, select the profile and choose **Mount**. The original
-mount point must be free, even for an automatically assigned drive letter, and
-the original cache must be available. Confirm recovery only if the remote and
-storage location still match. Retained writes can overwrite newer files. Use
-**Cancel start** to interrupt the cache check when resuming.
+**Unmounted (resume)** indicates a retained run. To resume it, select the
+profile and choose **Mount**. The original mount point must be free, even for an
+automatically assigned drive letter, and the original cache must be available.
+Confirm recovery only if the remote and storage location still match. Retained
+writes can overwrite newer files. Use **Cancel start** to interrupt the cache
+check when resuming.
 
 **Force stop** is available separately. Confirm only if you accept that
 unuploaded changes may be lost. btClone keeps the cache for recovery.

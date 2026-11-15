@@ -3583,47 +3583,51 @@ msgstr "Einbindung sicher ausgehängt"
 msgid "Mount problem"
 msgstr "Problem mit einer Einbindung"
 
-#: ui/mounts_panel.py:26
+#: ui/mounts_panel.py:31
+msgid "Unmounted (resume)"
+msgstr "Ausgehängt (Fortsetzen)"
+
+#: ui/mounts_panel.py:34
 msgid "Waiting to retry upload"
 msgstr "Wartet auf erneuten Upload"
 
-#: ui/mounts_panel.py:28
+#: ui/mounts_panel.py:36
 msgid "Retrying upload"
 msgstr "Erneuter Upload läuft"
 
-#: ui/mounts_panel.py:30
+#: ui/mounts_panel.py:38
 msgid "Stopped"
 msgstr "Gestoppt"
 
-#: ui/mounts_panel.py:31
+#: ui/mounts_panel.py:39
 msgid "Starting"
 msgstr "Wird gestartet"
 
-#: ui/mounts_panel.py:32
+#: ui/mounts_panel.py:40
 msgid "Mounted"
 msgstr "Eingebunden"
 
-#: ui/mounts_panel.py:33
+#: ui/mounts_panel.py:41
 msgid "Degraded"
 msgstr "Beeinträchtigt"
 
-#: ui/mounts_panel.py:34
+#: ui/mounts_panel.py:42
 msgid "Stopping"
 msgstr "Wird gestoppt"
 
-#: ui/mounts_panel.py:35
+#: ui/mounts_panel.py:43
 msgid "Stop blocked"
 msgstr "Stoppen gesperrt"
 
-#: ui/mounts_panel.py:36 ui/remote_text.py:37
+#: ui/mounts_panel.py:44 ui/remote_text.py:37
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: ui/mounts_panel.py:37
+#: ui/mounts_panel.py:45
 msgid "Recovering"
 msgstr "Wiederherstellung"
 
-#: ui/mounts_panel.py:38
+#: ui/mounts_panel.py:46
 msgid "Needs user action"
 msgstr "Benutzeraktion erforderlich"
 

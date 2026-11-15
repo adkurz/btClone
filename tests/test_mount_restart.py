@@ -131,7 +131,9 @@ def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
     restarted = MountService(restarted_config)
     assert restarted.profiles() == (profile,)
     old_run = restarted.store.previous(profile.profile_id)
-    assert restarted.inspect(profile.profile_id).issue == Issue.MOUNT_RECOVERY
+    observation = restarted.inspect(profile.profile_id)
+    assert observation.state == MountState.STOPPED and observation.pid is None
+    assert observation.issue == Issue.MOUNT_RECOVERY and observation.retained
     with pytest.raises(OperationError, match="mount_recovery"):
         restarted.start(profile.profile_id)
     view = restarted_config.reload()  # Explicit review, as in the native resume action.
@@ -273,7 +275,7 @@ def test_failed_resume_preserves_original_intent_and_cache(
     assert not service.active()
     if failure == "launch":
         observation = service.inspect(item.profile_id)
-        assert observation.state == MountState.BLOCKED
+        assert observation.state == MountState.STOPPED
         assert observation.issue == Issue.MOUNT_RECOVERY
         assert observation.target == original[0]
         assert not observation.ready and not observation.rc

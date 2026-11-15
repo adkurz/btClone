@@ -425,8 +425,14 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         assert readbacks == [False]
         assert owner.remotes.ready
         assert not (backend / "pending.bin").exists()
+        table = owner.mounts.view.table
+        status_column = 4
+        assert table.GetItemText(0, status_column) == "Unmounted (resume)"
         assert mounts.start(identity, recover=True).ready
         assert idle(mounts, identity).writes.clear
+        owner.mounts.reload()
+        pump(app, lambda: not owner.busy)
+        assert table.GetItemText(0, status_column) == "Mounted"
         if pending:
             assert (backend / "pending.bin").read_bytes() == payload
         assert not mounts.stop(identity, writers_closed=True).retained

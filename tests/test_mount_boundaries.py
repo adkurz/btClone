@@ -521,7 +521,9 @@ def test_force_remove_requires_inactive_retained_profile_and_is_atomic(unit_conf
     assert service.store.previous(identity) == ("Z:", str(process.cache))
     assert service.profile(identity) == item
     assert not process.cache.exists()
-    assert service.inspect(identity).issue == Issue.MOUNT_CACHE_REMOVAL
+    observation = service.inspect(identity)
+    assert observation.state == MountState.NEEDS_ACTION
+    assert observation.issue == Issue.MOUNT_CACHE_REMOVAL and observation.retained
     with pytest.raises(OperationError, match="mount_cache_removal"):
         service.start(identity, recover=True)
     with service.store.connect() as connection:

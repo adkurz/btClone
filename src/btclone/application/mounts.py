@@ -453,23 +453,20 @@ class MountService:
             previous = self.store.retained(identity)
             if previous is None:
                 return result
+            target, _cache, removing = previous
             # Durable intent, including a failed resume, remains actionable even
             # when the last in-memory observation reported a launch failure.
             return replace(
                 result,
-                state=result.state
-                if result.retained and result.state == MountState.STOPPED
-                else MountState.BLOCKED,
-                target=previous[0],
+                state=MountState.NEEDS_ACTION if removing else MountState.STOPPED,
+                target=target,
                 pid=None,
                 ready=False,
                 rc=False,
                 writes=result.writes
                 if result.state == MountState.STOPPED
                 else WriteStatus(),
-                issue=Issue.MOUNT_CACHE_REMOVAL
-                if previous[2]
-                else Issue.MOUNT_RECOVERY,
+                issue=Issue.MOUNT_CACHE_REMOVAL if removing else Issue.MOUNT_RECOVERY,
                 retained=True,
             )
         if not process.alive():
