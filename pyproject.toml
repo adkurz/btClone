@@ -43,7 +43,6 @@ dev = [
     "Markdown==3.11.3",
     "PyInstaller==6.22.3",
     "pre-commit",
-    "cyclonedx-bom",
     "types-pywin32>=312.0.0.20261024",
     "pyftpdlib==2.2.0",
     "pytest-xdist==3.8.0",

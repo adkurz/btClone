@@ -298,23 +298,9 @@ def main() -> int:
             distribution.metadata["Name"]: distribution.version
             for distribution in distributions()
         },
-        "note": "Build environment includes quality tools; the SBOM describes that environment, not only shipped modules.",
     }
     (work / "build-manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
-    )
-    subprocess.run(
-        [
-            str(Path(sys.executable).with_name("cyclonedx-py.exe")),
-            "environment",
-            "--gather-license-texts",
-            "--output-reproducible",
-            "-o",
-            str(work / "build-environment-sbom.json"),
-        ],
-        check=True,
-        cwd=ROOT,
-        timeout=120,
     )
     notices = [
         "Build-environment notices include development tools as well as runtime dependencies."

@@ -48,9 +48,8 @@
   Uses Inno Setup 7 to build the per-user setup executable and places it in
   `dist` by default. Select an existing `ISCC.exe` with `--inno-compiler <absolute-path>`
   or let the build look in the standard program folders and `PATH`.
-  The build manifest, build-environment SBOM and artifact checksum stay in the
-  isolated work directory under `target`. Portable ZIP builds are temporarily
-  disabled.
+  The build manifest and artifact checksum stay in the isolated work directory
+  under `target`. Portable ZIP builds are temporarily disabled.
 - `verify_scheduling_package.py --package <application-directory>`: ordinary
   packaged scheduler in six source/protection cases, actual additions, restart
   deduplication and native English schedule history; included by `package.py --smoke`.

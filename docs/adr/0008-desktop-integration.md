@@ -258,9 +258,7 @@ Activity, installation details and localized recovery guidance remain available.
 The Inno Setup executable uses the locked onedir/helper/catalog policy and
 includes license notices. Setup provides Start menu, optional desktop and
 optional per-user startup shortcuts. Portable ZIP builds are temporarily
-disabled. Keep the build manifest and build-environment SBOM with local
-evidence. Integrity hashes are not
-publisher signatures.
+disabled. Keep the build manifest and artifact checksum with local evidence.
 Keep incomplete outputs for diagnosis. See [Testing](../TESTING.md) for package
 verification. Portable deployment does not migrate Windows credentials.
 

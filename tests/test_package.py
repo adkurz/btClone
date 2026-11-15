@@ -461,8 +461,6 @@ def test_build_publishes_only_the_installer_after_verification(
                 dist_path / "btClone",
                 ignore=shutil.ignore_patterns("source", "docs"),
             )
-        elif Path(command[0]).name == "cyclonedx-py.exe":
-            Path(command[-1]).write_text("{}", encoding="utf-8")
         elif command[0] == str(compiler):
             if command[1] == "--version":
                 return subprocess.CompletedProcess(command, 0, stdout=b"7.1.1\r\n")
@@ -489,6 +487,11 @@ def test_build_publishes_only_the_installer_after_verification(
             (staging / package.name).write_bytes(b"compiled setup")
             if build_fails:
                 raise subprocess.CalledProcessError(2, command)
+        else:
+            assert command in [
+                [sys.executable, str(root / "scripts" / script), "compile"]
+                for script in ("translations.py", "rclone_translations.py")
+            ]
 
     monkeypatch.setattr(packager.subprocess, "run", run)
     if build_fails:
@@ -510,7 +513,6 @@ def test_build_publishes_only_the_installer_after_verification(
     assert package.read_bytes() == b"compiled setup"
     (work,) = (root / "target").glob("package-*")
     build = json.loads((work / "build-manifest.json").read_text(encoding="utf-8"))
-    assert (work / "build-environment-sbom.json").is_file()
     assert build["application_version"] == "2.3.4rc2"
     assert build["release_target"] == "2.3"
     assert build["installer_compiler"] == {

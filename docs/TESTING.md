@@ -438,8 +438,7 @@ No rclone or WinFsp payload is bundled. See [package scripts](../scripts/README.
 
 The new artifact atomically replaces any existing artifact with the same
 versioned filename. Use `--output-dir` to keep builds of the same version separately.
-Assembly and smoke state stay under
-`target/package-<id>`, along with the build manifest and build-environment SBOM.
+Assembly and smoke state stay under `target/package-<id>` with the build manifest.
 The script removes the assembled application directory
 after placing the artifact in the output directory. Failed builds retain their work and
 `build.incomplete` marker for diagnosis. The script prints the location of

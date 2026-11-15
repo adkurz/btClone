@@ -199,9 +199,8 @@ artifact-specific evidence.
   update, repair, rollback or elevation. Missing WinFsp blocks mounting only.
   Old binaries/evidence remain untouched; installation journals are ignored.
 - Keep the complete PyInstaller Onedir directory and `_internal` together.
-  Build into a new destination. `build.incomplete` blocks delivery. The local
-  build-environment SBOM can include development-only tools. Builds are unsigned;
-  inventory hashes are not signatures.
+  Build into a new destination. `build.incomplete` blocks delivery. Builds are
+  unsigned. The artifact checksum verifies file integrity.
 - The per-user setup updates the registered installation directory after full
   application Exit. Uninstall removes the installer's startup shortcut and
   keeps user data by default. The optional purge deletes the owned caches
