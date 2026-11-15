@@ -231,7 +231,8 @@ def test_real_native_editor_values_and_changed_only_save(
                     app.Yield()
                     if backend == "sftp":
                         prompt = form.inputs["ask_password", ""]
-                        assert isinstance(prompt.control, wx.Choice)
+                        assert isinstance(prompt.control, wx.CheckBox)
+                        assert not prompt.control.GetValue()
                         assert prompt.value() == "false"
                     for name in (endpoint, "user", "pass"):
                         input_ = form.inputs[name, ""]

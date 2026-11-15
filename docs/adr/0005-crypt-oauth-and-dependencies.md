@@ -11,10 +11,9 @@ Crypt or changing its keys/path/filename settings requires an explicit warning
 and confirmation. A dedicated empty target is recommended; existing unencrypted
 files are not converted. Configuration encryption and cloud-content encryption
 are separate. Plaintext configurations never require the unlock credential store.
-Rclone owns backend option semantics through authenticated HTTP RC; the manager
-does not forbid `no_data_encryption`/`pass_bad_blocks`, interpret their imported
-Boolean spellings, impose independent filename/encoding allowlists or duplicate
-FTP TLS combination validation. This supersedes the earlier blanket restriction
+Rclone owns backend option semantics through authenticated HTTP RC, including
+the validity of `no_data_encryption` and `pass_bad_blocks`, filename and encoding
+options, and FTP TLS combinations. This supersedes the earlier blanket restriction
 after the user's architecture clarification on 2026-10-15. Metadata-driven native
 form validation remains. RC may accept stored values before a backend operation
 reports an error; a saved definition is not a successful connection test.
@@ -25,8 +24,9 @@ content, handling of damaged data and loss of access; accepting prepares a draft
 and explicit Save publishes it. Candidate risk-field changes are rechecked against
 the in-memory acknowledgement before publication. Existing options are preserved
 on unrelated edits and read-only tests do not enforce the former option ban.
-Imported Boolean spellings remain visible without normalization. Table/help text
-describes protection as depending on the chosen rclone settings. Existing trust,
+Recognized Boolean spellings determine the checkbox state. The original value
+is preserved when the state is unchanged. Table/help text describes protection
+as depending on the chosen rclone settings. Existing trust,
 command-execution, secret, dependency and file-transaction boundaries are retained.
 
 The graph understands the tested single-target `remote` semantics of crypt,

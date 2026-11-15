@@ -23,7 +23,7 @@ live English text, which is also available alongside translated help. The
 translated choice label maps to the original rclone value. Application guidance,
 errors and keyboard actions have complete German translations.
 
-Native controls have persistent adjacent labels. The picker filters the dynamic
+Native controls have persistent labels. The picker filters the dynamic
 catalog by rclone abbreviation or displayed provider name. Creation uses the
 name, settings and value-redacted review pages. Editing and reauthorization
 start at settings and proceed to the same review. English application text uses
@@ -52,10 +52,13 @@ a labelled text field in layout and keyboard order. This allows direct entry for
 endpoints such as the Seafile server URL. Choosing a localized suggestion fills
 the text field with its original rclone value. Use default clears the text and
 retains the existing default/removal semantics. The text field preserves custom existing
-values and defaults. Exclusive choices and booleans use `wx.Choice` alone.
-Recognized saved boolean spellings select Yes or No without rewriting the value.
-A malformed saved boolean is kept out of the choice list and preserved until
-explicitly replaced or removed.
+values and defaults. Exclusive choices use `wx.Choice` alone. Boolean fields
+use native `wx.CheckBox` controls with their field labels. The checked state
+reflects the saved Boolean when it can be parsed and the rclone default otherwise.
+Changing the state submits `true` or `false`. An unchanged state preserves the
+original spelling or concealed value. Field Details offers explicit removal of
+a saved override. Ordinary Boolean continuation questions use the same control
+and submit its current state.
 Rclone's `Sensitive` flag requests redaction in exported diagnostics, whereas
 `IsPassword` identifies password input. Host/user/account identifiers marked only
 `Sensitive` populate ordinary native controls, using the selected executable's

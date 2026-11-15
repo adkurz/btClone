@@ -81,8 +81,8 @@ def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("value", ["t", "T", "F", "invalid-private-value"])
-def test_imported_boolean_choice_shows_and_preserves_the_exact_saved_value(app, value):
+@pytest.mark.parametrize(("value", "checked"), [("t", True), ("T", True), ("F", False)])
+def test_imported_crypt_boolean_checkbox_keeps_unchanged_values(app, value, checked):
     dialog = wx.Dialog(None)
     layout = wx.BoxSizer(wx.VERTICAL)
     try:
@@ -96,13 +96,11 @@ def test_imported_boolean_choice_shows_and_preserves_the_exact_saved_value(app, 
             present=True,
         )
         dialog.SetSizerAndFit(layout)
-        assert isinstance(control.control, wx.Choice)
-        children = list(dialog.GetChildren())
-        assert isinstance(children[children.index(control.control) - 1], wx.StaticText)
-        assert control.value() == value
+        assert isinstance(control.control, wx.CheckBox)
+        assert control.control.GetValue() == checked
         assert control.change() == ("keep", None)
-        control.set_value("false")
-        assert control.change() == ("set", "false")
+        control.control.SetValue(not checked)
+        assert control.change() == ("set", "false" if checked else "true")
     finally:
         dialog.Destroy()
         app.Yield()

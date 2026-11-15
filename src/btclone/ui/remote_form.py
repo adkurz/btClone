@@ -153,12 +153,14 @@ class RemoteForm(wx.Dialog):
         self.back.Bind(wx.EVT_BUTTON, self.previous)
         self.next.Bind(wx.EVT_BUTTON, self.validate)
         if provider_input := self.inputs.get(("provider", "")):
-            provider_input.control.Bind(
-                wx.EVT_CHOICE
-                if isinstance(provider_input.control, wx.Choice)
-                else wx.EVT_TEXT,
-                self.variants,
-            )
+            control = provider_input.control
+            if isinstance(control, wx.CheckBox):
+                event_type = wx.EVT_CHECKBOX
+            elif isinstance(control, wx.Choice):
+                event_type = wx.EVT_CHOICE
+            else:
+                event_type = wx.EVT_TEXT
+            control.Bind(event_type, self.variants)
             provider_input.on_change = self.variants
         self.variants()
         self.show_step(self.first_step)

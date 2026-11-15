@@ -218,9 +218,9 @@ def test_reauthorization_skips_refresh_confirmation_for_browser_choice(
             result.question.option.default,
         )
         dialog.SetSizerAndFit(layout)
-        assert isinstance(control.control, wx.Choice)
+        assert isinstance(control.control, wx.CheckBox)
         assert control.value() == "true"
-        control.control.SetSelection(control.choices.index("false"))
+        control.control.SetValue(False)
         assert (
             remotes.answer(result.question, control.value()).question.option.name
             == "config_token"

@@ -12,8 +12,9 @@ test results.
 Inputs have persistent native labels. Enter your own values, including server
 URLs such as Seafile's, directly in the settings fields. When rclone supplies
 suggestions, select one from the adjacent dropdown to fill the field. Exclusive
-choices and Yes/No fields use dropdowns. Unchanged values are
-omitted from writes; reverting to the initial value preserves the original.
+choices use dropdowns. Each Yes/No field is a labelled checkbox that shows the
+saved setting or the rclone default. Unchanged values are omitted from writes.
+Reverting to the initial value preserves the original.
 Saved server addresses, usernames and ordinary endpoint URLs populate their
 native fields; `Sensitive` is a diagnostic-redaction flag, not password input.
 Blank saved secrets and credential-bearing/ambiguous URI values are retained.

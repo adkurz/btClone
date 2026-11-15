@@ -12,6 +12,14 @@ from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.remote_text import option_label
 
 
+def _boolean_state(value: str) -> bool | None:
+    """Keep missing or unrecognized values distinct from an explicit false."""
+    try:
+        return parse_rclone_boolean(value)
+    except OperationError:
+        return None
+
+
 class OptionInput:
     """Preserve omitted/redacted values; only deliberate replacements are submitted."""
 
@@ -34,16 +42,18 @@ class OptionInput:
         self.metadata = metadata or RemoteMetadataText("")
         self.caption = option_label(option, self.metadata, _)
         self.choices = [v for v, _help in option.examples]
-        if option.kind == "bool":
-            self.choices = ["false", "true"]
-        exclusive = option.exclusive or option.kind == "bool"
-        self.suggestions = self.add_suggestions(parent, layout, exclusive=exclusive)
+        checkbox = option.kind == "bool" and not option.secret
+        self.suggestions = self.add_suggestions(
+            parent, layout, exclusive=option.exclusive or checkbox
+        )
         caption = self.caption
         if option.required:
             caption = _("%(field)s (required)") % {"field": caption}
-        label = wx.StaticText(parent, label=caption)
-        label.Wrap(parent.FromDIP(560))
-        layout.Add(label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 8)
+        if not checkbox:
+            label = wx.StaticText(parent, label=caption)
+            label.Wrap(parent.FromDIP(560))
+            layout.Add(label, 0, wx.TOP | wx.LEFT | wx.RIGHT, 8)
+        boolean_value = _boolean_state(value) if checkbox else None
         if option.secret:
             self.control = wx.TextCtrl(
                 parent,
@@ -59,7 +69,14 @@ class OptionInput:
             win32gui.SendMessage(
                 self.control.GetHandle(), win32con.EM_SETPASSWORDCHAR, ord("*"), 0
             )
-        elif exclusive:
+        elif checkbox:
+            self.control = wx.CheckBox(parent, label=caption)
+            self.control.SetValue(
+                _boolean_state(option.default) is True
+                if boolean_value is None
+                else boolean_value
+            )
+        elif option.exclusive:
             self.control = self.make_choice(parent, value)
         else:
             self.control = wx.TextCtrl(parent, value=value)
@@ -68,8 +85,11 @@ class OptionInput:
             self.update_suggestion()
         self.initial = self._selected_value()
         controls = wx.BoxSizer(wx.HORIZONTAL)
-        controls.Add(self.control, 1, wx.EXPAND)
-        self.control.SetMinSize(parent.FromDIP((220, -1)))
+        controls.Add(
+            self.control, 1, wx.ALIGN_CENTER_VERTICAL if checkbox else wx.EXPAND
+        )
+        if not checkbox:
+            self.control.SetMinSize(parent.FromDIP((220, -1)))
         self.details = wx.Button(parent, label=_("Details..."))
         self.details.SetName(_("Details for %(field)s") % {"field": self.caption})
         self.details.Bind(wx.EVT_BUTTON, self.show_details)
@@ -78,7 +98,13 @@ class OptionInput:
         self.notice = wx.StaticText(parent)
         self.kept_notice = (
             _("A saved value is kept unless you enter a replacement.")
-            if editing and present and (option.secret or not self.initial)
+            if editing
+            and present
+            and (
+                option.secret
+                or not self.initial
+                or (checkbox and boolean_value is None)
+            )
             else ""
         )
         if editing and option.password:
@@ -122,14 +148,6 @@ class OptionInput:
         control = wx.Choice(
             parent, choices=[self.choice_label(v) for v in self.choices]
         )
-        try:
-            if self.option.kind == "bool" and value:
-                value = "true" if parse_rclone_boolean(value) else "false"
-        except OperationError:
-            # A malformed saved value can contain arbitrary text. Keep it
-            # unselected so an explicit default selection still removes it.
-            control.SetSelection(wx.NOT_FOUND)
-            return control
         control.SetSelection(self.choices.index(value) if value in self.choices else 0)
         return control
 
@@ -226,19 +244,14 @@ class OptionInput:
     def choice_label(self, value: str) -> str:
         if not value:
             return self._("Use default")
-        if self.option.kind == "bool":
-            if value == "true":
-                return self._("Yes")
-            if value == "false":
-                return self._("No")
         return self.metadata.example_label(self.option, value)
 
     def set_value(self, value: str) -> None:
-        """Retain file-picker and custom values; validate them when collecting."""
-        if isinstance(self.control, wx.Choice):
+        """Set the native control from an rclone value."""
+        if isinstance(self.control, wx.CheckBox):
+            self.control.SetValue(parse_rclone_boolean(value))
+        elif isinstance(self.control, wx.Choice):
             if value not in self.choices:
-                if self.option.kind == "bool":
-                    self.option.validate(value)
                 self.choices.append(value)
                 self.control.Append(self.choice_label(value))
             self.control.SetSelection(self.choices.index(value))
@@ -266,6 +279,8 @@ class OptionInput:
             self.on_change()
 
     def _selected_value(self) -> str | None:
+        if isinstance(self.control, wx.CheckBox):
+            return "true" if self.control.GetValue() else "false"
         if isinstance(self.control, wx.Choice):
             index = self.control.GetSelection()
             return self.choices[index] if index >= 0 else None

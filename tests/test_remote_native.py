@@ -134,31 +134,32 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     show_modal = RemoteForm.ShowModal
 
-    def form_choice(form):
+    def change_boolean(form):
         assert threading.get_ident() == gui_thread
         if not form.editor.remote:
             form.name.ChangeValue("native-created")
             form.validate(wx.CommandEvent())
         assert form.step == 1
         option = form.inputs["nounc", ""]
-        option.control.SetSelection(
-            option.choices.index("false" if form.editor.remote else "true")
-        )
+        assert isinstance(option.control, wx.CheckBox)
+        assert option.control.GetValue() == (form.editor.remote is not None)
+        option.control.SetValue(form.editor.remote is None)
         form.validate(wx.CommandEvent())
         assert form.step == 3
         assert form.parameters == {"nounc": "false" if form.editor.remote else "true"}
         for input_ in form.inputs.values():
-            parent = input_.control.GetParent()
-            children = list(parent.GetChildren())
-            assert isinstance(
-                children[children.index(input_.control) - 1], wx.StaticText
-            )
+            control = input_.control
+            if isinstance(control, wx.CheckBox):
+                assert control.GetLabel()
+            else:
+                children = list(control.GetParent().GetChildren())
+                assert isinstance(children[children.index(control) - 1], wx.StaticText)
             assert isinstance(input_.details, wx.Button)
         from native_setup_helpers import save_when_ready
 
         return save_when_ready(form, show_modal)
 
-    monkeypatch.setattr(RemoteForm, "ShowModal", form_choice)
+    monkeypatch.setattr(RemoteForm, "ShowModal", change_boolean)
     completed_forms = 0
     workflow_form = remote_controller.workflows.form
 

@@ -62,10 +62,6 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
             "required_default": "native-default",
             "count": "1",
         }
-        # Choosing Use default must use the metadata value, not an empty bool.
-        form.inputs["flag", ""].control.SetSelection(0)
-        form.collect()
-        assert form.parameters["flag"] == "false"
         form.inputs["flag", ""].set_value("true")
         form.collect()
         assert form.parameters["flag"] == "true"
@@ -265,7 +261,10 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_fs_advanced"
-        setup.answer("false")
+        assert isinstance(setup.input.control, wx.CheckBox)
+        assert wx.Window.FindFocus() == setup.input.control
+        setup.input.control.SetValue(False)
+        click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_is_local"
         assert not closed and fixture_io(app, path.read_bytes) == before

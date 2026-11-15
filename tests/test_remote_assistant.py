@@ -353,34 +353,57 @@ def test_field_details_removal_is_explicit_and_cancel_preserves_it(app, monkeypa
 
 @pytest.mark.native
 @pytest.mark.parametrize("editing", [False, True])
-def test_default_choice_keeps_protocol_values_out_of_display(app, editing):
+@pytest.mark.parametrize("default", [False, True])
+def test_boolean_checkbox_uses_default_or_saved_value(app, editing, default):
     parent = wx.Frame(None)
     backend = Provider(
         "fixture",
         "Fixture",
-        (Option("tls", "", kind="bool", default="false", required=True),),
+        (Option("tls", "", kind="bool", default=str(default).lower(), required=True),),
     )
     existing = editor(editing=editing).remote
+    initial = not default if editing else default
     form = RemoteForm(
         parent,
         RemoteEditor(
             existing,
             backend,
-            {"tls": "true"} if editing else {},
+            {"tls": str(initial).lower()} if editing else {},
             frozenset({"tls"}) if editing else frozenset(),
         ),
         lambda text: text,
     )
     try:
+        form.Show()
+        form.show_step(1)
         field = form.inputs["tls", ""]
-        assert field.control.GetStrings() == ["Use default", "No", "Yes"]
-        field.control.SetSelection(0)
+        checkbox = field.control
+        assert isinstance(checkbox, wx.CheckBox)
+        app.Yield()
+        handle = checkbox.GetHandle()
+        assert win32gui.GetClassName(handle) == "Button"
+        assert (
+            win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0xF
+            == win32con.BS_CHECKBOX
+        )
+        assert field.caption in win32gui.GetWindowText(handle)
+        assert checkbox.GetValue() == initial
+        assert win32gui.SendMessage(handle, win32con.BM_GETCHECK, 0, 0) == (
+            win32con.BST_CHECKED if initial else win32con.BST_UNCHECKED
+        )
+        assert wx.Window.FindFocus() == checkbox
         form.collect()
-        assert form.parameters == {}
-        assert form.removed == (("tls",) if editing else ())
-        field.control.SetSelection(1)
+        assert not form.parameters and not form.removed
+        win32gui.SendMessage(handle, win32con.BM_CLICK, 0, 0)
+        app.Yield()
+        assert checkbox.GetValue() != initial
+        assert wx.Window.FindFocus() == checkbox
         form.collect()
-        assert form.parameters == ({"tls": "false"} if editing else {})
+        assert form.parameters == {"tls": "false" if initial else "true"}
+        assert not form.removed
+        win32gui.SendMessage(handle, win32con.BM_CLICK, 0, 0)
+        form.collect()
+        assert not form.parameters and not form.removed
     finally:
         form.dispose()
         parent.Destroy()
@@ -389,41 +412,47 @@ def test_default_choice_keeps_protocol_values_out_of_display(app, editing):
 
 @pytest.mark.native
 @pytest.mark.parametrize(
-    ("stored", "selected"),
-    [("", 0), ("f", 1), ("TRUE", 2), ("possibly-private", wx.NOT_FOUND)],
+    ("stored", "checked", "unavailable"),
+    [
+        ("f", False, False),
+        ("TRUE", True, False),
+        ("", True, True),
+        ("possibly-private", True, True),
+        (None, True, True),
+    ],
 )
-def test_boolean_choice_preserves_saved_values(app, stored, selected):
+def test_boolean_checkbox_preserves_unchanged_saved_values(
+    app, stored, checked, unavailable
+):
     parent = wx.Frame(None)
     key = "prompt_for_password"
-    backend = Provider("fixture", "Fixture", (Option(key, "", kind="bool"),))
+    backend = Provider(
+        "fixture", "Fixture", (Option(key, "", kind="bool", default="true"),)
+    )
     form = RemoteForm(
         parent,
         RemoteEditor(
             editor(editing=True).remote,
             backend,
-            {key: stored},
+            {key: stored} if stored is not None else {},
             frozenset({key}),
         ),
         lambda text: text,
     )
     try:
         field = form.inputs[key, ""]
-        assert isinstance(field.control, wx.Choice)
-        assert field.control.GetCount() == 3
-        assert field.control.GetSelection() == selected
+        assert isinstance(field.control, wx.CheckBox)
+        assert field.control.GetValue() == checked
+        assert field.notice.IsShown() == unavailable
         form.collect()
         assert not form.parameters and not form.removed
-        if selected == wx.NOT_FOUND:
-            field.set_value("")
-            form.collect()
-            assert form.removed == (key,) and not form.parameters
-        replacement = "false" if selected == 2 else "true"
-        field.set_value(replacement)
+        field.control.SetValue(not checked)
         form.collect()
-        assert form.parameters == {key: replacement}
+        assert form.parameters == {key: "false" if checked else "true"}
         field.set_removed(True)
         form.collect()
-        assert form.removed == (key,)
+        assert form.removed == (key,) and not form.parameters
+        assert not field.control.IsEnabled()
     finally:
         form.dispose()
         parent.Destroy()
