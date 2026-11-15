@@ -199,6 +199,7 @@ def test_default_transfer_delegates_tuning_to_rclone(kind, preview):
         "--backup-dir",
         "--include",
         "--exclude",
+        "--filter",
     ):
         assert flag not in args
     # Report safety is independent of user tuning: no automatic job replay.
@@ -256,10 +257,13 @@ def test_scoped_typed_arguments_and_unknown_metrics():
     assert "--dry-run" in args and "--checksum" in args
     assert args[args.index("--bwlimit") + 1] == "1024B"
     assert args[args.index("--backup-dir") + 1] == "backup/" + r.run_id
-    assert "--include" in args and "--exclude" in args
+    filters = ["--filter", "- private/**", "--filter", "+ *.txt", "--filter", "- /**"]
+    assert args[-len(filters) :] == filters
+    assert "--include" not in args and "--exclude" not in args
     actual = arguments(replace(r, preview=False), "s", "d", "")
     assert "--dry-run" not in actual
     assert "--max-delete" not in actual
+    assert actual[-len(filters) :] == filters
     assert metrics({}) == TransferMetrics()
     for invalid in (None, True, -1, "private", float("inf"), 2**1000):
         assert metrics({"bytes": invalid, "speed": invalid}).bytes is None

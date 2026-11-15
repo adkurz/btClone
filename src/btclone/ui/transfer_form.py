@@ -171,7 +171,7 @@ class TransferForm(wx.Dialog):
             ),
             (
                 "excludes",
-                _("Exclude patterns (one per line)"),
+                _("Exclude patterns (one per line, exclusions take precedence)"),
                 "\n".join(profile.excludes) if profile else "",
             ),
             (

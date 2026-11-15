@@ -280,6 +280,12 @@ positive limits up to 1,000,000 remain enforced in review and by rclone even if
 data changes after preview. Saved limits are preserved. Deletion timing uses
 rclone defaults, and filters never enable delete-excluded.
 
+Profiles with both include and exclude patterns send one ordered set of rclone
+`--filter` rules. Excludes come first, followed by includes and the `- /**`
+fallback used by rclone's include mode. Preview and actual execution use the
+same ordering for manual and scheduled runs. Profiles with only one kind of
+pattern continue to use that kind's rclone option.
+
 Final preview validation always produces a durable terminal result. Keep actual
 counters, timestamps and the child's exit code. A file revision change alone is
 not a failed rclone run: a session-only keyed MAC pins the full dependency chains

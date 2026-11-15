@@ -89,6 +89,12 @@ SQLite bytes for synthetic credentials and provider response bodies. The history
 upgrade tests exercise both old schema versions and check that the v1 index
 backup contains no legacy diagnostic text.
 
+Filter regressions verify the preview and final contents for overlapping
+include/exclude patterns in manual Sync and scheduled Sync and Move across
+source and protection modes. The Bisync regression creates a real listing pair
+with the former filter flags, verifies that it survives the upgrade, and
+checks explicit resync and a subsequent run with the corrected filters.
+
 The check suite stops after the first failure. `--keep-going` gathers diagnostic
 failures without accepting the run. The default is six bounded workers for
 explicitly reviewed independent integration functions; native and shared-resource

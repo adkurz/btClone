@@ -103,6 +103,11 @@ State in the previous scope is preserved. If an existing remote definition is
 repointed to different underlying data, review it and initialize a fresh baseline
 before treating it as the old tree, as with standalone rclone.
 
+When upgrading from a version that could let an include pattern override an
+exclude pattern, profiles with both kinds of pattern need a fresh baseline.
+Use **Initialize / resync Bisync**, review the dry-run and explicitly start the
+resync. If the schedule paused, enable it again after resync succeeds.
+
 Before ordinary previews, only disposable `*.lst-dry*` files from previous previews
 are retired, and not when a session lock is present. This avoids a real rclone
 edge case: a resync preview can leave dry listings that make a later ordinary

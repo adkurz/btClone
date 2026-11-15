@@ -5461,8 +5461,8 @@ msgid "Include patterns (one per line; empty includes all)"
 msgstr "Einschlussmuster (eines pro Zeile; leer schließt alles ein)"
 
 #: ui/transfer_form.py:174
-msgid "Exclude patterns (one per line)"
-msgstr "Ausschlussmuster (eines pro Zeile)"
+msgid "Exclude patterns (one per line, exclusions take precedence)"
+msgstr "Ausschlussmuster (eines pro Zeile, Ausschlüsse haben Vorrang)"
 
 #: ui/transfer_form.py:179
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"

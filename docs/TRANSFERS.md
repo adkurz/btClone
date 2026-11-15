@@ -164,8 +164,11 @@ transaction. Stop independent writers before starting. Do not use production dat
 to learn destructive behavior.
 
 Optional include/exclude patterns use rclone syntax, one per line. Empty include
-patterns include everything. Excluded destination files are not explicitly
-deleted. Before opening the profile editor, a worker reads public defaults through
+patterns leave all files eligible for inclusion. Exclusions take precedence
+over matching inclusions. When include patterns are present, files matching
+none of them are also left out. Previews and actual runs apply the same rules,
+including scheduled jobs.
+Before opening the profile editor, a worker reads public defaults through
 the selected executable's authenticated loopback `options/info` API. Numeric
 bandwidth, concurrent file-transfer/checker and sync deletion inputs are filled;
 checksum comparison also starts with the upstream default in new profiles. There

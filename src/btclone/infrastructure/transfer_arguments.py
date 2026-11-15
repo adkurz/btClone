@@ -52,9 +52,17 @@ def arguments(
             "--backup-dir2" if p.kind == TransferKind.BISYNC else "--backup-dir",
             backup.rstrip("/\\") + "/" + run.run_id,
         ]
-    for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
-        for pattern in patterns:
-            result += [flag, pattern]
+    if p.includes and p.excludes:
+        # Rclone groups --include and --exclude by flag type. Ordered rules
+        # make the first matching exclusion win and retain the include fallback.
+        for prefix, patterns in (("-", p.excludes), ("+", p.includes)):
+            for pattern in patterns:
+                result += ["--filter", f"{prefix} {pattern}"]
+        result += ["--filter", "- /**"]
+    else:
+        for flag, patterns in (("--include", p.includes), ("--exclude", p.excludes)):
+            for pattern in patterns:
+                result += [flag, pattern]
     return result
 
 

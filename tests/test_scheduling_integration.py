@@ -141,16 +141,22 @@ def test_scheduled_move_and_sync_execute_automatically(
         source,
         mode,
     )
-    profile = replace(schedule.profile, kind=kind)
+    profile = replace(
+        schedule.profile, kind=kind, includes=("*.txt",), excludes=("private *.txt",)
+    )
     service.save(profile)
     schedule = replace(schedule, profile=profile)
     scheduler.save(schedule, NOW)
     before = Path(schedule.path).read_bytes()
     (dst / "extra.txt").write_bytes(b"delete only for sync")
     (dst / "new.txt").write_bytes(b"replace existing content")
+    (dst / "private target.txt").write_bytes(b"preserve excluded destination")
+    (src / "private source.txt").write_bytes(b"preserve excluded source")
+    (dst / "unmatched.md").write_bytes(b"preserve outside include")
     scheduler.tick(NOW + timedelta(hours=2))
     result = wait(service)
     assert result.state == TransferState.REVIEW
+    assert result.added == 0 and result.changed == 1 and result.removed == 1
     assert not scheduler.advance(result).preview
     completed = wait(service)
     scheduler.advance(completed)
@@ -158,6 +164,10 @@ def test_scheduled_move_and_sync_execute_automatically(
     assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
     assert (src / "new.txt").exists() == (kind != TransferKind.MOVE)
     assert (dst / "extra.txt").exists() == (kind != TransferKind.SYNC)
+    assert (dst / "private target.txt").read_bytes() == b"preserve excluded destination"
+    assert (src / "private source.txt").read_bytes() == b"preserve excluded source"
+    assert not (dst / "private source.txt").exists()
+    assert (dst / "unmatched.md").read_bytes() == b"preserve outside include"
     assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
     assert scheduler.store.history()[0].state == OccurrenceState.SUCCEEDED
     assert Path(schedule.path).read_bytes() == before

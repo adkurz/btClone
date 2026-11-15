@@ -245,6 +245,7 @@ def test_real_sync_unlimited_default_deletes_after_preview(
     dst.mkdir()
     (src / "keep.txt").write_bytes(b"keep")
     (dst / "obsolete.txt").write_bytes(b"remove")
+    (dst / "private.txt").write_bytes(b"excluded even though it matches *.txt")
     binding = config.verified_active()
     original = Path(binding.path).read_bytes()
     service = TransferService(config)
@@ -253,6 +254,8 @@ def test_real_sync_unlimited_default_deletes_after_preview(
             binding.config_id, "unlimited sync", Endpoint(str(src)), Endpoint(str(dst))
         ),
         kind=TransferKind.SYNC,
+        includes=("*.txt",),
+        excludes=("private.txt",),
     )
     service.save(profile)
     # Reloading replaces the idle transfer owner. Continue with that owner;
@@ -264,13 +267,22 @@ def test_real_sync_unlimited_default_deletes_after_preview(
     service.preview(profile.profile_id)
     review = wait(service)
     assert review.state == TransferState.REVIEW and review.removed == 1
+    assert {
+        entry.path
+        for entry in service.preview_page(
+            review.run_id, PreviewQuery(kind=PreviewType.FILE)
+        ).entries
+    } == {"keep.txt", "obsolete.txt"}
     assert (dst / "obsolete.txt").exists()
     (dst / "added-after-preview.txt").write_bytes(b"also remove")
     service.execute(review.run_id, confirmed=True)
     result = wait(service)
     assert result.state == TransferState.SUCCEEDED
     assert result.metrics.deletes == 2
-    assert sorted(p.name for p in dst.iterdir()) == ["keep.txt"]
+    assert sorted(p.name for p in dst.iterdir()) == ["keep.txt", "private.txt"]
+    assert (
+        dst / "private.txt"
+    ).read_bytes() == b"excluded even though it matches *.txt"
     assert (dst / "keep.txt").read_bytes() == b"keep"
     assert (src / "keep.txt").read_bytes() == b"keep"
     assert Path(binding.path).read_bytes() == original

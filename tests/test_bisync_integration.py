@@ -1,7 +1,9 @@
 """Real rclone Bisync, disposable local/alias data and both protection modes."""
 
+import hashlib
+import json
 import os
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import timedelta
 from pathlib import Path
 from shutil import copy2
@@ -25,6 +27,8 @@ from btclone.domain.transfers import (
 )
 from btclone.infrastructure.bisync_runtime import BisyncPreview, work_directory
 from btclone.infrastructure.config_files import restricted
+from btclone.infrastructure.config_runtime import command
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 def configured(configs, monkeypatch, source, mode):
@@ -179,6 +183,76 @@ def test_real_deletion_guard_force_and_changed_filters_never_auto_resync(
     assert wait(service).state == TransferState.FAILED
     assert len(list(second.iterdir())) == 4
     execute(service, profile, resync="default")
+
+
+@pytest.mark.integration
+def test_real_mixed_bisync_filters_keep_old_baseline_and_require_resync(
+    configs, monkeypatch
+):
+    service, profile, first, second, _ = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
+    profile = replace(profile, includes=("*.txt",), excludes=("private.txt",))
+    service.save(profile)
+    (first / "initial.txt").write_bytes(b"baseline")
+    (first / "private.txt").write_bytes(b"included by old ordering")
+
+    # Reproduce the previous work directory and initialize it with the old CLI.
+    source, destination = str(first), "bisync-target:"
+    legacy_scope = [
+        source,
+        destination,
+        (str(first.resolve()), str(second.resolve())),
+        asdict(profile.source),
+        asdict(profile.destination),
+        profile.includes,
+        profile.excludes,
+        profile.checksum,
+        profile.bisync.compare,
+    ]
+    key = hashlib.sha256(
+        json.dumps(legacy_scope, ensure_ascii=False).encode()
+    ).hexdigest()
+    configs_service = service.configurations
+    work = configs_service.repository.directory
+    for part in ("bisync", profile.config_id, profile.profile_id, key):
+        work /= part
+        prepare_private_directory(work)
+    command(
+        configs_service.context(configs_service.verified_active()),
+        (
+            "bisync",
+            source,
+            destination,
+            "--resync",
+            "--workdir",
+            str(work),
+            "--include",
+            "*.txt",
+            "--exclude",
+            "private.txt",
+        ),
+        configs_service.cancel,
+    )
+    retained = {path.name: path.read_bytes() for path in work.glob("*.lst")}
+    assert len(retained) == 2
+    assert (second / "private.txt").read_bytes() == b"included by old ordering"
+    (first / "private.txt").unlink()
+
+    service.preview(profile.profile_id)
+    assert wait(service).state == TransferState.FAILED
+    assert not service.review
+    assert isinstance(service.preview_catalog, BisyncPreview)
+    assert service.preview_catalog.directory != work
+    execute(service, profile, resync="default")
+    (first / "next.txt").write_bytes(b"copy using the new baseline")
+    execute(service, profile)
+    assert (second / "next.txt").read_bytes() == b"copy using the new baseline"
+    assert (second / "private.txt").read_bytes() == b"included by old ordering"
+    assert {path.name: path.read_bytes() for path in work.iterdir()} == retained
 
 
 @pytest.mark.integration

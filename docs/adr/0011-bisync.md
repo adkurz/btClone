@@ -32,6 +32,10 @@ dry-list artifacts when no rclone lock is present. Fingerprint retained state on
 the worker before preview and recheck before execution. Never clear actual
 listings or locks; no universal concurrency guarantee is claimed. Endpoint/filter
 scope changes preserve old state and require a deliberate new baseline.
+The correction that gives exclusions precedence changes the work scope of
+profiles with both include and exclude patterns. Earlier listings remain in
+their original directory. The established missing-baseline flow requires an
+explicit resync and pauses scheduled runs.
 Local data roots are captured before backup resolution and included in the
 work scope, so repointing an alias cannot reuse its old directory's baseline;
 changing only backups does not invalidate it. Remote

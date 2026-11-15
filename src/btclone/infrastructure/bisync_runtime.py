@@ -93,21 +93,23 @@ def work_directory(
     manages its locks/listings. A dry-run uses rclone's own dry listing semantics.
     """
     p = run.profile
+    scope = [
+        source,
+        destination,
+        local_roots,
+        asdict(p.source),
+        asdict(p.destination),
+        p.includes,
+        p.excludes,
+        p.checksum,
+        p.bisync.compare,
+    ]
+    if p.includes and p.excludes:
+        # Older listings may contain excluded files. Keep those listings in
+        # their original scope and require explicit resync for the new rules.
+        scope.append("exclude-first")
     key = hashlib.sha256(
-        json.dumps(
-            [
-                source,
-                destination,
-                local_roots,
-                asdict(p.source),
-                asdict(p.destination),
-                p.includes,
-                p.excludes,
-                p.checksum,
-                p.bisync.compare,
-            ],
-            ensure_ascii=False,
-        ).encode("utf-8")
+        json.dumps(scope, ensure_ascii=False).encode("utf-8")
     ).hexdigest()
     root = directory
     for component in ("bisync", p.config_id, p.profile_id, key):
