@@ -16,7 +16,7 @@ from btclone.domain.transfers import TransferState
 from btclone.infrastructure import transfer_migration
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.transfer_store import TransferStore, encode
-from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_controller import TransferController, TransferReadback
 
 
 @pytest.mark.parametrize("before", ["", "older-page"])
@@ -38,12 +38,10 @@ def test_controller_loads_profile_results_independently_of_history_page(before):
     )
     TransferController.reload(ui)
     result = ui.owner.submit.call_args.args[0]()
-    assert result == (
-        None,
-        service.profiles.return_value,
-        (newest,),
-        (newest, failed),
-        (),
+    assert result == TransferReadback(
+        profiles=service.profiles.return_value,
+        history=(newest,),
+        latest=(newest, failed),
     )
     service.history.assert_called_once_with(before)
     service.latest.assert_called_once_with()

@@ -499,6 +499,10 @@ safe issue and any already-collected diagnostics. Completed results remain
 pending for GUI delivery if configuration readback or the history query fails;
 later readback cannot consume or replace the original run error. A clean preview
 whose readback fails becomes a durable failed result and loses review authority.
+If dispatch starts another scheduled preview during the same poll, display
+that preview as current and deliver the previous run's notification with its
+original result. If history or profile readback then fails, keep that completed
+result pending for delivery on the next poll.
 
 General preferences now offers Standard (automatic), Bytes, KB, MB and GB.
 The default retains the automatic behavior above. Fixed units use the same

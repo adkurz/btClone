@@ -2,7 +2,7 @@
 
 import sqlite3
 import threading
-from contextlib import closing
+from contextlib import closing, nullcontext
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -19,6 +19,7 @@ from btclone.domain.models import (
     NotificationMode,
     OperationError,
     Settings,
+    SizeUnit,
 )
 from btclone.domain.mounts import (
     MountObservation,
@@ -30,6 +31,7 @@ from btclone.domain.transfers import TransferState
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
 from btclone.ui.mount_notifications import MountNotifications
+from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
 
 
@@ -120,6 +122,58 @@ def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
     owner.desktop.tray.ShowBalloon.assert_called_once()
     history.notify(run(state=TransferState.SUCCEEDED, preview=False))
     assert owner.desktop.tray.ShowBalloon.call_count == 2
+
+
+@pytest.mark.parametrize("state", [TransferState.FAILED, TransferState.SUCCEEDED])
+def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
+    monkeypatch, state
+):
+    finished = run(state=state, preview=False)
+    next_preview = run(state=TransferState.PREVIEWING, preview=True)
+    owner, service, scheduler = MagicMock(), MagicMock(), MagicMock()
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    owner.desktop.tray.installed = True
+    service.poll.return_value = finished
+    service.profiles.return_value = (finished.profile, next_preview.profile)
+    service.history.return_value = (next_preview, finished)
+    service.latest.return_value = (next_preview, finished)
+    scheduler.advance.return_value = finished
+    scheduler.tick.return_value = next_preview
+    ui = SimpleNamespace(
+        _=lambda text: text,
+        owner=owner,
+        service=service,
+        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
+        view=MagicMock(
+            translation=SimpleNamespace(language=Language.ENGLISH),
+            size_unit=SizeUnit.AUTOMATIC,
+        ),
+        history_view=MagicMock(),
+        loaded=True,
+        saved_profile_id="",
+        preview_dialog=None,
+        failed=MagicMock(),
+        enable=MagicMock(),
+    )
+    ui.render = lambda result: TransferController.render(ui, result)
+    ui.history = TransferHistory(ui)
+    modal = MagicMock()
+    monkeypatch.setattr(wx.Window, "FindFocus", lambda: None)
+    monkeypatch.setattr("btclone.ui.transfer_history.show_error", modal)
+    TransferController.reload(ui)
+    work, render, _ = owner.submit.call_args.args
+    result = work()
+    scheduler.tick.assert_called_once_with(event=finished, dispatch=True)
+
+    render(result)
+    render(result)
+
+    assert ui.current == next_preview
+    ui.history_view.render.assert_called_with((next_preview, finished))
+    assert modal.call_count == int(state == TransferState.FAILED)
+    assert owner.desktop.tray.ShowBalloon.call_count == int(
+        state == TransferState.SUCCEEDED
+    )
 
 
 @pytest.fixture

@@ -22,7 +22,7 @@ from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, Language, NotificationMode, OperationError
 from btclone.domain.mounts import MountProfile, MountState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
-from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_controller import TransferController, TransferReadback
 
 
 @pytest.mark.native
@@ -138,7 +138,7 @@ def test_transfer_selection_during_background_work_regains_start_without_refocus
     )
     owner.transfers = ui = TransferController(owner, service)
     ui.next_poll = float("inf")
-    ui.render((None, (profile,), (), ()))
+    ui.render(TransferReadback(profiles=(profile,), history=(), latest=()))
     table = frame.transfers.table
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     table.SetFocus()

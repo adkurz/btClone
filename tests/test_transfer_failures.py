@@ -2,6 +2,7 @@
 
 import threading
 import time
+from contextlib import nullcontext
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -203,16 +204,24 @@ def test_polling_failure_retries_delivery_but_only_opens_one_error_dialog():
     owner.error.assert_called_once_with(Issue.CONFIG_ACCESS)
 
 
-def test_history_query_failure_preserves_completed_result_for_redelivery():
+@pytest.mark.parametrize("start_next_preview", [False, True])
+def test_history_query_failure_preserves_completed_result_for_redelivery(
+    start_next_preview,
+):
     finished = log_error(run(state=TransferState.FAILED), "Failed to copy: 423 Locked")
     service = MagicMock()
     service.poll.return_value = finished
     service.history.side_effect = OperationError(Issue.STATE_STORAGE)
+    scheduler = None
+    if start_next_preview:
+        scheduler = MagicMock()
+        scheduler.advance.return_value = finished
+        scheduler.tick.return_value = run(state=TransferState.PREVIEWING)
     ui = SimpleNamespace(
         service=service,
         owner=MagicMock(),
         history=MagicMock(before="cursor"),
-        scheduling=SimpleNamespace(service=None),
+        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
         render=MagicMock(),
         failed=MagicMock(),
     )

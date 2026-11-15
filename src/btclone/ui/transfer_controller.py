@@ -1,6 +1,7 @@
 """Thin GUI dispatch; all transfer/configuration/filesystem work uses the worker."""
 
 import time
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import wx
@@ -8,6 +9,7 @@ import wx
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, NotificationMode
+from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import (
     TransferDefaults,
     TransferKind,
@@ -32,6 +34,18 @@ from btclone.ui.transfer_text import run_state_text, run_status_text
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
+
+
+@dataclass(frozen=True)
+class TransferReadback:
+    """Worker results for the current display and any completed run to notify."""
+
+    profiles: tuple[TransferProfile, ...]
+    history: tuple[TransferRun, ...]
+    latest: tuple[TransferRun, ...]
+    schedules: tuple[Schedule, ...] = ()
+    run: TransferRun | None = None
+    completed: TransferRun | None = None
 
 
 class TransferController:
@@ -206,32 +220,35 @@ class TransferController:
 
     def reload(self) -> None:
         before = self.history.before
-        allow_schedule = self.scheduling.service is not None and not any(
+        scheduler = self.scheduling.service
+        allow_schedule = scheduler is not None and not any(
             isinstance(w, wx.Dialog) and w.IsModal() for w in wx.GetTopLevelWindows()
         )
 
-        def work():
+        def work() -> TransferReadback:
             run = self.service.poll()
-            if scheduler := self.scheduling.service:
+            if scheduler is not None:
                 with self.scheduling.dispatch(allow_schedule) as dispatch:
                     run = scheduler.advance(run, allow_launch=dispatch)
-                if run and not run.state.active:
-                    with self.scheduling.dispatch(allow_schedule) as dispatch:
-                        started = scheduler.tick(event=run, dispatch=dispatch)
-                        run = started or run
+            completed = run if run is not None and not run.state.active else None
+            if scheduler is not None and completed is not None:
+                with self.scheduling.dispatch(allow_schedule) as dispatch:
+                    run = scheduler.tick(event=completed, dispatch=dispatch) or run
             try:
-                return (
-                    run,
-                    self.service.profiles(),
-                    self.service.history(before),
-                    self.service.latest(),
-                    self.scheduling.service.store.schedules()
-                    if self.scheduling.service
-                    else (),
+                return TransferReadback(
+                    profiles=self.service.profiles(),
+                    history=self.service.history(before),
+                    latest=self.service.latest(),
+                    schedules=scheduler.store.schedules() if scheduler else (),
+                    run=run,
+                    completed=completed,
                 )
             except Exception:
-                if run is not None:
-                    self.service.completed = run
+                # A subsequent preview can be observed again from its process.
+                # Keep the completed run available even if that preview started.
+                pending = completed or run
+                if pending is not None:
+                    self.service.completed = pending
                 raise
 
         self.owner.submit(
@@ -239,16 +256,15 @@ class TransferController:
         )
         self.history.enable()
 
-    def render(self, result) -> None:
-        run, profiles, history, latest, *schedules = result
+    def render(self, result: TransferReadback) -> None:
         self.loaded = True
         self.poll_issue = Issue.NONE
-        self.view.render(profiles, latest, schedules[0] if schedules else None)
-        self.history_view.render(history)
+        self.view.render(result.profiles, result.latest, result.schedules)
+        self.history_view.render(result.history)
         if self.saved_profile_id:
             self.view.select_profile(self.saved_profile_id)
             self.saved_profile_id = ""
-        if run:
+        if run := result.run:
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
             message = run_status_text(run, self._)
@@ -261,8 +277,8 @@ class TransferController:
         else:
             self.selection_changed()
         self.enable()
-        if run:
-            self.history.notify(run)
+        if result.completed is not None:
+            self.history.notify(result.completed)
 
     def failed(self, issue: Issue) -> None:
         self.recovery.request(issue)

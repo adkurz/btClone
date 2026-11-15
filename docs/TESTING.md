@@ -205,6 +205,10 @@ and `test_transfer_review_release_native.py` for real worker/catalog, expiry,
 renewal, dismissal and subsequent-launch workflows; retain the Bisync report
 cases in `test_bisync_native.py`.
 
+`test_notification_settings.py` verifies completion and failure delivery when
+the same poll starts another scheduled preview. `test_transfer_failures.py`
+covers retention of the original result if reading history then fails.
+
 `test_bisync_webdav_integration.py` uses real rclone and disposable WebDAV
 data in all configuration source and protection modes. Verify legacy listings
 stay intact, and that re-enabling a schedule after changing the URL behind its
