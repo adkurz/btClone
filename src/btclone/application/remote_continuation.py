@@ -67,18 +67,18 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
             raw = rc.call(route, values)
     state = text(raw.get("State", ""), 32768)
     error = text(raw.get("Error", ""))
+    if state and service.auth_cancel.is_set():
+        raise OperationError(Issue.CANCELLED)
+    option = raw.get("Option")
+    # ConfigError can name a continuation state without supplying a question.
+    if error and (not state or option is None):
+        raise OperationError(Issue.REMOTE_SETUP)
     if answer is not None and not error:
         setup.accept_answer(answer)
     if state:
-        if service.auth_cancel.is_set():
-            raise OperationError(Issue.CANCELLED)
-        question = setup_question(
-            raw.get("Option"), bool(error), backend=setup.provider.name
-        )
+        question = setup_question(option, bool(error), backend=setup.provider.name)
         question_supported(state, question.option.name)
         setup.state = state
         setup.question = question
         return RemoteResult(question=setup.question)
-    if error:
-        raise OperationError(Issue.REMOTE_SETUP)
     return service.finish(setup)

@@ -177,9 +177,12 @@ Controllers stop after each noninteractive step. While a dialog waits, only the
 bounded in-memory parameters/state and private candidate remain. Reload reads
 the confirmed live file through rclone throughout the draft. At most 1,024 steps
 and ten minutes are allowed. Only the service-issued current question can be
-answered. Raw rclone errors become a safe retry indicator. Cancellation or failure
-before write intent removes the owned draft when cleanup can verify it. A crash
-can leave the restricted draft under `config-transactions/remote-drafts`. Startup
+answered. An rclone error with a follow-up question becomes a safe retry
+indicator. An error without a question, such as a rejected OneDrive drive
+selection, aborts setup with a localized message that omits raw provider details.
+Cancellation or failure before write intent removes the owned draft when cleanup
+can verify it. A crash can leave the restricted draft under
+`config-transactions/remote-drafts`. Startup
 does not replay it, and 100 retained entries block further draft creation for
 cleanup review. After write intent, uncertainty retains the journal and its
 candidate for explicit reconciliation.

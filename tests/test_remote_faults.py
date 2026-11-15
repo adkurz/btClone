@@ -98,6 +98,58 @@ def test_setup_responses_fail_closed(configs, monkeypatch, fault):
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_onedrive_drive_rejection_without_question_discards_draft(
+    configs, monkeypatch, mode, source
+):
+    service, remotes, _ = ready_config(configs, mode, source, monkeypatch)
+    original = Path(service.verified_active().path)
+    before = original.read_bytes()
+    original_call = ConfigController.call
+
+    def call(rc, route, values):
+        if route == "config/create":
+            assert values["type"] == "onedrive"
+            return {
+                "State": "driveid_final",
+                "Option": {
+                    "Name": "config_driveid",
+                    "Default": "fixture-drive",
+                    "Examples": [{"Value": "fixture-drive", "Help": "Fixture drive"}],
+                    "Required": True,
+                },
+                "Error": "",
+                "Result": "",
+            }
+        if route == "config/update":
+            assert values["opt"]["state"] == "driveid_final"
+            assert values["opt"]["result"] == "fixture-drive"
+            return {
+                "State": "choose_type",
+                "Option": None,
+                "Error": "Failed to query root for drive: private-provider-detail",
+                "Result": "",
+            }
+        return original_call(rc, route, values)
+
+    monkeypatch.setattr(ConfigController, "call", call)
+    question = remotes.begin("candidate", "onedrive", {}, defer_save=True).question
+    assert question is not None
+    candidate = Path(remotes.setup.pending.candidate)
+    assert candidate.is_file()
+    with pytest.raises(OperationError) as error:
+        remotes.answer(question, "fixture-drive")
+
+    assert error.value.issue == Issue.REMOTE_SETUP
+    assert "private-provider-detail" not in str(error.value)
+    assert remotes.setup is None
+    assert not candidate.exists()
+    assert original.read_bytes() == before
+    assert service.repository.pending() is None
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize("fault", ["question", "mismatch"])
 def test_basic_candidate_failure_keeps_configuration_available(
     configs, monkeypatch, fault
