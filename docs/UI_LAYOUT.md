@@ -125,7 +125,10 @@ No configuration, credential, remote or mount-cache policy changes are involved.
 The native list shows name, backend, validation and content encryption.
 At startup it contains a focused loading row before the main window appears.
 The initial read replaces it with the remote rows, a message that no
-configuration is active, or a load error. Status rows have no remote actions.
+  configuration is active, a changed-configuration notice, or a load error.
+  The changed-configuration notice directs users to Configuration. For a new
+  revision of the same file at startup, the status directs users to Reload.
+  Status rows have no remote actions.
 A changed message receives row focus. When the list fills, focus goes to the
 first remote or returns to the previous selection after same-source recovery.
 These updates leave keyboard focus on its current control.

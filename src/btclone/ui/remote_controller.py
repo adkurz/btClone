@@ -119,6 +119,10 @@ class RemoteController:
                 binding is None and view.state == ConfigState.MISSING
             ):
                 self.view.show_message(self._("No active configuration"))
+            elif view.state == ConfigState.CHANGED:
+                self.view.show_message(
+                    self._("Configuration changed. Open Configuration.")
+                )
             else:
                 self.view.show_load_error()
         self.config_id = identity

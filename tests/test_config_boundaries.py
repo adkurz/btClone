@@ -134,7 +134,9 @@ def test_reload_changed_source_retains_previous_identity(configs, monkeypatch, c
             raise OperationError(Issue.STATE_STORAGE)
 
         monkeypatch.setattr(service, "definitions", fail)
-    assert service.reload(startup=True).state == state
+    view = service.reload(startup=True)
+    assert view.state == state
+    assert view.revision_changed == (change == "startup_bytes")
     assert service.repository.active() == binding
 
 

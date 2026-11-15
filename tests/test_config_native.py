@@ -8,6 +8,7 @@ import win32con
 import wx
 from native_focus_helpers import focus_state
 from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from test_crypt_remotes_integration import external_remote_change, ready
 from test_native import pump
 
 from btclone.application.services import PreferencesService
@@ -257,6 +258,8 @@ def app():
         "ready",
         "empty",
         "missing",
+        "changed_plaintext",
+        "changed_encrypted",
         "reload_error",
         "rclone_missing",
         "discovery_error",
@@ -279,7 +282,18 @@ def test_startup_opens_configuration_only_without_an_active_binding(
     )
     if setup != "fresh":
         preferences.select(executable)
-    if setup in {"ready", "empty", "missing", "reload_error"}:
+    changed = setup in {"changed_plaintext", "changed_encrypted"}
+    if changed:
+        mode, source_mode = (
+            (ConfigProtectionMode.PLAINTEXT, ConfigSourceMode.RCLONE_DEFAULT)
+            if setup == "changed_plaintext"
+            else (ConfigProtectionMode.ENCRYPTED, ConfigSourceMode.EXPLICIT_PATH)
+        )
+        service, remotes, _ = ready(configs, mode, source_mode, monkeypatch)
+        changed_bytes = external_remote_change(
+            remotes, "create", "new-local", {}, type="local"
+        )
+    elif setup in {"ready", "empty", "missing", "reload_error"}:
         source = root / "startup.conf"
         write_private(source, b"" if setup == "empty" else b"[local]\ntype = local\n")
         service.accept(service.inspect(source, ConfigSourceMode.EXPLICIT_PATH).binding)
@@ -371,6 +385,8 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 "ready": ConfigState.READY,
                 "empty": ConfigState.READY,
                 "missing": ConfigState.MISSING,
+                "changed_plaintext": ConfigState.CHANGED,
+                "changed_encrypted": ConfigState.CHANGED,
                 "reload_error": ConfigState.MISSING,
             }[setup]
             assert config.current.state == expected
@@ -383,6 +399,27 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 assert focused_rows[-1] == "local"
             elif setup == "empty":
                 assert table.GetItemCount() == 0
+            elif changed:
+                # Screen readers need the reason in the focused native item.
+                row = "Configuration changed. Open Configuration."
+                assert_status_row(row)
+                assert focused_rows[-1] == row
+                assert config.current.revision_changed
+                assert "Reload" in frame.remotes.status.text
+                click(frame.remotes.configuration_action)
+                assert config.view.IsShown()
+                click(config.view.buttons["reload"])
+                pump(app, lambda: not owner.busy, timeout=30)
+                assert config.current.state == ConfigState.READY
+                assert config.current.binding.config_id == original.config_id
+                assert config.current.binding.observation.protection == mode
+                assert config.current.binding.credential == original.credential
+                assert {remote.name for remote in frame.remotes.rows} == {
+                    "unrelated",
+                    "new-local",
+                }
+                assert Path(original.path).read_bytes() == changed_bytes
+                config.view.Close()
             else:
                 assert_status_row("Could not load remotes.")
                 assert focused_rows[-1] == "Could not load remotes."

@@ -247,7 +247,11 @@ class ConfigBindingService:
             if current.protection != binding.observation.protection:
                 return ConfigView(binding, ConfigState.CHANGED)
             if startup and current.sha256 != binding.observation.sha256:
-                return ConfigView(binding, ConfigState.CHANGED)
+                return ConfigView(
+                    binding,
+                    ConfigState.CHANGED,
+                    revision_changed=current.target == binding.observation.target,
+                )
             refreshed = replace(binding, observation=current)
             definitions = self.definitions(refreshed)
             self.repository.save(refreshed, binding)

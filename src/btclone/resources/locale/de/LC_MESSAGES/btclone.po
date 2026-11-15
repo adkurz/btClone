@@ -586,6 +586,18 @@ msgstr ""
 "Die Konfiguration oder ihr Speicherort hat sich geändert. Prüfen Sie die "
 "Datei vor der Übernahme."
 
+#: ui/config_dialog.py:64
+msgid ""
+"The configuration file changed. Choose Reload in Configuration to load "
+"the current remotes."
+msgstr ""
+"Die Konfigurationsdatei wurde geändert. Wählen Sie in der Konfiguration "
+"Neu laden, um die aktuellen Verbindungen einzulesen."
+
+#: ui/remote_controller.py:123
+msgid "Configuration changed. Open Configuration."
+msgstr "Konfiguration geändert. Öffnen Sie die Konfiguration."
+
 #: ui/config_dialog.py:45
 msgid "Configuration is invalid. Preserve it and restore a verified backup."
 msgstr ""

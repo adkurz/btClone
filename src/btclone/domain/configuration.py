@@ -149,7 +149,8 @@ class ConfigView:
     is_preview: bool = False
     # The file and metadata committed successfully; only disposable cleanup failed.
     cleanup_failed: bool = False
-    # A reload needs a temporary RC receipt before it can verify readiness.
+    # Startup detected a new revision at the same confirmed target and protection.
+    revision_changed: bool = False
 
 
 @dataclass(frozen=True)

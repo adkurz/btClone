@@ -486,6 +486,16 @@ msgid ""
 "it."
 msgstr ""
 
+#: ui/config_dialog.py:64
+msgid ""
+"The configuration file changed. Choose Reload in Configuration to load "
+"the current remotes."
+msgstr ""
+
+#: ui/remote_controller.py:123
+msgid "Configuration changed. Open Configuration."
+msgstr ""
+
 #: ui/config_dialog.py:45
 msgid "Configuration is invalid. Preserve it and restore a verified backup."
 msgstr ""

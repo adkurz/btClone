@@ -59,6 +59,10 @@ def configuration_status(view: ConfigView, _: Callable[[str], str]) -> str:
         text = _("An older private configuration was found. Review it before use.")
     elif view.binding and view.state == ConfigState.MISSING:
         text = _("The active file is missing. Restore a backup or choose another file.")
+    elif view.revision_changed:
+        text = _(
+            "The configuration file changed. Choose Reload in Configuration to load the current remotes."
+        )
     else:
         text = status_text(view.state, _)
     if view.cleanup_failed:
