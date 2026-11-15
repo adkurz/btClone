@@ -36,12 +36,17 @@ The correction that gives exclusions precedence changes the work scope of
 profiles with both include and exclude patterns. Earlier listings remain in
 their original directory. The established missing-baseline flow requires an
 explicit resync and pauses scheduled runs.
-Local data roots are captured before backup resolution and included in the
-work scope, so repointing an alias cannot reuse its old directory's baseline;
-changing only backups does not invalidate it. Remote
-definition changes retain the documented standalone-rclone obligation to review
-underlying data identity before reuse. No secrets or definition/token fingerprints
-are written by the scope key or preview evidence.
+Local data roots and WebDAV locations are captured before backup resolution and
+included in the work scope. WebDAV location evidence includes the validated
+configured URL, underlying path and configured socket even when the profile
+uses a wrapper. A change of WebDAV base URL selects a different scope despite
+unchanged profile and remote UUIDs. Overlap checks retain their conservative
+host-based comparison. Legacy WebDAV scopes lack location evidence and remain
+intact. Explicit resync initializes the location-bound scope before ordinary
+manual or scheduled execution can use it. The scope key contains no raw location
+data or authentication settings. Changing only backups does not invalidate
+comparison state. Routing or account changes behind an unchanged location
+still require review of the underlying data.
 
 The separate [Bisync safety specification](../BISYNC.md) covers initialization,
 conflicts, deletion guards, interruption recovery, backups and dry-run semantics.

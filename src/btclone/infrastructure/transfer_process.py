@@ -94,6 +94,11 @@ class TransferProcess:
         self.started = time.monotonic()
         self.catalog: PreviewCatalog | BisyncPreview | None = None
 
+    def _require_config_revision(self) -> None:
+        binding = self.context.binding
+        if observe(Path(binding.path)) != binding.observation:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+
     def start(
         self,
         source: str,
@@ -111,11 +116,7 @@ class TransferProcess:
                 cancel,
                 protected_config_dirs=self.protected_config_dirs,
             )
-            if (
-                observe(Path(self.context.binding.path))
-                != self.context.binding.observation
-            ):
-                raise OperationError(Issue.CONFIG_CONFLICT)
+            self._require_config_revision()
             if self.run.preview or self.run.profile.kind == TransferKind.MOVE:
                 self.catalog = (
                     BisyncPreview(self.run.run_id)
@@ -133,7 +134,7 @@ class TransferProcess:
                     self.run,
                     source,
                     destination,
-                    local_roots=self.bisync_roots,
+                    data_roots=self.bisync_roots,
                 )
                 if isinstance(self.catalog, BisyncPreview):
                     self.catalog.directory = work
@@ -147,6 +148,9 @@ class TransferProcess:
                         if baseline(work) != self.catalog.baseline:
                             raise OperationError(Issue.TRANSFER_REVIEW)
                 options += ["--workdir", str(work)]
+                # Preparing listings can outlast the config observation used
+                # to resolve the Bisync scope. Check again before launching.
+                self._require_config_revision()
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),

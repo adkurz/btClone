@@ -183,8 +183,10 @@ artifact-specific evidence.
 - Bisync uses upstream algorithms/defaults and separate private per-profile
   comparison state. Resync can restore deletions and is never selected by a
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.
-  Standalone rclone listings are not imported. Repointing a remote requires
-  underlying-data/baseline review. See [Bisync](BISYNC.md).
+  Standalone rclone listings are not imported. Changed WebDAV URLs select a new
+  baseline scope. Repointing other remotes or changing server routing behind
+  an unchanged URL still requires underlying-data/baseline review. See
+  [Bisync](BISYNC.md).
 - Bisync dry-run events can omit the affected side or miss changes, including
   copies after a conflict rename. Missing copy events can leave apparent
   deletions unflagged. Independent writers can still change the outcome after

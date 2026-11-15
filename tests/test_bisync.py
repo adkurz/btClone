@@ -205,7 +205,7 @@ def test_working_state_is_durable_and_scoped(workspace):
         )
     assert work_directory(workspace, r, "different", "two") != work
     assert (
-        work_directory(workspace, r, "one", "two", local_roots=("C:\\resolved-alias",))
+        work_directory(workspace, r, "one", "two", data_roots=("C:\\resolved-alias",))
         != work
     )
     assert (work / "retained.lst").exists()

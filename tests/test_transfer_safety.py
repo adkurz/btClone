@@ -10,7 +10,7 @@ import pytest
 from btclone.application import transfer_safety
 from btclone.application.transfer_safety import prepare
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint, TransferProfile
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.paths import prepare_directory
 
@@ -119,6 +119,29 @@ def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
     definitions["first"] = {"type": "unknown"}
     with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
         prepare(remotes, p)
+
+
+def test_bisync_webdav_locations_include_ports_and_exclude_backups(safety):
+    remotes, profile, definitions, rows, _ = safety
+    definitions["wrapped"] = {
+        "type": "webdav",
+        "url": "http://127.0.0.1/versions",
+    }
+    profile = replace(
+        profile, kind=TransferKind.BISYNC, backup=Endpoint("", rows[2].remote_id)
+    )
+    initial = prepare(remotes, profile)
+    assert len(initial.bisync_roots) == 2
+    for name in ("first", "second"):
+        fields = definitions[name]
+        original_url = fields["url"]
+        fields["url"] = original_url.replace("127.0.0.1", "127.0.0.1:8080")
+        assert prepare(remotes, profile).bisync_roots != initial.bisync_roots
+        fields["url"] = original_url
+
+    definitions["wrapped"]["url"] = "http://127.0.0.1/other-versions"
+    definitions["first"]["pass"] = "changed-disposable-credential"
+    assert prepare(remotes, profile).bisync_roots == initial.bisync_roots
 
 
 @pytest.mark.parametrize(

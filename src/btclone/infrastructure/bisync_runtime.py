@@ -84,11 +84,12 @@ def work_directory(
     source: str,
     destination: str,
     *,
-    local_roots: tuple[str, ...] = (),
+    data_roots: tuple[str, ...] = (),
 ) -> Path:
     """Keep profiles/configurations and changed paths/filters off prior baselines.
 
-    No credentials or remote-definition fingerprints enter these directory names.
+    The digest includes resolved local and WebDAV locations, without backend
+    authentication settings or a fingerprint of entire remote definitions.
     State survives cancellation, restart, edits and profile deletion; only rclone
     manages its locks/listings. A dry-run uses rclone's own dry listing semantics.
     """
@@ -96,7 +97,7 @@ def work_directory(
     scope = [
         source,
         destination,
-        local_roots,
+        data_roots,
         asdict(p.source),
         asdict(p.destination),
         p.includes,

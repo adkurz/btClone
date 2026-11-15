@@ -2,15 +2,17 @@
 
 import threading
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from test_transfers import run
+from test_transfers import profile, run
 from transfer_link_helpers import junction
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfers import TransferKind
 from btclone.infrastructure import transfer_local, transfer_process
 from btclone.infrastructure.paths import prepare_directory
 from btclone.infrastructure.transfer_local import require_local_options, validate_trees
@@ -108,27 +110,44 @@ def test_ordinary_and_missing_roots_remain_usable(workspace):
     validate_trees((str(workspace), str(workspace), str(workspace / "future")))
 
 
-def test_config_is_rechecked_after_the_local_scan(monkeypatch):
+@pytest.mark.parametrize("during", ["local-scan", "bisync-workdir"])
+def test_config_is_rechecked_after_launch_preparation(monkeypatch, tmp_path, during):
     changed = []
 
     @contextmanager
     def executable(*args):
         yield Path("C:/rclone.exe")
 
+    def workdir(*args, **kwargs):
+        changed.append(True)
+        return tmp_path
+
     monkeypatch.setattr(transfer_process, "verified_executable", executable)
-    monkeypatch.setattr(
-        transfer_process, "validate_trees", lambda *args, **kwargs: changed.append(True)
-    )
+    job = run()
+    if during == "local-scan":
+        monkeypatch.setattr(
+            transfer_process,
+            "validate_trees",
+            lambda *args, **kwargs: changed.append(True),
+        )
+    else:
+        job = run(profile=replace(profile(), kind=TransferKind.BISYNC))
+        monkeypatch.setattr(transfer_process, "work_directory", workdir)
     monkeypatch.setattr(
         transfer_process, "observe", lambda path: "new" if changed else "old"
     )
     popen = MagicMock(side_effect=AssertionError("Stale configuration launch"))
     monkeypatch.setattr(transfer_process.subprocess, "Popen", popen)
     process = transfer_process.TransferProcess(
-        SimpleNamespace(binding=SimpleNamespace(path="C:/config", observation="old")),
-        run(),
+        SimpleNamespace(
+            binding=SimpleNamespace(path="C:/config", observation="old"),
+            state_directory=str(tmp_path),
+        ),
+        job,
     )
     with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
         process.start("source", "destination", "", threading.Event())
     assert changed == [True]
+    if during == "local-scan":
+        assert process.catalog is None
     popen.assert_not_called()

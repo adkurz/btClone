@@ -96,17 +96,21 @@ This `--workdir` routing prevents distinct profiles/configurations from sharing
 baselines and protects listing filenames; it does not alter Bisync algorithms.
 Existing standalone rclone work directories are not imported or modified.
 State survives restart, cancellation and profile deletion. Changed endpoint
-paths or filters get a distinct scope and therefore require deliberate resync;
-effective local source/destination roots are included, so repointing a local
-alias or changing relative-path context cannot reuse another tree's listings.
-State in the previous scope is preserved. If an existing remote definition is
-repointed to different underlying data, review it and initialize a fresh baseline
-before treating it as the old tree, as with standalone rclone.
+paths or filters get a distinct scope. The scope includes effective local roots
+and the configured WebDAV location on either side, including behind wrappers.
+Changing a WebDAV URL, including its port or base directory, therefore selects
+a distinct scope even when the remote name and profile stay the same. A scope
+without a baseline requires deliberate resync. Listings in earlier scopes are
+preserved. Changes to server routing or account access behind an unchanged
+location still require reviewing the underlying data and refreshing the baseline
+when the data tree changed.
 
-When upgrading from a version that could let an include pattern override an
-exclude pattern, profiles with both kinds of pattern need a fresh baseline.
-Use **Initialize / resync Bisync**, review the dry-run and explicitly start the
-resync. If the schedule paused, enable it again after resync succeeds.
+Profiles with WebDAV on either side need one fresh baseline on upgrade from a
+version that did not record the WebDAV location in the work scope. This also
+applies to profiles with both kinds of filter when upgrading from a version that
+could let an include pattern override an exclude pattern. Use **Initialize /
+resync Bisync**, review the dry-run and explicitly start the resync. If the
+schedule paused, enable it again after resync succeeds.
 
 Before ordinary previews, only disposable `*.lst-dry*` files from previous previews
 are retired, and not when a session lock is present. This avoids a real rclone

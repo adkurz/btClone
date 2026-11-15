@@ -205,6 +205,12 @@ and `test_transfer_review_release_native.py` for real worker/catalog, expiry,
 renewal, dismissal and subsequent-launch workflows; retain the Bisync report
 cases in `test_bisync_native.py`.
 
+`test_bisync_webdav_integration.py` uses real rclone and disposable WebDAV
+data in all configuration source and protection modes. Verify legacy listings
+stay intact, and that re-enabling a schedule after changing the URL behind its
+alias pauses at the preview while preserving local data. A reviewed resync then
+initializes the new scope and allows the re-enabled schedule to run.
+
 Remote setup delivery failures are covered by `test_remote_setup_delivery.py`
 and `test_remote_setup_delivery_native.py`. Reject initial preparation and draft
 cleanup through the real full-queue and executor-admission paths. Keep the safe

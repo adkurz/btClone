@@ -1,5 +1,6 @@
 """Read-only transfer preflight, wrapper trust and conservative collision checks."""
 
+import json
 import threading
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -33,7 +34,7 @@ class PreparedTransfer:
         default=None, compare=False, repr=False
     )
     source_backup: str = ""
-    bisync_roots: tuple[str, ...] = ()
+    bisync_roots: tuple[str, ...] = field(default=(), repr=False)
     protected_config_dirs: tuple[Path, ...] = ()
 
 
@@ -69,11 +70,13 @@ class _EndpointResolver:
     providers: dict[str, Provider]
     protected: tuple[str, ...]
     local_roots: list[str] = field(default_factory=list[str])
+    data_roots: list[str] = field(default_factory=list[str])
     names: set[str] = field(default_factory=set[str])
 
     def local(self, value: str) -> StoragePath:
         path = local_path(value, self.protected)
         self.local_roots.append(path)
+        self.data_roots.append(path)
         return StoragePath("local", "", path)
 
     def endpoint(self, endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
@@ -128,7 +131,17 @@ class _EndpointResolver:
                 self.local(str(path)),
                 transformed,
             )
-        return name + ":" + endpoint.path, remote_path(terminal, suffix), transformed
+        storage = remote_path(terminal, suffix)
+        if storage.backend == "webdav":
+            # Collision checks intentionally ignore scheme and port. For Bisync
+            # either can select a different tree, so use the full validated URL.
+            self.data_roots.append(
+                json.dumps(
+                    (name, terminal["url"], suffix, terminal.get("unix_socket", "")),
+                    ensure_ascii=False,
+                )
+            )
+        return name + ":" + endpoint.path, storage, transformed
 
 
 def prepare(
@@ -159,10 +172,10 @@ def prepare(
         resolver.endpoint(profile.source),
         resolver.endpoint(profile.destination),
     )
-    # A local alias may keep its remote UUID/name while being repointed. Bind
-    # retained Bisync listings to the effective data trees, excluding backups.
+    # A remote may keep its UUID/name while pointing at a different data tree.
+    # Capture the data roots before resolving backups, which have no baseline.
     bisync_roots = (
-        tuple(resolver.local_roots) if profile.kind == TransferKind.BISYNC else ()
+        tuple(resolver.data_roots) if profile.kind == TransferKind.BISYNC else ()
     )
     backup = resolver.endpoint(profile.backup) if profile.backup else None
     source_backup = (

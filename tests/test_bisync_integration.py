@@ -97,7 +97,7 @@ def test_real_initialization_two_way_updates_deletions_and_restart(
         initial,
         initial.source,
         initial.destination,
-        local_roots=(str(first.resolve()), str(second.resolve())),
+        data_roots=(str(first.resolve()), str(second.resolve())),
     )
     assert restricted(work) and list(work.glob("*.lst"))
     old = {p.name: p.read_bytes() for p in work.glob("*.lst")}

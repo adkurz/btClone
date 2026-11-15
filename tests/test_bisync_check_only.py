@@ -33,7 +33,7 @@ def test_check_only_preview_preserves_valid_missing_and_mismatched_state(
         initial,
         initial.source,
         initial.destination,
-        local_roots=(str(first.resolve()), str(second.resolve())),
+        data_roots=(str(first.resolve()), str(second.resolve())),
     )
     profile = replace(profile, bisync=BisyncOptions(check_sync="only", recover=True))
     service.save(profile)
