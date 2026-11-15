@@ -11,14 +11,14 @@ dependencies = [
     "httpx>=0.28,<0.29",
     "cryptography==50.0.2",
     "paramiko==5.1.0",
-    "tzdata==2026.5",
+    "tzdata==2026.6",
 ]
 
 [project.gui-scripts]
 btclone = "btclone.main:main"
 
 [build-system]
-requires = ["hatchling==1.32.4"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build]
