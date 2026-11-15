@@ -50,6 +50,9 @@ def location_context(source: ConfigSourceMode) -> tuple[tuple[str, str], ...]:
 
 def operation_environment(context: tuple[tuple[str, str], ...]) -> dict[str, str]:
     environment = config_environment()
+    # Windows OpenSSH needs ProgramData for initialization, even with ssh -F.
+    if (program_data := os.environ.get("PROGRAMDATA")) is not None:
+        environment["PROGRAMDATA"] = program_data
     if context:
         for key in (
             "USERPROFILE",

@@ -1,5 +1,6 @@
 """Real connection tests must validate the complete contacted dependency path."""
 
+import shutil
 import threading
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from remote_servers import sftp
 from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.remote_testing import test_connection as connection
+from btclone.application.remote_trust import inspect_host_key
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import ConnectionState
@@ -195,37 +197,50 @@ def test_verified_nested_sftp_survives_unrelated_unknown_wrapper(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_nested_external_ssh_command_is_rejected_before_listing(
-    configs, monkeypatch, mode
-):
+def test_connection_uses_configured_ssh_client(configs, monkeypatch, mode):
+    ssh = shutil.which("ssh.exe")
+    if ssh is None:
+        pytest.skip("OpenSSH client is unavailable")
     service, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
     contacted = threading.Event()
-    with sftp(root, contacted=contacted) as (fields, _known):
-        remotes.begin("sshbase", "sftp", fields)
+    with sftp(root, key_auth=True, contacted=contacted) as (fields, known):
+        identity = root / "openssh-key.pem"
+        write_private(identity, Path(fields["key_file"]).read_bytes())
+        client_config = root / "openssh.conf"
+        client_config.write_text(
+            "Host fixture\n"
+            f"    HostName {fields['host']}\n"
+            f"    Port {fields['port']}\n"
+            f"    User {fields['user']}\n"
+            f'    IdentityFile "{identity.as_posix()}"\n'
+            f'    UserKnownHostsFile "{known.as_posix()}"\n'
+            "    GlobalKnownHostsFile none\n"
+            "    StrictHostKeyChecking yes\n"
+            "    BatchMode yes\n"
+            "    IdentitiesOnly yes\n"
+            "    IdentityAgent none\n",
+            encoding="utf-8",
+        )
+        remotes.begin(
+            "sshbase",
+            "sftp",
+            {
+                "host": fields["host"],
+                "ssh": f'"{Path(ssh).as_posix()}" -F "{client_config.as_posix()}" fixture',
+                "shell_type": "none",
+            },
+        )
         import_wrappers(service, remotes)
-        with remotes.controller(service.verified_active()).running() as rc:
-            rc.call(
-                "config/update",
-                {
-                    "name": "sshbase",
-                    "parameters": {"ssh": "never-execute-trust-test-command"},
-                    "opt": {"nonInteractive": True},
-                },
-            )
-        service.reload()
-        original = Path(service.repository.active().path)
-        before = original.read_bytes()
-        real_call = ConfigController.call
-
-        def call(rc, route, values):
-            assert route != "operations/list", "Unsafe command reached backend I/O"
-            return real_call(rc, route, values)
-
-        monkeypatch.setattr(ConfigController, "call", call)
-        with pytest.raises(OperationError) as blocked:
-            connection(remotes, selected(remotes, "vault"))
-        assert blocked.value.issue == Issue.REMOTE_UNSUPPORTED
+        vault = selected(remotes, "vault")
+        with pytest.raises(OperationError, match=Issue.REMOTE_UNSUPPORTED):
+            inspect_host_key(remotes, vault)
         assert not contacted.is_set()
-        assert original.read_bytes() == before
+        for remote in (selected(remotes, "sshbase"), vault):
+            contacted.clear()
+            assert connection(remotes, remote).state == ConnectionState.SUCCESS
+            assert contacted.is_set()
+
+        known.write_text("", encoding="ascii")
+        assert connection(remotes, vault).state != ConnectionState.SUCCESS

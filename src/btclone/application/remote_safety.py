@@ -32,7 +32,9 @@ def validate_parameters(
             raise OperationError(Issue.REMOTE_INPUT)
 
 
-def secure_options(provider: Provider, fields: dict[str, str]) -> None:
+def secure_options(
+    provider: Provider, fields: dict[str, str], *, allow_external_ssh: bool = False
+) -> None:
     """Keep command/TLS boundaries; rclone owns SFTP host-key policy."""
     if any(
         parse_rclone_boolean(fields.get(key, "") or "false")
@@ -44,7 +46,9 @@ def secure_options(provider: Provider, fields: dict[str, str]) -> None:
         )
     ):
         raise OperationError(Issue.REMOTE_INPUT)
-    if any(fields.get(key) for key in ("password_command", "ssh", "server_command")):
+    if any(fields.get(key) for key in ("password_command", "server_command")) or (
+        fields.get("ssh") and not (allow_external_ssh and provider.name == "sftp")
+    ):
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
     for key in ("auth_url", "token_url"):
         if fields.get(key):

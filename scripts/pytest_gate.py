@@ -79,7 +79,7 @@ PARALLEL_TESTS = {
     "tests/test_remote_test_trust.py": (
         "test_sftp_rclone_policy_and_unknown_wrapper_boundaries",
         "test_verified_nested_sftp_survives_unrelated_unknown_wrapper",
-        "test_nested_external_ssh_command_is_rejected_before_listing",
+        "test_connection_uses_configured_ssh_client",
     ),
     "tests/test_crypt_boolean_safety.py": (
         "test_imported_crypt_options_remain_usable_after_live_changes",

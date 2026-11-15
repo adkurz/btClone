@@ -207,7 +207,11 @@ unchanged by that change.
 
 Use `operations/list` over an authenticated controller on the selected file.
 Report the outcome and measured time, including success for a valid empty
-result. Rclone can refresh tokens using its usual live save behavior.
+result. Rclone can refresh tokens using its usual live save behavior. For SFTP,
+rclone also honors the remote's `ssh` setting during the listing, including
+through supported wrappers. The configured SSH client handles authentication and
+host-key verification for that connection. The rclone operation environment
+preserves `PROGRAMDATA` for Windows OpenSSH initialization.
 
 ### Explicit SSH host trust (2026-11-08)
 

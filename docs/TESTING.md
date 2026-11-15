@@ -283,9 +283,12 @@ absence of authentication. Evidence is under `target/ssh-package-<id>/`.
 `test_remote_test_trust.py` exercises rclone's default host-key behavior, explicit
 `known_hosts_file = none` and `pin_host_key` through direct and nested SFTP
 connections across all source/protection pairs. Tests use a disposable local
-server, preserve live configuration bytes (including pinning tests), and prove
-that configured known-host/pinned-key failures remain failures. Keep unknown
-wrapper and external-command rejection. `test_mount_launch_failures.py` covers
+server and confirm configured known-host and pinned-key failures.
+`test_remote_connections.py` checks that live shell detection preserves the rest
+of the SFTP definition and the configuration's protection mode. The external
+SSH case uses an installed OpenSSH client and a disposable SSH key to list both
+direct and nested SFTP connections. Unknown wrappers and external SSH in the
+separate host-key review are rejected. `test_mount_launch_failures.py` covers
 SFTP preflight and `test_transfer_safety.py` covers transfer preparation without
 requiring a host-key setting.
 

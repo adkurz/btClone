@@ -1,5 +1,7 @@
 """Real read-only rclone probes against disposable authenticated protocol servers."""
 
+from pathlib import Path
+
 import pytest
 from remote_servers import ftp, sftp, webdav
 
@@ -52,12 +54,19 @@ def test_real_empty_bad_credentials_and_host_trust(
         result = remotes.begin("fixture", kind, fields)
         assert result.question is None
         remote = result.remotes[0]
-        path = service.repository.active().path
-        from pathlib import Path
-
-        before = Path(path).read_bytes()
+        binding = service.verified_active()
+        path = Path(binding.path)
+        before = path.read_bytes()
+        definitions = service.definitions(binding) if known else None
         assert connection(remotes, remote).state == ConnectionState.SUCCESS
-        assert Path(path).read_bytes() == before
+        if definitions is None:
+            assert path.read_bytes() == before
+        else:
+            # Rclone persists its shell detection in the selected SFTP config.
+            definitions[remote.name]["shell_type"] = "unix"
+            updated = service.verified_active()
+            assert updated.observation.protection == mode
+            assert service.definitions(updated) == definitions
         if backend == "sftp-key":
             wrong_key = root / "wrong-key.pem"
             import paramiko

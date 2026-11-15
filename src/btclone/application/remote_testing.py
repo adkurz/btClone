@@ -27,7 +27,11 @@ def test_connection(
     for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
         remote.name
     ):
-        secure_options(providers[definitions[name]["type"]], definitions[name])
+        secure_options(
+            providers[definitions[name]["type"]],
+            definitions[name],
+            allow_external_ssh=True,
+        )
     try:
         with service.controller(binding).running() as rc:
             result = rc.call(
