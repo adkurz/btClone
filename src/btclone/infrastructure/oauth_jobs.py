@@ -1,7 +1,7 @@
 """Owned asynchronous RC authorization with a bounded lifetime and safe URL.
 
 Rclone owns OAuth state verification and token exchange. Only its private
-loopback start URL crosses to the GUI; job output and provider errors never do.
+loopback start URL and recognized failure reasons cross to the GUI.
 """
 
 import threading
@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.config_rc import drain_diagnostics as drain
+from btclone.infrastructure.remote_setup_errors import setup_error
 
 
 def browser_url(value: object) -> str:
@@ -94,7 +95,7 @@ def authorization_job(
         if status["finished"]:
             drain(rc, total)
             if status.get("success") is not True or status.get("error"):
-                raise OperationError(Issue.REMOTE_SETUP)
+                raise setup_error(status.get("error"))
             output = status.get("output")
             if not isinstance(output, dict):
                 raise OperationError(Issue.RC)

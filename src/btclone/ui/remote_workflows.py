@@ -133,6 +133,7 @@ class RemoteWorkflows:
         try:
             response = form.ShowModal()
             result = setup.result
+            name = form.name.GetValue()
         finally:
             setup.dispose()
             form.dispose()
@@ -147,6 +148,15 @@ class RemoteWorkflows:
             wx.CallAfter(self.create_form, catalog, *replacement)
         elif response == wx.ID_OK and result is not None:
             self.completed(result)
+            if editor.remote is None:
+                show_details(
+                    wx.GetTopLevelParent(self.view),
+                    self._("Remote added"),
+                    self._(
+                        "Rclone added the remote %(name)s to the selected configuration."
+                    )
+                    % {"name": name},
+                )
         elif setup.started:
             self.controller.refresh()
 

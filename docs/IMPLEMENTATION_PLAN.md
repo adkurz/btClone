@@ -768,6 +768,11 @@ tests use the live file and can include ordinary rclone token writes. Preserve
 initial source selection and encrypted unlock consent. Keep SSH host-key
 approval bound to the endpoint whose key the user actually reviewed.
 
+Show a native confirmation after verified remote creation and a native,
+selectable error dialog on terminal setup failure. Show the recognizable
+cause reported by rclone without including raw provider responses or
+credentials. Keep the assistant open on failure and reload the live file.
+
 Verify these paths with the selected rclone binary, all source modes and both
 protection modes. Include a successful provider continuation, a cancellation
 after a write, independent edits, secret masking, and a fresh read after failure.

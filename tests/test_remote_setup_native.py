@@ -3,6 +3,7 @@
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,9 +26,75 @@ from btclone.domain.remotes import (
     Question,
     RemoteEditor,
     RemoteResult,
+    SetupFailureReason,
 )
+from btclone.infrastructure.owned_files import held_file
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
+from btclone.ui.remote_text import setup_failure_text
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("locked", [False, True])
+def test_add_remote_displays_native_result_and_keeps_the_main_window(
+    app, native_setup, monkeypatch, mode, locked
+):
+    service, remotes, fixture_form, setup, _ = native_setup(
+        mode, ConfigSourceMode.EXPLICIT_PATH, backend="local"
+    )
+    frame = setup.owner.frame
+    fixture_form.Hide()
+    name = "new-native-remote"
+    path = Path(read_on_worker(app, setup, service.repository.active).path)
+    reports = []
+    show_modal = wx.Dialog.ShowModal
+
+    def inspect(dialog):
+        if isinstance(dialog, RemoteForm):
+            dialog.name.ChangeValue(name)
+            wx.CallAfter(click, dialog.next)
+            deadline = wx.CallLater(45000, dialog.EndModal, wx.ID_CANCEL)
+            try:
+                return show_modal(dialog)
+            finally:
+                deadline.Stop()
+
+        def acknowledge():
+            text = wx.Window.FindFocus()
+            reports.append(
+                (
+                    dialog.IsModal() and frame.IsShown(),
+                    dialog.GetParent(),
+                    text.GetValue() if isinstance(text, wx.TextCtrl) else "",
+                    isinstance(text, wx.TextCtrl) and not text.IsEditable(),
+                )
+            )
+            click(dialog.FindWindow(wx.ID_OK))
+
+        parent = dialog.GetParent()
+        wx.CallAfter(acknowledge)
+        response = show_modal(dialog)
+        if isinstance(parent, RemoteForm):
+            wx.CallAfter(click, parent.cancel)
+        return response
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
+    with held_file(path) if locked else nullcontext():
+        setup.workflow.form(fixture_form.editor)
+    pump(app, lambda: not setup.owner.busy)
+    assert len(reports) == 1 and frame.IsShown() and not setup.owner.closing
+    shown, parent, message, selectable = reports[0]
+    assert shown and selectable
+    rows = read_on_worker(app, setup, remotes.list)
+    if locked:
+        assert isinstance(parent, RemoteForm)
+        assert setup_failure_text(SetupFailureReason.CONFIG_SAVE, setup._) in message
+        assert all(row.name != name for row in rows)
+    else:
+        assert parent == frame and name in message
+        assert any(row.name == name for row in rows)
 
 
 def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
@@ -196,6 +263,10 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
     launches = []
+    reports = []
+    monkeypatch.setattr(
+        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+    )
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
     )
@@ -241,13 +312,21 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
         pump(app, lambda: not setup.busy, timeout=45)
         if fault in {"cancel", "close", "manual"}:
             assert closed == [wx.ID_CANCEL]
+            assert not reports
         else:
             assert not closed and form.IsShown() and not form.next.IsEnabled()
             assert setup.status.GetValue() and wx.Window.FindFocus() == setup.status
             assert "fixture-client-secret" not in setup.status.GetValue()
             assert "fixture-access-token" not in setup.status.GetValue()
+            assert len(reports) == 1 and reports[0][0] == form
+            assert reports[0][2] == setup.status.GetValue()
             if fault == "expiry":
                 assert setup.status.GetValue() == setup.failure_message(Issue.TIMEOUT)
+            else:
+                assert (
+                    setup_failure_text(SetupFailureReason.AUTHORIZATION_DENIED, setup._)
+                    in reports[0][2]
+                )
             click(setup.cancel)
             assert closed == [wx.ID_CANCEL]
         assert fixture_io(app, original.read_bytes) != before and remotes.setup is None
@@ -306,13 +385,18 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
     delivered, answers = [], []
     service = SimpleNamespace(auth_committing=threading.Event(), setup=None)
     owner = SimpleNamespace(
+        configuration=None,
         submit=lambda work, completed, code, **kwargs: delivered.append(
             (work, completed)
-        )
+        ),
     )
     workflow = SimpleNamespace(service=service, owner=owner, _=lambda text: text)
     setup = RemoteSetup(form, workflow)
     monkeypatch.setattr(form, "EndModal", lambda code: None)
+    reports = []
+    monkeypatch.setattr(
+        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+    )
     try:
         form.Show()
         setup.show_question(
@@ -362,7 +446,8 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         work, completed = delivered.pop()
         completed(work())
         assert "private-code" not in setup.status.GetValue()
-        assert "could not be validated" in setup.status.GetValue()
+        assert len(reports) == 1 and reports[0][0] == form
+        assert reports[0][2] == setup.failure_message(Issue.REMOTE_SETUP)
         assert wx.Window.FindFocus() == setup.status
     finally:
         setup.dispose()

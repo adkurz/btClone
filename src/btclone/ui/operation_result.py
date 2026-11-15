@@ -8,6 +8,7 @@ from btclone.domain.remotes import (
     ConnectionResult,
     ConnectionState,
     RemoteDraftCleanupFailure,
+    SetupOutcome,
 )
 
 
@@ -38,7 +39,7 @@ def result_issue(value: object) -> Issue:
         )
     if isinstance(value, Issue):
         return value
-    if isinstance(value, RemoteDraftCleanupFailure):
+    if isinstance(value, (RemoteDraftCleanupFailure, SetupOutcome)):
         return value.issue
     if isinstance(value, MountObservation):
         return value.issue

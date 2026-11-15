@@ -56,7 +56,7 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         "shared_confirmation",
         lambda caption: pytest.fail("Remote action repeated configuration consent"),
     )
-    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
+    monkeypatch.setattr("btclone.ui.remote_workflows.show_details", lambda *args: False)
     frame.Show()
     try:
         owner.configuration.render(service.reload())

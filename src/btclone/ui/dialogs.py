@@ -19,6 +19,7 @@ def show_details(
         text = wx.TextCtrl(
             dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
         )
+        text.SetName(title)
         layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         buttons = dialog.CreateButtonSizer(wx.OK)
         if action:

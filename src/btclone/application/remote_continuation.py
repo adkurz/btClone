@@ -9,6 +9,7 @@ from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import RemoteResult
 from btclone.infrastructure.provider_metadata import text
+from btclone.infrastructure.remote_setup_errors import setup_error
 
 if TYPE_CHECKING:
     from btclone.application.remotes import RemoteService
@@ -80,7 +81,7 @@ def step(
     option = raw.get("Option")
     # ConfigError can name a continuation state without supplying a question.
     if error and (not state or option is None):
-        raise OperationError(Issue.REMOTE_SETUP)
+        raise setup_error(error)
     if answer is not None and not error:
         setup.accept_answer(answer)
     if state:

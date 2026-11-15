@@ -127,6 +127,14 @@ the file. Definitions already written remain available in Remotes. Use the
 scope's configuration UUID to prevent a form from changing a different
 selected configuration. A change to the file contents has no approval step.
 
+Successful creation names the new remote in a native dialog after live
+readback. A terminal failure opens a native dialog owned by the assistant
+and keeps the reason available in its selectable status field. Translate
+recognized causes from rclone's RC response, continuation or OAuth job.
+Keep raw responses, echoed options and credentials out of the dialog and
+Activity. Reload the live file even after a failed step so any definitions
+already written stay visible.
+
 Rclone 1.76.0 offers Copy and Rename through `config edit`. Invoke those
 commands with bounded stdin/stdout and verify the selected legacy menu prompts
 before supplying a name. Rclone copies stored values and writes in its usual

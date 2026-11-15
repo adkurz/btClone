@@ -7,11 +7,19 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.remote_oauth import reauthorize, request_cancel
-from btclone.domain.configuration import ConfigView
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Question, RemoteResult
+from btclone.domain.remotes import (
+    Question,
+    RemoteResult,
+    RemoteSetupError,
+    SetupFailureReason,
+    SetupOutcome,
+)
+from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.option_input import OptionInput
+from btclone.ui.remote_text import setup_failure_text
 
 if TYPE_CHECKING:
     from btclone.ui.remote_form import RemoteForm
@@ -133,8 +141,8 @@ class RemoteSetup:
                 editor.scope,
             )
 
-        self.run(prepare, cancellable=False)
         self.started = True
+        self.run(prepare, cancellable=False)
 
     def display(self, message: str) -> None:
         self.form.step = 2
@@ -165,33 +173,46 @@ class RemoteSetup:
         )
         self.status.SetFocus()
 
-        def guarded() -> tuple[RemoteResult | Issue | None, ConfigView | None]:
+        def guarded() -> SetupOutcome:
             try:
-                return work(), None
+                return SetupOutcome(result=work())
             except Exception as exc:
                 issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
-                return issue, self.service.service.reload()
+                reason = exc.reason if isinstance(exc, RemoteSetupError) else None
+                try:
+                    view = self.service.service.reload()
+                except Exception:
+                    # A readback failure must not replace the setup failure.
+                    view = ConfigView(None, ConfigState.UNAVAILABLE)
+                return SetupOutcome(issue=issue, reason=reason, config_view=view)
 
-        def delivered(
-            outcome: tuple[RemoteResult | Issue | None, ConfigView | None],
-        ) -> None:
-            result, view = outcome
+        def delivered(outcome: SetupOutcome) -> None:
+            view = outcome.config_view
+            result = outcome.result if outcome.issue == Issue.NONE else outcome.issue
             if self.cancelled and view is None and isinstance(result, RemoteResult):
                 view = result.config_view
-            if view is not None and self.owner.configuration is not None:
-                self.owner.configuration.render(view)
-            self.completed(result)
+            try:
+                if view is not None and self.owner.configuration is not None:
+                    self.owner.configuration.render(view)
+            finally:
+                self.completed(result, outcome.reason)
 
         self.owner.submit(guarded, delivered, "configuration", failed=self.failed)
 
     def failed(self, issue: Issue) -> None:
         """A rejected submission leaves the active provider question available."""
         self.cancelled = False
-        self.completed(issue)
+        self.completed(issue, notify=False)
 
-    def completed(self, result: RemoteResult | Issue | None) -> None:
+    def completed(
+        self,
+        result: RemoteResult | Issue | None,
+        reason: SetupFailureReason | None = None,
+        *,
+        notify: bool = True,
+    ) -> None:
         self.busy = self.authorizing = False
         self.url = ""
         self.open.Hide()
@@ -207,8 +228,13 @@ class RemoteSetup:
             self.cancelled = False
         if isinstance(result, Issue):
             self.question = None
-            self.display(self.failure_message(result))
+            message = self.failure_message(result)
+            if reason is not None:
+                message = setup_failure_text(reason, self._) + "\n\n" + message
+            self.display(message)
             self.status.SetFocus()
+            if notify:
+                show_details(self.form, self._("Remote setup failed"), message)
         elif result is not None and result.question is not None:
             self.show_question(result.question)
             if (

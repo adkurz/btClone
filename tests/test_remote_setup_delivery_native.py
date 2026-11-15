@@ -26,14 +26,16 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
     app, native_setup, monkeypatch, mode, has_setup, failure
 ):
     service, remotes, form, setup, closed = native_setup(
-        mode, ConfigSourceMode.EXPLICIT_PATH, backend="local"
+        mode,
+        ConfigSourceMode.EXPLICIT_PATH,
+        backend="dropbox" if has_setup else "local",
     )
     owner = setup.owner
     path = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, path.read_bytes)
     form.name.ChangeValue("rejected-native-step")
     if has_setup:
-        form.ask_all.SetValue(True)
+        setup.browser.SetValue(False)
         click(form.next)
         pump(app, lambda: setup.question is not None and not owner.busy, timeout=45)
         before = fixture_io(app, path.read_bytes)

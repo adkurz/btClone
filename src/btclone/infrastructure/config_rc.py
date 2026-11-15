@@ -23,7 +23,7 @@ import win32pipe
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import safe_backend
+from btclone.domain.remotes import RemoteSetupError, SetupFailureReason, safe_backend
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -34,6 +34,7 @@ from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.remote_setup_errors import setup_response_error
 
 
 class ConfigController:
@@ -286,7 +287,7 @@ class ConfigController:
                 "config/unset",
                 "core/obscure",
             }:
-                raise OperationError(Issue.REMOTE_SETUP)
+                raise setup_response_error(buffer)
             raise OperationError(
                 Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC
             )
@@ -298,7 +299,7 @@ class ConfigController:
 def check_config_save_log(data: bytes) -> None:
     """Rclone's save helper reports exhausted retries on stderr, including over RC."""
     if b"ERROR : Failed to save config after " in data:
-        raise OperationError(Issue.CONFIG_ACCESS)
+        raise RemoteSetupError(SetupFailureReason.CONFIG_SAVE, Issue.CONFIG_ACCESS)
 
 
 def drain_diagnostics(rc: ConfigController, total: int) -> int:

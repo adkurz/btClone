@@ -13,6 +13,34 @@ if TYPE_CHECKING:
     from btclone.domain.configuration import ConfigView
 
 
+class SetupFailureReason(StrEnum):
+    AUTHORIZATION_DENIED = "authorization_denied"
+    TOKEN_EXCHANGE = "token_exchange"
+    AUTHENTICATION = "authentication"
+    PERMISSION = "permission"
+    TLS = "tls"
+    SSH_HOST_KEY = "ssh_host_key"
+    DNS = "dns"
+    CONNECTION = "connection"
+    TIMEOUT = "timeout"
+    PORT_IN_USE = "port_in_use"
+    PATH = "path"
+    INVALID_OPTION = "invalid_option"
+    RATE_LIMIT = "rate_limit"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+    CONFIG_SAVE = "config_save"
+
+
+class RemoteSetupError(OperationError):
+    """Carry a known cause only. Provider response text stays on the worker."""
+
+    def __init__(
+        self, reason: SetupFailureReason | None, issue: Issue = Issue.REMOTE_SETUP
+    ) -> None:
+        super().__init__(issue)
+        self.reason = reason
+
+
 def safe_backend(value: str) -> str:
     """Retain bounded public rclone identifiers, including names with spaces.
 
@@ -217,6 +245,16 @@ class ConnectionResult:
 class RemoteResult:
     remotes: tuple[Remote, ...] = ()
     question: Question | None = None
+    config_view: ConfigView | None = None
+
+
+@dataclass(frozen=True)
+class SetupOutcome:
+    """Remote setup result and safe presentation data from the worker."""
+
+    result: RemoteResult | None = None
+    issue: Issue = Issue.NONE
+    reason: SetupFailureReason | None = None
     config_view: ConfigView | None = None
 
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-15 20:37+0100\n"
+"POT-Creation-Date: 2026-11-15 21:36+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -4362,7 +4362,7 @@ msgstr "Hilfe zur Verbindungseinrichtung"
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_form.py:119 ui/remote_form.py:249 ui/remote_setup.py:241
+#: ui/remote_form.py:119 ui/remote_form.py:249 ui/remote_setup.py:267
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -4444,11 +4444,11 @@ msgstr ""
 "Speichern wird eine Sicherung erstellt; Dateien in der Cloud bleiben "
 "unverändert."
 
-#: ui/remote_setup.py:47 ui/remote_setup.py:146
+#: ui/remote_setup.py:55 ui/remote_setup.py:154
 msgid "Setup status"
 msgstr "Einrichtungsstatus"
 
-#: ui/remote_setup.py:54
+#: ui/remote_setup.py:62
 msgid ""
 "Setup expires ten minutes after the first request. Rclone can save "
 "changes before setup finishes. Cancelling stops setup and keeps changes "
@@ -4458,19 +4458,19 @@ msgstr ""
 " Änderungen bereits während der Einrichtung speichern. Beim Abbrechen "
 "bleiben bereits geschriebene Änderungen erhalten."
 
-#: ui/remote_setup.py:63
+#: ui/remote_setup.py:71
 msgid "Use a token from another computer"
 msgstr "Token von einem anderen Computer verwenden"
 
-#: ui/remote_setup.py:67
+#: ui/remote_setup.py:75
 msgid "&Open authorization in browser"
 msgstr "Autorisierung im Browser &öffnen"
 
-#: ui/remote_setup.py:84
+#: ui/remote_setup.py:92
 msgid "Start browser sign-in automatically when available"
 msgstr "Browser-Anmeldung automatisch starten, wenn verfügbar"
 
-#: ui/remote_setup.py:91
+#: ui/remote_setup.py:99
 msgid ""
 "Next starts setup in the selected configuration. Rclone may write to the "
 "file while asking questions or signing in."
@@ -4479,15 +4479,19 @@ msgstr ""
 "kann bei Anbieterfragen oder während der Anmeldung in die Datei "
 "schreiben."
 
-#: ui/remote_setup.py:141
+#: ui/remote_setup.py:149
 msgid "Complete remote setup"
 msgstr "Verbindungseinrichtung abschließen"
 
-#: ui/remote_setup.py:163
+#: ui/remote_setup.py:171
 msgid "Waiting for rclone. Changes may already be present in the configuration."
 msgstr "Warten auf rclone. In der Konfiguration können bereits Änderungen stehen."
 
-#: ui/remote_setup.py:227
+#: ui/remote_setup.py:237
+msgid "Remote setup failed"
+msgstr "Verbindungseinrichtung fehlgeschlagen"
+
+#: ui/remote_setup.py:253
 msgid ""
 "Remote setup timed out. Review the current remote definition before "
 "trying again."
@@ -4495,7 +4499,7 @@ msgstr ""
 "Zeitüberschreitung bei der Remote-Einrichtung. Prüfen Sie vor einem neuen"
 " Versuch die aktuelle Definition."
 
-#: ui/remote_setup.py:249
+#: ui/remote_setup.py:275
 msgid ""
 "Open the provider's sign-in in your browser? Rclone saves authorization "
 "to the selected configuration as part of setup."
@@ -4503,7 +4507,7 @@ msgstr ""
 "Anmeldung beim Anbieter im Browser öffnen? Rclone speichert die "
 "Autorisierung während der Einrichtung in der ausgewählten Konfiguration."
 
-#: ui/remote_setup.py:253
+#: ui/remote_setup.py:279
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -4511,11 +4515,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:257
+#: ui/remote_setup.py:283
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:267
+#: ui/remote_setup.py:293
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -4523,7 +4527,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:278
+#: ui/remote_setup.py:304
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -4534,7 +4538,7 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:317
+#: ui/remote_setup.py:343
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4545,7 +4549,7 @@ msgstr ""
 " zurück. Die Seiten des Anbieters können Einschränkungen bei der "
 "Barrierefreiheit haben."
 
-#: ui/remote_setup.py:336
+#: ui/remote_setup.py:362
 msgid ""
 "Cancellation requested. Waiting for rclone to stop and reloading the "
 "configuration."
@@ -4553,7 +4557,7 @@ msgstr ""
 "Abbruch angefordert. Die Konfiguration wird neu geladen, sobald rclone "
 "beendet ist."
 
-#: ui/remote_setup.py:357
+#: ui/remote_setup.py:383
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -4664,7 +4668,71 @@ msgstr ""
 " Prüfen Sie die Backend-Einstellungen; die Diagnose enthält keine "
 "Zugangsdaten."
 
-#: ui/remote_text.py:69
+#: ui/remote_text.py:71
+msgid "The provider denied authorization."
+msgstr "Der Anbieter hat die Autorisierung abgelehnt."
+
+#: ui/remote_text.py:73
+msgid "The provider's token exchange failed."
+msgstr "Der Token-Austausch mit dem Anbieter ist fehlgeschlagen."
+
+#: ui/remote_text.py:74
+msgid "The server rejected the credentials."
+msgstr "Der Server hat die Zugangsdaten abgelehnt."
+
+#: ui/remote_text.py:75
+msgid "Access was denied."
+msgstr "Der Zugriff wurde verweigert."
+
+#: ui/remote_text.py:76
+msgid "The TLS connection or certificate check failed."
+msgstr "Die TLS-Verbindung oder die Zertifikatsprüfung ist fehlgeschlagen."
+
+#: ui/remote_text.py:77
+msgid "The SSH host key check failed."
+msgstr "Die Prüfung des SSH-Hostschlüssels ist fehlgeschlagen."
+
+#: ui/remote_text.py:78
+msgid "The server name could not be resolved."
+msgstr "Der Servername konnte nicht aufgelöst werden."
+
+#: ui/remote_text.py:80
+msgid "Rclone could not establish or maintain the connection."
+msgstr "Rclone konnte die Verbindung nicht herstellen oder aufrechterhalten."
+
+#: ui/remote_text.py:82
+msgid "Rclone's request timed out."
+msgstr "Die Anfrage von rclone hat zu lange gedauert."
+
+#: ui/remote_text.py:84
+msgid "The local authorization port is already in use."
+msgstr "Der lokale Port für die Autorisierung ist bereits belegt."
+
+#: ui/remote_text.py:87
+msgid "A required file, directory or server resource was not found."
+msgstr ""
+"Eine benötigte Datei, ein Verzeichnis oder eine Serverressource wurde "
+"nicht gefunden."
+
+#: ui/remote_text.py:90
+msgid "Rclone rejected a backend or configuration option."
+msgstr "Rclone hat einen Backend-Typ oder eine Konfigurationsoption abgelehnt."
+
+#: ui/remote_text.py:93
+msgid "The server rejected the request because its rate limit was reached."
+msgstr ""
+"Der Server hat die Anfrage abgelehnt, weil zu viele Anfragen gestellt "
+"wurden."
+
+#: ui/remote_text.py:96
+msgid "The server is currently unavailable."
+msgstr "Der Server ist derzeit nicht verfügbar."
+
+#: ui/remote_text.py:99
+msgid "Rclone could not save the selected configuration file."
+msgstr "Rclone konnte die ausgewählte Konfigurationsdatei nicht speichern."
+
+#: ui/remote_text.py:106
 msgid ""
 "WebDAV requires HTTPS except for local test servers. SFTP host key "
 "verification follows the rclone settings; a known hosts file or pinned "
@@ -4772,23 +4840,34 @@ msgstr ""
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:185
+#: ui/remote_workflows.py:154
+msgid "Remote added"
+msgstr "Verbindung hinzugefügt"
+
+#: ui/remote_workflows.py:156
+#, python-format
+msgid "Rclone added the remote %(name)s to the selected configuration."
+msgstr ""
+"Rclone hat die Verbindung %(name)s zur ausgewählten Konfiguration "
+"hinzugefügt."
+
+#: ui/remote_workflows.py:195
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:186
+#: ui/remote_workflows.py:196
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:188
+#: ui/remote_workflows.py:198
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:199
+#: ui/remote_workflows.py:209
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:201
+#: ui/remote_workflows.py:211
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Remotes that "
@@ -4797,7 +4876,7 @@ msgstr ""
 "Die Definition %(name)s aus dieser Konfiguration entfernen? Remotes, die "
 "diesen Namen verwenden, können danach ausfallen."
 
-#: ui/remote_workflows.py:227
+#: ui/remote_workflows.py:237
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -4814,16 +4893,16 @@ msgstr ""
 "Dateistand: %(revision)s\n"
 "Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
 
-#: ui/remote_workflows.py:236
+#: ui/remote_workflows.py:246
 msgid "Redacted"
 msgstr "Ausgeblendet"
 
-#: ui/remote_workflows.py:246
+#: ui/remote_workflows.py:256
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:255
+#: ui/remote_workflows.py:265
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
