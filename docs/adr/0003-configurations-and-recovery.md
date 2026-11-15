@@ -7,9 +7,15 @@ rclone with the protection mode observed on disk. If the file at the approved
 source was decrypted externally, btClone uses it in plaintext mode without
 separate confirmation. An encrypted file requires a usable unlock credential.
 The observed revision is metadata. The explicit Rewrite operation calls
-`rclone config touch` on that file. The transaction rules below apply to
-intentional create, import, export, restore and protection changes. Legacy
-work files remain visible in Configuration > Work files.
+`rclone config touch` on that file. On Windows, rclone creates a replacement
+file in the configuration's directory. During remote edits, token refreshes
+and Rewrite, the replacement can inherit that directory's permissions, which
+can grant broader access to an external configuration.
+[rclone configuration file handling](https://rclone.org/docs/#config-string)
+
+The transaction rules below apply to intentional create, import, export,
+restore and protection changes. Legacy work files remain visible in
+Configuration > Work files.
 
 Date: 2026-10-13.
 
@@ -40,7 +46,8 @@ migrate or decrypt.
 connections. Transactions serialize through the existing worker plus a native
 current-user config-UUID mutex. Metadata commits compare the previous typed
 binding inside `BEGIN IMMEDIATE`. New private files receive current-user/SYSTEM
-DACLs at exclusive creation; existing external ACLs are inspected, never rewritten.
+DACLs at exclusive creation. Opening an existing external file leaves its ACL
+as configured.
 Sensitive private roots require local ACL-capable storage without reparse ancestors. External leaf links
 are resolved for inspection but the original path remains the rclone argument.
 Hardlinks, devices/ADS/aliases, unreadable and oversized files fail closed.

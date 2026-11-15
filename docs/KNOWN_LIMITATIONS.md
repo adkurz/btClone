@@ -60,11 +60,18 @@ artifact-specific evidence.
   additional reparse points inside sensitive paths remain unsupported. Windows
   can independently reject junction traversal (error 448); affected positive
   junction tests skip when traversal is denied.
-  Existing permissions are never silently changed. Preserve bytes and backups
-  before explicit recovery.
+  btClone leaves existing storage-directory permissions as configured. Preserve
+  bytes and backups before explicit recovery.
+- When rclone saves an external configuration on Windows, it replaces the file
+  with one created in the same directory. The replacement can inherit broader
+  access permissions from that directory than the original file had. This can
+  expose credentials in an unencrypted configuration. The same save mechanism
+  applies to remote edits, token refreshes and **Rewrite configuration file...**.
+  [rclone configuration file handling](https://rclone.org/docs/#config-string)
 - Independent clients do not honor application locks. Stop other config writers
-  during mutation. Existing-file writes preserve permissions/link semantics but
-  are not crash-atomic; backups and durable intent support explicit recovery.
+  during mutation. Explicit in-place replacements by btClone preserve existing
+  ACLs and symbolic links. An interruption can leave a partial write, so
+  backups and durable intent support recovery.
   Shared fresh UI readback is revision-bound, not a persistent cache or an
   exclusion of external edits.
 - Private import defers `RCLONE_CONFIG_DIR` references when relocation would

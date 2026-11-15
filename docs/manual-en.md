@@ -65,6 +65,11 @@ share the file see the changes when they read it again. btClone reads the file
 at startup and uses its current contents for new rclone operations. Choose
 **Remote > Reload remotes** to refresh the list after changes outside btClone.
 
+On Windows, rclone can replace an external configuration file when saving it.
+The replacement can inherit broader access permissions from its folder than
+the original file had. Check who has access to the folder, especially when
+using an unencrypted configuration.
+
 To switch configurations, stop active mounts and transfers, then choose
 **Tools > Configuration > Change file**. Saved mount and transfer profiles stay
 associated with their original configuration. If a profile becomes unavailable

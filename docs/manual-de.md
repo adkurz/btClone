@@ -74,6 +74,11 @@ rclone-Vorgänge ihre aktuellen Inhalte. Mit **Verbindung > Verbindungen neu
 laden** aktualisieren Sie die angezeigte Liste nach Änderungen außerhalb von
 btClone.
 
+Unter Windows kann rclone beim Speichern eine externe Konfigurationsdatei
+durch eine neue Datei ersetzen. Die neue Datei kann vom Ordner weitergehende
+Zugriffsrechte erben, als die ursprüngliche Datei hatte. Prüfen Sie daher die
+Zugriffsrechte des Ordners, besonders bei einer unverschlüsselten Konfiguration.
+
 Um zu einer anderen Konfiguration zu wechseln, stoppen Sie laufende
 Einbindungen und Übertragungen. Wählen Sie dann
 **Extras > Konfiguration > Datei wechseln**. Gespeicherte Einbindungs- und
