@@ -1,6 +1,7 @@
 """Resolve transfer arguments and protect local btClone storage."""
 
 import json
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,8 +9,8 @@ from pathlib import Path
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_graph import RemoteGraph
-from btclone.domain.remotes import Provider, Remote, remote_name
+from btclone.domain.remote_graph import SINGLE_TARGET
+from btclone.domain.remotes import Remote, remote_name
 from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.transfer_local import (
@@ -17,6 +18,46 @@ from btclone.infrastructure.transfer_local import (
     require_local_options,
     validate_trees,
 )
+
+_REMOTE_START = re.compile(r"^(:?[^,:/\\]+)([:,])")
+_REMOTE_OPTION = re.compile(
+    r""",([A-Za-z0-9_.]+)(?:=("(?:[^"]|"")*+"|'(?:[^']|'')*+'|[^'",:][^,:]*+|))?(?=[:,])"""
+)
+
+
+def _wrapper_target(value: str) -> tuple[str, dict[str, str], str]:
+    """Read an rclone wrapper target with optional connection-string options."""
+    prefix = _REMOTE_START.match(value) if ":" in value else None
+    if prefix is None:
+        return "", {}, value
+    name, separator = prefix.groups()
+    if separator == ":" and len(name) == 1 and name.isascii() and name.isalpha():
+        return "", {}, value
+    options: dict[str, str] = {}
+    end = prefix.end() - 1
+    # rclone allows flag options and quoted values with doubled quotes. A
+    # colon inside a quoted value is data, including in nested targets.
+    while value[end] == ",":
+        option = _REMOTE_OPTION.match(value, end)
+        if option is None:
+            raise OperationError(Issue.TRANSFER_INPUT)
+        key, setting = option.groups()
+        if setting is None:
+            setting = "true"
+        elif setting.startswith(("'", '"')):
+            quote = setting[0]
+            setting = setting[1:-1].replace(quote * 2, quote)
+        options[key] = setting
+        end = option.end()
+    return name, options, value[end + 1 :]
+
+
+def _join_wrapper_path(root: str, child: str) -> str:
+    # rclone joins child paths beneath the configured root, including when
+    # a child has a leading slash. Path.__truediv__ can discard the root.
+    if not root or not child:
+        return root or child
+    return root.rstrip("/\\") + "/" + child.lstrip("/\\")
 
 
 @dataclass(frozen=True)
@@ -59,7 +100,6 @@ class _EndpointResolver:
     binding: ConfigBinding
     definitions: dict[str, dict[str, str]]
     rows: tuple[Remote, ...]
-    providers: tuple[Provider, ...]
     protected: tuple[str, ...]
     local_roots: list[str] = field(default_factory=list[str])
     data_roots: list[str] = field(default_factory=list[str])
@@ -78,52 +118,55 @@ class _EndpointResolver:
             raise OperationError(Issue.REMOTE_STALE)
         self.remotes.selected(remote, self.binding)
         name = remote_name(remote.name)
-        argument = name + ":" + endpoint.path
-        try:
-            graph = RemoteGraph.build(self.definitions, self.providers, root=name)
-            lineage = graph.lineage(name)
-        except OperationError as exc:
-            if exc.issue != Issue.REMOTE_DEPENDENCY:
-                raise
-            # Rclone resolves provider-specific wrapper and inline expressions.
-            return argument
-        suffix = endpoint.path
-        for node in lineage:
-            fields = self.definitions[node]
-            if fields["type"] in {"crypt", "chunker"}:
+        self.wrapped_storage(name, endpoint.path)
+        return name + ":" + endpoint.path
+
+    def wrapped_storage(self, name: str, suffix: str) -> None:
+        fields = self.definitions[name]
+        seen: set[str] = set()
+        while fields.get("type") in SINGLE_TARGET:
+            target = fields.get("remote", "")
+            if not target or target in seen:
+                return  # rclone reports invalid or cyclic wrapper configurations.
+            seen.add(target)
+            if fields["type"] != "alias":
                 # An encoded suffix need not correspond to a local path.
                 suffix = ""
-            if fields["type"] in {"crypt", "chunker", "alias"}:
-                target = fields["remote"]
-                if graph.edges[node] is None:
-                    self.local(str(local_root(target, allow_drive_root=True) / suffix))
-                    return argument
-                suffix = "/".join(
-                    part
-                    for part in (target.split(":", 1)[1].rstrip("/"), suffix)
-                    if part
-                )
-        terminal = self.definitions[lineage[-1]]
-        if terminal["type"] == "local":
-            require_local_options(terminal)
-            path = Path(suffix)
-            if not path.is_absolute():
-                path = Path(self.binding.cwd) / path
-            self.local(str(path))
-        elif terminal["type"] == "webdav":
+            remote, options, path = _wrapper_target(target)
+            if not remote:
+                # Validate the backing root before joining any child path.
+                root = Path(path)
+                if not root.anchor:
+                    root = Path(self.binding.cwd) / root
+                root = local_root(str(root), allow_drive_root=True)
+                self.local(_join_wrapper_path(str(root), suffix))
+                return
+            if remote.startswith(":"):
+                fields = {**options, "type": remote[1:]}
+            else:
+                # Named connection strings can override even the backend type.
+                fields = {**self.definitions.get(remote, {}), **options}
+            prefix = path if fields.get("type") == "local" else path.rstrip("/")
+            suffix = _join_wrapper_path(prefix, suffix)
+        if fields.get("type") == "local":
+            require_local_options(fields)
+            local = Path(suffix)
+            if not local.drive:
+                local = Path(self.binding.cwd) / local
+            self.local(str(local))
+        elif fields.get("type") == "webdav":
             # Keep access to work directories created by earlier versions.
             self.data_roots.append(
                 json.dumps(
                     (
                         name,
-                        terminal.get("url", ""),
+                        fields.get("url", ""),
                         suffix,
-                        terminal.get("unix_socket", ""),
+                        fields.get("unix_socket", ""),
                     ),
                     ensure_ascii=False,
                 )
             )
-        return argument
 
 
 def prepare(
@@ -135,15 +178,6 @@ def prepare(
     binding, definitions, rows = remotes.snapshot()
     if profile.config_id != binding.config_id:
         raise OperationError(Issue.REMOTE_STALE)
-    endpoints = (
-        profile.source,
-        profile.destination,
-        profile.backup,
-        profile.source_backup,
-    )
-    providers = (
-        remotes.registry(binding) if any(e and e.remote_id for e in endpoints) else ()
-    )
     protected = (
         binding.path,
         # External bindings retain their approved link path. Local endpoints
@@ -152,9 +186,7 @@ def prepare(
         str(remotes.repository.directory),
         str(remotes.service.private_directory),
     )
-    resolver = _EndpointResolver(
-        remotes, binding, definitions, rows, providers, protected
-    )
+    resolver = _EndpointResolver(remotes, binding, definitions, rows, protected)
 
     source, destination = (
         resolver.endpoint(profile.source),

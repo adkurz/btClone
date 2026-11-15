@@ -203,3 +203,60 @@ def test_local_link_options_are_checked_through_wrappers_even_without_links(
     prepared = prepare(remotes, profile)
     assert prepared.source == "wrapped:"
     assert prepared.local_roots == (str(root / "src"),)
+
+
+@pytest.mark.parametrize("role", ["source", "destination", "backup", "source_backup"])
+@pytest.mark.parametrize(
+    "connection",
+    [
+        ":local:{absolute}",
+        ":local,nounc='true':{relative}",
+        "first,nounc:{absolute}",
+        "second,type=local:{absolute}",
+        "unconfigured,type=local:{absolute}",
+        ":alias,remote=':local,nounc=''true'':{absolute}':",
+    ],
+)
+def test_local_connection_strings_keep_the_storage_checks(safety, role, connection):
+    remotes, profile, definitions, rows, root = safety
+    profile = replace(profile, kind=TransferKind.BISYNC)
+    profile = replace(profile, **{role: Endpoint("", rows[2].remote_id)})
+    definitions["first"] = {"type": "local"}
+    # Keep the other endpoints on their ordinary remote paths.
+    if role != "source":
+        profile = replace(profile, source=Endpoint(str(root / "src")))
+
+    for folder in (root / "private", root / "ordinary"):
+        folder.mkdir()
+        definitions["wrapped"] = {
+            "type": "alias",
+            "remote": connection.format(
+                absolute=folder.as_posix(), relative=folder.name
+            ),
+        }
+        if folder.name == "private":
+            with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+                prepare(remotes, profile)
+        else:
+            assert str(folder) in prepare(remotes, profile).local_roots
+
+
+@pytest.mark.parametrize("option", ["links", "copy_links"])
+def test_inline_local_link_options_cannot_bypass_the_tree_checks(safety, option):
+    remotes, profile, definitions, rows, _ = safety
+    profile = replace(profile, source=Endpoint("", rows[2].remote_id))
+    definitions["wrapped"] = {"type": "alias", "remote": f":local,{option}:src"}
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)
+    definitions["wrapped"]["remote"] = f':local,{option}="false":src'
+    assert prepare(remotes, profile).source == "wrapped:"
+
+
+def test_wrapper_child_with_leading_slash_stays_below_local_root(safety):
+    remotes, profile, definitions, rows, root = safety
+    (root / "private").mkdir()
+    definitions["first"] = {"type": "alias", "remote": f":local:{root.as_posix()}"}
+    definitions["wrapped"] = {"type": "alias", "remote": "first:/private"}
+    profile = replace(profile, source=Endpoint("", rows[2].remote_id))
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)

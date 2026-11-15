@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from test_crypt_remotes_integration import ready
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 from test_transfers_integration import run, wait
 
 from btclone.application.transfers import TransferService
@@ -13,6 +13,54 @@ from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure import transfer_process
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_inline_local_alias_blocks_an_already_saved_transfer(
+    configs, monkeypatch, source, mode
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    data, output = root / "data", root / "output"
+    data.mkdir()
+    payload = data / "sample.txt"
+    payload.write_bytes(b"ordinary inline-local payload")
+    remotes.begin("inline-local", "alias", {"remote": f":local:{data.as_posix()}"})
+    remotes.begin("nested-alias", "alias", {"remote": "inline-local:"})
+    row = selected(remotes, "nested-alias")
+    service = TransferService(config)
+    profile = TransferProfile.new(
+        row.config_id,
+        "Inline local path",
+        Endpoint("", row.remote_id),
+        Endpoint(str(output)),
+    )
+    live = Path(config.verified_active().path)
+
+    service.save(profile)
+    service.start(profile.profile_id)
+    assert wait(service).state == TransferState.SUCCEEDED
+    assert (output / payload.name).read_bytes() == payload.read_bytes()
+
+    contents = external_remote_change(
+        remotes,
+        "update",
+        "inline-local",
+        {"remote": f":local,nounc='true':{live.parent.as_posix()}"},
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        service.save(profile)
+    launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
+    monkeypatch.setattr(transfer_process.TransferProcess, "start", launch)
+    for action in (service.preview, service.start):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            action(profile.profile_id)
+        failure = service.history()[0]
+        assert failure.state == TransferState.FAILED and failure.exit_code is None
+    launch.assert_not_called()
+    assert live.read_bytes() == contents
+    assert list(output.iterdir()) == [output / payload.name]
 
 
 @pytest.mark.integration

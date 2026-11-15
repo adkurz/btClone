@@ -22,6 +22,8 @@ btClone also blocks hardlinks to its own configuration files, backups and work
 files. Hardlinks between ordinary transfer files are supported.
 Local backends reached through a named remote or wrapper must have `copy_links`
 and `links` disabled. Correct the directory or settings before launching the job.
+The same checks apply to local paths reached through `:local:` connection
+strings in aliases, Crypt and Chunker, including connection-string options.
 Inspection is read-only and limited to 250,000 entries, 4,096 pending directories,
 256 directory levels and a 30-second budget checked between metadata operations.
 If a tree cannot be checked within those bounds, choose smaller directory trees
