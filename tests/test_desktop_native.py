@@ -75,7 +75,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             for key in (
                 "installations",
                 "configuration",
-                "refresh",
                 "preferences",
             )
         ]

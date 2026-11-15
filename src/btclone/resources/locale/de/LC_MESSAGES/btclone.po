@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-15 21:36+0100\n"
+"POT-Creation-Date: 2026-11-15 22:27+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:227 ui/controller.py:842 ui/transfer_form.py:385
+#: main.py:227 ui/controller.py:822 ui/transfer_form.py:385
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:232 ui/config_location.py:90 ui/controller.py:845
+#: main.py:232 ui/config_location.py:90 ui/controller.py:825
 #: ui/mount_form.py:407 ui/mount_form.py:423 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
@@ -377,11 +377,11 @@ msgstr ""
 "bestätigen Sie, dass Sie deren Wiederherstellungspasswort aufbewahrt "
 "haben."
 
-#: ui/config_controller.py:134 ui/config_controller.py:221
+#: ui/config_controller.py:135 ui/config_controller.py:222
 msgid "Approved location inputs (unset variables are absent):"
 msgstr "Bestätigte Standortvariablen (nicht gesetzte Variablen fehlen):"
 
-#: ui/config_controller.py:142 ui/config_controller.py:268
+#: ui/config_controller.py:143 ui/config_controller.py:269
 msgid ""
 "The selected rclone has no verified protection-change commands. Only "
 "unchanged protection is available; select a compatible executable for "
@@ -391,11 +391,11 @@ msgstr ""
 " Nur unveränderter Schutz ist verfügbar; wählen Sie für eine Umwandlung "
 "eine kompatible Programmdatei."
 
-#: ui/config_controller.py:177 ui/config_controller.py:313
+#: ui/config_controller.py:178 ui/config_controller.py:314
 msgid "Create configuration"
 msgstr "Konfiguration erstellen"
 
-#: ui/config_controller.py:179
+#: ui/config_controller.py:180
 #, python-format
 msgid ""
 "No file exists at %(path)s. Create a new configuration there? A "
@@ -405,15 +405,15 @@ msgstr ""
 "erstellen? Eine zuvor verwendete, nun fehlende Datei muss stattdessen "
 "wiederhergestellt werden."
 
-#: ui/config_controller.py:193
+#: ui/config_controller.py:194
 msgid "Configuration files (*.conf)|*.conf|All files (*.*)|*.*"
 msgstr "Konfigurationsdateien (*.conf)|*.conf|Alle Dateien (*.*)|*.*"
 
-#: ui/config_controller.py:202
+#: ui/config_controller.py:203
 msgid "Choose existing configuration"
 msgstr "Vorhandene Konfiguration auswählen"
 
-#: ui/config_controller.py:212
+#: ui/config_controller.py:213
 #, python-format
 msgid ""
 "Use %(source)s at %(path)s in place? Opening preserves its bytes and "
@@ -427,7 +427,7 @@ msgstr ""
 "verwenden %(cwd)s. Beim Quellenwechsel bleiben frühere Identitäten, "
 "Sicherungen und Passwörter erhalten."
 
-#: ui/config_controller.py:227
+#: ui/config_controller.py:228
 msgid ""
 "This unencrypted file can expose backend passwords, tokens and crypt "
 "keys. Accept this protection mode explicitly; no unlock credential will "
@@ -437,7 +437,7 @@ msgstr ""
 "Schlüssel offenlegen. Bestätigen Sie diesen Schutzmodus ausdrücklich; es "
 "wird kein Entsperrkennwort gespeichert."
 
-#: ui/config_controller.py:231
+#: ui/config_controller.py:232
 msgid ""
 "Its existing password is preserved. Register it in Windows Credential "
 "Manager only with your consent; keep a recovery password separately."
@@ -446,15 +446,15 @@ msgstr ""
 " in der Windows-Anmeldeinformationsverwaltung registriert; bewahren Sie "
 "ein Wiederherstellungspasswort separat auf."
 
-#: ui/config_controller.py:233
+#: ui/config_controller.py:234
 msgid "Use this configuration"
 msgstr "Diese Konfiguration verwenden"
 
-#: ui/config_controller.py:266 ui/config_controller.py:276
+#: ui/config_controller.py:267 ui/config_controller.py:277
 msgid "Configuration protection"
 msgstr "Konfigurationsschutz"
 
-#: ui/config_controller.py:274
+#: ui/config_controller.py:275
 msgid ""
 "Choose the destination protection. Existing imports and exports keep "
 "their mode by default."
@@ -462,37 +462,37 @@ msgstr ""
 "Wählen Sie den Schutzmodus des Ziels. Import und Export behalten "
 "standardmäßig den vorhandenen Modus."
 
-#: ui/config_controller.py:278
+#: ui/config_controller.py:279
 msgid "Encrypted (recommended)"
 msgstr "Verschlüsselt (empfohlen)"
 
-#: ui/config_controller.py:280 ui/config_dialog.py:28
+#: ui/config_controller.py:281 ui/config_dialog.py:28
 msgid "Unencrypted"
 msgstr "Unverschlüsselt"
 
-#: ui/config_controller.py:311
+#: ui/config_controller.py:312
 msgid "Choose where to create a new file. Existing files are never overwritten."
 msgstr ""
 "Wählen Sie den Speicherort für eine neue Datei. Vorhandene Dateien werden"
 " nicht überschrieben."
 
-#: ui/config_controller.py:314 ui/config_dialog.py:22
+#: ui/config_controller.py:315 ui/config_dialog.py:22
 msgid "Private configuration"
 msgstr "Private Konfiguration"
 
-#: ui/config_controller.py:314 ui/config_dialog.py:21
+#: ui/config_controller.py:315 ui/config_dialog.py:21
 msgid "Selected file"
 msgstr "Ausgewählte Datei"
 
-#: ui/config_controller.py:322
+#: ui/config_controller.py:323
 msgid "Create configuration file"
 msgstr "Konfigurationsdatei erstellen"
 
-#: ui/config_controller.py:352
+#: ui/config_controller.py:353
 msgid "Unencrypted sensitive file"
 msgstr "Unverschlüsselte vertrauliche Datei"
 
-#: ui/config_controller.py:354
+#: ui/config_controller.py:355
 msgid ""
 "The destination will contain backend secrets without configuration "
 "encryption. Restrictive permissions limit access but do not encrypt it. "
@@ -503,11 +503,11 @@ msgstr ""
 "Datei jedoch nicht. Frühere Klartextkopien und Sicherungen bleiben "
 "vertraulich. Fortfahren?"
 
-#: ui/config_controller.py:359 ui/config_controller.py:374
+#: ui/config_controller.py:360 ui/config_controller.py:375
 msgid "Import a private copy"
 msgstr "Private Kopie importieren"
 
-#: ui/config_controller.py:376
+#: ui/config_controller.py:377
 #, python-format
 msgid ""
 "Copy %(path)s into an independent private configuration? The original "
@@ -517,19 +517,19 @@ msgstr ""
 "bleibt unverändert; relative Verweise behalten das Arbeitsverzeichnis der"
 " Quelle."
 
-#: ui/config_controller.py:425
+#: ui/config_controller.py:426
 #, python-format
 msgid "Replace the entire contents of %(path)s with the selected configuration?"
 msgstr ""
 "Den gesamten Inhalt von %(path)s durch die ausgewählte Konfiguration "
 "ersetzen?"
 
-#: ui/config_controller.py:428
+#: ui/config_controller.py:429
 #, python-format
 msgid "Change %(path)s?"
 msgstr "%(path)s ändern?"
 
-#: ui/config_controller.py:433
+#: ui/config_controller.py:434
 msgid ""
 "Stop all independent editors and rclone token writers until completion. "
 "The manager will preserve the current file if available and reject "
@@ -543,7 +543,7 @@ msgstr ""
 "Bewahren Sie die benötigten Wiederherstellungspasswörter auf. Bestätigen "
 "Sie, dass währenddessen kein anderes Programm die Datei ändert."
 
-#: ui/config_controller.py:437
+#: ui/config_controller.py:438
 msgid ""
 "Enabling encryption does not encrypt earlier plaintext copies or backups."
 " Deletion cannot guarantee secure erasure."
@@ -636,7 +636,7 @@ msgstr ""
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:99 ui/config_dialog.py:195 ui/remote_controller.py:120
+#: ui/config_dialog.py:99 ui/config_dialog.py:195 ui/remote_controller.py:129
 msgid "No active configuration"
 msgstr "Keine aktive Konfiguration"
 
@@ -1113,7 +1113,7 @@ msgstr "%(path)s bereinigt"
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:264 ui/controller.py:844 ui/mount_form.py:405
+#: ui/config_work.py:264 ui/controller.py:824 ui/mount_form.py:405
 #: ui/mount_form.py:421 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1181,24 +1181,24 @@ msgstr "Von einer abgeschlossenen Transaktion referenziert"
 msgid "No completed transaction reference"
 msgstr "Kein Verweis aus einer abgeschlossenen Transaktion"
 
-#: ui/controller.py:235 ui/desktop.py:213
+#: ui/controller.py:237 ui/desktop.py:213
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:465 ui/controller.py:495 ui/frame.py:167
+#: ui/controller.py:467 ui/controller.py:497 ui/frame.py:164
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:544
+#: ui/controller.py:524
 msgid "Searching for rclone installations..."
 msgstr "Suche nach rclone-Installationen..."
 
-#: ui/controller.py:570
+#: ui/controller.py:550
 msgid "Could not check for rclone installations."
 msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
 
-#: ui/controller.py:590
+#: ui/controller.py:570
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
@@ -1207,11 +1207,11 @@ msgstr ""
 " aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
 "erneut."
 
-#: ui/controller.py:600
+#: ui/controller.py:580
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:633 ui/dependency_text.py:30 ui/dependency_text.py:38
+#: ui/controller.py:613 ui/dependency_text.py:30 ui/dependency_text.py:38
 #: ui/dependency_text.py:46 ui/mount_controller.py:494 ui/mounts_panel.py:67
 #: ui/mounts_panel.py:103 ui/mounts_panel.py:111 ui/mounts_panel.py:146
 #: ui/mounts_panel.py:181 ui/preview_text.py:48 ui/transfer_preview.py:34
@@ -1221,17 +1221,17 @@ msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: ui/controller.py:635
+#: ui/controller.py:615
 #, python-format
 msgid "%(version)s (saved)"
 msgstr "%(version)s (gespeichert)"
 
-#: ui/controller.py:650
+#: ui/controller.py:630
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr "Gespeicherte Auswahl: %(summary)s"
 
-#: ui/controller.py:662
+#: ui/controller.py:642
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1239,35 +1239,35 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:671
+#: ui/controller.py:651
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:711
+#: ui/controller.py:691
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:734
+#: ui/controller.py:714
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:735
+#: ui/controller.py:715
 msgid "Use selection"
 msgstr "Auswahl verwenden"
 
-#: ui/controller.py:749
+#: ui/controller.py:729
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:750
+#: ui/controller.py:730
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:865
+#: ui/controller.py:845
 msgid "Help"
 msgstr "Hilfe"
 
-#: ui/controller.py:867
+#: ui/controller.py:847
 msgid ""
 "Open Tools > Installations to review the saved rclone selection. Use a "
 "detected installation, choose an existing rclone.exe, or search again. "
@@ -1284,27 +1284,25 @@ msgstr ""
 "Die Oberflächensprache speichern Sie in den Einstellungen. Unter "
 "Aktivität finden Sie die letzten Ergebnisse und Fehler."
 
-#: ui/controller.py:870
+#: ui/controller.py:850
 msgid ""
-"F5 / Ctrl+R: check again\n"
 "Ctrl+L: Activity\n"
 "Ctrl+,: Preferences\n"
 "Shift+F10 / Menu key: row actions\n"
 "Enter: review details\n"
 "Alt+F4: close"
 msgstr ""
-"F5 / Strg+R: erneut prüfen\n"
 "Strg+L: Aktivitäten\n"
 "Strg+,: Einstellungen\n"
 "Umschalt+F10 / Menütaste: Zeilenaktionen\n"
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:872 ui/preferences_dialog.py:49
+#: ui/controller.py:852 ui/preferences_dialog.py:49
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: ui/controller.py:899
+#: ui/controller.py:879
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1385,7 +1383,7 @@ msgstr "Erneut s&uchen"
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:212
+#: ui/dependencies_dialog.py:47 ui/frame.py:209
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1472,7 +1470,7 @@ msgstr "Übersicht"
 msgid "Activity (Ctrl+L)"
 msgstr "Aktivitäten (Strg+L)"
 
-#: ui/frame.py:40 ui/remote_controller.py:256
+#: ui/frame.py:40 ui/remote_controller.py:262
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1532,7 +1530,7 @@ msgstr "Laufdetai&ls..."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/frame.py:80 ui/frame.py:144
+#: ui/frame.py:80 ui/frame.py:143
 msgid "&Mount"
 msgstr "&Einhängen"
 
@@ -1645,58 +1643,54 @@ msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
 #: ui/frame.py:118
-msgid "Check &again\tF5"
-msgstr "Erneut &prüfen\tF5"
-
-#: ui/frame.py:119
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:124
+#: ui/frame.py:123
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:125
+#: ui/frame.py:124
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:129
+#: ui/frame.py:128
 msgid "&Help\tF1"
 msgstr "&Hilfe\tF1"
 
-#: ui/frame.py:132
+#: ui/frame.py:131
 msgid "User &manual"
 msgstr "&Benutzerhandbuch"
 
-#: ui/frame.py:136
+#: ui/frame.py:135
 msgid "View &changelog"
 msgstr "Änderungs&protokoll anzeigen"
 
-#: ui/frame.py:142
+#: ui/frame.py:141
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:143 ui/mount_form.py:68
+#: ui/frame.py:142 ui/mount_form.py:68
 msgid "&Remote"
 msgstr "&Verbindung"
 
-#: ui/frame.py:145
+#: ui/frame.py:144
 msgid "Tra&nsfer"
 msgstr "Ü&bertragung"
 
-#: ui/frame.py:146
+#: ui/frame.py:145
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:147
+#: ui/frame.py:146
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:178
+#: ui/frame.py:175
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:180
+#: ui/frame.py:177
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1704,11 +1698,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:183
+#: ui/frame.py:180
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:185
+#: ui/frame.py:182
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1716,23 +1710,23 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:207
+#: ui/frame.py:204
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:211
+#: ui/frame.py:208
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:215
+#: ui/frame.py:212
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:227
+#: ui/frame.py:224
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:255
+#: ui/frame.py:252
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -3409,10 +3403,8 @@ msgstr ""
 "ein, um die aktuellen Einstellungen zu verwenden."
 
 #: ui/mount_guidance.py:86
-msgid "No specific error was reported. Press F5 to refresh the status."
-msgstr ""
-"Es wurde kein bestimmter Fehler gemeldet. Drücken Sie F5, um den Status "
-"zu aktualisieren."
+msgid "No specific error was reported."
+msgstr "Es wurde kein bestimmter Fehler gemeldet."
 
 #: ui/mount_guidance.py:92
 msgid ""
@@ -3714,10 +3706,10 @@ msgid ""
 "Running uploads block unmounting. If write-back is pending, failed or "
 "unknown, btClone keeps the cache and offers recovery when you mount "
 "again. Force stop requires separate data-loss consent. Details shows the "
-"cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens"
-" details, and Shift+F10 / Menu key opens row actions. Switching the "
-"active configuration or changing its protection requires stopped mounts. "
-"Exit asks before stopping active mounts."
+"cache path and measured status. Enter opens details, and Shift+F10 / Menu"
+" key opens row actions. Switching the active configuration or changing "
+"its protection requires stopped mounts. Exit asks before stopping active "
+"mounts."
 msgstr ""
 "Erstellen Sie ein Profil mit Strg+M. Wählen Sie einen freien "
 "Laufwerksbuchstaben oder einen noch nicht vorhandenen Ordner. Ordner "
@@ -3728,11 +3720,10 @@ msgstr ""
 "Status behält btClone den Cache und bietet beim nächsten Einhängen die "
 "Wiederherstellung an. Ein erzwungener Stopp erfordert eine gesonderte "
 "Bestätigung wegen möglichen Datenverlusts. Details zeigt den Cache-Pfad "
-"und den gemessenen Status. F5 oder Strg+R aktualisiert den Status, "
-"Eingabe öffnet Details, und Umschalt+F10 oder die Menütaste öffnet das "
-"Kontextmenü. Für einen Wechsel der aktiven Konfiguration oder ihres "
-"Schutzes müssen die Einbindungen beendet sein. Beim Beenden fragt btClone"
-" vor dem Aushängen nach."
+"und den gemessenen Status. Eingabe öffnet Details, und Umschalt+F10 oder "
+"die Menütaste öffnet das Kontextmenü. Für einen Wechsel der aktiven "
+"Konfiguration oder ihres Schutzes müssen die Einbindungen beendet sein. "
+"Beim Beenden fragt btClone vor dem Aushängen nach."
 
 #: ui/mounts_panel.py:215
 msgid ""
@@ -4236,11 +4227,11 @@ msgstr "Abhängige Verbindungen"
 msgid "No dependent remotes in this verified configuration revision."
 msgstr "Keine abhängigen Verbindungen in dieser geprüften Konfigurationsversion."
 
-#: ui/remote_controller.py:123
+#: ui/remote_controller.py:132
 msgid "Configuration changed. Open Configuration."
 msgstr "Konfiguration geändert. Öffnen Sie die Konfiguration."
 
-#: ui/remote_controller.py:131
+#: ui/remote_controller.py:140
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4251,7 +4242,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:139
+#: ui/remote_controller.py:148
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
@@ -4260,7 +4251,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:185
+#: ui/remote_controller.py:194
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -4269,15 +4260,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:187
+#: ui/remote_controller.py:196
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:207
+#: ui/remote_controller.py:216
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:208
+#: ui/remote_controller.py:217
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -4286,11 +4277,11 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:215
+#: ui/remote_controller.py:224
 msgid "Review SSH host key..."
 msgstr "SSH-Hostschlüssel prüfen..."
 
-#: ui/remote_controller.py:258
+#: ui/remote_controller.py:264
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -5536,11 +5527,11 @@ msgstr ""
 "Abweichende Dateien: %(changed)s\n"
 "Nur am Ziel vorhandene Dateien: %(removed)s"
 
-#: ui/transfer_recovery.py:128
+#: ui/transfer_recovery.py:117
 msgid "Transfer help"
 msgstr "Hilfe zu Übertragungen"
 
-#: ui/transfer_recovery.py:130
+#: ui/transfer_recovery.py:119
 msgid ""
 "Add or edit a profile from the Transfer menu. Review and start creates a "
 "fresh dry-run with a cancellable progress dialog, then opens the review "
@@ -5553,13 +5544,12 @@ msgid ""
 "sync deletions and -1 allows unlimited deletions. Changes completed "
 "before cancellation remain. Configuration problems trigger an automatic "
 "check when this page is active. If the problem remains, use the "
-"Configuration or Installations button next to the status. F5 / Ctrl+R "
-"refresh measured state and retry an unavailable configuration. Enter "
-"opens details; Delete removes only the selected profile after "
-"confirmation. Shift+F10 / Menu key opens row actions. For manual starts, "
-"running mounts require an additional Yes/No confirmation; No is the "
-"default. Parallel access can conflict with pending uploads or open files "
-"and delay visible changes.\n"
+"Configuration or Installations button next to the status. Enter opens "
+"details; Delete removes only the selected profile after confirmation. "
+"Shift+F10 / Menu key opens row actions. For manual starts, running mounts"
+" require an additional Yes/No confirmation; No is the default. Parallel "
+"access can conflict with pending uploads or open files and delay visible "
+"changes.\n"
 "\n"
 "Transfer > Schedule provides interval, daily, login and successful-"
 "transfer triggers. Run transfers automatically without confirmation "
@@ -5588,14 +5578,13 @@ msgstr ""
 "unbegrenzte Löschungen. Vor einem Abbruch abgeschlossene Änderungen "
 "bleiben bestehen. Konfigurationsprobleme lösen automatisch eine Prüfung "
 "aus, sobald diese Seite aktiv ist. Besteht das Problem weiterhin, können "
-"Sie Konfiguration oder Installationen neben dem Status öffnen. F5 / "
-"Strg+R aktualisiert gemessene Werte und prüft eine nicht verfügbare "
-"Konfiguration erneut. Eingabe öffnet Details; Entf entfernt nach "
-"Bestätigung nur das ausgewählte Profil. Umschalt+F10 / Menütaste öffnet "
-"die Zeilenaktionen. Bei manuellen Starts erfordern laufende Einbindungen "
-"eine zusätzliche Ja/Nein-Bestätigung; Nein ist die Vorgabe. Paralleler "
-"Zugriff kann mit ausstehenden Uploads oder geöffneten Dateien in Konflikt"
-" geraten und sichtbare Änderungen verzögern.\n"
+"Sie Konfiguration oder Installationen neben dem Status öffnen. Eingabe "
+"öffnet Details; Entf entfernt nach Bestätigung nur das ausgewählte "
+"Profil. Umschalt+F10 / Menütaste öffnet die Zeilenaktionen. Bei manuellen"
+" Starts erfordern laufende Einbindungen eine zusätzliche Ja/Nein-"
+"Bestätigung; Nein ist die Vorgabe. Paralleler Zugriff kann mit "
+"ausstehenden Uploads oder geöffneten Dateien in Konflikt geraten und "
+"sichtbare Änderungen verzögern.\n"
 "\n"
 "Übertragung > Zeitplan bietet Auslöser für Intervalle, tägliche Termine, "
 "die Anmeldung und erfolgreiche Übertragungen. Übertragungen automatisch "
@@ -5613,7 +5602,7 @@ msgstr ""
 "dieselben Dateien nicht über andere Programme oder Einbindungen "
 "bearbeitet werden."
 
-#: ui/transfer_recovery.py:134
+#: ui/transfer_recovery.py:123
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -5649,7 +5638,7 @@ msgstr ""
 "bestehen bleiben. Automatische Zeitpläne können Dateien auf beiden Seiten"
 " ändern und pausieren bei Fehlern."
 
-#: ui/transfer_recovery.py:138
+#: ui/transfer_recovery.py:127
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "

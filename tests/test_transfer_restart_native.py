@@ -194,7 +194,7 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
         monkeypatch.setenv("RCLONE_CONFIG", str(temporary))
         expected = ConfigState.CHANGED
     # A real editor-default query fails on the worker before the GUI knows the
-    # source is blocked. Its failure must schedule recovery without any menu/F5.
+    # source is blocked. Its failure must schedule recovery automatically.
     ui.create()
     pump(app, lambda: not owner.busy and ui.loaded and ui.recovery.attempted)
     assert not owner.configuration.view.IsShown()
@@ -216,10 +216,6 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     for _ in range(5):
         assert not ui.recovery.poll()
         app.Yield()
-    assert not owner.configuration.view.IsShown()
-    # Explicit refresh remains available for a deliberate retry.
-    owner.refresh()
-    pump(app, lambda: not owner.busy)
     assert not owner.configuration.view.IsShown()
     action = frame.transfers.configuration_action
     action.SetFocus()

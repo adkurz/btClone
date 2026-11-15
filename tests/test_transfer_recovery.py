@@ -89,9 +89,6 @@ def test_readback_failure_does_not_retry_itself(recovery, issue):
         assert not recovery.poll()
     assert recovery.controller.owner.submit.call_count == 1
     recovery.controller.failed.assert_called_once_with(issue)
-    recovery.controller.owner.remotes.ready = True
-    recovery.refresh()
-    recovery.controller.reload.assert_called_once_with()
 
 
 @pytest.mark.parametrize(
@@ -154,11 +151,9 @@ def test_unrelated_errors_do_not_trigger_configuration_work(recovery):
     recovery.controller.owner.submit.assert_not_called()
 
 
-def test_missing_rclone_only_opens_installations_on_explicit_refresh(recovery):
+def test_missing_rclone_does_not_trigger_automatic_recovery(recovery):
     owner = recovery.controller.owner
     owner.selected = None
     assert not recovery.poll()
     owner.open_installations.assert_not_called()
-    recovery.refresh()
-    owner.open_installations.assert_called_once_with()
     owner.submit.assert_not_called()

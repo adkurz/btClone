@@ -462,7 +462,7 @@ select and copy messages in details dialogs and in **Activity** with the keyboar
 | `Shift+F10` or the Menu key | Opens the same context menu as right-clicking. |
 | `Ctrl+N` / `Ctrl+E` / `F2` | Adds, edits, or renames a remote, respectively. |
 | `Ctrl+M` | Adds a mount. |
-| `F5` or `Ctrl+R` | Checks the current area again, such as mount status. In **Installations**, it searches again. |
+| `F5` or `Ctrl+R` | Reloads the configuration in **Remotes** and in the **Configuration** dialog. In **Installations**, it runs **Search again**. |
 | `Delete` | Removes the selected item after confirmation if the action is available. |
 | `Ctrl+L` / `Ctrl+,` | Opens Activity or Preferences, respectively. |
 | `F1` | Opens help for the current area. |

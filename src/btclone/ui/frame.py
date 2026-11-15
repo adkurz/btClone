@@ -115,7 +115,6 @@ class MainFrame(wx.Frame):
             (file_menu, "exit", _("E&xit application\tCtrl+Q")),
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("Con&figuration...")),
-            (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
         ):
             item = menu.Append(wx.ID_ANY, caption)
@@ -150,8 +149,6 @@ class MainFrame(wx.Frame):
             wx.AcceleratorTable(
                 [
                     (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
-                    (wx.ACCEL_CTRL, ord("R"), self.actions["refresh"]),
-                    (wx.ACCEL_NORMAL, wx.WXK_F5, self.actions["refresh"]),
                     (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),
                     (wx.ACCEL_CTRL, ord(","), self.actions["preferences"]),
                     (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["help"]),
@@ -192,7 +189,7 @@ class MainFrame(wx.Frame):
             event.GetKeyCode() == wx.WXK_F2
             or (
                 event.ControlDown()
-                and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"), ord("M"))
+                and event.GetKeyCode() in (ord("E"), ord("N"), ord("M"))
             )
         ):
             # Handle the hook before frame accelerators, while allowing the

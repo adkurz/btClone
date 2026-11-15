@@ -545,7 +545,7 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | `Umschalt+F10` oder Menütaste | Öffnet dasselbe Kontextmenü wie ein Rechtsklick. |
 | `Strg+N` / `Strg+E` / `F2` | Fügt eine Verbindung hinzu, bearbeitet oder benennt sie um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
-| `F5` oder `Strg+R` | Prüft den aktuellen Bereich erneut, etwa den Status der Einbindungen. Im Dialog **Installationen** startet die Suche erneut. |
+| `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
 | `Entf` | Entfernt den ausgewählten Eintrag nach Bestätigung, sofern die Aktion verfügbar ist. |
 | `Strg+L` / `Strg+,` | Öffnet Aktivitäten bzw. Einstellungen. |
 | `F1` | Öffnet die Hilfe zum aktuellen Bereich. |

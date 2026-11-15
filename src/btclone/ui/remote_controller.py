@@ -57,6 +57,15 @@ class RemoteController:
         }
         for key, handler in self.handlers.items():
             owner.frame.Bind(wx.EVT_MENU, handler, id=owner.frame.actions[key])
+        reload_id = owner.frame.actions["remote_refresh"]
+        self.view.SetAcceleratorTable(
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_NORMAL, wx.WXK_F5, reload_id),
+                    (wx.ACCEL_CTRL, ord("R"), reload_id),
+                ]
+            )
+        )
         table = self.view.table
         table.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda event: self.enable())
         table.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda event: self.enable())
@@ -229,14 +238,11 @@ class RemoteController:
             return
         code = event.GetKeyCode()
         handler = None
-        if event.ControlDown() and code in (ord("N"), ord("E"), ord("R")):
+        if event.ControlDown() and code in (ord("N"), ord("E")):
             handler = {
                 ord("N"): self.workflows.create,
                 ord("E"): self.workflows.edit,
-                ord("R"): self.refresh,
             }[code]
-        elif code == wx.WXK_F5:
-            handler = self.refresh
         elif code == wx.WXK_F2 and not event.HasAnyModifiers():
             handler = self.handlers["remote_rename"]
         elif code == wx.WXK_DELETE:

@@ -94,10 +94,18 @@ class Controller:
         frame.Bind(wx.EVT_TIMER, self._drain, self.timer)
         frame.Bind(wx.EVT_CLOSE, self._close)
         self.timer.Start(50)
-        for key in ("browse", "refresh"):
-            handler = self.browse if key == "browse" else self.refresh
-            self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
-        frame.Bind(wx.EVT_MENU, self.refresh, id=frame.actions["refresh"])
+        self.view.buttons["browse"].Bind(wx.EVT_BUTTON, self.browse)
+        search = self.view.buttons["refresh"]
+        search.Bind(wx.EVT_BUTTON, self._search_installations)
+        self.view.Bind(wx.EVT_MENU, self._search_installations, id=search.GetId())
+        self.view.SetAcceleratorTable(
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_NORMAL, wx.WXK_F5, search.GetId()),
+                    (wx.ACCEL_CTRL, ord("R"), search.GetId()),
+                ]
+            )
+        )
         frame.Bind(
             wx.EVT_MENU, self.open_installations, id=frame.actions["installations"]
         )
@@ -180,13 +188,7 @@ class Controller:
         self.view.open(fallback=fallback)
 
     def _selector_key(self, event: wx.KeyEvent) -> None:
-        # The modeless dialog has no menu bar of its own. Preserve the usual
-        # recheck shortcuts while its list/buttons have keyboard focus.
-        if event.GetKeyCode() == wx.WXK_F5 or (
-            event.ControlDown() and event.GetKeyCode() == ord("R")
-        ):
-            self.refresh()
-        elif event.GetKeyCode() == wx.WXK_F1:
+        if event.GetKeyCode() == wx.WXK_F1:
             self.help(event)
         elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
             self.view.Close()
@@ -498,7 +500,6 @@ class Controller:
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
             self.view.buttons[key].Enable(enabled)
-        self.frame.GetMenuBar().Enable(self.frame.actions["refresh"], enabled)
         self.frame.preferences_window.available = enabled
         self.frame.preferences_window.update_buttons()
         self._row(None)
@@ -511,29 +512,8 @@ class Controller:
         if self.transfers:
             self.transfers.enable()
 
-    def refresh(self, event: wx.Event | None = None) -> None:
-        # The modeless selector owns rechecks regardless of the underlying tab.
-        if self.view.IsShown():
-            self._discover(rescan=True)
-            return
-        if self.transfers and self.frame.notebook.GetCurrentPage() in (
-            self.frame.transfers,
-            self.frame.transfer_history,
-        ):
-            self.transfers.recovery.refresh()
-            return
-        if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
-            self.mounts.reload()
-            return
-        # The visible installation selector owns user-requested rechecks.
-        if (
-            not self.view.IsShown()
-            and self.frame.notebook.GetCurrentPage() == self.frame.remotes
-            and self.remotes
-        ):
-            self.remotes.refresh()
-            return
-        self._discover()
+    def _search_installations(self, event: wx.Event) -> None:
+        self._discover(rescan=True)
 
     def _discover(self, *, rescan: bool = False) -> None:
         """Check dependencies even when startup leaves the selector hidden."""
@@ -867,7 +847,7 @@ class Controller:
                 "Open Tools > Installations to review the saved rclone selection. Use a detected installation, choose an existing rclone.exe, or search again. WinFsp is checked separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
             ),
             self._(
-                "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
+                "Ctrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
             ),
             self._("Keyboard shortcuts"),
         )

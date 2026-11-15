@@ -128,7 +128,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         assert ui.starting
         assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
         pump(app, lambda: bool(errors) and ui.loaded and not owner.busy, timeout=20)
-        # No F5/manual reload: even a dead last process gets an idle readback.
+        # Even a dead last process gets an automatic idle readback.
         assert errors == [expected_issue] and not ui.starting
         balloon.assert_called_once()
         assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING

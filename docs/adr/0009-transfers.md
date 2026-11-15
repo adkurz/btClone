@@ -572,11 +572,12 @@ configuration menu/context action or button. Wait for startup discovery, loaded
 rows, idle worker/process state and dismissed modal inputs; do not interrupt a
 Configuration dialog, hidden/minimized window or another page. Attempt once per
 blocked episode; failed readback cannot schedule itself, and dismissing recovery
-does not reopen it every timer tick. A new operation failure or explicit F5/Ctrl+R
-can request another attempt. Successful recovery resets the episode guard.
+does not reopen it every timer tick. A new operation failure can request
+another attempt. Successful recovery resets the episode guard.
 The worker revokes review authority and uses the existing same-source reload,
 publishing its exact ConfigView before refreshing transfer actions. Changed
 default paths, location context or protection still require existing source
-confirmation. Missing/locked/unavailable states open Configuration, and missing
-rclone opens Installations. Recovery does not restart jobs, modify config bytes,
-clear caches, change credentials or bypass workload/executable/endpoint checks.
+confirmation. When the source or rclone is unavailable, the transfer page offers
+Configuration or Installations beside the status. Recovery does not restart jobs,
+modify config bytes, clear caches, change credentials or bypass
+workload/executable/endpoint checks.

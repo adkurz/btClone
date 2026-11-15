@@ -83,7 +83,7 @@ def test_real_views_preferences_background_discovery(
             "selection",
         )
         pump(app, lambda: not controller.busy)
-        controller.refresh()
+        controller.start()
         pump(app, lambda: not controller.busy)
         assert controller.selected.state == State.READY
         assert frame.installation_window.rclone_list.GetItemCount() == 1
@@ -128,7 +128,7 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     }
     assert not {"maintenance", "rollback", "winfsp_maintenance"} & frame.actions.keys()
     try:
-        controller.refresh()
+        controller.start()
         pump(app, lambda: not controller.busy)
         assert controller.candidates == ()
         assert frame.installation_window.search_status.GetLabel()

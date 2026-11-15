@@ -83,7 +83,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                 "On the Remotes tab, use Edit, Test or Authorize again for this remote. Mount or remount to use the current settings."
             )
         case Issue.NONE:
-            return _("No specific error was reported. Press F5 to refresh the status.")
+            return _("No specific error was reported.")
         case _:
             return (
                 issue_text(o.issue, _)

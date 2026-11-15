@@ -196,7 +196,7 @@ def detail_text(
 def help_text(_: Callable[[str], str]) -> str:
     """Explain the implemented keyboard and cooperative stop contract."""
     return _(
-        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Save and close files and applications before unmounting. Running uploads block unmounting. If write-back is pending, failed or unknown, btClone keeps the cache and offers recovery when you mount again. Force stop requires separate data-loss consent. Details shows the cache path and measured status. F5 / Ctrl+R refreshes status, Enter opens details, and Shift+F10 / Menu key opens row actions. Switching the active configuration or changing its protection requires stopped mounts. Exit asks before stopping active mounts."
+        "Create a profile with Ctrl+M. Choose a free drive letter or a nonexistent folder; folders require fixed disk mode. VFS presets fill the actual settings. Save and close files and applications before unmounting. Running uploads block unmounting. If write-back is pending, failed or unknown, btClone keeps the cache and offers recovery when you mount again. Force stop requires separate data-loss consent. Details shows the cache path and measured status. Enter opens details, and Shift+F10 / Menu key opens row actions. Switching the active configuration or changing its protection requires stopped mounts. Exit asks before stopping active mounts."
     )
 
 

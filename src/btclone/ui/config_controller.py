@@ -53,7 +53,16 @@ class ConfigurationController:
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
         self.view.recovery.Bind(wx.EVT_BUTTON, self.operations.recover)
-        self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
+        reload_id = self.view.buttons["reload"].GetId()
+        self.view.Bind(wx.EVT_MENU, self.reload, id=reload_id)
+        self.view.SetAcceleratorTable(
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_NORMAL, wx.WXK_F5, reload_id),
+                    (wx.ACCEL_CTRL, ord("R"), reload_id),
+                ]
+            )
+        )
         owner.frame.Bind(
             wx.EVT_MENU, self.open, id=owner.frame.actions["configuration"]
         )
@@ -64,14 +73,6 @@ class ConfigurationController:
 
     def rclone_ready(self) -> bool:
         return bool(self.owner.selected and self.owner.selected.state == State.READY)
-
-    def key(self, event: wx.KeyEvent) -> None:
-        if event.GetKeyCode() == wx.WXK_F5 or (
-            event.ControlDown() and event.GetKeyCode() == ord("R")
-        ):
-            self.reload()
-        else:
-            event.Skip()
 
     def dependency_changed(self) -> None:
         self.service.executable = self.owner.selected

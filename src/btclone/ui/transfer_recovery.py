@@ -63,8 +63,7 @@ class TransferRecovery:
     def available(self) -> bool:
         ui = self.controller
         owner = ui.owner
-        # Explicit refresh can queue behind background status work. Recovery
-        # must not depend on selection or configuration readiness.
+        # Recovery must not depend on selection or configuration readiness.
         return (
             not owner.closing
             and not ui.service.active()
@@ -83,16 +82,6 @@ class TransferRecovery:
             if configuration
             else ""
         )
-
-    def refresh(self) -> None:
-        ui = self.controller
-        if ui.service.active() or (ui.owner.remotes and ui.owner.remotes.ready):
-            ui.reload()
-        elif not ui.owner.selected or ui.owner.selected.state != State.READY:
-            if self.available():
-                ui.owner.open_installations()
-        else:
-            self.check()
 
     def check(self) -> None:
         ui = self.controller
@@ -127,7 +116,7 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active. If the problem remains, use the Configuration or Installations button next to the status. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
+                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active. If the problem remains, use the Configuration or Installations button next to the status. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
             )
             + "\n\n"
             + ui._(

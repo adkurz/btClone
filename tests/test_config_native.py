@@ -2,6 +2,7 @@
 
 import threading
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import win32con
@@ -377,7 +378,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             assert config.view.buttons["source"].IsEnabled()
             config.view.Close()
             owner.open_installations()
-            owner.refresh()
+            click(owner.view.buttons["refresh"])
             pump(app, lambda: not owner.busy)
             assert owner.view.IsShown() and not config.view.IsShown()
         else:
@@ -397,6 +398,22 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 assert table.GetFocusedItem() == table.GetFirstSelected() == 0
                 assert frame.remotes.selected().name == "local"
                 assert focused_rows[-1] == "local"
+                reload_config = Mock(wraps=service.reload)
+                monkeypatch.setattr(service, "reload", reload_config)
+                with keyboard_modifiers():
+                    post_key(table, win32con.VK_F5)
+                    pump(app, lambda: reload_config.called and not owner.busy)
+                reload_config.assert_called_once_with()
+                config.open()
+                app.Yield()
+                reload_button = config.view.buttons["reload"]
+                reload_button.SetFocus()
+                reload_config.reset_mock()
+                with keyboard_modifiers((win32con.VK_CONTROL,)):
+                    post_key(reload_button, ord("R"))
+                    pump(app, lambda: reload_config.called and not owner.busy)
+                reload_config.assert_called_once_with()
+                config.view.Close()
             elif setup == "empty":
                 assert table.GetItemCount() == 0
             elif changed:

@@ -52,16 +52,11 @@ profile. Related errors during preparation or profile editing also trigger a
 check after the current dialog closes. Checks wait until no transfer or modal
 input is active.
 A worker reads and validates the same selected source; successful readback
-restores Add/Edit/Review and start as applicable. The separate **Check configuration**
-menu action and button have been removed. F5 / Ctrl+R deliberately retries a
-blocked configuration. Automatic recovery tries once per blocked episode, so
-closing an unresolved recovery dialog does not repeatedly reopen it.
-No job starts and no previous review authority is restored. If the source is
-missing, locked, changed to a different location/protection mode or otherwise
-unavailable, Configuration opens with its existing recovery/selection actions.
-If rclone itself is unavailable, Installations opens. Saved profiles and history
-are retained. Review and explicitly accept any source/protection change; the
-manager never silently follows another default configuration.
+restores Add/Edit/Review and start as applicable. Automatic recovery tries once
+per blocked episode. If the source remains unavailable, open **Configuration**
+next to the status to reload or resolve the problem. If rclone is unavailable,
+use **Installations** next to the status. Saved profiles and history are retained.
+Review and explicitly accept any source or protection change.
 
 **OK** closes the editor only after validation and saving succeed. If an error
 appears, dismiss its separate selectable dialog to return to the same editor

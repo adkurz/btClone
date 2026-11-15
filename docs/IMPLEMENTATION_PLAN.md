@@ -359,8 +359,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+E` | Edit selected remote |
 | `F2` | Rename selected remote |
 | `Ctrl+M` | Create mount from selected remote |
-| `Ctrl+R` | Refresh selected list / remote metadata (not a destructive full rescan) |
-| `F5` | Refresh status of active view |
+| `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
 | `Enter` | Open details / default action, never silently delete or unmount |
 | `Shift+F10` / Menu key | Selection context menu |
@@ -978,8 +977,8 @@ shutdown, tray and pending-write safety.
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation
   failures when either transfer tab is active. Defer during transfers/modal input;
-  bound automatic attempts and let the user open recovery from the blocked status. Keep
-  deliberate F5/Ctrl+R retry and fresh explicit transfer review/start authority.
+  bound automatic attempts and let the user open Configuration or Installations
+  from the blocked status. Keep fresh explicit transfer review/start authority.
 - Mounts and transfers can run concurrently. Each owned child retains its own
   lifecycle and status. BtClone protects its configuration and state storage.
 
