@@ -2959,6 +2959,11 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+#: ui/mounts_panel.py:109
+#, python-format
+msgid "%(size)s uploaded"
+msgstr ""
+
 #: ui/mounts_panel.py:104 ui/transfer_text.py:270 ui/transfers_panel.py:124
 #, python-format
 msgid "%(size)s/s"

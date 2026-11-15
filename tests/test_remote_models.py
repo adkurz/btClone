@@ -56,6 +56,15 @@ def test_valid_names_options_and_identities():
         assert Option("value", "", kind).validate(value) == value
 
 
+@pytest.mark.parametrize("name", ["ask_password", "prompt_for_token"])
+def test_boolean_type_overrides_only_name_based_masking(name):
+    field = option({"Name": name, "Type": "bool", "Default": False})
+    assert not field.secret
+    assert replace(field, password=True).secret
+    assert replace(field, private_input=True).secret
+    assert replace(field, kind="string").secret
+
+
 @pytest.mark.parametrize(
     "field,value",
     [

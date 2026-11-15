@@ -88,7 +88,7 @@ def recovery_text(o: MountObservation, _: Callable[[str], str]) -> str:
 
 
 def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> str:
-    """Show the byte-weighted upload percentage and the current upload rate."""
+    """Show measured upload progress and the current upload rate."""
     if o.pid is None:
         return _("None")
     writes = o.writes
@@ -102,11 +102,13 @@ def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> 
             return _("None")
         return _("Unknown")
     percent = progress.percent
-    text = (
-        _("Unknown")
-        if percent is None
-        else format_percent(percent / 100, format="0 %", locale=language)
-    )
+    if percent is not None:
+        text = format_percent(percent / 100, format="0 %", locale=language)
+    elif progress.bytes_done is not None:
+        size = byte_size(progress.bytes_done, language)
+        text = _("%(size)s uploaded") % {"size": size}
+    else:
+        text = _("Unknown")
     if progress.bytes_per_second is None:
         return text
     rate = _("%(size)s/s") % {"size": byte_size(progress.bytes_per_second, language)}

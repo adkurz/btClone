@@ -356,7 +356,11 @@ def test_live_rc_backoff_and_manual_budget_reset(supervised):
     identity = item.profile_id
     supervisor.enable(identity)
     service.inspect.return_value = replace(
-        service.inspect.return_value, state=MountState.DEGRADED, issue=Issue.RC
+        service.inspect.return_value,
+        state=MountState.DEGRADED,
+        issue=Issue.RC,
+        ready=False,
+        rc=False,
     )
     first = supervisor.inspect(identity)
     assert first.retry_attempts == 1
@@ -365,7 +369,11 @@ def test_live_rc_backoff_and_manual_budget_reset(supervised):
     assert service.inspect.call_count == calls
     supervisor.monotonic_due[identity] = 0
     service.inspect.return_value = replace(
-        service.inspect.return_value, state=MountState.MOUNTED, issue=Issue.NONE
+        service.inspect.return_value,
+        state=MountState.MOUNTED,
+        issue=Issue.NONE,
+        ready=True,
+        rc=True,
     )
     assert supervisor.inspect(identity).ready
     assert supervisor.store.read(identity).attempts == 1

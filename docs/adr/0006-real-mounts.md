@@ -168,6 +168,12 @@ including when rclone prunes history between polls. The displayed rate sums
 second) for active uploads on that mount. Rate and percentage can be available
 independently. The upload display uses the existing status polls.
 
+If the `vfs/stats` request fails, the status poll still tries `core/stats`.
+The mount remains degraded and the UI shows any measured active upload bytes
+and rate. The queue, total and cache state stay unknown. A usable `core/stats`
+response keeps normal status polls running during this partial outage. Unmount
+uses its own observations to block active uploads and preserve uncertain writes.
+
 Periodic status probes detect cache handles without reading file contents and
 report uncertainty for unreadable entries or budget exhaustion. A later
 observation clears the handle status when the handles close. Metadata forgetting

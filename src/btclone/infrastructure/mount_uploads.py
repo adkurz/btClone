@@ -222,6 +222,12 @@ class MountUploads:
         self.files = 0
         self.bytes = 0
 
+    def observe_active(self, core: dict[str, Any]) -> UploadProgress:
+        """Report live accounting without inferring the state of the VFS queue."""
+        active = _active(core)
+        writes = WriteStatus()
+        return self._unavailable(writes, active, _upload_rate(active, writes))
+
     def observe(
         self,
         writes: WriteStatus,

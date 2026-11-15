@@ -53,13 +53,16 @@ endpoints such as the Seafile server URL. Choosing a localized suggestion fills
 the text field with its original rclone value. Use default clears the text and
 retains the existing default/removal semantics. The text field preserves custom existing
 values and defaults. Exclusive choices and booleans use `wx.Choice` alone.
-Secrets remain password text fields.
+Recognized saved boolean spellings select Yes or No without rewriting the value.
+A malformed saved boolean is kept out of the choice list and preserved until
+explicitly replaced or removed.
 Rclone's `Sensitive` flag requests redaction in exported diagnostics, whereas
 `IsPassword` identifies password input. Host/user/account identifiers marked only
 `Sensitive` populate ordinary native controls, using the selected executable's
-metadata without backend or field allowlists. The existing additional secret-name
-protection for tokens/private-key bodies remains. Private generated token/code
-questions explicitly request private input without changing `IsPassword` or
+metadata without backend or field allowlists. The additional secret-name
+protection for tokens/private-key bodies skips options typed as boolean. Explicit
+password and private-input flags still select protected fields. Private generated
+token/code questions explicitly request private input without changing `IsPassword` or
 triggering password obscuring for a nonpassword answer.
 WebDAV `headers` can contain credentials in arbitrary HTTP headers. Treat the
 entire CSV field as private input in the native editor and provider questions.

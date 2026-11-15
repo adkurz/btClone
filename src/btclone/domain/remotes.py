@@ -36,6 +36,15 @@ def remote_name(value: str) -> str:
     return value
 
 
+def parse_rclone_boolean(value: str) -> bool:
+    """Parse the boolean spellings accepted by rclone's Go configuration loader."""
+    if value in {"1", "t", "T", "TRUE", "true", "True"}:
+        return True
+    if value in {"0", "f", "F", "FALSE", "false", "False"}:
+        return False
+    raise OperationError(Issue.REMOTE_INPUT)
+
+
 @dataclass(frozen=True)
 class Option:
     name: str
@@ -56,13 +65,13 @@ class Option:
     @property
     def secret(self) -> bool:
         # Sensitive controls rclone's redacted exports, not password input:
-        # host/user/account identifiers also carry it. Keep the existing extra
-        # protection for raw grants/key bodies and private continuation answers.
+        # host/user/account identifiers also carry it. Typed boolean switches
+        # may refer to credentials in their names. Explicit protection wins.
         return (
             self.password
             or self.private_input
             or (
-                not (self.name == "config_refresh_token" and self.kind == "bool")
+                self.kind != "bool"
                 and bool(
                     re.search(
                         r"password|token|secret|key_pem|api_key|access_key|cookie",

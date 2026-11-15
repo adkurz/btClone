@@ -388,26 +388,42 @@ def test_default_choice_keeps_protocol_values_out_of_display(app, editing):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("stored", ["", "unknown-legacy-choice"])
-def test_unchanged_legacy_choice_is_preserved(app, stored):
+@pytest.mark.parametrize(
+    ("stored", "selected"),
+    [("", 0), ("f", 1), ("TRUE", 2), ("possibly-private", wx.NOT_FOUND)],
+)
+def test_boolean_choice_preserves_saved_values(app, stored, selected):
     parent = wx.Frame(None)
-    backend = Provider("fixture", "Fixture", (Option("tls", "", kind="bool"),))
+    key = "prompt_for_password"
+    backend = Provider("fixture", "Fixture", (Option(key, "", kind="bool"),))
     form = RemoteForm(
         parent,
         RemoteEditor(
             editor(editing=True).remote,
             backend,
-            {"tls": stored},
-            frozenset({"tls"}),
+            {key: stored},
+            frozenset({key}),
         ),
         lambda text: text,
     )
     try:
+        field = form.inputs[key, ""]
+        assert isinstance(field.control, wx.Choice)
+        assert field.control.GetCount() == 3
+        assert field.control.GetSelection() == selected
         form.collect()
         assert not form.parameters and not form.removed
-        form.inputs["tls", ""].set_removed(True)
+        if selected == wx.NOT_FOUND:
+            field.set_value("")
+            form.collect()
+            assert form.removed == (key,) and not form.parameters
+        replacement = "false" if selected == 2 else "true"
+        field.set_value(replacement)
         form.collect()
-        assert form.removed == ("tls",)
+        assert form.parameters == {key: replacement}
+        field.set_removed(True)
+        form.collect()
+        assert form.removed == (key,)
     finally:
         form.dispose()
         parent.Destroy()

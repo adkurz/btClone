@@ -6,7 +6,8 @@ import win32con
 import win32gui
 import wx
 
-from btclone.domain.remotes import Option
+from btclone.domain.models import OperationError
+from btclone.domain.remotes import Option, parse_rclone_boolean
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.remote_text import option_label
 
@@ -59,26 +60,13 @@ class OptionInput:
                 self.control.GetHandle(), win32con.EM_SETPASSWORDCHAR, ord("*"), 0
             )
         elif exclusive:
-            if "" not in self.choices:
-                self.choices.insert(0, "")
-            if (
-                value not in self.choices
-                and editing
-                and present
-                and option.kind == "bool"
-            ):
-                self.choices.append(value)
-            labels = [self.choice_label(value) for value in self.choices]
-            self.control = wx.Choice(parent, choices=labels)
-            self.control.SetSelection(
-                self.choices.index(value) if value in self.choices else 0
-            )
+            self.control = self.make_choice(parent, value)
         else:
             self.control = wx.TextCtrl(parent, value=value)
         if self.suggestions is not None:
             self.control.Bind(wx.EVT_TEXT, self.update_suggestion)
             self.update_suggestion()
-        self.initial = self.value()
+        self.initial = self._selected_value()
         controls = wx.BoxSizer(wx.HORIZONTAL)
         controls.Add(self.control, 1, wx.EXPAND)
         self.control.SetMinSize(parent.FromDIP((220, -1)))
@@ -90,7 +78,7 @@ class OptionInput:
         self.notice = wx.StaticText(parent)
         self.kept_notice = (
             _("A saved value is kept unless you enter a replacement.")
-            if editing and present and (option.secret or not value)
+            if editing and present and (option.secret or not self.initial)
             else ""
         )
         if editing and option.password:
@@ -127,6 +115,23 @@ class OptionInput:
 
             browse.Bind(wx.EVT_BUTTON, choose)
             layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+    def make_choice(self, parent: wx.Window, value: str) -> wx.Choice:
+        if "" not in self.choices:
+            self.choices.insert(0, "")
+        control = wx.Choice(
+            parent, choices=[self.choice_label(v) for v in self.choices]
+        )
+        try:
+            if self.option.kind == "bool" and value:
+                value = "true" if parse_rclone_boolean(value) else "false"
+        except OperationError:
+            # A malformed saved value can contain arbitrary text. Keep it
+            # unselected so an explicit default selection still removes it.
+            control.SetSelection(wx.NOT_FOUND)
+            return control
+        control.SetSelection(self.choices.index(value) if value in self.choices else 0)
+        return control
 
     def add_suggestions(
         self, parent: wx.Window, layout: wx.BoxSizer, *, exclusive: bool
@@ -232,6 +237,8 @@ class OptionInput:
         """Retain file-picker and custom values; validate them when collecting."""
         if isinstance(self.control, wx.Choice):
             if value not in self.choices:
+                if self.option.kind == "bool":
+                    self.option.validate(value)
                 self.choices.append(value)
                 self.control.Append(self.choice_label(value))
             self.control.SetSelection(self.choices.index(value))
@@ -258,11 +265,14 @@ class OptionInput:
         if self.on_change:
             self.on_change()
 
-    def value(self) -> str:
+    def _selected_value(self) -> str | None:
         if isinstance(self.control, wx.Choice):
             index = self.control.GetSelection()
-            return self.choices[index] if index >= 0 else ""
+            return self.choices[index] if index >= 0 else None
         return self.control.GetValue()
+
+    def value(self) -> str:
+        return self._selected_value() or ""
 
     @property
     def blank_uses_default(self) -> bool:
@@ -273,7 +283,7 @@ class OptionInput:
         """Compare actual protected values; never replace a password with a mask."""
         if self.remove_saved:
             return "remove", None
-        value = self.value()
+        value = self._selected_value()
         if (
             self.editing
             and self.present
@@ -282,7 +292,7 @@ class OptionInput:
             and not value
         ):
             return "remove", None
-        if value == self.initial or (self.option.secret and not value):
+        if value is None or value == self.initial or (self.option.secret and not value):
             return "keep", None
         if not value and self.blank_uses_default:
             return ("remove", None) if self.editing and self.present else ("keep", None)

@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
+import httpx
 import pytest
 import win32api
 import win32con
@@ -104,6 +105,62 @@ def idle(service, identity):
             return result
         time.sleep(0.1)
     pytest.fail(f"fixture did not drain: {result}")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_live_upload_progress_survives_vfs_stats_timeout(configs, monkeypatch, mode):
+    _, service, profile, backend = fixture(
+        configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=1
+    )
+    identity = profile.profile_id
+    try:
+        assert service.start(identity).ready
+        process = service.processes[identity]
+        service.supervisor.enable(identity)
+        client = process.client
+        assert client is not None
+        endpoint = process.url
+        client.post(
+            endpoint + "/core/bwlimit", json={"rate": "128k"}
+        ).raise_for_status()
+        name = "upload-during-vfs-timeout.bin"
+        payload = b"partial accounting" * 64_000
+        (Path(process.target + "\\") / name).write_bytes(payload)
+        stream = client.stream
+
+        def vfs_timeout(method, url, **kwargs):
+            if url == endpoint + "/vfs/stats":
+                raise httpx.ReadTimeout("Injected VFS stats timeout")
+            return stream(method, url, **kwargs)
+
+        with monkeypatch.context() as fault:
+            fault.setattr(client, "stream", vfs_timeout)
+            deadline = time.monotonic() + 20
+            samples = []
+            while len(samples) < 2:
+                result = service.supervisor.inspect(identity)
+                assert result.state == MountState.DEGRADED and result.issue == Issue.RC
+                assert result.rc and not result.ready and result.automatic
+                assert result.retry_attempts == 0 and result.retry_at == 0
+                assert result.writes.queued is None and result.writes.uploading is None
+                progress = result.writes.progress
+                assert progress is not None and progress.percent is None
+                done, rate = progress.bytes_done, progress.bytes_per_second
+                if done and rate and (not samples or done > samples[-1]):
+                    samples.append(done)
+                assert time.monotonic() < deadline
+                time.sleep(0.05)
+            blocked = service.stop(identity, writers_closed=True)
+            assert blocked.state == MountState.BLOCKED
+            assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE and process.alive()
+
+        assert idle(service, identity).state == MountState.MOUNTED
+        assert (backend / name).read_bytes() == payload
+        assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
+    finally:
+        if service.active():
+            service.stop(identity, force=True)
 
 
 @pytest.mark.integration

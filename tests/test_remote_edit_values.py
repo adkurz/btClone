@@ -192,6 +192,7 @@ def test_real_native_editor_values_and_changed_only_save(
                 "user": "stored-user",
                 "pass": passwords[backend],
                 **({"headers": _HEADERS} if backend == "webdav" else {}),
+                **({"ask_password": "false"} if backend == "sftp" else {}),
             },
         )
     parent = wx.Frame(None)
@@ -228,6 +229,10 @@ def test_real_native_editor_values_and_changed_only_save(
                     form.Show()
                     form.show_step(1)
                     app.Yield()
+                    if backend == "sftp":
+                        prompt = form.inputs["ask_password", ""]
+                        assert isinstance(prompt.control, wx.Choice)
+                        assert prompt.value() == "false"
                     for name in (endpoint, "user", "pass"):
                         input_ = form.inputs[name, ""]
                         control = input_.control

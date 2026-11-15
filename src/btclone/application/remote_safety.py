@@ -3,7 +3,7 @@
 from urllib.parse import urlsplit
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Provider
+from btclone.domain.remotes import Provider, parse_rclone_boolean
 
 
 def validate_parameters(
@@ -33,21 +33,10 @@ def validate_parameters(
     secure_options(provider, effective)
 
 
-def _boolean(fields: dict[str, str], key: str) -> bool:
-    """Match rclone's Go booleans; empty retains these flags' false default."""
-    value = fields.get(key, "")
-    if value in {"1", "t", "T", "TRUE", "true", "True"}:
-        return True
-    if value in {"", "0", "f", "F", "FALSE", "false", "False"}:
-        return False
-    # Do not echo untrusted configuration values, which may contain secrets.
-    raise OperationError(Issue.REMOTE_INPUT)
-
-
 def secure_options(provider: Provider, fields: dict[str, str]) -> None:
     """Keep command/TLS boundaries; rclone owns SFTP host-key policy."""
     if any(
-        _boolean(fields, key)
+        parse_rclone_boolean(fields.get(key, "") or "false")
         for key in (
             "no_check_certificate",
             "insecure",

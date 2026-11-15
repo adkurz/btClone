@@ -22,6 +22,7 @@ from btclone.domain.mounts import (
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_uploads import MountUploads
 from btclone.infrastructure.paths import prepare_directory
 from btclone.ui.mounts_panel import MountsPanel, detail_text, upload_text, write_text
 
@@ -209,18 +210,55 @@ def test_cancelled_status_check_keeps_mount_and_retained_cache(unit_configs):
     process.dispose.assert_not_called()
 
 
+def test_vfs_stats_failure_preserves_only_fresh_upload_measurements(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    process.uploads = MountUploads()
+    reported_bytes = iter((25, 60))
+
+    def call(route, values=None):
+        if route == "vfs/stats":
+            raise OperationError(Issue.RC)
+        assert route == "core/stats"
+        if (done := next(reported_bytes, None)) is None:
+            process.rc_verified = False
+            raise OperationError(Issue.RC)
+        return {
+            "transferring": [
+                {"name": "up", "dstFs": "remote:", "bytes": done, "speedAvg": 12},
+                {"name": "down", "srcFs": "remote:", "bytes": 100, "speedAvg": 25},
+            ],
+        }
+
+    process.call.side_effect = call
+    for expected in (25, 60):
+        observed = service.inspect(item.profile_id)
+        assert observed.state == MountState.DEGRADED and observed.issue == Issue.RC
+        assert observed.rc and not observed.ready
+        assert observed.writes == WriteStatus(
+            progress=UploadProgress(None, expected, bytes_per_second=12)
+        )
+        assert not observed.writes.clear
+    unavailable = service.inspect(item.profile_id)
+    assert unavailable.state == MountState.DEGRADED and unavailable.issue == Issue.RC
+    assert not unavailable.rc and unavailable.writes == WriteStatus()
+    process.filesystem_ready.assert_not_called()
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_upload_text_formats_rate_even_if_the_percentage_is_unknown(language):
+def test_upload_text_formats_bytes_and_rate_when_the_total_is_unknown(language):
     _ = CatalogTranslation(language).gettext
     observation = MountObservation(
         str(uuid4()),
-        MountState.MOUNTED,
+        MountState.DEGRADED,
         pid=123,
-        writes=WriteStatus(progress=UploadProgress(1, 25, bytes_per_second=1_234_567)),
+        writes=WriteStatus(
+            progress=UploadProgress(None, 25_433, bytes_per_second=1_234_567)
+        ),
     )
     text = upload_text(observation, _, language)
-    assert _("Unknown") in text
+    assert localize_expected("25.43 KB", language) in text
     assert localize_expected("1.23 MB/s", language) in text
+    assert "%" not in text
 
 
 @pytest.mark.native
@@ -330,12 +368,24 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
             )
             assert not view.attention.text
             assert view.selected() == item and wx.Window.FindFocus() == view.table
-        for writes in (
-            WriteStatus(0, 1, 0, 1, False, progress=UploadProgress(1, 25)),
-            WriteStatus(),
-        ):
-            view.render((item,), (replace(observation, writes=writes),), {})
-            assert view.table.GetItemText(0, 6) == translation.gettext("Unknown")
+        degraded = replace(
+            observation,
+            state=MountState.DEGRADED,
+            issue=Issue.RC,
+            writes=WriteStatus(
+                progress=UploadProgress(None, 25_000, bytes_per_second=1_250_000)
+            ),
+        )
+        view.render((item,), (degraded,), {})
+        assert view.table.GetItemText(0, 4) == translation.gettext("Degraded")
+        partial = view.table.GetItemText(0, 6)
+        assert "25.00 KB" in partial and "1.25 MB/s" in partial and "%" not in partial
+        assert partial in detail_text(
+            item, degraded, str(workspace), translation.gettext
+        )
+        assert view.selected() == item and wx.Window.FindFocus() == view.table
+        view.render((item,), (replace(degraded, writes=WriteStatus()),), {})
+        assert view.table.GetItemText(0, 6) == translation.gettext("Unknown")
         blocked = replace(
             observation,
             state=MountState.BLOCKED,

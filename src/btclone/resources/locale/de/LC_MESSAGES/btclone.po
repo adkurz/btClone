@@ -3674,6 +3674,11 @@ msgstr "Die automatische Wiederherstellung ist für diese Einbindung inaktiv."
 msgid "None"
 msgstr "Keine"
 
+#: ui/mounts_panel.py:109
+#, python-format
+msgid "%(size)s uploaded"
+msgstr "%(size)s hochgeladen"
+
 #: ui/mounts_panel.py:104 ui/transfer_text.py:270 ui/transfers_panel.py:124
 #, python-format
 msgid "%(size)s/s"

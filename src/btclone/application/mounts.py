@@ -54,6 +54,10 @@ from btclone.infrastructure.paths import prepare_private_directory
 _CACHE_OBSERVATION_BUDGET = 8192
 
 
+class _VfsStatsError(OperationError):
+    """A failed VFS stats request still permits an independent transfer sample."""
+
+
 @dataclass(frozen=True, repr=False)
 class _MountStart:
     """Validated launch inputs; secret-bearing definitions are never diagnostic text."""
@@ -539,10 +543,31 @@ class MountService:
                 writes,
                 filesystem_ready=state == MountState.MOUNTED,
             )
+        except _VfsStatsError as exc:
+            return self._inspect_partial_uploads(identity, process, exc.issue)
         except OperationError as exc:
             if exc.issue == Issue.CANCELLED:
                 raise
             return self._update(identity, MountState.DEGRADED, exc.issue)
+
+    def _inspect_partial_uploads(
+        self, identity: str, process: MountProcess, issue: Issue
+    ) -> MountObservation:
+        try:
+            core = process.call("core/stats")
+        except OperationError as exc:
+            if exc.issue == Issue.CANCELLED:
+                raise
+            return self._update(
+                identity, MountState.DEGRADED, exc.issue, filesystem_ready=False
+            )
+        return self._update(
+            identity,
+            MountState.DEGRADED,
+            issue,
+            WriteStatus(progress=process.uploads.observe_active(core)),
+            filesystem_ready=False,
+        )
 
     def _write_counters(
         self, process: MountProcess
@@ -554,7 +579,12 @@ class MountService:
         tuple[datetime, datetime],
     ]:
         cached = process.profile.vfs.cache_mode != CacheMode.OFF
-        stats = process.call("vfs/stats")
+        try:
+            stats = process.call("vfs/stats")
+        except OperationError as exc:
+            if exc.issue == Issue.CANCELLED:
+                raise
+            raise _VfsStatsError(exc.issue) from exc
         metadata = None
         if cached:
             paths = cache_paths(stats, process.cache)
