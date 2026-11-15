@@ -5,9 +5,10 @@
 A new run uses the selected configuration and existing cache. Enabled logon
 mounts and automatic recovery use that same launch path. Live reload updates
 the public configuration view. Process health and upload evidence come from
-the existing child. File-revision and definition-comparison conditions in the
-earlier recovery policy below are superseded. Explicit restore and protection
-conversion still coordinate workload shutdown.
+the existing child. [ADR 0003](0003-configurations-and-recovery.md) defines current
+source and protection handling. The configuration-readback comparison and
+approval conditions in the earlier recovery policy below are superseded.
+Explicit restore and protection conversion still coordinate workload shutdown.
 
 User-directed refresh revision (2026-10-20): before reporting a live configuration
 conflict, attempt a bounded read-only reconciliation. A fresh rclone controller

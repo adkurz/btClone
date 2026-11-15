@@ -156,7 +156,8 @@ inherited login environment before selecting profiles by config UUID. The usual
 services recheck remote identity, target/cache, mode and credentials at launch.
 Keep the existing default binding's approved working directory for relative path
 semantics; never replay saved environment variables to conceal a login mismatch.
-Changed/missing defaults or protection require review, never a new empty file.
+Confirm a changed default path and report missing files. Use the actual
+protection mode at the approved source as described in [ADR 0003](0003-configurations-and-recovery.md#current-configuration-reads-and-routine-saves).
 Retained launches are rejected even when automount and automatic recovery are
 both selected. Only a regular clean start grants the existing bounded, session
 scoped recovery policy. No arbitrary processes are adopted or stopped.

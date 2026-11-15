@@ -3,7 +3,10 @@
 ### Current configuration reads and routine saves
 
 Startup, Reload and each new operation use the selected live file through
-rclone. The observed revision is metadata. The explicit Rewrite operation calls
+rclone with the protection mode observed on disk. If the file at the approved
+source was decrypted externally, btClone uses it in plaintext mode without
+separate confirmation. An encrypted file requires a usable unlock credential.
+The observed revision is metadata. The explicit Rewrite operation calls
 `rclone config touch` on that file. The transaction rules below apply to
 intentional create, import, export, restore and protection changes. Legacy
 work files remain visible in Configuration > Work files.
@@ -24,13 +27,14 @@ promise zero directory side effects. It never creates a configuration file.
 
 Persist approved location inputs, distinguishing absence from empty, and the
 working directory. Runtime arguments freeze the confirmed absolute file, while
-profile/home/AppData/XDG inputs use that binding's snapshot. Default resolution,
-changed location context, missing files and unexpected protection changes pause
-new work until explicit source confirmation. Source switching preserves inactive
-UUIDs and required passwords/backups. Existing private `rclone.conf` files are
-offered for explicit adoption before a fresh external default; opening does not
-copy them or redirect an established binding. This checkout's earlier schema-v1
-preferences contain no config/password records to migrate or decrypt.
+profile/home/AppData/XDG inputs use that binding's snapshot. A changed default
+path or location context requires source confirmation. A missing file pauses new
+work until the source is available or explicitly changed. Source switching
+preserves inactive UUIDs and required passwords/backups. Existing private
+`rclone.conf` files are offered for explicit adoption before a fresh external
+default; opening does not copy them or redirect an established binding. This
+checkout's earlier schema-v1 preferences contain no config/password records to
+migrate or decrypt.
 
 `configurations.sqlite3` has a separate application ID/schema v1 and call-owned
 connections. Transactions serialize through the existing worker plus a native

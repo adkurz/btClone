@@ -271,11 +271,13 @@ relied on confirmation for records containing only target/cache. The recovery
 identity correction below supersedes that unsafe assumption.
 
 The last clean stop reloads the current configuration through the normal source,
-protection and credential checks to persist rclone's final token updates. Startup
-still refuses unexpected source/protection/hash changes. Configuration delivery
-refreshes mount labels on the GUI thread without I/O or focus changes, including
-when profile loading finishes first. Recovery confirmation is deferred out of
-the worker-result timer, following existing native modal workflows.
+protection and credential checks to persist rclone's final token updates. At that
+stage, startup refused unexpected source, protection or hash changes. Current
+source and protection handling follows [ADR 0003](0003-configurations-and-recovery.md).
+Configuration delivery refreshes mount labels on the GUI thread without I/O or
+focus changes, including when profile loading finishes first. Recovery
+confirmation is deferred out of the worker-result timer, following existing
+native modal workflows.
 
 Automatic recovery and login startup are specified in
 [ADR 0007](0007-mount-resilience.md) and [ADR 0008](0008-desktop-integration.md).
