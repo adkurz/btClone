@@ -14,7 +14,7 @@ from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.scheduling import Schedule, ScheduleState
+from btclone.domain.scheduling import OccurrenceState, Schedule, ScheduleState, Trigger
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
@@ -125,6 +125,66 @@ def test_changed_targets_never_bootstrap_or_reuse_preview_authority(
         else:
             scheduler.tick(NOW + timedelta(hours=2))
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
+    assert (other / "active" / "valuable.txt").read_bytes() == b"must remain untouched"
+    assert not (other / "active" / "payload.txt").exists()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_success_survives_retarget_before_schedule_completion(
+    configs, monkeypatch, source, mode
+):
+    scheduler, service, remotes, config, src, approved, other = setup(
+        configs, monkeypatch, source, mode
+    )
+    original = scheduler.store.schedules()[0]
+    following_path = src.parent / "following"
+    following = TransferProfile.new(
+        original.profile.config_id,
+        "independent follow-up",
+        Endpoint(str(approved / "active")),
+        Endpoint(str(following_path)),
+    )
+    service.save(following)
+    scheduler.save(
+        replace(
+            original,
+            profile=following,
+            trigger=Trigger.SUCCESS,
+            after_profile=original.schedule_id,
+        ),
+        NOW,
+    )
+
+    due = NOW + timedelta(hours=2)
+    scheduler.tick(due)
+    scheduler.advance(wait(service))
+    completed = wait(service)
+    assert completed.state == TransferState.SUCCEEDED and completed.exit_code == 0
+    retarget(remotes, config, other, "external")
+
+    observed = scheduler.advance(completed)
+    assert observed == completed
+    occurrence = scheduler.store.history()[0]
+    assert (occurrence.state, occurrence.run_id, occurrence.issue) == (
+        OccurrenceState.SUCCEEDED,
+        completed.run_id,
+        Issue.NONE,
+    )
+    saved = next(
+        s for s in scheduler.store.schedules() if s.schedule_id == original.schedule_id
+    )
+    assert saved.state == ScheduleState.PAUSED and saved.issue == Issue.SCHEDULE_CHANGED
+    assert saved.approval_revision == original.approval_revision
+    assert service.history()[0] == completed
+
+    preview = scheduler.tick(due, event=observed)
+    assert preview is not None and preview.profile == following and preview.preview
+    scheduler.advance(wait(service))
+    assert scheduler.advance(wait(service)).state == TransferState.SUCCEEDED
+    assert (following_path / "payload.txt").read_bytes() == b"approved payload"
+    assert scheduler.tick(due + timedelta(days=1), event=completed) is None
     assert (other / "active" / "valuable.txt").read_bytes() == b"must remain untouched"
     assert not (other / "active" / "payload.txt").exists()
 

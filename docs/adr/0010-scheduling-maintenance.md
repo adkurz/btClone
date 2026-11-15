@@ -79,10 +79,15 @@ The 2026-10-28 atomic-completion correction records terminal history, releases
 the active claim and persists every required pause in one IMMEDIATE transaction.
 Every non-success result pauses; a suspended supervisor also pauses successful
 completion with the existing storage issue. Read the current schedule within the
-transaction to preserve refreshed remote approval and its current rules. A write,
-history-prune or commit failure rolls back the complete transition, retaining
-active intent for startup recovery. If failure persistence also fails, suspend
-dispatch without discarding the in-memory occurrence or live process ownership.
+transaction to preserve refreshed remote approval and its current rules.
+If post-run approval validation reports an issue after a measured success,
+commit the successful occurrence and pause its schedule in that transaction.
+The issue belongs to the schedule and the successful run still provides its
+ordinary event to dependent schedules, which validate their own authority.
+A write, history-prune or commit failure rolls back the complete transition,
+retaining active intent for startup recovery. If writing a success fails,
+suspend dispatch and keep that intent. If failure persistence also fails,
+suspend dispatch without discarding the in-memory occurrence or live process ownership.
 If storage fails around a live child, retain process ownership and suspend dispatch.
 Observe/cancel the child, resolve storage and restart. Successful/review history
 is bounded; unresolved failures and login deduplication records are retained.
@@ -155,8 +160,8 @@ actual run, require compatible selected dependencies. Keep access-token/expiry
 renewal under the same refresh grant and unrelated edits compatible. Reuse the
 current verified binding/protection. CAS-update only the equivalent revision in
 its own database transaction, including with an active occurrence; this grants
-no rule, state, cursor or consent change. This focused correction does not change
-the separately audited terminal-result/pause transaction behavior.
+no rule, state, cursor or consent change. A post-run approval issue pauses future
+execution while the measured successful occurrence remains successful.
 
 An unchanged approved file revision can bootstrap fresh in-memory evidence after
 restart. A changed revision without that earlier evidence cannot prove unchanged

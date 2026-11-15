@@ -1043,6 +1043,9 @@ Keep the total unknown when the backend cannot report it.
   active-claim release and required schedule pause commit in one SQLite
   transaction. Failed writes retain unfinished intent for startup recovery;
   failure-persistence errors suspend dispatch and retain process ownership.
+  A post-run validation issue pauses future launches in the same transaction
+  that records the observed success. Success events remain available to
+  dependent schedules, subject to their own validation.
 - **Manual review release correction, 2026-10-28:** discarded manual reviews
   release only their matching run's authority on the worker, including declined
   or failed start checks. Expired manual authority cannot block idle scheduling;

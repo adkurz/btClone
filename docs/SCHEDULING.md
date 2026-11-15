@@ -97,6 +97,11 @@ Interrupted/uncertain runs never retry automatically. If storage fails around an
 active child, supervision/cancellation retain ownership and dispatch suspends.
 Resolve storage and restart after the child stops, then re-enable deliberately.
 Terminal history and its required schedule pause are saved in one transaction.
+If validation after a successful transfer finds a changed remote or another
+problem with future execution, the occurrence keeps its successful result
+and can trigger dependent schedules. The original schedule is paused and
+its saved status shows the reason. Each dependent schedule still validates
+its own profile and configuration before it can run.
 A failed write or interruption before that transaction commits retains unfinished
 intent, which restart marks interrupted and pauses instead of starting another
 unattended run. The original transfer result remains in transfer history.

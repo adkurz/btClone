@@ -208,6 +208,37 @@ def test_preparation_failure_uses_atomic_pause_and_retains_uncommitted_intent(
     assert restarted.tick(NOW + timedelta(days=2)) is None
 
 
+def test_failed_success_and_pause_write_keeps_original_claim(scheduler, monkeypatch):
+    saved = replace(scheduler.store.schedules()[0], automatic_run=True)
+    scheduler.save(saved, NOW)
+    preview = scheduler.tick(NOW + timedelta(hours=2))
+    scheduler.transfers.execute.return_value = run(
+        profile=saved.profile, state=TransferState.RUNNING, preview=False
+    )
+    started = scheduler.advance(replace(preview, state=TransferState.REVIEW))
+    pending = scheduler.store.history()[0]
+
+    def changed(_schedule):
+        raise OperationError(Issue.SCHEDULE_CHANGED)
+
+    monkeypatch.setattr(scheduler, "validate", changed)
+    record = scheduler.store.record
+
+    def record_with_fault(occurrence, **kwargs):
+        # Restore writes after the first failure so a fallback write would succeed.
+        monkeypatch.setattr(scheduler.store, "record", record)
+        with monkeypatch.context() as fault:
+            refuse_write(scheduler.store, fault, "schedule")
+            record(occurrence, **kwargs)
+
+    monkeypatch.setattr(scheduler.store, "record", record_with_fault)
+    with pytest.raises(OperationError, match="state_storage"):
+        scheduler.advance(replace(started, state=TransferState.SUCCEEDED))
+    assert scheduler.suspended and scheduler.current == pending
+    assert scheduler.store.history() == (pending,)
+    assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
+
+
 def test_storage_failure_keeps_live_child_owned_until_terminal_pause(
     scheduler, monkeypatch
 ):

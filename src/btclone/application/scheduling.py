@@ -328,6 +328,7 @@ class Scheduler:
         )
         if schedule is None:
             raise OperationError(Issue.STATE_STORAGE)
+        pause_issue = Issue.STATE_STORAGE if self.suspended else None
         try:
             if run.state == TransferState.REVIEW:
                 schedule = self.validate(schedule)
@@ -349,32 +350,39 @@ class Scheduler:
                     self.pending_preview = None
                     self.store.record(self.current)
                     return started
-                self.current = replace(
+                terminal = replace(
                     occurrence,
                     state=OccurrenceState.REVIEW,
                     issue=Issue.TRANSFER_REVIEW,
                 )
             else:
-                if run.state == TransferState.SUCCEEDED and schedule.automatic_run:
-                    schedule = self.validate(schedule)
-                self.current = replace(
+                succeeded = run.state == TransferState.SUCCEEDED
+                if succeeded and schedule.automatic_run and pause_issue is None:
+                    try:
+                        self.validate(schedule)
+                    except OperationError as exc:
+                        # Changed authority affects future runs only.
+                        pause_issue = exc.issue
+                terminal = replace(
                     occurrence,
                     state=OccurrenceState.SUCCEEDED
-                    if run.state == TransferState.SUCCEEDED
+                    if succeeded
                     else OccurrenceState.FAILED,
                     issue=run.issue,
                 )
-            self.store.record(
-                self.current,
-                pause_issue=Issue.STATE_STORAGE if self.suspended else None,
-            )
-            if self.current.state != OccurrenceState.SUCCEEDED or self.suspended:
+            self.store.record(terminal, pause_issue=pause_issue)
+            if terminal.state != OccurrenceState.SUCCEEDED or pause_issue is not None:
                 self.transfers.review = None
             self.current = None
             self.pending_preview = None
             return run
         except Exception as exc:
-            self.fail(exc)
+            if run.state == TransferState.SUCCEEDED:
+                # Keep the active intent for recovery if completion could not
+                # be committed. A fallback failure write would mislabel the run.
+                self.suspended = True
+            else:
+                self.fail(exc)
             raise
 
     def fail(self, error: Exception) -> None:
