@@ -69,19 +69,17 @@ class RemoteRepository:
             if persist:
                 connection.execute("BEGIN IMMEDIATE")
             rows = connection.execute(
-                "SELECT remote_id,name,backend FROM remotes WHERE config_id=?",
+                "SELECT remote_id,name FROM remotes WHERE config_id=?",
                 (config_id,),
             ).fetchall()
-            prior = {row[1]: (row[0], row[2]) for row in rows}
+            prior = {row[1]: row[0] for row in rows}
             definitions = {
                 remote.name: safe_backend(remote.backend) for remote in metadata
             }
             result = tuple(
                 Remote(
                     config_id,
-                    prior[name][0]
-                    if name in prior and prior[name][1] == backend
-                    else str(uuid4()),
+                    prior[name] if name in prior else str(uuid4()),
                     revision,
                     name,
                     backend,
@@ -96,12 +94,21 @@ class RemoteRepository:
                 )
             return result
 
+    def rename(self, remote: Remote, name: str) -> None:
+        """Carry btClone's profile references over after rclone moves the definition."""
+        with self.configurations.connect() as connection:
+            connection.execute(
+                "UPDATE remotes SET name=? "
+                "WHERE config_id=? AND remote_id=? AND name=?",
+                (name, remote.config_id, remote.remote_id, remote.name),
+            )
+
     def contains(self, remote: Remote) -> bool:
         with self.configurations.connect() as connection:
             return (
                 connection.execute(
-                    "SELECT 1 FROM remotes WHERE config_id=? AND remote_id=? AND name=? AND backend=?",
-                    (remote.config_id, remote.remote_id, remote.name, remote.backend),
+                    "SELECT 1 FROM remotes WHERE config_id=? AND remote_id=? AND name=?",
+                    (remote.config_id, remote.remote_id, remote.name),
                 ).fetchone()
                 is not None
             )

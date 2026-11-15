@@ -293,7 +293,9 @@ def test_force_stop_confirmation_does_not_retarget_a_restarted_mount(
 
 
 @pytest.mark.parametrize("retained", [False, True])
-def test_remount_waits_for_upload_or_opens_recovery(problem_ui, monkeypatch, retained):
+def test_remount_waits_for_upload_or_uses_retained_cache(
+    problem_ui, monkeypatch, retained
+):
     app, ui, owner, profile, observation = problem_ui
     ui.service.stop = MagicMock(
         return_value=replace(
@@ -306,17 +308,15 @@ def test_remount_waits_for_upload_or_opens_recovery(problem_ui, monkeypatch, ret
     )
     owner.submit = lambda work, complete, code, **kwargs: complete(work())
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_YES)
-    ui.resume = MagicMock()
     ui.launch = MagicMock()
     ui.force = MagicMock()
     ui.remount()
     app.Yield()
-    ui.launch.assert_not_called()
     ui.force.assert_not_called()
     if retained:
-        ui.resume.assert_called_once_with(profile)
+        ui.launch.assert_called_once_with(profile)
     else:
-        ui.resume.assert_not_called()
+        ui.launch.assert_not_called()
 
 
 def test_tray_cancellation_completes_unmount_without_force_prompt(

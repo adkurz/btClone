@@ -45,51 +45,17 @@ execution while mounts run; avoid concurrent edits through mounts or other apps.
 Profile filters, backups and deletion limits still apply. Existing destination
 files are updated normally; automatic jobs no longer use `--ignore-existing`.
 
-Fresh previews and source/path/credential checks happen in the background and
-require no user approval. Without the option, a successful preview pauses for
-**Review and start**. Only errors, interruptions or invalidated source/profile
-settings require intervention for an automatic schedule. Old schedules retain
-their trigger and profile, but the former additions-only consent does not enable
-the broader option: select it explicitly once in the editor.
-An open dialog temporarily defers automatic execution; closing it resumes the
-pending validated preview without a new confirmation. Expired or invalidated
-previews remain errors rather than permission to use stale data.
+At the due time, an automatic schedule runs its saved profile using the
+selected configuration's current settings. Editing the file, renewing tokens
+or restarting btClone requires no new schedule approval. An open dialog or an
+active transfer can defer dispatch. Missing sources, unavailable credentials
+and failed runs are recorded in the occurrence history. A paused schedule
+retains its saved state until enabled again. Disabling a schedule requires
+only access to btClone's schedule database.
 
-Cancelling a manual transfer review releases its internal start authority on the
-worker; enabled schedules can then continue without restarting btClone. This
-also applies to Escape/window close and declined mount consent. An expired
-manual review cannot indefinitely block idle scheduling. A fresh manual review
-still defers schedules, and a deferred automatic preview retains its existing
-expiry and safety checks. Cancelling grants no transfer start and preserves
-preview/history details for reading.
-
-Changed profiles/sources, missing credentials and failures pause the
-schedule. Correct the problem, reopen Schedule and explicitly enable it. The
-original configuration stays bound; another same-named remote cannot redirect it.
-Explicit protection conversion takes effect at next execution. Plaintext needs no
-unlock store; encrypted failures require recovery, never a plaintext fallback.
-
-Automatic consent also binds the settings of every source, destination and backup
-remote, including nested aliases and other supported wrappers. A changed target,
-account grant, key or dependency setting pauses before automatic execution.
-Review those remote settings, then explicitly enable and save the schedule again.
-Existing automatic schedules need this approval once after the upgrade; their
-profiles, rules and history are retained. Disabling still needs no configuration
-or credential access.
-
-Saving timing changes to an already enabled automatic plan checks its existing
-authority first. If remote settings changed, Save pauses the plan and clears
-Enable in the editor. Review the settings, then deliberately enable and save
-again; changing an interval alone cannot authorize a changed target.
-
-Only the approved configuration file revision is persisted. Session-only evidence
-allows equivalent access-token/expiry renewal under the same refresh grant,
-unrelated edits and explicit protection conversion to retain consent. The next
-validated dispatch/transition records that equivalent revision. After restart,
-an unchanged approved revision can restore this evidence. A changed revision
-without prior session evidence requires reapproval, including an external benign
-edit that was not checked before exit. Definitions, passwords, token fingerprints
-and comparison keys are never copied into the schedule database.
+Without automatic execution, the scheduler runs a dry-run. Use Transfer
+history to inspect the report. To perform the transfer, select the profile
+and choose **Run now** or **Review and start**.
 
 The Schedule column shows enabled/disabled/paused. Open Schedule for next due time
 and latest occurrence history. Transfer history retains measured results/errors.
@@ -97,14 +63,7 @@ Interrupted/uncertain runs never retry automatically. If storage fails around an
 active child, supervision/cancellation retain ownership and dispatch suspends.
 Resolve storage and restart after the child stops, then re-enable deliberately.
 Terminal history and its required schedule pause are saved in one transaction.
-If validation after a successful transfer finds a changed remote or another
-problem with future execution, the occurrence keeps its successful result
-and can trigger dependent schedules. The original schedule is paused and
-its saved status shows the reason. Each dependent schedule still validates
-its own profile and configuration before it can run.
-A failed write or interruption before that transaction commits retains unfinished
-intent, which restart marks interrupted and pauses instead of starting another
-unattended run. The original transfer result remains in transfer history.
+
 
 **Preferences > Notifications for mounts and transfers** offers errors (default), completion and
 errors, or quiet. Quiet keeps status/history without automated failure dialogs

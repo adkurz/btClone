@@ -101,7 +101,7 @@ class MountSupervisor:
         recover: bool | None = None,
         live_only: bool = False,
     ) -> MountObservation:
-        """Manual reset requires the same reviewed resume consent as Mount."""
+        """Reset monitoring for a live mount or start the profile again."""
         self.pause(identity)
         if live_only:
             # GUI state can become stale while this action waits behind a worker.
@@ -120,8 +120,6 @@ class MountSupervisor:
         if identity in self.service.processes:
             return self.service.inspect(identity)
         retained = self.service.store.previous(identity) is not None
-        if recover is not None and recover != retained:
-            raise OperationError(Issue.MOUNT_RECOVERY)
         try:
             result = self.service.start(
                 identity,
@@ -132,13 +130,7 @@ class MountSupervisor:
         except Exception as exc:
             self.authorized.pop(identity, None)
             self.monotonic_due.pop(identity, None)
-            issue = (
-                Issue.MOUNT_RECOVERY
-                if self.service.store.previous(identity)
-                else exc.issue
-                if isinstance(exc, OperationError)
-                else Issue.UNEXPECTED
-            )
+            issue = exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
             self.store.write(identity, RecoveryPolicy(True, issue=issue))
             self.service.failed_operation(identity, issue)
             raise
@@ -243,9 +235,9 @@ class MountSupervisor:
                     self.authorized[identity] = replace(context, binding=binding)
                 result = self.service.inspect(identity)
                 issue = result.issue
-            if process.profile.vfs.cache_mode != CacheMode.OFF:
+            if process.profile.vfs.cache_mode not in {None, CacheMode.OFF}:
                 free = shutil.disk_usage(process.cache).free
-                if free < max(1, process.profile.vfs.min_free_mib * 1024 * 1024):
+                if free < max(1, (process.profile.vfs.min_free_mib or 0) * 1024 * 1024):
                     issue = Issue.MOUNT_SPACE
         except OperationError as exc:
             issue = exc.issue
@@ -350,17 +342,6 @@ class MountSupervisor:
                 if policy.issue != Issue.NONE
                 else Issue.MOUNT_RECOVERY,
             )
-        # Replay only this run's reviewed or safely reconciled binding. Changes
-        # not validated while live require review; no historical definition gate.
-        try:
-            self.service.revalidate_executable()
-            if self.service.configurations.verified_active() != context.binding:
-                raise OperationError(Issue.CONFIG_CONFLICT)
-        except OperationError as exc:
-            return self._blocked(result, policy, exc.issue)
-        except Exception:
-            self._blocked(result, policy, Issue.UNEXPECTED)
-            raise
         if identity not in self.monotonic_due:
             delay = retry_delay(policy.attempts + 1, secrets.randbelow(1001) / 1000)
             policy = replace(

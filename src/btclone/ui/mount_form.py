@@ -180,6 +180,7 @@ class MountForm(wx.Dialog):
                 _("General purpose"),
                 _("Read-only"),
                 _("Custom"),
+                _("rclone defaults"),
             ],
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
@@ -192,7 +193,7 @@ class MountForm(wx.Dialog):
             wx.StaticText(
                 body,
                 label=_(
-                    "Enable automatic startup in btClone Setup as well. Only selected profiles for this configuration start. Review interrupted mounts separately."
+                    "Enable automatic startup in btClone Setup as well. Only selected profiles for this configuration start."
                 ),
             ),
             0,
@@ -208,7 +209,7 @@ class MountForm(wx.Dialog):
             wx.StaticText(
                 body,
                 label=_(
-                    "Save automatic recovery for this profile. Each regular mount or confirmed resume allows up to five recovery attempts with increasing delays. Retained writes may overwrite newer cloud changes. After an application restart, interrupted mounts still require review; this setting does not mount profiles at startup."
+                    "Save automatic recovery for this profile. Each mount allows up to five recovery attempts with increasing delays. Rclone can resume pending uploads from the cache. Use the login setting for startup mounts."
                 ),
             ),
             0,
@@ -229,7 +230,8 @@ class MountForm(wx.Dialog):
             CacheMode.FULL: _("Full"),
         }
         self.cache_mode = wx.Choice(
-            advanced, choices=[cache_labels[m] for m in CacheMode]
+            advanced,
+            choices=[*[cache_labels[m] for m in CacheMode], _("rclone default")],
         )
         settings.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
         self.read_only = wx.CheckBox(advanced, label=_("Read-onl&y filesystem"))
@@ -240,6 +242,14 @@ class MountForm(wx.Dialog):
             profile.cache_root if profile else "",
             parent=advanced,
         )
+        settings.Add(
+            wx.StaticText(
+                advanced, label=_("Leave numeric fields blank to use rclone defaults.")
+            ),
+            0,
+            wx.ALL,
+            10,
+        )
         for key, caption in (
             ("max_size_mib", _("Cache maximum size (MiB)")),
             ("max_age_s", _("Cache maximum age (seconds)")),
@@ -248,11 +258,11 @@ class MountForm(wx.Dialog):
             ("write_back_s", _("Write-back delay (seconds)")),
             ("dir_cache_s", _("Directory cache duration (seconds)")),
             ("poll_s", _("Remote polling interval (seconds; 0 disables)")),
-            ("buffer_mib", _("Buffer per open file (MiB; maximum 1024)")),
-            ("read_ahead_mib", _("Read ahead (MiB; full cache only)")),
+            ("buffer_mib", _("Buffer per open file (MiB)")),
+            ("read_ahead_mib", _("Read ahead (MiB)")),
         ):
             text(key, caption, "", parent=advanced)
-        self.apply_vfs(profile.vfs if profile else PRESETS["general"])
+        self.apply_vfs(profile.vfs if profile else VfsSettings())
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
         for key in asdict(VfsSettings()):
             if key in self.fields:
@@ -365,15 +375,15 @@ class MountForm(wx.Dialog):
         preset recognition existed. Derive the label from the complete settings
         rather than storing a second, potentially contradictory preset identity.
         """
-        self.cache_mode.SetSelection(list(CacheMode).index(settings.cache_mode))
+        self.cache_mode.SetSelection([*CacheMode, None].index(settings.cache_mode))
         self.read_only.SetValue(settings.read_only)
         for key, value in asdict(settings).items():
             if key in self.fields:
-                self.fields[key].ChangeValue(str(value))
+                self.fields[key].ChangeValue("" if value is None else str(value))
         self.preset.SetSelection(
             next(
                 (i for i, preset in enumerate(PRESETS.values()) if preset == settings),
-                len(PRESETS),
+                len(PRESETS) + 1 if settings == VfsSettings() else len(PRESETS),
             )
         )
 
@@ -384,6 +394,8 @@ class MountForm(wx.Dialog):
         elif index == len(PRESETS):
             self.advanced.SetValue(True)
             self.update_advanced()
+        else:
+            self.apply_vfs(VfsSettings())
 
     def input_error(self, message: str, control: wx.Window) -> None:
         show_error(
@@ -438,7 +450,8 @@ class MountForm(wx.Dialog):
                 continue
             control = self.fields[key]
             try:
-                values[key] = int(control.GetValue())
+                if value := control.GetValue().strip():
+                    values[key] = int(value)
             except ValueError:
                 self.input_error(
                     self._("Enter a whole number for this setting."), control
@@ -446,7 +459,7 @@ class MountForm(wx.Dialog):
                 return
         try:
             settings = VfsSettings(
-                cache_mode=list(CacheMode)[self.cache_mode.GetSelection()],
+                cache_mode=[*CacheMode, None][self.cache_mode.GetSelection()],
                 read_only=self.read_only.GetValue(),
                 **values,
             )

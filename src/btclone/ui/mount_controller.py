@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from btclone.application.mounts import MountService
-from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
 from btclone.domain.remotes import Remote
@@ -382,12 +381,6 @@ class MountController:
         self, event: wx.Event | None = None, *, profile: MountProfile | None = None
     ) -> None:
         if profile := profile or self.view.selected():
-            observation = self.view.observations.get(profile.profile_id)
-            if observation and (
-                observation.retained or observation.issue == Issue.MOUNT_RECOVERY
-            ):
-                self.resume(profile)
-                return
             self.launch(profile)
 
     def retry_live(self, profile: MountProfile | None) -> None:
@@ -409,7 +402,7 @@ class MountController:
             self.owner.frame,
             self._("Enable automatic recovery"),
             self._(
-                "Save automatic recovery for this profile? It applies to the running mount and future regular mounts or confirmed resumes, with up to five attempts and increasing delays per run. Retained cached writes may overwrite newer cloud changes; interrupted writes may be incomplete. Changed configuration, write errors, low disk space or an uncertain target require review. After an application restart, interrupted mounts still require explicit resume. Enabling this setting never starts a stopped mount. This resets the running mount's retry budget."
+                "Enable automatic recovery for this profile? BtClone can retry an exited mount up to five times. Rclone uses the selected configuration and the existing cache each time."
             ),
         ):
 
@@ -448,48 +441,7 @@ class MountController:
         self.view.status.set_text(message + "\n" + recovery_text(observation, self._))
         self.reload()
 
-    def resume(self, profile: MountProfile) -> None:
-        """Review a fresh same-source configuration before explicit cache replay."""
-
-        def reviewed(view: ConfigView) -> None:
-            if self.owner.closing:
-                return
-            if self.owner.configuration:
-                self.owner.configuration.render(view)
-            remote = next(
-                (r for r in view.remote_rows or () if r.remote_id == profile.remote_id),
-                None,
-            )
-            if view.state != ConfigState.READY or view.binding is None:
-                self.notifications.problem(Issue.CONFIG_CONFLICT, profile.name)
-                self.owner.error(Issue.CONFIG_CONFLICT)
-                return
-            if view.binding.config_id != profile.config_id or remote is None:
-                self.notifications.problem(Issue.REMOTE_STALE, profile.name)
-                self.owner.error(Issue.REMOTE_STALE)
-                return
-            if confirmation(
-                self._dialog_parent(),
-                self._("Resume mount with retained writes"),
-                self._(
-                    "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes. Writes that were still open may be incomplete. The original target and cache must be free."
-                )
-                % {
-                    "profile": profile.name,
-                    "remote": remote.name,
-                    "path": view.binding.path,
-                },
-            ):
-                self.launch(profile, recover=True)
-
-        self.owner.submit(
-            self.service.configurations.reload,
-            lambda view: wx.CallAfter(reviewed, view),
-            "configuration",
-            failed=lambda issue: self.notifications.problem(issue, profile.name),
-        )
-
-    def launch(self, profile: MountProfile, *, recover: bool = False) -> None:
+    def launch(self, profile: MountProfile) -> None:
         self.starting = True
         self.service.cancel.clear()
         self.view.status.set_text(
@@ -499,7 +451,7 @@ class MountController:
         )
         self.owner.submit(
             lambda: self.service.supervisor.retry(
-                profile.profile_id, reset_cancel=False, recover=recover
+                profile.profile_id, reset_cancel=False
             ),
             self.completed,
             "mount",
@@ -577,21 +529,14 @@ class MountController:
             self._dialog_parent(),
             self._("Unmount safely"),
             self._(
-                "Save your changes and close all files and programs using this mount.\n\nRunning uploads keep the mount active. If writes are pending, failed or their status is unknown, btClone keeps the cache and offers recovery when you mount again. Unmount now?"
+                "Save your changes and close all files and programs using this mount.\n\nRunning uploads keep the mount active. If writes are pending, failed or their status is unknown, btClone keeps the cache for rclone to use when you mount again. Unmount now?"
             )
             + status,
         ):
             return
 
         def complete(result: MountObservation) -> None:
-            if remount and result.state == MountState.STOPPED and result.retained:
-                self.completed(result, refresh=False)
-                wx.CallAfter(self.resume, profile)
-            elif (
-                remount
-                and result.state == MountState.STOPPED
-                and result.issue == Issue.NONE
-            ):
+            if remount and result.state == MountState.STOPPED:
                 self._notify(result)
                 self.launch(profile)
             elif result.pid and result.state == MountState.BLOCKED:

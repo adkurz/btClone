@@ -66,7 +66,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                     "Check network access and the mount target in Explorer. Then open Mount > Resolve problem and choose Recheck and reset attempts. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings."
                 )
             return _(
-                "Check network access and whether the mount target is free. Review Tools > Installations and Tools > Configuration, then choose Mount > Mount. If there are retained writes, review the remote and confirm the resume."
+                "Check network access and whether the mount target is free. Review Tools > Installations and Tools > Configuration, then choose Mount > Mount."
             )
         case Issue.STATE_STORAGE | Issue.ACTIVITY_STORAGE:
             return _(
@@ -80,7 +80,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             | Issue.REMOTE_METADATA
         ):
             return _(
-                "Unmount safely before changing remote settings. On the Remotes tab select this profile's remote, then use Remote > Edit, Test or Authorize again as appropriate. Review dependent remotes too. If change polling is unsupported, edit the inactive mount profile and set its polling interval to zero. Retry only after reviewing the current configuration."
+                "On the Remotes tab, use Edit, Test or Authorize again for this remote. Mount or remount to use the current settings."
             )
         case Issue.NONE:
             return _("No specific error was reported. Press F5 to refresh the status.")
@@ -89,7 +89,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                 issue_text(o.issue, _)
                 + "\n"
                 + _(
-                    "Choose Check status and review Tools > Configuration and Tools > Installations. Preserve retained caches. Stop active mounts safely before changing configuration or remote settings. Choose Mount > Mount to start or resume the stopped profile."
+                    "Choose Check status and review Tools > Configuration and Tools > Installations. Preserve retained caches. Choose Mount > Mount to start or resume the stopped profile."
                 )
             )
 
@@ -99,11 +99,11 @@ def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str |
     match o.issue:
         case Issue.CONFIG_CONFLICT if o.pid:
             return _(
-                "Automatic configuration refresh could not safely resolve this change. Normal access token renewal is handled automatically when the authorization and mounted settings stay unchanged. The source, authorization, target, keys or other settings may have changed, or rclone could not confirm loading the current file. The running mount keeps its original configuration and remains owned by btClone. Automatic recovery is paused. Save and close files, then choose Unmount. If uploads block unmounting, resolve them first. After a clean stop, open Tools > Configuration, choose Reload and review the file. Check the connection in Remotes. If the source or protection changed, use Review changed file next to the status. Then mount again. Checking status or reloading alone does not apply changed settings to a running mount."
+                "Rclone could not read the selected configuration. Check the file in Tools > Configuration. Use Remount to start with the current settings."
             )
         case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
             return _(
-                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile. When the profile is stopped, choose Mount > Mount. Retained writes require a separate resume confirmation."
+                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile. When the profile is stopped, choose Mount > Mount."
             )
         case Issue.CONFIG_LOCKED | Issue.CREDENTIAL:
             return _(

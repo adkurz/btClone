@@ -9,7 +9,7 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import OperationError
 from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_runtime import command
@@ -84,21 +84,12 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
             "password": "Disposable-crypt-key!",
             "password2": "Separate-crypt-salt!",
         },
-        acknowledge_crypt=True,
     )
     remotes.begin("alias", "alias", {"remote": "vault:"})
     remotes.begin("chunks", "chunker", {"remote": "alias:", "chunk_size": "1MiB"})
     before = service.definitions(service.verified_active())
     original = Path(service.repository.active().path)
     assert remotes.dependents(selected(remotes, "base")) == ("alias", "chunks", "vault")
-    with pytest.raises(OperationError) as blocked:
-        remotes.basic("delete", selected(remotes, "base"))
-    assert blocked.value.issue == Issue.REMOTE_DEPENDENCY
-    with pytest.raises(OperationError) as blocked:
-        remotes.begin(
-            "vault", "crypt", {"password": "changed"}, selected(remotes, "vault")
-        )
-    assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
     source_file = root / "plain.txt"
     content = b"Crypt plaintext must never appear in the backend content.\n" * 100
     source_file.write_bytes(content)
@@ -129,13 +120,16 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
     identity = selected(remotes, "base").remote_id
     remotes.basic("rename", selected(remotes, "base"), "renamed")
     after = service.definitions(service.verified_active())
-    assert after["vault"]["remote"] == f"renamed:{target}"
-    assert after["vault-copy"]["remote"] == f"renamed:{target}"
+    assert after["vault"]["remote"] == f"base:{target}"
+    assert after["vault-copy"]["remote"] == f"base:{target}"
     assert after["vault"]["password"] == before["vault"]["password"]
     assert selected(remotes, "renamed").remote_id == identity
     assert after.get("unrelated") == before.get("unrelated")
     assert service.repository.active().observation.protection == mode
     assert service.repository.active().path == str(original)
+    remotes.begin(
+        "vault", "crypt", {"remote": f"renamed:{target}"}, selected(remotes, "vault")
+    )
     assert (
         command(
             service.context(service.verified_active()),
@@ -154,7 +148,10 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
         else ConfigProtectionMode.PLAINTEXT,
         "Conversion-unlock!" if mode == ConfigProtectionMode.PLAINTEXT else None,
     )
-    assert service.definitions(service.verified_active())["vault"] == after["vault"]
+    assert service.definitions(service.verified_active())["vault"] == {
+        **after["vault"],
+        "remote": f"renamed:{target}",
+    }
     assert files[0].read_bytes() == encrypted
     assert (
         command(
@@ -169,7 +166,6 @@ def test_crypt_nested_graph_modes_sources(configs, monkeypatch, mode, source):
         "crypt",
         {"password": "Wrong-crypt-password!"},
         selected(remotes, "vault"),
-        acknowledge_crypt=True,
     )
     with pytest.raises(OperationError):
         command(
@@ -198,7 +194,6 @@ def test_crypt_over_real_writable_webdav(configs, monkeypatch, mode):
                 "password": "WebDAV-crypt-password!",
                 "password2": "WebDAV-crypt-salt!",
             },
-            acknowledge_crypt=True,
         )
         source = root / "source.txt"
         content = b"WebDAV fixture encrypted content.\n" * 50

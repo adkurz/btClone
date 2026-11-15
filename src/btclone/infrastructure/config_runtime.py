@@ -1,7 +1,7 @@
 """Bounded rclone operations with a held validated executable and frozen config."""
 
 import threading
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -11,6 +11,7 @@ from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
 )
+from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.executable_lease import executable_lease
 from btclone.infrastructure.process import run_probe
 
@@ -31,9 +32,10 @@ def command(
     cancel: threading.Event,
     *,
     new: CredentialReference | None = None,
+    respond: Callable[[bytearray], bytes | None] | None = None,
 ) -> bytes:
     with verified_executable(context, cancel) as executable:
-        return run_probe(
+        output = run_probe(
             executable,
             (
                 *arguments,
@@ -48,6 +50,12 @@ def command(
             cwd=Path(context.binding.cwd),
             environment=operation_environment(context.binding.location_context),
             timeout=20,
-            output_limit=65536,
+            output_limit=CONFIG_SIZE_LIMIT if respond else 65536,
             failure=Issue.CONFIG_INVALID,
+            **({"respond": respond} if respond is not None else {}),
         )
+        if arguments in {("config", "edit"), ("config", "touch")}:
+            from btclone.infrastructure.config_rc import check_config_save_log
+
+            check_config_save_log(output)
+        return output

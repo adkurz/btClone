@@ -13,7 +13,7 @@ import wx
 from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
-from test_live_configuration import token as oauth_token
+from remote_servers import oauth_token
 from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
@@ -50,7 +50,6 @@ def test_remove_crypt_while_its_base_is_mounted(native_mount, monkeypatch, mode)
             "vault",
             "crypt",
             {"remote": f"disk:{state.root / 'crypt-content'}", "password": "Fixture!"},
-            acknowledge_crypt=True,
         )
         disk = next(r for r in result.remotes if r.name == "disk")
         profile = MountProfile(

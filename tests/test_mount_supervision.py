@@ -11,7 +11,13 @@ from test_mount_boundaries import profile
 from btclone.application.mount_supervision import MountSupervisor
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mount_recovery import MAX_ATTEMPTS, RecoveryPolicy, retry_delay
-from btclone.domain.mounts import MountObservation, MountState, WriteStatus
+from btclone.domain.mounts import (
+    CacheMode,
+    MountObservation,
+    MountState,
+    VfsSettings,
+    WriteStatus,
+)
 from btclone.infrastructure.mount_recovery_store import RecoveryStore
 from btclone.infrastructure.mount_store import MountStore
 
@@ -19,7 +25,7 @@ from btclone.infrastructure.mount_store import MountStore
 @pytest.fixture
 def supervised(workspace, monkeypatch):
     store = MountStore(workspace)
-    item = profile()
+    item = profile(vfs=VfsSettings(cache_mode=CacheMode.WRITES, min_free_mib=1))
     store.save(item)
     service = MagicMock()
     service.store = store
@@ -88,17 +94,6 @@ def test_jitter_and_budget_bounds():
             retry_delay(attempt, jitter)
 
 
-def test_manual_resume_requires_matching_reviewed_intent(supervised):
-    supervisor, service, item, _ = supervised
-    service.processes.clear()
-    with pytest.raises(OperationError, match="mount_recovery"):
-        supervisor.retry(item.profile_id, recover=True)
-    service.store.launch(item.profile_id, "Z:", "C:/test-cache")
-    with pytest.raises(OperationError, match="mount_recovery"):
-        supervisor.retry(item.profile_id, recover=False)
-    service.start.assert_not_called()
-
-
 @pytest.mark.parametrize("retained", [False, True])
 @pytest.mark.parametrize(
     "failure", [OperationError(Issue.VERSION), RuntimeError("private")]
@@ -112,11 +107,7 @@ def test_manual_failure_keeps_safe_actionable_diagnosis(supervised, retained, fa
     with pytest.raises(type(failure)):
         supervisor.retry(item.profile_id)
     expected = (
-        Issue.MOUNT_RECOVERY
-        if retained
-        else Issue.VERSION
-        if isinstance(failure, OperationError)
-        else Issue.UNEXPECTED
+        failure.issue if isinstance(failure, OperationError) else Issue.UNEXPECTED
     )
     assert supervisor.store.read(item.profile_id).issue == expected
     service.failed_operation.assert_called_once_with(item.profile_id, expected)
@@ -295,31 +286,6 @@ def test_retry_failure_disarms_replay(supervised, failure):
     assert not supervisor.pending()
     supervisor.inspect(item.profile_id)
     assert service.start.call_count == 1
-
-
-@pytest.mark.parametrize(
-    "failure", ["changed", "locked", "unexpected", "launch_unexpected"]
-)
-def test_automatic_review_errors_never_loop(supervised, failure):
-    supervisor, service, item = dead(supervised)
-    if failure == "changed":
-        service.configurations.verified_active.return_value = object()
-    elif failure == "locked":
-        service.configurations.verified_active.side_effect = OperationError(
-            Issue.CONFIG_LOCKED
-        )
-    elif failure == "unexpected":
-        service.configurations.verified_active.side_effect = RuntimeError("private")
-    else:
-        supervisor.inspect(item.profile_id)
-        supervisor.monotonic_due[item.profile_id] = 0
-        service.start.side_effect = RuntimeError("private")
-    if "unexpected" in failure:
-        with pytest.raises(RuntimeError):
-            supervisor.inspect(item.profile_id)
-    else:
-        assert supervisor.inspect(item.profile_id).state == MountState.NEEDS_ACTION
-    assert not supervisor.pending()
 
 
 @pytest.mark.parametrize("fault", ["changed", "missing", "space", "writes", "healthy"])

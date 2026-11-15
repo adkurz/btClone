@@ -1,5 +1,13 @@
 # 0003: Direct configuration bindings and recoverable protection transactions
 
+### Current configuration reads and routine saves
+
+Startup, Reload and each new operation use the selected live file through
+rclone. The observed revision is metadata. The explicit Rewrite operation calls
+`rclone config touch` on that file. The transaction rules below apply to
+intentional create, import, export, restore and protection changes. Legacy
+work files remain visible in Configuration > Work files.
+
 Date: 2026-10-13.
 
 ## Decision
@@ -192,7 +200,7 @@ an operation directory. The removable filter applies to the current batch, so an
 empty page can have a next page. Refresh and successful or partial cleanup start
 a fresh scan. Confirmation and revalidation use the selected page's snapshots.
 
-Create/import/export/save/restore and protection changes use restricted candidates,
+Create/import/export/restore and protection changes use restricted candidates,
 mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
 encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.

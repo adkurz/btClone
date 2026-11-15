@@ -40,20 +40,22 @@ class UploadRetry(StrEnum):
 
 @dataclass(frozen=True)
 class VfsSettings:
-    cache_mode: CacheMode = CacheMode.WRITES
+    cache_mode: CacheMode | None = None
     read_only: bool = False
-    max_size_mib: int = 10240
-    max_age_s: int = 86400
-    min_free_mib: int = 1024
-    cache_poll_s: int = 60
-    write_back_s: int = 5
-    dir_cache_s: int = 300
-    poll_s: int = 0
-    buffer_mib: int = 16
-    read_ahead_mib: int = 0
+    max_size_mib: int | None = None
+    max_age_s: int | None = None
+    min_free_mib: int | None = None
+    cache_poll_s: int | None = None
+    write_back_s: int | None = None
+    dir_cache_s: int | None = None
+    poll_s: int | None = None
+    buffer_mib: int | None = None
+    read_ahead_mib: int | None = None
 
     def __post_init__(self) -> None:
-        if type(self.cache_mode) is not CacheMode or type(self.read_only) is not bool:
+        if (
+            self.cache_mode is not None and type(self.cache_mode) is not CacheMode
+        ) or type(self.read_only) is not bool:
             raise OperationError(Issue.MOUNT_INPUT)
         for value in (
             self.max_size_mib,
@@ -66,32 +68,28 @@ class VfsSettings:
             self.buffer_mib,
             self.read_ahead_mib,
         ):
-            if type(value) is not int or not 0 <= value <= 31536000:
+            if value is not None and (type(value) is not int or value < 0):
                 raise OperationError(Issue.MOUNT_INPUT)
-        if (
-            self.cache_poll_s < 1
-            or self.buffer_mib > 1024
-            or self.read_ahead_mib > 16384
-            or (self.read_ahead_mib > 0 and self.cache_mode != CacheMode.FULL)
-        ):
-            raise OperationError(Issue.MOUNT_INPUT)
 
     def arguments(self) -> tuple[str, ...]:
         values = (
-            ("--vfs-cache-mode", self.cache_mode.value),
-            ("--vfs-cache-max-size", f"{self.max_size_mib}Mi"),
-            ("--vfs-cache-max-age", f"{self.max_age_s}s"),
-            ("--vfs-cache-min-free-space", f"{self.min_free_mib}Mi"),
-            ("--vfs-cache-poll-interval", f"{self.cache_poll_s}s"),
-            ("--vfs-write-back", f"{self.write_back_s}s"),
-            ("--dir-cache-time", f"{self.dir_cache_s}s"),
-            ("--poll-interval", f"{self.poll_s}s"),
-            ("--buffer-size", f"{self.buffer_mib}Mi"),
-            ("--vfs-read-ahead", f"{self.read_ahead_mib}Mi"),
+            ("--vfs-cache-mode", self.cache_mode, ""),
+            ("--vfs-cache-max-size", self.max_size_mib, "Mi"),
+            ("--vfs-cache-max-age", self.max_age_s, "s"),
+            ("--vfs-cache-min-free-space", self.min_free_mib, "Mi"),
+            ("--vfs-cache-poll-interval", self.cache_poll_s, "s"),
+            ("--vfs-write-back", self.write_back_s, "s"),
+            ("--dir-cache-time", self.dir_cache_s, "s"),
+            ("--poll-interval", self.poll_s, "s"),
+            ("--buffer-size", self.buffer_mib, "Mi"),
+            ("--vfs-read-ahead", self.read_ahead_mib, "Mi"),
         )
-        return tuple(part for pair in values for part in pair) + (
-            ("--read-only",) if self.read_only else ()
-        )
+        return tuple(
+            part
+            for flag, value, unit in values
+            if value is not None
+            for part in (flag, f"{value}{unit}")
+        ) + (("--read-only",) if self.read_only else ())
 
 
 PRESETS = {

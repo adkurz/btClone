@@ -1,5 +1,13 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Direct execution
+
+Run now sends the selected profile to rclone using current definitions.
+Review and start still offers a dry-run. A Start from that review resolves
+the current file and can run alongside owned mounts. Supersedes earlier
+mandatory preview, config revision comparison and parallel-mount consent
+rules below. Local checks continue protecting btClone's configuration and storage.
+
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
 ## Focus after asynchronous launch checks — 2026-11-09

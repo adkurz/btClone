@@ -8,7 +8,6 @@ from test_transfers_integration import wait
 
 from btclone.domain.bisync import BisyncOptions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.bisync_runtime import baseline, work_directory
 
@@ -69,8 +68,13 @@ def test_check_only_preview_preserves_valid_missing_and_mismatched_state(
     review = wait(service)
     assert review.state == TransferState.REVIEW, review
     listing.write_bytes(original + b"\n")
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(review.run_id, confirmed=True)
+    started = service.execute(review.run_id, confirmed=True)
+    assert started.state == TransferState.RUNNING
+    completed = wait(service)
+    assert completed.exit_code is not None
+    assert completed.state == (
+        TransferState.SUCCEEDED if completed.exit_code == 0 else TransferState.FAILED
+    )
     assert not service.active() and service.review is None
     assert {p.name: p.read_bytes() for p in first.iterdir()} == {
         "stable-0.txt": b"baseline"

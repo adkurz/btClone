@@ -86,18 +86,15 @@ def work_directory(
     *,
     data_roots: tuple[str, ...] = (),
 ) -> Path:
-    """Keep profiles/configurations and changed paths/filters off prior baselines.
+    """Find an existing legacy directory or use a stable per-profile workdir.
 
-    The digest includes resolved local and WebDAV locations, without backend
-    authentication settings or a fingerprint of entire remote definitions.
-    State survives cancellation, restart, edits and profile deletion; only rclone
-    manages its locks/listings. A dry-run uses rclone's own dry listing semantics.
+    New state uses the arguments supplied to rclone. Rclone decides which pair
+    of listings applies to the current endpoints and options.
     """
     p = run.profile
-    scope = [
+    scope: list[object] = [
         source,
         destination,
-        data_roots,
         asdict(p.source),
         asdict(p.destination),
         p.includes,
@@ -109,13 +106,15 @@ def work_directory(
         # Older listings may contain excluded files. Keep those listings in
         # their original scope and require explicit resync for the new rules.
         scope.append("exclude-first")
-    key = hashlib.sha256(
-        json.dumps(scope, ensure_ascii=False).encode("utf-8")
-    ).hexdigest()
+    key = _scope_key(scope)
     root = directory
-    for component in ("bisync", p.config_id, p.profile_id, key):
+    for component in ("bisync", p.config_id, p.profile_id):
         root = root / component
         prepare_private_directory(root)
+    legacy = root / _scope_key([*scope[:2], data_roots, *scope[2:]])
+    current = root / key
+    root = legacy if not current.exists() and legacy.exists() else current
+    prepare_private_directory(root)
     # Never let rclone follow planted state leaves or junctions.
     for path in root.iterdir():
         verify_leaf(path)
@@ -132,6 +131,12 @@ def work_directory(
             verify_leaf(path)
             path.unlink()
     return root
+
+
+def _scope_key(scope: list[object]) -> str:
+    return hashlib.sha256(
+        json.dumps(scope, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
 
 
 class BisyncPreview:

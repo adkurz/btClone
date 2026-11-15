@@ -127,20 +127,17 @@ def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
         config.cancel,
     )
     restarted_config = reconstructed(config)
-    assert restarted_config.reload(startup=True).state == ConfigState.CHANGED
+    view = restarted_config.reload(startup=True)
+    assert view.state == ConfigState.READY
+    assert any(r.remote_id == profile.remote_id for r in view.remote_rows)
     restarted = MountService(restarted_config)
     assert restarted.profiles() == (profile,)
     old_run = restarted.store.previous(profile.profile_id)
     observation = restarted.inspect(profile.profile_id)
     assert observation.state == MountState.STOPPED and observation.pid is None
     assert observation.issue == Issue.MOUNT_RECOVERY and observation.retained
-    with pytest.raises(OperationError, match="mount_recovery"):
-        restarted.start(profile.profile_id)
-    view = restarted_config.reload()  # Explicit review, as in the native resume action.
-    assert view.state == ConfigState.READY
-    assert any(r.remote_id == profile.remote_id for r in view.remote_rows)
     try:
-        assert restarted.start(profile.profile_id, recover=True).ready
+        assert restarted.start(profile.profile_id).ready
         assert restarted.store.previous(profile.profile_id) == old_run
         assert restarted.processes[profile.profile_id].cache == Path(old_run[1])
         assert (
@@ -281,7 +278,7 @@ def test_failed_resume_preserves_original_intent_and_cache(
         assert not observation.ready and not observation.rc
 
 
-def test_store_resume_requires_exact_retained_locations(workspace):
+def test_store_reuses_retained_cache_with_a_new_drive_letter(workspace):
     from test_mount_boundaries import profile
 
     prepare_directory(workspace)
@@ -292,11 +289,10 @@ def test_store_resume_requires_exact_retained_locations(workspace):
     with pytest.raises(OperationError):
         store.launch(item.profile_id, "Z:", "cache", recover=True)
     store.launch(item.profile_id, "Z:", "cache")
-    for target, cache in (("Y:", "cache"), ("Z:", "other")):
-        with pytest.raises(OperationError):
-            store.launch(item.profile_id, target, cache, recover=True)
-    store.launch(item.profile_id, "Z:", "cache", recover=True)
-    assert store.previous(item.profile_id) == ("Z:", "cache")
+    with pytest.raises(OperationError):
+        store.launch(item.profile_id, "Z:", "other", recover=True)
+    store.launch(item.profile_id, "Y:", "cache", recover=True)
+    assert store.previous(item.profile_id) == ("Y:", "cache")
     assert store.uncertain() == (item.profile_id,)
 
 
@@ -313,32 +309,6 @@ def test_store_rejects_corrupt_retained_locations(workspace, value):
         connection.execute("UPDATE runs SET target=?", (value,))
     with pytest.raises(OperationError, match="state_storage"):
         store.previous(item.profile_id)
-
-
-def test_deferred_resume_does_not_open_a_dialog_after_exit(monkeypatch):
-    from types import SimpleNamespace
-
-    from test_mount_boundaries import profile
-
-    from btclone.ui.mount_controller import MountController
-
-    deferred = []
-    monkeypatch.setattr(
-        "wx.CallAfter", lambda callback, value: deferred.append((callback, value))
-    )
-    controller = MountController.__new__(MountController)
-    controller.owner = SimpleNamespace(
-        closing=False,
-        submit=lambda work, complete, code, **kwargs: complete(None),
-    )
-    controller.service = SimpleNamespace(
-        configurations=SimpleNamespace(reload=lambda: None)
-    )
-    controller.resume(profile())
-    assert len(deferred) == 1
-    controller.owner.closing = True
-    callback, value = deferred[0]
-    callback(value)  # No view/frame is accessed after the deferred shutdown.
 
 
 def test_clean_stop_survives_final_configuration_read_failure(

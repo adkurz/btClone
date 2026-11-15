@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from btclone.application.remote_safety import question_supported
 from btclone.application.remote_setup_state import setup_question
+from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import RemoteResult
 from btclone.infrastructure.provider_metadata import text
@@ -13,7 +14,12 @@ if TYPE_CHECKING:
     from btclone.application.remotes import RemoteService
 
 
-def step(service: RemoteService, route: str, answer: str | None = None) -> RemoteResult:
+def step(
+    service: RemoteService,
+    binding: ConfigBinding,
+    route: str,
+    answer: str | None = None,
+) -> RemoteResult:
     """Run one bounded step with scoped RC and token-safe question construction."""
     setup = service.setup
     if setup is None:
@@ -30,12 +36,16 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
         opts.update({"continue": True, "state": setup.state, "result": answer})
     values: dict[str, object] = {
         "name": setup.name,
-        "parameters": setup.parameters_for_step(answer),
+        "parameters": {
+            key: value
+            for key, value in setup.parameters_for_step(answer).items()
+            if answer is None or key.startswith("config_")
+        },
         "opt": opts,
     }
     if route == "config/create":
         values["type"] = setup.provider.name
-    with service.controller(service.candidate(setup)).running() as rc:
+    with service.controller(binding).running() as rc:
         if (
             answer is not None
             and setup.question
@@ -60,9 +70,7 @@ def step(service: RemoteService, route: str, answer: str | None = None) -> Remot
         ):
             from btclone.application.remote_oauth import authorize
 
-            setup.authorizing = True
             raw = authorize(service, rc, values, setup)
-            setup.changed_by_backend.add("token")
         else:
             raw = rc.call(route, values)
     state = text(raw.get("State", ""), 32768)

@@ -1,17 +1,18 @@
 """Real owned-process crashes, retained payloads and live protection coordination."""
 
 import time
+from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
 import httpx
 import pytest
-import win32api
 import win32con
 import win32file
 from test_crypt_remotes_integration import ready
 
 from btclone.application.config_transactions import ConfigTransactions
+from btclone.application.login_mounts import LoginMounts
 from btclone.application.mount_maintenance import change_configuration
 from btclone.application.mounts import MountService
 from btclone.domain.configuration import (
@@ -313,12 +314,14 @@ def test_delete_cache_allows_fresh_mount_after_queued_writes(
 @pytest.mark.parametrize(
     "close_during_unmount", [False, True], ids=["already-queued", "late-close"]
 )
-def test_graceful_unmount_retains_queued_upload_for_reviewed_resume(
-    configs, monkeypatch, mode, close_during_unmount
+@pytest.mark.parametrize("via_login", [False, True])
+def test_unmount_retains_upload_for_next_mount(
+    configs, monkeypatch, mode, close_during_unmount, via_login
 ):
     config, service, profile, backend = fixture(
         configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=8
     )
+    service.save(replace(profile, automount=via_login))
     identity = profile.profile_id
     rebuilt = None
     payload = b"Retained after normal unmount\x00\xff"
@@ -362,9 +365,10 @@ def test_graceful_unmount_retains_queued_upload_for_reviewed_resume(
         rebuilt = MountService(config)
         assert rebuilt.inspect(identity).retained
         assert rebuilt.store.previous(identity) == retained
-        with pytest.raises(OperationError, match=Issue.MOUNT_RECOVERY):
-            rebuilt.start(identity)
-        assert rebuilt.start(identity, recover=True).ready
+        if via_login:
+            assert LoginMounts(rebuilt).run().observations[0].ready
+        else:
+            assert rebuilt.start(identity).ready
         idle(rebuilt, identity)
         assert destination.read_bytes() == payload
         assert not rebuilt.stop(identity, writers_closed=True).retained
@@ -417,7 +421,7 @@ def test_large_vfs_upload_queue_keeps_status_and_retains_run(configs, monkeypatc
 
 
 @pytest.mark.integration
-def test_large_cache_supports_safe_unmount_and_reviewed_resume(configs, monkeypatch):
+def test_large_cache_can_resume_without_an_exhaustive_scan(configs, monkeypatch):
     _, service, profile, _ = fixture(
         configs,
         monkeypatch,
@@ -453,29 +457,12 @@ def test_large_cache_supports_safe_unmount_and_reviewed_resume(configs, monkeypa
                     if time.monotonic() >= deadline:
                         raise
                     time.sleep(0.1)
-            with pytest.raises(OperationError, match="mount_recovery"):
-                service.start(identity, recover=True)
-            assert not service.active() and service.store.previous(identity) == retained
+            resumed = service.start(identity)
+            assert resumed.ready
+            assert service.processes[identity].cache == cache
         finally:
             handle.Close()
 
-        attributes = win32api.GetFileAttributes
-
-        def cancel_during_scan(path):
-            if Path(path).parent == padding:
-                service.cancel.set()
-            return attributes(path)
-
-        with monkeypatch.context() as patch:
-            patch.setattr(win32api, "GetFileAttributes", cancel_during_scan)
-            with pytest.raises(OperationError, match="cancelled"):
-                service.start(identity, recover=True)
-        assert not service.active() and service.store.previous(identity) == retained
-
-        resumed = service.supervisor.retry(identity, recover=True)
-        assert resumed.ready
-        assert service.store.previous(identity) == retained
-        # Unmount must not repeat the full scan that reviewed resume needed.
         with monkeypatch.context() as patch:
             patch.setattr(
                 "btclone.application.mounts.cache_open_files",
@@ -564,7 +551,7 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_saved_recovery_after_manager_restart_requires_review_before_replay(
+def test_manual_retry_after_manager_restart_replays_retained_cache(
     configs, monkeypatch, mode, source
 ):
     config, service, profile, backend = fixture(
@@ -576,7 +563,7 @@ def test_saved_recovery_after_manager_restart_requires_review_before_replay(
         service.supervisor.enable(identity)
         assert service.start(identity).ready
         process = service.processes[identity]
-        payload = b"Saved preference must not replay writes without review\x00\xff"
+        payload = b"Exact retained writes after manager restart\x00\xff"
         (Path(process.target + "\\") / "review.bin").write_bytes(payload)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
@@ -595,10 +582,8 @@ def test_saved_recovery_after_manager_restart_requires_review_before_replay(
             assert observation.retained and not observation.automatic
             assert not rebuilt.active() and not rebuilt.supervisor.pending()
             assert not (backend / "review.bin").exists()
-        rebuilt.supervisor.enable(identity)  # A saved toggle is never resume consent.
+        rebuilt.supervisor.enable(identity)
         assert not rebuilt.supervisor.pending() and not rebuilt.active()
-        with pytest.raises(OperationError, match="mount_recovery"):
-            rebuilt.supervisor.retry(identity, recover=False)
         deadline = time.monotonic() + 10
         while True:
             try:
@@ -610,9 +595,7 @@ def test_saved_recovery_after_manager_restart_requires_review_before_replay(
                 if time.monotonic() >= deadline:
                     raise
                 time.sleep(0.1)
-        # The native tests cover cancelled/accepted review; this is its reviewed
-        # worker operation, using current configuration and exact retained paths.
-        result = rebuilt.supervisor.retry(identity, recover=True)
+        result = rebuilt.supervisor.retry(identity)
         assert result.ready and result.automatic
         assert rebuilt.store.previous(identity) == retained
         idle(rebuilt, identity)

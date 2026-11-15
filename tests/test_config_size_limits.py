@@ -92,12 +92,9 @@ def test_real_large_rc_config_round_trip_and_restart(
         )
         assert controller.definitions()["large"]["preserved_large_field"] == value
     assert Path(binding.path).stat().st_size > 16 * 1024 * 1024
-    # The direct adapter write has not updated the manager's confirmed revision.
-    assert service.reload(startup=True).state == ConfigState.CHANGED
-    assert service.repository.active() == binding
-    assert service.reload().state == ConfigState.READY
     view = service.reload(startup=True)
     assert view.state == ConfigState.READY
+    assert service.repository.active() == view.binding
     assert view.binding.config_id == binding.config_id
     assert view.binding.observation.protection == mode
     assert view.binding.credential == binding.credential

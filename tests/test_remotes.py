@@ -6,7 +6,6 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_files import write_private
 
@@ -72,7 +71,7 @@ def test_real_crud_modes_sources(configs, monkeypatch, mode, source):
 
 
 @pytest.mark.integration
-def test_preserve_secrets_and_block_dependent_mutations(configs):
+def test_preserve_secrets_and_delete_only_the_selected_definition(configs):
     service, root = configs
     ConfigTransactions(service).create(
         None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT
@@ -103,7 +102,8 @@ def test_preserve_secrets_and_block_dependent_mutations(configs):
         )
     service.reload()
     server = next(r for r in remotes.list() if r.name == "server")
-    with pytest.raises(OperationError) as error:
-        remotes.basic("delete", server)
-    assert error.value.issue == Issue.REMOTE_DEPENDENCY
+    remotes.basic("delete", server)
+    assert (
+        service.definitions(service.verified_active())["wrapper"]["remote"] == "server:"
+    )
     assert not service.repository.pending()

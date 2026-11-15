@@ -1,21 +1,17 @@
-"""Read-only transfer preflight, wrapper trust and conservative collision checks."""
+"""Resolve transfer arguments and protect local btClone storage."""
 
 import json
 import threading
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
-from btclone.application.transfer_configuration import refresh
 from btclone.domain.configuration import ConfigBinding, LaunchContext
-from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import Provider, Remote, remote_name
-from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
+from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
-from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.transfer_local import (
     local_root,
     require_local_options,
@@ -30,9 +26,6 @@ class PreparedTransfer:
     destination: str
     backup: str
     local_roots: tuple[str, ...] = ()
-    configuration: LiveConfiguration | None = field(
-        default=None, compare=False, repr=False
-    )
     source_backup: str = ""
     bisync_roots: tuple[str, ...] = field(default=(), repr=False)
     protected_config_dirs: tuple[Path, ...] = ()
@@ -66,55 +59,45 @@ class _EndpointResolver:
     binding: ConfigBinding
     definitions: dict[str, dict[str, str]]
     rows: tuple[Remote, ...]
-    graph: RemoteGraph
-    providers: dict[str, Provider]
+    providers: tuple[Provider, ...]
     protected: tuple[str, ...]
     local_roots: list[str] = field(default_factory=list[str])
     data_roots: list[str] = field(default_factory=list[str])
-    names: set[str] = field(default_factory=set[str])
 
-    def local(self, value: str) -> StoragePath:
+    def local(self, value: str) -> None:
         path = local_path(value, self.protected)
         self.local_roots.append(path)
         self.data_roots.append(path)
-        return StoragePath("local", "", path)
 
-    def endpoint(self, endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
+    def endpoint(self, endpoint: Endpoint) -> str:
         if not endpoint.remote_id:
-            return (
-                endpoint.path,
-                self.local(endpoint.path),
-                False,
-            )
+            self.local(endpoint.path)
+            return endpoint.path
         remote = next((r for r in self.rows if r.remote_id == endpoint.remote_id), None)
         if remote is None:
             raise OperationError(Issue.REMOTE_STALE)
         self.remotes.selected(remote, self.binding)
         name = remote_name(remote.name)
-        lineage = self.graph.lineage(name)
-        self.names.update(lineage)
+        argument = name + ":" + endpoint.path
+        try:
+            graph = RemoteGraph.build(self.definitions, self.providers, root=name)
+            lineage = graph.lineage(name)
+        except OperationError as exc:
+            if exc.issue != Issue.REMOTE_DEPENDENCY:
+                raise
+            # Rclone resolves provider-specific wrapper and inline expressions.
+            return argument
         suffix = endpoint.path
-        transformed = False
         for node in lineage:
             fields = self.definitions[node]
-            secure_options(self.providers[fields["type"]], fields)
             if fields["type"] in {"crypt", "chunker"}:
-                transformed = True
-                # The selected subpath no longer names a literal backend path.
-                # Reserve the whole configured backing root for collision checks.
+                # An encoded suffix need not correspond to a local path.
                 suffix = ""
             if fields["type"] in {"crypt", "chunker", "alias"}:
                 target = fields["remote"]
-                if self.graph.edges[node] is None:
-                    return (
-                        name + ":" + endpoint.path,
-                        # Check before joining too: an absolute wrapper suffix
-                        # can discard a drive/namespace in pathlib's join.
-                        self.local(
-                            str(local_root(target, allow_drive_root=True) / suffix)
-                        ),
-                        transformed,
-                    )
+                if graph.edges[node] is None:
+                    self.local(str(local_root(target, allow_drive_root=True) / suffix))
+                    return argument
                 suffix = "/".join(
                     part
                     for part in (target.split(":", 1)[1].rstrip("/"), suffix)
@@ -126,22 +109,21 @@ class _EndpointResolver:
             path = Path(suffix)
             if not path.is_absolute():
                 path = Path(self.binding.cwd) / path
-            return (
-                name + ":" + endpoint.path,
-                self.local(str(path)),
-                transformed,
-            )
-        storage = remote_path(terminal, suffix)
-        if storage.backend == "webdav":
-            # Collision checks intentionally ignore scheme and port. For Bisync
-            # either can select a different tree, so use the full validated URL.
+            self.local(str(path))
+        elif terminal["type"] == "webdav":
+            # Keep access to work directories created by earlier versions.
             self.data_roots.append(
                 json.dumps(
-                    (name, terminal["url"], suffix, terminal.get("unix_socket", "")),
+                    (
+                        name,
+                        terminal.get("url", ""),
+                        suffix,
+                        terminal.get("unix_socket", ""),
+                    ),
                     ensure_ascii=False,
                 )
             )
-        return name + ":" + endpoint.path, storage, transformed
+        return argument
 
 
 def prepare(
@@ -149,13 +131,19 @@ def prepare(
     profile: TransferProfile,
     cancel: threading.Event | None = None,
 ) -> PreparedTransfer:
-    """Validate identity/trust before either dry-run or any mutating child launch."""
+    """Resolve selected endpoints before a dry-run or transfer."""
     binding, definitions, rows = remotes.snapshot()
     if profile.config_id != binding.config_id:
         raise OperationError(Issue.REMOTE_STALE)
-    registry = remotes.registry(binding)
-    providers = {p.name: p for p in registry}
-    graph = RemoteGraph.build(definitions, registry)
+    endpoints = (
+        profile.source,
+        profile.destination,
+        profile.backup,
+        profile.source_backup,
+    )
+    providers = (
+        remotes.registry(binding) if any(e and e.remote_id for e in endpoints) else ()
+    )
     protected = (
         binding.path,
         # External bindings retain their approved link path. Local endpoints
@@ -165,7 +153,7 @@ def prepare(
         str(remotes.service.private_directory),
     )
     resolver = _EndpointResolver(
-        remotes, binding, definitions, rows, graph, providers, protected
+        remotes, binding, definitions, rows, providers, protected
     )
 
     source, destination = (
@@ -181,24 +169,6 @@ def prepare(
     source_backup = (
         resolver.endpoint(profile.source_backup) if profile.source_backup else None
     )
-    pairs = [(source, destination)]
-    if backup:
-        pairs.extend(((source, backup), (destination, backup)))
-    if source_backup:
-        pairs.extend(((source, source_backup), (destination, source_backup)))
-        if backup:
-            pairs.append((backup, source_backup))
-    for a, b in pairs:
-        if a[1].conflicts(b[1]):
-            raise OperationError(Issue.TRANSFER_INPUT)
-    if (
-        source[1].backend == "local"
-        and not source[2]
-        and not Path(source[1].path).is_dir()
-    ):
-        raise OperationError(Issue.TRANSFER_INPUT)
-    if observe(Path(binding.path)) != binding.observation:
-        raise OperationError(Issue.CONFIG_CONFLICT)
     state = remotes.repository.directory
     protected_config_dirs = (
         remotes.service.private_directory,
@@ -216,31 +186,11 @@ def prepare(
     )
     return PreparedTransfer(
         remotes.service.context(binding),
-        source[0],
-        destination[0],
-        backup[0] if backup else "",
+        source,
+        destination,
+        backup or "",
         local_roots,
-        LiveConfiguration.capture(binding, definitions, tuple(sorted(resolver.names))),
-        source_backup[0] if source_backup else "",
+        source_backup or "",
         bisync_roots,
         protected_config_dirs,
     )
-
-
-def revalidate(
-    remotes: RemoteService,
-    profile: TransferProfile,
-    previous: PreparedTransfer,
-    cancel: threading.Event | None = None,
-) -> PreparedTransfer:
-    """Renew read-only evidence without changing the reviewed transfer semantics."""
-    if previous.configuration is None:
-        raise OperationError(Issue.TRANSFER_REVIEW)
-    refresh(remotes.service, previous.context, previous.configuration)
-    current = prepare(remotes, profile, cancel)
-    if (
-        replace(current, context=previous.context) != previous
-        or replace(previous.context, binding=current.context.binding) != current.context
-    ):
-        raise OperationError(Issue.TRANSFER_REVIEW)
-    return current

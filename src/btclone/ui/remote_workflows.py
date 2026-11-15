@@ -151,8 +151,8 @@ class RemoteWorkflows:
             self.controller.refresh()
 
     def completed(self, result: RemoteResult) -> None:
-        """Render committed results; continuations belong to the shared assistant."""
-        if result.question is not None or result.ready_to_save:
+        """Render live results; continuations belong to the shared assistant."""
+        if result.question is not None:
             self.owner.error(Issue.REMOTE_SETUP)
             return
         new = {r.remote_id for r in result.remotes} - {
@@ -198,31 +198,22 @@ class RemoteWorkflows:
             self.view,
             self._("Remove remote definition"),
             self._(
-                "Remove the definition %(name)s from this configuration? Cloud files are not deleted. Dependent or uncertain configurations are blocked; a same-mode backup is retained."
+                "Remove the definition %(name)s from this configuration? Remotes that reference this name may stop working."
             )
             % {"name": remote.name},
         ):
             return
-        if (
-            action == "duplicate"
-            and remote.backend == "crypt"
-            and not confirmation(
-                self.view,
-                self._("Duplicate crypt remote"),
-                self._(
-                    "The duplicate will use the same target, passwords and encryption keys. It does not create an independent encrypted store. Continue?"
-                ),
-            )
-        ):
-            return
-        if action in {"rename", "delete"}:
-            self.advanced.review_change(action, remote, name)
-        else:
-            self.owner.submit(
-                lambda: self.service.basic(action, remote, name),
-                self.completed,
-                "configuration",
-            )
+
+        def failed(issue: Issue) -> None:
+            self.owner.error(issue)
+            self.controller.refresh()
+
+        self.owner.submit(
+            lambda: self.service.basic(action, remote, name),
+            self.completed,
+            "configuration",
+            failed=failed,
+        )
 
     def details(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_details"):

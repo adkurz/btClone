@@ -49,12 +49,8 @@ def test_one_read_overview_and_saved_result_keep_live_authority(
     )
     assert "freshest-unrelated-token" not in repr(view)
 
-    draft = remotes.begin(
-        selected.name, selected.backend, {"nounc": "false"}, selected, defer_save=True
-    )
-    assert draft.ready_to_save and draft.config_view is None
-    assert path.read_bytes() == before
-    saved = remotes.save_setup()
+    saved = remotes.begin(selected.name, selected.backend, {"nounc": "false"}, selected)
+    assert path.read_bytes() != before
     assert saved.config_view.state == ConfigState.READY
     assert saved.config_view.remote_rows == saved.remotes
     current = next(r for r in saved.remotes if r.remote_id == selected.remote_id)
@@ -67,9 +63,7 @@ def test_one_read_overview_and_saved_result_keep_live_authority(
             "config/create", {"name": "external", "type": "local", "parameters": {}}
         )
     external_bytes = path.read_bytes()
-    with pytest.raises(OperationError) as stale:
-        remotes.editor(current)
-    assert stale.value.issue == Issue.CONFIG_CONFLICT
+    assert remotes.editor(current).values["nounc"] == "false"
     calls.clear()
     changed = service.reload()
     assert changed.state == ConfigState.READY
@@ -80,9 +74,7 @@ def test_one_read_overview_and_saved_result_keep_live_authority(
     )
     assert calls == ["core/version", "config/dump"]
     assert path.read_bytes() == external_bytes
-    with pytest.raises(OperationError) as stale:
-        remotes.editor(current)
-    assert stale.value.issue == Issue.REMOTE_STALE
+    assert remotes.editor(current).remote.remote_id == current.remote_id
 
     if mode == ConfigProtectionMode.ENCRYPTED:
         service.secrets.delete(changed.binding.credential)

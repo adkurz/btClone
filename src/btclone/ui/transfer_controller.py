@@ -78,6 +78,7 @@ class TransferController:
             "edit": self.edit,
             "delete": self.delete,
             "start": self.start,
+            "run": self.run,
             "resync": self.resync,
             "cancel": self.cancel,
             "details": self.details,
@@ -101,6 +102,7 @@ class TransferController:
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.view.add.Bind(wx.EVT_BUTTON, self.create)
         self.view.start.Bind(wx.EVT_BUTTON, self.start)
+        self.view.run.Bind(wx.EVT_BUTTON, self.run)
         self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
         owner.frame.Bind(
             wx.EVT_MENU,
@@ -151,9 +153,7 @@ class TransferController:
                 if run
                 else self._("No recorded run")
                 if profile
-                else self._(
-                    "Add a transfer profile to get started. Review and start first creates a preview."
-                )
+                else self._("Add a transfer profile to run it or preview its changes.")
             )
         if self.view.status.text != message:
             self.view.status.set_text(message)
@@ -178,6 +178,7 @@ class TransferController:
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.paused,
+            "run": idle and ready and correct and not self.scheduling.paused,
             "resync": idle
             and ready
             and correct
@@ -195,6 +196,7 @@ class TransferController:
             )
         self.view.add.Enable(flags["create"])
         self.view.start.Enable(flags["start"])
+        self.view.run.Enable(flags["run"])
         self.history_selection_changed()
         self.history.enable()
 
@@ -205,14 +207,7 @@ class TransferController:
             return
         if self.recovery.poll():
             return
-        if (
-            not self.loaded
-            or self.service.active()
-            or (
-                self.scheduling.service is not None
-                and self.scheduling.service.pending_preview is not None
-            )
-        ):
+        if not self.loaded or self.service.active():
             self.next_poll = time.monotonic() + 1
             self.reload()
         else:
@@ -407,7 +402,25 @@ class TransferController:
         if profile and profile.kind == TransferKind.BISYNC:
             mode = choose_resync(self.owner.frame, self._)
             if mode:
-                self.start(bisync_resync=mode)
+                self.run(bisync_resync=mode)
+
+    def run(self, event=None, *, bisync_resync: str = "") -> None:
+        profile = self.view.selected()
+        if profile is None or not self.view.run.IsEnabled():
+            return
+        self.review_id = ""
+        self.history.before = ""
+        self.preparing = True
+        self.service.cancel.clear()
+        self.owner.submit(
+            lambda: self.service.start(
+                profile.profile_id, reset_cancel=False, bisync_resync=bisync_resync
+            ),
+            self.started,
+            "transfer",
+            failed=self.failed,
+        )
+        self.enable()
 
     def start(self, event=None, *, bisync_resync="") -> None:
         """Prepare a fresh dry-run, then offer explicit review on the GUI thread."""

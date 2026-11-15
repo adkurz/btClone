@@ -131,7 +131,7 @@ class ConfigurationOperations:
             self._("Technical details"),
             self.view.details_text,
             action=self._("Rewrite configuration file...") if can_save else None,
-        ) and self.parent.shared_confirmation(self._("Rewrite configuration file")):
+        ):
             self.save()
 
     def encryption_menu(self, event: wx.Event | None = None) -> None:

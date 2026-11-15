@@ -57,7 +57,7 @@ Support `RCLONE_DEFAULT`, `EXPLICIT_PATH`, and optional `MANAGED_PRIVATE` source
 - Use existing files **in place**. A native file picker must also support explicit selection. No mandatory import, copy, relocation, encryption, or password rotation is allowed. Opening alone must not alter file contents or permissions; private creation/import is a separate optional workflow.
 - After validation and consent, pass the same confirmed absolute `--config` path to all related controllers, mounts, automounts, and jobs. Rediscover default sources at the specified boundaries; do not silently follow a changed path or replace a missing file with an empty config. Preserve relative-path context.
 - Bind profiles and credentials to stable config UUIDs, not just remote names or paths. Source switching requires validation and safe workload coordination. Preserve existing private installations on upgrade; detaching or uninstalling must not delete an external configuration.
-- Reload through rclone and detect external edits, stale controllers, and token updates. Preserve unknown fields and current credentials. Application locks do not control independent writers: defer unsafe writes/restores rather than overwrite newer state or claim universal atomicity. Do not silently rewrite external ACLs.
+- Use rclone to read the selected live file at startup, on reload and for each new operation. A change to its contents does not require approval. Rclone owns routine writes and token updates. Keep conflict checks when btClone explicitly replaces a file during restore or protection conversion.
 
 ## 8. Configuration protection and credentials
 
@@ -72,8 +72,10 @@ Support `RCLONE_DEFAULT`, `EXPLICIT_PATH`, and optional `MANAGED_PRIVATE` source
 
 - Use validated argument lists, absolute executables, `shell=False`, bounded output, deadlines, and cancellation. Treat subprocess output, JSON, paths, and provider metadata as untrusted input.
 - Discover backend options dynamically through supported rclone APIs. Send backend credentials through authenticated loopback RC JSON, not command-line values. Bind RC to loopback only, require authentication, and never use `--rc-no-auth` as a fallback.
-- Supervise one foreground rclone process per mount with immutable launch context, isolated cache paths, readiness checks, and explicit ownership. Never terminate arbitrary rclone processes by name. Preserve pending writes during stop, crash recovery, and source/protection changes.
-- Back up before manager-requested configuration mutations and avoid stale full-file rollback. Distinguish deleting a remote definition from deleting cloud data. Never clear caches as a generic repair. Do not claim VFS caching provides a complete offline synchronization engine.
+- Supervise one foreground rclone process per mount with immutable launch context, isolated cache paths, readiness checks, and explicit ownership. Never terminate arbitrary rclone processes by name. Preserve pending writes during stop and source/protection changes. Manual mount, remount and enabled automount pass the existing VFS cache to rclone without a separate resume approval. Omit unset tuning flags.
+- Send remote create, update, reauthorization, copy, rename and delete to rclone against the selected file. Rclone may write during provider setup. Read back the live file after completion, failure or cancellation and show definitions already written. Backups for routine changes are optional. Reserve mandatory backups and recoverable transactions for explicit replacement and protection workflows.
+
+- A direct transfer action or enabled automatic schedule invokes the selected rclone command with current configuration and saved options. Offer dry-runs as a separate workflow. Keep process ownership and do not require approval of file revisions or a dry-run for direct execution.
 
 ## 10. English and German localization
 

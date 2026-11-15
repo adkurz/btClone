@@ -74,7 +74,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "An upload is running. Wait for it to finish, then choose Unmount again."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "The previous mount has a retained cache that may contain unuploaded writes. Select Mount to review the current configuration and resume. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
+            "The previous mount left a VFS cache. Choose Mount to start rclone with that cache."
         ),
         Issue.MOUNT_CACHE_REMOVAL: _(
             "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Choose Delete cache in the Mount menu to retry."
@@ -128,10 +128,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."
         ),
         Issue.REMOTE_SETUP: _(
-            "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."
+            "Rclone could not complete backend setup. Review the current definition in Remotes."
         ),
         Issue.REMOTE_STALE: _(
-            "The selected remote belongs to another configuration or an earlier file revision. Reload remotes and review the current selection before changing it."
+            "The selected remote could not be found in this configuration. Reload Remotes and select an available remote."
         ),
         Issue.CONFIG_CONTEXT: _(
             "This private copy would change configuration-directory references. Use the original in place, or review and explicitly adjust those references in rclone before importing. The source was preserved."

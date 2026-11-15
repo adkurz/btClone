@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.domain.transfers import TransferRun
-from btclone.ui.config_dialog import confirmation
 from btclone.ui.transfer_text import review_text
 
 if TYPE_CHECKING:
@@ -96,60 +95,21 @@ def review_and_start(
 
 
 def start_reviewed(controller: TransferController, run: TransferRun) -> None:
-    """Check live mounts off-thread, then request consent only for this start."""
-    owner, service, _ = controller.owner, controller.service, controller._
+    """Dispatch the explicit start from the optional preview."""
+    owner, service = controller.owner, controller.service
+    if owner.closing or service.cancel.is_set():
+        discard_review(controller, run)
+        return
     controller.preparing = True
 
-    def checked(running: bool) -> None:
+    def execute() -> TransferRun:
         try:
-            if owner.closing or service.cancel.is_set():
-                controller.preparing = False
-                if not owner.closing:
-                    controller.selection_changed()
-                discard_review(controller, run)
-                return
-            if running and not confirmation(
-                owner.frame,
-                _("Transfer while mounts are running"),
-                _(
-                    "At least one mount is running. Parallel transfers can conflict with open files or pending mount uploads. Overwrites, moves and deletions can cause data loss, and changes may appear in the mount with a delay. Avoid changing the same files through the mount during this transfer.\n\nStart this transfer anyway?"
-                ),
-            ):
-                discard_review(controller, run)
-                return
-            service.cancel.clear()
-
-            def execute() -> TransferRun:
-                try:
-                    return service.execute(
-                        run.run_id, confirmed=True, mounts_confirmed=running
-                    )
-                finally:
-                    service.revoke_review(run.run_id)
-
-            owner.submit(
-                execute,
-                controller.started,
-                "transfer",
-                failed=controller.failed,
-            )
-        except Exception:
-            discard_review(controller, run)
-            raise
+            return service.execute(run.run_id, confirmed=True)
         finally:
-            # Review dismissal already restored focus. The worker can finish
-            # after the user navigated elsewhere; never focus a hidden profile
-            # list or replace that newer keyboard destination on delivery.
-            controller.enable()
-
-    def check_mounts() -> bool:
-        try:
-            return service.running_mounts()
-        except Exception:
             service.revoke_review(run.run_id)
-            raise
 
-    owner.submit(check_mounts, checked, "transfer", failed=controller.failed)
+    owner.submit(execute, controller.started, "transfer", failed=controller.failed)
+    controller.enable()
 
 
 def confirm_transfer(

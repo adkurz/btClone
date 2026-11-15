@@ -63,7 +63,7 @@ def refuse_write(store, monkeypatch, boundary):
     [OccurrenceState.REVIEW, OccurrenceState.FAILED, OccurrenceState.INTERRUPTED],
 )
 @pytest.mark.parametrize("issue", [Issue.NONE, Issue.CREDENTIAL])
-def test_terminal_pause_preserves_current_authority_and_rules(
+def test_terminal_pause_preserves_rules_and_legacy_metadata(
     workspace, schedule, state, issue
 ):
     store = ScheduleStore(workspace)
@@ -72,7 +72,6 @@ def test_terminal_pause_preserves_current_authority_and_rules(
     pending = occurrence(schedule)
     after = replace(schedule, next_at=schedule.following(NOW))
     assert store.claim(schedule, after, pending)
-    refreshed = store.refresh_approval(after, "b" * 64)
     terminal = replace(pending, state=state, issue=issue)
 
     store.record(terminal)
@@ -80,7 +79,7 @@ def test_terminal_pause_preserves_current_authority_and_rules(
     expected_issue = issue if issue != Issue.NONE else Issue.TRANSFER_REVIEW
     assert store.history() == (terminal,)
     assert store.schedules() == (
-        replace(refreshed, state=ScheduleState.PAUSED, issue=expected_issue),
+        replace(after, state=ScheduleState.PAUSED, issue=expected_issue),
     )
     store.recover()
     assert store.history() == (terminal,)
@@ -165,13 +164,8 @@ def test_scheduler_suspends_on_failed_completion_and_restart_never_dispatches(
     scheduler, monkeypatch, phase, boundary
 ):
     saved = scheduler.store.schedules()[0]
-    scheduler.save(replace(saved, automatic_run=True), NOW)
+    scheduler.save(replace(saved, automatic_run=phase == "actual"), NOW)
     observed = scheduler.tick(NOW + timedelta(hours=2))
-    if phase == "actual":
-        scheduler.transfers.execute.return_value = run(
-            profile=saved.profile, state=TransferState.RUNNING, preview=False
-        )
-        observed = scheduler.advance(replace(observed, state=TransferState.REVIEW))
     pending = scheduler.store.history()[0]
     refuse_write(scheduler.store, monkeypatch, boundary)
     with pytest.raises(OperationError, match="state_storage"):
@@ -208,27 +202,18 @@ def test_preparation_failure_uses_atomic_pause_and_retains_uncommitted_intent(
     assert restarted.tick(NOW + timedelta(days=2)) is None
 
 
-def test_failed_success_and_pause_write_keeps_original_claim(scheduler, monkeypatch):
+def test_failed_success_write_keeps_original_claim(scheduler, monkeypatch):
     saved = replace(scheduler.store.schedules()[0], automatic_run=True)
     scheduler.save(saved, NOW)
-    preview = scheduler.tick(NOW + timedelta(hours=2))
-    scheduler.transfers.execute.return_value = run(
-        profile=saved.profile, state=TransferState.RUNNING, preview=False
-    )
-    started = scheduler.advance(replace(preview, state=TransferState.REVIEW))
+    started = scheduler.tick(NOW + timedelta(hours=2))
     pending = scheduler.store.history()[0]
-
-    def changed(_schedule):
-        raise OperationError(Issue.SCHEDULE_CHANGED)
-
-    monkeypatch.setattr(scheduler, "validate", changed)
     record = scheduler.store.record
 
     def record_with_fault(occurrence, **kwargs):
         # Restore writes after the first failure so a fallback write would succeed.
         monkeypatch.setattr(scheduler.store, "record", record)
         with monkeypatch.context() as fault:
-            refuse_write(scheduler.store, fault, "schedule")
+            refuse_write(scheduler.store, fault, "occurrence")
             record(occurrence, **kwargs)
 
     monkeypatch.setattr(scheduler.store, "record", record_with_fault)
@@ -244,10 +229,10 @@ def test_storage_failure_keeps_live_child_owned_until_terminal_pause(
 ):
     with monkeypatch.context() as fault:
 
-        def started(identity):
+        def started(profile):
             scheduler.transfers.active.return_value = True
             refuse_write(scheduler.store, fault, "occurrence")
-            return run(profile=scheduler.transfers.profile(identity))
+            return run(profile=profile)
 
         scheduler.transfers.preview.side_effect = started
         with pytest.raises(OperationError, match="state_storage"):

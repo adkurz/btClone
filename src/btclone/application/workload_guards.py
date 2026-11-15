@@ -1,11 +1,9 @@
 """Worker-owned workload checks with independent mount and transfer owners."""
 
-from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Protocol
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Remote
 
 
 class TransferWorkloads(Protocol):
@@ -20,8 +18,6 @@ class MountWorkloads(TransferWorkloads, Protocol):
     """Mount checks also distinguish live processes from retained recovery."""
 
     def running(self) -> bool: ...
-
-    def uses_any_remote(self, config: str, names: Collection[str]) -> bool: ...
 
     def remote_recovering(self, config: str, remote: str) -> bool: ...
 
@@ -68,33 +64,6 @@ class WorkloadGuards:
                 and self.transfers.remote_referenced(config, remote)
             )
         )
-
-    def require_remote_removal(self, remote: Remote) -> None:
-        """Protect running mount dependencies and durable profile references."""
-        if self.transfers_active():
-            raise OperationError(Issue.REMOTE_DELETE_TRANSFER)
-        if self.mounts is not None and self.mounts.uses_any_remote(
-            remote.config_id, {remote.name}
-        ):
-            raise OperationError(Issue.REMOTE_DELETE_MOUNT)
-        if self.remote_referenced(remote.config_id, remote.remote_id):
-            raise OperationError(Issue.REMOTE_DELETE_PROFILE)
-
-    def require_remote_write(self, config: str, affected: Collection[str]) -> None:
-        """Allow additive writes and changes outside owned mount launch chains."""
-        if self.transfers_active():
-            issue = (
-                Issue.REMOTE_CHANGE_TRANSFER
-                if affected
-                else Issue.REMOTE_CREATE_TRANSFER
-            )
-            raise OperationError(issue)
-        if (
-            affected
-            and self.mounts is not None
-            and self.mounts.uses_any_remote(config, affected)
-        ):
-            raise OperationError(Issue.REMOTE_CHANGE_MOUNT)
 
     def remote_recovering(self, config: str, remote: str) -> bool:
         return self.mounts is not None and self.mounts.remote_recovering(config, remote)

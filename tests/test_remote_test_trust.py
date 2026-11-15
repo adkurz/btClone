@@ -97,34 +97,35 @@ def test_sftp_rclone_policy_and_unknown_wrapper_boundaries(
             )
         assert contacted.is_set()
         assert listing_calls == [f"safe:{root}", "sshbase:", "vault:"]
-        assert original.read_bytes() == before
+        assert original.read_bytes() != before
+        assert "shell_type" in service.definitions(service.verified_active())["sshbase"]
         assert service.repository.active().observation.protection == mode
         assert not service.repository.pending()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("keep_foreign_files", [False, True])
-def test_sftp_snapshot_cleans_empty_rclone_backups(
-    configs, monkeypatch, mode, keep_foreign_files
+def test_sftp_live_probe_reports_save_failure_and_preserves_old_artifacts(
+    configs, monkeypatch, mode
 ):
     service, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
     live = Path(service.repository.active().path)
     real_call = ConfigController.call
-    leftovers = {"test.conf.old123": b"retain nonempty backup", "unrelated": b""}
-    placeholder_count = 0
+    snapshots = service.repository.directory / "remote-tests"
+    legacy = snapshots / "old-run" / "test.conf.old123"
+    legacy.parent.mkdir(parents=True)
+    write_private(legacy, b"retain old backup")
 
     def call(rc, route, values):
         if route != "operations/list":
             return real_call(rc, route, values)
-        nonlocal placeholder_count
-        candidate = Path(rc.context.binding.path)
+        assert Path(rc.context.binding.path) == live
         # SFTP's first connection saves its detected shell type. Denying DELETE
-        # access lets rclone read the snapshot but forces its backup rename to fail.
+        # access lets rclone read the file but prevents it from replacing it.
         reader = win32file.CreateFile(
-            str(candidate),
+            str(live),
             win32con.GENERIC_READ,
             win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
             None,
@@ -133,36 +134,19 @@ def test_sftp_snapshot_cleans_empty_rclone_backups(
             None,
         )
         try:
-            result = real_call(rc, route, values)
+            return real_call(rc, route, values)
         finally:
             reader.Close()
-        placeholder_count = sum(
-            entry.stat().st_size == 0
-            for entry in candidate.parent.glob("test.conf.old*")
-        )
-        if keep_foreign_files:
-            for name, data in leftovers.items():
-                write_private(candidate.with_name(name), data)
-        return result
 
     with sftp(root) as (fields, _known):
         remote = remotes.begin("sshbase", "sftp", fields).remotes[0]
         before = live.read_bytes()
         monkeypatch.setattr(ConfigController, "call", call)
-        if keep_foreign_files:
-            with pytest.raises(OperationError) as failure:
-                connection(remotes, remote)
-            assert failure.value.issue == Issue.CLEANUP
-        else:
-            assert connection(remotes, remote).state == ConnectionState.SUCCESS
-    assert placeholder_count > 0
+        with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+            connection(remotes, remote)
     assert live.read_bytes() == before
-    snapshots = service.repository.directory / "remote-tests"
-    assert {file.name: file.read_bytes() for file in snapshots.glob("*/*")} == (
-        leftovers if keep_foreign_files else {}
-    )
-    if not keep_foreign_files:
-        assert not list(snapshots.iterdir())
+    assert list(snapshots.glob("*/*")) == [legacy]
+    assert legacy.read_bytes() == b"retain old backup"
 
 
 @pytest.mark.integration
@@ -182,13 +166,12 @@ def test_verified_nested_sftp_survives_unrelated_unknown_wrapper(
         remotes.begin("sshbase", "sftp", fields)
         import_wrappers(service, remotes)
         original = Path(service.repository.active().path)
-        before = original.read_bytes()
         assert (
             connection(remotes, selected(remotes, "vault")).state
             == ConnectionState.SUCCESS
         )
         assert contacted.is_set()  # The real server observes the successful case.
-        assert original.read_bytes() == before
+        before = original.read_bytes()
         if trust == "known_hosts":
             known.write_text("", encoding="ascii")
         else:

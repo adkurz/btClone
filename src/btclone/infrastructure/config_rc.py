@@ -239,6 +239,20 @@ class ConfigController:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 self._check_response(route, response.status_code, buffer)
+                if (
+                    self.process is not None
+                    and not values.get("_async")
+                    and route
+                    in {
+                        "config/create",
+                        "config/update",
+                        "config/password",
+                        "config/delete",
+                        "config/unset",
+                        "operations/list",
+                    }
+                ):
+                    drain_diagnostics(self, 0)
                 result = json.loads(buffer)
                 if not isinstance(result, dict):
                     raise OperationError(Issue.RC)
@@ -279,6 +293,31 @@ class ConfigController:
 
     def definitions(self) -> dict[str, dict[str, str]]:
         return parse_definitions(self.call("config/dump", {}))
+
+
+def check_config_save_log(data: bytes) -> None:
+    """Rclone's save helper reports exhausted retries on stderr, including over RC."""
+    if b"ERROR : Failed to save config after " in data:
+        raise OperationError(Issue.CONFIG_ACCESS)
+
+
+def drain_diagnostics(rc: ConfigController, total: int) -> int:
+    """Check rclone's config-save diagnostic and discard the remaining raw log."""
+    process = rc.process
+    if process is None or process.stderr is None:
+        raise OperationError(Issue.RC)
+    try:
+        handle = msvcrt.get_osfhandle(process.stderr.fileno())
+        _, available, _ = win32pipe.PeekNamedPipe(handle, 0)
+        if available:
+            data = os.read(process.stderr.fileno(), min(available, 65536))
+            check_config_save_log(data)
+            total += len(data)
+    except (OSError, pywintypes.error) as exc:
+        raise OperationError(Issue.RC) from exc
+    if total > 1024 * 1024:
+        raise OperationError(Issue.OUTPUT_LIMIT)
+    return total
 
 
 def parse_definitions(raw: dict[str, Any]) -> dict[str, dict[str, str]]:

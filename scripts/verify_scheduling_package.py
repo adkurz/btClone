@@ -16,7 +16,12 @@ from uuid import uuid4
 import win32con
 import win32gui
 from verify_desktop_package import main_window, menu_command, wait_for, windows
-from verify_transfer_package import children, read_edit_text, transfer_table
+from verify_transfer_package import (
+    children,
+    read_edit_text,
+    select_transfer_profile,
+    transfer_table,
+)
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.configurations import ConfigBindingService
@@ -183,9 +188,7 @@ def verify(package: Path) -> Path:
                         raise ValueError("Scheduled occurrence has no transfer run")
                     if Path(binding.path).read_bytes() != original:
                         raise ValueError("Packaged scheduler changed config bytes")
-                    win32gui.SendMessage(
-                        table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0
-                    )
+                    select_transfer_profile(table)
                     menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
                     schedule_id = menu_command(menu, _("Sc&hedule..."))
                     wait_for(

@@ -76,7 +76,6 @@ def verify(package: Path) -> Path:
                     "remote": "package-local:" + str(root),
                     "password": "Disposable-package-crypt-password!",
                 },
-                acknowledge_crypt=True,
             )
             remotes.begin("package-alias", "alias", {"remote": "package-crypt:"})
             store = SqliteSettings(service.repository.directory)

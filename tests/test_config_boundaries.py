@@ -122,8 +122,10 @@ def test_reload_changed_source_retains_previous_identity(configs, monkeypatch, c
     path = Path(binding.path)
     state = ConfigState.CHANGED
     if change == "protection":
+        state = ConfigState.LOCKED
         path.write_bytes(b"RCLONE_ENCRYPT_V0:\nlocked-fixture\n")
     elif change == "startup_bytes":
+        state = ConfigState.READY
         path.write_bytes(b"[local]\ntype = local\nunknown = newer\n")
     elif change == "location":
         monkeypatch.setenv("HOME", str(root / "changed-home"))
@@ -136,8 +138,8 @@ def test_reload_changed_source_retains_previous_identity(configs, monkeypatch, c
         monkeypatch.setattr(service, "definitions", fail)
     view = service.reload(startup=True)
     assert view.state == state
-    assert view.revision_changed == (change == "startup_bytes")
-    assert service.repository.active() == binding
+    assert service.repository.active().config_id == binding.config_id
+    assert service.repository.active().path == binding.path
 
 
 @pytest.mark.integration

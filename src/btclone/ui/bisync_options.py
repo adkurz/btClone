@@ -156,7 +156,7 @@ def choose_resync(parent, _) -> str:
     dialog = wx.SingleChoiceDialog(
         parent,
         _(
-            "Resync rebuilds the comparison baseline and can restore previously deleted files. Source is Path1; destination is Path2. Choose which version wins when a file exists on both sides. A dry-run and review follow; nothing starts when you cancel."
+            "Resync rebuilds the comparison baseline and can restore previously deleted files. Source is Path1; destination is Path2. Choose which version wins when a file exists on both sides. Choose OK to start rclone with this resync mode."
         ),
         _("Initialize / resync Bisync"),
         [

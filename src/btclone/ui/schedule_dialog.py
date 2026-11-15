@@ -188,7 +188,7 @@ class ScheduleDialog(wx.Dialog):
         self.execution = Summary(
             panel,
             _(
-                "Automatic runs can overwrite, move or delete files, even while mounts are running. Avoid editing the same files during a run. Without automatic execution, each run waits for your review."
+                "Automatic runs can overwrite, move or delete files, even while mounts are running. Avoid editing the same files during a run. Turn off automatic execution to schedule dry-runs."
             ),
         )
         content.Add(self.execution, 0, wx.EXPAND | wx.ALL, 6)

@@ -121,7 +121,6 @@ def test_nested_trust_and_inline_secrets_are_not_exposed(configs, monkeypatch):
             "vault",
             "crypt",
             {"remote": "ssh-base:", "password": "Disposable-crypt-password!"},
-            acknowledge_crypt=True,
         )
         # The selected rclone enforces configured trust through the wrapper.
         known.write_text("", encoding="ascii")

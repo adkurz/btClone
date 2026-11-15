@@ -18,9 +18,9 @@ PARALLEL_TESTS = {
         "test_real_initialization_two_way_updates_deletions_and_restart",
         "test_real_conflicts_default_keeps_both_and_explicit_resync_preference",
         "test_real_deletion_guard_force_and_changed_filters_never_auto_resync",
-        "test_real_backups_on_both_sides_and_overlap_rejection",
+        "test_real_backups_on_both_sides",
         "test_real_scheduled_bisync_requires_initialization_then_propagates_both_ways",
-        "test_real_baseline_replacement_revokes_review_without_writing",
+        "test_rclone_reports_invalid_baseline_after_preview",
         "test_real_cancelled_bisync_keeps_state_and_requires_explicit_recovery",
         "test_local_alias_repointing_never_reuses_the_old_baseline",
     ),
@@ -51,7 +51,7 @@ PARALLEL_TESTS = {
         "test_wrapped_namespace_blocks_save_existing_preview_and_changed_review",
     ),
     "tests/test_transfer_overlap_integration.py": (
-        "test_real_overlapping_webdav_roots_block_save_preview_and_execution",
+        "test_real_webdav_roots_are_passed_to_rclone",
     ),
     "tests/test_transfer_latest_integration.py": (
         "test_real_results_remain_available_after_paging_upgrade_and_restart",
@@ -62,11 +62,11 @@ PARALLEL_TESTS = {
     "tests/test_workload_guards_integration.py": (
         "test_source_changes_and_referenced_remote_deletion_are_guarded",
     ),
-    "tests/test_schedule_authority_integration.py": (
-        "test_nested_retarget_pauses_all_source_and_protection_modes",
-        "test_changed_targets_never_bootstrap_or_reuse_preview_authority",
-        "test_verified_renewals_survive_restart_but_new_grants_require_reapproval",
-        "test_source_and_backup_alias_changes_also_revoke_authority",
+    "tests/test_live_rclone_config_integration.py": (
+        "test_startup_and_mutations_use_the_live_file",
+        "test_enabled_schedule_uses_changed_remote_after_restart",
+        "test_copy_rename_and_delete_use_rclone_sections",
+        "test_bisync_runs_directly_with_retained_listings",
     ),
     "tests/test_crypt_remotes_integration.py": (
         "test_crypt_nested_graph_modes_sources",
@@ -82,7 +82,7 @@ PARALLEL_TESTS = {
         "test_nested_external_ssh_command_is_rejected_before_listing",
     ),
     "tests/test_crypt_boolean_safety.py": (
-        "test_imported_crypt_options_remain_usable_and_changes_require_consent",
+        "test_imported_crypt_options_remain_usable_after_live_changes",
         "test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure",
     ),
     # Only explicit directory-target workflows are independent of shared drive
@@ -92,7 +92,7 @@ PARALLEL_TESTS = {
     "tests/test_mounts.py": ("test_real_directory_mount_round_trip",),
     "tests/test_remotes.py": (
         "test_real_crud_modes_sources",
-        "test_preserve_secrets_and_block_dependent_mutations",
+        "test_preserve_secrets_and_delete_only_the_selected_definition",
     ),
     "tests/test_configurations.py": (
         "test_direct_plaintext_rc_and_restart_no_keyring",

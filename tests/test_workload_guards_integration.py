@@ -43,25 +43,16 @@ def test_source_changes_and_referenced_remote_deletion_are_guarded(
             config.accept(binding)
         with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
             ConfigTransactions(config).change_protection(binding.observation.protection)
-        with pytest.raises(OperationError, match=Issue.REMOTE_CREATE_TRANSFER):
-            remotes.begin("new-remote", "local", {}, defer_save=True)
-        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_TRANSFER):
-            remotes.begin("guarded", "alias", {"remote": str(src)}, remote)
-        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_TRANSFER):
-            remotes.basic("delete", remote)
+        remotes.begin("new-remote", "local", {})
+        remotes.begin("guarded", "alias", {"remote": str(src)}, remote)
         assert remotes.setup is None
-        with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+        with pytest.raises(OperationError, match=Issue.MOUNT_INPUT):
             mounts.start(str(uuid4()))
-        assert Path(binding.path).read_bytes() == before
+        assert Path(binding.path).read_bytes() != before
         assert not dst.exists()
         result = wait(transfers)
         assert result.state == TransferState.REVIEW
         assert not config.workloads()
-        # Saved references outlive the process and still block remote deletion.
-        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_PROFILE):
-            remotes.basic("delete", remote)
-        assert Path(binding.path).read_bytes() == before
-        transfers.delete(profile.profile_id)
         remotes.basic("delete", remote)
         assert all(row.remote_id != remote.remote_id for row in remotes.list())
     finally:

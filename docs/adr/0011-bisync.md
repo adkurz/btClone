@@ -1,5 +1,14 @@
 # 0011: Bisync in transfer profiles with rclone defaults
 
+### Direct execution and retained listings
+
+Run now and enabled automatic schedules invoke Bisync directly. Choose an
+explicit resync mode to initialize or rebuild listings. Preview remains
+available independently. Rclone selects listings within the supplied work
+directory and decides whether to accept its current state. Existing work
+directories are preserved and used when their prior scope can be resolved.
+New work directories use the supplied endpoint arguments and profile options.
+
 Date: 2026-11-01. Follow [Testing](../TESTING.md) for verification. Bisync uses rclone defaults
 and shares the safety requirements of other transfer kinds.
 

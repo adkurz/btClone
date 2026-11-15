@@ -385,8 +385,8 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 "ready": ConfigState.READY,
                 "empty": ConfigState.READY,
                 "missing": ConfigState.MISSING,
-                "changed_plaintext": ConfigState.CHANGED,
-                "changed_encrypted": ConfigState.CHANGED,
+                "changed_plaintext": ConfigState.READY,
+                "changed_encrypted": ConfigState.READY,
                 "reload_error": ConfigState.MISSING,
             }[setup]
             assert config.current.state == expected
@@ -400,17 +400,6 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             elif setup == "empty":
                 assert table.GetItemCount() == 0
             elif changed:
-                # Screen readers need the reason in the focused native item.
-                row = "Configuration changed. Open Configuration."
-                assert_status_row(row)
-                assert focused_rows[-1] == row
-                assert config.current.revision_changed
-                assert "Reload" in frame.remotes.status.text
-                click(frame.remotes.configuration_action)
-                assert config.view.IsShown()
-                click(config.view.buttons["reload"])
-                pump(app, lambda: not owner.busy, timeout=30)
-                assert config.current.state == ConfigState.READY
                 assert config.current.binding.config_id == original.config_id
                 assert config.current.binding.observation.protection == mode
                 assert config.current.binding.credential == original.credential
@@ -419,7 +408,6 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                     "new-local",
                 }
                 assert Path(original.path).read_bytes() == changed_bytes
-                config.view.Close()
             else:
                 assert_status_row("Could not load remotes.")
                 assert focused_rows[-1] == "Could not load remotes."

@@ -22,7 +22,6 @@ def setup(polling):
     session.service = SimpleNamespace(setup=None, abort=MagicMock())
     session.started = True
     session.busy = session.authorizing = session.cancelled = False
-    session.returning = session.ready = False
     session.question = object()
     session.url = "private-url-canary"
     session.display = MagicMock()
@@ -49,22 +48,21 @@ def reject(setup, polling, failure):
 
 
 @pytest.mark.parametrize("failure", ["queue", "executor"])
-@pytest.mark.parametrize("step", ["prepare", "answer", "save", "back", "cancel"])
+@pytest.mark.parametrize("step", ["prepare", "answer", "cancel"])
 def test_rejected_step_restores_cancel_without_replaying_work(
     setup, polling, failure, step
 ):
     setup.authorizing = step == "answer"
-    setup.returning = step == "back"
     setup.cancelled = step == "cancel"
     draft = object() if step != "prepare" else None
     setup.service.setup = draft
     issue = reject(setup, polling, failure)
     work = MagicMock()
-    setup.run(work, cancellable=step in {"answer", "save"})
+    setup.run(work, cancellable=step == "answer")
     if failure == "executor":
         setup.owner._drain(None)
     assert not setup.busy and not setup.authorizing
-    assert not setup.cancelled and not setup.returning and not setup.ready
+    assert not setup.cancelled
     assert setup.question is None and not setup.url
     assert setup.cancel.IsEnabled()
     setup.status.SetFocus.assert_called()

@@ -327,8 +327,8 @@ def test_launch_owns_before_resume_and_retains_live_on_dispose(
         child.kill.assert_called_once()
     launch.assert_called_once()
     (arguments,) = launch.call_args.args
-    assert arguments[arguments.index("--timeout") + 1] == "3m"
-    assert arguments[arguments.index("--contimeout") + 1] == "5s"
+    assert "--timeout" not in arguments
+    assert "--contimeout" not in arguments
 
 
 def test_force_stop_before_spawn_cancels_only_that_launch(workspace, monkeypatch):

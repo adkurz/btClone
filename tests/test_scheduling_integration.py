@@ -75,7 +75,6 @@ def test_real_daily_windows_time_and_restart(configs, monkeypatch, source, mode)
     assert scheduler.tick(NOW) is None
     due = utc(saved.next_at)
     assert scheduler.tick(due)
-    assert scheduler.advance(wait(service))
     completed = wait(service)
     scheduler.advance(completed)
     assert completed.state == TransferState.SUCCEEDED
@@ -95,12 +94,8 @@ def test_real_scheduled_copy_overwrite_and_restart(configs, monkeypatch, source,
     )
     before = Path(schedule.path).read_bytes()
     assert scheduler.tick(NOW) is None
-    preview = scheduler.tick(NOW + timedelta(hours=20))
-    assert preview.preview
-    result = wait(service)
-    assert result.state == TransferState.REVIEW
     (dst / "new.txt").write_bytes(b"old destination content")
-    started = scheduler.advance(result)
+    started = scheduler.tick(NOW + timedelta(hours=20))
     assert not started.preview and not started.additions_only
     result = wait(service)
     assert scheduler.advance(result) == result
@@ -116,9 +111,6 @@ def test_real_scheduled_copy_overwrite_and_restart(configs, monkeypatch, source,
     (src / "another.txt").write_bytes(b"second actual scheduled payload")
     (src / "new.txt").write_bytes(b"changed source payload")
     restarted.tick(NOW + timedelta(hours=22))
-    result = wait(restarted.transfers)
-    assert result.changed == 1
-    assert not restarted.advance(result).preview
     result = wait(restarted.transfers)
     restarted.advance(result)
     assert result.state == TransferState.SUCCEEDED
@@ -154,10 +146,6 @@ def test_scheduled_move_and_sync_execute_automatically(
     (src / "private source.txt").write_bytes(b"preserve excluded source")
     (dst / "unmatched.md").write_bytes(b"preserve outside include")
     scheduler.tick(NOW + timedelta(hours=2))
-    result = wait(service)
-    assert result.state == TransferState.REVIEW
-    assert result.added == 0 and result.changed == 1 and result.removed == 1
-    assert not scheduler.advance(result).preview
     completed = wait(service)
     scheduler.advance(completed)
     assert completed.state == TransferState.SUCCEEDED

@@ -1,5 +1,13 @@
 # 0010: Durable schedules, VFS diagnostics and portable upgrades
 
+### Scheduled execution
+
+An enabled automatic schedule runs its operation directly using current
+definitions from the same selected configuration. Preview-only schedules
+still run dry-runs. Durable occurrence claims remain. This supersedes the
+earlier approved revision, semantic signature and automatic preview gate
+below. A schedule already paused keeps its saved state.
+
 Date: 2026-10-27. Current verification: [Testing](../TESTING.md).
 
 ## Scheduling authority

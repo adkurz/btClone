@@ -1,4 +1,4 @@
-"""Real setup drafts remain cancellable after worker admission failures."""
+"""Real setup questions remain cancellable after worker admission failures."""
 
 import threading
 from pathlib import Path
@@ -20,10 +20,10 @@ from btclone.ui.controller import MAX_PENDING_ACTIONS
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("has_draft", [False, True])
+@pytest.mark.parametrize("has_setup", [False, True])
 @pytest.mark.parametrize("failure", ["queue", "executor"])
 def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
-    app, native_setup, monkeypatch, mode, has_draft, failure
+    app, native_setup, monkeypatch, mode, has_setup, failure
 ):
     service, remotes, form, setup, closed = native_setup(
         mode, ConfigSourceMode.EXPLICIT_PATH, backend="local"
@@ -32,15 +32,17 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
     path = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, path.read_bytes)
     form.name.ChangeValue("rejected-native-step")
-    if has_draft:
+    if has_setup:
+        form.ask_all.SetValue(True)
         click(form.next)
-        pump(app, lambda: setup.ready and not owner.busy, timeout=45)
+        pump(app, lambda: setup.question is not None and not owner.busy, timeout=45)
+        before = fixture_io(app, path.read_bytes)
     draft = remotes.setup
-    assert (draft is not None) == has_draft
+    assert (draft is not None) == has_setup
     errors = []
     monkeypatch.setattr(owner, "error", errors.append)
-    work = MagicMock(wraps=remotes.abort if has_draft else remotes.begin)
-    monkeypatch.setattr(remotes, "abort" if has_draft else "begin", work)
+    work = MagicMock(wraps=remotes.abort if has_setup else remotes.begin)
+    monkeypatch.setattr(remotes, "abort" if has_setup else "begin", work)
     release = threading.Event()
 
     def held():
@@ -60,11 +62,11 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
                     MagicMock(side_effect=RuntimeError("private-admission-canary")),
                 )
                 issue = Issue.UNEXPECTED
-            click(setup.cancel if has_draft else form.next)
+            click(setup.cancel if has_setup else form.next)
             pump(app, lambda: bool(errors))
             assert errors == [issue]
-            assert not setup.busy and not setup.cancelled and not setup.returning
-            assert not setup.ready and not setup.authorizing
+            assert not setup.busy and not setup.cancelled
+            assert not setup.authorizing
             assert setup.cancel.IsEnabled() and not form.next.IsEnabled()
             assert setup.status.IsShownOnScreen() and not setup.status.IsEditable()
             assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
@@ -79,7 +81,7 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
     click(setup.cancel)
     pump(app, lambda: bool(closed) and not owner.busy, timeout=45)
     assert closed == [wx.ID_CANCEL] and remotes.setup is None
-    assert work.call_count == (1 if has_draft else 0)
+    assert work.call_count == (1 if has_setup else 0)
     assert errors == [issue]
     assert fixture_io(app, path.read_bytes) == before
     assert read_on_worker(app, setup, service.repository.pending) is None

@@ -1,15 +1,12 @@
 """Discarded/expired manual authority must neither start jobs nor block schedules."""
 
 import threading
-from dataclasses import replace
-from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
 from test_scheduler_service import scheduler as scheduler
-from test_scheduling import NOW
 from test_scheduling import schedule as schedule
 from test_transfers import run
 
@@ -52,39 +49,6 @@ def test_expiration_keeps_unexpired_authority_and_readable_catalog(
     assert service.preview_catalog is catalog
     service.review = None
     service.expire_review()
-
-
-@pytest.mark.parametrize("expired", [False, True])
-def test_idle_scheduler_releases_only_expired_manual_authority(
-    scheduler, expired, monkeypatch
-):
-    transfers = scheduler.transfers
-    reviewed = run(state=TransferState.REVIEW)
-    transfers.review = reviewed, object(), 0 if expired else 1000
-    transfers.expire_review.side_effect = lambda: TransferService.expire_review(
-        transfers
-    )
-    transfers.revoke_review.side_effect = lambda identity: (
-        TransferService.revoke_review(transfers, identity)
-    )
-    monkeypatch.setattr("btclone.application.transfers.time.monotonic", lambda: 1000.0)
-    started = scheduler.tick(NOW + timedelta(hours=2))
-    assert bool(started) is expired
-    assert bool(scheduler.store.history()) is expired
-    assert transfers.review is None if expired else transfers.review[0] == reviewed
-
-
-def test_pending_automatic_preview_is_not_expired_by_idle_dispatch(scheduler):
-    original = scheduler.store.schedules()[0]
-    scheduler.save(replace(original, automatic_run=True), NOW)
-    preview = scheduler.tick(NOW + timedelta(hours=2))
-    reviewed = replace(preview, state=TransferState.REVIEW)
-    scheduler.advance(reviewed, allow_launch=False)
-    scheduler.transfers.expire_review.reset_mock()
-    assert scheduler.tick(NOW + timedelta(hours=4)) is None
-    scheduler.transfers.expire_review.assert_not_called()
-    assert scheduler.pending_preview == reviewed
-    scheduler.transfers.execute.assert_not_called()
 
 
 def controller():
@@ -169,51 +133,12 @@ def test_discarded_review_is_revoked_on_worker_before_actions_are_reenabled(rais
     ui.service.execute.assert_not_called()
 
 
-def test_declining_mount_warning_releases_review_without_execution(monkeypatch):
+def test_failed_start_revokes_its_authority_on_the_worker():
     ui, pending = controller()
     reviewed = run(state=TransferState.REVIEW)
-    monkeypatch.setattr("btclone.ui.transfer_review.confirmation", lambda *args: False)
+    ui.service.execute.side_effect = OperationError(Issue.CHECK_FAILED)
     start_reviewed(ui, reviewed)
     args, _ = pending.pop()
-    args[1](True)
-    assert ui.preparing and len(pending) == 1
-    args, _ = pending.pop()
-    args[1](args[0]())
-    ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
-    ui.service.execute.assert_not_called()
-    assert not ui.preparing
-
-
-def test_failed_mount_warning_releases_review_without_execution(monkeypatch):
-    ui, pending = controller()
-    reviewed = run(state=TransferState.REVIEW)
-    monkeypatch.setattr(
-        "btclone.ui.transfer_review.confirmation",
-        MagicMock(side_effect=RuntimeError("injected native warning failure")),
-    )
-    start_reviewed(ui, reviewed)
-    args, _ = pending.pop()
-    with pytest.raises(RuntimeError, match="warning failure"):
-        args[1](True)
-    assert ui.preparing and len(pending) == 1
-    args, _ = pending.pop()
-    args[1](args[0]())
-    ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
-    ui.service.execute.assert_not_called()
-    assert not ui.preparing
-
-
-@pytest.mark.parametrize("stage", ["mount-check", "execute"])
-def test_failed_start_revokes_its_authority_on_the_worker(stage):
-    ui, pending = controller()
-    reviewed = run(state=TransferState.REVIEW)
-    method = ui.service.running_mounts if stage == "mount-check" else ui.service.execute
-    method.side_effect = OperationError(Issue.CHECK_FAILED)
-    start_reviewed(ui, reviewed)
-    args, _ = pending.pop()
-    if stage == "execute":
-        args[1](args[0]())
-        args, _ = pending.pop()
     with pytest.raises(OperationError, match="check_failed"):
         args[0]()
     ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
@@ -228,12 +153,7 @@ def test_accepting_review_keeps_authority_until_execution():
     ui.service.revoke_review.assert_not_called()
     args, _ = pending.pop()
     args[1](args[0]())
-    ui.service.revoke_review.assert_not_called()
-    args, _ = pending.pop()
-    args[1](args[0]())
-    ui.service.execute.assert_called_once_with(
-        reviewed.run_id, confirmed=True, mounts_confirmed=False
-    )
+    ui.service.execute.assert_called_once_with(reviewed.run_id, confirmed=True)
     ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
     ui.started.assert_called_once_with(executed)
 

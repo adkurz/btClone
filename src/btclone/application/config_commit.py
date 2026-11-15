@@ -2,10 +2,9 @@
 
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from btclone.application.config_cleanup import cleanup_committed, discard_draft_on_error
+from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
@@ -31,15 +30,10 @@ from btclone.infrastructure.config_files import (
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.config_work import (
-    dispose_empty_rclone_backups,
     register,
     release,
 )
-from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
-
-if TYPE_CHECKING:
-    from btclone.application.config_source_snapshot import SourceSnapshot
 
 
 class ConfigCommit:
@@ -193,70 +187,10 @@ class ConfigCommit:
         finally:
             release(self.repository.directory, path)
 
-    def prepare_remote(
-        self, source: SourceSnapshot
-    ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
-        """Stage same-mode bytes privately without recording live-write intent."""
-        binding = source.context.binding
-        definitions = source.reuse(self.service, binding)
-        data = read(Path(binding.path))
-        source.verify_copy(self.service, binding, data)
-        stage_root = self.repository.directory / "config-transactions"
-        prepare_private_directory(stage_root)
-        root = stage_root / "remote-drafts"
-        prepare_private_directory(root)
-        operation = str(uuid4())
-        stage = root / operation
-        path = stage / "candidate.conf"
-        with discard_draft_on_error(lambda: self._remove_remote_stage(path)):
-            register(self.repository.directory, path, WorkKind.DRAFT, contents=data)
-            observation = observe(path)
-            candidate = replace(binding, path=str(path), observation=observation)
-            if (
-                not observation.private
-                or observation.protection != binding.observation.protection
-                or self.service.definitions(candidate) != definitions
-            ):
-                raise OperationError(Issue.CONFIG_INVALID)
-        return PendingConfig(
-            operation, binding, binding, str(path), observation.sha256, "validated"
-        ), definitions
-
-    def discard_remote(self, draft: PendingConfig) -> None:
-        """Remove a draft only while its candidate is outside the live journal."""
-        pending = self.repository.pending()
-        if pending is None or pending.candidate != draft.candidate:
-            self._remove_remote_stage(Path(draft.candidate))
-        else:
-            release(self.repository.directory, Path(draft.candidate))
-
-    def _remove_remote_stage(self, path: Path) -> None:
-        try:
-            self._dispose_remote_stage(path)
-        finally:
-            release(self.repository.directory, path)
-
-    @staticmethod
-    def _dispose_remote_stage(path: Path) -> None:
-        try:
-            path.parent.lstat()
-        except FileNotFoundError:
-            return
-        dispose_empty_rclone_backups(path)
-        try:
-            path.lstat()
-        except FileNotFoundError:
-            pass
-        else:
-            dispose_leaf(path)
-        dispose_leaf(path.parent, directory=True)
-
     def commit(
         self,
         pending: PendingConfig,
         definitions: dict[str, dict[str, str]],
-        *,
-        remote_draft: bool = False,
     ) -> ConfigView:
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
@@ -265,10 +199,7 @@ class ConfigCommit:
             raise OperationError(Issue.CONFIG_CONFLICT)
         target = Path(pending.after.path)
         pending = replace(pending, phase="commit_intent")
-        if remote_draft:
-            self.repository.begin(pending)
-        else:
-            self.repository.update(pending)
+        self.repository.update(pending)
         if pending.action in {"replace", "restore"}:
             before = pending.before
             if before is None or target != Path(before.path):
@@ -299,8 +230,7 @@ class ConfigCommit:
             candidate,
             expected_sha256=pending.candidate_hash,
             remove_directory=(
-                remote_draft
-                or candidate.parent
+                candidate.parent
                 == self.repository.directory
                 / "config-transactions"
                 / pending.operation_id

@@ -14,7 +14,7 @@ def validate_parameters(
     *,
     ask_all: bool,
 ) -> None:
-    """Validate submitted and required options before opening a draft."""
+    """Validate submitted and required options before sending them to rclone."""
     variant = effective.get("provider", provider.option("provider").default)
     options = {o.name: o for o in provider.options if o.applies_to(variant)}
     if (
@@ -30,7 +30,6 @@ def validate_parameters(
     for o in options.values():
         if o.required and not ask_all and not effective.get(o.name, o.default):
             raise OperationError(Issue.REMOTE_INPUT)
-    secure_options(provider, effective)
 
 
 def secure_options(provider: Provider, fields: dict[str, str]) -> None:

@@ -21,7 +21,6 @@ def create_vault(remotes, root):
         "vault",
         "crypt",
         {"remote": f"base:{target}", "password": "Disposable-boolean-test-key!"},
-        acknowledge_crypt=True,
     )
     return target
 
@@ -40,7 +39,7 @@ def update(remotes, service, fields):
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_imported_crypt_options_remain_usable_and_changes_require_consent(
+def test_imported_crypt_options_remain_usable_after_live_changes(
     configs, monkeypatch, mode, source
 ):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -74,17 +73,11 @@ def test_imported_crypt_options_remain_usable_and_changes_require_consent(
     stored = list(target.iterdir())
     assert len(stored) == 1 and stored[0].read_bytes() == content
     for key in ("no_data_encryption", "pass_bad_blocks"):
-        before = original.read_bytes()
-        with pytest.raises(OperationError) as blocked:
-            remotes.begin("vault", "crypt", {key: "false"}, selected(remotes, "vault"))
-        assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-        assert original.read_bytes() == before and not service.repository.pending()
         remotes.begin(
             "vault",
             "crypt",
             {key: "false"},
             selected(remotes, "vault"),
-            acknowledge_crypt=True,
         )
     context = service.context(service.verified_active())
     command(
@@ -181,7 +174,6 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
                 "crypt",
                 {"description": "Backend changes"},
                 selected(remotes, "vault"),
-                acknowledge_crypt=True,
             )
         assert service.definitions(service.verified_active())["vault"][key] == "t"
         assert not service.repository.pending() and remotes.setup is None
@@ -213,7 +205,6 @@ def test_real_crypt_continuation_accepts_confirmed_risky_options(
         "crypt",
         {key: value for key, value in answers.items() if key in {"remote", "password"}},
         ask_all=True,
-        acknowledge_crypt=True,
     )
     seen = set()
     for _ in range(50):

@@ -1,4 +1,4 @@
-"""Candidate-only browser authorization and explicit reauthorization."""
+"""Live browser authorization and explicit reauthorization."""
 
 from typing import TYPE_CHECKING, Any
 
@@ -29,18 +29,11 @@ def reauthorize(
     remote: Remote,
     parameters: dict[str, str] | None = None,
     removed: tuple[str, ...] = (),
-    *,
-    defer_save: bool = False,
 ) -> RemoteResult:
-    """Renew authorization on a candidate through the regular setup protocol.
-
-    The explicit reauthorization action already answers rclone's initial
-    refresh-token question. Other provider choices and retries require input.
-    GUI callers defer publication until the shared assistant's explicit Save.
-    """
-    binding, _, _ = service.snapshot()
+    """Answer the refresh prompt implied by the explicit reauthorization action."""
+    binding, definitions, _ = service.snapshot()
     service.selected(remote, binding)
-    provider = service.provider(binding, remote.backend)
+    provider = service.provider(binding, definitions[remote.name]["type"])
     if "token" not in {o.name for o in provider.options}:
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
     result = service.begin(
@@ -49,7 +42,6 @@ def reauthorize(
         parameters if parameters is not None else {},
         remote,
         removed,
-        defer_save=defer_save,
     )
     question = result.question
     if (
@@ -62,18 +54,6 @@ def reauthorize(
     return result
 
 
-def commit_authorization(service: RemoteService) -> None:
-    """Linearize cancellation against commit start; hold no I/O under this lock."""
-    with service.auth_gate:
-        if service.auth_cancel.is_set():
-            raise OperationError(Issue.CANCELLED)
-        service.auth_committing.set()
-
-
-def request_cancel(service: RemoteService) -> bool:
-    """GUI-safe pure state transition. Once saving starts, await its real outcome."""
-    with service.auth_gate:
-        if service.auth_committing.is_set():
-            return False
-        service.auth_cancel.set()
-        return True
+def request_cancel(service: RemoteService) -> None:
+    """Request cancellation of the active browser authorization job."""
+    service.auth_cancel.set()

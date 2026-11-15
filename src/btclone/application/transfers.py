@@ -1,4 +1,4 @@
-"""Serialized real transfers: mandatory fresh review, explicit starts and retry."""
+"""Serialized transfers with direct runs and optional rclone dry-runs."""
 
 import threading
 import time
@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remotes import RemoteService
-from btclone.application.transfer_safety import PreparedTransfer, prepare, revalidate
+from btclone.application.transfer_safety import PreparedTransfer, prepare
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
@@ -47,11 +47,7 @@ def _validation_result(run: TransferRun, error: Exception) -> TransferRun:
 
 
 class TransferService:
-    """One transfer at a time; concurrent mounts require per-start consent.
-
-    Explicit review tokens live only in this session. Restarts preserve history
-    without resuming destructive work or following a changed default source.
-    """
+    """Own one child at a time and keep the preview and run history accessible."""
 
     def __init__(self, configurations: ConfigBindingService) -> None:
         configurations.guards.require_idle_transfer_owner()
@@ -165,7 +161,40 @@ class TransferService:
         self.review = None
 
     def preview(
-        self, identity: str, *, reset_cancel: bool = True, bisync_resync: str = ""
+        self,
+        identity: str | TransferProfile,
+        *,
+        reset_cancel: bool = True,
+        bisync_resync: str = "",
+    ) -> TransferRun:
+        return self._start(
+            identity,
+            preview=True,
+            reset_cancel=reset_cancel,
+            bisync_resync=bisync_resync,
+        )
+
+    def start(
+        self,
+        identity: str | TransferProfile,
+        *,
+        reset_cancel: bool = True,
+        bisync_resync: str = "",
+    ) -> TransferRun:
+        return self._start(
+            identity,
+            preview=False,
+            reset_cancel=reset_cancel,
+            bisync_resync=bisync_resync,
+        )
+
+    def _start(
+        self,
+        identity: str | TransferProfile,
+        *,
+        preview: bool,
+        reset_cancel: bool,
+        bisync_resync: str,
     ) -> TransferRun:
         self.idle()
         self.completed = None
@@ -175,14 +204,14 @@ class TransferService:
             self.cancel.clear()
         self.launching = True
         try:
-            profile = self.profile(identity)
+            profile = self.profile(identity) if isinstance(identity, str) else identity
             try:
                 prepared = prepare(self.remotes, profile, self.cancel)
             except Exception as exc:
-                self._record_failure(profile, True, exc)
+                self._record_failure(profile, preview, exc)
                 raise
             return self._launch(
-                profile, prepared, preview=True, bisync_resync=bisync_resync
+                profile, prepared, preview=preview, bisync_resync=bisync_resync
             )
         finally:
             self.launching = False
@@ -195,8 +224,6 @@ class TransferService:
         mounts_confirmed: bool = False,
     ) -> TransferRun:
         self.idle()
-        if self.running_mounts() and not mounts_confirmed:
-            raise OperationError(Issue.TRANSFER_MOUNTS)
         review, self.review = self.review, None
         if (
             review is None
@@ -220,9 +247,7 @@ class TransferService:
                 profile = self.profile(run.profile.profile_id)
                 if profile != run.profile:
                     raise OperationError(Issue.TRANSFER_REVIEW)
-                if isinstance(self.preview_catalog, BisyncPreview):
-                    self.preview_catalog.verify_baseline()
-                prepared = revalidate(self.remotes, profile, previous, self.cancel)
+                prepared = prepare(self.remotes, profile, self.cancel)
             except Exception as exc:
                 if isinstance(exc, OperationError) and exc.issue in _REVIEW_CHANGES:
                     # Publish the blocked source on the exception path too, so
@@ -370,45 +395,14 @@ class TransferService:
             self.preview_catalog = process.catalog
             self.review = None
             if run.state == TransferState.REVIEW:
-                try:
-                    if self.prepared is None:
-                        raise OperationError(Issue.TRANSFER_REVIEW)
-                    prepared = revalidate(self.remotes, run.profile, self.prepared)
-                except Exception as exc:
-                    # A changed transfer requires a fresh preview, not a false
-                    # rclone failure. Actual readback/access errors remain failures.
-                    run = _validation_result(run, exc)
-                else:
-                    self.review = run, prepared, time.monotonic()
+                if self.prepared is None:
+                    raise OperationError(Issue.TRANSFER_REVIEW)
+                self.review = run, self.prepared, time.monotonic()
             self.store.record(run)
             self.process = None
             self.prepared = None
             self.completed = run
-            # Publish fresh public metadata after accepting compatible token
-            # renewal or revoking an incompatible preview. Never replay a job.
-            try:
-                self.configuration_view = self.configurations.reload()
-                if (
-                    run.state == TransferState.REVIEW
-                    and self.configuration_view.state == ConfigState.CHANGED
-                ):
-                    raise OperationError(Issue.CONFIG_CONFLICT)
-            except Exception as exc:
-                self.review = None
-                if run.state == TransferState.REVIEW:
-                    run = _validation_result(run, exc)
-                    self.completed = run
-                    self.store.record(run)
-                if (
-                    not run.preview
-                    or run.state != TransferState.INTERRUPTED
-                    or not isinstance(exc, OperationError)
-                    or exc.issue not in _REVIEW_CHANGES
-                ):
-                    raise
-                self.configuration_view = ConfigView(
-                    process.context.binding, ConfigState.CHANGED
-                )
+            self.configuration_view = self.configurations.reload()
             self.completed = None
         else:
             self.store.record(run)

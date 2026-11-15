@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import pytest
 
 from btclone.application.remote_crypt import validate_crypt
-from btclone.application.remote_oauth import commit_authorization, request_cancel
+from btclone.application.remote_oauth import request_cancel
 from btclone.application.remote_safety import secure_options
 from btclone.application.remote_setup_state import setup_question
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Provider
-from btclone.infrastructure import oauth_jobs
+from btclone.infrastructure import config_rc, oauth_jobs
 
 
 @pytest.mark.parametrize(
@@ -42,17 +42,15 @@ def test_browser_url_and_drain_boundaries(monkeypatch):
     rc = SimpleNamespace(
         process=SimpleNamespace(stderr=SimpleNamespace(fileno=lambda: 1))
     )
-    monkeypatch.setattr(oauth_jobs.msvcrt, "get_osfhandle", lambda _: 1)
-    monkeypatch.setattr(
-        oauth_jobs.win32pipe, "PeekNamedPipe", lambda *args: (b"", 3, 0)
-    )
-    monkeypatch.setattr(oauth_jobs.os, "read", lambda *args: b"abc")
+    monkeypatch.setattr(config_rc.msvcrt, "get_osfhandle", lambda _: 1)
+    monkeypatch.setattr(config_rc.win32pipe, "PeekNamedPipe", lambda *args: (b"", 3, 0))
+    monkeypatch.setattr(config_rc.os, "read", lambda *args: b"abc")
     assert oauth_jobs.drain(rc, 0) == 3
     with pytest.raises(OperationError) as exc:
         oauth_jobs.drain(rc, 1024 * 1024)
     assert exc.value.issue == Issue.OUTPUT_LIMIT
     monkeypatch.setattr(
-        oauth_jobs.os,
+        config_rc.os,
         "read",
         lambda *args: (_ for _ in ()).throw(OSError("secret error")),
     )
@@ -179,19 +177,10 @@ def test_unsafe_authorization_endpoints_remain_blocked(fields):
         secure_options(Provider("crypt", "", ()), fields)
 
 
-def test_cancel_and_commit_have_one_linearized_boundary():
-    service = SimpleNamespace(
-        auth_gate=threading.Lock(),
-        auth_cancel=threading.Event(),
-        auth_committing=threading.Event(),
-    )
-    assert request_cancel(service)
-    with pytest.raises(OperationError) as error:
-        commit_authorization(service)
-    assert error.value.issue == Issue.CANCELLED and not service.auth_committing.is_set()
-    service.auth_cancel.clear()
-    commit_authorization(service)
-    assert not request_cancel(service) and not service.auth_cancel.is_set()
+def test_cancel_signals_owned_live_authorization():
+    service = SimpleNamespace(auth_cancel=threading.Event())
+    request_cancel(service)
+    assert service.auth_cancel.is_set()
 
 
 def test_generated_token_metadata_cannot_expose_encoded_credentials():

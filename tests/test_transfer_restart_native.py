@@ -7,9 +7,9 @@ import pytest
 import wx
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
+from remote_servers import oauth_token as token
 from test_config_native import click
 from test_crypt_remotes_integration import ready
-from test_live_configuration import token
 from test_native import pump
 from test_transfers_integration import wait
 

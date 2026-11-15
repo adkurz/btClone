@@ -70,16 +70,11 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
         ),
         NOW,
     )
-    scheduler.transfers.preview.side_effect = lambda identity: run(
-        profile=original.profile
-    )
-    scheduler.transfers.execute.side_effect = lambda *args, **kwargs: run(
+    scheduler.transfers.start.side_effect = lambda identity: run(
         profile=original.profile, preview=False, state=TransferState.RUNNING
     )
     due = NOW + timedelta(minutes=1)
-    preview = scheduler.tick(due)
-    assert preview is not None
-    execution = scheduler.advance(replace(preview, state=TransferState.REVIEW))
+    execution = scheduler.tick(due)
     assert execution is not None
     scheduler.advance(replace(execution, state=TransferState.SUCCEEDED))
     history = scheduler.store.history()
@@ -88,7 +83,7 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
     scheduler.save(scheduler.store.schedules()[0], NOW)
     saved = scheduler.store.schedules()[0]
     assert saved.next_at == due.isoformat()
-    previews = scheduler.transfers.preview.call_count
+    previews = scheduler.transfers.start.call_count
     if restart_before:
         scheduler = Scheduler(scheduler.transfers)
     observed_at = due + late
@@ -98,16 +93,12 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
     repaired = scheduler.store.schedules()[0]
     assert repaired == replace(saved, next_at=saved.following(observed_at, clock))
     assert utc(repaired.next_at) > observed_at
-    assert scheduler.transfers.preview.call_count == previews
+    assert scheduler.transfers.start.call_count == previews
     assert scheduler.current is None and scheduler.store.history() == history
     restarted = Scheduler(scheduler.transfers)
     assert restarted.store.schedules() == (repaired,)
     next_due = utc(repaired.next_at)
-    next_preview = restarted.tick(next_due)
-    assert next_preview is not None
-    next_execution = restarted.advance(
-        replace(next_preview, state=TransferState.REVIEW)
-    )
+    next_execution = restarted.tick(next_due)
     assert next_execution is not None
     restarted.advance(replace(next_execution, state=TransferState.SUCCEEDED))
     assert restarted.store.schedules()[0].state == ScheduleState.ENABLED

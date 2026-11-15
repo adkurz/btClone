@@ -217,7 +217,6 @@ class ConnectionResult:
 class RemoteResult:
     remotes: tuple[Remote, ...] = ()
     question: Question | None = None
-    ready_to_save: bool = False
     config_view: ConfigView | None = None
 
 

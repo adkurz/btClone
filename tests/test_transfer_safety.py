@@ -59,7 +59,6 @@ def safety(workspace, monkeypatch):
         Endpoint("subdir", rows[0].remote_id),
         Endpoint("destination", rows[1].remote_id),
     )
-    monkeypatch.setattr(transfer_safety, "observe", lambda p: observation)
     return remotes, p, definitions, rows, workspace
 
 
@@ -101,7 +100,7 @@ def test_physical_configuration_target_protects_each_local_endpoint(
     assert any(path.startswith(str(sibling)) for path in prepared.local_roots)
 
 
-def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
+def test_rclone_resolves_provider_specific_endpoints(safety):
     remotes, p, definitions, rows, root = safety
     assert prepare(remotes, p).source == "first:subdir"
     assert prepare(remotes, p).destination == "second:destination"
@@ -112,13 +111,11 @@ def test_known_remote_endpoints_and_unknown_wrapper_rejection(safety):
     with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
         prepare(remotes, replace(p, source=Endpoint("", str(uuid4()))))
     definitions["first"]["password_command"] = "private-command"
-    with pytest.raises(OperationError, match=Issue.REMOTE_UNSUPPORTED):
-        prepare(remotes, p)
+    assert prepare(remotes, p).source == "first:subdir"
     definitions["first"] = {"type": "sftp"}
     assert prepare(remotes, p).source == "first:subdir"
     definitions["first"] = {"type": "unknown"}
-    with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
-        prepare(remotes, p)
+    assert prepare(remotes, p).source == "first:subdir"
 
 
 def test_bisync_webdav_locations_include_ports_and_exclude_backups(safety):
@@ -174,8 +171,7 @@ def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch)
     monkeypatch.setattr(transfer_safety, "_EndpointResolver", resolver)
     first = prepare(remotes, replace(profile, source=Endpoint(str(root / "src"))))
     assert first.local_roots == (str(root / "src"),)
-    # A failed resolution may have already accumulated source evidence. Neither
-    # it nor a previous successful local source may leak into the next profile.
+    # Local observations from one preparation stay scoped to that call.
     with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
         prepare(
             remotes,
@@ -190,92 +186,6 @@ def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch)
     assert second.bisync_roots == ()
     assert first.local_roots == (str(root / "src"),)
     assert all("private-endpoint-fixture" not in value for value in representations)
-
-
-def test_canonical_alias_local_paths_backups_and_config_changes(safety, monkeypatch):
-    remotes, p, definitions, rows, root = safety
-    definitions["first"] = {"type": "local"}
-    p = replace(p, source=Endpoint("src", rows[0].remote_id))
-    assert prepare(remotes, p).source == "first:src"
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(remotes, replace(p, source=Endpoint("missing", rows[0].remote_id)))
-    definitions["first"] = {"type": "alias", "remote": str(root / "src")}
-    assert (
-        prepare(remotes, replace(p, source=Endpoint("", rows[0].remote_id))).source
-        == "first:"
-    )
-    definitions["wrapped"] = {"type": "alias", "remote": "first:"}
-    assert (
-        prepare(remotes, replace(p, source=Endpoint("", rows[2].remote_id))).source
-        == "wrapped:"
-    )
-    backup = replace(
-        p,
-        source=Endpoint("", rows[0].remote_id),
-        backup=Endpoint("versions", rows[1].remote_id),
-    )
-    assert prepare(remotes, backup).backup == "second:versions"
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(
-            remotes,
-            replace(backup, backup=Endpoint("destination/versions", rows[1].remote_id)),
-        )
-    monkeypatch.setattr(transfer_safety, "observe", lambda p: object())
-    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
-        prepare(remotes, backup)
-
-
-def test_same_underlying_backend_and_crypt_collision_fail_closed(safety):
-    remotes, p, definitions, rows, _ = safety
-    definitions["second"] = dict(definitions["first"])
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(
-            remotes, replace(p, destination=Endpoint("subdir/child", rows[1].remote_id))
-        )
-    # Wrapper filename transformations prevent reliable lexical disjointness.
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(
-            remotes,
-            replace(
-                p,
-                source=Endpoint("unrelated", rows[2].remote_id),
-                destination=Endpoint("encrypted/anywhere", rows[1].remote_id),
-            ),
-        )
-    p = replace(
-        p,
-        destination=Endpoint("other", rows[1].remote_id),
-        backup=Endpoint("subdir/versions", rows[1].remote_id),
-    )
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(remotes, p)
-
-
-@pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker"])
-def test_nested_webdav_roots_and_wrappers_cannot_hide_overlap(safety, wrapper):
-    remotes, p, definitions, rows, _ = safety
-    definitions["second"] = {
-        "type": "webdav",
-        "url": "http://127.0.0.1/first/subdir/",
-        "vendor": "other",
-    }
-    definitions["wrapped"] = {"type": wrapper, "remote": "first:subdir"}
-    for source in (
-        Endpoint("subdir", rows[0].remote_id),
-        Endpoint("nested", rows[2].remote_id),
-    ):
-        profile = replace(p, source=source, destination=Endpoint("", rows[1].remote_id))
-        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-            prepare(remotes, profile)
-    # Backup disjoint from destination but inside the other definition's source.
-    profile = replace(
-        p,
-        source=Endpoint("subdir/versions", rows[0].remote_id),
-        destination=Endpoint("output", rows[1].remote_id),
-        backup=Endpoint("versions", rows[1].remote_id),
-    )
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        prepare(remotes, profile)
 
 
 @pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker"])

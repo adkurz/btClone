@@ -154,7 +154,6 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
                     "password": "Disposable-crypt-key!",
                     "password2": "Separate-salt!",
                 },
-                acknowledge_crypt=True,
             )
         remote = next(
             r for r in remotes.list() if r.name == ("vault" if crypt else "dav")
@@ -239,8 +238,6 @@ def test_independent_mounts_pending_stop_and_retained_removal(
         for profile in profiles:
             assert mounts.start(profile.profile_id).ready
         assert len({p.cache for p in mounts.processes.values()}) == 2
-        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_MOUNT):
-            remotes.basic("delete", remote)
         (
             Path(mounts.processes[profiles[0].profile_id].target + "\\") / "pending.txt"
         ).write_text("retained dirty payload")
@@ -262,8 +259,6 @@ def test_independent_mounts_pending_stop_and_retained_removal(
         stopped = mounts.stop(identity, writers_closed=True)
         assert stopped.state == MountState.STOPPED and stopped.retained
         assert payload.read_text() == "retained dirty payload"
-        with pytest.raises(OperationError, match="mount_recovery"):
-            mounts.start(identity)
         with pytest.raises(OperationError, match="mount_busy"):
             mounts.store.delete(identity)
         mounts.force_remove(identity)
@@ -312,9 +307,6 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
     remotes.begin("unused", "local", {})
     remotes.begin("unused-wrapper", "alias", {"remote": "unused:child"})
     disk, wrapper = (selected(remotes, name) for name in ("disk", "mounted-wrapper"))
-    assert remotes.begin(
-        "disk", "local", {"nounc": "true"}, disk, defer_save=True
-    ).ready_to_save
     backend = root / "backend"
     backend.mkdir()
     (backend / "payload.txt").write_bytes(b"independent actions")
@@ -326,10 +318,7 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
     try:
         assert mounts.start(profile.profile_id).ready
         process = mounts.processes[profile.profile_id]
-        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
-            remotes.save_setup()
-        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
-            remotes.basic("rename", disk, "in-use")
+        remotes.begin("disk", "local", {"nounc": "true"}, disk)
         assert remotes.setup is None and not config.repository.pending()
 
         remotes.basic("duplicate", disk, "disk-copy")
@@ -340,9 +329,13 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
         binding = config.verified_active()
         definitions = config.definitions(binding)
         assert definitions["renamed"]["nounc"] == "true"
-        assert definitions["unused-wrapper"]["remote"] == "renamed:child"
+        assert definitions["unused-wrapper"]["remote"] == "unused:child"
         assert definitions["mounted-wrapper"]["remote"] == "disk:"
-        assert definitions["disk"] == definitions["disk-copy"] == {"type": "local"}
+        assert (
+            definitions["disk"]
+            == definitions["disk-copy"]
+            == {"type": "local", "nounc": "true"}
+        )
 
         tx = ConfigTransactions(config)
         original = Path(binding.path).read_bytes()
@@ -366,22 +359,6 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
         assert config.verified_active() == binding
         assert Path(binding.path).read_bytes() == original
         assert not config.repository.pending()
-        if source == ConfigSourceMode.EXPLICIT_PATH:
-            save = config.repository.save
-
-            def fail_commit(binding, expected, *, clear_pending=False):
-                if clear_pending:
-                    raise OperationError(Issue.STATE_STORAGE)
-                return save(binding, expected, clear_pending=clear_pending)
-
-            with monkeypatch.context() as patch:
-                patch.setattr(config.repository, "save", fail_commit)
-                with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
-                    remotes.basic("rename", selected(remotes, "renamed"), "recovered")
-            assert config.repository.pending() is not None
-            tx.reconcile()
-            assert selected(remotes, "recovered").remote_id == unused.remote_id
-            assert not config.repository.pending()
         assert mounts.processes[profile.profile_id] is process and process.alive()
         assert (
             Path(process.target + "\\") / "payload.txt"
@@ -398,7 +375,7 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_remote_removal_protects_mount_launch_chain_after_external_edit(
+def test_remote_removal_leaves_running_mount_after_external_edit(
     configs, monkeypatch, mode
 ):
     config, remotes, root = ready(
@@ -419,26 +396,23 @@ def test_remote_removal_protects_mount_launch_chain_after_external_edit(
     try:
         assert mounts.start(profile.profile_id).ready
         process = mounts.processes[profile.profile_id]
-        before = external_remote_change(
-            remotes, "update", "wrapper", {"remote": "replacement:"}
-        )
+        external_remote_change(remotes, "update", "wrapper", {"remote": "replacement:"})
         config.reload()
         original = selected(remotes, "original")
         assert not remotes.dependents(original)
         assert not mounts.remote_referenced(original.config_id, original.remote_id)
-        with pytest.raises(OperationError, match=Issue.REMOTE_DELETE_MOUNT):
-            remotes.basic("delete", original)
-        assert Path(config.verified_active().path).read_bytes() == before
+        remotes.basic("delete", original)
         assert not config.repository.pending()
         assert process.alive()
+        assert (Path(process.target + "\\") / "payload.txt").read_bytes() == (
+            b"mount launch evidence"
+        )
         assert (
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED
         )
-        remotes.basic("delete", original)
         assert {r.name for r in remotes.list()} == {
             "replacement",
-            "unrelated",
             "wrapper",
         }
     finally:

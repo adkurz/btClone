@@ -95,6 +95,10 @@ class ConfigTransactions:
     def change_protection(
         self, mode: ConfigProtectionMode, password: str | None = None
     ) -> ConfigView:
+        view = self.service.reload()
+        if view.state != ConfigState.READY:
+            self.service.verified_active()
+            raise OperationError(Issue.CONFIG_INVALID)
         binding = self.service.verified_active()
         self.backup(binding)
         pending, definitions = self.commit.prepare(
@@ -102,37 +106,12 @@ class ConfigTransactions:
         )
         return self.commit.commit(pending, definitions)
 
-    @quiescent
+    @serialized
     def save(self) -> ConfigView:
-        """Explicit rclone save from a fresh candidate, preserving every field."""
+        """Run rclone's explicit save on the selected file."""
         binding = self.service.verified_active()
-        self.backup(binding)
-        pending, definitions = self.commit.prepare(
-            binding, Path(binding.path), binding.observation.protection, None, "replace"
-        )
-        candidate = replace(
-            binding,
-            path=pending.candidate,
-            observation=observe(Path(pending.candidate)),
-        )
-        command(self.service.context(candidate), ("config", "touch"), self.cancel)
-        candidate = replace(candidate, observation=observe(Path(pending.candidate)))
-        if self.service.definitions(candidate) != definitions:
-            raise OperationError(Issue.CONFIG_INVALID)
-        pending = replace(
-            pending,
-            candidate_hash=candidate.observation.sha256,
-            after=replace(
-                pending.after,
-                observation=replace(
-                    candidate.observation,
-                    path=binding.path,
-                    target=binding.observation.target,
-                ),
-            ),
-        )
-        self.repository.update(pending)
-        return self.commit.commit(pending, definitions)
+        command(self.service.context(binding), ("config", "touch"), self.cancel)
+        return self.service.reload()
 
     @quiescent
     def import_copy(

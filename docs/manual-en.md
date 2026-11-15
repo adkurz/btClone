@@ -106,9 +106,11 @@ remote might connect to a cloud account, an SFTP server, or an encrypted folder.
 3. Name the remote and fill in the displayed fields. Enable advanced settings
    to see more options. If the provider asks you to sign in in your browser,
    follow the assistant and check which account you are using.
-4. Review and save your settings. Select the remote and choose **Remote > Test**.
-   The test checks whether rclone can list a directory. An empty directory can
-   pass the test.
+4. Choose **Next** to start setup in the selected file. Rclone can write
+   settings before provider setup or browser sign-in finishes. If setup fails
+   or you cancel, check Remotes for changes already written.
+5. Choose **Remote > Test** to see whether rclone can list a directory. An
+   empty directory can pass the test.
 
 You can edit, rename, or duplicate remotes, or choose **Authorize again** when
 needed. If an SFTP connection fails because of an unknown or changed host key,
@@ -122,13 +124,9 @@ previous host key setting. Test the remote again afterward.
 Your files remain at the storage location. If other remotes or profiles use the
 entry, resolve those references first.
 
-You can add or duplicate a remote while mounts are active. Editing,
-reauthorizing, renaming, or removing a remote requires stopping mounts that use
-it directly or through another remote, such as a Crypt remote. If btClone cannot
-verify a mount's dependencies, it can also block the change. Wait for active
-transfers to finish before editing remotes. If the remote or one of its
-dependencies changed while you were editing, reload and review the current
-settings before trying again.
+Remote changes take effect for the next rclone operation. Use **Remount**
+to start a running profile with the current settings. Create a backup from
+**Configuration** when you want to retain a copy before an edit.
 
 When editing a WebDAV remote, the protected `headers` field appears blank.
 Leave it blank to keep saved headers, or enter a replacement in rclone's
@@ -168,11 +166,10 @@ Characters such as colons and slashes become spaces, and long names are
 shortened. If no usable text remains, the label is **btClone**. For a network
 drive, Explorer also shows the server name.
 
-The VFS cache buffers file access on your local drive. New profiles use the
-**General purpose** preset, which caches reads and writes. **Conservative**
-primarily caches writes. **Read-only** prevents changes through the mount. Open
-files and pending uploads can cause the cache to exceed its size limit. For
-reliable offline access, keep a local copy of your files.
+New profiles use **rclone defaults**. Choose a preset or enter specific
+cache settings under advanced settings. **General purpose** caches reads and
+writes. **Conservative** caches writes. **Read-only** prevents writes through
+the mount. Open files and pending uploads can exceed the selected cache limit.
 
 ### Unmount and resume after an interruption
 
@@ -186,12 +183,10 @@ reliable offline access, keep a local copy of your files.
    upload status. Earlier errors, including errors from a file deleted during
    upload, appear under **Failed** and require no user action.
 
-**Unmounted (resume)** indicates a retained run. To resume it, select the
-profile and choose **Mount**. The original mount point must be free, even for an
-automatically assigned drive letter, and the original cache must be available.
-Confirm recovery only if the remote and storage location still match. Retained
-writes can overwrite newer files. Use **Cancel start** to interrupt the cache
-check when resuming.
+**Unmounted (resume)** indicates a retained cache. Choose **Mount** to
+start rclone with the current configuration and that cache. **Remount** and
+enabled login mounts use the same behavior. Rclone can resume pending uploads
+and overwrite newer files.
 
 **Force stop** is available separately. Confirm only if you accept that
 unuploaded changes may be lost. btClone keeps the cache for recovery.
@@ -279,7 +274,10 @@ the destination. `0` blocks deletions and `-1` allows unlimited deletions. Bisyn
 uses a separate percentage limit on each side. Leave that field blank to use
 the selected rclone version's default.
 
-### Review a preview and start a transfer
+### Run or preview a transfer
+
+Select the saved profile and choose **Run now** to start with the current
+configuration. To preview changes first, use the following steps.
 
 1. Save and select the profile. Choose **Review and start**.
 2. Check the directories and operation on **Summary**. **Planned changes**
@@ -315,7 +313,7 @@ changes or leave their direction unclear in a Bisync dry run. A skipped copy
 can also produce an apparent deletion in the report. Review the paths on both
 sides before starting.
 
-After successful initialization, use **Review and start** for regular runs.
+After initialization, choose **Run now** for regular runs. **Review and start** offers a preview.
 btClone keeps a baseline for each profile. If you change directories or filters,
 you need a new baseline. After an interruption, read **Run details** and check
 both sides before deciding how to recover. Start any resync manually.

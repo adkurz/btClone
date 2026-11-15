@@ -17,7 +17,6 @@ from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.bisync import BisyncOptions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, Schedule, ScheduleState
 from btclone.domain.transfers import (
     Endpoint,
@@ -257,7 +256,7 @@ def test_real_mixed_bisync_filters_keep_old_baseline_and_require_resync(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_real_backups_on_both_sides_and_overlap_rejection(configs, monkeypatch, mode):
+def test_real_backups_on_both_sides(configs, monkeypatch, mode):
     service, profile, first, second, root = configured(
         configs, monkeypatch, ConfigSourceMode.EXPLICIT_PATH, mode
     )
@@ -277,8 +276,6 @@ def test_real_backups_on_both_sides_and_overlap_rejection(configs, monkeypatch, 
     completed = execute(service, profile)
     assert (root / "backup1" / completed.run_id / "b.txt").read_bytes() == b"original"
     assert (root / "backup2" / completed.run_id / "a.txt").read_bytes() == b"original"
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        service.save(replace(profile, source_backup=Endpoint(str(first / "overlap"))))
 
 
 @pytest.mark.integration
@@ -313,10 +310,8 @@ def test_real_scheduled_bisync_requires_initialization_then_propagates_both_ways
     (second / "two.txt").write_bytes(b"path2")
     scheduler.save(schedule, NOW + timedelta(hours=2))
     assert scheduler.tick(NOW + timedelta(hours=4))
-    review = wait(service)
-    assert review.state == TransferState.REVIEW, review
-    assert scheduler.advance(review)
     completed = wait(service)
+    assert not completed.preview
     scheduler.advance(completed)
     assert completed.state == TransferState.SUCCEEDED
     assert completed.bisync_resync == ""
@@ -326,7 +321,7 @@ def test_real_scheduled_bisync_requires_initialization_then_propagates_both_ways
 
 
 @pytest.mark.integration
-def test_real_baseline_replacement_revokes_review_without_writing(configs, monkeypatch):
+def test_rclone_reports_invalid_baseline_after_preview(configs, monkeypatch):
     service, profile, first, second, _ = configured(
         configs,
         monkeypatch,
@@ -343,8 +338,10 @@ def test_real_baseline_replacement_revokes_review_without_writing(configs, monke
     assert isinstance(catalog, BisyncPreview)
     listing = next(catalog.directory.glob("*.path1.lst"))
     listing.write_bytes(b"changed by another writer")
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(review.run_id, confirmed=True)
+    started = service.execute(review.run_id, confirmed=True)
+    assert started.state == TransferState.RUNNING
+    rejected = wait(service)
+    assert rejected.state == TransferState.FAILED and rejected.exit_code != 0
     assert not service.active() and service.review is None
     assert not (second / "new.txt").exists()
 

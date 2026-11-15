@@ -10,10 +10,10 @@ from uuid import uuid4
 import httpx
 import pytest
 from remote_workflow_servers import oauth_endpoint
-from test_crypt_remotes_integration import external_remote_change, ready, selected
+from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.mounts import MountService
-from btclone.application.remote_oauth import reauthorize, request_cancel
+from btclone.application.remote_oauth import reauthorize
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile
@@ -30,7 +30,7 @@ def browser_question(remotes, result):
     pytest.fail("No browser question from the selected rclone")
 
 
-def begin(remotes, endpoint, *, defer_save=False):
+def begin(remotes, endpoint):
     result = remotes.begin(
         "account",
         "dropbox",
@@ -40,7 +40,6 @@ def begin(remotes, endpoint, *, defer_save=False):
             "auth_url": endpoint + "/authorize",
             "token_url": endpoint + "/token",
         },
-        defer_save=defer_save,
     )
     return browser_question(remotes, result)
 
@@ -94,21 +93,13 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             assert mounts.start(profile.profile_id).ready
         processes = dict(mounts.processes)
 
-        with pytest.raises(OperationError, match=Issue.REMOTE_CHANGE_MOUNT):
-            remotes.begin("disk", "local", {}, disk, defer_save=True)
+        remotes.begin("disk", "local", {}, disk)
         with oauth_endpoint() as (endpoint, exchanges):
-            question = begin(remotes, endpoint, defer_save=True)
-            assert complete(remotes, question).ready_to_save
-            assert live.read_bytes() == before
+            question = begin(remotes, endpoint)
+            result = complete(remotes, question)
+            assert live.read_bytes() != before
             assert service.repository.pending() is None
             assert len(exchanges) == 1
-            latest = external_remote_change(
-                remotes, "update", "elsewhere", {"token": "fresh-token"}
-            )
-            definitions["elsewhere"]["token"] = "fresh-token"
-            result = remotes.save_setup()
-            assert len(exchanges) == 1
-
         assert any(row.name == "account" for row in result.remotes)
         assert result.config_view.binding.observation.protection == mode
         updated = service.definitions(service.verified_active())
@@ -117,10 +108,6 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
         )
         assert updated == definitions
         assert service.repository.pending() is None
-        assert any(
-            Path(backup.path).read_bytes() == latest
-            for backup in service.repository.backups()
-        )
         with oauth_endpoint() as (endpoint, exchanges):
             account = selected(remotes, "account")
             question = browser_question(
@@ -132,11 +119,9 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
                         "auth_url": endpoint + "/authorize",
                         "token_url": endpoint + "/token",
                     },
-                    defer_save=True,
                 ),
             )
-            assert complete(remotes, question).ready_to_save
-            remotes.save_setup()
+            assert complete(remotes, question).question is None
             assert len(exchanges) == 1
             assert selected(remotes, "account").remote_id == account.remote_id
         for profile in mounts.profiles():
@@ -160,7 +145,10 @@ def test_real_oauth_candidate_complete_reauthorize(configs, monkeypatch, mode, s
     before = service.definitions(service.verified_active())
     with oauth_endpoint() as (endpoint, exchanges):
         question = begin(remotes, endpoint)
-        assert service.definitions(service.repository.active()) == before
+        assert (
+            service.definitions(service.verified_active())["account"]["type"]
+            == "dropbox"
+        )
         result = complete(remotes, question)
         assert result.question is None
         definitions = service.definitions(service.verified_active())
@@ -200,7 +188,7 @@ def test_real_oauth_candidate_complete_reauthorize(configs, monkeypatch, mode, s
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("fault", ["cancel", "expiry", "external_write", "denied"])
+@pytest.mark.parametrize("fault", ["cancel", "expiry", "denied"])
 def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
     service, remotes, _ = ready(
         configs,
@@ -219,21 +207,12 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
             url = wait_url(remotes, future)
             if fault == "cancel":
                 remotes.auth_cancel.set()
-            elif fault in {"external_write", "denied"}:
-                if fault == "external_write":
-                    before = external_remote_change(
-                        remotes, "create", "account", {}, type="local"
+            elif fault == "denied":
+                with httpx.Client(trust_env=False, timeout=5) as browser:
+                    state = url.split("state=", 1)[1]
+                    browser.get(
+                        "http://127.0.0.1:53682/?error=access_denied&state=" + state
                     )
-                with httpx.Client(
-                    trust_env=False, follow_redirects=True, timeout=5
-                ) as browser:
-                    if fault == "denied":
-                        state = url.split("state=", 1)[1]
-                        browser.get(
-                            "http://127.0.0.1:53682/?error=access_denied&state=" + state
-                        )
-                    else:
-                        browser.get(url)
             with pytest.raises(OperationError) as error:
                 future.result(timeout=20)
             assert (
@@ -241,13 +220,13 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
                 == {
                     "cancel": Issue.CANCELLED,
                     "expiry": Issue.TIMEOUT,
-                    "external_write": Issue.CONFIG_CONFLICT,
                     "denied": Issue.REMOTE_SETUP,
                 }[fault]
             )
-        assert original.read_bytes() == before
+        assert original.read_bytes() != before
         assert service.repository.pending() is None
-        assert len(exchanges) == (1 if fault == "external_write" else 0)
+        assert not exchanges
+        assert "account" in {r.name for r in remotes.list()}
 
 
 @pytest.mark.integration
@@ -272,7 +251,7 @@ def test_remote_token_question_redacts_generated_client_secret_command(
             and "fixture-client-secret" not in repr(token_question)
         )
         remotes.abort()
-        assert original.read_bytes() == before and not exchanges
+        assert original.read_bytes() != before and not exchanges
 
 
 @pytest.mark.integration
@@ -294,33 +273,8 @@ def test_missing_unlock_credential_aborts_authorization_without_downgrade(
         with pytest.raises(OperationError):
             remotes.answer(question, "true")
         assert not exchanges and not service.repository.pending()
-        assert original.read_bytes() == before
+        assert original.read_bytes() != before
         assert (
             service.repository.active().observation.protection
             == ConfigProtectionMode.ENCRYPTED
         )
-
-
-@pytest.mark.integration
-def test_cancel_after_exchange_before_commit_preserves_original(configs, monkeypatch):
-    service, remotes, _ = ready(
-        configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.EXPLICIT_PATH,
-        monkeypatch,
-    )
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
-    finish = remotes.finish
-
-    def cancelled_finish(setup):
-        assert request_cancel(remotes)
-        return finish(setup)
-
-    monkeypatch.setattr(remotes, "finish", cancelled_finish)
-    with oauth_endpoint() as (endpoint, exchanges):
-        question = begin(remotes, endpoint)
-        with pytest.raises(OperationError) as error:
-            complete(remotes, question)
-        assert error.value.issue == Issue.CANCELLED and len(exchanges) == 1
-        assert original.read_bytes() == before and not service.repository.pending()

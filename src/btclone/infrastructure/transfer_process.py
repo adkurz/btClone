@@ -28,7 +28,6 @@ from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
 )
-from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
@@ -94,11 +93,6 @@ class TransferProcess:
         self.started = time.monotonic()
         self.catalog: PreviewCatalog | BisyncPreview | None = None
 
-    def _require_config_revision(self) -> None:
-        binding = self.context.binding
-        if observe(Path(binding.path)) != binding.observation:
-            raise OperationError(Issue.CONFIG_CONFLICT)
-
     def start(
         self,
         source: str,
@@ -116,8 +110,7 @@ class TransferProcess:
                 cancel,
                 protected_config_dirs=self.protected_config_dirs,
             )
-            self._require_config_revision()
-            if self.run.preview or self.run.profile.kind == TransferKind.MOVE:
+            if self.run.preview:
                 self.catalog = (
                     BisyncPreview(self.run.run_id)
                     if self.run.profile.kind == TransferKind.BISYNC
@@ -148,9 +141,6 @@ class TransferProcess:
                         if baseline(work) != self.catalog.baseline:
                             raise OperationError(Issue.TRANSFER_REVIEW)
                 options += ["--workdir", str(work)]
-                # Preparing listings can outlast the config observation used
-                # to resolve the Bisync scope. Check again before launching.
-                self._require_config_revision()
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),
@@ -217,37 +207,34 @@ class TransferProcess:
 
     def _read_report(self, line: bytes) -> None:
         """Consume a bounded combined-report line under the caller's run lock."""
-        if self.run.profile.kind == TransferKind.BISYNC:
-            # Bisync has no stdout report. Drain unexpected output
-            # without interpreting it as one-way comparison evidence.
-            if line.strip():
-                self.issue = Issue.TRANSFER_FAILED
+        if not self.run.preview or self.run.profile.kind == TransferKind.BISYNC:
+            # Real operations use the exit code and JSON log for status.
+            return
+        key = {
+            b"+ ": "added",
+            b"* ": "changed",
+            b"- ": "removed",
+            b"= ": "matched",
+            b"! ": "report_errors",
+        }.get(line[:2])
+        if key is None:
+            self.issue = Issue.TRANSFER_FAILED
         else:
-            key = {
-                b"+ ": "added",
-                b"* ": "changed",
-                b"- ": "removed",
-                b"= ": "matched",
-                b"! ": "report_errors",
-            }.get(line[:2])
-            if key is None:
-                self.issue = Issue.TRANSFER_FAILED
-            else:
-                self.run = replace(
-                    self.run,
-                    **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
-                )
-                if isinstance(self.catalog, PreviewCatalog):
-                    try:
-                        file_report(
-                            self.catalog,
-                            self.run.profile.kind,
-                            line,
-                            preview=self.run.preview,
-                        )
-                    except ValueError, OperationError:
-                        self.catalog.failed = True
-                        self.issue = Issue.OUTPUT_LIMIT
+            self.run = replace(
+                self.run,
+                **{key: min(getattr(self.run, key) + 1, 2**63 - 1)},
+            )
+            if isinstance(self.catalog, PreviewCatalog):
+                try:
+                    file_report(
+                        self.catalog,
+                        self.run.profile.kind,
+                        line,
+                        preview=self.run.preview,
+                    )
+                except ValueError, OperationError:
+                    self.catalog.failed = True
+                    self.issue = Issue.OUTPUT_LIMIT
 
     def _read_log(self, line: bytes) -> None:
         """Consume bounded JSON diagnostics under the same lock as run counters."""
@@ -336,17 +323,8 @@ class TransferProcess:
         process = self.process
         if process is None:
             raise OperationError(Issue.TRANSFER_FAILED)
-        # Bisync keeps rclone's unlimited whole-job duration. Request timeouts,
-        # bounded pipe reads and explicit cancellation still apply.
-        expired = (
-            self.run.profile.kind != TransferKind.BISYNC
-            and time.monotonic() - self.started > 86400
-        )
-        if self.issue != Issue.NONE or expired:
-            if self.issue == Issue.NONE:
-                self.issue = Issue.TIMEOUT
-            if self.tree:
-                self.tree.close()
+        if self.issue != Issue.NONE and self.tree:
+            self.tree.close()
         code = process.poll()
         if code is not None and self.tree:
             self.tree.close()
@@ -365,8 +343,10 @@ class TransferProcess:
             elif (
                 code != 0
                 or issue != Issue.NONE
-                or self.run.report_errors
-                or (self.run.metrics.errors or 0) > 0
+                or (
+                    self.run.preview
+                    and (self.run.report_errors or (self.run.metrics.errors or 0) > 0)
+                )
             ):
                 state, issue = (
                     TransferState.FAILED,

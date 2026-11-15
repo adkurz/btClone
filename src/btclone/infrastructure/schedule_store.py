@@ -174,26 +174,6 @@ class ScheduleStore:
                 (schedule.schedule_id, encode(schedule)),
             )
 
-    def refresh_approval(self, before: Schedule, revision: str) -> Schedule:
-        """Advance only proven-equivalent revision evidence, also during a run.
-
-        Unlike Save this cannot edit rules, consent, state or an active claim.
-        A changed/missing row fails closed instead of overwriting newer consent.
-        """
-        after = replace(before, approval_revision=revision)
-        with self.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
-            row = db.execute(
-                "SELECT value FROM schedules WHERE id=?", (before.schedule_id,)
-            ).fetchone()
-            if row is None or schedule_from(row[0]) != before:
-                raise OperationError(Issue.CONFIG_CONFLICT)
-            db.execute(
-                "UPDATE schedules SET value=? WHERE id=?",
-                (encode(after), before.schedule_id),
-            )
-        return after
-
     def remove(self, schedule_id: str) -> None:
         """Remove only idle trigger metadata; all occurrence history is retained."""
         with self.connect() as db:
@@ -214,7 +194,8 @@ class ScheduleStore:
         if (
             before.schedule_id != after.schedule_id
             or before.schedule_id != occurrence.schedule_id
-            or occurrence.state != OccurrenceState.PREVIEW
+            or occurrence.state
+            not in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
         ):
             raise OperationError(Issue.STATE_STORAGE)
         with self.connect() as db:

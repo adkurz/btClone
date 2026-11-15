@@ -1,4 +1,4 @@
-"""Real login source/protection matrix, exact data and retained-write rejection."""
+"""Real login source/protection matrix and continued VFS uploads."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -13,7 +13,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import OperationError
 from btclone.domain.mounts import MountState
 
 
@@ -57,17 +57,6 @@ def test_login_mounts_only_selected_bound_clean_profiles(
         mismatch = LoginMounts(mounts).run(str(uuid4()))
         assert mismatch.configuration.state == ConfigState.CHANGED
         assert not mismatch.observations and not mounts.active()
-        # Retained intent is never silently replayed by the next login.
-        assert mounts.start(profile.profile_id).ready
-        mounts.stop(profile.profile_id, force=True)
-        retained = mounts.store.previous(profile.profile_id)
-        result = LoginMounts(mounts).run()
-        assert len(result.observations) == 1
-        assert result.observations[0].issue == Issue.MOUNT_RECOVERY
-        assert (
-            not mounts.active()
-            and mounts.store.previous(profile.profile_id) == retained
-        )
     finally:
         if mounts.active():
             mounts.stop(profile.profile_id, force=True)
@@ -96,9 +85,6 @@ def test_login_changed_default_missing_file_and_cancel_never_redirect(
     assert LoginMounts(mounts).run().configuration.state == ConfigState.MISSING
     assert not original.exists()
     original.write_bytes(original_bytes)
-    # Explicit Reload is needed after replacement; login cannot accept changed
-    # bytes or retarget a binding merely because a same-named remote exists.
-    assert config.reload().state == ConfigState.READY
     mounts.cancel.set()
     assert LoginMounts(mounts).run().observations == ()
     assert not mounts.active()

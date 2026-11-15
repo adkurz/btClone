@@ -1,5 +1,15 @@
 # 0006: Real mounts, scoped ownership and conservative stopping
 
+### Current launch policy
+
+Manual Mount, Remount and enabled login automount use the same launch path.
+Use current definitions and the profile's retained cache, reserving the
+target and the cache for the owned process. Rclone decides how to resume cached
+uploads. The separate retained-write review and historical cache compatibility
+checks described below are superseded. The existing status observations and
+explicit cache deletion remain applicable. Unset tuning options use rclone
+defaults, including for new profiles.
+
 Date: 2026-10-16. See [Testing](../TESTING.md) for verification.
 
 The VFS cache mode displays localized labels and stores the canonical rclone

@@ -13,14 +13,11 @@ from btclone.domain.remotes import Option, Provider, Question
 
 def draft(options, parameters=None):
     return Setup(
-        SimpleNamespace(),
         Provider("fixture", "Fixture", tuple(options)),
         "fixture-name",
-        {},
         dict(parameters or {}),
         (),
-        (),
-        SimpleNamespace(),
+        "configuration",
         ask_all=True,
     )
 
@@ -93,10 +90,9 @@ def test_last_answer_skips_a_repeat_but_rejected_answers_remain_open(retry):
     service = SimpleNamespace(
         setup=setup,
         auth_cancel=threading.Event(),
-        candidate=lambda setup: None,
         controller=lambda binding: SimpleNamespace(running=running),
     )
-    result = step(service, "config/update", "private-answer")
+    result = step(service, None, "config/update", "private-answer")
     assert requests[0]["parameters"] == {"config_fs_advanced": "false"}
     assert result.question.retry == retry
     assert ("private_value" in setup.answered_options) != retry

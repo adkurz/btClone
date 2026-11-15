@@ -11,7 +11,6 @@ from btclone.domain.remote_graph import SINGLE_TARGET
 from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
 from btclone.ui.config_dialog import (
     configuration_status,
-    confirmation,
     mode_text,
     source_text,
 )
@@ -193,14 +192,6 @@ class RemoteController:
             path = dialog.GetValue()
         finally:
             dialog.Destroy()
-        if remote.backend == "ftp" and not confirmation(
-            self.view,
-            self._("FTP transport"),
-            self._(
-                "FTP can transmit backend credentials without encryption unless its TLS options are configured. Continue with this remote's explicitly chosen transport?"
-            ),
-        ):
-            return
         self.owner.submit(
             lambda: test_connection(self.service, remote, path),
             self.tested,
@@ -264,7 +255,7 @@ class RemoteController:
             self.view,
             self._("Remotes"),
             self._(
-                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF2: rename selected remote\nF5 or Ctrl+R: reload configuration\nDelete: remove selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Configuration changes retain a backup with the same protection mode."
+                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF2: rename selected remote\nF5 or Ctrl+R: reload configuration\nDelete: remove selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Rclone writes remote changes to the selected configuration."
             ),
         )
 
