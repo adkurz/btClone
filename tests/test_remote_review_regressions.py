@@ -1,4 +1,4 @@
-"""Final review: source races, mode/readback checks and actual upstream defaults."""
+"""Live remote operations, safe readback and actual upstream defaults."""
 
 import json
 import subprocess
@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+from test_crypt_remotes_integration import external_remote_change
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
@@ -18,7 +19,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Option
+from btclone.domain.remotes import ConnectionState, Option
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.paths import prepare_private_directory
@@ -77,38 +78,32 @@ def test_provider_variant_type_and_secret_policy():
 
 
 @pytest.mark.integration
-def test_snapshot_rejects_external_write_before_backend_contact(configs, monkeypatch):
-    service, remotes, root, remote = ready(configs)
-    original = Path(service.repository.active().path)
-    external = b"[localfixture]\ntype = local\nchanged = independent-writer\n"
-    from btclone.application import remote_testing
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_connection_uses_external_edit_without_reloading(configs, mode):
+    service, remotes, root, _ = ready(configs, mode)
+    found = root / "reachable"
+    found.mkdir()
+    (remote,) = (
+        row
+        for row in remotes.begin("probe", "alias", {"remote": str(found)}).remotes
+        if row.name == "probe"
+    )
+    assert connection(remotes, remote).state == ConnectionState.SUCCESS
 
-    read = remote_testing.read
-    calls = []
-    original_call = ConfigController.call
-
-    def racing_read(path):
-        if path == original:
-            original.write_bytes(external)
-        return read(path)
-
-    def call(rc, route, values):
-        calls.append(route)
-        return original_call(rc, route, values)
-
-    monkeypatch.setattr(remote_testing, "read", racing_read)
-    monkeypatch.setattr(ConfigController, "call", call)
-    with pytest.raises(OperationError) as error:
-        connection(remotes, remote, str(root))
-    assert error.value.issue == Issue.CONFIG_CONFLICT
-    assert "operations/list" not in calls
-    assert original.read_bytes() == external
-    assert not list((service.repository.directory / "remote-tests").rglob("*.conf"))
+    written = external_remote_change(
+        remotes, "update", remote.name, {"remote": str(root / "missing")}
+    )
+    result = connection(remotes, remote)
+    assert result.state == ConnectionState.PATH
+    assert result.remote.remote_id == remote.remote_id
+    assert result.remote.revision != remote.revision
+    assert Path(service.repository.active().path).read_bytes() == written
+    assert not (service.repository.directory / "remote-tests").exists()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_large_work_inventory_allows_draft_test_and_save(configs, mode):
+def test_large_legacy_work_inventory_allows_live_setup_test_and_rewrite(configs, mode):
     service, remotes, root, remote = ready(configs, mode)
     path = Path(service.repository.active().path)
     before = path.read_bytes()
@@ -128,52 +123,52 @@ def test_large_work_inventory_allows_draft_test_and_save(configs, mode):
     }
 
     assert service.reload().state == ConfigState.READY
-    assert connection(remotes, remote, str(root)).state == "success"
-    result = remotes.begin("newdraft", "local", {}, ask_all=True)
+    assert connection(remotes, remote, str(root)).state == ConnectionState.SUCCESS
+    result = remotes.begin("newremote", "local", {}, ask_all=True)
     assert result.question
-    candidate = Path(remotes.candidate(remotes.setup).path)
-    assert candidate.exists() and candidate.parent.parent == drafts
-    remotes.abort()
-    assert path.read_bytes() == before
+    written = path.read_bytes()
+    assert written != before
+    aborted = remotes.abort()
+    assert aborted is not None
+    assert {row.name for row in aborted.remotes} == {remote.name, "newremote"}
+    assert path.read_bytes() == written
     assert remotes.setup is None
     view = ConfigTransactions(service).save()
     assert (
         view.state == ConfigState.READY and view.binding.observation.protection == mode
     )
-    assert [remote.name for remote in remotes.list()] == ["localfixture"]
+    assert {row.name for row in remotes.list()} == {remote.name, "newremote"}
     assert {directory: set(directory.iterdir()) for directory in retained} == retained
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("fault", ["remove_ignored", "untouched_changed"])
-def test_false_mutation_success_never_commits(configs, monkeypatch, fault):
-    service, remotes, _, remote = ready(configs)
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_readback_keeps_unset_written_before_a_failed_update(
+    configs, monkeypatch, mode
+):
+    service, remotes, _, remote = ready(configs, mode)
+    untouched = remotes.begin("untouched", "local", {"nounc": "true"})
+    before = service.definitions(service.verified_active())
     original_call = ConfigController.call
 
     def call(rc, route, values):
-        if route == "config/unset" and fault == "remove_ignored":
-            return {"removed": ["nounc"]}
-        result = original_call(rc, route, values)
-        if route == "config/update" and fault == "untouched_changed":
-            original_call(
-                rc,
-                "config/update",
-                {"name": remote.name, "parameters": {"nounc": "false"}},
-            )
-        return result
+        if route == "config/update":
+            raise OperationError(Issue.REMOTE_SETUP)
+        return original_call(rc, route, values)
 
     monkeypatch.setattr(ConfigController, "call", call)
-    with pytest.raises(OperationError):
+    with pytest.raises(OperationError, match=Issue.REMOTE_SETUP):
         remotes.begin(
-            remote.name,
-            remote.backend,
-            {"description": "change"},
-            remote,
-            ("nounc",) if fault == "remove_ignored" else (),
+            remote.name, remote.backend, {"description": "change"}, remote, ("nounc",)
         )
-    assert original.read_bytes() == before
+    assert remotes.setup is None
+    result = remotes.readback()
+    assert result.config_view.state == ConfigState.READY
+    assert {row.remote_id for row in result.remotes} == {
+        row.remote_id for row in untouched.remotes
+    }
+    del before[remote.name]["nounc"]
+    assert service.definitions(service.verified_active()) == before
 
 
 @pytest.mark.parametrize(

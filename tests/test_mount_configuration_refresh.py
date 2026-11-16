@@ -16,7 +16,7 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountState
 from btclone.infrastructure.activity import activity_logger
-from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_files import ENCRYPTED_HEADER, observe
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_activity import MountActivity
@@ -59,7 +59,7 @@ def update(config, **fields):
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_real_token_refresh_preserves_mount_writes_and_authority(
+def test_real_config_edits_preserve_mount_writes_and_recovery(
     configs, monkeypatch, mode, source
 ):
     config, service, profile, backend = fixture(
@@ -111,15 +111,23 @@ def test_real_token_refresh_preserves_mount_writes_and_authority(
         assert service.take_configuration_view() is None
         idle(service, profile.profile_id)
         assert (backend / "retained.txt").read_bytes() == b"exact refresh payload"
+        attempts = service.supervisor.store.read(profile.profile_id).attempts
         update(config, description="changed mounted options")
-        blocked = service.supervisor.inspect(profile.profile_id)
-        assert blocked.issue == Issue.CONFIG_CONFLICT and blocked.pid == pid
-        assert blocked.state == MountState.NEEDS_ACTION and not blocked.automatic
+        updated = service.supervisor.inspect(profile.profile_id)
+        assert updated.state == MountState.MOUNTED and updated.issue == Issue.NONE
+        assert updated.pid == pid and updated.automatic
+        assert updated.retry_attempts == attempts
         assert service.store.previous(profile.profile_id) is not None and cache.is_dir()
         assert process.alive() and process.context is context
+        updated_view = service.take_configuration_view()
+        assert updated_view is not None and updated_view.state == ConfigState.READY
         assert (
-            service.supervisor.inspect(profile.profile_id).issue
-            == Issue.CONFIG_CONFLICT
+            service.supervisor.authorized[profile.profile_id].binding
+            == updated_view.binding
+            == config.repository.active()
+        )
+        assert config.definitions(updated_view.binding)["disk"]["description"] == (
+            "changed mounted options"
         )
         idle(service, profile.profile_id)
         assert (
@@ -207,7 +215,7 @@ def test_new_mount_refreshes_stale_binding_once_without_touching_file(
 
 
 @pytest.mark.integration
-def test_in_place_reversion_recovers_ready_view_without_regranting_authority(
+def test_restoring_readable_config_recovers_view_without_regranting_authority(
     configs, monkeypatch
 ):
     config, service, profile, _ = fixture(
@@ -227,12 +235,11 @@ def test_in_place_reversion_recovers_ready_view_without_regranting_authority(
         initial = service.supervisor.retry(profile.profile_id, recover=False)
         assert initial.ready and initial.automatic
         process = service.processes[profile.profile_id]
-        path.write_bytes(
-            original.replace(b"stable-grant-canary", b"unsafe-grant-canary")
-        )
+        # The live process can still answer RC while the on-disk file is locked.
+        path.write_bytes(ENCRYPTED_HEADER + b"\n")
         failed = service.supervisor.inspect(profile.profile_id)
-        assert failed.issue == Issue.CONFIG_CONFLICT and not failed.automatic
-        assert service.take_configuration_view().state != ConfigState.READY
+        assert failed.issue == Issue.CONFIG_LOCKED and not failed.automatic
+        assert service.take_configuration_view().state == ConfigState.LOCKED
         path.write_bytes(original)
         assert observe(path) == binding.observation
         restored = service.supervisor.inspect(profile.profile_id)

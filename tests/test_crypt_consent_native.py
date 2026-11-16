@@ -1,4 +1,4 @@
-"""Native Crypt warning decisions and exact preservation of imported values."""
+"""Native Crypt risk information and exact preservation of imported values."""
 
 from pathlib import Path
 
@@ -19,8 +19,8 @@ from btclone.ui.option_input import OptionInput
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
-    app, native_setup, monkeypatch, language, mode
+def test_crypt_settings_show_risks_and_save_real_options(
+    app, native_setup, language, mode
 ):
     service, remotes, form, setup, closed = native_setup(
         mode,
@@ -40,31 +40,16 @@ def test_crypt_warning_decline_preserves_config_and_accept_saves_real_options(
         form.inputs[key, ""].set_value("true")
     form.advanced.SetValue(True)
     form.variants()
-    prompts = []
-
-    def decline(parent, title, message):
-        prompts.append((title, message))
-        return False
-
-    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", decline)
-    form.next.SetFocus()
-    click(form.next)
-    assert form.step == 0 and not setup.started and not setup.busy
-    assert wx.Window.FindFocus() == form.next
-    assert fixture_io(app, original.read_bytes) == before and not read_on_worker(
-        app, setup, service.repository.pending
+    assert any(
+        isinstance(control, wx.StaticText)
+        and control.IsShownOnScreen()
+        and all(
+            key in control.GetLabel()
+            for key in ("no_data_encryption", "pass_bad_blocks")
+        )
+        for control in form.crypt_target.GetChildren()
     )
-    assert prompts[0][0] == form._("Crypt configuration")
-    assert all(
-        key in prompts[0][1] for key in ("no_data_encryption", "pass_bad_blocks")
-    )
-    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=60)
-    assert setup.ready and form.step == 1, setup.status.GetValue()
-    assert (
-        fixture_io(app, original.read_bytes) == before
-    )  # Confirmation prepares, Save publishes.
+    assert fixture_io(app, original.read_bytes) == before
     click(form.next)
     pump(app, lambda: bool(closed), timeout=60)
     assert closed == [wx.ID_OK]

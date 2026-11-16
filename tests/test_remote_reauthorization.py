@@ -58,7 +58,7 @@ def test_reauthorization_answers_only_initial_boolean_refresh(
     ]
 
 
-def test_unsupported_reauthorization_does_not_prepare_candidate():
+def test_unsupported_reauthorization_does_not_start_setup():
     remote = SimpleNamespace(name="local", backend="local")
     service = SimpleNamespace(
         snapshot=lambda: (
@@ -68,7 +68,7 @@ def test_unsupported_reauthorization_does_not_prepare_candidate():
         ),
         selected=lambda selected, binding: None,
         provider=lambda binding, backend: SimpleNamespace(options=()),
-        begin=lambda *args, **kwargs: pytest.fail("Unsupported candidate created"),
+        begin=lambda *args, **kwargs: pytest.fail("Unsupported setup started"),
     )
     with pytest.raises(OperationError) as error:
         reauthorize(service, remote)

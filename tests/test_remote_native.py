@@ -166,9 +166,13 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 children = list(control.GetParent().GetChildren())
                 assert isinstance(children[children.index(control) - 1], wx.StaticText)
             assert isinstance(input_.details, wx.Button)
-        from native_setup_helpers import save_when_ready
-
-        return save_when_ready(form, show_modal)
+        deadline = wx.CallLater(60000, form.EndModal, wx.ID_CANCEL)
+        try:
+            result = show_modal(form)
+        finally:
+            deadline.Stop()
+        assert result == wx.ID_OK
+        return result
 
     monkeypatch.setattr(RemoteForm, "ShowModal", change_boolean)
     completed_forms = 0
@@ -209,8 +213,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     )
 
     def completed(after_forms=0):
-        # Waiting for the user's final Save is idle worker time, but the modal
-        # workflow has not finished. Do not exit its event loop at that point.
+        # Worker idleness can precede the modal result and its readback.
         pump(
             app,
             lambda: (
@@ -236,7 +239,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     def menu(key):
         first = len(route_threads)
         # The worker becomes idle before CallAfter opens the setup form. Wait
-        # for that workflow to return, including modal disposal and publication.
+        # for that workflow to return, including modal disposal and readback.
         after_forms = completed_forms + int(
             key in {"remote_create", "remote_edit"} and remote_controller.allowed(key)
         )

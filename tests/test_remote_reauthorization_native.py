@@ -157,7 +157,6 @@ def test_reauthorization_shared_source_protection_flow(
             read_on_worker(app, setup, service.repository.active).observation.protection
             == mode
         )
-        assert not read_on_worker(app, setup, service.repository.pending)
 
 
 @pytest.mark.native

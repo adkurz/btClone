@@ -120,11 +120,12 @@ with global input, repeated focus assignment or arbitrary sleeps.
 
 `test_native_labels.py` uses arrow keys on the main tab strip to reach Transfer
 profiles and Transfer history, and Tab to enter each list.
-`test_transfer_focus_native.py` starts via the Transfer menu and holds the real
-mount-start check while navigating to transfer history or Activity, then
-completes a real transfer. Delivery must preserve the new focused control;
-the profile-list case also retains its focus. Starting from Activity verifies
-that dismissing preview and review does not focus the hidden profiles list.
+`test_transfer_focus_native.py` starts via the Transfer menu and holds the
+reviewed transfer's worker launch while navigating to transfer history or
+Activity, then completes a real transfer. Delivery must preserve the focused
+control. Starting from Activity also checks focus after closing preview and
+review. `test_transfer_mounts_native.py` runs direct and reviewed transfers
+alongside the same owned WinFsp mount and checks the payload and run history.
 `test_native_focus_diagnostics.py` covers safe foreground process/thread/class
 metadata, including a window closing during the snapshot. A foreign foreground
 window is diagnostic evidence, never a reason to skip or weaken an assertion.
@@ -136,6 +137,10 @@ nonempty-directory, hardlink, identity/hash, sharing and read-only guards.
 `test_config_work_integration.py` covers retained work-file ownership and
 cleanup after actual operations. Core remote actions never create private
 configuration copies.
+`test_mount_configuration_refresh.py` verifies that live config edits preserve
+the running mount, cache and recovery settings. A locked configuration revokes
+automatic recovery for that run. Restoring readable bytes updates the public
+view while the original mount remains running.
 
 `test_configurations.py` exercises direct encryption, password rotation and
 removal on the selected file. `test_config_recovery.py` checks write failures
@@ -349,7 +354,7 @@ require Windows to permit the unsafe traversal first.
 ## Catalog workflow
 
 `test_config_cleanup.py` injects post-commit candidate cleanup failure across
-all six source/protection pairs for Save, remote publication and export, checks
+all six source/protection pairs for restore and export, checks
 the saved binding, preserved fields and reviewable evidence with guarded
 removal, and retains pre-commit write/readback/metadata failure cases. It also covers
 directory/receipt cleanup, changed-file checks, ownership release and creation

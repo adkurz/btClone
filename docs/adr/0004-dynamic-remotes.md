@@ -94,9 +94,8 @@ Hidden options and inactive variants are excluded. Blank private and required
 inputs stay unanswered so the backend can request them. New definitions may
 therefore explicitly store public defaults and empty optional values. Normal
 creation and existing-definition edits retain their changed-values-only contract.
-Before the first request, Back can recollect
-the controls on Next; publication still requires explicit Save. No new controls
-or messages are needed in either language.
+Next submits the current values to rclone. Provider questions continue against
+the selected configuration.
 
 For additional questions, supply rclone's native ephemeral
 `config_fs_advanced=false` answer only when every visible, applicable `Advanced`
@@ -178,10 +177,9 @@ controller lifetimes, source checks, credential lookups and
 transaction validation remain in place. See [performance verification](../TESTING.md)
 for the measured scope and commands.
 
-Independent editors/token writers must still stop during the authorized write
-window. Manager locks do not coordinate arbitrary applications; the existing held
-write is not crash-atomic to readers. Observable conflicts/open writers block
-commit rather than restore an old full-file snapshot.
+Rclone owns routine saves to the selected file. Manager locks coordinate btClone
+work and cannot coordinate independent clients. Explicit file replacements use
+the recovery rules in [ADR 0003](0003-configurations-and-recovery.md).
 
 ## Connection tests and dependency guards
 
@@ -190,19 +188,16 @@ commit rather than restore an old full-file snapshot.
 Ready active `ConfigView` results include immutable `remote_rows` with configuration
 UUID, remote UUID and file revision. The configuration service derives these rows
 from the same public metadata produced by its fresh rclone read, on the worker,
-after durably adopting the binding. It retains the former listing's active-source,
-location-context, pending-journal and executable checks and verifies the complete
-file observation before and after identity reconciliation. Inspection/non-ready
-views carry `None`, distinct from a verified empty tuple; they cannot enable remote
-actions. Full definitions and credentials do not cross this boundary.
+after recording the observed binding. Source, location-context and executable
+checks apply to the fresh read. Inspection and non-ready views carry `None` and
+disable remote actions. A verified empty configuration supplies an empty tuple.
+Full definitions and credentials stay on the worker.
 
-Reload/accept and committed configuration/recovery results supply both native views
-in one delivery. Remote publication includes the committed view in `RemoteResult`;
-the GUI renders it directly and retains selection/focus without another reload.
-Export-only views do not claim active remote rows. No configuration/credential
-cache or persistent controller is introduced, and later edit/Save operations keep
-their independent fresh checks. Draft preparation and HTTP client ownership are
-unchanged by that change.
+Reload, accept and configuration recovery supply both native views in one
+delivery. Successful remote changes include the live readback in `RemoteResult`.
+The GUI renders it directly and retains selection and focus. Export-only views
+omit active remote rows. Each later operation reads the selected configuration
+through rclone again.
 
 ### Connection testing
 

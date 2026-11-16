@@ -116,7 +116,7 @@ def test_new_question_form_collects_applicable_defaults_and_defers_missing_input
 )
 @pytest.mark.integration
 def test_real_crypt_completed_advanced_fields_skip_the_round_question(
-    app, native_setup, monkeypatch, mode, source, changed
+    app, native_setup, mode, source, changed
 ):
     language = Language.ENGLISH
     service, remotes, form, setup, closed = native_setup(
@@ -124,11 +124,9 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     )
     binding = read_on_worker(app, setup, service.repository.active)
     original = Path(binding.path)
-    before = fixture_io(app, original.read_bytes)
     previous = read_on_worker(
         app, setup, lambda: service.definitions(service.verified_active())
     )
-    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.inputs["password", ""].set_value("Disposable-question-key!")
     form.advanced.SetValue(True)
@@ -154,19 +152,13 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     # must require neither an editing round nor a Yes/No confirmation.
     assert setup.question.option.name == "password2"
     assert setup.question.option.password
+    assert not closed and not form.back.IsEnabled()
     setup.input.set_value("Disposable-question-salt!")
     click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert setup.ready and setup.question is None
-    assert not closed and fixture_io(app, original.read_bytes) == before
-    assert "Disposable-question" not in form.review.GetValue()
-    candidate = read_on_worker(
-        app, setup, lambda: service.definitions(remotes.candidate(remotes.setup))
-    )["question-vault"]
-    assert all(candidate.get(k) == v for k, v in expected.items())
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
+    pump(app, lambda: bool(closed), timeout=45)
     assert closed == [wx.ID_OK]
+    assert setup.result.question is None
+    assert "Disposable-question" not in form.review.GetValue()
     active = read_on_worker(app, setup, service.verified_active)
     assert active.config_id == binding.config_id
     assert active.source == source and active.path == str(original)
@@ -175,17 +167,14 @@ def test_real_crypt_completed_advanced_fields_skip_the_round_question(
     assert "config_fs_advanced" not in stored["question-vault"]
     assert {k: v for k, v in stored.items() if k != "question-vault"} == previous
     assert all(stored["question-vault"].get(k) == v for k, v in expected.items())
-    assert (
-        not read_on_worker(app, setup, service.repository.pending)
-        and remotes.setup is None
-    )
+    assert remotes.setup is None
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("back", [False, True])
-def test_completed_advanced_fields_keep_cancel_back_and_recollection(
-    app, native_setup, monkeypatch, mode, back
+@pytest.mark.parametrize("started", [False, True])
+def test_cancel_preserves_crypt_definition_only_if_setup_has_written_it(
+    app, native_setup, mode, started
 ):
     service, remotes, form, setup, closed = native_setup(
         mode,
@@ -196,42 +185,31 @@ def test_completed_advanced_fields_keep_cancel_back_and_recollection(
     )
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
-    monkeypatch.setattr("btclone.ui.remote_setup.confirmation", lambda *args: True)
     form.crypt_target.remote.SetSelection(form.crypt_target.names.index("base") + 1)
     form.inputs["password", ""].set_value("Disposable-cancel-key!")
-    if back:
-        form.inputs["password2", ""].set_value("Disposable-cancel-salt!")
     form.ask_all.SetValue(True)
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
-    if back:
-        assert setup.ready
-        click(form.back)
-        pump(app, lambda: not setup.busy, timeout=45)
-        assert form.step == 0 and not read_on_worker(
-            app, setup, service.repository.pending
-        )
-        assert remotes.setup is None and not closed
-        # Recollection starts a new draft with the original form values.
-        assert form.inputs["no_data_encryption", ""].value() == "false"
+    expected = before
+    if started:
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.ready
-    else:
         assert setup.question.option.name == "password2"
+        assert not form.back.IsEnabled()
+        expected = fixture_io(app, original.read_bytes)
+        assert expected != before
     click(form.cancel)
-    pump(app, lambda: not setup.busy, timeout=45)
+    pump(app, lambda: bool(closed), timeout=45)
     assert closed == [wx.ID_CANCEL]
-    assert fixture_io(app, original.read_bytes) == before
-    assert (
-        not read_on_worker(app, setup, service.repository.pending)
-        and remotes.setup is None
-    )
+    assert fixture_io(app, original.read_bytes) == expected
+    rows = read_on_worker(app, setup, remotes.list)
+    assert any(row.name == "discard-vault" for row in rows) is started
+    if started:
+        assert setup.owner.remotes.view.rows == rows
+    assert remotes.setup is None
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
+def test_form_answers_continue_through_oauth_and_save_on_completion(
     app, native_setup, monkeypatch, mode
 ):
     service, remotes, form, setup, closed = native_setup(
@@ -262,7 +240,7 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_is_local"
-        assert not closed and fixture_io(app, path.read_bytes) == before
+        assert not closed and fixture_io(app, path.read_bytes) != before
         setup.answer("true")
         pump(app, lambda: bool(launches), timeout=45)
 
@@ -276,9 +254,10 @@ def test_form_answers_preserve_new_oauth_questions_and_explicit_save(
             future = workers.submit(browser)
             pump(app, future.done, timeout=10)
             assert future.result() == 200
-        pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.ready and not closed and fixture_io(app, path.read_bytes) == before
-        assert len(exchanges) == 1
-        click(form.next)
-        pump(app, lambda: not setup.busy, timeout=45)
+        pump(app, lambda: bool(closed), timeout=45)
         assert closed == [wx.ID_OK] and remotes.setup is None
+        assert len(exchanges) == 1 and setup.result.question is None
+        stored = read_on_worker(
+            app, setup, lambda: service.definitions(service.verified_active())
+        )["question-oauth"]
+        assert "fixture-access-token" in stored["token"]

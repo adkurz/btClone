@@ -1,4 +1,4 @@
-"""Rejected setup steps release UI ownership without retrying draft operations."""
+"""Rejected setup steps release UI ownership without retrying live operations."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -54,8 +54,8 @@ def test_rejected_step_restores_cancel_without_replaying_work(
 ):
     setup.authorizing = step == "answer"
     setup.cancelled = step == "cancel"
-    draft = object() if step != "prepare" else None
-    setup.service.setup = draft
+    continuation = object() if step != "prepare" else None
+    setup.service.setup = continuation
     issue = reject(setup, polling, failure)
     work = MagicMock()
     setup.run(work, cancellable=step == "answer")
@@ -73,11 +73,11 @@ def test_rejected_step_restores_cancel_without_replaying_work(
     setup.service.abort.assert_not_called()
     work.assert_not_called()
     setup.form.EndModal.assert_not_called()
-    assert setup.service.setup is draft
+    assert setup.service.setup is continuation
     assert "canary" not in repr(setup.display.call_args)
     if failure == "queue":
         assert len(setup.owner.after_background) == MAX_PENDING_ACTIONS
-    if draft is None:
+    if continuation is None:
         setup.close(wx.CommandEvent())
         setup.form.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
@@ -86,7 +86,7 @@ def test_rejected_step_restores_cancel_without_replaying_work(
 def test_rejected_cleanup_can_be_requested_again_without_recursive_submission(
     setup, polling, failure
 ):
-    setup.service.setup = draft = object()
+    setup.service.setup = continuation = object()
     issue = reject(setup, polling, failure)
     for attempt in range(2):
         setup.close(wx.CommandEvent())
@@ -95,6 +95,6 @@ def test_rejected_cleanup_can_be_requested_again_without_recursive_submission(
         assert not setup.busy and not setup.cancelled and setup.cancel.IsEnabled()
         assert setup.owner.error.call_count == attempt + 1
         assert setup.owner.error.call_args.args == (issue,)
-        assert setup.service.setup is draft
+        assert setup.service.setup is continuation
         setup.service.abort.assert_not_called()
         setup.form.EndModal.assert_not_called()

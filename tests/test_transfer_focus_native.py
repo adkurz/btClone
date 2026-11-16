@@ -53,14 +53,16 @@ def test_launch_readback_preserves_focus_after_user_navigation(
     app.Yield()
     assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
     entered, release = threading.Event(), threading.Event()
-    running_mounts = service.running_mounts
+    gui_thread = threading.get_ident()
+    execute = service.execute
 
-    def held_check():
+    def held_execute(*args, **kwargs):
+        assert threading.get_ident() != gui_thread
         entered.set()
         assert release.wait(15)
-        return running_mounts()
+        return execute(*args, **kwargs)
 
-    monkeypatch.setattr(service, "running_mounts", held_check)
+    monkeypatch.setattr(service, "execute", held_execute)
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
     )
@@ -87,6 +89,7 @@ def test_launch_readback_preserves_focus_after_user_navigation(
             lambda: (
                 not owner.busy
                 and ui.current is not None
+                and not ui.current.preview
                 and ui.current.state == TransferState.SUCCEEDED
             ),
             timeout=30,

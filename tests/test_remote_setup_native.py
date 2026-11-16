@@ -1,7 +1,6 @@
 """Inline native setup with real rclone and disposable OAuth HTTP peers."""
 
 import json
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import replace
@@ -157,7 +156,6 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         pump(app, lambda: not setup.busy, timeout=45)
         assert cancel_blocked
         assert setup.question.option.name == "config_refresh_token"
-        assert read_on_worker(app, setup, service.repository.pending) is None
         reloaded = read_on_worker(app, setup, service.reload)
         revision = reloaded.binding.observation.sha256
         assert reloaded.remote_rows == tuple(
@@ -168,7 +166,6 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         click(cancel)
         pump(app, lambda: bool(closed), timeout=45)
         assert closed == [wx.ID_CANCEL] and remotes.setup is None
-        assert read_on_worker(app, setup, service.repository.pending) is None
         assert setup.owner.remotes.view.rows == reloaded.remote_rows
         assert read_on_worker(app, setup, definitions) == expected
     finally:
@@ -393,7 +390,7 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         frame, RemoteEditor(None, Provider("unknown", "", ()), {}), lambda text: text
     )
     delivered, answers = [], []
-    service = SimpleNamespace(auth_committing=threading.Event(), setup=None)
+    service = SimpleNamespace(setup=None)
     owner = SimpleNamespace(
         configuration=None,
         submit=lambda work, completed, code, **kwargs: delivered.append(
