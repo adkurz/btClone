@@ -24,7 +24,7 @@ pytestmark = pytest.mark.native
 DEFAULTS = VfsDefaults(
     CacheMode.OFF,
     {
-        "max_size_mib": None,
+        "max_size_mib": -1,
         "max_age_s": 3600,
         "min_free_mib": None,
         "cache_poll_s": 60,
@@ -80,7 +80,9 @@ def choose(form, control, selection, event_type):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("initial", [*PRESETS.values(), CUSTOM, VfsSettings()])
+@pytest.mark.parametrize(
+    "initial", [*PRESETS.values(), CUSTOM, VfsSettings(), VfsSettings(CacheMode.FULL)]
+)
 def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
@@ -232,7 +234,10 @@ def test_custom_profile_save_and_invalid_edit_cancel(
 @pytest.mark.parametrize(
     "defaults", [replace(DEFAULTS, cache_mode=CacheMode.WRITES), None]
 )
-def test_clear_cache_setting_restores_default_and_preserves_other_edits(app, defaults):
+@pytest.mark.parametrize("size_override", ["0", "-1", ""])
+def test_clear_cache_setting_restores_default_and_preserves_other_edits(
+    app, defaults, size_override
+):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
         str(uuid4()), remote.config_id, remote.remote_id, "fixture", vfs=CUSTOM
@@ -257,10 +262,20 @@ def test_clear_cache_setting_restores_default_and_preserves_other_edits(app, def
         age.SetValue("")
         size.SetFocus()
         assert age.GetValue() == ("3600" if defaults else "rclone default")
-        size.SetValue("0")
+        size.SetValue("")
+        age.SetFocus()
+        assert size.GetValue() == ("-1" if defaults else "")
+        if size_override:
+            size.SetFocus()
+            size.SetValue("")
+            size.SetValue(size_override)
         wx.CallAfter(form.save, wx.CommandEvent())
         assert form.ShowModal() == wx.ID_OK
-        assert form.result.vfs == replace(CUSTOM, max_age_s=None, max_size_mib=0)
+        assert form.result.vfs == replace(
+            CUSTOM,
+            max_age_s=None,
+            max_size_mib=int(size_override) if size_override else None,
+        )
         assert "--vfs-cache-max-age" not in form.result.vfs.arguments()
     finally:
         form.Destroy()

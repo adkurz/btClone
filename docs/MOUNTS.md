@@ -81,7 +81,10 @@ VFS presets replace all visible VFS settings, including cache mode, read-only,
 limits, intervals, buffer and read ahead. New profiles use **rclone defaults**.
 The preset and the inherited cache-mode choice show the cache mode reported
 by the selected rclone. Advanced settings show the individual tuning values.
-**General purpose** uses **full** to cache reads as well as writes.
+**General purpose** uses **full** to cache reads as well as writes, with a
+soft size limit of 10,240 MiB (10 GiB). The maximum cache size field uses `-1`
+for no size limit. Clear it to restore the selected rclone's default. If the
+default cannot be read, an inherited size is shown as an empty field.
 Conservative retains **writes** and Read-only retains **off**. Existing profiles
 keep their saved cache mode. An older General purpose profile using writes
 displays **Custom** until its settings match a current preset. On reopening,

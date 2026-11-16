@@ -41,7 +41,7 @@ class UploadRetry(StrEnum):
 
 @dataclass(frozen=True)
 class VfsDefaults:
-    """Rclone defaults in editor units. A numeric option set to off is None."""
+    """Rclone defaults in editor units. A cache size of -1 is unlimited."""
 
     cache_mode: CacheMode
     numeric: Mapping[str, int | None]
@@ -66,8 +66,11 @@ class VfsSettings:
             self.cache_mode is not None and type(self.cache_mode) is not CacheMode
         ) or type(self.read_only) is not bool:
             raise OperationError(Issue.MOUNT_INPUT)
+        if self.max_size_mib is not None and (
+            type(self.max_size_mib) is not int or self.max_size_mib < -1
+        ):
+            raise OperationError(Issue.MOUNT_INPUT)
         for value in (
-            self.max_size_mib,
             self.max_age_s,
             self.min_free_mib,
             self.cache_poll_s,
@@ -81,9 +84,12 @@ class VfsSettings:
                 raise OperationError(Issue.MOUNT_INPUT)
 
     def arguments(self) -> tuple[str, ...]:
+        max_size = None
+        if self.max_size_mib is not None:
+            max_size = "off" if self.max_size_mib == -1 else f"{self.max_size_mib}Mi"
         values = (
             ("--vfs-cache-mode", self.cache_mode, ""),
-            ("--vfs-cache-max-size", self.max_size_mib, "Mi"),
+            ("--vfs-cache-max-size", max_size, ""),
             ("--vfs-cache-max-age", self.max_age_s, "s"),
             ("--vfs-cache-min-free-space", self.min_free_mib, "Mi"),
             ("--vfs-cache-poll-interval", self.cache_poll_s, "s"),
@@ -105,7 +111,7 @@ PRESETS = {
     "conservative": VfsSettings(
         cache_mode=CacheMode.WRITES, buffer_mib=4, write_back_s=1
     ),
-    "general": VfsSettings(cache_mode=CacheMode.FULL),
+    "general": VfsSettings(cache_mode=CacheMode.FULL, max_size_mib=10 * 1024),
     "readonly": VfsSettings(cache_mode=CacheMode.OFF, read_only=True, buffer_mib=4),
 }
 

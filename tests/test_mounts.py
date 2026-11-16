@@ -16,6 +16,7 @@ from btclone.application.mounts import MountService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import (
+    PRESETS,
     CacheMode,
     MountMode,
     MountProfile,
@@ -433,6 +434,10 @@ def test_actual_vfs_modes_and_readonly_enforcement(
     backend.mkdir()
     (backend / "visible.txt").write_text("readable")
     mounts = MountService(config)
+    max_size_mib, expected_cache_bytes = {
+        CacheMode.FULL: (PRESETS["general"].max_size_mib, 10 * 1024**3),
+        CacheMode.WRITES: (-1, -1),
+    }.get(cache_mode, (32, 32 * 1024**2))
     item = MountProfile(
         str(uuid4()),
         remote.config_id,
@@ -443,7 +448,7 @@ def test_actual_vfs_modes_and_readonly_enforcement(
         vfs=VfsSettings(
             cache_mode=cache_mode,
             read_only=True,
-            max_size_mib=32,
+            max_size_mib=max_size_mib,
             min_free_mib=0,
             buffer_mib=2,
             read_ahead_mib=1 if cache_mode == CacheMode.FULL else 0,
@@ -459,9 +464,8 @@ def test_actual_vfs_modes_and_readonly_enforcement(
         assert not (backend / "forbidden.txt").exists()
         options = mounts.processes[item.profile_id].call("vfs/stats")["opt"]
         assert options["CacheMode"] == list(CacheMode).index(cache_mode)
-        assert (
-            options["ReadOnly"] is True and options["CacheMaxSize"] == 32 * 1024 * 1024
-        )
+        assert options["ReadOnly"] is True
+        assert options["CacheMaxSize"] == expected_cache_bytes
         deadline = time.monotonic() + 8
         while (
             not mounts.inspect(item.profile_id).writes.clear

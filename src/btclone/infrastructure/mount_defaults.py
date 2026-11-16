@@ -34,7 +34,9 @@ def parse_defaults(raw: bytes) -> VfsDefaults:
         for key, (value, unit) in fields.items():
             if type(value) is not int:
                 raise ValueError("Invalid rclone VFS default")
-            if value == -1 and key in {"max_size_mib", "min_free_mib"}:
+            if value == -1 and key == "max_size_mib":
+                numeric[key] = -1
+            elif value == -1 and key == "min_free_mib":
                 numeric[key] = None
             elif value >= 0 and value % unit == 0:
                 numeric[key] = value // unit

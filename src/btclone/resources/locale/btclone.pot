@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-16 22:24+0100\n"
+"POT-Creation-Date: 2026-11-16 22:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:232 ui/config_location.py:90 ui/controller.py:813
-#: ui/mount_form.py:446 ui/mount_form.py:462 ui/transfer_form.py:388
+#: ui/mount_form.py:451 ui/mount_form.py:467 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -935,8 +935,8 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:812 ui/mount_form.py:444
-#: ui/mount_form.py:460 ui/transfer_form.py:387
+#: ui/config_work.py:264 ui/controller.py:812 ui/mount_form.py:449
+#: ui/mount_form.py:465 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -2502,7 +2502,7 @@ msgstr ""
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:178 ui/mount_form.py:282 ui/mounts_panel.py:293
+#: ui/mount_form.py:178 ui/mount_form.py:284 ui/mounts_panel.py:293
 msgid "Off"
 msgstr ""
 
@@ -2585,7 +2585,7 @@ msgid "Clear a numeric field to restore its rclone default."
 msgstr ""
 
 #: ui/mount_form.py:267
-msgid "Cache maximum size (MiB)"
+msgid "Cache maximum size (MiB, -1 means unlimited)"
 msgstr ""
 
 #: ui/mount_form.py:268
@@ -2620,59 +2620,59 @@ msgstr ""
 msgid "Read ahead (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:284 ui/transfer_text.py:80 ui/transfer_text.py:94
+#: ui/mount_form.py:286 ui/transfer_text.py:80 ui/transfer_text.py:94
 #: ui/transfer_text.py:97 ui/transfer_text.py:123 ui/transfer_text.py:132
 #: ui/transfer_text.py:200
 msgid "rclone default"
 msgstr ""
 
-#: ui/mount_form.py:300
+#: ui/mount_form.py:304
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:355 ui/preferences_dialog.py:206
+#: ui/mount_form.py:359 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:373 ui/preferences_dialog.py:221
+#: ui/mount_form.py:377 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
-#: ui/mount_form.py:384
+#: ui/mount_form.py:388
 msgid "Enter a valid name for the new folder."
 msgstr ""
 
-#: ui/mount_form.py:442 ui/mount_form.py:458 ui/mount_form.py:476
-#: ui/mount_form.py:537
+#: ui/mount_form.py:447 ui/mount_form.py:463 ui/mount_form.py:481
+#: ui/mount_form.py:542
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:459
+#: ui/mount_form.py:464
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:474
+#: ui/mount_form.py:479
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:495
+#: ui/mount_form.py:500
 msgid "Enter a whole number for this setting."
 msgstr ""
 
-#: ui/mount_form.py:506
+#: ui/mount_form.py:511
 msgid "Review the numeric VFS settings and cache mode."
 msgstr ""
 
-#: ui/mount_form.py:513
+#: ui/mount_form.py:518
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 
-#: ui/mount_form.py:535
+#: ui/mount_form.py:540
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."

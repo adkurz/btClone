@@ -261,10 +261,10 @@ class MountForm(wx.Dialog):
             10,
         )
         self.default_values: dict[str, str] = {}
-        self.inherited_values: dict[str, str] = {}
+        self.inherited_fields: set[str] = set()
         numeric_defaults = vfs_defaults.numeric if vfs_defaults else {}
         for key, caption in (
-            ("max_size_mib", _("Cache maximum size (MiB)")),
+            ("max_size_mib", _("Cache maximum size (MiB, -1 means unlimited)")),
             ("max_age_s", _("Cache maximum age (seconds)")),
             ("min_free_mib", _("Minimum free disk space (MiB)")),
             ("cache_poll_s", _("Cache cleanup interval (seconds)")),
@@ -279,11 +279,15 @@ class MountForm(wx.Dialog):
             self.default_values[key] = (
                 str(default)
                 if default is not None
+                else ""
+                if key == "max_size_mib"
                 else _("Off")
                 if key in numeric_defaults
                 else _("rclone default")
             )
-            self.fields[key].Bind(wx.EVT_TEXT, self.vfs_edited)
+            self.fields[key].Bind(
+                wx.EVT_TEXT, lambda event, key=key: self.vfs_edited(event, key)
+            )
             self.fields[key].Bind(
                 wx.EVT_KILL_FOCUS,
                 lambda event, key=key: self.restore_default(event, key),
@@ -398,7 +402,7 @@ class MountForm(wx.Dialog):
         """
         self.cache_mode.SetSelection([*CacheMode, None].index(settings.cache_mode))
         self.read_only.SetValue(settings.read_only)
-        self.inherited_values.clear()
+        self.inherited_fields.clear()
         for key, value in asdict(settings).items():
             if key not in self.default_values:
                 continue
@@ -423,13 +427,14 @@ class MountForm(wx.Dialog):
         elif index == len(PRESETS) + 1:
             self.apply_vfs(VfsSettings())
 
-    def vfs_edited(self, event: wx.CommandEvent) -> None:
+    def vfs_edited(self, event: wx.CommandEvent, key: str | None = None) -> None:
+        if key is not None:
+            self.inherited_fields.discard(key)
         self.preset.SetSelection(len(PRESETS))
 
     def show_default(self, key: str) -> None:
-        value = self.default_values[key]
-        self.inherited_values[key] = value
-        self.fields[key].ChangeValue(value)
+        self.inherited_fields.add(key)
+        self.fields[key].ChangeValue(self.default_values[key])
 
     def restore_default(self, event: wx.FocusEvent, key: str) -> None:
         if not self.fields[key].GetValue().strip():
@@ -488,7 +493,7 @@ class MountForm(wx.Dialog):
             control = self.fields[key]
             try:
                 value = control.GetValue().strip()
-                if value and value != self.inherited_values.get(key):
+                if value and key not in self.inherited_fields:
                     values[key] = int(value)
             except ValueError:
                 self.input_error(
