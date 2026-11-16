@@ -5,7 +5,6 @@ import subprocess
 import threading
 from pathlib import Path
 from types import SimpleNamespace
-from uuid import uuid4
 
 import httpx
 import pytest
@@ -20,6 +19,7 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Option
+from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.provider_metadata import providers
@@ -283,26 +283,19 @@ def test_legacy_credential_urls_are_hidden_and_can_be_corrected(configs):
 
 
 @pytest.mark.integration
-def test_create_catalog_cannot_cross_source_or_revision(configs, monkeypatch):
-    service, remotes, _, _ = ready(configs)
+def test_create_catalog_cannot_cross_configurations(configs):
+    service, remotes, root, _ = ready(configs)
     catalog = remotes.catalog()
     assert len(catalog.providers) >= 60
-    scope = catalog.config_id, catalog.revision
-    for stale in [(str(uuid4()), scope[1]), (scope[0], "0" * 64)]:
-        with pytest.raises(OperationError) as error:
-            remotes.begin("not-created", "local", {}, expected_scope=stale)
-        assert error.value.issue == Issue.REMOTE_STALE
-    result = remotes.begin("scoped", "local", {}, expected_scope=scope)
-    assert "scoped" in {r.name for r in result.remotes}
-    original = remotes.registry
+    original = Path(service.verified_active().path)
+    before = original.read_bytes()
+    other = root / "other.conf"
+    contents = b"[other]\ntype = local\n"
+    write_private(other, contents)
+    service.accept(service.inspect(other, ConfigSourceMode.EXPLICIT_PATH).binding)
+    assert service.verified_active().config_id != catalog.config_id
 
-    def changed(binding):
-        found = original(binding)
-        with Path(binding.path).open("ab") as stream:
-            stream.write(b"\n# independent metadata-time writer\n")
-        return found
-
-    monkeypatch.setattr(remotes, "registry", changed)
-    with pytest.raises(OperationError) as error:
-        remotes.catalog()
-    assert error.value.issue == Issue.CONFIG_CONFLICT
+    with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
+        remotes.begin("not-created", "local", {}, expected_config_id=catalog.config_id)
+    assert original.read_bytes() == before
+    assert other.read_bytes() == contents

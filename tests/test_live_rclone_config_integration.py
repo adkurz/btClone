@@ -59,11 +59,15 @@ def test_create_rejects_remote_added_after_catalog_read(
             name,
             "memory",
             {},
-            expected_scope=(catalog.config_id, catalog.revision),
+            expected_config_id=catalog.config_id,
         )
 
     assert Path(service.verified_active().path).read_bytes() == before
     assert selected(remotes, name) == original
+    created = remotes.begin(
+        "another-remote", "local", {}, expected_config_id=catalog.config_id
+    )
+    assert {"another-remote", name} <= {remote.name for remote in created.remotes}
 
 
 @pytest.mark.integration

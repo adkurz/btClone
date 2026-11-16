@@ -51,9 +51,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     app, monkeypatch, language, cancel_at, origin
 ):
     frame = MainFrame(Translation(language), language)
-    catalog = ProviderCatalog(
-        "fixture-config", "a" * 64, (Provider("local", "Local", ()),)
-    )
+    catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     submissions = []
 
     def submit(work, complete, code):
@@ -182,9 +180,7 @@ def test_closed_dialog_does_not_focus_unavailable_origin(
     frame = MainFrame(Translation(language), language)
     owner = SimpleNamespace(frame=frame, _=frame.translation.gettext)
     workflow = RemoteController(owner, SimpleNamespace()).workflows
-    catalog = ProviderCatalog(
-        "fixture-config", "a" * 64, (Provider("local", "Local", ()),)
-    )
+    catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     focus = frame.transfers.table
     dialog_class = ProviderPicker if stage == "provider" else RemoteForm
     original = dialog_class.ShowModal

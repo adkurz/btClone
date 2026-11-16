@@ -108,18 +108,15 @@ Rclone can rename comparison listings when that check fails, even with dry-run
 enabled; only the disposable copy may be changed. Original listings, backups,
 locks and existing dry files remain untouched. Copies are removed after the
 preview exits, including failure/cancellation, or at startup after an interrupted
-application. Start still requires unchanged original state and explicit approval;
-actual check-only execution uses the original state. Other comparison and
-recovery options retain their existing behavior.
+application. Actual check-only execution uses the current retained listings.
 
 When **Recover** is explicitly enabled, a preview also creates private disposable
 dry-run copies of the retained `.lst-old` backups. This supplies rclone's dry-run
 recovery names without restoring or changing the actual comparison baseline.
 A valid pair can therefore be reviewed even when one or both current listings
-are missing. Missing/corrupt backups still fail; cancelling or refreshing does
-not authorize recovery. A changed retained backup revokes Start, and only the
-confirmed actual run performs recovery without resync. These copies follow the
-same session-lock and stale-dry-file policy above.
+are missing. Missing or corrupt backups can cause rclone to fail. When you start
+the actual run, rclone uses the retained backups available at that time. These
+copies follow the same session-lock and stale-dry-file policy above.
 
 Cancellation terminates only the owned process tree and waits for observed exit;
 completed changes cannot be undone. Rclone can retain a lock after forced

@@ -1,4 +1,4 @@
-"""Discarded/expired manual authority must neither start jobs nor block schedules."""
+"""Discarding a manual preview releases its authority and restores focus."""
 
 import threading
 from types import SimpleNamespace
@@ -33,22 +33,6 @@ def test_revocation_releases_only_matching_authority_and_keeps_catalog(matching)
     assert service.preview_catalog is catalog
     service.store.record.assert_not_called()
     service.revoke_review(str(uuid4()))  # Empty and already dismissed are safe.
-
-
-@pytest.mark.parametrize("age,expired", [(0, False), (299, False), (301, True)])
-def test_expiration_keeps_unexpired_authority_and_readable_catalog(
-    monkeypatch, age, expired
-):
-    service = TransferService.__new__(TransferService)
-    reviewed = run(state=TransferState.REVIEW)
-    service.review = original = reviewed, object(), 1000.0 - age
-    service.preview_catalog = catalog = object()
-    monkeypatch.setattr("btclone.application.transfers.time.monotonic", lambda: 1000.0)
-    service.expire_review()
-    assert service.review is None if expired else service.review is original
-    assert service.preview_catalog is catalog
-    service.review = None
-    service.expire_review()
 
 
 def controller():

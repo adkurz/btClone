@@ -87,7 +87,6 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
     parent.translation = translation
     catalog = ProviderCatalog(
         "fixture-config",
-        "a" * 64,
         (Provider("local", "Local Disk", ()), Provider("fixture", "Cloud Storage", ())),
     )
     opened = []
@@ -121,7 +120,7 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
         if result == wx.ID_OK:
             assert len(opened) == 1
             assert opened[0].provider == catalog.providers[1]
-            assert opened[0].scope == (catalog.config_id, catalog.revision)
+            assert opened[0].config_id == catalog.config_id
         else:
             assert opened == []
         assert wx.Window.FindFocus() == table
@@ -141,7 +140,7 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
     )
     first = editor().provider
     second = Provider("sftp", "SFTP", (Option("pass", "Password", password=True),))
-    catalog = ProviderCatalog("fixture-config", "a" * 64, (second, first))
+    catalog = ProviderCatalog("fixture-config", (second, first))
     choices = iter((wx.ID_CANCEL, wx.ID_OK, wx.ID_OK))
     opened, ended, failures = [], [], []
     show = RemoteForm.ShowModal
@@ -172,7 +171,7 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
                 assert wx.Window.FindFocus() == first_input
                 password = form.inputs["pass", ""]
                 assert password.control.IsShownOnScreen()
-                assert form.editor.scope == (catalog.config_id, catalog.revision)
+                assert form.editor.config_id == catalog.config_id
                 if form.editor.provider == first:
                     password.control.ChangeValue("test-secret")
                     change_type = next(

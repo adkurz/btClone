@@ -120,7 +120,7 @@ def test_replaced_idle_owner_cannot_start_unobserved_work(unit_configs, kind):
         with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
             transfers.preview(str(uuid4()))
         with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
-            transfers.execute(str(uuid4()), confirmed=True, mounts_confirmed=True)
+            transfers.execute(str(uuid4()), confirmed=True)
     config.require_quiescent()
 
 

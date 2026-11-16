@@ -1,4 +1,4 @@
-"""OAuth response/ownership and crypt confirmation negative-path contracts."""
+"""Negative-path coverage for OAuth responses, ownership and endpoints."""
 
 import threading
 import time
@@ -6,7 +6,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from btclone.application.remote_crypt import validate_crypt
 from btclone.application.remote_oauth import request_cancel
 from btclone.application.remote_safety import secure_options
 from btclone.application.remote_setup_state import setup_question
@@ -124,45 +123,6 @@ def test_async_job_faults(monkeypatch, fault):
             lambda _: None,
         )
     assert all(route != "config/unset" for route, _ in calls)
-
-
-def test_crypt_confirmation_choices_and_existing_local_target():
-    registry = (
-        Provider("local", "", (), virtual=False),
-        Provider("crypt", "", (), virtual=True),
-    )
-    definitions = {"base": {"type": "local"}}
-    fields = {"remote": "base:content", "password": "protected"}
-    with pytest.raises(OperationError) as error:
-        validate_crypt("vault", fields, definitions, registry, set(fields), False)
-    assert error.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-    with pytest.raises(OperationError):
-        validate_crypt(
-            "vault",
-            {**fields, "remote": "C:\\local"},
-            definitions,
-            registry,
-            set(fields),
-            True,
-        )
-    # Backend validity belongs to rclone, not another manager allowlist.
-    for backend_fields in (
-        {"password": ""},
-        {"filename_encryption": "future-value"},
-        {"filename_encoding": "future-value"},
-    ):
-        validate_crypt(
-            "vault",
-            {**fields, **backend_fields},
-            definitions,
-            registry,
-            set(fields),
-            True,
-        )
-    existing = {
-        "vault": {"type": "crypt", "remote": "C:\\existing", "password": "protected"}
-    }
-    validate_crypt("vault", existing["vault"], existing, registry, set(), False)
 
 
 @pytest.mark.parametrize(

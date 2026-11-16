@@ -62,7 +62,7 @@ def review_and_start(
     run: TransferRun,
     confirm: Callable[..., bool | None],
 ) -> None:
-    """End modal review ownership before beginning the asynchronous mount check."""
+    """Release the modal review before dispatching the confirmed start."""
     result = False
     try:
         controller.preparing = True

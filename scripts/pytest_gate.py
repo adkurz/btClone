@@ -125,7 +125,7 @@ PARALLEL_TESTS = {
         "test_real_clock_rollback_reenable_and_restart_resume_without_replay",
     ),
     "tests/test_transfer_review_release_integration.py": (
-        "test_expired_manual_authority_allows_fresh_scheduled_transfer",
+        "test_automatic_run_supersedes_completed_manual_preview",
     ),
     "tests/test_move_identical_integration.py": (
         "test_real_move_identical_files_review_then_remove_sources",

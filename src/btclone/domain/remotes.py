@@ -1,4 +1,4 @@
-"""Provider-driven forms and config-scoped, revision-bound remote selections."""
+"""Provider-driven forms and configuration-scoped remote identities."""
 
 import math
 import re
@@ -211,7 +211,7 @@ class RemoteEditor:
     provider: Provider
     values: dict[str, str] = field(repr=False)
     present: frozenset[str] = frozenset()
-    scope: tuple[str, str] | None = None
+    config_id: str | None = None
     targets: tuple[Remote, ...] = ()
     # Memory-only native password inputs, never ordinary values or diagnostics.
     passwords: dict[str, str | None] = field(
@@ -222,7 +222,6 @@ class RemoteEditor:
 @dataclass(frozen=True)
 class ProviderCatalog:
     config_id: str
-    revision: str
     providers: tuple[Provider, ...]
     remotes: tuple[Remote, ...] = ()
 

@@ -138,7 +138,7 @@ class RemoteSetup:
                 editor.remote,
                 removed,
                 ask_all,
-                editor.scope,
+                expected_config_id=editor.config_id,
             )
 
         self.started = True

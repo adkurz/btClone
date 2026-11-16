@@ -144,11 +144,6 @@ class TransferService:
         if self.review is not None and self.review[0].run_id == run_id:
             self.review = None
 
-    def expire_review(self) -> None:
-        """Worker-only: expired authority cannot indefinitely block idle schedules."""
-        if self.review is not None and time.monotonic() - self.review[2] > 300:
-            self.revoke_review(self.review[0].run_id)
-
     def save(self, profile: TransferProfile) -> None:
         self.idle()
         prepare(self.remotes, profile)
@@ -221,7 +216,6 @@ class TransferService:
         run_id: str,
         *,
         confirmed: bool = False,
-        mounts_confirmed: bool = False,
     ) -> TransferRun:
         self.idle()
         review, self.review = self.review, None

@@ -1,4 +1,4 @@
-"""Bounded wrapper graph and exact, case-sensitive reference rewriting.
+"""Bounded wrapper graph with exact, case-sensitive reference resolution.
 
 Only single-target semantics verified against rclone are understood. Inline
 backends, missing targets and unknown relationship fields retain uncertainty.
@@ -159,19 +159,6 @@ class RemoteGraph:
             found.update(next_level)
             frontier = next_level
         return tuple(sorted(found))
-
-    def renamed(
-        self, definitions: dict[str, dict[str, str]], old: str, new: str
-    ) -> dict[str, dict[str, str]]:
-        self.require_safe()
-        expected = {new if n == old else n: dict(v) for n, v in definitions.items()}
-        for n, t in self.edges.items():
-            if t == old:
-                key = new if n == old else n
-                expected[key]["remote"] = (
-                    new + ":" + definitions[n]["remote"].split(":", 1)[1]
-                )
-        return expected
 
     def lineage(self, name: str) -> tuple[str, ...]:
         """Verify the selected dependency chain without unrelated uncertainty."""

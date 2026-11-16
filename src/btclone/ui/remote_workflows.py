@@ -68,7 +68,7 @@ class RemoteWorkflows:
                 None,
                 provider,
                 {},
-                scope=(catalog.config_id, catalog.revision),
+                config_id=catalog.config_id,
                 targets=catalog.remotes,
             ),
             catalog=catalog,

@@ -127,9 +127,10 @@ and ambiguous base64-password detection. Obscuring is not encryption.
 
 RC create, update, unset and delete run on the selected live file. Setup may
 write before a question is answered. Cancel stops the active step and reloads
-the file. Definitions already written remain available in Remotes. Use the
-scope's configuration UUID to prevent a form from changing a different
-selected configuration. A change to the file contents has no approval step.
+the file. Definitions already written remain available in Remotes. The
+creation form carries the catalog's configuration UUID to prevent submission
+against a different selected configuration. Check the requested name against
+the live definitions again at submission.
 
 Successful creation names the new remote in a native dialog after live
 readback. A terminal failure opens a native dialog owned by the assistant

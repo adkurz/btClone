@@ -30,8 +30,11 @@ remain serial. See [runner isolation and evidence](TEST_PERFORMANCE.md).
 
 `test_live_rclone_config_integration.py` covers startup after external writes,
 live provider setup before OAuth completion, cancellation after a write,
-copy and rename through rclone's configuration menu, and an enabled schedule
-that follows an external remote edit. Use isolated source/protection fixtures.
+copy and rename through rclone's configuration menu, an enabled schedule
+that follows an external remote edit, and remote creation after a live edit.
+`test_remote_review_regressions.py::test_create_catalog_cannot_cross_configurations`
+checks that switching sources blocks submission from the old catalog.
+Use isolated source/protection fixtures.
 `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`
 checks that a normal mount or enabled login mount uploads the exact queued bytes
 from a retained WinFsp cache.
@@ -196,6 +199,9 @@ start/refresh/cancel results and focus restoration. Use `test_preview_native.py`
 and `test_transfer_review_release_native.py` for real worker/catalog, expiry,
 renewal, dismissal and subsequent-launch workflows; retain the Bisync report
 cases in `test_bisync_native.py`.
+`test_transfer_review_release_integration.py` checks that an automatic run
+can supersede a completed manual preview and that the old preview cannot
+start a second transfer.
 
 `test_notification_settings.py` verifies completion and failure delivery when
 the same poll starts another scheduled preview. `test_transfer_failures.py`

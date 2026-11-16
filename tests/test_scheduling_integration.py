@@ -218,7 +218,7 @@ def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode
         assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
         assert not list(dst.iterdir())
         with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-            service.execute(preview.run_id, confirmed=True, mounts_confirmed=True)
+            service.execute(preview.run_id, confirmed=True)
         assert (
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED

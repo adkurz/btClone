@@ -208,7 +208,7 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
         service.preview(transfer.profile_id)
         review = wait(service)
         assert review.state == TransferState.REVIEW
-        run = service.execute(review.run_id, confirmed=True, mounts_confirmed=True)
+        run = service.execute(review.run_id, confirmed=True)
         return service, run, source, destination, profile.profile_id
 
     # Preparation bundles mount preflight, config/helper reads, preview and

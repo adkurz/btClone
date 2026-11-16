@@ -140,7 +140,7 @@ def native_setup(app, configs, monkeypatch):
                 None,
                 provider,
                 {},
-                scope=(catalog.config_id, catalog.revision),
+                config_id=catalog.config_id,
                 targets=catalog.remotes,
             )
         )

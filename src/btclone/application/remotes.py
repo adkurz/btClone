@@ -101,9 +101,7 @@ class RemoteService:
     def catalog(self) -> ProviderCatalog:
         binding, _, remotes = self.snapshot()
         registry = self.registry(binding)
-        return ProviderCatalog(
-            binding.config_id, binding.observation.sha256, registry, remotes
-        )
+        return ProviderCatalog(binding.config_id, registry, remotes)
 
     def provider(self, binding: ConfigBinding, name: str) -> Provider:
         found = next((p for p in self.registry(binding) if p.name == name), None)
@@ -136,7 +134,8 @@ class RemoteService:
         remote: Remote | None = None,
         removed: tuple[str, ...] = (),
         ask_all: bool = False,
-        expected_scope: tuple[str, str] | None = None,
+        *,
+        expected_config_id: str | None = None,
     ) -> RemoteResult:
         if self.setup is not None:
             raise OperationError(Issue.REMOTE_SETUP)
@@ -144,7 +143,10 @@ class RemoteService:
         binding = self.service.verified_active()
         with config_lease(binding.config_id):
             binding, definitions, _ = self.snapshot()
-            if expected_scope is not None and expected_scope[0] != binding.config_id:
+            if (
+                expected_config_id is not None
+                and expected_config_id != binding.config_id
+            ):
                 raise OperationError(Issue.REMOTE_STALE)
             if remote:
                 name = remote_name(name)

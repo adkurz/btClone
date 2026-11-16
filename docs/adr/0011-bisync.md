@@ -37,8 +37,9 @@ numeric ceilings, retaining the CLI's signed-64-bit representation and minima.
 
 Use private config/profile/scope-specific working directories to prevent shared
 baselines and preserve recovery state. Before previews, retire only disposable
-dry-list artifacts when no rclone lock is present. Fingerprint retained state on
-the worker before preview and recheck before execution. Never clear actual
+dry-list artifacts when no rclone lock is present. When preparing an isolated
+preview, verify retained listings during the copy. Actual runs let rclone
+validate the current listings. Never clear actual
 listings or locks; no universal concurrency guarantee is claimed. Endpoint/filter
 scope changes preserve old state and require a deliberate new baseline.
 The correction that gives exclusions precedence changes the work scope of

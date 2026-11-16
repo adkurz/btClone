@@ -252,16 +252,3 @@ class BisyncPreview:
         self._deletions.clear()
         self.text = ""
         self.deletions_with_copies = ""
-
-    def require_complete(self) -> None:
-        if not self.complete or self.closed:
-            raise OperationError(Issue.TRANSFER_REVIEW)
-
-    def verify_baseline(self) -> None:
-        """Another writer cannot silently replace the reviewed Bisync baseline."""
-        self.require_complete()
-        try:
-            if self.directory is None or baseline(self.directory) != self.baseline:
-                raise OperationError(Issue.TRANSFER_REVIEW)
-        except OSError as exc:
-            raise OperationError(Issue.TRANSFER_REVIEW) from exc
