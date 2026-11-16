@@ -4,12 +4,7 @@ from btclone.application.login_mounts import LoginResult
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Discovery, Issue
 from btclone.domain.mounts import MountObservation
-from btclone.domain.remotes import (
-    ConnectionResult,
-    ConnectionState,
-    RemoteDraftCleanupFailure,
-    SetupOutcome,
-)
+from btclone.domain.remotes import ConnectionResult, ConnectionState, SetupOutcome
 
 
 def result_issue(value: object) -> Issue:
@@ -38,7 +33,7 @@ def result_issue(value: object) -> Issue:
         )
     if isinstance(value, Issue):
         return value
-    if isinstance(value, (RemoteDraftCleanupFailure, SetupOutcome)):
+    if isinstance(value, SetupOutcome):
         return value.issue
     if isinstance(value, MountObservation):
         return value.issue
