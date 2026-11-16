@@ -30,7 +30,7 @@ class TransferProfilesPanel(wx.Panel):
         actions = wx.BoxSizer(wx.HORIZONTAL)
         self.add = wx.Button(self, label=_("&Add transfer..."))
         self.start = wx.Button(self, label=_("Review and &start..."))
-        self.run = wx.Button(self, label=_("Run &now"))
+        self.run = wx.Button(self, label=_("R&un now"))
         for button in (self.add, self.run, self.start):
             button.Disable()
             actions.Add(button, 0, wx.RIGHT, 8)
