@@ -14,6 +14,20 @@ from urllib.parse import unquote
 import pytest
 
 
+def test_setup_selects_postinstall_launch_only_in_interactive_mode():
+    script = Path(__file__).resolve().parents[1] / "installer/btClone.iss"
+    definition = script.read_text(encoding="utf-8").replace("\\\n", " ")
+    run_section = definition.partition("\n[Run]\n")[2].partition("\n[")[0]
+    (launch_entry,) = (
+        entry
+        for entry in run_section.splitlines()
+        if entry.startswith('Filename: "{app}\\{#MyAppExeName}";')
+    )
+    flags = set(launch_entry.partition("Flags:")[2].split(";", 1)[0].split())
+    assert {"postinstall", "skipifsilent"} <= flags
+    assert "unchecked" not in flags
+
+
 @pytest.fixture
 def packager(monkeypatch):
     script = Path(__file__).resolve().parents[1] / "scripts/package.py"

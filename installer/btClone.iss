@@ -75,7 +75,7 @@ Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; \
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; \
-    Flags: nowait postinstall skipifsilent unchecked
+    Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
 english.AutoStartProgram=Start %1 automatically when I sign in

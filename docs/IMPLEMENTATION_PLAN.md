@@ -113,6 +113,10 @@ local or roaming AppData folders, backups, exact owned unlock credentials and
 owned VFS caches, including pending cache writes. Silent uninstall keeps user
 data. The purge preserves configurations outside those folders, cloud data and
 dependencies.
+
+On the final interactive setup page, the option to launch btClone is selected
+by default and can be cleared.
+
 The installer includes the offline English and German user manuals and
 changelogs. **Help > User manual** and **Help > View changelog** open the
 corresponding HTML document in the interface language, with English as the
