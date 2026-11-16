@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from btclone.application.remote_operations import copy_remote
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import Remote, RemoteResult, remote_name
+from btclone.domain.remotes import Remote, RemoteResult, new_remote_name
 from btclone.infrastructure.config_lock import config_lease
 
 if TYPE_CHECKING:
@@ -20,9 +20,7 @@ def basic(
         binding, definitions, _ = service.snapshot()
         service.selected(remote, binding)
         if action != "delete":
-            remote_name(name)
-            if name in definitions:
-                raise OperationError(Issue.REMOTE_INPUT)
+            new_remote_name(name, definitions)
         if action == "delete":
             with service.controller(binding).running() as rc:
                 rc.call("config/delete", {"name": remote.name})

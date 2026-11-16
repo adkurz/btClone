@@ -72,6 +72,28 @@ def test_create_rejects_remote_added_after_catalog_read(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_rename_and_copy_reject_occupied_destination(
+    configs, monkeypatch, mode, source
+):
+    service, remotes, _ = ready(configs, mode, source, monkeypatch)
+    remotes.begin("original", "local", {})
+    original = selected(remotes, "original")
+    before = external_remote_change(
+        remotes, "create", "occupied", {"nounc": "true"}, type="local"
+    )
+    path = Path(service.verified_active().path)
+
+    for action in ("rename", "duplicate"):
+        with pytest.raises(OperationError) as failure:
+            remotes.basic(action, original, "occupied")
+        assert failure.value.issue == Issue.REMOTE_NAME_EXISTS
+        assert path.read_bytes() == before
+    assert selected(remotes, "original").remote_id == original.remote_id
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("cancel", [False, True])
 def test_oauth_configuration_is_visible_before_browser_completion(
     configs, monkeypatch, mode, cancel

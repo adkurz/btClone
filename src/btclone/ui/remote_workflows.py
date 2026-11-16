@@ -227,15 +227,14 @@ class RemoteWorkflows:
         ):
             return
 
-        def failed(issue: Issue) -> None:
-            self.owner.error(issue)
+        def refresh_after_failure(issue: Issue) -> None:
             self.controller.refresh()
 
         self.owner.submit(
             lambda: self.service.basic(action, remote, name),
             self.completed,
             "configuration",
-            failed=failed,
+            failed=refresh_after_failure,
         )
 
     def details(self, event: wx.Event | None = None) -> None:

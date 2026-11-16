@@ -146,7 +146,9 @@ stderr, where btClone recognizes it as a configuration write failure.
 
 Rclone 1.76.0 offers Copy and Rename through `config edit`. Invoke those
 commands with bounded stdin/stdout and verify the selected legacy menu prompts
-before supplying a name. Rclone copies stored values and writes in its usual
+before supplying a name. Check the destination name against the live definitions
+and report an occupied name through the shared operation error dialog.
+Rclone copies stored values and writes in its usual
 format and protection mode. A verified rename keeps the application's remote
 UUID for profiles. Rclone leaves other remote definitions alone.
 

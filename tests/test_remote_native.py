@@ -12,7 +12,7 @@ from test_native import pump
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import (
     ConnectionState,
     Option,
@@ -26,6 +26,7 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.messages import issue_text
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_name_dialog import RemoteNameDialog
@@ -66,6 +67,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     )
     remote_controller, panel = owner.remotes, frame.remotes
     errors, diagnostics, test_results = [], [], []
+    show_operation_error = owner.error
     owner.error = errors.append
     frame.Show()
     app.Yield()
@@ -402,6 +404,30 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.selected().name == "native-copy"
         assert panel.selected().remote_id != initial
         select("native-created")
+        with monkeypatch.context() as collision:
+            dialogs = []
+
+            def use_occupied_name(dialog):
+                dialog.SetValue("native-copy")
+                return wx.ID_OK
+
+            def dismiss_error(parent, title, message, diagnostic, details_label):
+                dialogs.append((message, diagnostic))
+
+            collision.setattr(wx.TextEntryDialog, "ShowModal", use_occupied_name)
+            collision.setattr(owner, "error", show_operation_error)
+            collision.setattr("btclone.ui.controller.show_error", dismiss_error)
+            rename_with_f2()
+            issue = Issue.REMOTE_NAME_EXISTS
+            assert dialogs == [
+                (
+                    issue_text(issue, owner._),
+                    owner._("Safe diagnostic code: %(code)s") % {"code": issue.value},
+                )
+            ]
+            assert panel.selected().remote_id == initial
+            assert {row.name for row in panel.rows} == {"native-created", "native-copy"}
+            assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         rename_with_f2()
         assert panel.selected().remote_id == initial
         select("native-renamed")
