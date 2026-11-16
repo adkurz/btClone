@@ -3144,9 +3144,14 @@ msgstr "&Schreibgeschütztes Dateisystem"
 msgid "Private cache d&irectory (empty for application default)"
 msgstr "Privates Cac&heverzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:247
-msgid "Leave numeric fields blank to use rclone defaults."
-msgstr "Leere Zahlenfelder verwenden die rclone-Standardwerte."
+#: ui/mount_form.py:235
+#, python-format
+msgid "rclone default (%(mode)s)"
+msgstr "rclone-Standard (%(mode)s)"
+
+#: ui/mount_form.py:256
+msgid "Clear a numeric field to restore its rclone default."
+msgstr "Leeren Sie ein Zahlenfeld, um den rclone-Standardwert wiederherzustellen."
 
 #: ui/mount_form.py:254
 msgid "Cache maximum size (MiB)"

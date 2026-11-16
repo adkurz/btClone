@@ -14,6 +14,7 @@ from btclone.domain.mounts import (
     CacheMode,
     MountMode,
     MountProfile,
+    VfsDefaults,
     VfsSettings,
 )
 from btclone.domain.remotes import Remote
@@ -34,6 +35,7 @@ class MountForm(wx.Dialog):
         *,
         default_parent: str = "",
         folder_blocked: bool | None = False,
+        vfs_defaults: VfsDefaults | None = None,
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -229,9 +231,15 @@ class MountForm(wx.Dialog):
             CacheMode.WRITES: _("Writes only"),
             CacheMode.FULL: _("Full"),
         }
+        default_mode = (
+            _("rclone default (%(mode)s)")
+            % {"mode": cache_labels[vfs_defaults.cache_mode]}
+            if vfs_defaults
+            else _("rclone default")
+        )
         self.cache_mode = wx.Choice(
             advanced,
-            choices=[*[cache_labels[m] for m in CacheMode], _("rclone default")],
+            choices=[*[cache_labels[m] for m in CacheMode], default_mode],
         )
         settings.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
         self.read_only = wx.CheckBox(advanced, label=_("Read-onl&y filesystem"))
@@ -244,12 +252,16 @@ class MountForm(wx.Dialog):
         )
         settings.Add(
             wx.StaticText(
-                advanced, label=_("Leave numeric fields blank to use rclone defaults.")
+                advanced,
+                label=_("Clear a numeric field to restore its rclone default."),
             ),
             0,
             wx.ALL,
             10,
         )
+        self.default_values: dict[str, str] = {}
+        self.inherited_values: dict[str, str] = {}
+        numeric_defaults = vfs_defaults.numeric if vfs_defaults else {}
         for key, caption in (
             ("max_size_mib", _("Cache maximum size (MiB)")),
             ("max_age_s", _("Cache maximum age (seconds)")),
@@ -262,15 +274,23 @@ class MountForm(wx.Dialog):
             ("read_ahead_mib", _("Read ahead (MiB)")),
         ):
             text(key, caption, "", parent=advanced)
+            default = numeric_defaults.get(key)
+            self.default_values[key] = (
+                str(default)
+                if default is not None
+                else _("Off")
+                if key in numeric_defaults
+                else _("rclone default")
+            )
+            self.fields[key].Bind(wx.EVT_TEXT, self.vfs_edited)
+            self.fields[key].Bind(
+                wx.EVT_KILL_FOCUS,
+                lambda event, key=key: self.restore_default(event, key),
+            )
         self.apply_vfs(profile.vfs if profile else VfsSettings())
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
-        for key in asdict(VfsSettings()):
-            if key in self.fields:
-                self.fields[key].Bind(
-                    wx.EVT_TEXT, lambda event: self.preset.SetSelection(3)
-                )
-        self.cache_mode.Bind(wx.EVT_CHOICE, lambda event: self.preset.SetSelection(3))
-        self.read_only.Bind(wx.EVT_CHECKBOX, lambda event: self.preset.SetSelection(3))
+        self.cache_mode.Bind(wx.EVT_CHOICE, self.vfs_edited)
+        self.read_only.Bind(wx.EVT_CHECKBOX, self.vfs_edited)
         self.target_type.Bind(wx.EVT_CHOICE, self.target_changed)
         layout.Add(
             wx.StaticText(
@@ -377,9 +397,14 @@ class MountForm(wx.Dialog):
         """
         self.cache_mode.SetSelection([*CacheMode, None].index(settings.cache_mode))
         self.read_only.SetValue(settings.read_only)
+        self.inherited_values.clear()
         for key, value in asdict(settings).items():
-            if key in self.fields:
-                self.fields[key].ChangeValue("" if value is None else str(value))
+            if key not in self.default_values:
+                continue
+            if value is None:
+                self.show_default(key)
+            else:
+                self.fields[key].ChangeValue(str(value))
         self.preset.SetSelection(
             next(
                 (i for i, preset in enumerate(PRESETS.values()) if preset == settings),
@@ -394,8 +419,21 @@ class MountForm(wx.Dialog):
         elif index == len(PRESETS):
             self.advanced.SetValue(True)
             self.update_advanced()
-        else:
+        elif index == len(PRESETS) + 1:
             self.apply_vfs(VfsSettings())
+
+    def vfs_edited(self, event: wx.CommandEvent) -> None:
+        self.preset.SetSelection(len(PRESETS))
+
+    def show_default(self, key: str) -> None:
+        value = self.default_values[key]
+        self.inherited_values[key] = value
+        self.fields[key].ChangeValue(value)
+
+    def restore_default(self, event: wx.FocusEvent, key: str) -> None:
+        if not self.fields[key].GetValue().strip():
+            self.show_default(key)
+        event.Skip()
 
     def input_error(self, message: str, control: wx.Window) -> None:
         show_error(
@@ -445,12 +483,11 @@ class MountForm(wx.Dialog):
                 return
             target = folder_path
         values: dict[str, int] = {}
-        for key in asdict(VfsSettings()):
-            if key not in self.fields:
-                continue
+        for key in self.default_values:
             control = self.fields[key]
             try:
-                if value := control.GetValue().strip():
+                value = control.GetValue().strip()
+                if value and value != self.inherited_values.get(key):
                     values[key] = int(value)
             except ValueError:
                 self.input_error(

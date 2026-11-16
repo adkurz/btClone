@@ -8,13 +8,33 @@ import pytest
 import wx
 
 from btclone.domain.models import Language
-from btclone.domain.mounts import PRESETS, CacheMode, MountProfile, VfsSettings
+from btclone.domain.mounts import (
+    PRESETS,
+    CacheMode,
+    MountProfile,
+    VfsDefaults,
+    VfsSettings,
+)
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_store import MountStore
 from btclone.ui.mount_form import MountForm
 
 pytestmark = pytest.mark.native
+DEFAULTS = VfsDefaults(
+    CacheMode.OFF,
+    {
+        "max_size_mib": None,
+        "max_age_s": 3600,
+        "min_free_mib": None,
+        "cache_poll_s": 60,
+        "write_back_s": 5,
+        "dir_cache_s": 300,
+        "poll_s": 60,
+        "buffer_mib": 16,
+        "read_ahead_mib": 0,
+    },
+)
 CUSTOM = VfsSettings(
     cache_mode=CacheMode.FULL,
     read_only=True,
@@ -39,11 +59,17 @@ def app():
 
 
 def assert_settings(form, settings):
-    assert form.cache_mode.GetSelection() == list(CacheMode).index(settings.cache_mode)
+    assert form.cache_mode.GetSelection() == [*CacheMode, None].index(
+        settings.cache_mode
+    )
     assert form.read_only.GetValue() == settings.read_only
     for key, value in asdict(settings).items():
-        if key in form.fields:
-            assert form.fields[key].GetValue() == str(value), key
+        if key not in DEFAULTS.numeric:
+            continue
+        effective = DEFAULTS.numeric[key] if value is None else value
+        assert form.fields[key].GetValue() == (
+            "Off" if effective is None else str(effective)
+        ), key
 
 
 def choose(form, control, selection, event_type):
@@ -70,15 +96,17 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
         store = worker.submit(MountStore, workspace).result()
         worker.submit(store.save, profile).result()
         (profile,) = worker.submit(store.profiles).result()
-        # Exercise every directed preset-to-preset transition as well as custom.
-        for index in (0, 1, 2, 0, 2, 1):
-            settings = tuple(PRESETS.values())[index]
-            form = MountForm(None, translation, (remote,), profile)
+        choices = (*PRESETS.values(), None, VfsSettings())
+        for index in (0, 1, 2, 0, 2, 1, 4, 0):
+            settings = choices[index]
+            form = MountForm(
+                None, translation, (remote,), profile, vfs_defaults=DEFAULTS
+            )
             try:
                 assert_settings(form, profile.vfs)
                 assert form.automatic_recovery.GetValue()
                 expected = next(
-                    (i for i, v in enumerate(PRESETS.values()) if v == profile.vfs), 3
+                    (i for i, v in enumerate(choices) if v == profile.vfs), 3
                 )
                 assert form.preset.GetSelection() == expected
                 form.Show()
@@ -100,7 +128,9 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
             (profile,) = worker.submit(store.profiles).result()
             assert profile.vfs == settings
             assert profile.vfs.arguments() == settings.arguments()
-            reopened = MountForm(None, translation, (remote,), profile)
+            reopened = MountForm(
+                None, translation, (remote,), profile, vfs_defaults=DEFAULTS
+            )
             try:
                 assert reopened.preset.GetSelection() == index
                 assert_settings(reopened, settings)
@@ -116,19 +146,21 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
     app, language, field
 ):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
-    form = MountForm(None, Translation(language), (remote,), selected=remote)
+    form = MountForm(
+        None, Translation(language), (remote,), selected=remote, vfs_defaults=DEFAULTS
+    )
     try:
-        assert form.preset.GetSelection() == 1
-        assert form.cache_mode.GetSelection() == list(CacheMode).index(CacheMode.FULL)
-        args = PRESETS["general"].arguments()
-        assert args[args.index("--vfs-cache-mode") + 1] == "full"
+        assert form.preset.GetSelection() == len(PRESETS) + 1
+        assert_settings(form, VfsSettings())
+        assert "Off" in form.cache_mode.GetStringSelection()
         if field == "cache_mode":
             choose(
                 form,
                 form.cache_mode,
-                list(CacheMode).index(CacheMode.WRITES),
+                list(CacheMode).index(CacheMode.MINIMAL),
                 wx.wxEVT_CHOICE,
             )
+            assert_settings(form, VfsSettings(cache_mode=CacheMode.MINIMAL))
         elif field == "read_only":
             form.read_only.SetValue(True)
             event = wx.CommandEvent(wx.wxEVT_CHECKBOX, form.read_only.GetId())
@@ -162,9 +194,9 @@ def test_custom_profile_save_and_invalid_edit_cancel(
     with ThreadPoolExecutor(max_workers=1) as worker:
         store = worker.submit(MountStore, workspace).result()
         worker.submit(store.save, profile).result()
-        form = MountForm(None, translation, (remote,), profile)
+        form = MountForm(None, translation, (remote,), profile, vfs_defaults=DEFAULTS)
         try:
-            assert form.preset.GetSelection() == 3
+            assert form.preset.GetSelection() == (3 if settings == CUSTOM else 4)
             assert_settings(form, settings)
             wx.CallAfter(form.save, wx.CommandEvent())
             assert form.ShowModal() == wx.ID_OK
@@ -176,16 +208,16 @@ def test_custom_profile_save_and_invalid_edit_cancel(
         store = worker.submit(MountStore, workspace).result()
         (saved,) = worker.submit(store.profiles).result()
         assert saved == profile
-        form = MountForm(None, translation, (remote,), saved)
+        form = MountForm(None, translation, (remote,), saved, vfs_defaults=DEFAULTS)
         errors = []
         monkeypatch.setattr(
             "btclone.ui.mount_form.show_error", lambda *args: errors.append(args)
         )
         try:
-            assert form.preset.GetSelection() == 3
+            assert form.preset.GetSelection() == (3 if settings == CUSTOM else 4)
             assert_settings(form, settings)
             choose(form, form.preset, 1, wx.wxEVT_CHOICE)
-            form.fields["cache_poll_s"].SetValue("0")
+            form.fields["cache_poll_s"].SetValue("-1")
             form.save(wx.CommandEvent())
             assert form.result is None and len(errors) == 1
             assert form.preset.GetSelection() == 3
@@ -195,6 +227,35 @@ def test_custom_profile_save_and_invalid_edit_cancel(
         finally:
             form.Destroy()
             app.Yield()
+
+
+@pytest.mark.parametrize("defaults", [DEFAULTS, None])
+def test_clear_cache_setting_restores_default_and_preserves_other_edits(app, defaults):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    profile = MountProfile(
+        str(uuid4()), remote.config_id, remote.remote_id, "fixture", vfs=CUSTOM
+    )
+    form = MountForm(
+        None, Translation(Language.ENGLISH), (remote,), profile, vfs_defaults=defaults
+    )
+    try:
+        choose(form, form.preset, len(PRESETS), wx.wxEVT_CHOICE)
+        form.Show()
+        app.Yield()
+        age = form.fields["max_age_s"]
+        size = form.fields["max_size_mib"]
+        age.SetFocus()
+        age.SetValue("")
+        size.SetFocus()
+        assert age.GetValue() == ("3600" if defaults else "rclone default")
+        size.SetValue("0")
+        wx.CallAfter(form.save, wx.CommandEvent())
+        assert form.ShowModal() == wx.ID_OK
+        assert form.result.vfs == replace(CUSTOM, max_age_s=None, max_size_mib=0)
+        assert "--vfs-cache-max-age" not in form.result.vfs.arguments()
+    finally:
+        form.Destroy()
+        app.Yield()
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])

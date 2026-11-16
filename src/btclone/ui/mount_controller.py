@@ -10,7 +10,12 @@ import wx
 
 from btclone.application.mounts import MountService
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    VfsDefaults,
+)
 from btclone.domain.remotes import Remote
 from btclone.infrastructure import mount_targets
 from btclone.infrastructure.mount_activity import MountActivity, MountActivityResult
@@ -309,16 +314,21 @@ class MountController:
     def form(self, profile: MountProfile | None = None) -> None:
         previous_focus = wx.Window.FindFocus()
 
-        def load() -> tuple[tuple[Remote, ...], bool | None]:
+        def load() -> tuple[tuple[Remote, ...], bool | None, VfsDefaults | None]:
             remotes = self.service.remotes.list()
+            defaults = self.service.defaults() if remotes or profile else None
             if profile is not None or not remotes:
-                return remotes, False
+                return remotes, False, defaults
             try:
-                return remotes, mount_targets.folder_mounts_blocked()
+                return remotes, mount_targets.folder_mounts_blocked(), defaults
             except OperationError:
-                return remotes, None
+                return remotes, None, defaults
 
-        def ready(remotes: tuple[Remote, ...], folder_blocked: bool | None) -> None:
+        def ready(
+            remotes: tuple[Remote, ...],
+            folder_blocked: bool | None,
+            defaults: VfsDefaults | None,
+        ) -> None:
             if not remotes and profile is None:
                 show_details(
                     self.owner.frame,
@@ -336,6 +346,7 @@ class MountController:
                 self.owner.frame.remotes.selected(),
                 default_parent=self.owner.service.settings.default_mount_parent,
                 folder_blocked=folder_blocked,
+                vfs_defaults=defaults,
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:

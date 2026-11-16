@@ -1,6 +1,7 @@
 """Nonsecret mount profiles and measured runtime observations."""
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -36,6 +37,14 @@ class MountState(StrEnum):
 class UploadRetry(StrEnum):
     WAITING = "waiting"
     UPLOADING = "uploading"
+
+
+@dataclass(frozen=True)
+class VfsDefaults:
+    """Rclone defaults in editor units. A numeric option set to off is None."""
+
+    cache_mode: CacheMode
+    numeric: Mapping[str, int | None]
 
 
 @dataclass(frozen=True)

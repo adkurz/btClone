@@ -345,3 +345,10 @@ nonmatching combinations display Custom. One event-free application path fills
 every VFS control and its matching preset label. This avoids contradictory
 preset metadata and needs no schema migration. Manual changes remain explicit
 Custom edits until another preset is selected or the profile is reopened.
+
+For inherited tuning values, the editor reads the selected binary's `main` and
+`vfs` defaults on the worker using local `rc --loopback options/get` with the
+null config. It displays those values when opening a profile and applying a
+preset. Clearing a numeric field restores its inherited value. Saving an
+inherited value keeps its flag omitted. If the query fails, inherited fields
+display the rclone default label and saved overrides remain editable.

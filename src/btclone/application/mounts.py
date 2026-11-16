@@ -23,12 +23,14 @@ from btclone.domain.mounts import (
     MountObservation,
     MountProfile,
     MountState,
+    VfsDefaults,
     WriteStatus,
 )
 from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
+from btclone.infrastructure.mount_defaults import read_defaults
 from btclone.infrastructure.mount_process import (
     MountProcess,
     vfs_cache_errors,
@@ -85,6 +87,19 @@ class MountService:
         self._launches = 0
         self.supervisor = MountSupervisor(self)
         configurations.guards.mounts = self
+
+    def defaults(self) -> VfsDefaults | None:
+        """Read the selected rclone defaults without requiring an unlock secret."""
+        selected = self.configurations.executable
+        if selected is None or selected.state != State.READY:
+            return None
+        try:
+            return read_defaults(selected, self.configurations.cancel)
+        except OperationError as exc:
+            if exc.issue == Issue.CANCELLED:
+                raise
+            # The editor can still show saved settings and indicate inheritance.
+            return None
 
     def remote_referenced(self, config: str, remote: str) -> bool:
         """Report saved profile references independently of process state."""

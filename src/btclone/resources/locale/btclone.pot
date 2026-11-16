@@ -2579,8 +2579,13 @@ msgstr ""
 msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:247
-msgid "Leave numeric fields blank to use rclone defaults."
+#: ui/mount_form.py:235
+#, python-format
+msgid "rclone default (%(mode)s)"
+msgstr ""
+
+#: ui/mount_form.py:256
+msgid "Clear a numeric field to restore its rclone default."
 msgstr ""
 
 #: ui/mount_form.py:254
