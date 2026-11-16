@@ -353,10 +353,10 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   optional backup directory remains an explicit way to disable that backup.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back summary, Upload progress, Autostart. Upload progress shows a byte-weighted percentage that includes successful uploads since the last observed empty queue. The same cell shows the current combined rate of active uploads when available, even if the percentage is **Unknown**. It shows **None** for unmounted profiles and when no uploads remain pending or active.
 - List actions use native main/context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details through the menus or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
-- Standard **File**, **Remote**, **Mount**, **Transfer**, **Tools**, and **Help** menus. File offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
+- Standard **File**, **Remote**, **Mounts**, **Transfer**, **Tools**, and **Help** menus. File offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
-- The **Mount** menu and the mount list context menu show the same commands in
+- The **Mounts** menu and the mount list context menu show the same commands in
   the same order, including when no profile is selected. Each menu disables
   commands that are unavailable for the current selection or operation.
 
@@ -791,7 +791,7 @@ after a write, independent edits, secret masking, and a fresh read after failure
 - Normal unmount uses fresh rclone evidence of active uploads and the user's confirmation that files and applications are closed. Confirmed active uploads keep the mount running. Display queued writes, reported errors and unknown status. Preserve the cache and retain the cache for the next mount if writes are pending or uncertain, including cache errors or a namespace mismatch. Historical transfer errors, including an upload cancelled by deleting its file, remain visible in the failed count without requesting user action.
 - Normal unmount uses aggregate counters without enumerating the queue or scanning the cache. Status observations and metadata forgetting retain their cache/queue checks.
 - When the VFS queue and counters confirm an upload retry on an otherwise healthy live mount, the Status column distinguishes a queued retry from a retry in progress. Keep reporting the failed count and preserve the normal retained-write safeguards.
-- The Mount menu and row context menu offer **Delete cache** for an unmounted profile. A default-No warning names the profile and explains that unuploaded changes will be lost. Confirmation deletes its verified local caches, including known previous locations. Successful cleanup clears retained launch and retry state and preserves the profile and its settings for a fresh mount.
+- The **Mounts** menu and row context menu offer **Delete cache** for an unmounted profile. A default-No warning names the profile and explains that unuploaded changes will be lost. Confirmation deletes its verified local caches, including known previous locations. Successful cleanup clears retained launch and retry state and preserves the profile and its settings for a fresh mount.
 - If a requested safe unmount is blocked, offer force stop with a separate confirmation that warns about unuploaded changes. An inactive profile with an unrecoverable retained run can be forcibly removed via problem review, with its own confirmation that all local profile caches and unuploaded changes will be lost. Durably block resume before deleting verified default and custom profile caches, including known previous locations. Remove the profile, recovery metadata and custom-cache inventory transactionally after cleanup succeeds. Failed cleanup can be retried. Preserve cloud data, unrelated files and other profiles' caches.
 - Show **Unmounted (resume)** for an inactive profile with retained cache data. After mounting, show the current health and upload status.
 - Safe exit: ask before stopping active mounts, retain the application if stop is blocked/cancelled, and preserve caches.
@@ -810,13 +810,13 @@ cache before starting. Rclone decides whether and where to upload retained write
 **Requirements**
 
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, and authentication/config failures that require user intervention.
-- **Mount > Resolve problem** stays available for an owned mount while a status
+- **Mounts > Resolve problem** stays available for an owned mount while a status
   check is in progress. Describe an incomplete status check or a failed local
   rclone response at the top of the dialog, including that rclone may still
   be writing or uploading data.
-- **Mount > Resolve problem > Recheck and reset attempts** is available for a
+- **Mounts > Resolve problem > Recheck and reset attempts** is available for a
   running mount with a reported issue. It resets health retry accounting and
-  checks the owned process immediately. **Mount > Mount** starts stopped profiles
+  checks the owned process immediately. **Mounts > Mount** starts stopped profiles
   with their existing caches.
 - Automatic recovery is an explicitly chosen, durable per-profile preference,
   editable while mounted, stopped or awaiting retained-write review. Apply it to

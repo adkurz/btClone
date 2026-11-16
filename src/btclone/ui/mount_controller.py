@@ -600,7 +600,7 @@ class MountController:
         cancel = self.stop_cancel = Event()
         self.view.status.set_text(
             self._(
-                "Checking for running uploads. To cancel before the stop request, choose Mount > Cancel unmount."
+                "Checking for running uploads. To cancel before the stop request, choose Mounts > Cancel unmount."
             )
         )
 

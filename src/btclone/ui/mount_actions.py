@@ -62,7 +62,7 @@ class MountActions:
             )
             if can_retry_live:
                 details += "\n\n" + _(
-                    "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Mount > Enable automatic recovery."
+                    "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Mounts > Enable automatic recovery."
                 )
             text = wx.TextCtrl(
                 dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY

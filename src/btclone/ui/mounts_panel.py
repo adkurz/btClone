@@ -246,7 +246,7 @@ class MountsPanel(wx.Panel):
             mount_issue_text(observation.issue, self._)
             + "\n"
             + self._(
-                "Use Mount > Resolve problem for instructions and recovery actions."
+                "Use Mounts > Resolve problem for instructions and recovery actions."
             )
             if observation and observation.issue != Issue.NONE
             else ""

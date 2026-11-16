@@ -97,14 +97,14 @@ keys.
 | **Overview** | Check the selected rclone installation, WinFsp, and configuration status. |
 | **Activity (Ctrl+L)** | Read and copy recent messages and errors. |
 
-The **Remote**, **Mount**, and **Transfer** menus contain the actions for their
+The **Remote**, **Mounts**, and **Transfer** menus contain the actions for their
 respective areas. Common actions are also available in the selected item's
 context menu. **Tools** contains **Installations**, **Configuration**, and
 **Preferences**. In the installed application, **Help > User manual** opens this
 manual in your browser, even without an internet connection. **Help > View
 changelog** opens the release notes. `F1` opens help for the current area.
 
-The **Mount** menu and the context menu on the **Mounts** tab show the same
+The **Mounts** menu and the context menu on the **Mounts** tab show the same
 commands in the same order. For the selected profile, they show **Mount** when
 it is unmounted and **Unmount** while a mount process is active. Commands that
 are currently unavailable are disabled.
@@ -163,7 +163,7 @@ Use Crypt separately to encrypt the files at the storage location.
 
 ## Mount storage locations
 
-1. Select the remote you want and choose **Mount > Add mount** (`Ctrl+M`). You
+1. Select the remote you want and choose **Mounts > Add mount** (`Ctrl+M`). You
    can also use the command from **Mounts** and select the remote in the profile.
 2. Name the profile. Leave **Remote directory (empty for root)** blank to mount
    the remote's root directory.
@@ -176,7 +176,7 @@ Use Crypt separately to encrypt the files at the storage location.
    folder mounts. When adding a profile, **Folder mount status** tells you if
    Windows blocks the folder target or the policy could not be read. If folders
    are blocked, choose an automatic or a free drive letter.
-4. Save the profile. Select it in **Mounts** and choose **Mount > Mount**.
+4. Save the profile. Select it in **Mounts** and choose **Mounts > Mount**.
    Once its status is **Mounted**, you can choose **Open in Explorer**.
 
 Explorer uses the profile name as the drive label the next time you mount it.
@@ -192,9 +192,9 @@ the mount. Open files and pending uploads can exceed the selected cache limit.
 ### Unmount and resume after an interruption
 
 1. Save your work and close files and applications using the mount. Select the
-   profile and choose **Mount > Unmount**. Confirm that you are ready to unmount.
+   profile and choose **Mounts > Unmount**. Confirm that you are ready to unmount.
 2. An upload that is already running keeps the mount active. Wait for it to
-   finish and try again. **Mount > Cancel unmount** cancels the operation before
+   finish and try again. **Mounts > Cancel unmount** cancels the operation before
    btClone sends the stop request.
 3. If writes are queued or their status is uncertain, btClone can unmount and
    keep the cache and recovery record. **Mount details** shows the last observed
@@ -212,14 +212,14 @@ unuploaded changes may be lost. btClone keeps the cache for recovery.
 
 ### Delete the cache of an unmounted profile
 
-To start with an empty cache, select the unmounted profile and choose **Mount >
+To start with an empty cache, select the unmounted profile and choose **Mounts >
 Delete cache** or the same command in its context menu. Confirming permanently
 deletes the profile's known local cache files and any unuploaded changes in
 them. After cleanup succeeds, the recovery record is cleared. Choose **Mount**
 to use the same profile and settings with a fresh cache.
 
 To remove an unmounted profile with a retained recovery record as well as its
-cache, choose **Mount > Resolve problem > Force remove profile**. Both actions
+cache, choose **Mounts > Resolve problem > Force remove profile**. Both actions
 preserve cloud data. If cleanup is interrupted or a cache file is locked, close
 any applications using the cache and retry the same command. Recovery is blocked
 once cache cleanup has begun.
@@ -227,11 +227,11 @@ once cache cleanup has begun.
 ### Check a running mount
 
 btClone monitors running mounts in the background. When a mount reports a
-problem, choose **Mount > Resolve problem > Check status** to refresh its status.
+problem, choose **Mounts > Resolve problem > Check status** to refresh its status.
 While rclone is still running, **Recheck and reset attempts** checks the current
 process immediately, even after all automatic attempts have been used. The
 process keeps running. Automatic recovery pauses for this mount. Choose
-**Mount > Enable automatic recovery** to reactivate it.
+**Mounts > Enable automatic recovery** to reactivate it.
 
 When rclone confirms a retry, the **Status** column shows **Waiting to retry
 upload** or **Retrying upload**. The failed count remains visible in **Write-back**.
@@ -244,7 +244,7 @@ appears next to the percentage when available. The speed can still be shown
 when the percentage is **Unknown**, for example during a streaming upload whose
 total size is unknown.
 
-**Mount > VFS queue and capabilities** shows individual queued files when the
+**Mounts > VFS queue and capabilities** shows individual queued files when the
 queue is available. If the detailed queue is unavailable, check the aggregate
 counters in **Mount details**. To reread a stale directory listing, use **Refresh
 root directory** for the root or **Forget directory metadata** to discard cached

@@ -110,7 +110,7 @@ Zugangsdaten und Schlüssel enthalten kann.
 | **Übersicht** | Ausgewählte rclone-Installation, WinFsp und Zustand der Konfiguration prüfen. |
 | **Aktivitäten (Strg+L)** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
 
-Die Menüs **Verbindung**, **Einhängen** und **Übertragung** enthalten die
+Die Menüs **Verbindung**, **Einbindungen** und **Übertragung** enthalten die
 Aktionen für den jeweiligen Bereich. Häufige Aktionen finden Sie auch im
 Kontextmenü des ausgewählten Eintrags. **Extras** enthält Installationen,
 Konfiguration und Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
@@ -118,10 +118,11 @@ Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
-Das Menü **Einhängen** und das Kontextmenü unter **Einbindungen** zeigen
-dieselben Befehle in derselben Reihenfolge. Ist das ausgewählte Profil
-ausgehängt, erscheint **Einhängen**. Bei laufendem Einbindungsprozess erscheint
-**Aushängen**. Derzeit nicht verfügbare Befehle sind deaktiviert.
+Das Menü **Einbindungen** und das Kontextmenü auf der Registerkarte
+**Einbindungen** zeigen dieselben Befehle in derselben Reihenfolge. Ist das
+ausgewählte Profil ausgehängt, erscheint **Einhängen**. Bei laufendem
+Einbindungsprozess erscheint **Aushängen**. Derzeit nicht verfügbare Befehle
+sind deaktiviert.
 
 ## Verbindungen verwalten
 
@@ -192,8 +193,9 @@ gesondert über Crypt ein.
 ## Speicherorte einbinden
 
 1. Markieren Sie die gewünschte Verbindung und wählen Sie
-   **Einhängen > Einbindung hinzufügen** (`Strg+M`). Sie können den Befehl auch
-   unter **Einbindungen** aufrufen und die Verbindung im Profil auswählen.
+   **Einbindungen > Einbindung hinzufügen** (`Strg+M`). Sie können den Befehl
+   auch auf der Registerkarte **Einbindungen** aufrufen und die Verbindung im
+   Profil auswählen.
 2. Geben Sie dem Profil einen Namen. Lassen Sie das Feld
    **Verbindungsverzeichnis (leer für Stammverzeichnis)** leer, um das
    Stammverzeichnis der Verbindung einzubinden.
@@ -209,9 +211,9 @@ gesondert über Crypt ein.
    an, wenn Windows das Ordnerziel blockiert oder die Richtlinie nicht abgefragt
    werden konnte. Wenn Ordner blockiert sind, wählen Sie einen automatischen oder
    einen freien Laufwerksbuchstaben.
-4. Speichern Sie das Profil. Markieren Sie es unter **Einbindungen** und wählen
-   Sie im Menü **Einhängen** den gleichnamigen Befehl. Sobald der Status
-   **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.
+4. Speichern Sie das Profil. Markieren Sie es auf der Registerkarte
+   **Einbindungen** und wählen Sie **Einbindungen > Einhängen**. Sobald der
+   Status **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.
 
 Beim nächsten Einhängen zeigt der Explorer den Profilnamen als
 Laufwerksbezeichnung an. Zeichen wie Doppelpunkte und Schrägstriche werden
@@ -228,9 +230,9 @@ puffert Schreibzugriffe. **Schreibgeschützt** verhindert Schreibzugriffe.
 
 1. Speichern Sie Ihre Änderungen und schließen Sie Dateien und Programme, die
    auf die Einbindung zugreifen. Markieren Sie das Profil, wählen Sie
-   **Einhängen > Aushängen** und bestätigen Sie das Aushängen.
+   **Einbindungen > Aushängen** und bestätigen Sie das Aushängen.
 2. Während eines laufenden Uploads bleibt die Einbindung aktiv. Warten Sie auf
-   das Ende des Uploads und versuchen Sie es erneut. Mit **Einhängen >
+   das Ende des Uploads und versuchen Sie es erneut. Mit **Einbindungen >
    Aushängen abbrechen** können Sie den Vorgang abbrechen, bevor btClone die
    Stoppanforderung sendet.
 3. Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
@@ -253,7 +255,7 @@ btClone behält den Cache zur Wiederherstellung.
 ### Cache eines ausgehängten Profils löschen
 
 Wenn Sie mit einem leeren Cache starten möchten, markieren Sie das ausgehängte
-Profil und wählen Sie **Einhängen > Cache löschen** oder denselben Befehl im
+Profil und wählen Sie **Einbindungen > Cache löschen** oder denselben Befehl im
 Kontextmenü. Mit Ihrer Bestätigung werden die bekannten lokalen Cache-Dateien
 des Profils und alle darin enthaltenen, noch nicht hochgeladenen Änderungen
 endgültig gelöscht. Nach erfolgreicher Bereinigung entfernt btClone den
@@ -261,7 +263,7 @@ Wiederherstellungseintrag. Über **Einhängen** starten Sie dasselbe Profil mit
 seinen gespeicherten Einstellungen und einem leeren Cache.
 
 Wenn Sie bei einem ausgehängten Profil mit Wiederherstellungseintrag auch das
-Profil selbst entfernen möchten, wählen Sie **Einhängen > Problem beheben >
+Profil selbst entfernen möchten, wählen Sie **Einbindungen > Problem beheben >
 Profil zwangsweise entfernen**. Bei beiden Befehlen bleiben Cloud-Daten
 erhalten. Falls die Bereinigung unterbrochen wird oder eine Cache-Datei gesperrt
 ist, schließen Sie Programme, die den Cache verwenden, und wiederholen Sie
@@ -271,12 +273,12 @@ mit den ausstehenden Schreibvorgängen gesperrt.
 ### Eine laufende Einbindung prüfen
 
 btClone prüft laufende Einbindungen im Hintergrund. Wählen Sie bei einer
-Störung **Einhängen > Problem beheben > Status prüfen**, um den Zustand zu
+Störung **Einbindungen > Problem beheben > Status prüfen**, um den Zustand zu
 aktualisieren. Läuft rclone noch, prüft **Erneut prüfen und Versuche
 zurücksetzen** den laufenden Prozess sofort, auch wenn alle automatischen
 Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
 Wiederherstellung pausiert für diese Einbindung. Sie können sie über
-**Einhängen > Automatische Wiederherstellung aktivieren** wieder einschalten.
+**Einbindungen > Automatische Wiederherstellung aktivieren** wieder einschalten.
 
 Bei einer von rclone bestätigten Wiederholung zeigt die Spalte **Status**
 **Wartet auf erneuten Upload** oder **Erneuter Upload läuft**. Die bisherigen
@@ -290,7 +292,7 @@ Prozentwert steht die aktuelle Gesamtgeschwindigkeit der laufenden Uploads,
 soweit sie messbar ist. Sie kann auch erscheinen, wenn der Prozentwert
 **Unbekannt** ist, etwa bei einem Streaming-Upload mit unbekannter Dateigröße.
 
-**Einhängen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
+**Einbindungen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
 in der Warteschlange an, sofern die Liste verfügbar ist. Ist sie nicht
 verfügbar, prüfen Sie die Gesamtzahlen in den **Einbindungsdetails**. Mit
 **Stammverzeichnis aktualisieren** lesen Sie den Inhalt des Stammverzeichnisses

@@ -77,7 +77,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The previous mount left a VFS cache. Choose Mount to start rclone with that cache."
         ),
         Issue.MOUNT_CACHE_REMOVAL: _(
-            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Choose Delete cache in the Mount menu to retry."
+            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Choose Delete cache in the Mounts menu to retry."
         ),
         Issue.MOUNT_IDENTITY: _(
             "A retained mount still needs its original rclone cache. Complete recovery before renaming its remote. If cache locations are missing, changed or unreadable, review mount details and restore the retained cache before retrying. Cache files and the launch record are preserved."

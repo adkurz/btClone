@@ -434,7 +434,7 @@ def test_delete_cache_requires_consent_for_an_unmounted_profile(
 def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):
     app, ui, owner, profile, observation = problem_ui
     assert (
-        owner._("Use Mount > Resolve problem for instructions and recovery actions.")
+        owner._("Use Mounts > Resolve problem for instructions and recovery actions.")
         in ui.view.attention.text
     )
     ui.render(((profile,), (MountObservation(profile.profile_id, MountState.MOUNTED),)))

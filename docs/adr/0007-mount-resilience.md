@@ -39,7 +39,7 @@ and retain the original safe exception path. Ordinary starts can refresh once
 before retrying, only when no process or retained launch exists. Cancellation,
 configuration transactions and reviewed retained-write resumes are not replayed.
 
-Focused UI correction (2026-10-20): Mount > Resolve problem exposes native,
+Focused UI correction (2026-10-20): Mounts > Resolve problem exposes native,
 selectable English/German instructions and routes to the existing guarded
 workflows. A live configuration conflict can follow an ordinary OAuth token
 refresh; the safe diagnostic does not identify the writer or imply expired
@@ -163,11 +163,11 @@ exist; the sole exception is the independent recovery preference, which changes
 no mount arguments or target/cache identity. The GUI's existing
 serialized result delivery publishes exact configuration views before operation
 continuations, including failures. Native menus provide enable and disable in
-both languages. **Mount > Resolve problem** offers **Recheck and reset attempts**
+both languages. **Mounts > Resolve problem** offers **Recheck and reset attempts**
 for a running mount with a measured issue. **Check status** uses the regular
 observation path. The native dialog restores focus before dispatching the chosen
 action and rechecks the selected profile and current observation. Stopped
-profiles use **Mount > Mount** for both regular starts and reviewed resumes.
+profiles use **Mounts > Mount** for both regular starts and reviewed resumes.
 Remount uses the same launch/failure continuation as initial Mount. Protection
 maintenance also invalidates mount rows after an exception, ensuring a worker
 readback even when every process has already stopped. Original errors and exact

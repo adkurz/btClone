@@ -81,7 +81,7 @@ invalid draft input or a missing predecessor cannot prevent revoking automation.
 
 ## VFS diagnosis
 
-For a live mount, **Mount > VFS queue and capabilities** shows actual uploads,
+For a live mount, **Mounts > VFS queue and capabilities** shows actual uploads,
 cache use and supported operations. Unknown is not zero. Queue names stay out of
 Activity. **Forget directory metadata** forgets listings, after closed-writer
 consent and fresh clear-write evidence. Pending/failed/unknown writes block it.

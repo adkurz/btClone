@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-16 23:20+0100\n"
+"POT-Creation-Date: 2026-11-17 00:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1290,7 +1290,7 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:80 ui/frame.py:143
+#: ui/frame.py:80
 msgid "&Mount"
 msgstr ""
 
@@ -1432,6 +1432,10 @@ msgstr ""
 
 #: ui/frame.py:142 ui/mount_form.py:70
 msgid "&Remote"
+msgstr ""
+
+#: ui/frame.py:149
+msgid "&Mounts"
 msgstr ""
 
 #: ui/frame.py:144
@@ -1758,7 +1762,7 @@ msgstr ""
 msgid ""
 "Cache removal could not be completed safely. Close applications using the"
 " cache and check its location and permissions. Choose Delete cache in the"
-" Mount menu to retry."
+" Mounts menu to retry."
 msgstr ""
 
 #: ui/messages.py:83
@@ -2214,7 +2218,7 @@ msgstr ""
 msgid ""
 "Recheck and reset attempts checks the running process immediately and "
 "resets the attempt counter. It pauses automatic recovery for this mount. "
-"To reactivate it, choose Mount > Enable automatic recovery."
+"To reactivate it, choose Mounts > Enable automatic recovery."
 msgstr ""
 
 #: ui/mount_actions.py:71
@@ -2339,10 +2343,10 @@ msgid ""
 "you mount again. Unmount now?"
 msgstr ""
 
-#: ui/mount_controller.py:585
+#: ui/mount_controller.py:603
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
-"Mount > Cancel unmount."
+"Mounts > Cancel unmount."
 msgstr ""
 
 #: ui/mount_controller.py:603
@@ -2698,9 +2702,9 @@ msgstr ""
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
-"Mount > Mount to review the current remote and confirm resuming retained "
-"uploads. If the cache was moved or is inaccessible, restore its original "
-"location and permissions first. If recovery is impossible and the mount "
+"Mounts > Mount to review the current remote and confirm resuming retained"
+" uploads. If the cache was moved or is inaccessible, restore its original"
+" location and permissions first. If recovery is impossible and the mount "
 "has stopped, Force remove profile permanently deletes the profile and its"
 " cache. Unuploaded changes will be lost."
 msgstr ""
@@ -2708,9 +2712,9 @@ msgstr ""
 #: ui/mount_guidance.py:43
 msgid ""
 "Close files and safely unmount active profiles before changing their "
-"settings. For an inactive profile without retained writes, choose Mount >"
-" Edit and select a free drive letter or a nonexistent local NTFS folder; "
-"folders require fixed disk mode. If another program owns the target, "
+"settings. For an inactive profile without retained writes, choose Mounts "
+"> Edit and select a free drive letter or a nonexistent local NTFS folder;"
+" folders require fixed disk mode. If another program owns the target, "
 "release it in that program. BtClone does not stop unrelated processes."
 msgstr ""
 
@@ -2728,8 +2732,8 @@ msgstr ""
 
 #: ui/mount_guidance.py:66
 msgid ""
-"Check network access and the mount target in Explorer. Then open Mount > "
-"Resolve problem and choose Recheck and reset attempts. If the problem "
+"Check network access and the mount target in Explorer. Then open Mounts >"
+" Resolve problem and choose Recheck and reset attempts. If the problem "
 "persists, review Tools > Installations and Tools > Configuration. Unmount"
 " safely before changing settings."
 msgstr ""
@@ -2737,7 +2741,7 @@ msgstr ""
 #: ui/mount_guidance.py:69
 msgid ""
 "Check network access and whether the mount target is free. Review Tools >"
-" Installations and Tools > Configuration, then choose Mount > Mount."
+" Installations and Tools > Configuration, then choose Mounts > Mount."
 msgstr ""
 
 #: ui/mount_guidance.py:73
@@ -2762,8 +2766,8 @@ msgstr ""
 #: ui/mount_guidance.py:92
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
-"Installations. Preserve retained caches. Choose Mount > Mount to start or"
-" resume the stopped profile."
+"Installations. Preserve retained caches. Choose Mounts > Mount to start "
+"or resume the stopped profile."
 msgstr ""
 
 #: ui/mount_guidance.py:102
@@ -2777,7 +2781,7 @@ msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
 "use Review changed file next to the status. Select the configuration "
-"belonging to this profile. When the profile is stopped, choose Mount > "
+"belonging to this profile. When the profile is stopped, choose Mounts > "
 "Mount."
 msgstr ""
 
@@ -3057,7 +3061,7 @@ msgid "Autostart"
 msgstr ""
 
 #: ui/mounts_panel.py:249
-msgid "Use Mount > Resolve problem for instructions and recovery actions."
+msgid "Use Mounts > Resolve problem for instructions and recovery actions."
 msgstr ""
 
 #: ui/mounts_panel.py:284

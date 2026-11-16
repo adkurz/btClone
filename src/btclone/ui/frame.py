@@ -146,7 +146,7 @@ class MainFrame(wx.Frame):
             )
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(remote_menu, _("&Remote"))
-        menu_bar.Append(mount_menu, _("&Mount"))
+        menu_bar.Append(mount_menu, _("&Mounts"))
         menu_bar.Append(transfer_menu, _("Tra&nsfer"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
