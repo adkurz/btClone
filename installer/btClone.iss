@@ -78,6 +78,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
     Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
+german.CreateDesktopIcon=Desktop-Symbol erstellen
 english.AutoStartProgram=Start %1 automatically when I sign in
 german.AutoStartProgram=%1 bei der Anmeldung automatisch starten
 english.RemoveOldStartupFailed=Setup could not remove the previous btClone autostart entry. You can disable the old entry in Windows Startup Apps.
