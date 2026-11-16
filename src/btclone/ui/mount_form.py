@@ -266,7 +266,7 @@ class MountForm(wx.Dialog):
         for key, caption in (
             ("max_size_mib", _("Cache maximum size (MiB, -1 means unlimited)")),
             ("max_age_s", _("Cache maximum age (seconds)")),
-            ("min_free_mib", _("Minimum free disk space (MiB)")),
+            ("min_free_mib", _("Minimum free disk space (MiB, -1 means no reserve)")),
             ("cache_poll_s", _("Cache cleanup interval (seconds)")),
             ("write_back_s", _("Write-back delay (seconds)")),
             ("dir_cache_s", _("Directory cache duration (seconds)")),
@@ -276,15 +276,7 @@ class MountForm(wx.Dialog):
         ):
             text(key, caption, "", parent=advanced)
             default = numeric_defaults.get(key)
-            self.default_values[key] = (
-                str(default)
-                if default is not None
-                else ""
-                if key == "max_size_mib"
-                else _("Off")
-                if key in numeric_defaults
-                else _("rclone default")
-            )
+            self.default_values[key] = "" if default is None else str(default)
             self.fields[key].Bind(
                 wx.EVT_TEXT, lambda event, key=key: self.vfs_edited(event, key)
             )

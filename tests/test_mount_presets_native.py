@@ -26,7 +26,7 @@ DEFAULTS = VfsDefaults(
     {
         "max_size_mib": -1,
         "max_age_s": 3600,
-        "min_free_mib": None,
+        "min_free_mib": -1,
         "cache_poll_s": 60,
         "write_back_s": 5,
         "dir_cache_s": 300,
@@ -67,9 +67,7 @@ def assert_settings(form, settings):
         if key not in DEFAULTS.numeric:
             continue
         effective = DEFAULTS.numeric[key] if value is None else value
-        assert form.fields[key].GetValue() == (
-            "Off" if effective is None else str(effective)
-        ), key
+        assert form.fields[key].GetValue() == str(effective), key
 
 
 def choose(form, control, selection, event_type):
@@ -257,24 +255,24 @@ def test_clear_cache_setting_restores_default_and_preserves_other_edits(
         form.Show()
         app.Yield()
         age = form.fields["max_age_s"]
-        size = form.fields["max_size_mib"]
         age.SetFocus()
         age.SetValue("")
-        size.SetFocus()
-        assert age.GetValue() == ("3600" if defaults else "rclone default")
-        size.SetValue("")
-        age.SetFocus()
-        assert size.GetValue() == ("-1" if defaults else "")
-        if size_override:
-            size.SetFocus()
-            size.SetValue("")
-            size.SetValue(size_override)
+        for key in ("max_size_mib", "min_free_mib"):
+            field = form.fields[key]
+            field.SetFocus()
+            field.SetValue("")
+            age.SetFocus()
+            assert field.GetValue() == ("-1" if defaults else "")
+            if size_override:
+                field.SetFocus()
+                field.SetValue("")
+                field.SetValue(size_override)
+        assert age.GetValue() == ("3600" if defaults else "")
         wx.CallAfter(form.save, wx.CommandEvent())
         assert form.ShowModal() == wx.ID_OK
+        size = int(size_override) if size_override else None
         assert form.result.vfs == replace(
-            CUSTOM,
-            max_age_s=None,
-            max_size_mib=int(size_override) if size_override else None,
+            CUSTOM, max_age_s=None, max_size_mib=size, min_free_mib=size
         )
         assert "--vfs-cache-max-age" not in form.result.vfs.arguments()
     finally:

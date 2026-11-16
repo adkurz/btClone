@@ -41,10 +41,10 @@ class UploadRetry(StrEnum):
 
 @dataclass(frozen=True)
 class VfsDefaults:
-    """Rclone defaults in editor units. A cache size of -1 is unlimited."""
+    """Rclone defaults in editor units, with -1 for disabled cache quotas."""
 
     cache_mode: CacheMode
-    numeric: Mapping[str, int | None]
+    numeric: Mapping[str, int]
 
 
 @dataclass(frozen=True)
@@ -66,13 +66,11 @@ class VfsSettings:
             self.cache_mode is not None and type(self.cache_mode) is not CacheMode
         ) or type(self.read_only) is not bool:
             raise OperationError(Issue.MOUNT_INPUT)
-        if self.max_size_mib is not None and (
-            type(self.max_size_mib) is not int or self.max_size_mib < -1
-        ):
-            raise OperationError(Issue.MOUNT_INPUT)
+        for value in (self.max_size_mib, self.min_free_mib):
+            if value is not None and (type(value) is not int or value < -1):
+                raise OperationError(Issue.MOUNT_INPUT)
         for value in (
             self.max_age_s,
-            self.min_free_mib,
             self.cache_poll_s,
             self.write_back_s,
             self.dir_cache_s,
@@ -84,12 +82,9 @@ class VfsSettings:
                 raise OperationError(Issue.MOUNT_INPUT)
 
     def arguments(self) -> tuple[str, ...]:
-        max_size = None
-        if self.max_size_mib is not None:
-            max_size = "off" if self.max_size_mib == -1 else f"{self.max_size_mib}Mi"
         values = (
             ("--vfs-cache-mode", self.cache_mode, ""),
-            ("--vfs-cache-max-size", max_size, ""),
+            ("--vfs-cache-max-size", self.max_size_mib, "Mi"),
             ("--vfs-cache-max-age", self.max_age_s, "s"),
             ("--vfs-cache-min-free-space", self.min_free_mib, "Mi"),
             ("--vfs-cache-poll-interval", self.cache_poll_s, "s"),
@@ -103,7 +98,7 @@ class VfsSettings:
             part
             for flag, value, unit in values
             if value is not None
-            for part in (flag, f"{value}{unit}")
+            for part in (flag, "off" if value == -1 else f"{value}{unit}")
         ) + (("--read-only",) if self.read_only else ())
 
 

@@ -353,5 +353,5 @@ preset. The rclone preset and the inherited cache-mode choice include the
 reported cache mode, or show it as unknown if the query fails. Clearing a
 numeric field restores its inherited value. Saving an inherited value keeps
 its flag omitted. Saved overrides remain editable if the query fails.
-The maximum cache size uses `-1` for unlimited, which maps to rclone's `off`
-when explicitly set. General purpose supplies a 10 GiB size limit.
+Both cache quota fields use `-1` for a disabled quota, which maps to rclone's
+`off` when explicitly set. General purpose supplies a 10 GiB size limit.

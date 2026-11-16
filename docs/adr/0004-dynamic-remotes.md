@@ -68,6 +68,9 @@ Changing the state submits `true` or `false`. An unchanged state preserves the
 original spelling or concealed value. Field Details offers explicit removal of
 a saved override. Ordinary Boolean continuation questions use the same control
 and submit its current state.
+Size and duration fields with an `off` default, saved value or suggestion show
+`-1` for that value and pass `off` to rclone. In duration fields using this
+notation, a signed duration of minus one second is shown as `-1s`.
 Rclone's `Sensitive` flag requests redaction in exported diagnostics, whereas
 `IsPassword` identifies password input. Host/user/account identifiers marked only
 `Sensitive` populate ordinary native controls, using the selected executable's

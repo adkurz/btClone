@@ -30,14 +30,12 @@ def parse_defaults(raw: bytes) -> VfsDefaults:
             "buffer_mib": (main["BufferSize"], _MIB),
             "read_ahead_mib": (vfs["ReadAhead"], _MIB),
         }
-        numeric: dict[str, int | None] = {}
+        numeric: dict[str, int] = {}
         for key, (value, unit) in fields.items():
             if type(value) is not int:
                 raise ValueError("Invalid rclone VFS default")
-            if value == -1 and key == "max_size_mib":
-                numeric[key] = -1
-            elif value == -1 and key == "min_free_mib":
-                numeric[key] = None
+            if value == -1 and key in {"max_size_mib", "min_free_mib"}:
+                numeric[key] = value
             elif value >= 0 and value % unit == 0:
                 numeric[key] = value // unit
             else:

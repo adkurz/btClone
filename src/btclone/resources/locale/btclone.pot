@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-16 22:33+0100\n"
+"POT-Creation-Date: 2026-11-16 23:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:232 ui/config_location.py:90 ui/controller.py:813
-#: ui/mount_form.py:451 ui/mount_form.py:467 ui/transfer_form.py:388
+#: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:388
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr ""
@@ -935,8 +935,8 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:812 ui/mount_form.py:449
-#: ui/mount_form.py:465 ui/transfer_form.py:387
+#: ui/config_work.py:264 ui/controller.py:812 ui/mount_form.py:441
+#: ui/mount_form.py:457 ui/transfer_form.py:387
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -2502,7 +2502,7 @@ msgstr ""
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:178 ui/mount_form.py:284 ui/mounts_panel.py:293
+#: ui/mount_form.py:178 ui/mounts_panel.py:293
 msgid "Off"
 msgstr ""
 
@@ -2593,7 +2593,7 @@ msgid "Cache maximum age (seconds)"
 msgstr ""
 
 #: ui/mount_form.py:269
-msgid "Minimum free disk space (MiB)"
+msgid "Minimum free disk space (MiB, -1 means no reserve)"
 msgstr ""
 
 #: ui/mount_form.py:270
@@ -2620,59 +2620,53 @@ msgstr ""
 msgid "Read ahead (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:286 ui/transfer_text.py:80 ui/transfer_text.py:94
-#: ui/transfer_text.py:97 ui/transfer_text.py:123 ui/transfer_text.py:132
-#: ui/transfer_text.py:200
-msgid "rclone default"
-msgstr ""
-
-#: ui/mount_form.py:304
+#: ui/mount_form.py:296
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:359 ui/preferences_dialog.py:206
+#: ui/mount_form.py:351 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:377 ui/preferences_dialog.py:221
+#: ui/mount_form.py:369 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
-#: ui/mount_form.py:388
+#: ui/mount_form.py:380
 msgid "Enter a valid name for the new folder."
 msgstr ""
 
-#: ui/mount_form.py:447 ui/mount_form.py:463 ui/mount_form.py:481
-#: ui/mount_form.py:542
+#: ui/mount_form.py:439 ui/mount_form.py:455 ui/mount_form.py:473
+#: ui/mount_form.py:534
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:464
+#: ui/mount_form.py:456
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:479
+#: ui/mount_form.py:471
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:500
+#: ui/mount_form.py:492
 msgid "Enter a whole number for this setting."
 msgstr ""
 
-#: ui/mount_form.py:511
+#: ui/mount_form.py:503
 msgid "Review the numeric VFS settings and cache mode."
 msgstr ""
 
-#: ui/mount_form.py:518
+#: ui/mount_form.py:510
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 
-#: ui/mount_form.py:540
+#: ui/mount_form.py:532
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."
@@ -3074,78 +3068,83 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: ui/option_input.py:51
-#, python-format
-msgid "%(field)s (required)"
-msgstr ""
-
-#: ui/option_input.py:93
+#: ui/option_input.py:96
 msgid "Details..."
 msgstr ""
 
-#: ui/option_input.py:94
+#: ui/option_input.py:97
 #, python-format
 msgid "Details for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:100
+#: ui/option_input.py:103
 msgid "A saved value is kept unless you enter a replacement."
 msgstr ""
 
-#: ui/option_input.py:112
+#: ui/option_input.py:115
 msgid "No password is saved."
 msgstr ""
 
-#: ui/option_input.py:116
+#: ui/option_input.py:119
 msgid ""
 "The saved password could not be loaded. Leave the field unchanged to keep"
 " it."
 msgstr ""
 
-#: ui/option_input.py:126
+#: ui/option_input.py:129
 msgid "Choose file..."
 msgstr ""
 
-#: ui/option_input.py:131
+#: ui/option_input.py:134
 msgid "Choose an existing key or known hosts file"
 msgstr ""
 
-#: ui/option_input.py:164
+#: ui/option_input.py:152
+#, python-format
+msgid "%(field)s (-1 uses rclone's off value)"
+msgstr ""
+
+#: ui/option_input.py:154
+#, python-format
+msgid "%(field)s (required)"
+msgstr ""
+
+#: ui/option_input.py:176
 #, python-format
 msgid "Suggested values for %(field)s"
 msgstr ""
 
-#: ui/option_input.py:185
+#: ui/option_input.py:197
 msgid "Field help"
 msgstr ""
 
-#: ui/option_input.py:190
+#: ui/option_input.py:202
 msgid "Remove saved value and use the default"
 msgstr ""
 
-#: ui/option_input.py:222
+#: ui/option_input.py:234
 msgid "Original upstream help (English)"
 msgstr ""
 
-#: ui/option_input.py:225
+#: ui/option_input.py:237
 #, python-format
 msgid "Default: %(value)s"
 msgstr ""
 
-#: ui/option_input.py:226
+#: ui/option_input.py:239
 msgid "Secret; hidden"
 msgstr ""
 
-#: ui/option_input.py:250
+#: ui/option_input.py:279
 msgid "empty"
 msgstr ""
 
-#: ui/option_input.py:252
+#: ui/option_input.py:280
 #, python-format
 msgid "Use default (%(value)s)"
 msgstr ""
 
-#: ui/option_input.py:274
+#: ui/option_input.py:307
 msgid "Saved value will be removed."
 msgstr ""
 
@@ -4756,6 +4755,11 @@ msgstr ""
 
 #: ui/transfer_text.py:74
 msgid "Bisync"
+msgstr ""
+
+#: ui/transfer_text.py:80 ui/transfer_text.py:94 ui/transfer_text.py:97
+#: ui/transfer_text.py:123 ui/transfer_text.py:132 ui/transfer_text.py:200
+msgid "rclone default"
 msgstr ""
 
 #: ui/transfer_text.py:82 ui/transfer_text.py:99

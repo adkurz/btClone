@@ -438,6 +438,7 @@ def test_actual_vfs_modes_and_readonly_enforcement(
         CacheMode.FULL: (PRESETS["general"].max_size_mib, 10 * 1024**3),
         CacheMode.WRITES: (-1, -1),
     }.get(cache_mode, (32, 32 * 1024**2))
+    min_free_mib = -1 if cache_mode == CacheMode.WRITES else 0
     item = MountProfile(
         str(uuid4()),
         remote.config_id,
@@ -449,7 +450,7 @@ def test_actual_vfs_modes_and_readonly_enforcement(
             cache_mode=cache_mode,
             read_only=True,
             max_size_mib=max_size_mib,
-            min_free_mib=0,
+            min_free_mib=min_free_mib,
             buffer_mib=2,
             read_ahead_mib=1 if cache_mode == CacheMode.FULL else 0,
         ),
@@ -466,6 +467,7 @@ def test_actual_vfs_modes_and_readonly_enforcement(
         assert options["CacheMode"] == list(CacheMode).index(cache_mode)
         assert options["ReadOnly"] is True
         assert options["CacheMaxSize"] == expected_cache_bytes
+        assert options["CacheMinFreeSpace"] == min_free_mib
         deadline = time.monotonic() + 8
         while (
             not mounts.inspect(item.profile_id).writes.clear

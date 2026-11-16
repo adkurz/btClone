@@ -16,17 +16,28 @@ def test_invalid_defaults_response_is_rejected(invalid):
         parse_defaults(invalid)
 
 
-def test_cache_size_arguments_and_validation():
-    assert "--vfs-cache-max-size" not in VfsSettings().arguments()
-    assert VfsSettings(max_size_mib=-1).arguments() == ("--vfs-cache-max-size", "off")
+@pytest.mark.parametrize(
+    ("field", "flag"),
+    [
+        ("max_size_mib", "--vfs-cache-max-size"),
+        ("min_free_mib", "--vfs-cache-min-free-space"),
+    ],
+)
+def test_cache_quota_arguments_and_validation(field, flag):
+    assert flag not in VfsSettings().arguments()
+    assert VfsSettings(**{field: -1}).arguments() == (flag, "off")
+    assert VfsSettings(**{field: 0}).arguments() == (flag, "0Mi")
+    with pytest.raises(OperationError):
+        VfsSettings(**{field: -2})
+
+
+def test_general_preset_sets_the_cache_size_limit():
     assert PRESETS["general"].arguments() == (
         "--vfs-cache-mode",
         "full",
         "--vfs-cache-max-size",
         "10240Mi",
     )
-    with pytest.raises(OperationError):
-        VfsSettings(max_size_mib=-2)
 
 
 @pytest.mark.integration
@@ -39,5 +50,5 @@ def test_read_defaults_from_selected_rclone(external_rclone, monkeypatch):
     assert defaults.cache_mode == CacheMode.OFF
     assert defaults.numeric["max_size_mib"] == -1
     assert defaults.numeric["max_age_s"] == 3600
-    assert defaults.numeric["min_free_mib"] is None
+    assert defaults.numeric["min_free_mib"] == -1
     assert defaults.numeric["buffer_mib"] == 16
