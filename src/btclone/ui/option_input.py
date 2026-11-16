@@ -243,7 +243,13 @@ class OptionInput:
 
     def choice_label(self, value: str) -> str:
         if not value:
-            return self._("Use default")
+            default = self.option.default
+            label = (
+                self.metadata.example_label(self.option, default)
+                if default
+                else self._("empty")
+            )
+            return self._("Use default (%(value)s)") % {"value": label}
         return self.metadata.example_label(self.option, value)
 
     def set_value(self, value: str) -> None:

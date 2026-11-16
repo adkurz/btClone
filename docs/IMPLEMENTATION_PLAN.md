@@ -250,7 +250,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.
 - Support `off`, `minimal`, `writes`, and `full` VFS cache modes; cache directory, maximum size, maximum age, minimum disk-free reserve, cache polling, write-back delay, directory cache time, poll interval, buffer and advanced options.
 - Offer `rclone defaults`, `Conservative`, `General purpose`, `Read-only` and `Custom`. Omit unset options and forward explicit values.
-- Display the selected rclone's effective defaults alongside saved VFS overrides. Refresh the displayed values when a preset is selected. Clearing a numeric field restores its inherited default.
+- Display the selected rclone's effective defaults alongside saved VFS overrides. Include the inherited cache mode in both the rclone preset and the cache-mode choice. Refresh the displayed values when a preset is selected. Clearing a numeric field restores its inherited default.
 - Keep the profile name, remote, target, mount mode and VFS preset in the main form. Put detailed cache, login and recovery settings behind a native advanced-settings control. Choosing Custom opens that section. Collapsing it preserves the draft.
 - Maintain a unique per-mount cache hierarchy; never run two overlapping writable mounts with the same VFS cache path.
 - Start at user login, selectively auto-mount profiles, and recover from process failures/network interruptions with capped exponential backoff and no restart storm.

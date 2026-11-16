@@ -620,6 +620,8 @@ def test_native_variant_fields_follow_provider_choice(app, exclusive):
         field = form.inputs["provider", ""]
         choice = field.control if exclusive else field.suggestions
         assert isinstance(choice, wx.Choice)
+        assert choice.GetString(0).endswith(f"({field.option.default})")
+        assert field.choices[0] == ""
         choice.SetSelection(2)
         event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId())
         event.SetInt(2)

@@ -19,7 +19,10 @@ from btclone.domain.transfers import (
     TransferRun,
     TransferState,
 )
-from btclone.infrastructure.bisync_defaults import read_bisync_defaults
+from btclone.infrastructure.bisync_defaults import (
+    read_bisync_defaults,
+    read_resync_default,
+)
 from btclone.infrastructure.bisync_preview_files import cleanup_previews
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
@@ -104,6 +107,14 @@ class TransferService:
         if self.configurations.context(binding) != context:
             raise OperationError(Issue.CHANGED)
         return result
+
+    def resync_default(self, config_id: str) -> str | None:
+        """Read the selected rclone's one-shot resync preference on the worker."""
+        binding = self.configurations.verified_active()
+        if binding.config_id != config_id:
+            raise OperationError(Issue.REMOTE_STALE)
+        context = self.configurations.context(binding)
+        return read_resync_default(context, self.configurations.cancel)
 
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         return self.store.history(before)

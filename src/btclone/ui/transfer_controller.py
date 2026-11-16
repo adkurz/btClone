@@ -399,10 +399,22 @@ class TransferController:
         from btclone.ui.bisync_options import choose_resync
 
         profile = self.view.selected()
-        if profile and profile.kind == TransferKind.BISYNC:
-            mode = choose_resync(self.owner.frame, self._)
-            if mode:
+        if profile is None or profile.kind != TransferKind.BISYNC:
+            return
+
+        def show(default: str | None) -> None:
+            if self.view.selected() != profile or not self.view.run.IsEnabled():
+                return
+            mode = choose_resync(self.owner.frame, self._, default)
+            if mode and self.view.selected() == profile:
                 self.run(bisync_resync=mode)
+
+        self.owner.submit(
+            lambda: self.service.resync_default(profile.config_id),
+            show,
+            "transfer",
+            failed=self.failed,
+        )
 
     def run(self, event=None, *, bisync_resync: str = "") -> None:
         profile = self.view.selected()

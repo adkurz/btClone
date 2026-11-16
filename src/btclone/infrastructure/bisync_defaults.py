@@ -8,7 +8,7 @@ substituting btClone defaults. Help probes need no configuration or credentials.
 import re
 import threading
 
-from btclone.domain.bisync import BisyncOptions
+from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
 from btclone.domain.configuration import LaunchContext
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_runtime import verified_executable
@@ -53,16 +53,44 @@ def parse_bisync_defaults(raw: bytes) -> BisyncOptions:
         raise OperationError(Issue.TRANSFER_DEFAULTS) from exc
 
 
-def read_bisync_defaults(
-    context: LaunchContext, cancel: threading.Event
-) -> BisyncOptions:
-    """Bound a read-only worker probe to the held selected executable identity."""
+def _read_help(context: LaunchContext, cancel: threading.Event) -> bytes:
     with verified_executable(context, cancel) as executable:
-        raw = run_probe(
+        return run_probe(
             executable,
             ("bisync", "--help"),
             cancel,
             output_limit=LIMIT,
             failure=Issue.TRANSFER_DEFAULTS,
         )
-    return parse_bisync_defaults(raw)
+
+
+def read_bisync_defaults(
+    context: LaunchContext, cancel: threading.Event
+) -> BisyncOptions:
+    """Bound a read-only worker probe to the held selected executable identity."""
+    return parse_bisync_defaults(_read_help(context, cancel))
+
+
+def read_resync_default(context: LaunchContext, cancel: threading.Event) -> str | None:
+    """Read the mode implied by --resync from that flag's help."""
+    try:
+        help_text = _read_help(context, cancel).decode("utf-8", errors="strict")
+    except OperationError as exc:
+        if exc.issue == Issue.CANCELLED:
+            raise
+        return None
+    except UnicodeError:
+        return None
+    flags = re.findall(
+        r"^[ \t]+(?:-\w,[ \t]+)?--resync[ \t]+([^\r\n]+)",
+        help_text,
+        re.MULTILINE,
+    )
+    if len(flags) != 1:
+        return None
+    modes: list[str] = re.findall(
+        r"\bEquivalent to --resync-mode ([a-z][a-z0-9]*)\.", flags[0]
+    )
+    if len(modes) == 1 and modes[0] in RESYNC_MODES[1:]:
+        return modes[0]
+    return None

@@ -229,7 +229,9 @@ def test_custom_profile_save_and_invalid_edit_cancel(
             app.Yield()
 
 
-@pytest.mark.parametrize("defaults", [DEFAULTS, None])
+@pytest.mark.parametrize(
+    "defaults", [replace(DEFAULTS, cache_mode=CacheMode.WRITES), None]
+)
 def test_clear_cache_setting_restores_default_and_preserves_other_edits(app, defaults):
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
     profile = MountProfile(
@@ -240,6 +242,13 @@ def test_clear_cache_setting_restores_default_and_preserves_other_edits(app, def
     )
     try:
         choose(form, form.preset, len(PRESETS), wx.wxEVT_CHOICE)
+        cache_label = (
+            form.cache_mode.GetString(list(CacheMode).index(defaults.cache_mode))
+            if defaults
+            else Translation(Language.ENGLISH).gettext("Unknown")
+        )
+        assert cache_label in form.preset.GetString(len(PRESETS) + 1)
+        assert cache_label in form.cache_mode.GetString(len(CacheMode))
         form.Show()
         app.Yield()
         age = form.fields["max_age_s"]

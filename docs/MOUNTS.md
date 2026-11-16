@@ -78,12 +78,14 @@ remote requires removal of its referencing profiles. Both unencrypted and encryp
 configurations work in place. Only encrypted configurations use the unlock helper.
 
 VFS presets replace all visible VFS settings, including cache mode, read-only,
-limits, intervals, buffer and read ahead. **General purpose**, selected for new
-profiles, uses **full** to cache reads as well as writes. Conservative retains
-**writes** and Read-only retains **off**. Existing profiles keep their saved
-cache mode; an older General purpose profile using writes displays **Custom**
-until its settings match a current preset. Save records these actual values;
-reopening recognizes a preset only when every saved VFS value matches it.
+limits, intervals, buffer and read ahead. New profiles use **rclone defaults**.
+The preset and the inherited cache-mode choice show the cache mode reported
+by the selected rclone. Advanced settings show the individual tuning values.
+**General purpose** uses **full** to cache reads as well as writes.
+Conservative retains **writes** and Read-only retains **off**. Existing profiles
+keep their saved cache mode. An older General purpose profile using writes
+displays **Custom** until its settings match a current preset. On reopening,
+the editor recognizes a preset when every saved VFS value matches it.
 Other combinations display **Custom** and retain their individual values.
 This also works for previously saved profiles without a database migration.
 Manual VFS edits mark the form **Custom**; choosing **Custom** itself preserves

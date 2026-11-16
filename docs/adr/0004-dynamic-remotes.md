@@ -58,8 +58,9 @@ the established rclone files.
 Fields with nonexclusive examples use a labelled native `wx.Choice` followed by
 a labelled text field in layout and keyboard order. This allows direct entry for
 endpoints such as the Seafile server URL. Choosing a localized suggestion fills
-the text field with its original rclone value. Use default clears the text and
-retains the existing default/removal semantics. The text field preserves custom existing
+the text field with its original rclone value. Use default shows the value from
+live option metadata, including an empty default, and clears the text when
+selected. The text field preserves custom existing
 values and defaults. Exclusive choices use `wx.Choice` alone. Boolean fields
 use native `wx.CheckBox` controls with their field labels. The checked state
 reflects the saved Boolean when it can be parsed and the rclone default otherwise.

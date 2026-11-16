@@ -9,7 +9,9 @@ as other transfers apply. WinFsp is not required.
 For the first run, choose **Transfer > Initialize / resync Bisync** (also in the
 profile context menu, including Shift+F10/Menu). Choose the version preference and confirm to start rclone. Resync merges the
 trees and rebuilds the baseline. It can restore deleted files. The default
-preference delegates to rclone, which currently prefers Path1.
+choice shows the preference reported by the selected rclone for `--resync`.
+If it cannot be read, the dialog shows it as unknown. Choosing the default
+delegates the preference to rclone.
 
 Use **Run now** for subsequent runs, or **Review and start** to preview the
 operation. Enabled automatic schedules run ordinary Bisync with the saved

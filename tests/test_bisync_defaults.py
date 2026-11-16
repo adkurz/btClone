@@ -12,6 +12,7 @@ from btclone.infrastructure.bisync_defaults import (
     LIMIT,
     parse_bisync_defaults,
     read_bisync_defaults,
+    read_resync_default,
 )
 
 
@@ -90,3 +91,42 @@ def test_probe_is_held_bounded_and_needs_no_config_or_secret(monkeypatch):
     monkeypatch.setattr("btclone.infrastructure.bisync_defaults.run_probe", probe)
     assert read_bisync_defaults(context, cancel) == parse_bisync_defaults(help_text())
     assert not held
+
+
+@pytest.mark.parametrize(
+    ("resync_help", "expected"),
+    [
+        (b"  -1, --resync  Equivalent to --resync-mode path1.\r\n", "path1"),
+        (b"      --resync  Equivalent to --resync-mode newer.\n", "newer"),
+        (b"      --resync  Rebuild the baseline.\n", None),
+        (b"      --resync  Equivalent to --resync-mode none.\n", None),
+        (b"      --resync  Equivalent to --resync-mode unknown.\n", None),
+        (b"      --resync  Equivalent to --resync-mode path1.\n" * 2, None),
+        (b"\xff", None),
+    ],
+)
+def test_resync_default_uses_only_supported_help_for_resync_flag(
+    monkeypatch, resync_help, expected
+):
+    import threading
+
+    raw = b'      --resync-mode string  Choice (default "none")\n' + resync_help
+    monkeypatch.setattr(
+        "btclone.infrastructure.bisync_defaults._read_help", lambda *_: raw
+    )
+    assert read_resync_default(SimpleNamespace(), threading.Event()) == expected
+
+
+@pytest.mark.parametrize("issue", [Issue.CANCELLED, Issue.CHECK_FAILED])
+def test_resync_default_probe_failure_and_cancellation(monkeypatch, issue):
+    import threading
+
+    def fail(*_):
+        raise OperationError(issue)
+
+    monkeypatch.setattr("btclone.infrastructure.bisync_defaults._read_help", fail)
+    if issue == Issue.CANCELLED:
+        with pytest.raises(OperationError, match=issue):
+            read_resync_default(SimpleNamespace(), threading.Event())
+    else:
+        assert read_resync_default(SimpleNamespace(), threading.Event()) is None

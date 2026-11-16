@@ -174,6 +174,15 @@ class MountForm(wx.Dialog):
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
         self.mode.SetSelection(list(MountMode).index(profile.mode) if profile else 0)
         layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
+        cache_labels = {
+            CacheMode.OFF: _("Off"),
+            CacheMode.MINIMAL: _("Minimal"),
+            CacheMode.WRITES: _("Writes only"),
+            CacheMode.FULL: _("Full"),
+        }
+        default_cache_label = (
+            cache_labels[vfs_defaults.cache_mode] if vfs_defaults else _("Unknown")
+        )
         layout.Add(wx.StaticText(body, label=_("VFS pre&set")), 0, wx.ALL, 10)
         self.preset = wx.Choice(
             body,
@@ -182,7 +191,8 @@ class MountForm(wx.Dialog):
                 _("General purpose"),
                 _("Read-only"),
                 _("Custom"),
-                _("rclone defaults"),
+                _("rclone defaults (VFS cache mode: %(mode)s)")
+                % {"mode": default_cache_label},
             ],
         )
         layout.Add(self.preset, 0, wx.EXPAND | wx.ALL, 10)
@@ -225,21 +235,12 @@ class MountForm(wx.Dialog):
         advanced.SetSizer(settings)
         layout.Add(advanced, 0, wx.EXPAND)
         settings.Add(wx.StaticText(advanced, label=_("VFS cac&he mode")), 0, wx.ALL, 10)
-        cache_labels = {
-            CacheMode.OFF: _("Off"),
-            CacheMode.MINIMAL: _("Minimal"),
-            CacheMode.WRITES: _("Writes only"),
-            CacheMode.FULL: _("Full"),
-        }
-        default_mode = (
-            _("rclone default (%(mode)s)")
-            % {"mode": cache_labels[vfs_defaults.cache_mode]}
-            if vfs_defaults
-            else _("rclone default")
-        )
         self.cache_mode = wx.Choice(
             advanced,
-            choices=[*[cache_labels[m] for m in CacheMode], default_mode],
+            choices=[
+                *cache_labels.values(),
+                _("rclone default (%(value)s)") % {"value": default_cache_label},
+            ],
         )
         settings.Add(self.cache_mode, 0, wx.EXPAND | wx.ALL, 10)
         self.read_only = wx.CheckBox(advanced, label=_("Read-onl&y filesystem"))
