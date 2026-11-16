@@ -200,13 +200,19 @@ def test_held_handle_blocks_native_writes_and_readonly_reload(configs):
         handle.Close()
     import win32api
 
+    original = path.read_bytes()
+    identity = service.repository.active().observation.identity
+    assert service.repository.active().observation.writable
     win32api.SetFileAttributes(str(path), win32con.FILE_ATTRIBUTE_READONLY)
     try:
+        # The file can become read-only after the UI offers Rewrite.
+        with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+            transactions.save()
         view = service.reload()
         assert view.state == ConfigState.READY
         assert not view.binding.observation.writable
-        with pytest.raises(OperationError):
-            transactions.save()
+        assert view.binding.observation.identity == identity
+        assert path.read_bytes() == original
     finally:
         win32api.SetFileAttributes(str(path), win32con.FILE_ATTRIBUTE_NORMAL)
 

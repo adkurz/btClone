@@ -118,8 +118,10 @@ class ConfigTransactions:
 
     @serialized
     def save(self) -> ConfigView:
-        """Run rclone's explicit save on the selected file."""
+        """Rewrite the selected file when the current observation permits writing."""
         binding = self.service.verified_active()
+        if not binding.observation.writable:
+            raise OperationError(Issue.CONFIG_ACCESS)
         command(self.service.context(binding), ("config", "touch"), self.cancel)
         return self.service.reload()
 

@@ -6,8 +6,9 @@ Startup, Reload and each new operation use the selected live file through
 rclone with the protection mode observed on disk. If the file at the approved
 source was decrypted externally, btClone uses it in plaintext mode without
 separate confirmation. An encrypted file requires a usable unlock credential.
-The observed revision is metadata. The explicit Rewrite operation calls
-`rclone config touch` on that file. On Windows, rclone creates a replacement
+The observed revision is metadata. The explicit Rewrite operation checks
+current write access before calling `rclone config touch` on that file.
+On Windows, rclone creates a replacement
 file in the configuration's directory. During remote edits, token refreshes,
 Rewrite and protection changes, the replacement can inherit directory
 permissions and grant broader access to an external configuration.
