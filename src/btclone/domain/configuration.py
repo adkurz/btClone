@@ -29,7 +29,6 @@ class ConfigState(StrEnum):
     CHANGED = "changed"
     INVALID = "invalid"
     UNAVAILABLE = "unavailable"
-    RECOVERY = "recovery"
 
 
 @dataclass(frozen=True)
@@ -168,19 +167,6 @@ class ConfigBackup:
             or datetime.fromisoformat(self.created_at).tzinfo is None
         ):
             raise ValueError("Invalid configuration backup metadata")
-
-
-@dataclass(frozen=True)
-class PendingConfig:
-    operation_id: str
-    before: ConfigBinding | None
-    after: ConfigBinding
-    candidate: str  # Empty for an in-place rclone password change.
-    candidate_hash: str
-    phase: str
-    action: str = "replace"
-    expected_hash: str = ""
-    remote_updates: tuple[tuple[str, str, str], ...] | None = None
 
 
 @dataclass(frozen=True)

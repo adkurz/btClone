@@ -1,6 +1,5 @@
 """Cross-identity restore and recovery failures preserve bytes and password owners."""
 
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -8,9 +7,7 @@ import pytest
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import ConfigProtectionMode as Mode
 from btclone.domain.configuration import ConfigSourceMode as Source
-from btclone.domain.configuration import ConfigState
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import write_private
 
 
 @pytest.mark.integration
@@ -65,53 +62,6 @@ def test_backup_readback_and_existing_creation_refuse_without_live_changes(
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize(
-    "fault", ["missing_new", "original", "observe_error", "export"]
-)
-def test_reconciliation_never_repeats_writes(configs, monkeypatch, fault):
-    service, root = configs
-    transactions = ConfigTransactions(service)
-    binding = transactions.create(None, Source.MANAGED_PRIVATE, Mode.PLAINTEXT).binding
-    destination = (
-        root / "export.conf"
-        if fault in {"missing_new", "export"}
-        else Path(binding.path)
-    )
-    action = "export" if fault in {"missing_new", "export"} else "replace"
-    pending, definitions = transactions.commit.prepare(
-        binding,
-        destination,
-        Mode.ENCRYPTED if fault == "original" else Mode.PLAINTEXT,
-        "Disposable-original-reconciliation!" if fault == "original" else None,
-        action,
-    )
-    service.repository.update(replace(pending, phase="commit_intent"))
-    if fault == "export":
-        write_private(destination, Path(pending.candidate).read_bytes())
-    elif fault == "observe_error":
-        from btclone.application import config_transactions
-
-        def denied(path):
-            raise OperationError(Issue.CONFIG_ACCESS)
-
-        monkeypatch.setattr(config_transactions, "observe", denied)
-        with pytest.raises(OperationError) as failure:
-            transactions.reconcile()
-        assert failure.value.issue == Issue.CONFIG_ACCESS
-        assert service.repository.pending().phase == "commit_intent"
-        return
-    monkeypatch.setattr(
-        transactions.commit,
-        "commit",
-        lambda *args: pytest.fail("Reconciliation must not repeat a write"),
-    )
-    view = transactions.reconcile()
-    assert view.state == ConfigState.READY
-    assert service.repository.pending() is None
-    assert service.repository.active() == binding
-
-
-@pytest.mark.integration
 def test_recovery_requires_matching_active_identity_and_retains_denied_read(
     configs, monkeypatch
 ):
@@ -134,4 +84,3 @@ def test_recovery_requires_matching_active_identity_and_retains_denied_read(
         transactions.recover_backup(backup)
     assert failure.value.issue == Issue.CONFIG_ACCESS
     assert service.repository.active() == first
-    assert service.repository.pending() is None

@@ -319,7 +319,7 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
         assert mounts.start(profile.profile_id).ready
         process = mounts.processes[profile.profile_id]
         remotes.begin("disk", "local", {"nounc": "true"}, disk)
-        assert remotes.setup is None and not config.repository.pending()
+        assert remotes.setup is None
 
         remotes.basic("duplicate", disk, "disk-copy")
         unused = selected(remotes, "unused")
@@ -358,7 +358,6 @@ def test_independent_remote_changes_and_config_copies_with_live_mount(
             tx.retire_reference(reference)
         assert config.verified_active() == binding
         assert Path(binding.path).read_bytes() == original
-        assert not config.repository.pending()
         assert mounts.processes[profile.profile_id] is process and process.alive()
         assert (
             Path(process.target + "\\") / "payload.txt"
@@ -402,7 +401,6 @@ def test_remote_removal_leaves_running_mount_after_external_edit(
         assert not remotes.dependents(original)
         assert not mounts.remote_referenced(original.config_id, original.remote_id)
         remotes.basic("delete", original)
-        assert not config.repository.pending()
         assert process.alive()
         assert (Path(process.target + "\\") / "payload.txt").read_bytes() == (
             b"mount launch evidence"

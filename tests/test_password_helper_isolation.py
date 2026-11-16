@@ -133,7 +133,7 @@ def test_real_rclone_helper_ignores_shadow_package_and_preserves_modes(
     assert service.definitions(binding) == definitions
     # Exercise rclone's real Go command parser through both RC and CLI launches.
     command(service.context(binding), ("listremotes",), service.cancel)
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
     assert service.repository.active() == binding
     assert service.repository.references() == references
     assert path.read_bytes() == original
@@ -148,6 +148,6 @@ def test_real_rclone_helper_ignores_shadow_package_and_preserves_modes(
         assert rotated.credential != binding.credential
         assert rotated.observation.protection == mode
         assert service.definitions(rotated) == definitions
-        assert service.reload(startup=True).state == ConfigState.READY
+        assert service.reload().state == ConfigState.READY
         assert not marker.exists()
     assert not list(root.rglob("*.auth"))

@@ -79,7 +79,7 @@ class ConfigurationController:
         self.enable()
         if self.rclone_ready():
             self.owner.submit(
-                lambda: self.service.reload(startup=True),
+                lambda: self.service.reload(),
                 self._dependency_reloaded,
                 "configuration",
                 failed=lambda issue: self._initial_load_failed(),

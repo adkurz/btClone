@@ -1,4 +1,4 @@
-"""Mode-preserving recovery transactions; no cached full-file rollback."""
+"""Configuration copies, backups and explicit recovery from the current file."""
 
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -8,7 +8,6 @@ from uuid import uuid4
 from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.config_commit import ConfigCommit
 from btclone.application.config_protection import (
-    reconcile_password,
     remove_password,
     set_password,
 )
@@ -34,7 +33,6 @@ from btclone.infrastructure.config_files import (
     write_private,
 )
 from btclone.infrastructure.config_lock import config_lease
-from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.config_work import (
     dispose_empty_rclone_backups,
@@ -50,8 +48,7 @@ class ConfigTransactions:
 
     Workload checks belong to the calling workflow; controllers are call-scoped.
     Independent clients must still pause writers; manager locks cannot own them.
-    Intent remains durable on uncertain/partial writes; recovery never retries a
-    mutation or restores stale bytes automatically.
+    Explicit recovery preserves the current bytes before restoring a backup.
     """
 
     def __init__(self, service: ConfigBindingService) -> None:
@@ -72,7 +69,7 @@ class ConfigTransactions:
         self, binding: ConfigBinding, *, preserve: Path | None = None
     ) -> ConfigBackup:
         """Back up the verified revision while the caller holds its config lease."""
-        self.service.require_idle()
+        self.service.check_cancelled()
         root = self.repository.directory / "config-backups"
         prepare_private_directory(root)
         directory = root / binding.config_id
@@ -133,7 +130,7 @@ class ConfigTransactions:
         mode: ConfigProtectionMode,
         password: str | None = None,
     ) -> ConfigView:
-        self.service.require_idle()
+        self.service.check_cancelled()
         prepare_private_directory(self.service.private_directory)
         destination = self.service.private_directory / f"{uuid4()}.conf"
         # An encrypted copy keeps its password by default, but belongs to a new
@@ -144,10 +141,11 @@ class ConfigTransactions:
             and source.credential
         ):
             password = self.service.secrets.retrieve(source.credential)
-        pending, definitions = self.commit.prepare(
-            source, destination, mode, password, "import"
-        )
-        return self.commit.commit(pending, definitions)
+        with self.commit.prepare(source, destination, mode, password, "import") as (
+            prepared,
+            definitions,
+        ):
+            return self.commit.commit(prepared, definitions)
 
     @quiescent
     def create(
@@ -158,7 +156,7 @@ class ConfigTransactions:
         password: str | None = None,
         cwd: Path | None = None,
     ) -> ConfigView:
-        self.service.require_idle()
+        self.service.check_cancelled()
         if destination is None:
             prepare_private_directory(self.service.private_directory)
             destination = self.service.private_directory / f"{uuid4()}.conf"
@@ -182,19 +180,18 @@ class ConfigTransactions:
         cleanup_failed = False
         try:
             command(self.service.context(binding), ("config", "touch"), self.cancel)
-            pending, definitions = self.commit.prepare(
+            with self.commit.prepare(
                 binding, destination, mode, password, "create"
-            )
-            pending = replace(
-                pending,
-                after=replace(
-                    pending.after,
-                    source=source,
-                    location_context=binding.location_context,
-                ),
-            )
-            self.repository.update(pending)
-            view = self.commit.commit(pending, definitions)
+            ) as (prepared, definitions):
+                prepared = replace(
+                    prepared,
+                    after=replace(
+                        prepared.after,
+                        source=source,
+                        location_context=binding.location_context,
+                    ),
+                )
+                view = self.commit.commit(prepared, definitions)
         finally:
             if view is None:
                 try:
@@ -213,10 +210,11 @@ class ConfigTransactions:
         self, destination: Path, mode: ConfigProtectionMode, password: str | None = None
     ) -> ConfigView:
         binding = self.service.verified_active()
-        pending, definitions = self.commit.prepare(
-            binding, destination, mode, password, "export"
-        )
-        return self.commit.commit(pending, definitions)
+        with self.commit.prepare(binding, destination, mode, password, "export") as (
+            prepared,
+            definitions,
+        ):
+            return self.commit.commit(prepared, definitions)
 
     @quiescent
     def restore(
@@ -240,24 +238,23 @@ class ConfigTransactions:
             source = replace(source, config_id=binding.config_id, credential=reference)
         else:
             source = replace(source, config_id=binding.config_id)
-        pending, definitions = self.commit.prepare(
+        with self.commit.prepare(
             source,
             Path(binding.path),
             mode or source.observation.protection,
             password,
             "restore",
-        )
-        pending = replace(
-            pending,
-            after=replace(
-                pending.after,
-                source=binding.source,
-                cwd=binding.cwd,
-                location_context=binding.location_context,
-            ),
-        )
-        self.repository.update(pending)
-        return self.commit.commit(pending, definitions)
+        ) as (prepared, definitions):
+            prepared = replace(
+                prepared,
+                after=replace(
+                    prepared.after,
+                    source=binding.source,
+                    cwd=binding.cwd,
+                    location_context=binding.location_context,
+                ),
+            )
+            return self.commit.commit(prepared, definitions)
 
     def backup_source(self, backup: ConfigBackup) -> ConfigBinding:
         if backup not in self.repository.backups():
@@ -277,14 +274,14 @@ class ConfigTransactions:
 
     @serialized
     def delete_backup(self, backup: ConfigBackup) -> None:
-        self.service.require_idle()
+        self.service.check_cancelled()
         self.repository.delete_backup(backup)
 
     @serialized
     def retire_reference(self, reference: CredentialReference) -> None:
         """Exclude source adoption while checking and deleting an unused generation."""
         with config_lease(reference.config_id):
-            self.service.require_idle()
+            self.service.check_cancelled()
             if (
                 reference.namespace != self.service.namespace
                 or reference not in self.repository.references()
@@ -308,63 +305,6 @@ class ConfigTransactions:
                 raise OperationError(Issue.CONFIG_LOCKED)
             return self.repository.rebind_backup(backup, validated.credential)
 
-    @serialized
-    def reconcile(self) -> ConfigView:
-        """Explicit retry: adopt only exact validated bytes, never overwrite a file."""
-        pending = self.repository.pending()
-        if pending is None:
-            return self.service.reload()
-        if pending.action == "set_password":
-            return reconcile_password(self.service, pending)
-        if pending.phase in {"prepared", "validated"}:
-            # It is proven that this attempt did not enter live-write intent.
-            self.repository.abandon()
-            return self.service.reload()
-        # Remote transactions already checked mount dependencies before entering
-        # intent. Finish their metadata without changing the approved source.
-        scoped_remote_write = (
-            pending.action == "replace"
-            and pending.remote_updates is not None
-            and pending.before is not None
-            and replace(pending.after, observation=pending.before.observation)
-            == pending.before
-        )
-        if pending.action != "export" and not scoped_remote_write:
-            self.service.require_quiescent()
-        path = Path(pending.after.path)
-        try:
-            current = observe(path)
-        except OperationError as exc:
-            if exc.issue == Issue.CONFIG_MISSING and pending.action in {
-                "create",
-                "import",
-                "export",
-                "restore_missing",
-            }:
-                self.repository.abandon()
-                return self.service.reload()
-            raise
-        if current.sha256 == pending.candidate_hash:
-            binding = replace(pending.after, observation=current)
-            definitions = self.service.definitions(binding)
-            if observe(path) != current:
-                raise OperationError(Issue.CONFIG_CONFLICT)
-            if pending.action == "export":
-                self.repository.abandon()
-                return self.service.reload()
-            self.repository.save(binding, pending.before, clear_pending=True)
-            return self.service.with_remote_rows(
-                ConfigView(binding, ConfigState.READY, metadata(definitions))
-            )
-        if (
-            pending.before
-            and path == Path(pending.before.path)
-            and current.sha256 == pending.before.observation.sha256
-        ):
-            self.repository.abandon()
-            return self.service.reload()
-        raise OperationError(Issue.CONFIG_RECOVERY)
-
     @quiescent
     def recover_backup(
         self,
@@ -374,9 +314,8 @@ class ConfigTransactions:
     ) -> ConfigView:
         """Explicit replacement of unresolved bytes after a fresh exact comparison.
 
-        Preserve the damaged/newer bytes as a restricted recovery artifact before
-        retiring the prior journal. The user's shared-file confirmation authorizes
-        this restore, rather than granting authority to an old observation.
+        Preserve the current bytes as a restricted recovery artifact. Commit
+        only if the destination still matches the state observed for recovery.
         """
         active = self.repository.active()
         if active is None or backup.binding.config_id != active.config_id:
@@ -394,24 +333,21 @@ class ConfigTransactions:
         prepare_private_directory(recovery)
         if not missing:
             write_private(recovery / f"preserved-{uuid4()}.incomplete", data)
-        if self.repository.pending():
-            self.repository.abandon()
-        pending, definitions = self.commit.prepare(
+        with self.commit.prepare(
             source,
             Path(active.path),
             mode or source.observation.protection,
             password,
             "restore_missing" if missing else "restore",
-        )
-        pending = replace(
-            pending,
-            expected_hash=digest(data),
-            after=replace(
-                pending.after,
-                source=active.source,
-                cwd=active.cwd,
-                location_context=active.location_context,
-            ),
-        )
-        self.repository.update(pending)
-        return self.commit.commit(pending, definitions)
+        ) as (prepared, definitions):
+            prepared = replace(
+                prepared,
+                expected_hash=digest(data),
+                after=replace(
+                    prepared.after,
+                    source=active.source,
+                    cwd=active.cwd,
+                    location_context=active.location_context,
+                ),
+            )
+            return self.commit.commit(prepared, definitions)

@@ -3,7 +3,6 @@
 import json
 import subprocess
 import threading
-from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
@@ -136,51 +135,13 @@ def test_large_work_inventory_allows_draft_test_and_save(configs, mode):
     assert candidate.exists() and candidate.parent.parent == drafts
     remotes.abort()
     assert path.read_bytes() == before
-    assert service.repository.pending() is None and remotes.setup is None
+    assert remotes.setup is None
     view = ConfigTransactions(service).save()
     assert (
         view.state == ConfigState.READY and view.binding.observation.protection == mode
     )
     assert [remote.name for remote in remotes.list()] == ["localfixture"]
-    assert service.repository.pending() is None
     assert {directory: set(directory.iterdir()) for directory in retained} == retained
-
-
-@pytest.mark.integration
-@pytest.mark.parametrize("fault", ["mode", "permissions", "abort_changed"])
-def test_invalid_candidate_and_changed_journal_preserve_original(configs, fault):
-    service, remotes, _, remote = ready(configs)
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
-    result = remotes.begin("waiting", "local", {}, ask_all=True)
-    assert result.question
-    setup = remotes.setup
-    candidate = remotes.candidate(setup)
-    if fault == "abort_changed":
-        binding = service.repository.active()
-        pending, _ = remotes.transactions.commit.prepare(
-            binding, original, binding.observation.protection, None, "replace"
-        )
-        remotes.abort()
-        assert not Path(candidate.path).exists()
-        assert service.repository.pending() == pending
-        assert Path(pending.candidate).is_file()
-    else:
-        candidate = replace(
-            candidate,
-            observation=replace(
-                candidate.observation,
-                protection=ConfigProtectionMode.ENCRYPTED
-                if fault == "mode"
-                else ConfigProtectionMode.PLAINTEXT,
-                private=fault != "permissions",
-            ),
-        )
-        with pytest.raises(OperationError) as error:
-            remotes.publish(setup.pending, candidate, {}, (), affected=())
-        assert error.value.issue == Issue.CONFIG_INVALID
-        remotes.abort()
-    assert original.read_bytes() == before
 
 
 @pytest.mark.integration
@@ -212,7 +173,7 @@ def test_false_mutation_success_never_commits(configs, monkeypatch, fault):
             remote,
             ("nounc",) if fault == "remove_ignored" else (),
         )
-    assert original.read_bytes() == before and not service.repository.pending()
+    assert original.read_bytes() == before
 
 
 @pytest.mark.parametrize(
@@ -331,7 +292,6 @@ def test_create_catalog_cannot_cross_source_or_revision(configs, monkeypatch):
         with pytest.raises(OperationError) as error:
             remotes.begin("not-created", "local", {}, expected_scope=stale)
         assert error.value.issue == Issue.REMOTE_STALE
-        assert not service.repository.pending()
     result = remotes.begin("scoped", "local", {}, expected_scope=scope)
     assert "scoped" in {r.name for r in result.remotes}
     original = remotes.registry

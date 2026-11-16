@@ -67,7 +67,6 @@ def test_real_crud_modes_sources(configs, monkeypatch, mode, source):
     assert service.definitions(service.verified_active()).get(
         "untouched"
     ) == before.get("untouched")
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
@@ -106,4 +105,3 @@ def test_preserve_secrets_and_delete_only_the_selected_definition(configs):
     assert (
         service.definitions(service.verified_active())["wrapper"]["remote"] == "server:"
     )
-    assert not service.repository.pending()

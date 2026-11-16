@@ -92,7 +92,6 @@ def test_refresh_updates_only_metadata_and_clears_no_authority(refreshable):
         "cwd",
         "environment",
         "default",
-        "pending",
         "invalid",
         "rc",
         "storage",
@@ -138,15 +137,13 @@ def test_refresh_refuses_unsafe_or_unverified_state_and_publishes_failure(
         expected = replace(expected, source=ConfigSourceMode.RCLONE_DEFAULT)
         config.repository.active.return_value = expected
         config.discover.return_value = Path(expected.cwd) / "other.conf"
-    elif failure in {"pending", "invalid", "rc", "storage"}:
+    elif failure in {"invalid", "rc", "storage"}:
         issue = {
-            "pending": Issue.CONFIG_RECOVERY,
             "invalid": Issue.CONFIG_INVALID,
             "rc": Issue.RC,
             "storage": Issue.STATE_STORAGE,
         }[failure]
-        target = config.require_idle if failure == "pending" else config.definitions
-        target.side_effect = OperationError(issue)
+        config.definitions.side_effect = OperationError(issue)
     elif failure == "racing":
         observer.side_effect = [observed, replace(observed, sha256="2" * 64)]
     elif failure == "stale":

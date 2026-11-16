@@ -224,7 +224,6 @@ class RemoteService:
                     ConfigState.MISSING: Issue.CONFIG_MISSING,
                     ConfigState.LOCKED: Issue.CONFIG_LOCKED,
                     ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
-                    ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
                 }.get(view.state, Issue.CONFIG_INVALID)
             )
         return RemoteResult(view.remote_rows or (), config_view=view)

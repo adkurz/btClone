@@ -44,7 +44,7 @@ def revalidate_executable(service: MountService) -> None:
     ):
         configurations.executable = selected
         configurations.protection_available = False
-        view = configurations.reload(startup=True)
+        view = configurations.reload()
         service.publish_configuration(view)
         if view.state != ConfigState.READY:
             raise OperationError(Issue.CONFIG_CONFLICT)

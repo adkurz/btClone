@@ -96,7 +96,6 @@ def test_permanent_trust_and_rotation_preserve_source_and_secrets(
             == offer2.public_key
         )
         assert selected(remotes, "ssh").remote_id == identity
-        assert not service.repository.pending()
         assert remotes.setup is None
 
 
@@ -138,7 +137,6 @@ def test_trust_refuses_expired_offer_changed_host_or_missing_credential(
         with pytest.raises(OperationError):
             trust_host_key(remotes, offer)
         assert path.read_bytes() == before
-        assert not service.repository.pending()
         assert remotes.setup is None
 
 
@@ -159,7 +157,7 @@ def test_failed_live_host_key_save_preserves_existing_trust(configs, monkeypatch
         ):
             trust_host_key(remotes, offer)
         assert (config.read_bytes(), known.read_bytes()) == before
-        assert remotes.setup is None and service.repository.pending() is None
+        assert remotes.setup is None
 
 
 @pytest.mark.parametrize(

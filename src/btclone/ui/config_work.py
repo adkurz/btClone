@@ -291,7 +291,7 @@ class ConfigurationWorkActions:
                 "Missing or outdated receipt; removable after explicit confirmation"
             ),
             WorkState.ACTIVE: _("Active or locked; preserved"),
-            WorkState.RECOVERY: _("Referenced by configuration or recovery; preserved"),
+            WorkState.RECOVERY: _("Referenced by a configuration or backup"),
             WorkState.UNKNOWN: _("Unrecognized or unsafe work entry; preserved"),
         }[item.state]
         modified = (
@@ -299,9 +299,4 @@ class ConfigurationWorkActions:
             if item.modified_at
             else _("File already absent")
         )
-        history = (
-            _("Referenced by a completed transaction")
-            if item.history
-            else _("No completed transaction reference")
-        )
-        return " | ".join((purpose, modified, state, history))
+        return " | ".join((purpose, modified, state))

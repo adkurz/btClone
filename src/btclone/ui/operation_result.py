@@ -29,7 +29,6 @@ def result_issue(value: object) -> Issue:
             ConfigState.INVALID: Issue.CONFIG_INVALID,
             ConfigState.UNAVAILABLE: Issue.CONFIG_ACCESS,
             ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
-            ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
         }.get(value.state, Issue.NONE)
     if isinstance(value, ConnectionResult):
         return (

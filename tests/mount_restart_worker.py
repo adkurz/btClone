@@ -26,7 +26,7 @@ def main() -> None:
         namespace=settings["namespace"],
     )
     config.executable = WindowsDependencies(cancel).rclone(settings["executable"])
-    assert config.reload(startup=True).state == ConfigState.READY
+    assert config.reload().state == ConfigState.READY
     mounts = MountService(config)
     identity = settings["profile"]
     result = mounts.start(identity)

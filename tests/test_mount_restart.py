@@ -127,7 +127,7 @@ def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
         config.cancel,
     )
     restarted_config = reconstructed(config)
-    view = restarted_config.reload(startup=True)
+    view = restarted_config.reload()
     assert view.state == ConfigState.READY
     assert any(r.remote_id == profile.remote_id for r in view.remote_rows)
     restarted = MountService(restarted_config)
@@ -166,7 +166,7 @@ def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
         )
         assert restarted.store.uncertain() == ()
         again = reconstructed(restarted_config)
-        assert again.reload(startup=True).state == ConfigState.READY
+        assert again.reload().state == ConfigState.READY
         assert MountService(again).profiles() == (profile,)
     finally:
         if restarted.active():

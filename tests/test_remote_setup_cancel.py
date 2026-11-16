@@ -31,7 +31,6 @@ def test_cancel_non_oauth_after_validation_before_publication(
         remotes.begin("cancel-local", "local", {})
     assert error.value.issue == Issue.CANCELLED
     assert original.read_bytes() == before and remotes.setup is None
-    assert service.repository.pending() is None
     assert not remotes.auth_committing.is_set()
 
 
@@ -50,4 +49,3 @@ def test_cancel_before_next_non_oauth_provider_question(configs, monkeypatch, mo
         remotes.answer(result.question, result.question.option.default)
     assert error.value.issue == Issue.CANCELLED
     assert original.read_bytes() == before and remotes.setup is None
-    assert service.repository.pending() is None

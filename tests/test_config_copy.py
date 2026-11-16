@@ -55,7 +55,6 @@ def test_private_import_export_preserves_all_fields_and_original(
     assert service.repository.active() == before
     with pytest.raises(OperationError):
         transactions.export(destination, target_mode)
-    transactions.reconcile()
     saved = transactions.save()
     assert saved.state == ConfigState.READY
     definitions = service.definitions(saved.binding)
@@ -105,7 +104,7 @@ def test_plaintext_create_copy_save_restore_with_unavailable_store(
     restored = transactions.restore(transactions.backup_source(backup))
     assert restored.binding.config_id == imported.binding.config_id
     assert restored.binding.credential is None
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
 
 
 @pytest.mark.integration

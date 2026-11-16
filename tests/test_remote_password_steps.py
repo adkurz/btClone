@@ -78,4 +78,4 @@ def test_failed_password_encoding_never_writes_the_live_file(
     monkeypatch.setattr(ConfigController, "call", faulty)
     with pytest.raises(OperationError):
         remotes.answer(result.question, "private-plaintext-input")
-    assert original.read_bytes() == before and not service.repository.pending()
+    assert original.read_bytes() == before

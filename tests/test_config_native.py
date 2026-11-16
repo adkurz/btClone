@@ -520,7 +520,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert config.current.binding == rewritten
         assert service.definitions(service.verified_active()) == definitions
         assert service.repository.backups() == backups
-        assert service.repository.pending() is None
         assert wx.Window.FindFocus() == focus
 
         def inspect_details(dialog):

@@ -85,7 +85,7 @@ class ConfigurationWorkFiles:
         """Review one batch of directory entries under a fresh work lease."""
         self._check_cancelled()
         with config_lease(lease_id(self.root)):
-            protected, history = work_references(self.repository)
+            protected = work_references(self.repository)
             paths, has_more = scan.take(PAGE_SIZE)
             items: list[ConfigWorkItem] = []
             item: ConfigWorkItem | None
@@ -95,10 +95,10 @@ class ConfigurationWorkFiles:
                     if entry.parent == self.root / "config-work":
                         path, kind, expected = self._receipt(entry)
                         item = self._item(
-                            path, kind, entry, protected, history, expected=expected
+                            path, kind, entry, protected, expected=expected
                         )
                     else:
-                        item = review_legacy(self.root, entry, protected, history)
+                        item = review_legacy(self.root, entry, protected)
                 except OperationError, ValueError, TypeError, KeyError, OSError:
                     item = None if removable_only else self._unknown(entry)
                 if item is not None and (not removable_only or item.can_remove):
@@ -115,7 +115,6 @@ class ConfigurationWorkFiles:
         kind: WorkKind,
         receipt: Path,
         protected: set[Path],
-        history: set[Path],
         *,
         expected: tuple[str, str],
         check_active: bool = True,
@@ -147,9 +146,7 @@ class ConfigurationWorkFiles:
             and self._unexpected_children(path)
         ):
             state = WorkState.UNKNOWN
-        return ConfigWorkItem(
-            str(path), kind, state, modified, str(receipt), signature, path in history
-        )
+        return ConfigWorkItem(str(path), kind, state, modified, str(receipt), signature)
 
     @staticmethod
     def _unexpected_children(path: Path) -> bool:
@@ -181,9 +178,9 @@ class ConfigurationWorkFiles:
         if not selected.removable and not (allow_unverified and selected.can_remove):
             raise OperationError(Issue.CLEANUP)
         with config_lease(lease_id(self.root)):
-            protected, history = work_references(self.repository)
+            protected = work_references(self.repository)
             if not selected.receipt:
-                remove_legacy(self.root, selected, protected, history)
+                remove_legacy(self.root, selected, protected)
                 return
             receipt = Path(selected.receipt)
             with idle_receipt(receipt) as handle:
@@ -196,7 +193,6 @@ class ConfigurationWorkFiles:
                     kind,
                     receipt,
                     protected,
-                    history,
                     expected=expected,
                     check_active=False,
                 )

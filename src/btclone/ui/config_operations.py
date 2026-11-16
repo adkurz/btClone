@@ -97,9 +97,7 @@ class ConfigurationOperations:
     def recover(self, event: wx.Event | None = None) -> None:
         view = self.parent.current
         binding = view.binding
-        if view.state == ConfigState.RECOVERY:
-            self.reconcile()
-        elif binding and view.is_preview:
+        if binding and view.is_preview:
             self.parent.accept(view)
         elif binding and view.state == ConfigState.LOCKED:
             self.register()
@@ -363,16 +361,4 @@ class ConfigurationOperations:
                     self.view, self._("Recovery password"), password
                 ),
                 "configuration",
-            )
-
-    def reconcile(self) -> None:
-        if confirmation(
-            self.view,
-            self._("Reconcile configuration"),
-            self._(
-                "Validate the retained transaction against current bytes? Reconciliation never repeats a write or restores stale data. Unknown or damaged bytes remain blocked until an explicitly chosen verified backup is restored."
-            ),
-        ):
-            self.owner.submit(
-                self.transactions.reconcile, self.parent.render, "configuration"
             )

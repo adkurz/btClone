@@ -45,4 +45,3 @@ def test_ftp_tls_combination_is_processed_by_rclone_not_manager_policy(
     assert result.state == ConnectionState.FAILED
     assert original.read_bytes() == before
     assert service.repository.active().observation.protection == mode
-    assert not service.repository.pending()

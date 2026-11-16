@@ -43,7 +43,7 @@ class LoginMounts:
         configurations = self.mounts.configurations
         # Rediscover in the actual inherited login environment. Never replay the
         # terminal's saved environment or accept a newly resolved default file.
-        view = configurations.reload(startup=True)
+        view = configurations.reload()
         self.mounts.publish_configuration(view)
         if view.state != ConfigState.READY or view.binding is None:
             return LoginResult(view)

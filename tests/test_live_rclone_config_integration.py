@@ -33,11 +33,10 @@ def test_startup_and_mutations_use_the_live_file(configs, monkeypatch, mode, sou
     original = selected(remotes, "disk")
     external_remote_change(remotes, "update", "disk", {"nounc": "true"})
     external_remote_change(remotes, "create", "external", {}, type="local")
-    assert service.reload(startup=True).remote_rows == remotes.list()
+    assert service.reload().remote_rows == remotes.list()
     result = remotes.begin("disk", "local", {"nounc": "true"}, original)
     assert "external" in {remote.name for remote in result.remotes}
     assert service.definitions(service.verified_active())["disk"]["nounc"] == "true"
-    assert service.repository.pending() is None
 
 
 @pytest.mark.integration

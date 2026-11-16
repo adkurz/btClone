@@ -31,7 +31,7 @@ def test_direct_plaintext_rc_and_restart_no_keyring(configs, monkeypatch):
     assert {remote.name for remote in view.remotes} == {"existing", "encrypted-content"}
     assert file.read_bytes() == content
     assert service.repository.active() == view.binding
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
     assert not list(root.rglob("*.auth"))
 
 
@@ -77,7 +77,7 @@ def test_real_keyring_conversion_rotation_restore_and_private_create(
             encrypted.binding.observation.protection == ConfigProtectionMode.ENCRYPTED
         )
         assert b"fixture-obscured" not in path.read_bytes()
-        assert service.reload(startup=True).state == ConfigState.READY
+        assert service.reload().state == ConfigState.READY
         rotated = transactions.change_protection(
             ConfigProtectionMode.ENCRYPTED, "Config-new-test-ß-password-456!"
         )
@@ -85,7 +85,6 @@ def test_real_keyring_conversion_rotation_restore_and_private_create(
         plaintext = transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
     assert plaintext.binding.config_id == original.binding.config_id
     assert plaintext.binding.credential is None
-    assert not service.repository.pending()
     assert service.definitions(plaintext.binding) == definitions
     backups = service.repository.backups()
     encrypted_backup = next(
@@ -95,7 +94,7 @@ def test_real_keyring_conversion_rotation_restore_and_private_create(
     )
     restored = transactions.restore(transactions.backup_source(encrypted_backup))
     assert restored.binding.credential == encrypted.binding.credential
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
     created = transactions.create(
         None,
         ConfigSourceMode.MANAGED_PRIVATE,

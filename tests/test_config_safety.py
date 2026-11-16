@@ -76,14 +76,16 @@ def test_disk_full_at_write_retains_original_and_journal(configs, monkeypatch):
     service.accept(service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding)
     transactions = ConfigTransactions(service)
     transactions.backup()
-    pending, definitions = transactions.commit.prepare(
-        service.repository.active(),
-        path,
-        ConfigProtectionMode.ENCRYPTED,
-        "Config-disk-full!",
-        "replace",
-    )
-    with monkeypatch.context() as patch:
+    with (
+        transactions.commit.prepare(
+            service.repository.active(),
+            path,
+            ConfigProtectionMode.ENCRYPTED,
+            "Config-disk-full!",
+            "restore",
+        ) as (pending, definitions),
+        monkeypatch.context() as patch,
+    ):
         patch.setattr(
             "btclone.infrastructure.config_files.win32file.WriteFile",
             lambda *args: (_ for _ in ()).throw(
@@ -93,8 +95,7 @@ def test_disk_full_at_write_retains_original_and_journal(configs, monkeypatch):
         with pytest.raises(OperationError):
             transactions.commit.commit(pending, definitions)
     assert path.read_bytes() == original
-    assert service.repository.pending().phase == "commit_intent"
-    assert transactions.reconcile().state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
 
 
 @pytest.mark.integration

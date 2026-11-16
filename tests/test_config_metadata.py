@@ -11,8 +11,6 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
-    CredentialReference,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_files, config_repository
@@ -71,57 +69,6 @@ def test_identity_bound_rolls_back_new_active_binding(configs):
         assert (
             connection.execute("SELECT count(*) FROM identities").fetchone()[0] == 100
         )
-
-
-@pytest.mark.integration
-def test_pending_retains_generation_and_history_bound_rotates_oldest(configs):
-    service, root = configs
-    binding = (
-        ConfigTransactions(service)
-        .create(None, ConfigSourceMode.MANAGED_PRIVATE, ConfigProtectionMode.PLAINTEXT)
-        .binding
-    )
-    reference = CredentialReference.new(binding.config_id, service.namespace)
-    encrypted = replace(
-        binding,
-        observation=replace(
-            binding.observation, protection=ConfigProtectionMode.ENCRYPTED
-        ),
-        credential=reference,
-    )
-    pending = PendingConfig(
-        str(uuid4()),
-        binding,
-        encrypted,
-        str(root / "candidate.conf"),
-        "a" * 64,
-        "prepared",
-    )
-    assert not service.repository.reference_in_use(reference)
-    service.repository.begin(pending)
-    assert service.repository.reference_in_use(reference)
-    service.repository.abandon()
-    assert not service.repository.reference_in_use(reference)
-    with pytest.raises(OperationError) as failure:
-        service.repository.update(pending)
-    assert failure.value.issue == Issue.CONFIG_RECOVERY
-    with service.repository.connect() as connection:
-        for _ in range(999):
-            connection.execute(
-                "INSERT INTO history VALUES(?,?)", (str(uuid4()), encode(pending))
-            )
-    newest = replace(pending, operation_id=str(uuid4()))
-    service.repository.begin(newest)
-    assert service.repository.pending() == newest
-    with service.repository.connect() as connection:
-        rows = connection.execute("SELECT id FROM history ORDER BY rowid").fetchall()
-        assert len(rows) == 999
-        assert (pending.operation_id,) not in rows
-    service.repository.abandon()
-    with service.repository.connect() as connection:
-        assert connection.execute("SELECT count(*) FROM history").fetchone()[0] == 1000
-    assert service.repository.pending() is None
-    assert service.repository.active() == binding
 
 
 @pytest.mark.integration

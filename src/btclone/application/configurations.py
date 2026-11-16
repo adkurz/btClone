@@ -14,7 +14,6 @@ from btclone.domain.configuration import (
     ConfigView,
     CredentialReference,
     LaunchContext,
-    PendingConfig,
     SecretStore,
 )
 from btclone.domain.models import Assessment, Issue, OperationError, State
@@ -147,7 +146,7 @@ class ConfigBindingService:
         """Called after source/protection consent. Opening never alters source bytes."""
         with config_lease(binding.config_id):
             self.require_quiescent()
-            self.require_idle()
+            self.check_cancelled()
             old = self.repository.active()
             view = self.validate_selection(binding, password)
             if view.binding is None:
@@ -159,7 +158,7 @@ class ConfigBindingService:
         self, binding: ConfigBinding, password: str | None = None
     ) -> ConfigView:
         """Validate an optional import/restore without replacing the active source."""
-        self.service_check_binding(binding)
+        self.check_cancelled()
         self.protection_capable()
         if observe(Path(binding.path)) != binding.observation:
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -180,15 +179,9 @@ class ConfigBindingService:
             binding, ConfigState.READY, metadata(definitions), is_preview=True
         )
 
-    def service_check_binding(self, binding: ConfigBinding) -> None:
+    def check_cancelled(self) -> None:
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
-
-    def require_idle(self) -> None:
-        if self.cancel.is_set():
-            raise OperationError(Issue.CANCELLED)
-        if self.repository.pending():
-            raise OperationError(Issue.CONFIG_RECOVERY)
 
     def with_remote_rows(self, view: ConfigView) -> ConfigView:
         """Resolve public remote identities after a successful rclone read."""
@@ -200,16 +193,9 @@ class ConfigBindingService:
         )
         return replace(view, remote_rows=rows, is_preview=False)
 
-    def reload(self, *, startup: bool = False) -> ConfigView:
+    def reload(self) -> ConfigView:
         self.protection_capable()
         binding = self.repository.active()
-        pending = self.repository.pending()
-        if pending is not None and not (
-            startup
-            and binding is not None
-            and self._retire_legacy_draft(binding, pending)
-        ):
-            return ConfigView(binding, ConfigState.RECOVERY)
         if binding is None:
             legacy = self.private_directory / "rclone.conf"
             if legacy.exists():
@@ -241,34 +227,8 @@ class ConfigBindingService:
             }
             return ConfigView(binding, states.get(exc.issue, ConfigState.UNAVAILABLE))
 
-    def _retire_legacy_draft(
-        self, binding: ConfigBinding, pending: PendingConfig
-    ) -> bool:
-        """Retire a pre-intent same-binding edit while preserving recovery evidence."""
-        if (
-            pending.phase not in {"prepared", "validated"}
-            or pending.action != "replace"
-            or pending.before != binding
-            or pending.after.path != binding.path
-            or pending.after.observation.protection != binding.observation.protection
-            or replace(pending.after, observation=binding.observation) != binding
-        ):
-            return False
-        try:
-            with config_lease(binding.config_id):
-                if (
-                    self.repository.active() != binding
-                    or self.repository.pending() != pending
-                ):
-                    return False
-                self.observe_binding(binding)
-                self.repository.abandon()
-        except OperationError:
-            return False
-        return True
-
     def verified_active(self) -> ConfigBinding:
-        self.require_idle()
+        self.check_cancelled()
         binding = self.repository.active()
         if binding is None:
             raise OperationError(Issue.CONFIG_MISSING)

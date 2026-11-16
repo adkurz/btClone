@@ -44,14 +44,14 @@ def test_actual_credential_persistence_deleted_wrong_password_and_rebind(configs
     with pytest.raises(OperationError):
         service.definitions(replace(created.binding, credential=wrong))
     service.secrets.delete(reference)
-    assert service.reload(startup=True).state == ConfigState.LOCKED
+    assert service.reload().state == ConfigState.LOCKED
     with pytest.raises(OperationError):
         transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
     assert Path(created.binding.path).read_bytes() == encrypted_bytes
     recovered = service.accept(created.binding, "Config-real-vault-ä-123!")
     assert recovered.binding.credential != reference
     assert Path(created.binding.path).read_bytes() == encrypted_bytes
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
     with pytest.raises(OperationError):
         service.secrets.store(recovered.binding.credential, "never-overwrite")
 
@@ -128,7 +128,7 @@ from btclone.domain.configuration import ConfigState
 cancel = threading.Event()
 service = ConfigBindingService(ConfigRepository(Path(sys.argv[1])), WindowsCredentialStore(), cancel, Path(sys.argv[1])/'unused-private')
 service.executable = WindowsDependencies(cancel).rclone(sys.argv[2])
-assert service.reload(startup=True).state == ConfigState.READY
+assert service.reload().state == ConfigState.READY
 assert not any(name.startswith('keyring') for name in sys.modules)
 """
     subprocess.run(

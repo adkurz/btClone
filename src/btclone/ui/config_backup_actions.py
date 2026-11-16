@@ -115,9 +115,7 @@ class ConfigurationBackupActions:
 
             def selection_changed(event: wx.Event | None = None) -> None:
                 index = choices.GetSelection()
-                delete.Enable(
-                    index != wx.NOT_FOUND and view.state != ConfigState.RECOVERY
-                )
+                delete.Enable(index != wx.NOT_FOUND)
                 restore.Enable(
                     available
                     and binding is not None
@@ -320,7 +318,7 @@ class ConfigurationBackupActions:
                 self.view,
                 self._("Retained password generations"),
                 self._(
-                    "Every retained generation is still required by a binding, backup or pending transaction. Nothing was deleted."
+                    "Every retained generation is still required by a configuration or backup. Nothing was deleted."
                 ),
             )
             return
@@ -342,7 +340,7 @@ class ConfigurationBackupActions:
             self.view,
             self._("Delete credential generation"),
             self._(
-                "Delete %(reference)s from Windows Credential Manager? No active binding, manager backup or pending transaction may require it. External copies can still need this password; confirm you have retained their recovery password."
+                "Delete %(reference)s from Windows Credential Manager? A configuration or backup may still need this generation. External copies can still need this password; confirm you have retained their recovery password."
             )
             % {"reference": reference.service},
         ):

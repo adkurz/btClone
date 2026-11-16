@@ -102,7 +102,6 @@ def test_sftp_rclone_policy_and_unknown_wrapper_boundaries(
         assert original.read_bytes() != before
         assert "shell_type" in service.definitions(service.verified_active())["sshbase"]
         assert service.repository.active().observation.protection == mode
-        assert not service.repository.pending()
 
 
 @pytest.mark.integration

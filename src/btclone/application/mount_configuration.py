@@ -27,7 +27,6 @@ def failed_configuration(binding: ConfigBinding | None, issue: Issue) -> ConfigV
         Issue.CONFIG_MISSING: ConfigState.MISSING,
         Issue.CONFIG_LOCKED: ConfigState.LOCKED,
         Issue.CREDENTIAL: ConfigState.LOCKED,
-        Issue.CONFIG_RECOVERY: ConfigState.RECOVERY,
         Issue.CONFIG_INVALID: ConfigState.INVALID,
         Issue.CONFIG_CONFLICT: ConfigState.CHANGED,
         Issue.CONFIG_CONTEXT: ConfigState.CHANGED,
@@ -66,7 +65,7 @@ def _read(
     observed, publish the view only while that owned process is still alive.
     """
     with config_lease(expected.config_id):
-        service.require_idle()
+        service.check_cancelled()
         before = service.repository.active()
         if before is None or (
             before.config_id,

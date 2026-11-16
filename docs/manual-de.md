@@ -531,12 +531,12 @@ sich sicher aushängen lassen, bevor btClone den Schutz ändern kann.
    deinstallieren Sie btClone. Dabei wird auch die vom Installationsprogramm
    angelegte Autostart-Verknüpfung entfernt.
 
-Standardmäßig bleiben die Nutzerdaten erhalten. Die freiwillige vollständige
-Bereinigung entfernt auch Einstellungen, Profile, private Konfigurationen,
-Sicherungen, gespeicherte Konfigurationspasswörter und die btClone zugeordneten
-Caches. Dabei gehen auch noch ausstehende Schreibvorgänge in diesen Caches
-verloren. Externe rclone-Konfigurationen, rclone, WinFsp und Ihre Dateien am
-Speicherort bleiben erhalten.
+Standardmäßig bleiben die Nutzerdaten erhalten. Die freiwillige Bereinigung
+entfernt Einstellungen, Profile, hinterlegte Konfigurationen in den btClone-
+AppData-Ordnern, Sicherungen, gespeicherte Konfigurationspasswörter und die
+btClone zugeordneten Caches. Dabei gehen ausstehende Schreibvorgänge in diesen
+Caches verloren. Konfigurationen außerhalb dieser Ordner, rclone, WinFsp und
+Ihre Dateien am Speicherort bleiben erhalten.
 
 ## Barrierefreie Bedienung
 
@@ -582,8 +582,10 @@ Aktion an.
 - **Aus Sicherung wiederherstellen** bietet bei fehlender oder beschädigter
   Datei die Wiederherstellung an. Prüfen Sie den angegebenen Pfad und die
   verfügbaren Sicherungen, bevor Sie fortfahren.
-- **Unterbrochene Änderung prüfen** öffnet die Wiederherstellung einer noch
-  offenen Konfigurationsänderung. Folgen Sie den Hinweisen im Dialog.
+
+Wurde eine Passwortänderung unterbrochen, geben Sie das Passwort ein, mit dem
+sich die Datei aktuell öffnen lässt. Eine fertige Datei aus einer unterbrochenen
+Erstellung oder einem Import können Sie als vorhandene Konfiguration auswählen.
 
 Zur Prüfung zurückgebliebener temporärer Konfigurationsdateien öffnen Sie
 **Arbeitsdateien** in der Konfiguration. Mit **Nächste Seite** blättern Sie

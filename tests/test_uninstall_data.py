@@ -18,7 +18,6 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     CredentialReference,
     Observation,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile
@@ -52,6 +51,24 @@ def _write(path: Path, contents: bytes = b"test data") -> Path:
     return path
 
 
+def _config_binding(path: Path, source=ConfigSourceMode.EXPLICIT_PATH) -> ConfigBinding:
+    return ConfigBinding(
+        str(uuid4()),
+        source,
+        str(path),
+        str(path.parent),
+        Observation(
+            str(path),
+            str(path),
+            "0" * 64,
+            "fixture",
+            ConfigProtectionMode.PLAINTEXT,
+            True,
+            False,
+        ),
+    )
+
+
 def _profile(root: Path | None = None) -> MountProfile:
     return MountProfile(
         str(uuid4()),
@@ -62,37 +79,17 @@ def _profile(root: Path | None = None) -> MountProfile:
     )
 
 
-def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_files(
-    roots, tmp_path, monkeypatch
-):
+def test_purge_deletes_pending_vfs_and_configs_in_appdata(roots, tmp_path, monkeypatch):
     state, private = roots
     managed = _write(private / f"{uuid4()}.conf")
     legacy = _write(private / "rclone.conf")
     unknown = _write(state / "unrelated.txt")
     unknown_roaming = _write(private / "external.txt")
-    external = _write(
-        state / "config-runtime" / "external.conf", b"keep this configuration"
-    )
-    config_id = str(uuid4())
+    selected = _write(state / "config-runtime" / "selected.conf")
+    binding = _config_binding(selected)
     config = ConfigRepository(state)
-    config.save(
-        ConfigBinding(
-            config_id,
-            ConfigSourceMode.EXPLICIT_PATH,
-            str(external),
-            str(state),
-            Observation(
-                str(external),
-                str(external),
-                "0" * 64,
-                "fixture",
-                ConfigProtectionMode.PLAINTEXT,
-                True,
-                False,
-            ),
-        ),
-        None,
-    )
+    config.save(binding, None)
+    config_id = binding.config_id
     _write(state / "config-runtime" / "rc-disposable.auth")
     _write(state / "config-backups" / config_id / f"{uuid4()}.conf")
     activity = _write(state / "activity.jsonl.1")
@@ -126,6 +123,7 @@ def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_fil
         for path in (
             managed,
             legacy,
+            selected,
             activity,
             old_data,
             queued,
@@ -134,7 +132,6 @@ def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_fil
             store.path,
         )
     )
-    assert external.read_bytes() == b"keep this configuration"
     assert not (state / "config-runtime" / "rc-disposable.auth").exists()
     assert sibling.is_file() and unknown.is_file() and unknown_roaming.is_file()
 
@@ -307,59 +304,81 @@ def test_force_removal_refuses_a_cache_containing_the_mount_target(roots):
     assert data.read_bytes() == b"test data" and store.profiles() == (profile,)
 
 
-def test_purge_preserves_external_targets_referenced_by_pending_create_and_backup(
-    roots,
+@pytest.mark.parametrize(
+    "source", [ConfigSourceMode.EXPLICIT_PATH, ConfigSourceMode.RCLONE_DEFAULT]
+)
+def test_purge_deletes_selected_files_in_both_appdata_roots_and_ignores_old_journal(
+    roots, source
 ):
     state, private = roots
     repository = ConfigRepository(state)
-    external = _write(state / "config-runtime" / "external.conf")
-    binding = ConfigBinding(
-        str(uuid4()),
-        ConfigSourceMode.EXPLICIT_PATH,
-        str(external),
-        str(state),
-        Observation(
-            str(external),
-            str(external),
-            "0" * 64,
-            "fixture",
-            ConfigProtectionMode.PLAINTEXT,
-            True,
-            False,
-        ),
-    )
-    repository.begin(
-        PendingConfig(
-            str(uuid4()),
-            None,
-            binding,
-            str(state / "candidate.conf"),
-            "0" * 64,
-            "prepared",
-            "create",
-        )
-    )
-    backup_source = _write(state / "config-runtime" / "backup-source.conf")
-    backup_binding = replace(
-        binding,
-        path=str(backup_source),
-        observation=replace(
-            binding.observation, path=str(backup_source), target=str(backup_source)
-        ),
-    )
+    active_path = _write(state / "my selected configuration.ini")
+    other_path = _write(private / "custom-folder" / "previous.conf")
+    old_work = _write(state / "config-runtime" / "legacy.conf")
+    first = _config_binding(other_path, source)
+    repository.save(first, None)
+    repository.save(_config_binding(active_path, source), first)
+    with repository.connect() as db:
+        db.execute("CREATE TABLE pending (id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
+        db.execute("INSERT INTO pending VALUES (1, 'invalid legacy journal data')")
+
+    remove_user_data(state, private)
+
+    assert not active_path.exists()
+    assert not other_path.exists()
+    assert not old_work.exists()
+    assert not repository.path.exists()
+
+
+def test_purge_preserves_config_outside_appdata_even_inside_a_custom_cache(
+    roots, tmp_path
+):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile(tmp_path / "custom")
+    cache = Path(profile.cache_root) / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    store.save(profile)
+    store.launch(profile.profile_id, "X:", str(cache), remember_cache=True)
+    external = _write(cache / "external.conf", b"external config")
+    cached = _write(cache / "vfs" / "cached.txt")
+    repository = ConfigRepository(state)
     backup = _write(state / "config-backups" / "fixture.conf")
     repository.add_backup(
         ConfigBackup(
             str(uuid4()),
-            backup_binding,
+            _config_binding(external),
             str(backup),
             "0" * 64,
             "2026-11-13T00:00:00+00:00",
         )
     )
+
     remove_user_data(state, private)
-    assert external.read_bytes() == b"test data"
-    assert backup_source.read_bytes() == b"test data" and not backup.exists()
+
+    assert external.read_bytes() == b"external config"
+    assert not cached.exists() and not backup.exists()
+    assert not repository.path.exists() and not store.path.exists()
+
+
+def test_purge_does_not_delete_a_stale_observed_target_in_appdata(roots, tmp_path):
+    state, private = roots
+    previous = _write(state / "old-path.conf", b"unrelated file now")
+    external = _write(tmp_path / "outside" / "external.conf", b"current config")
+    binding = _config_binding(external)
+    repository = ConfigRepository(state)
+    repository.save(
+        replace(
+            binding, observation=replace(binding.observation, target=str(previous))
+        ),
+        None,
+    )
+
+    remove_user_data(state, private)
+
+    assert external.read_bytes() == b"current config"
+    assert previous.read_bytes() == b"unrelated file now"
     assert not repository.path.exists()
 
 

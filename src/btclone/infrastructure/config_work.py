@@ -103,10 +103,9 @@ class WorkFileScan:
         self._entries.close()
 
 
-def work_references(repository: ConfigRepository) -> tuple[set[Path], set[Path]]:
-    """Read protected paths and closed-journal context without any credential access."""
+def work_references(repository: ConfigRepository) -> set[Path]:
+    """Read binding and backup paths without credential access."""
     protected: set[Path] = set()
-    history: set[Path] = set()
     with repository.connect() as connection:
         for (value,) in connection.execute(
             "SELECT value FROM active UNION ALL SELECT value FROM identities"
@@ -116,18 +115,7 @@ def work_references(repository: ConfigRepository) -> tuple[set[Path], set[Path]]
             data = json.loads(value)
             protected.add(Path(data["path"]))
             _binding_paths(data["binding"], protected)
-        for (value,) in connection.execute("SELECT value FROM pending"):
-            data = json.loads(value)
-            if data["candidate"] != "":
-                protected.add(Path(data["candidate"]))
-            for binding in (data["before"], data["after"]):
-                if binding:
-                    _binding_paths(binding, protected)
-        for (value,) in connection.execute("SELECT value FROM history LIMIT 1000"):
-            candidate = json.loads(value)["candidate"]
-            if candidate != "":
-                history.add(Path(candidate))
-    return protected, history
+    return protected
 
 
 def _binding_paths(binding: dict[str, object], paths: set[Path]) -> None:
@@ -238,7 +226,7 @@ def register(
         _owners[path] = receipt, handle, data
 
 
-def release(root: Path, path: Path) -> None:
+def release(root: Path, path: Path, *, owned_only: bool = False) -> None:
     """Release ownership even after failed cleanup; retain provenance for review."""
     with config_lease(lease_id(root)):
         owner = _owners.pop(path, None)
@@ -254,7 +242,7 @@ def release(root: Path, path: Path) -> None:
                 raw["fingerprint"] = fingerprint(path)
                 updated = json.dumps(raw).encode()
                 commit_bytes(receipt, digest(data), updated)
-        else:
+        elif not owned_only:
             try:
                 path.lstat()
             except FileNotFoundError:

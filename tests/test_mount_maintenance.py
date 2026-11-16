@@ -67,7 +67,7 @@ def test_executable_validation_reprobes_without_retargeting(monkeypatch, failure
     service.stop.assert_not_called()
     if failure.startswith("changed"):
         assert service.configurations.executable == selected
-        service.configurations.reload.assert_called_once_with(startup=True)
+        service.configurations.reload.assert_called_once_with()
         service.publish_configuration.assert_called_once_with(view)
     else:
         service.configurations.reload.assert_not_called()

@@ -17,7 +17,6 @@ from btclone.domain.configuration import (
     ConfigBinding,
     ConfigProtectionMode,
     ConfigSourceMode,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_work
@@ -166,9 +165,7 @@ def test_review_changes_are_rechecked_without_deleting_other_files(work, change)
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("legacy", [False, True])
-def test_pending_and_bound_files_preserved_without_credentials(
-    work, source, mode, legacy
-):
+def test_bound_files_preserved_without_credentials(work, source, mode, legacy):
     service, manager = work
     path = artifact(service)
     (item,) = inventory(manager)
@@ -184,25 +181,15 @@ def test_pending_and_bound_files_preserved_without_credentials(
         replace(observe(path), protection=mode),
     )
     service.repository.save(binding, None)
-    pending = PendingConfig(
-        str(uuid4()),
-        binding,
-        binding,
-        str(path),
-        digest(path.read_bytes()),
-        "commit_intent",
-    )
-    service.repository.begin(pending)
     (fresh,) = inventory(manager)
     assert fresh.state == WorkState.RECOVERY and not fresh.can_remove
     with pytest.raises(OperationError):
         manager.remove(item, allow_unverified=legacy)
-    assert service.repository.pending() == pending
     assert path.read_bytes() == b"[local]\ntype = local\n"
 
 
-@pytest.mark.parametrize("reference", ["backup", "inactive", "history"])
-def test_retained_references_distinguish_recovery_from_closed_history(work, reference):
+@pytest.mark.parametrize("reference", ["backup", "inactive"])
+def test_backup_and_inactive_bindings_protect_work_files(work, reference):
     service, manager = work
     path = artifact(service)
     binding = ConfigBinding(
@@ -227,27 +214,9 @@ def test_retained_references_distinguish_recovery_from_closed_history(work, refe
                 "INSERT INTO identities VALUES(?,?)",
                 (binding.config_id, encode(binding)),
             )
-    else:
-        pending = PendingConfig(
-            str(uuid4()),
-            binding,
-            binding,
-            str(path),
-            digest(path.read_bytes()),
-            "written",
-        )
-        with service.repository.connect() as connection:
-            connection.execute(
-                "INSERT INTO history VALUES(?,?)",
-                (pending.operation_id, encode(pending)),
-            )
+
     (item,) = inventory(manager)
-    assert item.removable is (reference == "history")
-    assert item.history is (reference == "history")
-    if reference == "history":
-        manager.remove(item)
-        with service.repository.connect() as connection:
-            assert connection.execute("SELECT count(*) FROM history").fetchone()[0] == 1
+    assert item.state == WorkState.RECOVERY and not item.can_remove
 
 
 @pytest.mark.parametrize(

@@ -92,7 +92,7 @@ def test_real_large_rc_config_round_trip_and_restart(
         )
         assert controller.definitions()["large"]["preserved_large_field"] == value
     assert Path(binding.path).stat().st_size > 16 * 1024 * 1024
-    view = service.reload(startup=True)
+    view = service.reload()
     assert view.state == ConfigState.READY
     assert service.repository.active() == view.binding
     assert view.binding.config_id == binding.config_id

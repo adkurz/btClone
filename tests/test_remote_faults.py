@@ -95,7 +95,6 @@ def test_setup_responses_fail_closed(configs, monkeypatch, fault):
             remotes.begin("candidate", "local", {})
         assert "secret-error" not in str(error.value)
     assert (original.read_bytes() != before) == (fault == "unrelated")
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
@@ -146,7 +145,6 @@ def test_onedrive_drive_rejection_leaves_partial_remote(
     assert remotes.setup is None
     assert original.read_bytes() != before
     assert "candidate" in {r.name for r in remotes.list()}
-    assert service.repository.pending() is None
 
 
 @pytest.mark.integration

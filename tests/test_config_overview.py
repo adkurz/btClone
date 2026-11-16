@@ -55,7 +55,6 @@ def test_one_read_overview_and_saved_result_keep_live_authority(
     assert saved.config_view.remote_rows == saved.remotes
     current = next(r for r in saved.remotes if r.remote_id == selected.remote_id)
     assert current.revision != selected.revision
-    assert not service.repository.pending()
 
     # An independent real rclone writer changes the file after the returned view.
     with remotes.controller(service.verified_active()).running() as rc:

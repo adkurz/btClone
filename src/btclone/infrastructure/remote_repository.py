@@ -1,4 +1,4 @@
-"""Nonsecret UUIDs stored in the binding database and committed with its journal."""
+"""Nonsecret UUIDs stored with configuration identities."""
 
 import sqlite3
 from uuid import UUID, uuid4
@@ -64,7 +64,7 @@ class RemoteRepository:
         *,
         persist: bool = True,
     ) -> tuple[Remote, ...]:
-        """Resolve identities from fresh metadata. Drafts defer persistence to commit."""
+        """Resolve identities from fresh metadata."""
         with self.configurations.connect() as connection:
             if persist:
                 connection.execute("BEGIN IMMEDIATE")

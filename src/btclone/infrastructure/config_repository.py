@@ -1,4 +1,4 @@
-"""Independent nonsecret binding, backup and recovery journal; schema v2."""
+"""Independent nonsecret bindings, backups and credential references; schema v2."""
 
 import json
 import sqlite3
@@ -17,7 +17,6 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     CredentialReference,
     Observation,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_files import observe_backup
@@ -25,7 +24,6 @@ from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_retention import (
     protected_paths,
     prune_backups,
-    prune_history,
 )
 from btclone.infrastructure.owned_files import dispose_leaf, held_directory, owned_entry
 from btclone.infrastructure.paths import (
@@ -52,7 +50,7 @@ def binding_from(value: dict[str, Any]) -> ConfigBinding:
     )
 
 
-def encode(value: ConfigBinding | ConfigBackup | PendingConfig) -> str:
+def encode(value: ConfigBinding | ConfigBackup) -> str:
     return json.dumps(asdict(value), ensure_ascii=True)
 
 
@@ -82,28 +80,8 @@ def backup_schema_v1(connection: sqlite3.Connection, directory: Path) -> Path:
     return path
 
 
-def _archive_pending(connection: sqlite3.Connection, directory: Path) -> None:
-    """Move exact journal bytes atomically, reusing their occupied SQLite pages.
-
-    Inserting before deleting needs a second payload's worth of free space.
-    The caller's transaction restores pending if archival fails. Retention only
-    prunes older closed journals, never the current recovery intent.
-    """
-    rows = connection.execute("SELECT value FROM pending WHERE id=1").fetchall()
-    for (value,) in rows:
-        prune_history(connection, directory, value)
-    rows = connection.execute(
-        "DELETE FROM pending WHERE id=1 RETURNING value"
-    ).fetchall()
-    for (value,) in rows:
-        connection.execute(
-            "INSERT INTO history VALUES(json_extract(?, '$.operation_id'), ?)",
-            (value, value),
-        )
-
-
 class ConfigRepository:
-    """Connections are call-owned; pending intent and active binding commit together."""
+    """Connections are call-owned; the active binding and its identity commit together."""
 
     def __init__(self, directory: Path) -> None:
         prepare_directory(directory)
@@ -121,9 +99,6 @@ class ConfigRepository:
                     "CREATE TABLE active (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)"
                 )
                 connection.execute(
-                    "CREATE TABLE pending (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)"
-                )
-                connection.execute(
                     "CREATE TABLE backups (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
                 connection.execute(
@@ -131,9 +106,6 @@ class ConfigRepository:
                 )
                 connection.execute(
                     "CREATE TABLE credentials (service TEXT PRIMARY KEY, value TEXT NOT NULL)"
-                )
-                connection.execute(
-                    "CREATE TABLE history (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
                 )
                 connection.execute("PRAGMA application_id=1380142387")
                 connection.execute("PRAGMA user_version=1")
@@ -203,8 +175,6 @@ class ConfigRepository:
         self,
         binding: ConfigBinding,
         expected: ConfigBinding | None,
-        *,
-        clear_pending: bool = False,
     ) -> None:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -223,63 +193,6 @@ class ConfigRepository:
                 > 100
             ):
                 raise OperationError(Issue.STATE_STORAGE)
-            if clear_pending:
-                pending_row = connection.execute(
-                    "SELECT value FROM pending WHERE id=1"
-                ).fetchone()
-                updates = (
-                    json.loads(pending_row[0]).get("remote_updates")
-                    if pending_row
-                    else None
-                )
-                if updates is not None:
-                    from btclone.infrastructure.remote_repository import (
-                        write_identities,
-                    )
-
-                    write_identities(
-                        connection,
-                        binding.config_id,
-                        tuple(tuple(row) for row in updates),
-                    )
-                _archive_pending(connection, self.directory)
-
-    def pending(self) -> PendingConfig | None:
-        with self.connect() as connection:
-            row = connection.execute("SELECT value FROM pending WHERE id=1").fetchone()
-            if not row:
-                return None
-            data = json.loads(row[0])
-            data["before"] = binding_from(data["before"]) if data["before"] else None
-            data["after"] = binding_from(data["after"])
-            if data.get("remote_updates") is not None:
-                data["remote_updates"] = tuple(
-                    tuple(row) for row in data["remote_updates"]
-                )
-            return PendingConfig(**data)
-
-    def begin(self, pending: PendingConfig) -> None:
-        with self.connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            if connection.execute("SELECT 1 FROM pending").fetchone():
-                raise OperationError(Issue.CONFIG_RECOVERY)
-            prune_history(connection, self.directory, encode(pending))
-            connection.execute("INSERT INTO pending VALUES(1,?)", (encode(pending),))
-
-    def update(self, pending: PendingConfig) -> None:
-        with self.connect() as connection:
-            if (
-                connection.execute(
-                    "UPDATE pending SET value=? WHERE id=1", (encode(pending),)
-                ).rowcount
-                != 1
-            ):
-                raise OperationError(Issue.CONFIG_RECOVERY)
-
-    def abandon(self) -> None:
-        with self.connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            _archive_pending(connection, self.directory)
 
     def retain_reference(self, reference: CredentialReference) -> None:
         with self.connect() as connection:
@@ -310,15 +223,6 @@ class ConfigRepository:
                     return True
             for row in connection.execute("SELECT value FROM backups"):
                 if binding_from(json.loads(row[0])["binding"]).credential == reference:
-                    return True
-            row = connection.execute("SELECT value FROM pending WHERE id=1").fetchone()
-            if row:
-                pending = json.loads(row[0])
-                if (
-                    binding_from(pending["after"]).credential == reference
-                    or pending["before"]
-                    and binding_from(pending["before"]).credential == reference
-                ):
                     return True
             return False
 

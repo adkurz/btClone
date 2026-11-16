@@ -136,7 +136,9 @@ configuration copies.
 
 `test_configurations.py` exercises direct encryption, password rotation and
 removal on the selected file. `test_config_recovery.py` checks write failures
-and recovery of the credential assignment after a failed metadata commit.
+and explicit password re-registration after a failed metadata commit.
+The regression in `test_config_journal_upgrade.py` checks startup with retained
+journal data and verifies that mount, transfer and schedule IDs are preserved.
 
 ## Save-result delivery
 
@@ -218,8 +220,8 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 |---|---|
 | Configuration discovery, direct use, protection and recovery | `test_config_discovery.py`, `test_configurations.py`, `test_config_safety.py`, `test_config_recovery.py`, `test_config_credentials.py`, `test_config_native.py` |
 | Configuration size limits | `test_config_size_limits.py`, `test_config_storage.py`, `test_config_metadata.py`, `test_config_safety.py`, `test_config_credentials.py`, `test_config_rc_validation.py`; cover files/databases above the former 16-MiB cap, the 256-MiB ceiling, verified cleanup and rollback under small injected quotas |
-| Configuration retention | `test_config_retention.py`, `test_config_metadata.py`, `test_config_storage.py`, `test_config_native.py`; cover oldest-first file/metadata rotation, large journals, restore-source protection, restart, changed/missing/linked files and failed cleanup without pruning pending recovery |
-| Configuration work files | `test_config_work.py`, `test_config_work_integration.py`, `test_config_work_native.py`, `test_config_rc_client.py`, `test_rc_failures.py`, `test_configurations.py`, `test_config_recovery.py`, `test_remotes.py`, `test_remote_connections.py`, `test_remote_review_regressions.py`; cover large retained inventories, paging and removable filter, provenance, active owners/process exit, pending/binding/backup references, stale review, identity/hash/link checks, unknown children, batch consent and partial results, selectable details and focus return |
+| Configuration retention | `test_config_retention.py`, `test_config_metadata.py`, `test_config_storage.py`, `test_config_native.py`; cover oldest-first backup rotation, database capacity, restore-source protection, restart, changed/missing/linked files and failed cleanup |
+| Configuration work files | `test_config_work.py`, `test_config_work_integration.py`, `test_config_work_native.py`, `test_config_rc_client.py`, `test_rc_failures.py`, `test_configurations.py`, `test_config_recovery.py`, `test_remotes.py`, `test_remote_connections.py`, `test_remote_review_regressions.py`; cover large retained inventories, paging and removable filter, provenance, active owners/process exit, binding and backup references, stale review, identity/hash/link checks, unknown children, batch consent and partial results, selectable details and focus return |
 | Windows vault coordination, write confirmation and helper peers | `test_credential_lock.py`, `test_credential_readback.py`, `test_credential_concurrency.py`, `test_config_credentials.py`, `test_config_helpers.py` |
 | Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_crypt_remotes_integration.py`, `test_remote_oauth.py`, `test_advanced_remotes_native.py` |
 | Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_mount_recovery_integration.py` |
@@ -342,7 +344,7 @@ require Windows to permit the unsafe traversal first.
 
 `test_config_cleanup.py` injects post-commit candidate cleanup failure across
 all six source/protection pairs for Save, remote publication and export, checks
-the durable binding/journal, preserved fields and reviewable evidence with guarded
+the saved binding, preserved fields and reviewable evidence with guarded
 removal, and retains pre-commit write/readback/metadata failure cases. It also covers
 directory/receipt cleanup, changed-file checks, ownership release and creation
 seed failures. `test_config_cleanup_native.py` checks English saved-with-warning
@@ -444,7 +446,9 @@ uninstaller removes the test's Windows registration and Start menu shortcut.
 A separate case removes the test uninstaller and verifies that fallback cleanup
 removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
-external paths, Windows links and exact vault entries.
+registered configurations in both AppData folders, preservation outside those
+folders, Windows links and exact vault entries. The installer integration also
+checks this boundary after confirmed cleanup.
 
 Retained-write upgrade regressions need an externally obtained reviewed rclone
 **1.75.1 Windows amd64 ZIP**, in addition to the currently installed rclone and

@@ -1,4 +1,4 @@
-"""Real cancellation, stale selections and file/UUID crash reconciliation."""
+"""Real cancellation, stale selections and stable remote identities."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -29,30 +29,26 @@ def ready(service, mode=ConfigProtectionMode.PLAINTEXT):
 def test_real_continuation_cancel_and_timeout(configs, mode):
     service, _ = configs
     remotes = ready(service, mode)
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
     result = remotes.begin("questions", "local", {}, ask_all=True)
-    assert result.question and remotes.setup and service.repository.pending() is None
-    assert original.read_bytes() == before
+    assert result.question and remotes.setup
     result = remotes.answer(result.question, result.question.option.default)
     assert result.question
-    candidate = Path(remotes.setup.pending.candidate)
     remotes.abort()
-    assert not candidate.parent.exists() and not service.repository.pending()
-    assert original.read_bytes() == before
+    assert remotes.setup is None
+    assert "questions" in service.definitions(service.verified_active())
+
     result = remotes.begin("expired", "local", {}, ask_all=True)
     remotes.setup.started = 0
     with pytest.raises(OperationError) as error:
         remotes.answer(result.question, result.question.option.default)
     assert error.value.issue == Issue.TIMEOUT
-    assert original.read_bytes() == before and not service.repository.pending()
+    assert remotes.setup is None
     remotes.abort()
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_real_continuation_reaches_validated_commit(configs, mode):
+def test_real_continuation_completes_live_setup(configs, mode):
     service, _ = configs
     remotes = ready(service, mode)
     result = remotes.begin("continued", "local", {}, ask_all=True)
@@ -61,19 +57,18 @@ def test_real_continuation_reaches_validated_commit(configs, mode):
         steps += 1
         assert steps < 100
         result = remotes.answer(result.question, result.question.option.default)
-    assert steps > 1 and not service.repository.pending()
+    assert steps > 1
     assert result.remotes[0].name == "continued"
     assert service.repository.active().observation.protection == mode
 
 
 @pytest.mark.integration
-def test_stale_inputs_wrappers_and_recovery_ids(configs, monkeypatch):
+def test_stale_remote_inputs_and_rename_after_failed_readback(configs, monkeypatch):
     service, root = configs
     remotes = ready(service)
     created = remotes.begin("created", "local", {}).remotes[0]
     for bad in [
         replace(created, config_id=str(__import__("uuid").uuid4())),
-        replace(created, revision="0" * 64),
         replace(created, name="unknown"),
     ]:
         with pytest.raises(OperationError) as error:
@@ -82,7 +77,6 @@ def test_stale_inputs_wrappers_and_recovery_ids(configs, monkeypatch):
     for parameters, removed, backend, name in [
         ({"unknown": "value"}, (), "local", created.name),
         ({"nounc": "true"}, ("nounc",), "local", created.name),
-        ({}, (), "ftp", created.name),
         ({}, (), "local", "newname"),
     ]:
         with pytest.raises(OperationError):
@@ -101,29 +95,16 @@ def test_stale_inputs_wrappers_and_recovery_ids(configs, monkeypatch):
     remotes.begin("questions", "local", {}, ask_all=True)
     with pytest.raises(OperationError):
         remotes.answer(Question(Option("unasked", "")), "bad")
-    assert not service.repository.pending()
     original = Path(service.repository.active().path)
     original_bytes = original.read_bytes()
     with monkeypatch.context() as change:
-        old = service.repository.save
 
-        def failed_save(binding, expected, *, clear_pending=False):
-            if clear_pending:
-                raise OperationError(Issue.STATE_STORAGE)
-            return old(binding, expected, clear_pending=clear_pending)
+        def failed_save(*args):
+            raise OperationError(Issue.STATE_STORAGE)
 
         change.setattr(service.repository, "save", failed_save)
         with pytest.raises(OperationError):
             remotes.basic("rename", created, "recovered")
     assert original.read_bytes() != original_bytes
-    assert service.repository.pending().phase == "written"
-    ConfigTransactions(service).reconcile()
-    recovered = remotes.list()[0]
-    assert recovered.remote_id == created.remote_id and recovered.name == "recovered"
-    assert not service.repository.pending()
-    with original.open("ab") as stream:
-        stream.write(b"\n# independent editor\n")
-    with pytest.raises(OperationError) as error:
-        remotes.basic("delete", recovered)
-    assert error.value.issue == Issue.CONFIG_CONFLICT
-    assert original.read_bytes().endswith(b"# independent editor\n")
+    recovered = next(remote for remote in remotes.list() if remote.name == "recovered")
+    assert recovered.remote_id == created.remote_id

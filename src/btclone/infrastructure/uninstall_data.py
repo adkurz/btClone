@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pywintypes
 
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import target_path
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.owned_files import (
     dispose_leaf,
@@ -77,10 +78,38 @@ def remove_user_data(state: Path, private: Path, *, namespace: str = "btClone") 
         _remove(state, private, namespace)
 
 
+def _configuration_purge_paths(
+    configured: set[tuple[Path, Path]], state: Path, private: Path
+) -> tuple[set[Path], set[Path]]:
+    """Delete registered files inside AppData and protect paths outside it."""
+
+    def in_appdata(path: Path) -> bool:
+        return path.is_relative_to(state) or path.is_relative_to(private)
+
+    protected = {path for pair in configured for path in pair}
+    removable = set()
+    for path, observed in configured:
+        if not (in_appdata(path) or in_appdata(observed)):
+            continue
+        try:
+            target = target_path(path)
+        except OperationError as exc:
+            if exc.issue != Issue.CONFIG_MISSING:
+                raise
+            continue
+        protected.add(target)
+        if in_appdata(target):
+            removable.add(target)
+    return removable, protected - removable
+
+
 def _remove(state: Path, private: Path, namespace: str) -> None:
     protected: set[Path] = set()
     if owned_entry(state) is not None:
-        protected, references = configuration_inventory(state, namespace)
+        configured, references = configuration_inventory(state, namespace)
+        removable, protected = _configuration_purge_paths(configured, state, private)
+        for path in sorted(removable):
+            remove_owned_tree(path, protected, directory=False)
         for cache in sorted(mount_cache_inventory(state)):
             if cache.is_relative_to(state / "mount-cache"):
                 continue
@@ -112,8 +141,7 @@ def _remove(state: Path, private: Path, namespace: str) -> None:
                     remove_owned_tree(
                         state / (database + suffix), protected, directory=False
                     )
-    if not any(path.is_relative_to(state) for path in protected):
-        _remove_empty_directory(state)
+    _remove_empty_directory(state)
 
 
 def run() -> int:

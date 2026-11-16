@@ -158,7 +158,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Rclone reported a memory-only or unsupported configuration location. Choose a persistent existing local file explicitly; shell profiles are never executed for discovery."
         ),
         Issue.CONFIG_RECOVERY: _(
-            "Configuration recovery is required. Preserve configurations.sqlite3, config-backups and config-transactions. Reconcile the transaction or explicitly restore a verified manager backup; no write is automatically repeated."
+            "This configuration or recovery reference cannot be changed. Review the selected configuration, its saved passwords and backups before trying again."
         ),
         Issue.CREDENTIAL: _(
             "Windows Credential Manager could not complete the requested operation. Repair same-user access and retry or register the existing password. No alternate backend or password file is used; plaintext operation remains available."
@@ -240,7 +240,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Temporary operation files could not be cleaned safely. They were retained. Close other programs using them and review the operation details; do not delete unrelated files."
         ),
         Issue.BACKUP_IN_USE: _(
-            "This backup is referenced by a configuration source or a pending transaction. Choose a different backup to delete."
+            "This backup is referenced by an active or previously selected configuration. Choose a different backup to delete."
         ),
         Issue.WORK_FILES_FULL: _(
             "An earlier operation reached the former limit for configuration work files."

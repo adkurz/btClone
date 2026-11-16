@@ -98,7 +98,6 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             question = begin(remotes, endpoint)
             result = complete(remotes, question)
             assert live.read_bytes() != before
-            assert service.repository.pending() is None
             assert len(exchanges) == 1
         assert any(row.name == "account" for row in result.remotes)
         assert result.config_view.binding.observation.protection == mode
@@ -107,7 +106,6 @@ def test_create_oauth_remote_with_active_mounts(configs, monkeypatch, mode, sour
             "fixture-access-token"
         )
         assert updated == definitions
-        assert service.repository.pending() is None
         with oauth_endpoint() as (endpoint, exchanges):
             account = selected(remotes, "account")
             question = browser_question(
@@ -224,7 +222,6 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
                 }[fault]
             )
         assert original.read_bytes() != before
-        assert service.repository.pending() is None
         assert not exchanges
         assert "account" in {r.name for r in remotes.list()}
 
@@ -272,7 +269,7 @@ def test_missing_unlock_credential_aborts_authorization_without_downgrade(
         service.secrets.delete(binding.credential)
         with pytest.raises(OperationError):
             remotes.answer(question, "true")
-        assert not exchanges and not service.repository.pending()
+        assert not exchanges
         assert original.read_bytes() != before
         assert (
             service.repository.active().observation.protection

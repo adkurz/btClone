@@ -195,9 +195,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     reload_events = []
     reload_service = service.reload
 
-    def counted_reload(*, startup=False):
+    def counted_reload():
         reload_events.append(threading.get_ident())
-        return reload_service(startup=startup)
+        return reload_service()
 
     monkeypatch.setattr(service, "reload", counted_reload)
     monkeypatch.setattr(

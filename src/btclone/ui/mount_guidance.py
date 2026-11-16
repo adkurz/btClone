@@ -95,7 +95,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
 
 
 def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str | None:
-    """Keep source/password/transaction recovery guidance together."""
+    """Keep source and password recovery guidance together."""
     match o.issue:
         case Issue.CONFIG_CONFLICT if o.pid:
             return _(
@@ -111,7 +111,7 @@ def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str |
             )
         case Issue.CONFIG_RECOVERY:
             return _(
-                "Open Tools > Configuration and choose Check interrupted change next to the status. If the result cannot be verified, open Backups, select a backup, and choose Restore selected backup. Preserve the settings directory, transaction files and backups. Stop active mounts safely before changing the configuration."
+                "Open Tools > Configuration and reload the selected file. If it is locked, register its current password. If it is missing or damaged, open Backups and restore a verified copy. Stop active mounts safely before changing the configuration."
             )
         case Issue.CONFIG_MISSING | Issue.CONFIG_INVALID | Issue.CONFIG_ACCESS:
             return _(

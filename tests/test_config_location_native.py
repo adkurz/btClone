@@ -187,7 +187,7 @@ def test_legacy_adoption_requires_consent_before_claiming_an_active_source(
     service.private_directory.mkdir()
     legacy = service.private_directory / "rclone.conf"
     write_private(legacy, b"[legacy]\ntype = local\n")
-    preview = service.reload(startup=True)
+    preview = service.reload()
     assert preview.is_preview and service.repository.active() is None
     owner, config = location_ui(preview)
     monkeypatch.setattr("btclone.ui.controller.show_error", lambda *args: None)

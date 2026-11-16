@@ -289,7 +289,27 @@ class ConfigController:
             )
 
     def definitions(self) -> dict[str, dict[str, str]]:
-        return parse_definitions(self.call("config/dump", {}))
+        try:
+            return parse_definitions(self.call("config/dump", {}))
+        except OperationError as exc:
+            if exc.issue == Issue.RC and self._unlock_failed():
+                raise OperationError(Issue.CONFIG_LOCKED) from exc
+            raise
+
+    def _unlock_failed(self) -> bool:
+        """Recognize a rejected password when rclone exits during config/dump."""
+        if self.context.binding.credential is None or self.process is None:
+            return False
+        try:
+            diagnostic = _read_diagnostics(self.process)
+        except OSError, pywintypes.error:
+            return False  # Preserve the original RC failure if stderr is unavailable.
+        return (
+            b"using --password-command derived password, unable to decrypt configuration"
+            in diagnostic
+            or b"Couldn't decrypt configuration, most likely wrong password"
+            in diagnostic
+        )
 
 
 def check_config_save_log(data: bytes) -> None:
@@ -301,20 +321,25 @@ def check_config_save_log(data: bytes) -> None:
 def drain_diagnostics(rc: ConfigController, total: int) -> int:
     """Check rclone's config-save diagnostic and discard the remaining raw log."""
     process = rc.process
-    if process is None or process.stderr is None:
+    if process is None:
         raise OperationError(Issue.RC)
     try:
-        handle = msvcrt.get_osfhandle(process.stderr.fileno())
-        _, available, _ = win32pipe.PeekNamedPipe(handle, 0)
-        if available:
-            data = os.read(process.stderr.fileno(), min(available, 65536))
-            check_config_save_log(data)
-            total += len(data)
+        data = _read_diagnostics(process)
+        check_config_save_log(data)
+        total += len(data)
     except (OSError, pywintypes.error) as exc:
         raise OperationError(Issue.RC) from exc
     if total > 1024 * 1024:
         raise OperationError(Issue.OUTPUT_LIMIT)
     return total
+
+
+def _read_diagnostics(process: subprocess.Popen[bytes]) -> bytes:
+    if process.stderr is None:
+        raise OSError("Missing rclone diagnostics pipe")
+    fd = process.stderr.fileno()
+    _, available, _ = win32pipe.PeekNamedPipe(msvcrt.get_osfhandle(fd), 0)
+    return os.read(fd, min(available, 65536)) if available else b""
 
 
 def parse_definitions(raw: dict[str, Any]) -> dict[str, dict[str, str]]:

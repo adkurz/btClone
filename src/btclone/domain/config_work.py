@@ -33,7 +33,6 @@ class ConfigWorkItem:
     modified_at: str
     receipt: str = ""
     fingerprint: tuple[str, str] = ("", "")
-    history: bool = False
     directory_id: tuple[int, int, int] | None = None
     payload: str = ""
 

@@ -47,9 +47,6 @@ def status_text(state: ConfigState, _: Callable[[str], str]) -> str:
         ConfigState.UNAVAILABLE: _(
             "Configuration unavailable. Check the selected rclone, file permissions and credential store, then reload."
         ),
-        ConfigState.RECOVERY: _(
-            "A configuration change was interrupted. Check the result before continuing."
-        ),
     }[state]
 
 
@@ -194,9 +191,7 @@ class ConfigurationDialog(wx.Dialog):
         else:
             self.source.set_text(_("No active configuration"))
         action = ""
-        if view.state == ConfigState.RECOVERY:
-            action = _("Check &interrupted change...")
-        elif binding and view.is_preview:
+        if binding and view.is_preview:
             action = _("Use &found file...")
         elif binding and view.state == ConfigState.LOCKED:
             action = _("Save existing &password...")

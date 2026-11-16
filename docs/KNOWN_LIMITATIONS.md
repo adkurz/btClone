@@ -72,7 +72,8 @@ artifact-specific evidence.
 - Independent clients do not honor application locks. Stop other config writers
   during mutation. Explicit in-place replacements by btClone preserve existing
   ACLs and symbolic links. An interruption can leave a partial write, so
-  backups and durable intent support recovery.
+  a verified backup supports explicit recovery. An interrupted password change
+  can require re-entering the current password.
   Shared fresh UI readback is revision-bound, not a persistent cache or an
   exclusion of external edits.
 - Private import defers `RCLONE_CONFIG_DIR` references when relocation would
@@ -83,9 +84,8 @@ artifact-specific evidence.
   plaintext copies is promised. Plaintext operation needs no unlock store.
 - Configuration files and `configurations.sqlite3` are each bounded to 256 MiB;
   this is not a general limit on other application databases. Manager backups
-  rotate at 100 and closed configuration journals at 1,000 entries or 8 MiB of
-  payloads, deleting the oldest eligible owned files and metadata automatically. Live and
-  pending recovery paths and the selected restore source remain protected.
+  rotate at 100, deleting the oldest eligible owned files and metadata.
+  Bound configuration paths and the selected restore source remain protected.
   Changed/locked files or unrelated storage errors still require attention;
   deletion cannot guarantee secure erasure. Identity and credential-generation
   caps still require explicit review on exhaustion. No generic recursive cleanup
@@ -106,7 +106,7 @@ artifact-specific evidence.
   remain. Refresh restarts the scan and picks up changes made while browsing.
   Each entry is rechecked and reported separately. Retained artifacts use local
   disk space. Unrecognized layouts, damaged receipts, links and unexpected
-  children are preserved. Active owners and configuration/backup/pending references
+  children are preserved. Active owners and configuration and backup references
   always block removal. No automatic sweep of retained work files or secure
   erasure is promised.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets

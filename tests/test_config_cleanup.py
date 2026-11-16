@@ -11,7 +11,7 @@ from btclone.application import config_cleanup
 from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.config_work import ConfigurationWorkFiles
-from btclone.domain.config_work import WorkKind, WorkState
+from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
@@ -131,7 +131,7 @@ def test_cleanup_does_not_hide_programming_errors(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize("operation", ["save", "remote", "export"])
+@pytest.mark.parametrize("operation", ["restore", "export"])
 def test_real_saved_result_survives_cleanup_across_sources_and_modes(
     configs, monkeypatch, mode, source, operation
 ):
@@ -139,6 +139,7 @@ def test_real_saved_result_survives_cleanup_across_sources_and_modes(
     tx = ConfigTransactions(service)
     before = service.verified_active()
     definitions = service.definitions(before)
+    backup = tx.backup() if operation == "restore" else None
     retained = []
 
     def fail_cleanup(path, **kwargs):
@@ -147,15 +148,11 @@ def test_real_saved_result_survives_cleanup_across_sources_and_modes(
 
     with monkeypatch.context() as patch:
         patch.setattr(config_cleanup, "dispose_leaf", fail_cleanup)
-        if operation == "remote":
-            result = remotes.begin("saved", "local", {})
-            view = result.config_view
-            assert {row.name for row in result.remotes} >= {"saved"}
-        elif operation == "export":
+        if backup is not None:
+            view = tx.restore(tx.backup_source(backup))
+        else:
             view = tx.export(root / "export.conf", mode)
             assert service.repository.active() == before
-        else:
-            view = tx.save()
     assert view.cleanup_failed and view.state == ConfigState.READY
     assert not view.is_preview
     assert view.binding.observation == observe(Path(view.binding.path))
@@ -163,34 +160,21 @@ def test_real_saved_result_survives_cleanup_across_sources_and_modes(
     if operation != "export":
         assert service.repository.active() == view.binding
         assert view.remote_rows == remotes.list()
-    assert service.repository.pending() is None
     assert len(retained) == 1 and retained[0].is_file()
     saved = service.definitions(view.binding)
-    if operation == "remote":
-        assert saved.pop("saved") == {"type": "local"}
     assert saved == definitions
     manager = ConfigurationWorkFiles(service)
     item = next(item for item in inventory(manager) if item.path == str(retained[0]))
-    assert item.history
-    if operation == "save":
-        # rclone touch replaces the candidate after preparation released its
-        # original receipt. Preserve that identity mismatch for explicit review;
-        # a saved outcome must not grant new deletion authority.
-        assert item.state == WorkState.UNVERIFIED and item.can_remove
-        with pytest.raises(OperationError):
-            manager.remove(item)
-        assert retained[0].is_file()
-    else:
-        assert item.removable
-        manager.remove(item)
-        assert not retained[0].exists()
-    reloaded = service.reload(startup=True)
+    assert item.removable
+    manager.remove(item)
+    assert not retained[0].exists()
+    reloaded = service.reload()
     assert reloaded.state == ConfigState.READY and not reloaded.cleanup_failed
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("fault", ["write", "readback", "metadata"])
-def test_precommit_failure_still_requires_recovery(configs, monkeypatch, fault):
+def test_failed_copy_keeps_a_reviewable_work_file(configs, monkeypatch, fault):
     service, remotes, root = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -200,28 +184,26 @@ def test_precommit_failure_still_requires_recovery(configs, monkeypatch, fault):
     tx = ConfigTransactions(service)
     binding = service.verified_active()
     tx.backup()
-    pending, definitions = tx.commit.prepare(
-        binding, Path(binding.path), binding.observation.protection, None, "replace"
-    )
+    with tx.commit.prepare(
+        binding, Path(binding.path), binding.observation.protection, None, "restore"
+    ) as (pending, definitions):
 
-    def fail(*args, **kwargs):
-        raise OperationError(Issue.CONFIG_ACCESS)
+        def fail(*args, **kwargs):
+            raise OperationError(Issue.CONFIG_ACCESS)
 
-    if fault == "write":
-        monkeypatch.setattr("btclone.application.config_commit.commit_bytes", fail)
-    elif fault == "readback":
-        monkeypatch.setattr(service, "definitions", fail)
-    else:
-        monkeypatch.setattr(service.repository, "save", fail)
-    monkeypatch.setattr(
-        config_cleanup, "dispose_leaf", lambda *a, **k: pytest.fail("Early cleanup")
-    )
-    with pytest.raises(OperationError) as failure:
-        tx.commit.commit(pending, definitions)
+        if fault == "write":
+            monkeypatch.setattr("btclone.application.config_commit.commit_bytes", fail)
+        elif fault == "readback":
+            monkeypatch.setattr(service, "definitions", fail)
+        else:
+            monkeypatch.setattr(service.repository, "save", fail)
+        monkeypatch.setattr(
+            config_cleanup, "dispose_leaf", lambda *a, **k: pytest.fail("Early cleanup")
+        )
+        with pytest.raises(OperationError) as failure:
+            tx.commit.commit(pending, definitions)
     assert failure.value.issue == Issue.CONFIG_ACCESS
-    assert service.repository.pending() is not None
     assert Path(pending.candidate).is_file()
-    release(service.repository.directory, Path(pending.candidate))
 
 
 @pytest.mark.integration
@@ -254,7 +236,6 @@ def test_created_config_survives_seed_cleanup_failure(configs, monkeypatch, mode
     )
     assert view.cleanup_failed and view.state == ConfigState.READY
     assert service.repository.active() == view.binding
-    assert service.repository.pending() is None
     items = inventory(ConfigurationWorkFiles(service))
     (item,) = items
     assert item.kind == WorkKind.SEED and item.removable

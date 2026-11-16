@@ -95,7 +95,6 @@ def test_imported_crypt_options_remain_usable_after_live_changes(
     assert after.get("unrelated") == initial.get("unrelated")
     assert service.repository.active().path == str(original)
     assert service.repository.active().observation.protection == mode
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
@@ -127,7 +126,6 @@ def test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure(
         update(remotes, service, {key: "false"})
     assert listings == ["vault:", "vault:"]
     assert service.repository.active().observation.protection == mode
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
@@ -168,7 +166,7 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
                     selected(remotes, "vault"),
                 )
             assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-            assert original.read_bytes() == before and not service.repository.pending()
+            assert original.read_bytes() == before
             remotes.begin(
                 "vault",
                 "crypt",
@@ -176,7 +174,7 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
                 selected(remotes, "vault"),
             )
         assert service.definitions(service.verified_active())["vault"][key] == "t"
-        assert not service.repository.pending() and remotes.setup is None
+        assert remotes.setup is None
         assert service.repository.active().observation.protection == mode
 
 

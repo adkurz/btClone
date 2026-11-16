@@ -450,11 +450,11 @@ changing protection.
 2. In Windows, open **Settings > Apps > Installed apps** and uninstall btClone.
    This also removes the startup shortcut created by Setup.
 
-By default, uninstalling keeps your user data. Optional complete cleanup also
-removes settings, profiles, private configurations, backups, saved configuration
-passwords, and caches owned by btClone. Any pending writes in those caches are
-lost. External rclone configurations, rclone, WinFsp, and files at your storage
-locations are preserved.
+By default, uninstalling keeps your user data. Optional cleanup removes
+settings, profiles, registered configurations in btClone's AppData folders,
+backups, saved configuration passwords, and caches owned by btClone. Any
+pending writes in those caches are lost. Configurations stored outside those
+folders, rclone, WinFsp, and files at your storage locations are preserved.
 
 ## Accessibility and keyboard controls
 
@@ -496,8 +496,10 @@ of your file. The dialog offers an action for the current state.
   same file, choose **Reload**.
 - **Restore from backup** offers recovery for a missing or damaged file. Check
   the displayed path and available backups before continuing.
-- **Check interrupted change** opens recovery for an unfinished configuration
-  change. Follow the instructions in the dialog.
+
+If a password change was interrupted, enter the password that currently opens
+the file. To use a completed file from an interrupted creation or import, choose
+it as an existing configuration.
 
 To review retained temporary configuration files, open **Work files** in the
 Configuration dialog. Use **Next page** to browse and **Refresh** to return to
