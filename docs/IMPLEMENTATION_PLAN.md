@@ -234,6 +234,8 @@ Run catalog and locale checks for English and German. Check focus and accessible
 
 - Detect the presence, version and runtime files of WinFsp as specified in Section 2.2. Explain that a missing or invalid runtime must be installed/repaired outside btClone, then rechecked. Runtime detection is not a mount-readiness test.
 - Mount/unmount/remount individual remotes to free drive letters, automatically assigned letters, or valid local **folder mountpoints**.
+- Show **Mount** for the selected unmounted profile and **Unmount** for a
+  profile with an active mount process in both the menu bar and the context menu.
 - For a manual drive-letter target, show a native list of currently free D:–Z:
   letters instead of a text field. Refresh on entering this mode and on explicit
   request, preserve still-free selections, and require a new choice when a saved

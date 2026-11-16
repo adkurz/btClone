@@ -158,8 +158,8 @@ class Controller:
                 frame.GetMenuBar().Enable(frame.actions[key], False)
         self.mounts = MountController(self, mounts) if mounts else None
         if not self.mounts:
-            for key in frame.mount_captions:
-                frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
+            for item in frame.mount_menu.GetMenuItems():
+                item.Enable(False)
         self.desktop = DesktopIntegration(self, login)
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None

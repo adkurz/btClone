@@ -119,8 +119,9 @@ Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
 Das Menü **Einhängen** und das Kontextmenü unter **Einbindungen** zeigen
-dieselben Befehle in derselben Reihenfolge. Derzeit nicht verfügbare Befehle
-sind deaktiviert.
+dieselben Befehle in derselben Reihenfolge. Ist das ausgewählte Profil
+ausgehängt, erscheint **Einhängen**. Bei laufendem Einbindungsprozess erscheint
+**Aushängen**. Derzeit nicht verfügbare Befehle sind deaktiviert.
 
 ## Verbindungen verwalten
 

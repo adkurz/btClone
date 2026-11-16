@@ -114,10 +114,13 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
             frame.mounts.table
         )
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_start"])
+        start = frame.actions["mount_start"]
+        stop = frame.actions["mount_stop"]
+        assert frame.GetMenuBar().IsEnabled(start)
+        assert frame.GetMenuBar().FindItemById(stop) is None
         assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
         retained = mounts.store.previous(profile.profile_id)
-        ui.start()
+        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, start))
         pump(
             app,
             lambda: (
@@ -130,14 +133,27 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
             frame.mounts.table
         )
-        stopped = []
-        owner.submit(
-            lambda: mounts.stop(profile.profile_id, writers_closed=True),
-            stopped.append,
-            "mount",
+
+        def dispatch_unmount(menu):
+            assert menu.FindItemById(start) is None
+            assert menu.IsEnabled(stop)
+            assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, stop))
+
+        monkeypatch.setattr(
+            "btclone.ui.mount_controller.confirmation", lambda *_args: True
         )
-        pump(app, lambda: not owner.busy)
-        assert len(stopped) == 1 and not errors
+        monkeypatch.setattr(frame.mounts.table, "PopupMenu", dispatch_unmount)
+        ui.context(wx.ContextMenuEvent())
+        pump(
+            app,
+            lambda: (
+                not owner.busy
+                and frame.mounts.observations[profile.profile_id].pid is None
+            ),
+        )
+        assert not errors
+        assert frame.GetMenuBar().IsEnabled(start)
+        assert frame.GetMenuBar().FindItemById(stop) is None
         assert mounts.store.uncertain() == ()
         # A configuration result delivered before the first mount poll must
         # not suppress loading profiles from disk.

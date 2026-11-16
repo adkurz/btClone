@@ -95,8 +95,26 @@ class MountController:
 
     def enable(self) -> None:
         frame = self.owner.frame
-        for key, enabled in self.availability(self.view.selected()).items():
-            frame.GetMenuBar().Enable(frame.actions["mount_" + key], enabled)
+        menu = frame.mount_menu
+        profile = self.view.selected()
+        availability = self.availability(profile)
+        observation = (
+            self.view.observations.get(profile.profile_id) if profile else None
+        )
+        active = availability["force"] or bool(observation and observation.pid)
+        toggle = "stop" if active else "start"
+        position = 0
+        for key, caption in frame.mount_captions.items():
+            identity = frame.actions["mount_" + key]
+            item = menu.FindItemById(identity)
+            if key in {"start", "stop"} and (profile is None or key != toggle):
+                if item is not None:
+                    menu.Delete(identity)
+                continue
+            if item is None:
+                item = menu.Insert(position, identity, caption)
+            item.Enable(availability[key])
+            position += 1
 
     def _has_owned_process(self, profile: MountProfile | None) -> bool:
         return profile is not None and profile.profile_id in self.service.processes
@@ -819,11 +837,11 @@ class MountController:
         try:
             self.enable()
             frame = self.owner.frame
-            for key, caption in frame.mount_captions.items():
+            for key, handler in self.handlers.items():
                 identity = frame.actions["mount_" + key]
-                menu.Append(identity, caption)
-                menu.Enable(identity, frame.GetMenuBar().IsEnabled(identity))
-                menu.Bind(wx.EVT_MENU, self.handlers[key], id=identity)
+                menu.Bind(wx.EVT_MENU, handler, id=identity)
+            for item in frame.mount_menu.GetMenuItems():
+                menu.Append(item.GetId(), item.GetItemLabel()).Enable(item.IsEnabled())
             table.PopupMenu(menu)
         finally:
             menu.Destroy()

@@ -105,7 +105,9 @@ manual in your browser, even without an internet connection. **Help > View
 changelog** opens the release notes. `F1` opens help for the current area.
 
 The **Mount** menu and the context menu on the **Mounts** tab show the same
-commands in the same order. Commands that are currently unavailable are disabled.
+commands in the same order. For the selected profile, they show **Mount** when
+it is unmounted and **Unmount** while a mount process is active. Commands that
+are currently unavailable are disabled.
 
 ## Manage remotes
 

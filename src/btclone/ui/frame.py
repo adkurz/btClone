@@ -93,8 +93,14 @@ class MainFrame(wx.Frame):
             "automatic": _("Enable automatic rec&overy..."),
             "disable": _("Disable au&tomatic recovery"),
         }
+        # Keep the command IDs reserved while their menu items are absent.
+        self._mount_toggle_ids = {key: wx.NewIdRef() for key in ("start", "stop")}
         for key, caption in self.mount_captions.items():
-            self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()
+            self.actions["mount_" + key] = (
+                int(self._mount_toggle_ids[key])
+                if key in self._mount_toggle_ids
+                else mount_menu.Append(wx.ID_ANY, caption).GetId()
+            )
         self.remote_captions = {
             "remote_create": _("&Add...\tCtrl+N"),
             "remote_edit": _("&Edit...\tCtrl+E"),
