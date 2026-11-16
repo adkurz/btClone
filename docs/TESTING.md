@@ -134,6 +134,10 @@ nonempty-directory, hardlink, identity/hash, sharing and read-only guards.
 cleanup after actual operations. Core remote actions never create private
 configuration copies.
 
+`test_configurations.py` exercises direct encryption, password rotation and
+removal on the selected file. `test_config_recovery.py` checks write failures
+and recovery of the credential assignment after a failed metadata commit.
+
 ## Save-result delivery
 
 Cover `test_operation_failure_delivery.py`, `test_operation_activity.py`,

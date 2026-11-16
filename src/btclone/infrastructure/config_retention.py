@@ -30,7 +30,8 @@ def protected_paths(connection: sqlite3.Connection) -> set[Path]:
         paths.update((Path(binding["path"]), Path(binding["observation"]["target"])))
     for (value,) in connection.execute("SELECT value FROM pending"):
         pending = json.loads(value)
-        paths.add(Path(pending["candidate"]))
+        if pending["candidate"] != "":
+            paths.add(Path(pending["candidate"]))
         for binding in (pending["before"], pending["after"]):
             if binding:
                 paths.update(
@@ -100,7 +101,10 @@ def prune_history(
     size = sum(len(value.encode("utf-8")) for _, value in rows) + len(
         incoming.encode("utf-8")
     )
-    protected = protected_paths(connection) | {Path(json.loads(incoming)["candidate"])}
+    protected = protected_paths(connection)
+    candidate = json.loads(incoming)["candidate"]
+    if candidate != "":
+        protected.add(Path(candidate))
     for identity, value in rows:
         if count <= HISTORY_LIMIT and size <= HISTORY_BYTES:
             break

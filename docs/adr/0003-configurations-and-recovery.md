@@ -8,14 +8,21 @@ source was decrypted externally, btClone uses it in plaintext mode without
 separate confirmation. An encrypted file requires a usable unlock credential.
 The observed revision is metadata. The explicit Rewrite operation calls
 `rclone config touch` on that file. On Windows, rclone creates a replacement
-file in the configuration's directory. During remote edits, token refreshes
-and Rewrite, the replacement can inherit that directory's permissions, which
-can grant broader access to an external configuration.
+file in the configuration's directory. During remote edits, token refreshes,
+Rewrite and protection changes, the replacement can inherit directory
+permissions and grant broader access to an external configuration.
 [rclone configuration file handling](https://rclone.org/docs/#config-string)
 
-The transaction rules below apply to intentional create, import, export,
-restore and protection changes. Legacy work files remain visible in
-Configuration > Work files.
+Changing the active file's encryption invokes `rclone config encryption set`
+or `remove` on that file after a verified backup and writer coordination. A
+successful readback of plaintext clears the active credential reference.
+Enabling encryption or changing its password records the new registered
+reference in the journal before invoking rclone. Recovery validates the active
+file with the registered reference and completes the metadata update without
+repeating the write.
+
+The candidate rules below apply to intentional create, import, export and
+restore. Legacy work files remain visible in Configuration > Work files.
 
 Date: 2026-10-13.
 
@@ -211,7 +218,7 @@ an operation directory. The removable filter applies to the current batch, so an
 empty page can have a next page. Refresh and successful or partial cleanup start
 a fresh scan. Confirmation and revalidation use the selected page's snapshots.
 
-Create/import/export/restore and protection changes use restricted candidates,
+Create/import/export/restore use restricted candidates,
 mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
 encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.
@@ -226,8 +233,7 @@ destinations are exclusively created and never overwrite an existing file.
 
 The held-target write is **not atomic to readers or across crashes**. Independent
 editors/token writers must stop until completion; manager locks do not control
-them. Routine Save uses the selected binding without a repeated path confirmation;
-restore and protection changes retain their impact confirmations. Backup, commit
+them. Restores require impact confirmation. Backup, commit
 intent, candidate and old/new credential generations survive failure.
 Reconciliation never repeats a write. An explicit request can resolve exact
 original or verified candidate bytes after write intent. At startup, btClone

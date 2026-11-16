@@ -118,12 +118,15 @@ def work_references(repository: ConfigRepository) -> tuple[set[Path], set[Path]]
             _binding_paths(data["binding"], protected)
         for (value,) in connection.execute("SELECT value FROM pending"):
             data = json.loads(value)
-            protected.add(Path(data["candidate"]))
+            if data["candidate"] != "":
+                protected.add(Path(data["candidate"]))
             for binding in (data["before"], data["after"]):
                 if binding:
                     _binding_paths(binding, protected)
         for (value,) in connection.execute("SELECT value FROM history LIMIT 1000"):
-            history.add(Path(json.loads(value)["candidate"]))
+            candidate = json.loads(value)["candidate"]
+            if candidate != "":
+                history.add(Path(candidate))
     return protected, history
 
 

@@ -175,7 +175,7 @@ class PendingConfig:
     operation_id: str
     before: ConfigBinding | None
     after: ConfigBinding
-    candidate: str
+    candidate: str  # Empty for an in-place rclone password change.
     candidate_hash: str
     phase: str
     action: str = "replace"

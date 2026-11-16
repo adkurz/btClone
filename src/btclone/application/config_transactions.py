@@ -7,6 +7,11 @@ from uuid import uuid4
 
 from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.config_commit import ConfigCommit
+from btclone.application.config_protection import (
+    reconcile_password,
+    remove_password,
+    set_password,
+)
 from btclone.application.config_serialization import quiescent, serialized
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
@@ -95,16 +100,24 @@ class ConfigTransactions:
     def change_protection(
         self, mode: ConfigProtectionMode, password: str | None = None
     ) -> ConfigView:
+        """Let rclone change the protection of the selected configuration in place."""
         view = self.service.reload()
-        if view.state != ConfigState.READY:
+        binding = view.binding
+        if view.state != ConfigState.READY or binding is None:
             self.service.verified_active()
             raise OperationError(Issue.CONFIG_INVALID)
-        binding = self.service.verified_active()
-        self.backup(binding)
-        pending, definitions = self.commit.prepare(
-            binding, Path(binding.path), mode, password, "replace"
-        )
-        return self.commit.commit(pending, definitions)
+        if mode == binding.observation.protection and (
+            mode == ConfigProtectionMode.PLAINTEXT or password is None
+        ):
+            return view
+        if mode == ConfigProtectionMode.ENCRYPTED and not password:
+            raise OperationError(Issue.CONFIG_LOCKED)
+        if not self.service.protection_available:
+            raise OperationError(Issue.VERSION)
+        self.backup_revision(binding)
+        if mode == ConfigProtectionMode.ENCRYPTED and password is not None:
+            return set_password(self.service, binding, password)
+        return remove_password(self.service, binding)
 
     @serialized
     def save(self) -> ConfigView:
@@ -301,6 +314,8 @@ class ConfigTransactions:
         pending = self.repository.pending()
         if pending is None:
             return self.service.reload()
+        if pending.action == "set_password":
+            return reconcile_password(self.service, pending)
         if pending.phase in {"prepared", "validated"}:
             # It is proven that this attempt did not enter live-write intent.
             self.repository.abandon()

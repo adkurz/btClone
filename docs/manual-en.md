@@ -65,6 +65,9 @@ share the file see the changes when they read it again. btClone reads the file
 at startup and uses its current contents for new rclone operations. Choose
 **Remote > Reload remotes** to refresh the list after changes outside btClone.
 
+When you enable or remove configuration encryption or change its password,
+btClone backs up your configuration and rclone updates the selected file.
+
 On Windows, rclone can replace an external configuration file when saving it.
 The replacement can inherit broader access permissions from its folder than
 the original file had. Check who has access to the folder, especially when

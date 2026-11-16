@@ -430,8 +430,14 @@ class ConfigurationController:
                 )
                 % {"path": binding.path}
                 + "\n\n"
-                + self._(
-                    "Stop all independent editors and rclone token writers until completion. The manager will preserve the current file if available and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                + (
+                    self._(
+                        "Stop all independent editors and rclone token writers until completion. The manager will preserve the current file if available and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                    )
+                    if restore
+                    else self._(
+                        "Stop all independent editors and rclone token writers until completion. BtClone backs up the file before rclone rewrites it. On Windows the replacement can inherit broader access permissions from its folder. This also affects other clients. Keep the required recovery passwords."
+                    )
                 )
                 + "\n\n"
                 + self._(

@@ -66,7 +66,8 @@ artifact-specific evidence.
   with one created in the same directory. The replacement can inherit broader
   access permissions from that directory than the original file had. This can
   expose credentials in an unencrypted configuration. The same save mechanism
-  applies to remote edits, token refreshes and **Rewrite configuration file...**.
+  applies to remote edits, token refreshes, **Rewrite configuration file...** and
+  changes to the active configuration's encryption or password.
   [rclone configuration file handling](https://rclone.org/docs/#config-string)
 - Independent clients do not honor application locks. Stop other config writers
   during mutation. Explicit in-place replacements by btClone preserve existing

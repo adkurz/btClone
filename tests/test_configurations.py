@@ -9,6 +9,7 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.infrastructure.config_files import observe, write_private
+from btclone.infrastructure.paths import prepare_private_directory
 
 
 @pytest.mark.integration
@@ -47,26 +48,45 @@ def test_real_discovery_exact_override_and_no_password_command(configs, monkeypa
 
 
 @pytest.mark.integration
-def test_real_keyring_conversion_rotation_restore_and_private_create(configs):
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_real_keyring_conversion_rotation_restore_and_private_create(
+    configs, monkeypatch, source
+):
     service, root = configs
     transactions = ConfigTransactions(service)
     path = root / "shared-source.conf"
+    if source == ConfigSourceMode.MANAGED_PRIVATE:
+        prepare_private_directory(service.private_directory)
+        path = service.private_directory / path.name
+    elif source == ConfigSourceMode.RCLONE_DEFAULT:
+        monkeypatch.setenv("RCLONE_CONFIG", str(path))
     content = b"[local]\ntype = local\nunknown_field = keep-value\n[crypt]\ntype = crypt\nremote = local:folder\npassword = fixture-obscured\npassword2 = fixture-salt\n"
     write_private(path, content)
-    service.accept(service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding)
-    encrypted = transactions.change_protection(
-        ConfigProtectionMode.ENCRYPTED, "Config-test-ä-password-321!"
-    )
-    assert encrypted.binding.observation.protection == ConfigProtectionMode.ENCRYPTED
-    assert b"fixture-obscured" not in path.read_bytes()
-    assert service.reload(startup=True).state == ConfigState.READY
-    rotated = transactions.change_protection(
-        ConfigProtectionMode.ENCRYPTED, "Config-new-test-ß-password-456!"
-    )
-    assert rotated.binding.credential != encrypted.binding.credential
-    plaintext = transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
+    original = service.accept(service.inspect(path, source).binding)
+    definitions = service.definitions(original.binding)
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            transactions.commit,
+            "prepare",
+            lambda *args: pytest.fail("Live protection change staged a candidate"),
+        )
+        encrypted = transactions.change_protection(
+            ConfigProtectionMode.ENCRYPTED, "Config-test-ä-password-321!"
+        )
+        assert (
+            encrypted.binding.observation.protection == ConfigProtectionMode.ENCRYPTED
+        )
+        assert b"fixture-obscured" not in path.read_bytes()
+        assert service.reload(startup=True).state == ConfigState.READY
+        rotated = transactions.change_protection(
+            ConfigProtectionMode.ENCRYPTED, "Config-new-test-ß-password-456!"
+        )
+        assert rotated.binding.credential != encrypted.binding.credential
+        plaintext = transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
+    assert plaintext.binding.config_id == original.binding.config_id
     assert plaintext.binding.credential is None
-    assert b"fixture-obscured" in path.read_bytes()
+    assert not service.repository.pending()
+    assert service.definitions(plaintext.binding) == definitions
     backups = service.repository.backups()
     encrypted_backup = next(
         item

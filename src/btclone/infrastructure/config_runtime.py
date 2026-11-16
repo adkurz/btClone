@@ -54,7 +54,12 @@ def command(
             failure=Issue.CONFIG_INVALID,
             **({"respond": respond} if respond is not None else {}),
         )
-        if arguments in {("config", "edit"), ("config", "touch")}:
+        if arguments in {
+            ("config", "edit"),
+            ("config", "touch"),
+            ("config", "encryption", "set"),
+            ("config", "encryption", "remove"),
+        }:
             from btclone.infrastructure.config_rc import check_config_save_log
 
             check_config_save_log(output)

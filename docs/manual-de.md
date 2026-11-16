@@ -74,6 +74,10 @@ rclone-Vorgänge ihre aktuellen Inhalte. Mit **Verbindung > Verbindungen neu
 laden** aktualisieren Sie die angezeigte Liste nach Änderungen außerhalb von
 btClone.
 
+Wenn Sie die Konfigurationsverschlüsselung aktivieren oder entfernen oder das
+Passwort ändern, erstellt btClone eine Sicherung und rclone aktualisiert die
+ausgewählte Datei.
+
 Unter Windows kann rclone beim Speichern eine externe Konfigurationsdatei
 durch eine neue Datei ersetzen. Die neue Datei kann vom Ordner weitergehende
 Zugriffsrechte erben, als die ursprüngliche Datei hatte. Prüfen Sie daher die
