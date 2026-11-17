@@ -343,10 +343,11 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   bindings and pending recovery. No recursive deletion, automatic cleanup or
   secret display.
 - **Configuration recovery from the main window:** show the current file state
-  in Remotes independently of connection test results. When Remotes or Transfer
-  profiles lack a usable configuration, offer a native action to open Configuration
-  or Installations if rclone needs attention. Leave focus in the current view
-  during automatic checks.
+  in Remotes independently of connection test results. When Remotes lacks a
+  usable configuration, offer a button to open Configuration or Installations
+  if rclone needs attention. In Transfer profiles, offer the relevant command in
+  the list context menu. Both commands are available from Tools. Leave focus in
+  the current view during automatic checks.
 - **Unavailable profile remotes:** When editing a mount or transfer profile,
   show unavailable saved remotes in their native choices. Require an explicit
   replacement for each endpoint still in use before saving. Clearing an
@@ -893,8 +894,9 @@ shutdown, tray and pending-write safety.
   Activity I/O cannot delay that result. Readback/presentation errors are
   reported separately without replaying the write or retaining stale readiness.
 - **Transfer navigation:** Use adjacent native Transfer profiles and Transfer
-  history tabs in the main window. Transfer profiles offers direct Add transfer
-  and Review and start actions with the same availability as the Transfer menu.
+  history tabs in the main window. The Transfer profiles tab shows the profile
+  list and status. Profile commands are available from the list context menu
+  and the Transfer menu. Add transfer also works from the empty list.
   Select and reveal the saved profile after creating or editing it. Transfer
   history provides its own Run details action and paging controls. Enter and the
   context menu open details for the selected row in the corresponding list.
@@ -978,7 +980,8 @@ shutdown, tray and pending-write safety.
   read-only recovery automatically for blocked configuration or related operation
   failures when either transfer tab is active. Defer during transfers/modal input;
   bound automatic attempts and let the user open Configuration or Installations
-  from the blocked status. Keep fresh explicit transfer review/start authority.
+  from the profile list context menu or Tools. Keep fresh explicit transfer
+  review/start authority.
 - Mounts and transfers can run concurrently. Each owned child retains its own
   lifecycle and status. BtClone protects its configuration and state storage.
 

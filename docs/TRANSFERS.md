@@ -3,7 +3,9 @@
 For initialization, two-way deletion/conflict rules, recovery and defaults, see
 the [Bisync safety and usage guide](BISYNC.md).
 
-Open **Transfer profiles** and choose **Add transfer**. Choose Copy, Move or
+Choose **Transfer > Add transfer** or open **Add transfer** from the list
+context menu in **Transfer profiles**. Right-click, `Shift+F10` or the Menu key
+opens the context menu, including when the list is empty. Choose Copy, Move,
 One-way sync or Bisync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. In the editor, `/test` and
@@ -52,8 +54,9 @@ input is active.
 A worker reads and validates the same selected source; successful readback
 restores Add/Edit/Review and start as applicable. Automatic recovery tries once
 per blocked episode. If the source remains unavailable, open **Configuration**
-next to the status to reload or resolve the problem. If rclone is unavailable,
-use **Installations** next to the status. Saved profiles and history are retained.
+from the profile list context menu or **Tools** to reload or resolve the
+problem. If rclone is unavailable, choose **Installations** from either menu.
+Saved profiles and history are retained.
 Review and confirm any change to the resolved configuration source.
 
 **OK** closes the editor only after validation and saving succeed. If an error

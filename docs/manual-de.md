@@ -315,9 +315,11 @@ Einstellungen anzeigen**.
 
 ## Dateien übertragen
 
-Öffnen Sie **Übertragungsprofile** und wählen Sie **Übertragung hinzufügen**.
-Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel jeweils einen
-lokalen Ordner oder eine Verbindung. Bei einer Verbindung geben Sie das
+Wählen Sie **Übertragung > Übertragung hinzufügen**. Im Tab
+**Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer
+Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
+Menütaste. Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel
+jeweils einen lokalen Ordner oder eine Verbindung. Bei einer Verbindung geben Sie das
 Verzeichnis relativ zu deren Stammverzeichnis an, beispielsweise `Fotos/2026`.
 Lassen Sie das Verzeichnisfeld leer, um das Stammverzeichnis zu wählen.
 rclone überträgt den Inhalt des Quellordners direkt in den Zielordner. Wenn in
@@ -348,11 +350,12 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
 
 ### Übertragung ausführen oder anzeigen
 
-Wählen Sie das gespeicherte Profil und **Jetzt ausführen**, um mit der
-aktuellen Konfiguration zu starten. Für eine Vorschau verwenden Sie die
-folgenden Schritte.
+Markieren Sie das gespeicherte Profil und wählen Sie **Jetzt ausführen** im
+Menü **Übertragung** oder im Kontextmenü der Liste. Der Lauf verwendet die
+aktuelle Konfiguration. Für eine Vorschau verwenden Sie die folgenden Schritte.
 
-1. Speichern und markieren Sie das Profil. Wählen Sie **Prüfen und starten**.
+1. Speichern und markieren Sie das Profil. Wählen Sie **Prüfen und starten**
+   in einem der beiden Menüs.
 2. Prüfen Sie unter **Zusammenfassung** die Ordner und die Übertragungsart.
    Beim Kopieren, Verschieben und einseitigen Synchronisieren zeigt **Geplante
    Änderungen**, welche Dateien voraussichtlich angelegt, überschrieben oder

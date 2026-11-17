@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 00:23+0100\n"
+"POT-Creation-Date: 2026-11-17 17:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,7 +90,7 @@ msgid "Enabled"
 msgstr ""
 
 #: ui/bisync_options.py:56 ui/schedule_dialog.py:28 ui/transfer_text.py:103
-#: ui/transfer_text.py:124 ui/transfers_panel.py:105
+#: ui/transfer_text.py:124 ui/transfers_panel.py:94
 msgid "Disabled"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:146 ui/mounts_panel.py:181
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_text.py:171 ui/transfer_text.py:309 ui/transfers_panel.py:120
+#: ui/transfer_text.py:171 ui/transfer_text.py:309 ui/transfers_panel.py:109
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -713,93 +713,93 @@ msgstr ""
 msgid "Configuration location"
 msgstr ""
 
-#: ui/config_operations.py:58
+#: ui/config_operations.py:56
 msgid "Open &configuration..."
 msgstr ""
 
-#: ui/config_operations.py:60
+#: ui/config_operations.py:58
 msgid "Open &installations..."
 msgstr ""
 
-#: ui/config_operations.py:77
+#: ui/config_operations.py:73
 msgid "Use rclone's default file"
 msgstr ""
 
-#: ui/config_operations.py:78
+#: ui/config_operations.py:74
 msgid "Choose an existing file..."
 msgstr ""
 
-#: ui/config_operations.py:79
+#: ui/config_operations.py:75
 msgid "Create a new file..."
 msgstr ""
 
-#: ui/config_operations.py:80
+#: ui/config_operations.py:76
 msgid "Import a file as a private copy..."
 msgstr ""
 
-#: ui/config_operations.py:84
+#: ui/config_operations.py:80
 msgid "Choose how to open or create a configuration file."
 msgstr ""
 
-#: ui/config_operations.py:129
+#: ui/config_operations.py:125
 msgid "Technical details"
 msgstr ""
 
-#: ui/config_operations.py:131
+#: ui/config_operations.py:127
 msgid "Rewrite configuration file..."
 msgstr ""
 
-#: ui/config_operations.py:150
+#: ui/config_operations.py:146
 msgid "Change password..."
 msgstr ""
 
-#: ui/config_operations.py:151
+#: ui/config_operations.py:147
 msgid "Show saved password..."
 msgstr ""
 
-#: ui/config_operations.py:152
+#: ui/config_operations.py:148
 msgid "Remove encryption..."
 msgstr ""
 
-#: ui/config_operations.py:155
+#: ui/config_operations.py:151
 msgid "Encrypt file..."
 msgstr ""
 
-#: ui/config_operations.py:162
+#: ui/config_operations.py:158
 msgid "Manage old saved passwords..."
 msgstr ""
 
-#: ui/config_operations.py:189
+#: ui/config_operations.py:185
 msgid "Backup created"
 msgstr ""
 
-#: ui/config_operations.py:191
+#: ui/config_operations.py:187
 #, python-format
 msgid ""
 "Verified %(mode)s backup at %(path)s. Keep its required password; this "
 "file is excluded from diagnostics."
 msgstr ""
 
-#: ui/config_operations.py:225
+#: ui/config_operations.py:221
 msgid "Export configuration (new file only)"
 msgstr ""
 
-#: ui/config_operations.py:232
+#: ui/config_operations.py:228
 msgid "Export completed"
 msgstr ""
 
-#: ui/config_operations.py:234
+#: ui/config_operations.py:230
 #, python-format
 msgid ""
 "Verified %(mode)s export at %(path)s. The active configuration is "
 "unchanged."
 msgstr ""
 
-#: ui/config_operations.py:252
+#: ui/config_operations.py:248
 msgid "Stop mounts for configuration change"
 msgstr ""
 
-#: ui/config_operations.py:254
+#: ui/config_operations.py:250
 msgid ""
 "Save your changes and close every file and application using the mounts. "
 "Stop all mounts before changing protection or the password? If a mount "
@@ -808,11 +808,11 @@ msgid ""
 " they remain stopped for manual review."
 msgstr ""
 
-#: ui/config_operations.py:261
+#: ui/config_operations.py:257
 msgid "Restart mounts after configuration change"
 msgstr ""
 
-#: ui/config_operations.py:263
+#: ui/config_operations.py:259
 msgid ""
 "After a successful change, restart the stopped profiles using the newly "
 "verified protection mode? Failed or interrupted changes leave them "
@@ -820,19 +820,19 @@ msgid ""
 "recovery setting."
 msgstr ""
 
-#: ui/config_operations.py:269
+#: ui/config_operations.py:265
 msgid "Rotate configuration password"
 msgstr ""
 
-#: ui/config_operations.py:271
+#: ui/config_operations.py:267
 msgid "Change configuration protection"
 msgstr ""
 
-#: ui/config_operations.py:326
+#: ui/config_operations.py:322
 msgid "Register existing password"
 msgstr ""
 
-#: ui/config_operations.py:328
+#: ui/config_operations.py:324
 #, python-format
 msgid ""
 "Register the existing password for %(path)s? Its bytes and protection "
@@ -841,17 +841,17 @@ msgid ""
 "passwords are retained."
 msgstr ""
 
-#: ui/config_operations.py:353
+#: ui/config_operations.py:349
 msgid "Reveal recovery password"
 msgstr ""
 
-#: ui/config_operations.py:355
+#: ui/config_operations.py:351
 msgid ""
 "Reveal this configuration's unlock password in a selectable field? Store "
 "it securely for recovery; ordinary diagnostics exclude it."
 msgstr ""
 
-#: ui/config_operations.py:361
+#: ui/config_operations.py:357
 msgid "Recovery password"
 msgstr ""
 
@@ -1136,8 +1136,8 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:27 ui/transfers_panel.py:45
-#: ui/transfers_panel.py:149
+#: ui/dependencies_dialog.py:27 ui/transfers_panel.py:37
+#: ui/transfers_panel.py:138
 msgid "State"
 msgstr ""
 
@@ -1238,7 +1238,7 @@ msgstr ""
 msgid "Mounts"
 msgstr ""
 
-#: ui/frame.py:44 ui/transfers_panel.py:38
+#: ui/frame.py:44 ui/transfers_panel.py:30
 msgid "Transfer profiles"
 msgstr ""
 
@@ -1246,7 +1246,7 @@ msgstr ""
 msgid "Transfer history"
 msgstr ""
 
-#: ui/frame.py:58 ui/transfers_panel.py:31
+#: ui/frame.py:58
 msgid "&Add transfer..."
 msgstr ""
 
@@ -1258,11 +1258,11 @@ msgstr ""
 msgid "&Remove..."
 msgstr ""
 
-#: ui/frame.py:61 ui/transfers_panel.py:32
+#: ui/frame.py:61
 msgid "Review and &start..."
 msgstr ""
 
-#: ui/frame.py:62 ui/transfers_panel.py:33
+#: ui/frame.py:62
 msgid "R&un now"
 msgstr ""
 
@@ -1282,7 +1282,7 @@ msgstr ""
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/frame.py:72 ui/transfers_panel.py:154
+#: ui/frame.py:72 ui/transfers_panel.py:143
 msgid "Run detai&ls..."
 msgstr ""
 
@@ -2918,7 +2918,7 @@ msgstr ""
 msgid "%(size)s uploaded"
 msgstr ""
 
-#: ui/mounts_panel.py:114 ui/transfer_text.py:270 ui/transfers_panel.py:127
+#: ui/mounts_panel.py:114 ui/transfer_text.py:270 ui/transfers_panel.py:116
 #, python-format
 msgid "%(size)s/s"
 msgstr ""
@@ -4147,8 +4147,8 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:154
-#: ui/transfer_history.py:110 ui/transfers_panel.py:132
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:151
+#: ui/transfer_history.py:110 ui/transfers_panel.py:121
 msgid "No recorded run"
 msgstr ""
 
@@ -4231,7 +4231,7 @@ msgid ""
 "the problem and enable it again."
 msgstr ""
 
-#: ui/schedule_dialog.py:205 ui/transfers_panel.py:43 ui/transfers_panel.py:149
+#: ui/schedule_dialog.py:205 ui/transfers_panel.py:35 ui/transfers_panel.py:138
 msgid "Profile"
 msgstr ""
 
@@ -4295,22 +4295,22 @@ msgstr ""
 msgid "Retry safe unmount"
 msgstr ""
 
-#: ui/transfer_controller.py:140
+#: ui/transfer_controller.py:137
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:156 ui/transfers_panel.py:57
+#: ui/transfer_controller.py:153 ui/transfers_panel.py:49
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:373
+#: ui/transfer_controller.py:367
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:375
+#: ui/transfer_controller.py:369
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -4322,7 +4322,7 @@ msgid ""
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:578
+#: ui/transfer_controller.py:579
 msgid ""
 "A transfer is active. Cancel it from Transfer > Cancel and wait for its "
 "result before exiting."
@@ -4575,11 +4575,11 @@ msgid ""
 "Destination-only files: %(removed)s"
 msgstr ""
 
-#: ui/transfer_recovery.py:117
+#: ui/transfer_recovery.py:142
 msgid "Transfer help"
 msgstr ""
 
-#: ui/transfer_recovery.py:119
+#: ui/transfer_recovery.py:144
 msgid ""
 "Add or edit a profile from the Transfer menu. Run now starts rclone with "
 "the saved profile and the current configuration. Review and start runs a "
@@ -4591,13 +4591,13 @@ msgid ""
 " -1 allows unlimited deletions. Changes completed before cancellation "
 "remain.\n"
 "\n"
-"If a configuration check leaves the transfer unavailable, use the "
-"Configuration or Installations button next to the status. Enter opens "
-"details. Delete removes the selected profile after confirmation. "
-"Shift+F10 or the Menu key opens row actions."
+"If a configuration check leaves the transfer unavailable, open "
+"Configuration or Installations from the profile list context menu or the "
+"Tools menu. Enter opens details. Delete removes the selected profile "
+"after confirmation. Shift+F10 or the Menu key opens row actions."
 msgstr ""
 
-#: ui/transfer_recovery.py:135
+#: ui/transfer_recovery.py:161
 msgid ""
 "Open Transfer > Schedule to run a profile at an interval, daily, at "
 "Windows sign-in or after a successful transfer. Run transfers "
@@ -4611,7 +4611,7 @@ msgid ""
 "and changes may appear in the mount with a delay."
 msgstr ""
 
-#: ui/transfer_recovery.py:148
+#: ui/transfer_recovery.py:174
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -4632,7 +4632,7 @@ msgid ""
 " on errors."
 msgstr ""
 
-#: ui/transfer_recovery.py:152
+#: ui/transfer_recovery.py:178
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "
@@ -4979,43 +4979,43 @@ msgid ""
 "changes. Failed transfers are not retried automatically."
 msgstr ""
 
-#: ui/transfers_panel.py:44
+#: ui/transfers_panel.py:36
 msgid "Operation"
 msgstr ""
 
-#: ui/transfers_panel.py:46
+#: ui/transfers_panel.py:38
 msgid "Transferred"
 msgstr ""
 
-#: ui/transfers_panel.py:47
+#: ui/transfers_panel.py:39
 msgid "Total"
 msgstr ""
 
-#: ui/transfers_panel.py:48
+#: ui/transfers_panel.py:40
 msgid "Speed"
 msgstr ""
 
-#: ui/transfers_panel.py:49
+#: ui/transfers_panel.py:41
 msgid "ETA seconds"
 msgstr ""
 
-#: ui/transfers_panel.py:50
+#: ui/transfers_panel.py:42
 msgid "Schedule"
 msgstr ""
 
-#: ui/transfers_panel.py:145
+#: ui/transfers_panel.py:134
 msgid "Run history (newest first)"
 msgstr ""
 
-#: ui/transfers_panel.py:149
+#: ui/transfers_panel.py:138
 msgid "Started"
 msgstr ""
 
-#: ui/transfers_panel.py:155
+#: ui/transfers_panel.py:144
 msgid "Ne&west runs"
 msgstr ""
 
-#: ui/transfers_panel.py:156
+#: ui/transfers_panel.py:145
 msgid "&Older runs"
 msgstr ""
 

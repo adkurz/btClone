@@ -220,14 +220,29 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
         assert not ui.recovery.poll()
         app.Yield()
     assert not owner.configuration.view.IsShown()
-    action = frame.transfers.configuration_action
-    action.SetFocus()
-    click(action)
+    table = frame.transfers.table
+    command = frame.GetMenuBar().FindItemById(frame.actions["configuration"])
+
+    def choose_configuration(menu):
+        item = next(
+            item
+            for item in menu.GetMenuItems()
+            if item.GetItemLabel() == command.GetItemLabel()
+        )
+        assert item.IsEnabled() and command.IsEnabled()
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+
+    monkeypatch.setattr(table, "PopupMenu", choose_configuration)
+    event = wx.ContextMenuEvent(
+        wx.wxEVT_CONTEXT_MENU, table.GetId(), wx.DefaultPosition
+    )
+    event.SetEventObject(table)
+    assert table.ProcessWindowEvent(event)
     app.Yield()
     assert owner.configuration.view.IsShown()
     owner.configuration.view.Close()
     app.Yield()
-    assert wx.Window.FindFocus() == action
+    assert wx.Window.FindFocus() == table
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     app.Yield()
     action = frame.remotes.configuration_action
@@ -243,7 +258,6 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     owner.configuration.reload()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-    assert not frame.transfers.configuration_action.IsShown()
     assert not frame.remotes.configuration_action.IsShown()
     owner.configuration.view.Close()
     app.Yield()

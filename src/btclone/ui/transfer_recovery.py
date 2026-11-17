@@ -83,6 +83,31 @@ class TransferRecovery:
             else ""
         )
 
+    def append_context_action(self, menu: wx.Menu) -> None:
+        """Expose the relevant Tools command when transfers lack a prerequisite."""
+        ui = self.controller
+        owner = ui.owner
+        configuration = owner.configuration
+        if configuration is None:
+            return
+        ready = configuration.rclone_ready()
+        if ready and owner.remotes and owner.remotes.ready:
+            return
+        frame = owner.frame
+        key = "configuration" if ready else "installations"
+        command = frame.GetMenuBar().FindItemById(frame.actions[key])
+        menu.AppendSeparator()
+        item = menu.Append(wx.ID_ANY, command.GetItemLabel())
+        item.Enable(command.IsEnabled() and not owner.closing)
+        # Open after the context menu has returned focus to the profile list.
+        menu.Bind(
+            wx.EVT_MENU,
+            lambda event: wx.CallAfter(
+                configuration.operations.open_recovery, ui.view.table
+            ),
+            id=item.GetId(),
+        )
+
     def check(self) -> None:
         ui = self.controller
         owner = ui.owner
@@ -125,8 +150,9 @@ class TransferRecovery:
                 "destination. For one-way sync, a deletion limit of 0 blocks deletions "
                 "and -1 allows unlimited deletions. Changes completed before cancellation "
                 "remain.\n\n"
-                "If a configuration check leaves the transfer unavailable, use the "
-                "Configuration or Installations button next to the status. Enter opens "
+                "If a configuration check leaves the transfer unavailable, open "
+                "Configuration or Installations from the profile list context menu "
+                "or the Tools menu. Enter opens "
                 "details. Delete removes the selected profile after confirmation. "
                 "Shift+F10 or the Menu key opens row actions."
             )

@@ -478,10 +478,10 @@ Exit waits for an active transfer to be explicitly cancelled and observed stoppe
 closing to the tray keeps it supervised.
 
 The main window has adjacent native Transfer profiles and Transfer history
-tabs. Transfer profiles has direct Add transfer and Review and start buttons
-backed by the same actions as the Transfer menu. After saving, the profile is
-selected by its stable ID
-and scrolled into view. Transfer details uses the selected profile and its
+tabs. Transfer profiles shows the list and status. Profile commands are available
+in the Transfer menu and list context menu, including Add transfer when the list
+is empty. After saving, the profile is selected by its stable ID and scrolled
+into view. Transfer details uses the selected profile and its
 latest result. Run details uses the selected history entry and is available
 from the history button, Transfer menu, context menu and Enter.
 Right-click, Shift+F10 and the Menu key use the same handlers.
@@ -585,6 +585,7 @@ The worker revokes review authority and uses the existing same-source reload,
 publishing its exact ConfigView before refreshing transfer actions. Changed
 default paths, location context or protection still require existing source
 confirmation. When the source or rclone is unavailable, the transfer page offers
-Configuration or Installations beside the status. Recovery does not restart jobs,
+Configuration or Installations in the profile list context menu. Both commands
+are available from Tools. Recovery does not restart jobs,
 modify config bytes, clear caches, change credentials or bypass
 workload/executable/endpoint checks.

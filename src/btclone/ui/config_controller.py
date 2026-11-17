@@ -124,7 +124,7 @@ class ConfigurationController:
         self.view.buttons["details"].Enable(idle and bool(self.view.details_text))
         self.view.recovery.Enable(available)
         self.location.enable()
-        self.operations.update_recovery_entries(ready)
+        self.operations.update_remote_recovery(ready)
 
     def render(self, view: ConfigView) -> None:
         self.current = view

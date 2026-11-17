@@ -95,7 +95,9 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         )
         return ui.current.run_id
 
-    ui.run()
+    action = frame.actions["transfer_run"]
+    assert frame.GetMenuBar().IsEnabled(action)
+    assert frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
     downloaded = wait_for_success()
     assert not reviewed
     assert (

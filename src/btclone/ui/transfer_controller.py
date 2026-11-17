@@ -100,9 +100,6 @@ class TransferController:
             table.Bind(wx.EVT_LIST_ITEM_DESELECTED, selection_changed)
             table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
-        self.view.add.Bind(wx.EVT_BUTTON, self.create)
-        self.view.start.Bind(wx.EVT_BUTTON, self.start)
-        self.view.run.Bind(wx.EVT_BUTTON, self.run)
         self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
         owner.frame.Bind(
             wx.EVT_MENU,
@@ -194,9 +191,6 @@ class TransferController:
             self.owner.frame.GetMenuBar().Enable(
                 self.owner.frame.actions["transfer_" + key], enabled
             )
-        self.view.add.Enable(flags["create"])
-        self.view.start.Enable(flags["start"])
-        self.view.run.Enable(flags["run"])
         self.history_selection_changed()
         self.history.enable()
 
@@ -403,7 +397,10 @@ class TransferController:
             return
 
         def show(default: str | None) -> None:
-            if self.view.selected() != profile or not self.view.run.IsEnabled():
+            frame = self.owner.frame
+            if self.view.selected() != profile or not frame.GetMenuBar().IsEnabled(
+                frame.actions["transfer_run"]
+            ):
                 return
             mode = choose_resync(self.owner.frame, self._, default)
             if mode and self.view.selected() == profile:
@@ -418,7 +415,10 @@ class TransferController:
 
     def run(self, event=None, *, bisync_resync: str = "") -> None:
         profile = self.view.selected()
-        if profile is None or not self.view.run.IsEnabled():
+        frame = self.owner.frame
+        if profile is None or not frame.GetMenuBar().IsEnabled(
+            frame.actions["transfer_run"]
+        ):
             return
         self.review_id = ""
         self.history.before = ""
@@ -558,6 +558,7 @@ class TransferController:
                     )
                 )
                 menu.Bind(wx.EVT_MENU, self.handlers[key], id=item.GetId())
+            self.recovery.append_context_action(menu)
             if menu.GetMenuItemCount():
                 table.PopupMenu(menu)
         finally:

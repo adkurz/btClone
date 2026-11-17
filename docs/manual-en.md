@@ -262,8 +262,10 @@ during operation. Both options are visible above **Show advanced settings**.
 
 ## Transfer files
 
-Open **Transfer profiles** and choose **Add transfer**. Choose the operation
-and select a local folder or remote for both source and destination. For a
+Choose **Transfer > Add transfer**. In **Transfer profiles**, you can also
+open **Add transfer** from the list context menu with right-click, `Shift+F10`
+or the Menu key, including when the list is empty. Choose the operation and
+select a local folder or remote for both source and destination. For a
 remote, enter a directory relative to its root, such as `Photos/2026`. Leave
 the directory field blank to use the root. rclone transfers the contents of the
 source directory directly into the destination directory. For example, if
@@ -293,10 +295,11 @@ the selected rclone version's default.
 
 ### Run or preview a transfer
 
-Select the saved profile and choose **Run now** to start with the current
-configuration. To preview changes first, use the following steps.
+Select the saved profile and choose **Run now** from the **Transfer** menu or
+the list context menu to start with the current configuration. To preview
+changes first, use the following steps.
 
-1. Save and select the profile. Choose **Review and start**.
+1. Save and select the profile. Choose **Review and start** from either menu.
 2. Check the directories and operation on **Summary**. **Planned changes**
    shows expected creations, overwrites, and removals for Copy, Move, and
    One-way sync. `Ctrl+F` opens the name and path search there. For Bisync, read

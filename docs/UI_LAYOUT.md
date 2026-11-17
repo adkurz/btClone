@@ -80,6 +80,12 @@ Remotes, Mounts and Transfer profiles are listed by name from A to Z. Case
 differences do not affect the alphabetical grouping, and accented letters sort
 with their base letters. Selection follows the entry when its position changes.
 
+Transfer profiles shows the native list and status. Open profile actions from
+the Transfer menu or the list context menu using right-click, Shift+F10 or the
+Menu key. Add transfer is available from the empty list. A blocked prerequisite
+adds Configuration or Installations to the context menu, with the same command
+also available under Tools.
+
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
