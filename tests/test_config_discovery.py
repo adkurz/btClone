@@ -173,6 +173,26 @@ def test_environment_strips_overrides_and_preserves_exact_location(monkeypatch):
     assert "PYTHONPATH" not in config_environment()
 
 
+def test_program_search_path_is_scoped_to_rclone_operations(monkeypatch):
+    from btclone.infrastructure.config_environment import operation_environment
+    from btclone.infrastructure.process import probe_environment
+
+    search = r"C:\Program Files\OpenSSH;C:\Tools"
+    monkeypatch.setenv("PATH", search)
+    monkeypatch.setenv("RCLONE_CONFIG_PASS", "sentinel")
+    monkeypatch.setenv("RCLONE_RC_NO_AUTH", "true")
+    monkeypatch.setenv("GODEBUG", "execerrdot=0")
+    assert "PATH" not in config_environment(discovery=True)
+    assert "PATH" not in probe_environment()
+
+    operation = operation_environment(())
+    assert operation["PATH"] == search
+    assert operation["NoDefaultCurrentDirectoryInExePath"] == "1"
+    assert not {"RCLONE_CONFIG_PASS", "RCLONE_RC_NO_AUTH", "GODEBUG"} & operation.keys()
+    monkeypatch.delenv("PATH")
+    assert "PATH" not in operation_environment(())
+
+
 @pytest.mark.integration
 def test_approved_location_context_is_frozen_and_requires_reacceptance(
     configs, monkeypatch

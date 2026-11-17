@@ -313,7 +313,9 @@ server and confirm configured known-host and pinned-key failures.
 `test_remote_connections.py` checks that live shell detection preserves the rest
 of the SFTP definition and the configuration's protection mode. The external
 SSH case uses an installed OpenSSH client and a disposable SSH key to list both
-direct and nested SFTP connections. Unknown wrappers and external SSH in the
+direct and nested SFTP connections. It exercises absolute executable paths and
+the name `ssh` found through `PATH`, even with a same-named file in the
+configuration's working directory. Unknown wrappers and external SSH in the
 separate host-key review are rejected. `test_mount_launch_failures.py` covers
 SFTP preflight and `test_transfer_safety.py` covers transfer preparation without
 requiring a host-key setting.

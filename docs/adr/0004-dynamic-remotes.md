@@ -213,7 +213,10 @@ result. Rclone can refresh tokens using its usual live save behavior. For SFTP,
 rclone also honors the remote's `ssh` setting during the listing, including
 through supported wrappers. The configured SSH client handles authentication and
 host-key verification for that connection. The rclone operation environment
-preserves `PROGRAMDATA` for Windows OpenSSH initialization.
+preserves the manager process's `PATH` for command names such as `ssh` and
+`PROGRAMDATA` for Windows OpenSSH initialization. Implicit executable search
+in the configuration's working directory is disabled. Dependency probes and
+default-configuration discovery use their separate environments.
 
 ### Explicit SSH host trust (2026-11-08)
 

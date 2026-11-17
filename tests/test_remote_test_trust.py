@@ -1,5 +1,6 @@
 """Real connection tests must validate the complete contacted dependency path."""
 
+import os
 import shutil
 import threading
 from pathlib import Path
@@ -196,13 +197,20 @@ def test_verified_nested_sftp_survives_unrelated_unknown_wrapper(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_connection_uses_configured_ssh_client(configs, monkeypatch, mode):
+@pytest.mark.parametrize("by_name", [False, True], ids=["absolute", "on-path"])
+def test_connection_uses_configured_ssh_client(configs, monkeypatch, mode, by_name):
     ssh = shutil.which("ssh.exe")
     if ssh is None:
         pytest.skip("OpenSSH client is unavailable")
     service, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
+    executable = f'"{Path(ssh).as_posix()}"'
+    if by_name:
+        monkeypatch.setenv("PATH", str(Path(ssh).parent), prepend=os.pathsep)
+        # A same-named executable in the config cwd must not shadow PATH.
+        (root / "ssh.exe").write_bytes(b"not an executable")
+        executable = "ssh"
     contacted = threading.Event()
     with sftp(root, key_auth=True, contacted=contacted) as (fields, known):
         identity = root / "openssh-key.pem"
@@ -227,7 +235,7 @@ def test_connection_uses_configured_ssh_client(configs, monkeypatch, mode):
             "sftp",
             {
                 "host": fields["host"],
-                "ssh": f'"{Path(ssh).as_posix()}" -F "{client_config.as_posix()}" fixture',
+                "ssh": f'{executable} -F "{client_config.as_posix()}" fixture',
                 "shell_type": "none",
             },
         )
