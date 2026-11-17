@@ -469,8 +469,10 @@ A separate case removes the test uninstaller and verifies that fallback cleanup
 removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
 registered configurations in both AppData folders, preservation outside those
-folders, Windows links and exact vault entries. The installer integration also
-checks this boundary after confirmed cleanup.
+folders, Windows links and exact vault entries. It retargets a native junction
+into a custom cache and checks preservation during uninstall, Delete cache and
+Force remove profile for both external source modes and both protection modes.
+The installer integration also checks the cleanup boundary after confirmation.
 
 Retained-write upgrade regressions need an externally obtained reviewed rclone
 **1.75.1 Windows amd64 ZIP**, in addition to the currently installed rclone and

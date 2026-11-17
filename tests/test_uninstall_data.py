@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 import win32con
 import win32file
+from transfer_link_helpers import junction, require_junction_traversal
 
 from btclone.domain.configuration import (
     ConfigBackup,
@@ -22,6 +23,7 @@ from btclone.domain.configuration import (
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile
 from btclone.infrastructure import uninstall_data
+from btclone.infrastructure.config_files import ENCRYPTED_HEADER, observe
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
@@ -396,6 +398,85 @@ def test_purge_does_not_delete_a_stale_observed_target_in_appdata(roots, tmp_pat
     assert external.read_bytes() == b"current config"
     assert previous.read_bytes() == b"unrelated file now"
     assert not repository.path.exists()
+
+
+@pytest.mark.parametrize("action", ["clear", "force_remove", "purge"])
+@pytest.mark.parametrize(
+    "source", [ConfigSourceMode.EXPLICIT_PATH, ConfigSourceMode.RCLONE_DEFAULT]
+)
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_cleanup_protects_retargeted_external_configuration(
+    roots, tmp_path, action, source, mode
+):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile(tmp_path / "custom")
+    cache = Path(profile.cache_root) / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    store.save(profile)
+    store.launch(profile.profile_id, "X:", str(cache), remember_cache=True)
+    content = (
+        ENCRYPTED_HEADER + b"\nopaque fixture\n"
+        if mode == ConfigProtectionMode.ENCRYPTED
+        else b"[fixture]\ntype = local\n"
+    )
+    previous = _write(tmp_path / "previous" / "external.conf", content)
+    current = _write(cache / previous.name, content)
+    payload = _write(cache / "vfs" / "pending.txt")
+    repository = ConfigRepository(state)
+    link = tmp_path / "chosen"
+    selected = link / previous.name
+    with junction(link, previous.parent):
+        require_junction_traversal(selected)
+        observation = observe(selected)
+        assert Path(observation.target) == previous and observation.protection == mode
+        repository.save(
+            replace(_config_binding(selected, source), observation=observation),
+            None,
+        )
+
+    with junction(link, cache):
+        require_junction_traversal(selected)
+        assert Path(observe(selected).target) == current
+        if action == "purge":
+            remove_user_data(state, private)
+            assert not payload.exists()
+            assert not repository.path.exists() and not store.path.exists()
+        else:
+            with pytest.raises(OperationError, match=Issue.MOUNT_CACHE_REMOVAL):
+                discard_profile_caches(
+                    store, profile.profile_id, "X:", keep_profile=action == "clear"
+                )
+            assert payload.read_bytes() == b"test data"
+            assert store.profiles() == (profile,)
+        assert selected.read_bytes() == current.read_bytes() == content
+    assert previous.read_bytes() == content
+
+
+@pytest.mark.parametrize("purge", [False, True])
+def test_cleanup_refuses_an_unverifiable_configuration_target(roots, tmp_path, purge):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile()
+    store.save(profile)
+    cache = state / "mount-cache" / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    payload = _write(cache / "pending.txt")
+    selected = tmp_path / "unavailable.conf"
+    selected.mkdir()
+    repository = ConfigRepository(state)
+    repository.save(_config_binding(selected), None)
+    if purge:
+        with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+            remove_user_data(state, private)
+    else:
+        with pytest.raises(OperationError, match=Issue.MOUNT_CACHE_REMOVAL):
+            discard_profile_caches(store, profile.profile_id, "X:", keep_profile=True)
+    assert payload.read_bytes() == b"test data"
+    assert repository.active().path == str(selected)
+    assert store.profiles() == (profile,)
 
 
 @pytest.mark.integration

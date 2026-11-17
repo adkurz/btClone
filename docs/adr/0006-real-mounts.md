@@ -231,6 +231,8 @@ It uses the same profile reservation, cache inventory and deletion checks.
 If a run is retained, it stays non-resumable from the start of deletion until
 cleanup succeeds. Success clears the run, retry state and historical cache
 inventory while preserving the profile and its saved recovery preference.
+Both cache deletion and force removal refuse a tree containing a registered
+configuration, including when a Windows junction now points into that tree.
 
 Remote changes can proceed with independent mounts active. Additive changes
 leave existing definitions intact. Changes to existing definitions check the

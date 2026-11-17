@@ -28,6 +28,10 @@ retain their schema and records. The optional uninstall purge uses the actual
 location of registered configuration files. It removes files stored inside
 btClone's local or roaming AppData folders and protects configurations stored
 elsewhere, including in a custom VFS cache.
+Before removing caches or uninstall data, resolve registered configuration
+paths on disk. Protect the current targets alongside the registered paths
+and last observed targets. A missing file leaves recorded paths protected.
+Other resolution errors stop cleanup.
 
 The candidate rules below apply to intentional create, import, export and
 restore. Legacy work files remain visible in Configuration > Work files.

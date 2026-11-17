@@ -9,6 +9,7 @@ from uuid import UUID
 
 from btclone.domain.configuration import CredentialReference
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import target_path
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_repository import binding_from
 from btclone.infrastructure.dependencies import local_absolute
@@ -82,6 +83,20 @@ def configuration_inventory(
         if len(references) > 1000:
             raise OperationError(Issue.CLEANUP)
     return paths, references
+
+
+def current_configuration_targets(
+    configured: set[tuple[Path, Path]],
+) -> dict[Path, Path]:
+    """Resolve registered paths before deleting anything, without unlocking files."""
+    targets = {}
+    for path in {path for path, _ in configured}:
+        try:
+            targets[path] = target_path(path)
+        except OperationError as exc:
+            if exc.issue != Issue.CONFIG_MISSING:
+                raise
+    return targets
 
 
 def cache_leaf(value: str) -> Path:

@@ -15,6 +15,7 @@ from btclone.infrastructure.owned_files import (
 from btclone.infrastructure.uninstall_inventory import (
     cache_leaf,
     configuration_inventory,
+    current_configuration_targets,
     mount_cache_inventory,
 )
 
@@ -53,6 +54,7 @@ def discard_profile_caches(
         caches.update(_default_locations(default_root, identity))
         configured, _ = configuration_inventory(state, "btClone")
         protected = {path for paths in configured for path in paths}
+        protected.update(current_configuration_targets(configured).values())
         protected.update((state, default_root))
         if Path(target).is_absolute():
             protected.add(Path(target))

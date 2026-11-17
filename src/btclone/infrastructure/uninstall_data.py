@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pywintypes
 
-from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import target_path
+from btclone.domain.models import OperationError
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.owned_files import (
     dispose_leaf,
@@ -22,6 +21,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.uninstall_inventory import (
     configuration_inventory,
+    current_configuration_targets,
     mount_cache_inventory,
 )
 from btclone.infrastructure.user_data_access import user_data_access
@@ -86,20 +86,15 @@ def _configuration_purge_paths(
     def in_appdata(path: Path) -> bool:
         return path.is_relative_to(state) or path.is_relative_to(private)
 
-    protected = {path for pair in configured for path in pair}
-    removable = set()
-    for path, observed in configured:
-        if not (in_appdata(path) or in_appdata(observed)):
-            continue
-        try:
-            target = target_path(path)
-        except OperationError as exc:
-            if exc.issue != Issue.CONFIG_MISSING:
-                raise
-            continue
-        protected.add(target)
-        if in_appdata(target):
-            removable.add(target)
+    targets = current_configuration_targets(configured)
+    protected = {path for pair in configured for path in pair} | set(targets.values())
+    removable = {
+        targets[path]
+        for path, observed in configured
+        if path in targets
+        and (in_appdata(path) or in_appdata(observed))
+        and in_appdata(targets[path])
+    }
     return removable, protected - removable
 
 
