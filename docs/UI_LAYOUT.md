@@ -82,7 +82,7 @@ with their base letters. Selection follows the entry when its position changes.
 
 Transfer profiles shows the native list and status. Open profile actions from
 the Transfer menu or the list context menu using right-click, Shift+F10 or the
-Menu key. Create profiles through File > New > New transfer profile or Add
+Menu key. Create profiles through File > New > Transfer profile or Add
 transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.

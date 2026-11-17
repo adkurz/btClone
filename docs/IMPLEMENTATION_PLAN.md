@@ -354,7 +354,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   optional backup directory remains an explicit way to disable that backup.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back summary, Upload progress, Autostart. Upload progress shows a byte-weighted percentage that includes successful uploads since the last observed empty queue. The same cell shows the current combined rate of active uploads when available, even if the percentage is **Unknown**. It shows **None** for unmounted profiles and when no uploads remain pending or active.
 - List actions use native main/context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details through the menus or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
-- Standard **File**, **Remote**, **Mounts**, **Transfer**, **Tools**, and **Help** menus. **File > New** offers **New remote**, **New mount**, and **New transfer profile**. File also offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
+- Standard **File**, **Remote**, **Mounts**, **Transfer**, **Tools**, and **Help** menus. **File > New** offers **Remote**, **Mount**, and **Transfer profile**. File also offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
 - The mount list context menu starts with **Add mount**, followed by the
@@ -897,7 +897,7 @@ shutdown, tray and pending-write safety.
 - **Transfer navigation:** Use adjacent native Transfer profiles and Transfer
   history tabs in the main window. The Transfer profiles tab shows the profile
   list and status. Profile commands are available from the list context menu
-  and the menu bar. Use **File > New > New transfer profile** or **Add transfer**
+  and the menu bar. Use **File > New > Transfer profile** or **Add transfer**
   from the list context menu, including when the list is empty.
   Select and reveal the saved profile after creating or editing it. Transfer
   history provides its own Run details action and paging controls. Enter and the

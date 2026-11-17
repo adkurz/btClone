@@ -479,7 +479,7 @@ closing to the tray keeps it supervised.
 
 The main window has adjacent native Transfer profiles and Transfer history
 tabs. Transfer profiles shows the list and status. Create a profile through
-File > New > New transfer profile or Add transfer in the list context menu,
+File > New > Transfer profile or Add transfer in the list context menu,
 including when the list is empty. The Transfer menu contains actions for saved
 profiles and runs. After saving, the profile is selected by its stable ID and
 scrolled into view. Transfer details uses the selected profile and its

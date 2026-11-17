@@ -54,7 +54,7 @@ applies each profile's saved choice. Failed/interrupted maintenance leaves
 current recovery paused without changing that preference. Active profile/source
 changes still require stopped workloads, except for the recovery preference.
 
-Use **File > New > New mount** (`Ctrl+M`) or **Add mount** from the mount list
+Use **File > New > Mount** (`Ctrl+M`) or **Add mount** from the mount list
 context menu.
 Choose a name, remote, optional remote directory, and target. Automatic letters
 are reserved from Z: down to D:. Explicit letters must be free. For a folder

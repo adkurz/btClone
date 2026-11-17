@@ -114,7 +114,7 @@ are disabled.
 A *remote* is rclone's term for a named connection to a storage location. A
 remote might connect to a cloud account, an SFTP server, or an encrypted folder.
 
-1. Choose **File > New > New remote** (`Ctrl+N`).
+1. Choose **File > New > Remote** (`Ctrl+N`).
 2. Enter a name and choose **Next**. If the name is already used, correct it
    in the same dialog. Then search for the provider's name or abbreviation.
 3. Fill in the settings. Use **Change type** to pick another storage provider
@@ -163,7 +163,7 @@ Use Crypt separately to encrypt the files at the storage location.
 
 ## Mount storage locations
 
-1. Select the remote you want and choose **File > New > New mount** (`Ctrl+M`).
+1. Select the remote you want and choose **File > New > Mount** (`Ctrl+M`).
    You can also choose **Add mount** from the mount list context menu and
    select the remote in the profile.
 2. Name the profile. Leave **Remote directory (empty for root)** blank to mount
@@ -263,7 +263,7 @@ during operation. Both options are visible above **Show advanced settings**.
 
 ## Transfer files
 
-Choose **File > New > New transfer profile** (`Ctrl+T`). In **Transfer profiles**,
+Choose **File > New > Transfer profile** (`Ctrl+T`). In **Transfer profiles**,
 you can also open **Add transfer** from the list context menu with right-click,
 `Shift+F10` or the Menu key, including when the list is empty. Choose the
 operation and select a local folder or remote for both source and destination. For a

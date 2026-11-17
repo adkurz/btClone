@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 18:11+0100\n"
+"POT-Creation-Date: 2026-11-17 18:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1251,15 +1251,15 @@ msgid "&New"
 msgstr ""
 
 #: ui/frame.py:55
-msgid "New &remote...\tCtrl+N"
+msgid "&Remote...\tCtrl+N"
 msgstr ""
 
 #: ui/frame.py:56
-msgid "New &mount...\tCtrl+M"
+msgid "&Mount...\tCtrl+M"
 msgstr ""
 
 #: ui/frame.py:57
-msgid "New &transfer profile...\tCtrl+T"
+msgid "&Transfer profile...\tCtrl+T"
 msgstr ""
 
 #: ui/frame.py:66
@@ -4597,7 +4597,7 @@ msgstr ""
 
 #: ui/transfer_recovery.py:144
 msgid ""
-"Create a profile with Ctrl+T or File > New > New transfer profile. Edit "
+"Create a profile with Ctrl+T or File > New > Transfer profile. Edit "
 "profiles from the Transfer menu. Run now starts rclone with the saved "
 "profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "

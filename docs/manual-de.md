@@ -130,7 +130,7 @@ Eine **Verbindung** ist ein benannter Zugang zu einem Speicherort. rclone nennt
 ihn *Remote*. Eine Verbindung kann beispielsweise zu einem Cloudkonto, einem
 SFTP-Server oder einem verschlüsselten Ordner führen.
 
-1. Wählen Sie **Datei > Neu > Neue Verbindung** (`Strg+N`).
+1. Wählen Sie **Datei > Neu > Verbindung** (`Strg+N`).
 2. Geben Sie einen Namen ein und wählen Sie **Weiter**. Einen bereits
    vergebenen Namen können Sie im selben Dialog korrigieren. Suchen Sie
    anschließend nach dem Namen oder Kürzel des Anbieters.
@@ -192,7 +192,7 @@ gesondert über Crypt ein.
 ## Speicherorte einbinden
 
 1. Markieren Sie die gewünschte Verbindung und wählen Sie
-   **Datei > Neu > Neue Einbindung** (`Strg+M`). Sie können auch
+   **Datei > Neu > Einbindung** (`Strg+M`). Sie können auch
    **Einbindung hinzufügen** im Kontextmenü der Einbindungsliste wählen und die
    Verbindung im Profil auswählen.
 2. Geben Sie dem Profil einen Namen. Lassen Sie das Feld
@@ -314,7 +314,7 @@ Einstellungen anzeigen**.
 
 ## Dateien übertragen
 
-Wählen Sie **Datei > Neu > Neues Übertragungsprofil** (`Strg+T`). Im Tab
+Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer
 Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
 Menütaste. Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel

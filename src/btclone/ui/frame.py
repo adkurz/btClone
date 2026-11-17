@@ -52,9 +52,9 @@ class MainFrame(wx.Frame):
         self.new_menu = wx.Menu()
         file_menu.AppendSubMenu(self.new_menu, _("&New"))
         for key, caption in (
-            ("remote_create", _("New &remote...\tCtrl+N")),
-            ("mount_create", _("New &mount...\tCtrl+M")),
-            ("transfer_create", _("New &transfer profile...\tCtrl+T")),
+            ("remote_create", _("&Remote...\tCtrl+N")),
+            ("mount_create", _("&Mount...\tCtrl+M")),
+            ("transfer_create", _("&Transfer profile...\tCtrl+T")),
         ):
             self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 18:11+0100\n"
+"POT-Creation-Date: 2026-11-17 18:17+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1468,16 +1468,16 @@ msgid "&New"
 msgstr "&Neu"
 
 #: ui/frame.py:55
-msgid "New &remote...\tCtrl+N"
-msgstr "Neue &Verbindung...\tCtrl+N"
+msgid "&Remote...\tCtrl+N"
+msgstr "&Verbindung...\tCtrl+N"
 
 #: ui/frame.py:56
-msgid "New &mount...\tCtrl+M"
-msgstr "Neue &Einbindung...\tCtrl+M"
+msgid "&Mount...\tCtrl+M"
+msgstr "&Einbindung...\tCtrl+M"
 
 #: ui/frame.py:57
-msgid "New &transfer profile...\tCtrl+T"
-msgstr "Neues Übertragungs&profil...\tCtrl+T"
+msgid "&Transfer profile...\tCtrl+T"
+msgstr "Übertragungs&profil...\tCtrl+T"
 
 #: ui/frame.py:66
 msgid "&Add transfer..."
@@ -5545,7 +5545,7 @@ msgstr "Hilfe zu Übertragungen"
 
 #: ui/transfer_recovery.py:144
 msgid ""
-"Create a profile with Ctrl+T or File > New > New transfer profile. Edit "
+"Create a profile with Ctrl+T or File > New > Transfer profile. Edit "
 "profiles from the Transfer menu. Run now starts rclone with the saved "
 "profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "
@@ -5561,7 +5561,7 @@ msgid ""
 "Tools menu. Enter opens details. Delete removes the selected profile "
 "after confirmation. Shift+F10 or the Menu key opens row actions."
 msgstr ""
-"Erstellen Sie ein Profil mit Strg+T oder über Datei > Neu > Neues "
+"Erstellen Sie ein Profil mit Strg+T oder über Datei > Neu > "
 "Übertragungsprofil. Im Menü Übertragung können Sie Profile bearbeiten. "
 "Jetzt ausführen startet rclone mit dem gespeicherten Profil und der "
 "aktuellen Konfiguration. Prüfen und starten führt einen abbrechbaren "

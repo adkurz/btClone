@@ -141,7 +141,7 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Create a profile with Ctrl+T or File > New > New transfer profile. "
+                "Create a profile with Ctrl+T or File > New > Transfer profile. "
                 "Edit profiles from the Transfer menu. Run now starts rclone "
                 "with the saved profile and the current configuration. Review and start "
                 "runs a cancellable dry-run and opens the review. Choose Start this transfer "
