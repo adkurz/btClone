@@ -13,6 +13,106 @@ from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure import transfer_process
+from btclone.infrastructure.config_runtime import command
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("backend", ["combine", "union"])
+def test_aggregate_local_storage_rechecked_at_save_preview_and_run(
+    configs, monkeypatch, source, mode, backend
+):
+    config, remotes, root = ready(configs, mode, source, monkeypatch)
+    data, spare, output = (root / name for name in ("data files", "spare", "output"))
+    data.mkdir()
+    spare.mkdir()
+    payload = data / "sample.txt"
+    payload.write_bytes(b"ordinary aggregate payload")
+    live = Path(config.verified_active().path)
+
+    def upstreams(path):
+        if backend == "combine":
+            return f'"Data Files={path.as_posix()}" "spare={spare.as_posix()}"'
+        return f'"{path.as_posix()}:ro" "{spare.as_posix()}:writeback"'
+
+    name = "aggregate-local"
+    remotes.begin(name, backend, {"upstreams": upstreams(data)})
+    suffix = "Data Files" if backend == "combine" else ""
+    row = selected(remotes, name)
+    service = TransferService(config)
+    profile = TransferProfile.new(
+        row.config_id,
+        "Aggregate local storage",
+        Endpoint(suffix, row.remote_id),
+        Endpoint(str(output)),
+    )
+    service.save(profile)
+    service.start(profile.profile_id)
+    assert wait(service).state == TransferState.SUCCEEDED
+    assert (output / payload.name).read_bytes() == payload.read_bytes()
+
+    service.preview(profile.profile_id)
+    review = wait(service)
+    assert review.state == TransferState.REVIEW
+    contents = external_remote_change(
+        remotes, "update", name, {"upstreams": upstreams(live.parent)}
+    )
+    launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
+    monkeypatch.setattr(transfer_process.TransferProcess, "start", launch)
+    for attempt in (
+        lambda: service.save(profile),
+        lambda: service.execute(review.run_id, confirmed=True),
+        lambda: service.preview(profile.profile_id),
+        lambda: service.start(profile.profile_id),
+    ):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            attempt()
+    launch.assert_not_called()
+    assert live.read_bytes() == contents
+    assert list(output.iterdir()) == [output / payload.name]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("form", ["combine-child", "combine-root", "union-child"])
+def test_aggregate_encoded_path_cannot_redirect_to_the_active_config(
+    configs, monkeypatch, form
+):
+    config, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    live = Path(config.verified_active().path)
+    (root / "ordinary").mkdir()
+    spare = root / "spare"
+    spare.mkdir()
+    child = f"ordinary/．．/{live.parent.name}"
+    local = f":local,encoding=Raw:{root.as_posix()}"
+    if form == "combine-child":
+        upstreams, suffix = f'"branch={local}"', f"branch/{child}"
+    elif form == "combine-root":
+        upstreams, suffix = f'"branch={local}/{child}"', "branch"
+    else:
+        upstreams, suffix = f'"{local}" "{spare.as_posix()}"', child
+    remotes.begin("encoded-aggregate", form.split("-")[0], {"upstreams": upstreams})
+    entries = command(
+        config.context(config.verified_active()),
+        ("lsf", "encoded-aggregate:" + suffix),
+        config.cancel,
+    )
+    assert live.name in entries.decode("utf-8").splitlines()
+    row = selected(remotes, "encoded-aggregate")
+    transfer = TransferService(config)
+    profile = TransferProfile.new(
+        row.config_id,
+        "Encoded aggregate path",
+        Endpoint(suffix, row.remote_id),
+        Endpoint(str(root / "output")),
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        transfer.save(profile)
 
 
 @pytest.mark.integration

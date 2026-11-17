@@ -260,3 +260,86 @@ def test_wrapper_child_with_leading_slash_stays_below_local_root(safety):
     profile = replace(profile, source=Endpoint("", rows[2].remote_id))
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         prepare(remotes, profile)
+
+
+@pytest.mark.parametrize("role", ["source", "destination", "backup", "source_backup"])
+@pytest.mark.parametrize("backend", ["combine", "union"])
+def test_aggregate_backends_protect_every_transfer_endpoint(safety, role, backend):
+    remotes, profile, definitions, rows, root = safety
+    protected = remotes.service.private_directory
+    protected.mkdir()
+    definitions["first"] = {"type": "alias", "remote": "second:"}
+    definitions["second"] = {
+        "type": "combine",
+        "upstreams": f'"Protected Files={protected.as_posix()}"',
+    }
+    path = "Protected Files"
+    if backend == "union":
+        definitions["first"] = {
+            "type": "union",
+            "upstreams": f'"{(root / "src").as_posix()}:nc" "second::writeback"',
+        }
+    definitions["wrapped"] = {"type": "alias", "remote": "first:"}
+    profile = replace(
+        profile,
+        kind=TransferKind.BISYNC,
+        source=Endpoint(str(root / "src")),
+        destination=Endpoint(str(root / "output")),
+    )
+    profile = replace(profile, **{role: Endpoint(path, rows[2].remote_id)})
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, profile)
+
+
+def test_union_upstream_paths_keep_tags_and_quoted_connection_options_distinct(safety):
+    remotes, profile, definitions, rows, root = safety
+    profile = replace(profile, source=Endpoint("folder with spaces", rows[2].remote_id))
+    definitions["first"] = {"type": "local"}
+    definitions["wrapped"] = {
+        "type": "union",
+        "upstreams": '":local,nounc=""true"":src:ro" first:ro',
+    }
+    prepared = prepare(remotes, profile)
+    assert prepared.local_roots == (
+        str(root / "src" / "folder with spaces"),
+        str(root / "ro" / "folder with spaces"),
+    )
+    definitions["wrapped"] = {"type": "union", "remotes": "first:src first:ro"}
+    assert prepare(remotes, profile).local_roots == prepared.local_roots
+
+
+def test_combine_checks_only_selected_branch_and_keeps_legacy_bisync_scope(safety):
+    remotes, profile, definitions, rows, root = safety
+    definitions["wrapped"] = {
+        "type": "combine",
+        "upstreams": '"Safe Branch=src" "Protected Branch=private"',
+    }
+    profile = replace(
+        profile,
+        kind=TransferKind.BISYNC,
+        source=Endpoint("Safe Branch/child", rows[2].remote_id),
+    )
+    prepared = prepare(remotes, profile)
+    assert prepared.local_roots == (str(root / "src" / "child"),)
+    assert len(prepared.bisync_roots) == 1  # The ordinary WebDAV destination.
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, replace(profile, source=Endpoint("", rows[2].remote_id)))
+
+
+@pytest.mark.parametrize(
+    ("backend", "upstreams"),
+    [("union", '"unterminated'), ("combine", "missing-assignment")],
+)
+def test_aggregate_rejects_an_unparseable_upstream_list(safety, backend, upstreams):
+    remotes, profile, definitions, rows, _ = safety
+    definitions["wrapped"] = {"type": backend, "upstreams": upstreams}
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, replace(profile, source=Endpoint("", rows[2].remote_id)))
+
+
+def test_cyclic_aggregate_branch_does_not_hide_other_local_storage(safety):
+    remotes, profile, definitions, rows, _ = safety
+    definitions["wrapped"] = {"type": "union", "upstreams": "first: private"}
+    definitions["first"] = {"type": "alias", "remote": "wrapped:child"}
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, replace(profile, source=Endpoint("", rows[2].remote_id)))

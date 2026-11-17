@@ -8,12 +8,13 @@ the current file and can run alongside owned mounts. Supersedes earlier
 mandatory preview, config revision comparison and parallel-mount consent
 rules below. Local checks continue protecting btClone's configuration and storage.
 
-Resolve local paths through Alias, Crypt and Chunker before saving or launching
-a transfer, including inline local backends and named remotes with connection
-options. Apply the same protected-path and Windows tree checks to both transfer
-sides and their backups. Resolve relative local paths from the selected config's
-working directory. Rclone receives the original endpoint arguments and writes
-the selected config in place.
+Resolve local paths through Alias, Crypt, Chunker, Combine and Union before
+saving or launching a transfer, including inline local backends and named
+remotes with connection options. Apply the same protected-path and Windows tree
+checks to both transfer sides and their backups. Resolve relative local paths
+from the selected config's working directory. Rclone receives the original
+endpoint arguments and writes the selected config in place. Aggregate path
+checks do not enter legacy Bisync directory keys.
 
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
